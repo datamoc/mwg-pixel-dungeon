@@ -40,6 +40,10 @@ in addition to its 1350 spawn/reward fields.
 The `tengu` stage calls Java's actual `Tengu.damage()` for 102 HP-bracket cases and nine FIGHT_START half-HP
 phase-edge cases (360 compared fields total). The phase fixture's `PrisonBossLevel` subclass records the real
 override's `progress()` call and switches to FIGHT_PAUSE; it does not run arena map/layout presentation.
+The companion Chrome check `node tools/verifyTenguArena.mjs` drives the port's full cell-start, pause-to-arena
+handoff, arena paint, phase-two bracket jump and saved arena state. Java removes Tengu during the pause map and
+re-adds him when the hero reaches the hallway; this port keeps him live and delays its repaint/teleport until the
+hero retreats, avoiding actor/sprite removal and restoration during the fight.
 
 The `king` stage calls Java's actual `DwarfKing.damage()` for six phase-2 threshold/clamp cases
 (normal and STRONGER_BOSSES), one phase-2-to-phase-3 crossing using Java's permitted
@@ -72,7 +76,7 @@ Nothing here modifies your SPD checkout. For each stage the runner:
 ## Extending it (B3-B5 consume this)
 
 - **New scripted rounds**: add to both `CombatHarness.java` and `parityCombatTrace.ts` in the same order (they mirror each other) and add the script number to `--scripts`.
-- **New traced domains** (boss transitions and save/load state remain - BACKLOG B3): add a harness class next to `CombatHarness`, register its launcher in `installHarness`, and a stage in `run-parity.mjs` that emits, compares and gates. Two are already worked examples: the `loot` domain's stage (`LootHarness` + `tools/parityLootTrace.ts`) is a standalone harness whose TS side recomposes the value from the port's tables through production code; the `quest` domain rides the existing levelgen harness under `LEVELGEN_QUESTS=true` because quest rooms roll inside `build()` - that shape fits any outcome the generator itself decides. `loot-known.json` holds documented differences with stale-entry detection in both.
+- **New traced domains** (remaining boss presentation/integration checks are B3; save/load uses the browser gate `tools/verifySaveLoad.mjs`): add a harness class next to `CombatHarness`, register its launcher in `installHarness`, and a stage in `run-parity.mjs` that emits, compares and gates. Two are already worked examples: the `loot` domain's stage (`LootHarness` + `tools/parityLootTrace.ts`) is a standalone harness whose TS side recomposes the value from the port's tables through production code; the `quest` domain rides the existing levelgen harness under `LEVELGEN_QUESTS=true` because quest rooms roll inside `build()` - that shape fits any outcome the generator itself decides. `loot-known.json` holds documented differences with stale-entry detection in both.
 - Known limits: draws are bit-exact but outcomes run in float64 where Java computes float32, so last-ulp flips are what this hunts, not noise; the hero is unarmed (the extracted seam models flat damage only, no weapon rolls).
 
 Licensing: the harness classes are part of this GPL-3.0-or-later port; the exported SPD tree is a build input only and is never stored in the repo.
