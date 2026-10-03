@@ -17,6 +17,7 @@
     "test:seal": "esbuild tools/verifySealShield.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifySealShield.mjs && node tools/scratch/verifySealShield.mjs",
     "test:trinityglyphs": "esbuild tools/verifyTrinityGlyphs.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinityGlyphs.mjs && node tools/scratch/verifyTrinityGlyphs.mjs",
     "test:gates": "esbuild tools/verifyAttackGates.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyAttackGates.mjs && node tools/scratch/verifyAttackGates.mjs",
+    "test:combo": "esbuild tools/verifyCombo.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyCombo.mjs && node tools/scratch/verifyCombo.mjs",
     "test:thief": "esbuild tools/verifyThiefSteal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyThiefSteal.mjs && node tools/scratch/verifyThiefSteal.mjs",
     "test:magicalsight": "esbuild tools/verifyMagicalSight.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMagicalSight.mjs && node tools/scratch/verifyMagicalSight.mjs",
     "test:trinkets": "esbuild tools/verifyTrinkets.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinkets.mjs && node tools/scratch/verifyTrinkets.mjs && npm run test:level-creation-queue",
