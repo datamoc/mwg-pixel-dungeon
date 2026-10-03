@@ -690,9 +690,10 @@ export function verifyArmorAbilities(require, check) {
 		assert.equal(shadowCloneArmorProc(0, 4, true), true);
 		assert.equal(shadowCloneArmorProc(0, 2, false), false);
 		const cloneCombat = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		const cloneSeams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		assert.match(cloneCombat, /const cloneGearSwing = attacker !== this\.hero && attacker\.allyKind === 'shadowClone'\s*&& shadowCloneBladeProc\(Random\.int\(4\), this\.talentRank\('shadow_blade'\), this\.weaponId != null\)/,
 			'attack() draws Java Int(4) before testing the hero weapon');
-		assert.match(cloneCombat, /if \(cloneGearSwing \|\| roseWeaponSwing\) \{\s*this\.heroOnHit\(attacker, defender, damage, true\)/,
+		assert.match(cloneSeams, /if \(cloneGearSwing \|\| roseWeaponSwing\) \{\s*this\.heroOnHit\(attacker, defender, damage, true\)/,
 			'the delegated Weapon.proc half runs through heroOnHit');
 		assert.match(cloneCombat, /if \(delegatedGearSwing\) return 1;/,
 			'a delegated swing rolls at Java base proc chance and keeps the hero trackers armed');
@@ -700,7 +701,7 @@ export function verifyArmorAbilities(require, check) {
 			'Battlemage/Monk subclass hooks stay hero-only on a delegated swing');
 		assert.match(cloneCombat, /const cloneDefenderGate = roseArmorGate \|\| \(defender\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)\)/,
 			'attack() draws the single defenseProc roll for a landed attack on the clone (rose ghost bypasses)');
-		assert.match(cloneCombat, /if \(defender\.allyKind === 'shadowClone' \|\| roseArmorGate\) this\.mobOnHit\(attacker, defender, damage, cloneDefenderGate\)/,
+		assert.match(cloneSeams, /if \(defender\.allyKind === 'shadowClone' \|\| roseArmorGate\) this\.mobOnHit\(attacker, defender, damage, cloneDefenderGate\)/,
 			'the hero-as-attacker path reaches the clone defend-side glyphs too (rose ghost included)');
 		const cloneMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		assert.match(cloneMobOnHit, /const glyphDefender = defender\.isHero \|\| cloneDefenderGate \|\| roseArmorGate;/,

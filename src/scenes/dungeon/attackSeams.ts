@@ -3,6 +3,9 @@
  * scene as `this`; `dungeonScene.ts` merges them back onto the class prototype.
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
+import { passiveIdOnHit } from './passiveId';
+import { spawnBloodBurst } from './bloodBurst';
+import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
 import type { DungeonScene } from '../dungeonScene';
 import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
@@ -765,97 +768,117 @@ export const attackSeamMethods = {
 			}
 		}
 	},
-	runOnHitHooks(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): void {
-			//`MirrorImage.attackProc()` (tag `v3.3.8`): the image's own landed hits deal the
-			//holy bonus while the hero's buff is up. Arcana reads 1.0 on an image (no rings),
-			//so the `round(2 x multiplier)` is a flat 2; the later `hp <= 0` backstop credits
-			//the kill, as with every other on-hit damage block.
-			if (attacker.allyKind === 'mirror' && this.hero.buffs['holyWeapon'] !== undefined
-				&& !defender.magicImmune && defender.hp > 0) {
-				defender.hp -= HOLY_WEAPON_BONUS;
-				this.showDamage(defender, HOLY_WEAPON_BONUS);
+	runOnHitHooks(this: DungeonScene, attacker: Creature, defender: Creature, damage: number, roseArmorGate: boolean, cloneDefenderGate: boolean, cloneGearSwing: boolean, roseWeaponSwing: boolean): boolean {
+		let delegatedDone = false;
+		//Illuminated already detached up front at the Searing Light site (any attacker,
+		//like Java's `Char.attack()`), so there is nothing left to consume here.
+		//`MirrorImage.attackProc()` (tag `v3.3.8`): the image's own landed hits deal the
+		//holy bonus (Paladin ? 6 : 2) while the hero's buff is up. Java scales by the
+		//wielded-arm multiplier, which reads 1.0 on an image (no rings, no own
+		//Berserk), so the port keeps the flat value; the later `hp <= 0` backstop
+		//credits the kill, as with every other on-hit damage block.
+		if (attacker.allyKind === 'mirror' && this.hero.buffs['holyWeapon'] !== undefined
+			&& !defender.magicImmune && defender.hp > 0) {
+			const dealt = doomDamage(holyWeaponBonus(this.subclass()), defender);
+			defender.hp -= dealt;
+			this.showDamage(defender, dealt);
+		}
+		if (attacker.isHero) {
+			this.heroOnHit(attacker, defender, damage);
+			//The clone's `defenseProc` must also run when the *hero* attacks it - the defend-side
+			//glyph sites live in `mobOnHit`, which the branch below otherwise reaches only for a
+			//non-hero attacker. Same single roll, same gate.
+			if (defender.allyKind === 'shadowClone' || roseArmorGate) this.mobOnHit(attacker, defender, damage, cloneDefenderGate);
+		} else {
+			//`ShadowAlly.attackProc()`'s delegated `Weapon.proc` half lives in `heroOnHit`, which
+			//owns the affix-keyed branches; `gearDelegated` keeps it to the weapon slot, so the
+			//hero-only Battlemage/Monk hooks there never fire for a clone.
+			if (cloneGearSwing || roseWeaponSwing) {
+				this.heroOnHit(attacker, defender, damage, true);
+				delegatedDone = true;
 			}
-			if (attacker.isHero) this.heroOnHit(attacker, defender, damage);
-			else {
-				this.mobOnHit(attacker, defender, damage);
-				//`Hero.defenseProc()`: a blow that lands on a Berserker builds rage.
-				if (defender === this.hero) this.rageOnDamage(damage);
-				// ShockElemental.meleeProc (Elemental.java, tag v3.3.8) calls
-				// Shocking.arc after the primary hit, then `ch.damage(round(dmg*0.4))`
-				// per arc hit - `Char.damage` never rolls armor, so the arc pierces.
-				// The planner reproduces Java's solid-cell radius recursion; each
-				// returned hit uses the armor-piercing blast seam plus death.
-				if (attacker.kind === 'elemental' && attacker.elementalType === 'shock') {
-					const arc = planShockElementalArc(
-						attacker.id,
-						defender,
-						damage,
-						this.creatures,
-						(origin) => this.pathfinder.distanceMap(origin),
-						(x, y) => this.level.index(x, y),
-						(x, y) => !this.level.passable(x, y),
-						(target) => this.level.get(target.x, target.y) === WATER,
-					);
-					for (const targetId of arc.targetIds) {
-						const target = this.creatures.find((creature) => creature.id === targetId);
-						//`Char.Property.ELECTRIC` (`Char.java`, tag `v3.3.8`): the arc hits as
-					//`Shocking`, so every holder takes the `Math.round` half of the 0.4x.
-					if (target && target.hp > 0) this.applyBlastDamage(target,
-						electricDamageHalved(target.kind, target.elementalType, target.yogFistType) ? Math.round(arc.damage / 2) : arc.damage,
-						true, 'foe');
-					}
+			this.mobOnHit(attacker, defender, damage, cloneDefenderGate);
+			//`Hero.defenseProc()`: a blow that lands on a Berserker builds rage.
+			if (defender === this.hero) this.rageOnDamage(damage);
+			// ShockElemental.meleeProc (Elemental.java, tag v3.3.8) calls
+			// Shocking.arc after the primary hit, then `ch.damage(round(dmg*0.4))`
+			// per arc hit - `Char.damage` never rolls armor, so the arc pierces.
+			// The planner reproduces Java's solid-cell radius recursion; each
+			// returned hit uses the armor-piercing blast seam plus death.
+			if (attacker.kind === 'elemental' && attacker.elementalType === 'shock') {
+				const arc = planShockElementalArc(
+					attacker.id,
+					defender,
+					damage,
+					this.creatures,
+					(origin) => this.pathfinder.distanceMap(origin),
+					(x, y) => this.level.index(x, y),
+					(x, y) => !this.level.passable(x, y),
+					(target) => this.level.get(target.x, target.y) === WATER,
+				);
+				for (const targetId of arc.targetIds) {
+					const target = this.creatures.find((creature) => creature.id === targetId);
+					//`Char.Property.ELECTRIC` (`Char.java`, tag `v3.3.8`): the arc hits as
+				//`Shocking`, so every holder takes the `Math.round` half of the 0.4x.
+				if (target && target.hp > 0) this.applyBlastDamage(target,
+					electricDamageHalved(target.kind, target.elementalType, target.yogFistType) ? Math.round(arc.damage / 2) : arc.damage,
+					true, 'foe');
 				}
 			}
+		}
+		return delegatedDone;
 	},
 	presentLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, surprise: boolean, subject: string, object: string, damage: number): void {
-	 		// FrostImbue.proc(): a surviving enemy hit receives Chill for two turns. The compact
-	 		// status model uses the same short-duration movement/turn lock as the closest Chill hook.
-	 		if (attacker === this.hero && this.hero.buffs['frostImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC && !buffBlocked(defender, 'cripple')) {
-	 			defender.buffs['cripple'] = 2;
-	 		}
-	 		//`FireImbue.proc()` (`actors/buffs/FireImbue.java`, tag `v3.3.8`): a surviving enemy
-	 		//hit reignites Burning on a 1-in-2 (`Buff.affect(enemy, Burning.class).reignite(enemy)`
-	 		//- prolong, never a fresh overwrite - routed through the shared gate like every
-	 		//other fire source, so the holder-immunity and kind refusals still apply).
-	 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC) {
-	 			if (Random.int(2) === 0) reigniteBuff(defender, 'burning');
-	 		}
-			//Statue.damage() (Statue.java, tag v3.3.8): any damage flips PASSIVE to HUNTING.
-			//ArmoredStatue inherits it unchanged, so both kinds wake here - previously only
-			//`statue` did, leaving a struck armored statue asleep forever.
-			if (defender.kind === 'statue' || defender.kind === 'armoredStatue') defender.sleeping = false;
-			this.showDamage(defender, damage);
-			//`Mob.defenseProc()` surprise presentation (`Mob.java`, tag `v3.3.8`): a
-			//surprise hit plays `HIT_STRONG` and shows the red `Wound` slash when the
-			//hero attacked with Preparation up, the `!` `Surprise` mark otherwise.
-			if (surprise && attacker.isHero === true && !defender.isHero && !defender.isNPC) {
-				this.showSurpriseMark(defender, attacker.prepLevel !== undefined);
-			}
-			if (defender.kind === 'demonSpawner') {
-				defender.spawnCooldown = Math.max((defender.spawnCooldown ?? 60) - damage, -20);
-			}
-			defender.sleeping = false;
-			//`Mob.defenseProc()` (tag v3.3.8): a mob hit by an enemy `aggro`s it and sets `target = enemy.pos`,
-			//so it heads for where the blow came from even when the attacker is outside its field of view
-			//(a thrown dart, a wand bolt from across the room). `lastSeen` is this port's hunt target; a mob
-			//that still sees the hero refreshes it every turn anyway.
-			if (attacker.isHero && !defender.isHero && !defender.isNPC && !defender.isAlly && !defender.fleeing) {
-				defender.lastSeen = { x: attacker.x, y: attacker.y };
-			}
-			//Char.damage(): incoming damage detaches MagicalSleep before normal damage
-			//resolution; the port's marker/paralysis pair is the equivalent state.
-			if (defender.buffs['magicalSleep'] !== undefined) {
-				delete defender.buffs['magicalSleep'];
-				delete defender.buffs['paralysis'];
-			}
-			recoverFromFear(defender.buffs); //`Char.damage()`: `Terror.recover()` / `Dread.recover()`
-			this.sprite(defender).setColorAdd(1, 1, 1);
-			//the one log line whose severity depends on which way the blow went: SPD colours
-			//damage the hero takes red and leaves the hero's own hits plain
-			this.say(
-				t('port.log.hit', { subject, verb: t(attacker.isHero ? 'port.log.verb.hithero' : 'port.log.verb.hit'), object, damage }),
-				defender.isHero ? 'negative' : 'info'
-			);
+ 		// FrostImbue.proc(): a surviving enemy hit receives Chill for two turns. The compact
+ 		// status model uses the same short-duration movement/turn lock as the closest Chill hook.
+ 		if (attacker === this.hero && this.hero.buffs['frostImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC && !buffBlocked(defender, 'cripple')) {
+ 			defender.buffs['cripple'] = 2;
+ 		}
+ 		//`FireImbue.proc()` (`actors/buffs/FireImbue.java`, tag `v3.3.8`): a surviving enemy
+ 		//hit reignites Burning on a 1-in-2 (`Buff.affect(enemy, Burning.class).reignite(enemy)`
+ 		//- prolong, never a fresh overwrite - routed through the shared gate like every
+ 		//other fire source, so the holder-immunity and kind refusals still apply).
+ 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC) {
+ 			if (Random.int(2) === 0) reigniteBuff(defender, 'burning');
+ 		}
+		//Statue.damage() (Statue.java, tag v3.3.8): any damage flips PASSIVE to HUNTING.
+		//ArmoredStatue inherits it unchanged, so both kinds wake here - previously only
+		//`statue` did, leaving a struck armored statue asleep forever.
+		if (defender.kind === 'statue' || defender.kind === 'armoredStatue') defender.sleeping = false;
+		this.showDamage(defender, damage);
+		passiveIdOnHit(this, attacker, defender); //`Weapon.proc` / `Armor.proc`: a landed hit counts toward identifying the worn gear
+		//`Mob.defenseProc()` surprise presentation (`Mob.java`, tag `v3.3.8`): a
+		//surprise hit plays `HIT_STRONG` and shows the red `Wound` slash when the
+		//hero attacked with Preparation up, the `!` `Surprise` mark otherwise.
+		if (surprise && attacker.isHero === true && !defender.isHero && !defender.isNPC) {
+			this.showSurpriseMark(defender, attacker.prepLevel !== undefined);
+		}
+		if (defender.kind === 'demonSpawner') {
+			defender.spawnCooldown = Math.max((defender.spawnCooldown ?? 60) - damage, -20);
+		}
+		defender.sleeping = false;
+		//`Mob.defenseProc()` (tag v3.3.8): a mob hit by an enemy `aggro`s it and sets `target = enemy.pos`,
+		//so it heads for where the blow came from even when the attacker is outside its field of view
+		//(a thrown dart, a wand bolt from across the room). `lastSeen` is this port's hunt target; a mob
+		//that still sees the hero refreshes it every turn anyway.
+		if (attacker.isHero && !defender.isHero && !defender.isNPC && !defender.isAlly && !defender.fleeing) {
+			defender.lastSeen = { x: attacker.x, y: attacker.y };
+		}
+		//Char.damage(): incoming damage detaches MagicalSleep before normal damage
+		//resolution; the port's marker/paralysis pair is the equivalent state.
+		if (defender.buffs['magicalSleep'] !== undefined) {
+			delete defender.buffs['magicalSleep'];
+			delete defender.buffs['paralysis'];
+		}
+		recoverFromFear(defender.buffs); //`Char.damage()`: `Terror.recover()` / `Dread.recover()`
+		this.sprite(defender).setColorAdd(1, 1, 1);
+		spawnBloodBurst(this, attacker, defender, damage);
+		//the one log line whose severity depends on which way the blow went: SPD colours
+		//damage the hero takes red and leaves the hero's own hits plain
+		this.say(
+			t('port.log.hit', { subject, verb: t(attacker.isHero ? 'port.log.verb.hithero' : 'port.log.verb.hit'), object, damage }),
+			defender.isHero ? 'negative' : 'info'
+		);
 	},
 	applyExecutesAndDamage(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, phantomRemote: boolean, damage: number): { damage: number; heroExecuted: boolean; finished: boolean } {
 		//The execute mechanics are Java's last step in `attack()`: they run after

@@ -67,5 +67,8 @@ check('attack() resolves death through the seam, which feeds Combo.hit(); a miss
 
 check('attack() runs the post-hit riders through runHitRiders', /this\.runHitRiders\(attacker, defender, damage, charmedForTarget, cloneDefenderGate\)/.test(scene) && !/statueEnchantProc\(/.test(scene) && !/repulsionProcChance\(/.test(scene));
 
+check('attack() presents the hit and dispatches the on-hit hooks through the seams (Berserker rage builds on the seam path)', /this\.presentLandedHit\(attacker, defender, surprise, subject, object, damage\)/.test(scene) && /this\.runOnHitHooks\(attacker, defender, damage, roseArmorGate, cloneDefenderGate, cloneGearSwing, roseWeaponSwing\)/.test(scene) && /this\.rageOnDamage\(damage\)/.test(seamsSrc) && !/planShockElementalArc\(/.test(scene));
+check('Berserker rage and Monk Meditate are wired into the hero damage path (fe659b12 had dropped them)', /rageEnchantFactor\(multi, this\.rageState\.power/.test(scene) && /this\.rageBarrier\.absorb\(/.test(scene) && /this\.rageSurvivesDeath\(\)/.test(scene) && /amount = Math\.round\(amount \* MONK_MEDITATE_DAMAGE_FACTOR\)/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

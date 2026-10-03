@@ -1,5 +1,3 @@
-import { passiveIdOnHit } from './passiveId';
-import { recoverFromFear } from '../../simulation/fear';
 import { heroWeaponStrReq } from './strengthGear';
 import { MWL_HERO_BASE_STATS } from '../../mwlContent';
 import { CHALLENGE_DAMAGE_FACTOR } from './challengeArena';
@@ -13,11 +11,9 @@ import { runAttackGate } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
-import { spawnBloodBurst } from './bloodBurst';
 import { noteHeroTarget, trinketLevelOf } from './trinkets';
 import { newtVisionMultiplier } from '../../simulation/trinkets';
 import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
-import { planShockElementalArc } from '../../simulation/shockArc';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { dm300ChargeEndTurns, dm300PylonsFinished, dm300PylonEnergySeeds } from '../../simulation/dm300Boss';
 import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticOverkillStore, luckyProcChance, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
@@ -28,7 +24,9 @@ import { shadowCloneArmorProc, shadowCloneBladeProc } from '../../simulation/rog
 import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
-import { assassinReachBonus, deathlessFuryTriggers, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
+import { rageEnchantFactor } from '../../simulation/berserkRage';
+import { MONK_MEDITATE_DAMAGE_FACTOR } from '../../simulation/monkEnergy';
+import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
@@ -39,7 +37,7 @@ import { spawnTrapSpecks } from '../../ui/effectBursts';
 import { getCurse } from '../../items/itemCurses';
 import { canSurpriseAttack } from '../../items/strReq';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, reigniteBuff, rollDamage, rollHit, type Creature } from '../../combat';
+import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, rollDamage, rollHit, type Creature } from '../../combat';
 import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
 import { POWER_OF_MANY_ATTACK_FACTOR, beamingRayBoostFactor, powerOfManyDamageFactor } from '../../simulation/clericSpells';
@@ -503,111 +501,10 @@ export const combatResolutionMethods: Record<string, any> = {
 		const heroExecuted = executed.heroExecuted;
 		//DM-300 supercharge edge, Tengu/Gnoll/Crystal/Yog hooks and the fist half-HP edge: see `runBossDamageHooks`.
 		this.runBossDamageHooks(defender, preHp);
- 		// FrostImbue.proc(): a surviving enemy hit receives Chill for two turns. The compact
- 		// status model uses the same short-duration movement/turn lock as the closest Chill hook.
- 		if (attacker === this.hero && this.hero.buffs['frostImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC && !buffBlocked(defender, 'cripple')) {
- 			defender.buffs['cripple'] = 2;
- 		}
- 		//`FireImbue.proc()` (`actors/buffs/FireImbue.java`, tag `v3.3.8`): a surviving enemy
- 		//hit reignites Burning on a 1-in-2 (`Buff.affect(enemy, Burning.class).reignite(enemy)`
- 		//- prolong, never a fresh overwrite - routed through the shared gate like every
- 		//other fire source, so the holder-immunity and kind refusals still apply).
- 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC) {
- 			if (Random.int(2) === 0) reigniteBuff(defender, 'burning');
- 		}
-		//Statue.damage() (Statue.java, tag v3.3.8): any damage flips PASSIVE to HUNTING.
-		//ArmoredStatue inherits it unchanged, so both kinds wake here - previously only
-		//`statue` did, leaving a struck armored statue asleep forever.
-		if (defender.kind === 'statue' || defender.kind === 'armoredStatue') defender.sleeping = false;
-		this.showDamage(defender, damage);
-		passiveIdOnHit(this, attacker, defender); //`Weapon.proc` / `Armor.proc`: a landed hit counts toward identifying the worn gear
-		//`Mob.defenseProc()` surprise presentation (`Mob.java`, tag `v3.3.8`): a
-		//surprise hit plays `HIT_STRONG` and shows the red `Wound` slash when the
-		//hero attacked with Preparation up, the `!` `Surprise` mark otherwise.
-		if (surprise && attacker.isHero === true && !defender.isHero && !defender.isNPC) {
-			this.showSurpriseMark(defender, attacker.prepLevel !== undefined);
-		}
-		if (defender.kind === 'demonSpawner') {
-			defender.spawnCooldown = Math.max((defender.spawnCooldown ?? 60) - damage, -20);
-		}
-		defender.sleeping = false;
-		//`Mob.defenseProc()` (tag v3.3.8): a mob hit by an enemy `aggro`s it and sets `target = enemy.pos`,
-		//so it heads for where the blow came from even when the attacker is outside its field of view
-		//(a thrown dart, a wand bolt from across the room). `lastSeen` is this port's hunt target; a mob
-		//that still sees the hero refreshes it every turn anyway.
-		if (attacker.isHero && !defender.isHero && !defender.isNPC && !defender.isAlly && !defender.fleeing) {
-			defender.lastSeen = { x: attacker.x, y: attacker.y };
-		}
-		//Char.damage(): incoming damage detaches MagicalSleep before normal damage
-		//resolution; the port's marker/paralysis pair is the equivalent state.
-		if (defender.buffs['magicalSleep'] !== undefined) {
-			delete defender.buffs['magicalSleep'];
-			delete defender.buffs['paralysis'];
-		}
-		recoverFromFear(defender.buffs); //`Char.damage()`: `Terror.recover()` / `Dread.recover()`
-		this.sprite(defender).setColorAdd(1, 1, 1);
-		spawnBloodBurst(this, attacker, defender, damage);
-		//the one log line whose severity depends on which way the blow went: SPD colours
-		//damage the hero takes red and leaves the hero's own hits plain
-		this.say(
-			t('port.log.hit', { subject, verb: t(attacker.isHero ? 'port.log.verb.hithero' : 'port.log.verb.hit'), object, damage }),
-			defender.isHero ? 'negative' : 'info'
-		);
-
-		//Illuminated already detached up front at the Searing Light site (any attacker,
-		//like Java's `Char.attack()`), so there is nothing left to consume here.
-		//`MirrorImage.attackProc()` (tag `v3.3.8`): the image's own landed hits deal the
-		//holy bonus (Paladin ? 6 : 2) while the hero's buff is up. Java scales by the
-		//wielded-arm multiplier, which reads 1.0 on an image (no rings, no own
-		//Berserk), so the port keeps the flat value; the later `hp <= 0` backstop
-		//credits the kill, as with every other on-hit damage block.
-		if (attacker.allyKind === 'mirror' && this.hero.buffs['holyWeapon'] !== undefined
-			&& !defender.magicImmune && defender.hp > 0) {
-			const dealt = doomDamage(holyWeaponBonus(this.subclass()), defender);
-			defender.hp -= dealt;
-			this.showDamage(defender, dealt);
-		}
-		if (attacker.isHero) {
-			this.heroOnHit(attacker, defender, damage);
-			//The clone's `defenseProc` must also run when the *hero* attacks it - the defend-side
-			//glyph sites live in `mobOnHit`, which the branch below otherwise reaches only for a
-			//non-hero attacker. Same single roll, same gate.
-			if (defender.allyKind === 'shadowClone' || roseArmorGate) this.mobOnHit(attacker, defender, damage, cloneDefenderGate);
-		} else {
-			//`ShadowAlly.attackProc()`'s delegated `Weapon.proc` half lives in `heroOnHit`, which
-			//owns the affix-keyed branches; `gearDelegated` keeps it to the weapon slot, so the
-			//hero-only Battlemage/Monk hooks there never fire for a clone.
-			if (cloneGearSwing || roseWeaponSwing) {
-				this.heroOnHit(attacker, defender, damage, true);
-				delegatedGearSwing = false;
-			}
-			this.mobOnHit(attacker, defender, damage, cloneDefenderGate);
-			// ShockElemental.meleeProc (Elemental.java, tag v3.3.8) calls
-			// Shocking.arc after the primary hit, then `ch.damage(round(dmg*0.4))`
-			// per arc hit - `Char.damage` never rolls armor, so the arc pierces.
-			// The planner reproduces Java's solid-cell radius recursion; each
-			// returned hit uses the armor-piercing blast seam plus death.
-			if (attacker.kind === 'elemental' && attacker.elementalType === 'shock') {
-				const arc = planShockElementalArc(
-					attacker.id,
-					defender,
-					damage,
-					this.creatures,
-					(origin) => this.pathfinder.distanceMap(origin),
-					(x, y) => this.level.index(x, y),
-					(x, y) => !this.level.passable(x, y),
-					(target) => this.level.get(target.x, target.y) === WATER,
-				);
-				for (const targetId of arc.targetIds) {
-					const target = this.creatures.find((creature) => creature.id === targetId);
-					//`Char.Property.ELECTRIC` (`Char.java`, tag `v3.3.8`): the arc hits as
-				//`Shocking`, so every holder takes the `Math.round` half of the 0.4x.
-				if (target && target.hp > 0) this.applyBlastDamage(target,
-					electricDamageHalved(target.kind, target.elementalType, target.yogFistType) ? Math.round(arc.damage / 2) : arc.damage,
-					true, 'foe');
-				}
-			}
-		}
+		//Imbue procs, the wake/showDamage/surprise/spawner/aggro/sleep block, the sprite flash, blood burst and the hit log: see `presentLandedHit`.
+		this.presentLandedHit(attacker, defender, surprise, subject, object, damage);
+		//Mirror holy bonus, hero/mob on-hit hooks, clone-gear delegation and the shock-elemental arc: see `runOnHitHooks`.
+		if (this.runOnHitHooks(attacker, defender, damage, roseArmorGate, cloneDefenderGate, cloneGearSwing, roseWeaponSwing)) delegatedGearSwing = false;
 		//Statue enchant, weapon-ability riders, Crossbow knockback, charm recovery, Repulsion and the CrystalMimic reposition: see `runHitRiders`.
 		this.runHitRiders(attacker, defender, damage, charmedForTarget, cloneDefenderGate);
 		//Ghoul/King/Tengu hooks, the Brute revival, Cape retaliation, the kill block and the swarm split: see `resolveAttackDeath`.
@@ -645,10 +542,8 @@ export const combatResolutionMethods: Record<string, any> = {
 
 	genericProcMultiplier(this: DungeonScene): number {
 		let multi = ringArcanaMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
-		if (this.hero.buffs['berserk'] !== undefined) {
-			const missing = this.hero.maxHp > 0 ? 1 - this.hero.hp / this.hero.maxHp : 0;
-			multi += Math.min(1, missing) * 0.15 * this.talentRank('enraged_catalyst');
-		}
+		//`Berserk.enchantFactor()` (`Weapon.java` 545): Enraged Catalyst adds `min(1, power) x 15% x rank`.
+		if (this.hero.buffs['berserk'] !== undefined) multi = rageEnchantFactor(multi, this.rageState.power, this.talentRank('enraged_catalyst'));
 		return multi;
 	},
 
@@ -1325,6 +1220,8 @@ export const combatResolutionMethods: Record<string, any> = {
 	absorbHeroDamage(this: DungeonScene, amount: number, magical = false, auraAlreadyApplied = false,
 		skipDefenseHooks: { skipEarthroot?: boolean; skipHolyWard?: boolean } = {}): number {
 		if (!auraAlreadyApplied) amount = this.auraProtectedDamage(this.hero, amount);
+		//`Hero.damage()` / `Char.attack()`: Meditate's `MeditateResistance` cuts every hit to a fifth while it runs.
+		if (amount > 0 && this.monk.resistTurns > 0) amount = Math.round(amount * MONK_MEDITATE_DAMAGE_FACTOR);
 		//`Hero.damage()`'s `DuelParticipant.addDamage(effectiveDamage)`: every hero hit
 		//that gets past this boundary feeds the duel ledger with its HP-plus-shield pool
 		//loss (Java's `preHP - postHP`, overkill included since the returned hit is
@@ -1441,14 +1338,16 @@ export const combatResolutionMethods: Record<string, any> = {
 		const blockedBlocking = this.blockingBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal));
 		const blockedAscended = this.ascendedBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal - blockedBlocking));
 		const blockedBase = this.heroBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal - blockedBlocking - blockedAscended));
-		const blocked = livingEarthBlocked + blockedSeal + blockedBlocking + blockedAscended + blockedBase;
+		//`Berserk`'s shield has priority -1: every other shield is consumed first.
+		const blockedRage = this.rageBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal - blockedBlocking - blockedAscended - blockedBase));
+		const blocked = livingEarthBlocked + blockedSeal + blockedBlocking + blockedAscended + blockedBase + blockedRage;
 		this.wandCharges.refund(shieldBatteryGain(blocked, this.talentRank('shield_battery')));
 		const reduced = Math.max(0, viscosityDamage - blocked);
-		if (deathlessFuryTriggers(this.subclass(), this.talentRank('deathless_fury'), this.deathlessFuryUsed, reduced, this.hero.hp)) {
-			this.deathlessFuryUsed = true;
+		//`Hero.isAlive()`/`Berserk.berserking()`: a fatal blow at 100% rage with Deathless Fury starts the berserk at 0 HP instead
+		//of killing (the hero keeps 1 HP here, `rageState.zeroHp` marking Java's real 0; the berserk's end is where they die).
+		if (reduced >= this.hero.hp && this.rageSurvivesDeath()) {
 			recordDuelDamage(hpBefore - 1);
 			this.hero.hp = 1;
-			addBuff(this.hero, 'berserk');
 			return 0;
 		}
 		recordDuelDamage(reduced);
@@ -1459,7 +1358,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * Earthroot's `level`, the Living Earth rock amount) - the `shielding()` half of the
 	 * duel ledger's pool-loss snapshot. */
 	heroShieldPoolTotal(this: DungeonScene): number {
-		return this.heroBarrier.total + this.sealBarrier.total + this.blockingBarrier.total + this.ascendedBarrier.total
+		return this.heroBarrier.total + this.sealBarrier.total + this.blockingBarrier.total + this.ascendedBarrier.total + this.rageBarrier.total
 			+ (this.earthrootArmor?.level ?? 0) + this.livingEarthArmor;
 	},
 

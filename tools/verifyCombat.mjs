@@ -459,7 +459,7 @@ export function verifyCombat(require, check) {
 			'paladin and cursed enchants survive the holy suppression');
 		assert.match(attack, /doomDamage\(holyWeaponHitDamage\(holyWeaponBonus\(this\.subclass\(\)\), this\.genericProcMultiplier\(\)\), defender\)/,
 			'wielded holy flat routes Paladin 6 : 2 through the affix seam');
-		assert.match(attack, /doomDamage\(holyWeaponBonus\(this\.subclass\(\)\), defender\)/,
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8'), /doomDamage\(holyWeaponBonus\(this\.subclass\(\)\), defender\)/,
 			'mirror-image holy flat is Paladin ? 6 : 2');
 		assert.match(attack, /scaled - Math\.round\(holyWardBlock\(this\.subclass\(\)\) \* this\.armorProcMultiplier\(this\.hero\)\)/,
 			'worn holy block is Paladin ? 3 : 1');
