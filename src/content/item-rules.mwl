@@ -58,6 +58,7 @@
           { tag: "row", item: "stylus", nameKey: "items.stylus.name" },
           { tag: "row", item: "brokenSeal", nameKey: "items.brokenseal.name" },
           { tag: "row", item: "honeypot", nameKey: "items.honeypot.name" },
+          { tag: "row", item: "shatteredPot", nameKey: "items.honeypot$shatteredpot.name" },
           { tag: "row", item: "bag", nameKey: "items.bags.bag.name" },
           { tag: "row", item: "sandBag", nameKey: "items.artifacts.timekeepershourglass$sandbag.name" },
       ],
@@ -95,6 +96,7 @@
           { tag: "row", sourceClass: "Stylus", groundKind: "stylus" },
           { tag: "row", sourceClass: "BrokenSeal", groundKind: "brokenSeal" },
           { tag: "row", sourceClass: "Honeypot", groundKind: "honeypot" },
+          { tag: "row", sourceClass: "ShatteredPot", groundKind: "shatteredPot" },
           { tag: "row", sourceClass: "Alchemize", groundKind: "alchemize" },
           { tag: "row", sourceClass: "Bag", groundKind: "bag" },
           { tag: "row", sourceClass: "SandBag", groundKind: "sandBag" },
@@ -138,6 +140,7 @@
           { tag: "row", groundKind: "stylus", nameKey: "items.stylus.name" },
           { tag: "row", groundKind: "brokenSeal", nameKey: "items.brokenseal.name" },
           { tag: "row", groundKind: "honeypot", nameKey: "items.honeypot.name" },
+          { tag: "row", groundKind: "shatteredPot", nameKey: "items.honeypot$shatteredpot.name" },
           { tag: "row", groundKind: "alchemize", nameKey: "items.spells.alchemize.name" },
           { tag: "row", groundKind: "bag", nameKey: "items.bags.bag.name" },
           { tag: "row", groundKind: "sandBag", nameKey: "items.artifacts.timekeepershourglass$sandbag.name" },
@@ -248,6 +251,7 @@
           { tag: "row", sourceClass: "Stylus", itemId: "stylus", identified: true, cursed: false },
           { tag: "row", sourceClass: "BrokenSeal", itemId: "brokenSeal", identified: true, cursed: false },
           { tag: "row", sourceClass: "Honeypot", itemId: "honeypot", identified: true, cursed: false },
+          { tag: "row", sourceClass: "ShatteredPot", itemId: "shatteredPot", identified: true, cursed: false },
           { tag: "row", sourceClass: "Alchemize", itemId: "alchemize", identified: true, cursed: false },
           { tag: "row", sourceClass: "Bag", itemId: "bag", identified: true, cursed: false },
           { tag: "row", sourceClass: "SandBag", itemId: "sandBag", identified: true, cursed: false },
@@ -322,6 +326,7 @@
           { tag: "row", itemId: "stylus", groundKind: "stylus" },
           { tag: "row", itemId: "brokenSeal", groundKind: "brokenSeal" },
           { tag: "row", itemId: "honeypot", groundKind: "honeypot" },
+          { tag: "row", itemId: "shatteredPot", groundKind: "shatteredPot" },
           { tag: "row", itemId: "chargrilledMeat", groundKind: "meat" },
           { tag: "row", itemId: "frozenCarpaccio", groundKind: "meat" },
           { tag: "row", itemId: "alchemize", groundKind: "alchemize" },
@@ -389,6 +394,8 @@
           // `ItemSpriteSheet.SEAL = MISC_CONSUMABLE + 2` (tag `v3.3.8`): stylus is +1 at 49.
           { tag: "row", kind: "brokenSeal", frame: 50 },
           { tag: "row", kind: "honeypot", frame: 53 },
+          //`ItemSpriteSheet.SHATTPOT = MISC_CONSUMABLE + 6` (tag `v3.3.8`); HONEYPOT is +5 at 53.
+          { tag: "row", kind: "shatteredPot", frame: 54 },
           { tag: "row", kind: "alchemize", frame: 237 },
           { tag: "row", kind: "bag", frame: 480 },
           // Java `SANDBAG` is frame 23; the byte-identical cell in this sheet is 21.

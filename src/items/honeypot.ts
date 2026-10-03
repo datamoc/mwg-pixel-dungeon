@@ -13,6 +13,7 @@ import { Roguelike } from 'mwg';
 export interface PotOccupantView {
 	id: string;
 	isNPC?: boolean | undefined;
+	isHero?: boolean | undefined;
 }
 
 /**
@@ -32,6 +33,8 @@ export interface HoneypotFlowContext {
 	isSpawnFree(x: number, y: number): boolean;
 	/** Spawn at `at`, but anchor Java's ShatteredPot at the original target cell. */
 	releaseBee(at: { x: number; y: number }, potPos: { x: number; y: number }, holderId: string | null): void;
+	/** `shatter()` returns a `ShatteredPot`: the hero's own shatter collects it (`item.collect()`, else it lies at the cell), a throw drops it at `at`. */
+	leaveShatteredPot(at: { x: number; y: number }, collectedByHero: boolean): void;
 	spendTurn(): void;
 }
 
@@ -74,12 +77,12 @@ export function releaseBeeFromPot(ctx: HoneypotFlowContext, at: { x: number; y: 
 	//the bee must spawn on a free cardinal neighbour. Keeping those cells separate is
 	//important: the bee hunts around the broken pot, not around its spawn cell.
 	ctx.releaseBee(free, at, occupant && !occupant.isNPC ? occupant.id : null);
+	ctx.leaveShatteredPot(at, occupant?.isHero === true);
 	return free;
 }
 
 /** `Honeypot.shatter(owner, pos)`: detach one pot, break it at the cell (or a free
- * cardinal neighbour when occupied - the ShatteredPot item Java drops is unmodeled, so
- * nothing lands), and release the bee with `setPotInfo`. No free cell means no bee and
+ * cardinal neighbour when occupied - the `ShatteredPot` it leaves behind is dropped by `leaveShatteredPot`), and release the bee with `setPotInfo`. No free cell means no bee and
  * the pot stays, exactly like Java returning the pot itself. Silent either way - Java
  * logs nothing on the shatter. Spends the hero's turn like both Java actions. */
 export function shatterHoneypotFlow(ctx: HoneypotFlowContext, at: { x: number; y: number }, instanceId?: string): void {

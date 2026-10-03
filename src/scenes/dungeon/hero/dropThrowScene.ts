@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { potDestroyed, potDropped } from '../shatteredPot';
 import { Roguelike } from 'mwg';
 import { t } from '../../../i18n/index';
 import type { GroundItem } from '../../../combat';
@@ -45,6 +46,8 @@ export const dropThrowMethods = {
 			if (!removeFruitUnits(this.bag, item, item.quantity)) return;
 		} else this.bag.remove(id, item.quantity, item.instanceId);
 		this.spawnGroundItem(groundKindForItem(payload, 'food'), this.hero.x, this.hero.y, payload);
+		//`ShatteredPot.doDrop()` -> `dropPot(hero, hero.pos)`: the hero's bees guard the cell it now lies on.
+		if (id === 'shatteredPot') potDropped(this, this.hero, this.hero, payload.quantity);
 		this.refreshInventoryPanel();
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
@@ -91,6 +94,8 @@ export const dropThrowMethods = {
 		if (id.startsWith('potion')) this.shatterThrownPotion(id, landing);
 		else if (id === 'blandfruit') this.shatterThrownFruit(payload, landing);
 		else this.spawnGroundItem(groundKindForItem(payload, 'food'), landing.x, landing.y, payload);
+		//`ShatteredPot.onThrow(cell)` -> `dropPot(curUser, cell)`.
+		if (id === 'shatteredPot') potDropped(this, this.hero, landing, 1);
 		this.refreshInventoryPanel();
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
@@ -173,6 +178,8 @@ export const dropThrowMethods = {
 			shatterPotionAt(this.potionEffectsContext(), ground.item.id, ground.x, ground.y);
 			return false;
 		}
+		//`Heap.explode()`'s `Honeypot.ShatteredPot` branch: `destroyPot(pos)` strips the pot from its bees before the heap entry goes.
+		if (ground.item?.id === 'shatteredPot') potDestroyed(this, ground, ground.item.quantity);
 		this.removeGroundItem(ground);
 		return false;
 	},

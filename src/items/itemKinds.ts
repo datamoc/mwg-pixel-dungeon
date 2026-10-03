@@ -335,7 +335,9 @@ export function portItemKind(id: string): GroundItemKind | null {
 	//ShopRoom's concrete stock classes were previously dropped here because they are neither
 	//Generator categories nor ordinary room currencies. Preserve the Java class identity and
 	//sprite family now; their specialized use windows remain separate roadmap work.
-	if (lower === 'honeypot' || lower === 'shatteredpot') return 'honeypot';
+	if (lower === 'honeypot') return 'honeypot';
+	//`Honeypot.ShatteredPot` (SecretHoneypotRoom's pot, and what a shattered honeypot leaves) is its own item - it is not a second honeypot.
+	if (lower === 'shatteredpot') return 'shatteredPot';
 	if (lower.startsWith('alchemize')) return 'alchemize';
 	if (lower.includes('backpack') || lower.includes('pouch') || lower.includes('bandolier') || lower.includes('holder') || lower.includes('holster')) return 'bag';
 	if (lower.includes('energycrystal')) return 'stone';

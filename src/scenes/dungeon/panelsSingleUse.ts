@@ -13,6 +13,7 @@ import { buffInfo } from '../../ui/buffInfo';
 import { recallTrackedPortId } from '../../items/scrollEffects';
 import { getCurse } from '../../items/itemCurses';
 import { showBuffInfoWindow } from '../../ui/buffInfoWindow';
+import { potDropped } from './shatteredPot';
 import { sealIconVisible, type SealIconState } from '../../simulation/sealShield';
 import { InventoryWindow } from '../../ui/inventoryWindow';
 import { InventoryDock } from '../../ui/inventoryDock';
@@ -1563,6 +1564,13 @@ export const panelsSingleUseMethods = {
 				bee.lastSeen = undefined;
 				bee.potPos = { ...potPos };
 				if (holderId !== null) bee.potHolderId = holderId;
+			},
+			leaveShatteredPot: (at, collectedByHero) => {
+				const pot = { id: 'shatteredPot', quantity: 1, identified: true, sourceClass: 'ShatteredPot' };
+				//`Honeypot.execute(AC_SHATTER)`: `if (!item.collect()) { level.drop(item, hero.pos); dropPot(hero, hero.pos); }` - a full bag drops it and re-anchors the bees.
+				if (collectedByHero && scene.bagFitsPickup({ id: 'shatteredPot', quantity: 1, stackable: true })) { scene.bag.add({ ...pot, stackable: true }); return; }
+				scene.spawnGroundItem('shatteredPot', at.x, at.y, pot);
+				if (collectedByHero) potDropped(scene, scene.hero, at, 1);
 			},
 			spendTurn: () => { scene.actionSpentTurn = true; scene.spendHeroTurn(1); },
 		};

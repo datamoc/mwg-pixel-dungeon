@@ -625,6 +625,9 @@ export const coreSpawnTilesMethods = {
 		if (kind === 'mimic' && !restoring && trinketLevelOf(this, 'trinketMimicTooth') >= 0) monster.mimicToothExtra = true;
 		this.creatures.push(monster);
 		if (kind === 'crystalSpire') this.refreshMineTiles();
+		//`SecretHoneypotRoom`: its bee is built on the broken pot's cell and `setPotInfo(potCell, null)` anchors it there. A bee spawned onto a ShatteredPot heap
+		//(only that room does this - a shattered honeypot spawns its bee before dropping the pot) guards that cell.
+		if (kind === 'bee' && !restoring && !isAlly && this.groundItemAt(at.x, at.y)?.item?.id === 'shatteredPot') monster.potPos = { x: at.x, y: at.y };
 		this.applyStatueKit(monster);
 		// A restored creature receives its saved scheduler time below. Rolling a fresh stagger
 		// here would both lose turn order and perturb the run's random stream.

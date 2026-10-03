@@ -108,6 +108,8 @@
           { tag: "row", item: "ankh", value: 50 },
           { tag: "row", item: "stylus", value: 30 },
           { tag: "row", item: "honeypot", value: 30 },
+          //`Honeypot.ShatteredPot.value()` is `5 * quantity`.
+          { tag: "row", item: "shatteredPot", value: 5 },
           { tag: "row", item: "alchemize", value: 2.5 },
           { tag: "row", item: "bag", value: 30 },
           { tag: "row", item: "velvetPouch", value: 30 },

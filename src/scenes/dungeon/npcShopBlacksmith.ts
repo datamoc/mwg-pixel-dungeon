@@ -13,6 +13,7 @@ import { placeGroundItems as placeGeneratedGroundItems } from '../../items/groun
 import { planShopStock } from '../../items/shopStock';
 import { BAG_IDS, bagFitsPickup, chooseShopBag, ownsBag, type BagPickupStack } from '../../items/bags';
 import { pickupGroundItem as pickupGroundItemWorkflow } from '../../items/groundPickup';
+import { potPickedUp } from './shatteredPot';
 import { setSupportNagged, supportNagged } from '../../settings';
 import { BLACKSMITH_FREE_PICKAXE_FAVOR, blacksmithHardenCost as itemBlacksmithHardenCost, blacksmithReforgeCost as itemBlacksmithReforgeCost, blacksmithReforgePairValid, blacksmithTurnInFavor, blacksmithUpgradeCost as itemBlacksmithUpgradeCost, reforgeDiscardedMissileSet, rollCarriedAffixLoss, selectBlacksmithHardenItems, selectBlacksmithReforgeItems, selectBlacksmithUpgradeItems, type BlacksmithItem } from '../../items/blacksmith';
 import { simulationRandom } from '../../adapters/mwgRandom';
@@ -1935,6 +1936,8 @@ export const npcShopBlacksmithMethods = {
 			},
 		});
 		if (!hadDust && this.bag.find('corpseDust')) this.say(t('items.quest.corpsedust.chill'), 'negative');
+		//`ShatteredPot.doPickUp()` -> `pickupPot(hero)`: only a successful collect tells the guarding bees who carries the pot.
+		if (heapItem.item?.id === 'shatteredPot' && this.groundItemAt(x, y) !== heapItem) potPickedUp(this, this.hero, heapItem.item.quantity);
 		//`Item.doPickUp()`: an ordinary pickup (not a chest opening or a shop-stand purchase) costs `pickupDelay()` turns.
 		if (this.groundItemAt(x, y) !== heapItem && heapItem.chest === undefined && !heapItem.forSale) owePickupTime(pickupDelay(heapItem.item?.sourceClass));
 	},

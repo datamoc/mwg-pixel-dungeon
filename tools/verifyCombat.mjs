@@ -109,6 +109,17 @@ export function verifyCombat(require, check) {
 		assert.deepEqual(bleedTicks, [6], 'no bleeding, no splash');
 		const bleedSource = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
 		assert.equal((bleedSource.match(/spawnBleedSplash\(this, (monster|ally)\)/g) ?? []).length, 3, 'all three non-hero tickBuffs sites draw the bleed splash');
+		//R009: `Honeypot.ShatteredPot` is its own item and every Java hook that tells a hostile Bee about its pot is wired (`scenes/dungeon/shatteredPot.ts`).
+		const potHooks = [
+			['hero/dropThrowScene.ts', /potDropped\(this, this\.hero, this\.hero, payload\.quantity\)/, 'doDrop -> dropPot(hero, hero.pos)'],
+			['hero/dropThrowScene.ts', /potDropped\(this, this\.hero, landing, 1\)/, 'onThrow -> dropPot(curUser, cell)'],
+			['hero/dropThrowScene.ts', /potDestroyed\(this, ground, ground\.item\.quantity\)/, 'Heap.explode -> destroyPot'],
+			['npcShopBlacksmith.ts', /potPickedUp\(this, this\.hero, heapItem\.item\.quantity\)/, 'doPickUp -> pickupPot(hero)'],
+		];
+		for (const [file, pattern, what] of potHooks) {
+			assert.match(readFileSync(new URL(`../src/scenes/dungeon/${file}`, import.meta.url), 'utf8'), pattern, `ShatteredPot ${what} is wired`);
+		}
+		assert.match(readFileSync(new URL('../src/items/itemKinds.ts', import.meta.url), 'utf8'), /lower === 'shatteredpot'\) return 'shatteredPot'/, 'a ShatteredPot drop is not a second honeypot');
 		const guardian = readFileSync(new URL('../src/scenes/dungeon/monsters/crystalMine.ts', import.meta.url), 'utf8');
 		assert.ok(guardian.includes("id !== 'cripple' && id !== 'doom'"), 'crumpling CrystalGuardian retains Doom');
 	});
