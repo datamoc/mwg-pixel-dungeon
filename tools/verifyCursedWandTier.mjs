@@ -74,6 +74,38 @@ assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?whil
 	'HeroShapeShift rerolls Java’s full HeroClass list when the pick is the active class');
 assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
 	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
+// Audit every Java positiveOnly branch in CursedWand.java (v3.3.8), including
+// branches whose effect is intentionally unchanged between ordinary and positive casts.
+assert.match(scene, /effect === 'burnAndFreeze'[\s\S]*?if \(!positiveOnly\)[\s\S]*?userStatus[\s\S]*?targetStatus/,
+	'BurnAndFreeze suppresses only the user-facing status in positive mode');
+assert.match(scene, /while \(positiveOnly && effect === 'randomTeleport' && !targetCanTeleport\)[\s\S]*?targetEligible && \(positiveOnly \|\| Random\.int\(2\) === 0\)/,
+	'positive RandomTeleport requires and always teleports a valid collision target');
+assert.match(scene, /dist >= 0 && dist <= 2 && \(!positiveOnly \|\| \(!creature\.isHero && !creature\.isAlly\)\)/,
+	'positive SelfOoze spares the Java ALLY alignment');
+assert.match(scene, /targetTakesDamage = positiveOnly \|\| Random\.int\(2\) === 0/,
+	'positive HealthTransfer heals the caster and damages its target');
+assert.match(scene, /!positiveOnly \|\| target\.kind === 'piranha'/,
+	'positive Levitate targets Piranhas and otherwise benefits the caster');
+assert.match(scene, /if \(positiveOnly\) \{\s*this\.hero\.buffs\['challengeArena'\]/,
+	'positive Alarm starts ChallengeArena');
+assert.match(scene, /positiveOnly && \(victim\.isHero \|\| victim\.isAlly\)/,
+	'positive LightningBolt spares the hero and allies from damage and paralysis');
+assert.match(scene, /if \(positiveOnly\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
+	'positive CurseEquipment Hexes the collision target');
+assert.match(scene, /const allowed = !positiveOnly && this\.depth > 1/,
+	'positive InterFloorTeleport uses same-floor travel');
+assert.match(scene, /effect === 'summonMonsters'[\s\S]*?if \(positiveOnly\)[\s\S]*?candidates\.slice\(0, 2\)[\s\S]*?spawnMirrorImage\(at\)/,
+	'positive SummonMonsters creates MirrorImages');
+assert.match(scene, /positiveOnly && \(victim\?\.isHero \|\| victim\?\.isAlly\)\) continue/,
+	'positive FireBall and ConeOfColors skip allied victims');
+assert.match(scene, /if \(!positiveOnly\) do \{[\s\S]{0,200}?this\.fire\.seed/,
+	'positive ForestFire keeps Regrowth and suppresses only the fire seeds');
+assert.match(scene, /if \(positiveOnly\) \{[\s\S]{0,300}?mimic\.isAlly = true/,
+	'positive Golden Mimic is allied and receives no prize');
+assert.match(scene, /harmsAllies: !positiveOnly/,
+	'positive SuperNova does not harm allies');
+assert.match(scene, /gravity\.positiveOnly && \(ch\.isHero \|\| ch\.isAlly\)/,
+	'positive GravityChaos skips the hero and allies');
 const pitfall = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
 assert.match(pitfall, /pendingPitfallIgnoreAllies\.push\(ignoreAllies\)[\s\S]*?spareAllies && \(target\.isHero \|\| target\.isAlly\)[\s\S]*?spareAllies \? \[\] : this\.heapItemsAt\(x, y\)/,
 	'positive DelayedPit skips allied characters and heaps while ordinary pitfall traps retain their drops');
