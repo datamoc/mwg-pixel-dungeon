@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runDamageModifiers, runExecuteDecision, runTalentBonuses } from '../../adapters/gameSimulation';
+import { runDamageModifiers, runExecuteDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -19,7 +19,7 @@ import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '..
 import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
-import { corruptingProcChance, friendlyProcChance, grimExecuteChance, lethalMomentumChance, kineticConserveRelease, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
+import { corruptingProcChance, friendlyProcChance, grimExecuteChance, lethalMomentumChance, kineticConserveRelease } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
 import { runState } from '../../runState';
@@ -238,7 +238,7 @@ export const attackSeamMethods = {
 		//Only Sacrificial and Displacing consume the one-shot Java proc multiplier here;
 		//keep the call lazy by branch so Polarized and unrelated affixes do not drain it.
 		const usesEnchantMultiplier = this.weaponAffix === 'sacrificial' || this.weaponAffix === 'displacing';
-		const result = resolveAttackWeaponAffixes(damage, {
+		const result = runWeaponAffixes(damage, {
 			affix: this.weaponAffix,
 			//`gearAttacker` is the hero or a delegated ShadowAlly/Rose swing (their `Weapon.proc` is the hero's); the multiplier answers Java's base 1.0 for the
 			//delegated ones through `delegatedGearSwing`.

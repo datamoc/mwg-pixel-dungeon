@@ -89,5 +89,7 @@ check('the hero talent damage chain is dispatched through the shared runtime (th
 
 check('the pre-armor damage chain is dispatched through the shared runtime', /kind: 'damage-modifiers'; damage: number; state: AttackModifierState/.test(adapter) && /case 'damage-modifiers':[\s\S]*?modifyAttackDamage\(command\.damage, command\.state\)/.test(adapter) && /return runDamageModifiers\(damage, \{/.test(seamsSrc) && !/modifyAttackDamage\(/.test(seamsSrc));
 
+check('the Polarized / Sacrificial / Displacing rolls are dispatched through the shared runtime', /kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number/.test(adapter) && /case 'weapon-affixes':[\s\S]*?resolveAttackWeaponAffixes\(command\.damage, command\.state, random\)/.test(adapter) && /runWeaponAffixes\(damage, \{/.test(seamsSrc) && !/resolveAttackWeaponAffixes\(/.test(seamsSrc));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

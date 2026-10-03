@@ -64,6 +64,7 @@ B9's coord tasks are T159 (residuals, re-filed after T18-T21 were cancelled as d
   - Progress 2026-10-03 (B6, second): the surprise and forced-hit flags (`attackFlags`) are the twelfth command type, `attack-flags`, dispatched from the top of `resolveAttackWithGear`; pinned in `test:gates`, live-checked (`tools/scratch/attack-flags-livecheck.mjs`).
   - Progress 2026-10-03 (B6, third): the hero talent damage chain (`resolveAttackTalentBonuses`) is the thirteenth command type, `talent-bonuses`, dispatched from `applyHeroTalentBonuses`.
   - Progress 2026-10-03 (B6, fourth): the pre-armor damage chain (`modifyAttackDamage`) is the fourteenth command type, `damage-modifiers`.
+  - Progress 2026-10-03 (B6, fifth): the Polarized/Sacrificial/Displacing proc rolls (`resolveAttackWeaponAffixes`) are the fifteenth command type, `weapon-affixes`.
   - Remaining: the commands not yet routed through a runtime; the inert per-runtime scheduler/random pairs
     (search, hunger, movement) still have to be reconciled with the scene's real ones, which waits for the first command
     with a real cost. What is already routed is recorded in `CLOSED.md`'s progress log.

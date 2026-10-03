@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { resolveAttackWeaponAffixes, type WeaponAffixResolution, type WeaponAffixState } from '../simulation/attackWeaponAffixes';
 import { modifyAttackDamage, type AttackModifierState } from '../simulation/attackModifiers';
 import { resolveAttackTalentBonuses, type AttackTalentResolution, type AttackTalentState } from '../simulation/attackTalentBonuses';
 import { attackFlags, attackGate, executeDecision, type AttackFlagInputs, type AttackFlags, type AttackGate, type ExecuteDecision, type ExecuteInputs, type GateDefender } from '../simulation/attackGates';
@@ -48,7 +49,8 @@ type Command =
 	| { kind: 'execute-decision'; inputs: ExecuteInputs }
 	| { kind: 'attack-flags'; inputs: AttackFlagInputs }
 	| { kind: 'talent-bonuses'; damage: number; state: AttackTalentState; randomId: number }
-	| { kind: 'damage-modifiers'; damage: number; state: AttackModifierState };
+	| { kind: 'damage-modifiers'; damage: number; state: AttackModifierState }
+	| { kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -63,7 +65,8 @@ type Event =
 	| { type: 'execute-decision-result'; decision: ExecuteDecision }
 	| { type: 'attack-flags-result'; flags: AttackFlags }
 	| { type: 'talent-bonuses-result'; resolution: AttackTalentResolution }
-	| { type: 'damage-modifiers-result'; damage: number };
+	| { type: 'damage-modifiers-result'; damage: number }
+	| { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution };
 
 interface State { last: Event | null; }
 
@@ -149,6 +152,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'damage-modifiers': {
 			const damage = modifyAttackDamage(command.damage, command.state);
 			return { state: { last: { type: 'damage-modifiers-result', damage } }, events: [{ type: 'damage-modifiers-result', damage }], status: 'ready', cost: null };
+		}
+		case 'weapon-affixes': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`weapon affix random source ${command.randomId} is no longer available`);
+			const resolution = resolveAttackWeaponAffixes(command.damage, command.state, random);
+			return { state: { last: { type: 'weapon-affixes-result', resolution } }, events: [{ type: 'weapon-affixes-result', resolution }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -295,5 +304,16 @@ export function runTalentBonuses(damage: number, state: AttackTalentState, rando
 /** Route the pre-armor damage chain (`simulation/attackModifiers.ts`: charm/spectator zeroing, weapon augment, Weapon Recharging, Ring of Force) through the shared runtime - the T60 migration's fourteenth command type. */
 export function runDamageModifiers(damage: number, state: AttackModifierState): number {
 	return (dispatch({ kind: 'damage-modifiers', damage, state: { ...state } }) as { type: 'damage-modifiers-result'; damage: number }).damage;
+}
+
+/** Route the Polarized / Sacrificial / Displacing proc rolls (`simulation/attackWeaponAffixes.ts`) through the shared runtime - the T60 migration's fifteenth command type. The random source stays behind a numeric handle. */
+export function runWeaponAffixes(damage: number, state: WeaponAffixState, random: SimulationRandom): WeaponAffixResolution {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'weapon-affixes', damage, state: { ...state }, randomId }) as { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution }).resolution;
+	} finally {
+		randomSources.delete(randomId);
+	}
 }
 
