@@ -28,9 +28,10 @@ export class SpdToolbar extends Container {
 	private readonly extras = new Container();
 	private readonly hint = new Label({ size: 8 });
 	private readonly row = new Container();
-	/** Java's `ActionIndicator`: contextual ability buttons living above the toolbar, shown only
-	 * while the ability is available. Java draws a dedicated `HeroIcon`; this uses SPD action-name
-	 * text because the port has no matching icon art. */
+	/** Java's `ActionIndicator` (`ui/ActionIndicator.java`, tag `v3.3.8`): contextual ability
+	 * buttons living above the toolbar, shown only while available. Berserk uses
+	 * `HeroIcon.BERSERK` (frame 104 from `ui/HeroIcon.java`); its name stays beside the icon
+	 * because this toolbar uses labeled buttons, while Java's indicator is icon-only. */
 	private readonly actions = new Container();
 	private readonly preparationButton: SpdButton;
 	/** Java's armor-ability button: the class armor's `AC_ABILITY` action, shown while the hero has
@@ -71,7 +72,11 @@ export class SpdToolbar extends Container {
 		this.armorAbilityButton.position.set(this.rowWidth - 110, -40);
 		this.armorAbilityButton.visible = false;
 		this.actions.addChild(this.armorAbilityButton);
-		this.berserkButton = new SpdButton({ width: 110, height: 19, text: t('actors.buffs.berserk.action_name'), onClick: () => onAction('berserk') });
+		this.berserkButton = new SpdButton({
+			width: 110, height: 19, text: t('actors.buffs.berserk.action_name'),
+			icon: new Sprite(new Texture({ source: runState.sprites.uiHeroIcons.source, frame: new Rectangle(0, 208, 16, 16) })),
+			onClick: () => onAction('berserk'),
+		});
 		this.berserkButton.position.set(this.rowWidth - 110, -61);
 		this.berserkButton.visible = false;
 		this.actions.addChild(this.berserkButton);

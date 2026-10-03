@@ -139,6 +139,9 @@ import uiBuffsUrl from './assets/ui_buffs.png';
 //a separate 256x128 16x16-cell sheet (not a scaled-up copy of ui_buffs.png's 7x7 cells)
 import uiLargeBuffsUrl from './assets/ui_large_buffs.png';
 import uiIconsUrl from './assets/ui_icons.png';
+// `HeroIcon`'s complete v3.3.8 atlas; the older bundled sheet ended at row 7 and omitted
+// the action-indicator frames (including `HeroIcon.BERSERK` at frame 104).
+import uiHeroIconsUrl from './assets/ui_hero_icons.png';
 import uiBadgesUrl from './assets/ui_badges.png';
 import uiBossHpUrl from './assets/ui_boss_hp.png';
 //title screen background/flame art, byte-for-byte from interfaces/arcs1.png, arcs2.png
@@ -225,6 +228,7 @@ const MWL_ASSET_URLS: Readonly<Record<string, string>> = {
 	'assets/ui_talent_icons.png': uiTalentIconsUrl,
 	'assets/ui_talent_button.png': uiTalentButtonUrl,
 	'assets/ui_icons.png': uiIconsUrl,
+	'assets/ui_hero_icons.png': uiHeroIconsUrl,
 	'assets/ui_large_buffs.png': uiLargeBuffsUrl,
 	'assets/ui_status_pane.png': uiStatusPaneUrl,
 	'assets/ui_toolbar.png': uiToolbarUrl,
@@ -438,6 +442,8 @@ export interface SpdSprites {
 	uiLargeBuffs: Texture;
 	/** `interfaces/icons.png` - assorted UI icons, incl. `Icons.COMPASS` at (16,72,7,5) */
 	uiIcons: Texture;
+	/** `interfaces/hero_icons.png`, the v3.3.8 16x16 `HeroIcon` atlas (action frames 104+). */
+	uiHeroIcons: Texture;
 	/** `interfaces/badges.png` - `Badges.Badge.image`-indexed 16x16 grid, 8 cols x 16 rows */
 	uiBadges: Texture;
 	/** `interfaces/boss_hp.png` - BossHealthBar's 64x16 chrome */
@@ -636,6 +642,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		uiBuffs,
 		uiLargeBuffs,
 		uiIcons,
+		uiHeroIcons,
 		uiBadges,
 		uiBossHp,
 		uiArcsBg,
@@ -757,6 +764,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		loadImage(uiBuffsUrl),
 		loadImage(uiLargeBuffsUrl),
 		loadImage(uiIconsUrl),
+		loadImage(uiHeroIconsUrl),
 		loadImage(uiBadgesUrl),
 		loadImage(uiBossHpUrl),
 		loadImage(uiArcsBgUrl),
@@ -881,6 +889,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		uiBuffs: Texture.from(uiBuffs),
 		uiLargeBuffs: Texture.from(uiLargeBuffs),
 		uiIcons: Texture.from(uiIcons),
+		uiHeroIcons: Texture.from(uiHeroIcons),
 		uiBadges: Texture.from(uiBadges),
 		uiBossHp: Texture.from(uiBossHp),
 		uiArcsBg: Texture.from(uiArcsBg),
