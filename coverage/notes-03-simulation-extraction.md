@@ -351,7 +351,7 @@ by MWL manifest objects, while frame cutting remains renderer-owned.
 The MWL build now rejects duplicate item, monster, and trait IDs and validates every monster
 roster, boss-transition, and asset reference before emitting generated files. Deterministic
 output comparison is also performed by compiling the resource tree twice; broad
-(open residual moved to `ROADMAP.md` R013)
+(open residual moved to `ROADMAP.md` R013; corrected 2026-10-03: fixed-seed Java-vs-port harnesses now cover bounded combat, loot, quest, levelgen, reward and boss seams; broader end-to-end gameplay paths, status/inventory interactions and presentation remain outside their documented scopes.)
 
 **2026-09-14:** closed a real missing-reference gap in that validation: `monsterLoot`'s `kind`
 column was not checked against the closed `GroundItemKind` set at all. `monsters.ts`'s
