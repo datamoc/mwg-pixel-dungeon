@@ -63,9 +63,10 @@ export const cursedWandCastMethods = {
 		else this.castCursedWandVeryRareEffect(cell, origin, positiveOnly);
 	},
 
-	/** `WildMagic.zapWand()` and `MindForm` set `WondrousResin.forcePositive` only around
-	 * the second cursed zap. Keep their callback chance draw separate from the inner
-	 * `cursedZap()` positive chance draw, which is still consumed even while forced. */
+	/** `WildMagic.zapWand()`, the normal Wand Warlock callback, and MindForm set
+	 * `WondrousResin.forcePositive` only around the second cursed zap. Keep their callback
+	 * chance draw separate from the inner `cursedZap()` positive chance draw, still consumed
+	 * while forced. */
 	tryResinExtraCursedZap(this: DungeonScene, target: Creature | undefined, cell: Step,
 		origin: { instanceId: string; level?: number }): boolean {
 		const level = trinketLevelOf(this, 'trinketWondrousResin');

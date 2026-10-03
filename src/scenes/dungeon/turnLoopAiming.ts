@@ -725,7 +725,7 @@ export const turnLoopAimingMethods = {
 			if (this.fireWandShot(this.wandType, zapLevel, target, chargesPerCast, undefined, (procTarget) => {
 				//`Wand.wandProc()` rolls the Warlock SoulMark before the normal Wand's
 				//`extraCurseEffectChance()` callback (`Wand.java`, tag `v3.3.8`). The Wand
-				//instance is not retained by this port, so its equipped staff identity is
+				//instance is not retained by this port, so its equipped weapon identity is
 				//the source stand-in for the bonus effect's origin.
 				this.tryResinExtraCursedZap(procTarget, target, {
 					instanceId: this.weaponInstanceId ?? this.weaponId, level: zapLevel,
