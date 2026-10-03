@@ -93,8 +93,8 @@ requires that pairing). A days-old, hundred-file tree can neither be reviewed no
 and nothing uncommitted reaches `main` - which is also what GitHub Pages deploys from, so
 uncommitted work is undeployed work. Verify first (the three steps above plus the relevant
 suites), then commit in the repo's existing message style (short imperative summary).
-Standing instruction: treat a finished unit of work as commit-ready without being asked
-each time; push/PR only when explicitly requested.
+Standing instruction (2026-10-03): commit a finished unit of work as soon as committing
+is useful, without being asked each time; push/PR only when explicitly requested.
 
 ## Browser verification workflow
 
