@@ -78,18 +78,16 @@ assert.ok(kingScene.includes('plan.arrivalDelay'), 'phase-two servants use their
 
 // Both call sites run the seam, not a second copy of the arithmetic (paths resolve
 // from the repo root, which is the documented working directory for the run line).
-for (const rel of ['src/scenes/dungeon/attackSeams.ts', 'src/scenes/dungeon/combatResolution.ts']) {
-	const site = readFileSync(join(process.cwd(), rel), 'utf8');
-	assert.ok(site.includes('dm300SuperchargeThreshold'), `${rel} delegates the threshold`);
-	assert.ok(site.includes('dm300SuperchargeEntry'), `${rel} delegates the entry`);
-	assert.ok(!site.includes('maxHp / 4 * (3 - activated)'), `no duplicated threshold in ${rel}`);
-	if (rel.endsWith('combatResolution.ts')) {
-		assert.ok(site.includes('dm300ChargeEndTurns'), 'dispatch tail delegates the charge-end clamp');
-		assert.ok(!site.includes('Math.min(dm300.dmAbilityTurns'), 'no duplicated clamp remains in the tail');
-	} else {
-		assert.ok(!site.includes('dm300ChargeEndTurns'), 'charge end lives only in the dispatch tail');
-	}
-}
+//The threshold and entry run in `runBossDamageHooks` (attackSeams.ts, called from attack()); the charge-end clamp stays in the dispatch tail (combatResolution.ts).
+const seamSite = readFileSync(join(process.cwd(), 'src/scenes/dungeon/attackSeams.ts'), 'utf8');
+assert.ok(seamSite.includes('dm300SuperchargeThreshold'), 'attackSeams.ts delegates the threshold');
+assert.ok(seamSite.includes('dm300SuperchargeEntry'), 'attackSeams.ts delegates the entry');
+assert.ok(!seamSite.includes('maxHp / 4 * (3 - activated)'), 'no duplicated threshold in attackSeams.ts');
+assert.ok(!seamSite.includes('dm300ChargeEndTurns'), 'charge end lives only in the dispatch tail');
+const tailSite = readFileSync(join(process.cwd(), 'src/scenes/dungeon/combatResolution.ts'), 'utf8');
+assert.ok(!tailSite.includes('dm300SuperchargeThreshold') && !tailSite.includes('maxHp / 4 * (3 - activated)'), 'no second copy of the threshold in combatResolution.ts');
+assert.ok(tailSite.includes('dm300ChargeEndTurns'), 'dispatch tail delegates the charge-end clamp');
+assert.ok(!tailSite.includes('Math.min(dm300.dmAbilityTurns'), 'no duplicated clamp remains in the tail');
 assert.ok(readFileSync(join(process.cwd(), 'src/scenes/dungeon/combatResolution.ts'), 'utf8')
 	.includes('dm300PylonsFinished(dm300.dmPylonsActivated ?? 0, isChallengeEnabled(\'stronger_bosses\'))'),
 	'final charge loss delegates Java totalPylonsToActivate to the shared finale gate');

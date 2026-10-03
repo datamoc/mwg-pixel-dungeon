@@ -70,8 +70,8 @@ for (const gate of ["this.regenOn() ? 0.1", 'regenOn: this.regenOn(),', 'this.he
 	assert.ok((loop + read('../src/scenes/dungeon/actorTurnsHazards.ts')).includes(gate), `regenOn gate wired: ${gate}`);
 }
 for (const [file, hook] of [
-	['../src/scenes/dungeon/combatResolution.ts', "this.lockedFloorBossDamage(defender, preHp - defender.hp, preHp - defender.hp);\n\t\tif (defender.kind === 'dm300')"],
-	['../src/scenes/dungeon/combatResolution.ts', 'this.lockedFloorBossDamage(linkKing, dealt, kingPreHp - linkKing.hp);'],
+	['../src/scenes/dungeon/attackSeams.ts', "this.lockedFloorBossDamage(defender, preHp - defender.hp, preHp - defender.hp);\n\t\tif (defender.kind === 'dm300')"],
+	['../src/scenes/dungeon/attackSeams.ts', 'this.lockedFloorBossDamage(linkKing, dealt, kingPreHp - linkKing.hp);'],
 	['../src/scenes/dungeon/panelsSingleUse.ts', "this.lockedFloorBossDamage(c, damage, preHp - c.hp);\n\t\tif (c.kind === 'tengu')"],
 	['../src/scenes/dungeon/actorTurnsHazards.ts', 'this.applyCharacterDamage(monster, dotDealt, { pierceArmor: true, cause:'],
 	['../src/items/bombEffects.ts', 'context.onBossDamageTaken?.(target, damage, previousHp - target.hp);'],

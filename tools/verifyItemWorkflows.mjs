@@ -2814,9 +2814,10 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 	assert.deepEqual([...immunityByKey.keys()].sort(), [
 		'acidic:', 'armoredStatue:', 'causticSlime:', 'demonSpawner:', 'dm100:', 'dm200:', 'dm201:',
 		'dm300:', 'goo:', 'golem:', 'necroSkeleton:', 'ninjaLog:', 'pylon:', 'piranha:', 'rotHeart:',
-		'skeleton:', 'statue:', 'succubus:', 'tengu:', 'yog:', 'yogFist:burning',
+		'skeleton:', 'statue:', 'succubus:', 'tengu:', 'ward:', 'yog:', 'yogFist:burning',
 		'yogFist:rotting', 'yogFist:rusted',
 	].sort(), 'monster immunity table covers exactly the Java-immune kinds');
+	assert.deepEqual(immunityByKey.get('ward:'), ['terror', 'vertigo'], 'WandOfWarding.Ward refuses Terror and Vertigo (the other Java immunities have no port buff id)');
 	assert.deepEqual(immunityByKey.get('ninjaLog:'), ['amok', 'bleeding', 'charm', 'poison', 'terror'], 'the NinjaLog decoy refuses terror/amok/charm plus the INORGANIC pair');
 	//2026-09-22: STATIC rows gained frost+chill, the Frost/Chill immunities
 	//Java's STATIC property carries (the table comment always promised them).

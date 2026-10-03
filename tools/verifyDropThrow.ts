@@ -35,8 +35,8 @@ const envScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/environmen
 const hazardScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/actorTurnsHazards.ts'), 'utf8');
 const bossScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/bosses/bossLogic.ts'), 'utf8');
 const blobSim = readFileSync(join(process.cwd(), 'src/simulation/environmentalBlobs.ts'), 'utf8');
-check('a blast breaks open plain chests (flag cleared, contents stay) and leaves locked/crystal/shop heaps untouched',
-	dropScene.includes("if (ground.chest === 'normal' && !ground.forSale) {")
+check('a blast breaks open plain chests and skeletons (flag cleared, contents stay) and leaves locked/crystal/remains/shop heaps untouched',
+	dropScene.includes("if ((ground.chest === 'normal' || ground.chest === 'skeleton') && !ground.forSale) {")
 	&& dropScene.includes('ground.chest = undefined;')
 	&& dropScene.includes('if (ground.chest !== undefined || ground.forSale || ground.tomb) return false;'));
 check('a landed flask hard-presses its cell before shattering (trap/grass/plant/web)',
