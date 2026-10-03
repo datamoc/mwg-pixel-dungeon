@@ -101,6 +101,7 @@ const gearState = (over) => Object.assign({ affix: null, gearAttacker: false, en
 }
 // The chain runs the seam, not a second copy of the arithmetic.
 const chain = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
+const armSeam = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 for (const name of ['blazingProcChance', 'bloomingProcChance', 'chillingProcChance', 'elasticProcChance',
 	'luckyProcChance', 'blockingProcChance', 'shockingProcChance', 'vampiricHealChance',
 	'explosiveFuseWear', 'dazzlingProcChance', 'annoyingProcChance', 'waywardProcChance',
@@ -112,7 +113,9 @@ for (const name of ['blazingProcChance', 'bloomingProcChance', 'chillingProcChan
 assert.ok(!chain.includes('(0.5 + 0.05 * level) * this.enchantProcMultiplier()'), 'no duplicated grim maxChance');
 assert.ok(!chain.includes('((Math.max(0, this.degradedLevel(this.weaponLevel)) + 5) / (Math.max(0, this.degradedLevel(this.weaponLevel)) + 25))'), 'no duplicated corrupting fraction');
 // Both curse-trio blocks (attack() and the Shockwave mirror) run the seam now.
-assert.equal(chain.split('resolveAttackWeaponAffixes(damage, {').length - 1, 2, 'both curse blocks delegate');
+//Both blocks now call `applyWeaponAffixProcs` (attackSeams.ts), which holds the single `resolveAttackWeaponAffixes(damage, {` call (BACKLOG B7).
+assert.equal(chain.split('this.applyWeaponAffixProcs(attacker, defender, gearAttacker, damage)').length - 1, 2, 'both curse blocks delegate');
+assert.equal(armSeam.split('resolveAttackWeaponAffixes(damage, {').length - 1, 1, 'the seam owns the one curse-trio call');
 assert.ok(!chain.includes('damage = Random.chance(0.5) ? Math.round(damage * 1.5) : 0'), 'no duplicated polarized coin-flip');
 assert.ok(!chain.includes('Random.chance((1 / 10) * this.enchantProcMultiplier())'), 'no duplicated sacrificial tenth');
 assert.ok(!chain.includes('Random.chance((1 / 12) * this.enchantProcMultiplier())'), 'no duplicated displacing twelfth');
@@ -123,7 +126,6 @@ const chainEnd = chain.indexOf("applyBloomingGrass(attacker, defender, level, pr
 assert.ok(chainStart !== -1 && chainEnd !== -1 && chainEnd > chainStart, 'chain bounds found');
 const region = chain.slice(chainStart, chainEnd);
 //`kineticConserveRelease` is called from `armStrikeAffix` (attackSeams.ts) since the arming block left `attack()` (BACKLOG B7).
-const armSeam = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 for (const name of ['spiritBladesFires', 'kineticConserveRelease', 'kineticOverkillStore', 'holyWeaponHitDamage']) {
 	assert.ok((name === 'kineticConserveRelease' ? armSeam : chain).includes(name), `hero blocks delegate to ${name}`);
 }

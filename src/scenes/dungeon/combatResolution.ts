@@ -21,8 +21,7 @@ import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
 import { planShockElementalArc } from '../../simulation/shockArc';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { dm300ChargeEndTurns, dm300PylonsFinished, dm300PylonEnergySeeds, dm300SuperchargeEntry, dm300SuperchargeThreshold } from '../../simulation/dm300Boss';
-import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticOverkillStore, lethalMomentumChance, luckyProcChance, resolveAttackWeaponAffixes, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
-import { simulationRandom } from '../../adapters/mwgRandom';
+import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticOverkillStore, lethalMomentumChance, luckyProcChance, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
 import { displacementProcChance, repulsionProcChance } from '../../simulation/combat';
 import { fishingSpearPiranhaDamage } from '../../simulation/fishingSpearProc';
@@ -45,7 +44,7 @@ import { canSurpriseAttack } from '../../items/strReq';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
 import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, fieryElementalSourceDamage, reigniteBuff, rollDamage, rollHit, setBleeding, stoneGlyphReduction, type Creature } from '../../combat';
 import { absorbCreatureShields } from '../../simulation/allyShields';
-import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
+import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
 import { POWER_OF_MANY_ATTACK_FACTOR, beamingRayBoostFactor, powerOfManyDamageFactor } from '../../simulation/clericSpells';
 import { addQuestScore } from '../../rankings';
@@ -446,26 +445,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//The multiplier call stays lazy by branch (only Sacrificial/Displacing roll
 		//it) so Polarized and unrelated affixes never drain the one-shot trackers.
 		//Payloads (bleed, teleport presentation) stay here, in the same order.
-		const usesEnchantMultiplier = this.weaponAffix === 'sacrificial' || this.weaponAffix === 'displacing';
-		const affixResult = resolveAttackWeaponAffixes(damage, {
-			affix: this.weaponAffix,
-			gearAttacker,
-			enchantProcMultiplier: usesEnchantMultiplier ? this.enchantProcMultiplier() : 1,
-			attackerHp: attacker.hp,
-			attackerMaxHp: attacker.maxHp,
-			defenderIsNpc: defender.isNPC === true,
-			defenderImmovable: defender.kind !== undefined && IMMOVABLE_KINDS.has(defender.kind),
-		}, simulationRandom);
-		damage = affixResult.damage;
-		if (affixResult.applySacrificialBleeding) setBleeding(attacker, Math.max(1, affixResult.sacrificialBleedAmount), 'sacrificial');
-		if (affixResult.displaceDefender) {
-			const destination = this.randomFreeCell(defender);
-			if (destination) {
-				const displaceFrom = { x: defender.x, y: defender.y };
-				this.moveTo(defender, destination);
-				this.playTeleportAppear(displaceFrom, destination, defender);
-			}
-		}
+		damage = this.applyWeaponAffixProcs(attacker, defender, gearAttacker, damage);
 		//`Stone.proc()` (`items/armor/glyphs/Stone.java`, tag `v3.3.8`): the glyph
 		//grants no armor - it replays the to-hit math (attacker accuracy vs the
 		//wearer's evasion) and turns 75% of the dodge chance into damage
@@ -1261,26 +1241,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//gate is the gear swing, not the live hero). The multiplier call stays lazy
 		//by branch so Polarized never drains the one-shot trackers. Payloads stay
 		//here, in the same order. Returns the possibly-reassigned damage.
-		const usesEnchantMultiplier = this.weaponAffix === 'sacrificial' || this.weaponAffix === 'displacing';
-		const affixResult = resolveAttackWeaponAffixes(damage, {
-			affix: this.weaponAffix,
-			gearAttacker,
-			enchantProcMultiplier: usesEnchantMultiplier ? this.enchantProcMultiplier() : 1,
-			attackerHp: attacker.hp,
-			attackerMaxHp: attacker.maxHp,
-			defenderIsNpc: defender.isNPC === true,
-			defenderImmovable: defender.kind !== undefined && IMMOVABLE_KINDS.has(defender.kind),
-		}, simulationRandom);
-		damage = affixResult.damage;
-		if (affixResult.applySacrificialBleeding) setBleeding(attacker, Math.max(1, affixResult.sacrificialBleedAmount), 'sacrificial');
-		if (affixResult.displaceDefender) {
-			const destination = this.randomFreeCell(defender);
-			if (destination) {
-				const displaceFrom = { x: defender.x, y: defender.y };
-				this.moveTo(defender, destination);
-				this.playTeleportAppear(displaceFrom, destination, defender);
-			}
-		}
+		damage = this.applyWeaponAffixProcs(attacker, defender, gearAttacker, damage);
 		return damage;
 	},
 

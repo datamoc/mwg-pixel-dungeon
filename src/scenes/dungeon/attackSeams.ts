@@ -222,7 +222,7 @@ export const attackSeamMethods = {
 	 * Sacrificial, Displacing. Verbatim move; the bleed/teleport side effects fire in
 	 * the same order relative to the damage adjustments around them.
 	 */
-	applyWeaponAffixProcs(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): number {
+	applyWeaponAffixProcs(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, damage: number): number {
 		//Polarized.proc(): real chance is a flat 1/2 - on success it amplifies to 1.5x, on
 		//failure it zeroes the hit outright (a coin-flip between "hits hard" and "whiffs"),
 		//reproduced exactly since it needs no subsystem beyond the damage value itself.
@@ -239,11 +239,10 @@ export const attackSeamMethods = {
 		const usesEnchantMultiplier = this.weaponAffix === 'sacrificial' || this.weaponAffix === 'displacing';
 		const result = resolveAttackWeaponAffixes(damage, {
 			affix: this.weaponAffix,
-			//This path only ever sees the live hero today, so the hero check preserves
-			//its current gate exactly; the T61 reunion computes the real `gearAttacker`
-			//(hero/clone/rose) here once this method takes live callers.
-			gearAttacker: attacker === this.hero,
-			enchantProcMultiplier: attacker === this.hero && usesEnchantMultiplier ? this.enchantProcMultiplier() : 1,
+			//`gearAttacker` is the hero or a delegated ShadowAlly/Rose swing (their `Weapon.proc` is the hero's); the multiplier answers Java's base 1.0 for the
+			//delegated ones through `delegatedGearSwing`.
+			gearAttacker,
+			enchantProcMultiplier: usesEnchantMultiplier ? this.enchantProcMultiplier() : 1,
 			attackerHp: attacker.hp,
 			attackerMaxHp: attacker.maxHp,
 			defenderIsNpc: defender.isNPC === true,

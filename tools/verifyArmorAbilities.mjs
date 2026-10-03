@@ -1031,7 +1031,7 @@ export function verifyArmorAbilities(require, check) {
 		//(pinned behaviorally in verifyEnchantProcChances).
 		const cursePre = /	cursedWeaponPreProcs\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?)\n	\},/.exec(res);
 		assert.ok(cursePre, 'cursedWeaponPreProcs still exists');
-		assert.ok(cursePre[1].includes('affix: this.weaponAffix'), 'the curse trio routes through the affix seam');
+		assert.ok(cursePre[1].includes('this.applyWeaponAffixProcs(attacker, defender, gearAttacker, damage)'), 'the curse trio routes through the affix seam (applyWeaponAffixProcs -> resolveAttackWeaponAffixes)');
 	});
 	check('the AfterImage decoy takes no buffs and no direct blob damage', () => {
 		//`Feint.AfterImage` (tag `v3.3.8`): `add(Buff)` returns false unconditionally and the
