@@ -402,17 +402,15 @@ Historical audit narrative (closed). Row tables live in `rows-*.md`. Closed poin
   the port still has no complete flamable map or heap-burn primitive, and `spreadFire()` retains
   those explicit gaps. This pass adds the first live slice: fire decays in place, and the
   representable grass/door cells burn out into a distinct passable `EMBERS` kind (with plants
-  removed), rather than collapsing back to `floor`. `FURROWED_GRASS`, region decorations,
-  occupant ignition is still handled only by the existing hero/monster fire pass, while ground
+  removed), rather than collapsing back to `floor`. `FURROWED_GRASS`, occupant ignition is still handled only by the existing hero/monster fire pass, while ground
   scrolls/dewdrops are destroyed, bombs detonate, and plants wither while a fire cell is active.
   Meat-to-chargrilled conversion is now ported for the compact Mystery Meat heap: active fire
   replaces it with the authored `chargrilledMeat` identity, preserving the heap and ordinary-food
-  eat path. Region decorations remain unported; ordinary fire now propagates orthogonally onto
+  eat path. At this stage, region decoration visuals/examine text remained unported; ordinary fire now propagates orthogonally onto
   representable grass/door terrain with Java's volume-4 seed. **Corrected 2026-10-01**: region
   decorations are no longer wholly unported - `gameBridge.ts` maps `REGION_DECO`/`REGION_DECO_ALT`
   to `wall` with Java's SOLID passability since 2026-09-16 and `isFireFlammableTerrain` burns the
-  sewer ones - so R010's remaining scope is their distinct sprite, the per-region examine text and
-  the flamable-model completeness. The
+  sewer ones - so R010's remaining scope became the fire flammability model; the distinct sprite and per-region examine text closed in later R010 progress entries. The
   full scoping, both sides read, is
   `tools/scratch/mwg-proposal/GEOMETRY-AND-FIRE.md`, which also corrects two claims of mine in
   ROADMAP.md: `TerrainKind.flags`/`extras` and the `Scheduler` priority are **not** in the
