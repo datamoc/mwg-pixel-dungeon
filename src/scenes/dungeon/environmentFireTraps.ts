@@ -10,6 +10,7 @@ import { HOLSTER_DURABILITY_FACTOR, ownsBag, type BagId } from '../../items/bags
 import { runSearch } from '../../adapters/searchSimulation';
 import { passiveSearchChance } from '../../simulation/search';
 import { openAlchemyRecipes } from '../../items/alchemy';
+import { potMoved } from './shatteredPot';
 import { HERO_LOCK_ID } from './hero/skeletonKeyScene';
 import { simulationRoguelike } from '../../adapters/mwgRoguelike';
 import { activateGeyserTrap as activateGeyserTrapFlow } from '../../simulation/geyserTrap';
@@ -2012,6 +2013,9 @@ export const environmentFireTrapsMethods = {
 					if (destination) {
 						this.removeGroundItem(heap);
 						this.spawnGroundItem(heap.kind, destination.x, destination.y, heap.item);
+						//`TeleportationTrap.activate()` moves the pot's bees. Java passes trap `pos`; use the heap cell
+						//instead so bees guarding a pot from an adjacent cell follow it (same correction as Gateway).
+						if (heap.item.id === 'shatteredPot') potMoved(this, { x: cx, y: cy }, destination, heap.item.quantity);
 						runState.audio.cue('teleport', 0.7);
 						spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'light');
 					}
@@ -2062,8 +2066,10 @@ export const environmentFireTrapsMethods = {
 	 * heaps are dropped on it. Stated simplifications: LARGE chars' `openSpace` shortlist has
 	 * no counterpart here (a size property exists now - `LARGE_KINDS` - but this draw still doesn't gate; everyone draws from the one shuffled list);
 	 * heap stacking collapses to one payload per cell (a blocked destination leaves the heap
-	 * where it is); `Honeypot.ShatteredPot`'s pot-link move has no counterpart (no shattered
-	 * pot item here); the TELEPORT sample/speck presentation is the shared appear effect.
+	 * where it is); the TELEPORT sample/speck presentation is the shared appear effect.
+	 * For a moved `ShatteredPot`, bees follow the heap from its actual source cell. Java's
+	 * `GatewayTrap.activate()` passes the gateway cell to `movePot(pos, telePos)` even when
+	 * the moved heap was adjacent; this port uses the heap's cell so the bee link follows it.
 	 */
 	activateGatewayTrap(this: DungeonScene, x: number, y: number): void {
 		const trapCell = this.level.index(x, y);
@@ -2110,6 +2116,8 @@ export const environmentFireTrapsMethods = {
 						this.removeGroundItem(heap);
 						this.spawnGroundItem(kind, destination.x, destination.y, item, chest, forSale);
 						if (this.groundItemAt(destination.x, destination.y)) {
+							//Java passes trap `pos` to `movePot`; use this heap cell so bees follow an adjacent pot.
+							if (item?.id === 'shatteredPot') potMoved(this, { x: cx, y: cy }, destination, item.quantity);
 							this.gatewayTelePos.set(trapCell, this.level.index(destination.x, destination.y));
 							break;
 						}
@@ -2159,7 +2167,10 @@ export const environmentFireTrapsMethods = {
 				this.removeGroundItem(heap);
 				this.spawnGroundItem(kind, lx, ly, item, chest, forSale);
 				if (!this.groundItemAt(lx, ly)) this.spawnGroundItem(kind, cx, cy, item, chest, forSale);
-				else this.playTeleportAppear({ x: cx, y: cy }, { x: lx, y: ly }, this.hero);
+				else {
+					if (item?.id === 'shatteredPot') potMoved(this, { x: cx, y: cy }, { x: lx, y: ly }, item.quantity);
+					this.playTeleportAppear({ x: cx, y: cy }, { x: lx, y: ly }, this.hero);
+				}
 			}
 		}
 	},

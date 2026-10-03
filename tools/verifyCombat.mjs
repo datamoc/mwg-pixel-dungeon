@@ -121,6 +121,13 @@ export function verifyCombat(require, check) {
 		for (const [file, pattern, what] of potHooks) {
 			assert.match(readFileSync(new URL(`../src/scenes/dungeon/${file}`, import.meta.url), 'utf8'), pattern, `ShatteredPot ${what} is wired`);
 		}
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.match(traps, /spawnGroundItem\(heap\.kind, destination\.x, destination\.y, heap\.item\);[\s\S]*?potMoved\(this, \{ x: cx, y: cy \}, destination, heap\.item\.quantity\)/,
+			'TeleportationTrap moves a shattered pot and its guarding bees');
+		assert.match(traps, /spawnGroundItem\(kind, destination\.x, destination\.y, item, chest, forSale\);[\s\S]*?potMoved\(this, \{ x: cx, y: cy \}, destination, item\.quantity\)/,
+			'GatewayTrap carries a shattered pot and its guarding bees while linking');
+		assert.match(traps, /spawnGroundItem\(kind, lx, ly, item, chest, forSale\);[\s\S]*?potMoved\(this, \{ x: cx, y: cy \}, \{ x: lx, y: ly \}, item\.quantity\)/,
+			'GatewayTrap carries a shattered pot and its guarding bees while moving heaps to its linked cell');
 		assert.match(readFileSync(new URL('../src/items/itemKinds.ts', import.meta.url), 'utf8'), /lower === 'shatteredpot'\) return 'shatteredPot'/, 'a ShatteredPot drop is not a second honeypot');
 		const guardian = readFileSync(new URL('../src/scenes/dungeon/monsters/crystalMine.ts', import.meta.url), 'utf8');
 		assert.ok(guardian.includes("id !== 'cripple' && id !== 'doom'"), 'crumpling CrystalGuardian retains Doom');
