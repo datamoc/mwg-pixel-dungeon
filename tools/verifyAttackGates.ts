@@ -1,6 +1,7 @@
 // Pins `simulation/attackGates.ts` (the extracted pre-roll gates of `Char.attack()`) and that the scene delegates to it. Run through `npm run test:gates`.
 import { readFileSync } from 'node:fs';
 import { resolveAttackTalentBonuses } from '../src/simulation/attackTalentBonuses';
+import { modifyAttackDamage } from '../src/simulation/attackModifiers';
 import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
 
 let failed = 0;
@@ -41,8 +42,11 @@ check('Sucker Punch rolls IntRange(rank, 2) only for a surprised hero hit on a t
 	const calm = resolveAttackTalentBonuses(5, { ...talentBase, suckerPunchRank: 1 }, noRandom);
 	return hit.damage === 7 && hit.usedSuckerPunch && String(rolled) === '1,2' && again.damage === 5 && calm.damage === 5;
 })());
+const mod = { charmedTowardDefender: false, defenderSpectatorFrozen: false, attackerIsHero: true, weaponAugment: null, weaponRechargingRank: 0, rechargingWindow: false, ringForceBonus: 0, monkUnarmedAttack: false };
+check('pre-armor modifiers: charm or a spectator freeze zeroes the hit, then the augment, Recharging and Ring of Force apply in that order', modifyAttackDamage(9, { ...mod, charmedTowardDefender: true }) === 0 && modifyAttackDamage(9, { ...mod, defenderSpectatorFrozen: true }) === 0
+	&& modifyAttackDamage(10, { ...mod, weaponAugment: 'damage', ringForceBonus: 2 }) === 17 && modifyAttackDamage(10, { ...mod, weaponAugment: 'speed' }) === 7 && modifyAttackDamage(10, { ...mod, ringForceBonus: 2, monkUnarmedAttack: true }) === 10 && modifyAttackDamage(10, { ...mod, attackerIsHero: false, weaponAugment: 'damage', ringForceBonus: 5 }) === 10);
 const scene = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8');
-check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && /daggerSurpriseFraction\(\{/.test(scene) && /powerAllyAttackFactor\(\{/.test(scene) && /damage = this\.applyHeroTalentBonuses\(attacker, defender, surprise, damage\)/.test(scene) && !/this\.patientStrikeReady = false/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
+check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && /daggerSurpriseFraction\(\{/.test(scene) && /powerAllyAttackFactor\(\{/.test(scene) && /damage = this\.scaleAttackDamage\(attacker, defender, damage\)/.test(scene) && !/weaponAugment === 'speed'/.test(scene) && /damage = this\.applyHeroTalentBonuses\(attacker, defender, surprise, damage\)/.test(scene) && !/this\.patientStrikeReady = false/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
 const adapter = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
 check('the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle', /kind: 'attack-gate'; defender: GateDefender; checksId: number/.test(adapter) && /case 'attack-gate':[\s\S]*?attackGate\(command\.defender, checks\)/.test(adapter) && /gateChecks\.delete\(checksId\)/.test(adapter));
 

@@ -70,7 +70,10 @@ export function verifyRings(require, check) {
 		assert.match(monk, /this\.monk\.unarmedAttack = true;[\s\S]*?return this\.attack\(this\.hero, enemy, 1, multiplier\);[\s\S]*?this\.monk\.unarmedAttack = savedUnarmedAttack;/,
 			'the Java-shaped unarmed tracker brackets the Monk attack and restores prior state');
 		const combat = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
-		assert.match(combat, /attacker === this\.hero && !this\.monk\.unarmedAttack\) damage \+= ringForceBonus/,
+		const seams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
+		assert.match(combat, /damage = this\.scaleAttackDamage\(attacker, defender, damage\)/, 'the shared hero melee path takes its pre-armor chain from scaleAttackDamage');
+		assert.match(seams, /monkUnarmedAttack: this\.monk\.unarmedAttack/, 'scaleAttackDamage hands the Monk tracker to the rule that omits the armed bonus while it is active');
+		assert.match(readFileSync(new URL('../src/simulation/attackModifiers.ts', import.meta.url), 'utf8'), /attackerIsHero && !state\.monkUnarmedAttack\) damage \+= state\.ringForceBonus/,
 			'the shared hero melee path omits armed bonus while the unarmed tracker is active');
 	});
 	check('the electricity and corrosion hero damage paths apply the Ring of Elements multiplier', () => {

@@ -29,11 +29,10 @@ import { fishingSpearPiranhaDamage } from '../../simulation/fishingSpearProc';
 import { fieryDamageHalved } from '../../simulation/buffs';
 import { UNSTABLE_DELEGATES } from '../../items/itemAffixes';
 import { shadowCloneArmorProc, shadowCloneBladeProc } from '../../simulation/rogueAbilities';
-import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '../../items/ringModifiers';
+import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
-import { assassinReachBonus, cleaveComboSeed, deathlessFuryTriggers, farsightMultiplier, shieldBatteryGain, weaponRechargingDamage } from '../../talentEffects';
-import { weaponRechargeWindow } from '../../items/artifactRecharge';
+import { assassinReachBonus, cleaveComboSeed, deathlessFuryTriggers, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
@@ -410,53 +409,10 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (mimicContact.revealWhen === 'onHit') revealMimic();
 
 		let damage = attackRoll.damage;
-		//Charm.recover()/Charm.object: an actor charmed toward this specific target
-		//does not harm it. This also makes Affection's armor-glyph charm usable by
-		//ordinary monsters, not only by the already-portable Friendly weapon path.
-		const charmedForTarget = attacker.buffs['charm'] !== undefined && this.charmTargets.get(attacker.id) === defender.id;
-		if (charmedForTarget) damage = 0;
-		//`Char.damage()` negates through `isInvulnerable()`, which a
-		//`Challenge.SpectatorFreeze` carries - frozen spectators take no attack
-		//damage, same zeroing shape as the charm line above. Bomb/trap/blast seams
-		//apply the same guard at their own `damage()` boundaries; DoTs are negated
-		//at the mob tick.
-		if (defender.buffs['spectatorFreeze'] !== undefined) damage = 0;
-		//No `Pylon` curve here: it is a `damage()` override, so it applies after every multiplier
-		//and proc below, not before them - see `applyDefenderDamageCurves`' own note.
-		//Weapon.Augment: real Java's `Augment` enum (`Weapon.java`, tag `v3.3.8`) trades damage
-		//against attack speed in both directions - `SPEED(0.7f damageFactor, 2/3f delayFactor)`,
-		//`DAMAGE(1.5f damageFactor, 5/3f delayFactor)` - not a flat "20% up, nothing down" this
-		//previously modeled (wrong numbers, and only DAMAGE's half at all). The delay half lives
-		//in `getAttackTurnCostMod()`.
-		if (attacker === this.hero && this.weaponAugment === 'speed') {
-			damage = Math.round(damage * 0.7);
-		} else if (attacker === this.hero && this.weaponAugment === 'damage') {
-			damage = Math.round(damage * 1.5);
-		}
-		//Weapon Recharging (`Hero.damageRoll()`, Duelist T2): `round(dmg*1.025 + 0.025*points)`
-		//while a Recharging-class buff is held - a melee damage multiplier, never the
-		//per-hit wand-charge refund this used to be (that shape had no Java basis at all;
-		//charges still refund through MysticalCharge/ExcessCharge/SoulSiphon below, which are
-		//real). `ArtifactRecharge` counts too in Java (`Hero.damageRoll()`, v3.3.8); the port's
-		//scene timer represents that buff and must open the same talent multiplier window.
-		//note, read before "fixing": both tags gate the Java line on `heroClass != DUELIST`
-		//- unsatisfiable alongside class-locked talents, so the port follows the evident
-		//intent (the talent-holding class) rather than the literal gate.
-		if (attacker === this.hero && this.talentRank('weapon_recharging') > 0
-			&& weaponRechargeWindow(this.hero.buffs['recharging'] !== undefined, this.artifactRechargeTurns)) {
-			damage = weaponRechargingDamage(damage, this.talentRank('weapon_recharging'));
-		}
-		//RingOfForce.armedDamageBonus(): flat +level on any armed (non-missile) melee hit -
-		//`Hero.damageRoll()` gates this on `wep instanceof MissileWeapon`, which this port already
-		//expresses the same way every other hero-only bonus here does: `attacker === this.hero`
-		//is only true for the real bump-attack call site, never `useSpecial`'s throw/shoot/zap
-		//branches (those pass a shallow copy of the hero, not the hero itself). Monk abilities
-		//temporarily carry Java's `UnarmedAbilityTracker`; `RingOfForce.fightingUnarmed()` then
-		//does not add the armed bonus (`RingOfForce.java:257-274`, `Hero.java:663-676`, v3.3.8).
-		//Java's alternate `RingOfForce.damageRoll()` branch for a genuinely missing weapon
-		//(`Hero.java:663-676`, `RingOfForce.java:82-129`) is unreachable here: `startingWeapon`
-		//is always present and there is no empty-handed equipment state.
-		if (attacker === this.hero && !this.monk.unarmedAttack) damage += ringForceBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
+		//`Charm.recover()` pairing, `Challenge.SpectatorFreeze` invulnerability, `Weapon.Augment`, Weapon Recharging and Ring of Force's armed bonus: the ordered
+		//pre-armor numeric chain in `simulation/attackModifiers.ts`, fed by `scaleAttackDamage` (the PowerOfMany factor already sits in the roll multiplier above).
+		const charmedForTarget = this.isCharmedToward(attacker, defender);
+		damage = this.scaleAttackDamage(attacker, defender, damage);
 		//`Unstable.proc()`/`Kinetic.proc()`: an Unstable weapon delegates every swing to one
 		//`Random.element` draw over `UNSTABLE_DELEGATES` (Java's `Random.oneOf(randomEnchants)`
 		//minus the documented exclusions). The pick is stashed so `heroOnHit`'s post-damage
