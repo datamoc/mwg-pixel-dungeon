@@ -1431,7 +1431,7 @@ export const coreSpawnTilesMethods = {
 		ritualSiteState.ritualPos = -1;
 		const ported = this.miningBranchActive
 			? miningBranchFloor(this.runSeedLong, this.depth, this.blacksmithQuestType, isChallengeEnabled('darkness'))
-			: isPortedDepth(this.depth) ? withLevelGenTrinkets(this, () => portedFloor(this.runSeedLong, this.depth, isChallengeEnabled('stronger_bosses'))) : null;
+			: isPortedDepth(this.depth) ? withLevelGenTrinkets(this, () => portedFloor(this.runSeedLong, this.depth, isChallengeEnabled('stronger_bosses'), isChallengeEnabled('no_scrolls'))) : null;
 		this.portedFloorActive = ported !== null;
 		this.portedPaint = ported?.paint ?? null;
 		//`HallsBossLevel.seal()` persists in Java's own saved map; this port regenerates paint

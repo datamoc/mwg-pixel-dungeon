@@ -94,7 +94,7 @@ function decorate(level: PaintLevel, rooms: Room[]): void {
 }
 
 /** `CavesLevel.painter()`: `.setWater(WATER ? 0.85 : 0.30, 6).setGrass(GRASS ? 0.65 : 0.15, 3)`. */
-export function paintCavesLevel(rooms: Room[], depth: number, feeling: number | null = null): PaintLevel {
+export function paintCavesLevel(rooms: Room[], depth: number, feeling: number | null = null, initialItemsToSpawn: readonly string[] = []): PaintLevel {
 	setGeneratorDepth(depth);
 	return paintLevel(
 		rooms, depth,
@@ -103,5 +103,6 @@ export function paintCavesLevel(rooms: Room[], depth: number, feeling: number | 
 		{ n: nTraps(depth), table: trapTable() },
 		decorate,
 		feeling,
+		initialItemsToSpawn,
 	);
 }

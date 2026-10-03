@@ -76,7 +76,7 @@ function decorate(level: PaintLevel, _rooms: Room[]): void {
  * not before `initRooms()` as an earlier research pass on this port mistakenly noted - confirmed
  * against the real `RegularLevel.java:92-109` source directly).
  */
-export function paintSewerLevel(rooms: Room[], depth: number, feeling: number | null = null): PaintLevel {
+export function paintSewerLevel(rooms: Room[], depth: number, feeling: number | null = null, initialItemsToSpawn: readonly string[] = []): PaintLevel {
 	// `Generator`'s floorSet/`Gold.random()` arithmetic reads `Dungeon.depth`; this port passes it
 	// explicitly once per floor instead of having a global Dungeon object.
 	setGeneratorDepth(depth);
@@ -88,6 +88,7 @@ export function paintSewerLevel(rooms: Room[], depth: number, feeling: number | 
 		{ n: nTraps(depth), table: trapTable(depth) },
 		decorate,
 		feeling,
+		initialItemsToSpawn,
 	);
 }
 

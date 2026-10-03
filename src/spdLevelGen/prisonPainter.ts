@@ -84,7 +84,7 @@ function decorate(level: PaintLevel, rooms: Room[]): void {
 
 /** `PrisonLevel.painter()`: `.setWater(WATER ? 0.90 : 0.30, 4).setGrass(GRASS ? 0.80 : 0.20, 3)`.
  *  Note the WATER-feeling fill is 0.90 here against Sewers' 0.85. */
-export function paintPrisonLevel(rooms: Room[], depth: number, feeling: number | null = null): PaintLevel {
+export function paintPrisonLevel(rooms: Room[], depth: number, feeling: number | null = null, initialItemsToSpawn: readonly string[] = []): PaintLevel {
 	setGeneratorDepth(depth);
 	return paintLevel(
 		rooms, depth,
@@ -93,5 +93,6 @@ export function paintPrisonLevel(rooms: Room[], depth: number, feeling: number |
 		{ n: nTraps(depth), table: trapTable() },
 		decorate,
 		feeling,
+		initialItemsToSpawn,
 	);
 }

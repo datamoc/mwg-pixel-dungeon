@@ -15,6 +15,8 @@ export interface GroundPlacementContext {
 	upgradeScrollDrops: number;
 	/** `Dungeon.LimitedDrops.TRINKET_CATA.dropped()`: one catalyst per run. */
 	trinketCatalystDropped: boolean;
+	/** Ported branch-0 levels already ran Java's `Level.create()` queue before painting. */
+	levelCreationQueueHandled?: boolean;
 	/** Queue the floor's catalyst like `Level.addItemToSpawn(new TrinketCatalyst())`. */
 	placeTrinketCatalyst(): void;
 	/** `MimicTooth.mimicChanceMultiplier()` (1 with none): scales the chest and golden mimic chances. */
@@ -42,10 +44,9 @@ export interface GroundPlacementContext {
  */
 export function placeGroundItems(context: GroundPlacementContext): { upgradeScrollDrops: number; trinketCatalystDropped: boolean } {
 	let catalystDropped = context.trinketCatalystDropped;
-	//`Level.create()` (`Level.java:250-253`): `Dungeon.trinketCataNeeded()` - one catalyst on floors 1-3, `1/(4-depth)` per floor.
-	//Java rolls it before the floor's rooms are painted so a prize room can claim it; the port places it after the ordinary
-	//heaps (a stated reduction, see the trinket row in `PORT_COVERAGE.md`).
-	if (trinketCatalystRollNeeded(context.depth, catalystDropped, (bound) => Random.int(bound))) {
+	//Fallback for levels without the ported `Level.create()` queue. Ported branch-0 floors roll this
+	//before room painting so prize rooms can claim it; floors on other paths keep the post-paint roll.
+	if (!context.levelCreationQueueHandled && trinketCatalystRollNeeded(context.depth, catalystDropped, (bound) => Random.int(bound))) {
 		catalystDropped = true;
 		context.placeTrinketCatalyst();
 	}
@@ -123,7 +124,7 @@ export function placeGroundItems(context: GroundPlacementContext): { upgradeScro
 	const floorThisSet = context.depth % 5;
 	const scrollsLeft = 3 - (context.upgradeScrollDrops - Math.floor(context.depth / 5) * 3);
 	let upgradeScrollDrops = context.upgradeScrollDrops;
-	if (scrollsLeft > 0 && Random.int(5 - floorThisSet) < scrollsLeft) {
+	if (!context.levelCreationQueueHandled && scrollsLeft > 0 && Random.int(5 - floorThisSet) < scrollsLeft) {
 		upgradeScrollDrops++;
 		if (!context.noScrolls || upgradeScrollDrops % 2 !== 0) context.placeUpgradeScroll();
 	}

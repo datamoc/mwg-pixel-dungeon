@@ -31,7 +31,7 @@ export const Feeling = { CHASM: 0, WATER: 1, GRASS: 2, DARK: 3, LARGE: 4, TRAPS:
  * before anything else in `paint()` (`rooms` is never null in this port's flow, so the
  * null-rooms/pre-initialized-level branch is out of scope).
  */
-export function layoutAndCreateLevel(rooms: Room[], feeling: number | null = null, paddingOverride?: number): PaintLevel {
+export function layoutAndCreateLevel(rooms: Room[], feeling: number | null = null, paddingOverride?: number, initialItemsToSpawn: readonly string[] = []): PaintLevel {
 	// `padding(level)`: 1, 2 on a chasm floor; `MiningLevelPainter` overrides it to a flat 3.
 	const padding = paddingOverride ?? (feeling === Feeling.CHASM ? 2 : 1);
 	let leftMost = Infinity, topMost = Infinity;
@@ -48,7 +48,7 @@ export function layoutAndCreateLevel(rooms: Room[], feeling: number | null = nul
 
 	// `Level.setSize()` fills with CHASM rather than WALL on a chasm floor - see PaintLevel's
 	// constructor.
-	const level = new PaintLevel(rightMost + 1, bottomMost + 1, feeling === Feeling.CHASM ? Terrain.CHASM : Terrain.WALL);
+	const level = new PaintLevel(rightMost + 1, bottomMost + 1, feeling === Feeling.CHASM ? Terrain.CHASM : Terrain.WALL, initialItemsToSpawn);
 	level.feeling = feeling;
 	return level;
 }
@@ -564,8 +564,9 @@ export function paintLevel(
 	traps: { n: number; table: TrapTable },
 	decorate: (level: PaintLevel, rooms: Room[]) => void,
 	feeling: number | null = null,
+	initialItemsToSpawn: readonly string[] = [],
 ): PaintLevel {
-	const level = layoutAndCreateLevel(rooms, feeling);
+	const level = layoutAndCreateLevel(rooms, feeling, undefined, initialItemsToSpawn);
 
 	// `Random.shuffle(rooms)` mutates Java's list IN PLACE, and every later stage
 	// (`paintDoors`/`paintWater`/`paintGrass`/`paintTraps`/`decorate`) then iterates that SAME

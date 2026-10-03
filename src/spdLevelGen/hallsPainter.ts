@@ -68,7 +68,7 @@ function decorate(level: PaintLevel, rooms: Room[]): void {
  * `Random.NormalIntRange` roll - see `sewerPainter.ts`'s `paintSewerLevel` doc comment for the
  * exact RNG-ordering rationale this mirrors.
  */
-export function paintHallsLevel(rooms: Room[], depth: number, feeling: number | null = null): PaintLevel {
+export function paintHallsLevel(rooms: Room[], depth: number, feeling: number | null = null, initialItemsToSpawn: readonly string[] = []): PaintLevel {
 	setGeneratorDepth(depth);
 	return paintLevel(
 		rooms, depth,
@@ -77,5 +77,6 @@ export function paintHallsLevel(rooms: Room[], depth: number, feeling: number | 
 		{ n: nTraps(depth), table: trapTable() },
 		decorate,
 		feeling,
+		initialItemsToSpawn,
 	);
 }

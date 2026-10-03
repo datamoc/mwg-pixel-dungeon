@@ -19,6 +19,7 @@ const ITEM_CLASS_OF_KIND: Record<string, 'potion' | 'scroll' | 'stone'> = {
 	potionOfLevitation: 'potion', potionOfLiquidFlame: 'potion', potionOfFrost: 'potion',
 	potionOfInvisibility: 'potion', potionOfHaste: 'potion', potionOfPurity: 'potion',
 	potionOfStrength: 'potion', // Potion.class isInstance also hits Strength (lab prize names it)
+	ScrollOfUpgrade: 'scroll',
 };
 
 /** `Terrain.java`'s real int constants (only the ones any of the 14 ported rooms touch). */
@@ -118,8 +119,9 @@ export class PaintLevel {
 	 *  because room `paint()`s read it via `Level.tunnelTile()`, not only the painter stages. */
 	feeling: number | null = null;
 
-	constructor(readonly w: number, readonly h: number, backgroundTerrain: number = Terrain.WALL) {
+	constructor(readonly w: number, readonly h: number, backgroundTerrain: number = Terrain.WALL, initialItemsToSpawn: readonly string[] = []) {
 		this.map = new Int32Array(w * h).fill(backgroundTerrain);
+		this.itemsToSpawn.push(...initialItemsToSpawn);
 	}
 
 	width(): number { return this.w; }
@@ -217,7 +219,8 @@ export class PaintLevel {
 	 * the Java class (`'potion'`, `'scroll'`, `'stone'`), matched against the queued kind's prefix.
 	 */
 	findPrizeItemOfClass(cls: 'potion' | 'scroll' | 'stone'): string | null {
-		const idx = this.itemsToSpawn.findIndex(k => ITEM_CLASS_OF_KIND[k] === cls);
+		const idx = this.itemsToSpawn.findIndex(k => (ITEM_CLASS_OF_KIND[k]
+			?? Object.entries(ITEM_CLASS_OF_KIND).find(([kind]) => kind.toLowerCase() === k.toLowerCase())?.[1]) === cls);
 		if (idx < 0) return null;
 		return this.itemsToSpawn.splice(idx, 1)[0];
 	}

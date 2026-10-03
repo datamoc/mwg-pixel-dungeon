@@ -61,7 +61,9 @@ export const TRINKET_CATALYST_COST = 6;
 /** `WndTrinket.NUM_TRINKETS`: how many trinkets a catalyst offers. */
 export const TRINKET_CATALYST_OFFERS = 4;
 
-/** `Dungeon.trinketCataNeeded()` (`Dungeon.java:584-587`): one catalyst on floors 1-3, `1/(4-depth)` per floor. */
+/** `Dungeon.trinketCataNeeded()` (`Dungeon.java:584-587`): `depth < 5 && !dropped && Random.Int(4-depth) == 0`.
+ *  Floors 1-3 have chances 1/3, 1/2 and 1/1; floor 4 also returns true because this port's Java
+ *  RNG wrapper returns 0 for a non-positive bound, matching SPD's Random.Int(max <= 1) behavior. */
 export function trinketCatalystRollNeeded(depth: number, alreadyDropped: boolean, roll: (bound: number) => number): boolean {
 	return depth < 5 && !alreadyDropped && roll(4 - depth) === 0;
 }

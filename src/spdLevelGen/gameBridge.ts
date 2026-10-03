@@ -44,6 +44,7 @@ import { resetShopRunState } from '../items/shopItems';
 import { generateBossFloor } from './bossLevels';
 import { paintCaveRoom } from './rooms/standard/caveRoom';
 import { paintStandaloneTerrain } from './regularPainter';
+import { freshLevelCreationDropState, queueLevelCreationItems, type LevelCreationDropState } from './levelCreationQueue';
 
 /**
  * `main.ts`'s nine terrain kinds, by name. `main.ts` owns the numeric codes (its `WALL`/
@@ -240,6 +241,8 @@ export interface PortedFloor {
 	attempts?: number;
 	/** the untranslated grid, so callers can inspect what the mapping dropped */
 	paint: PaintLevel;
+	/** `Dungeon.LimitedDrops` counters after this floor's `Level.create()` pre-paint queue. */
+	levelCreationDropState?: LevelCreationDropState;
 }
 
 // **** run-level state and per-run floor cache ****
@@ -248,7 +251,9 @@ interface RunCache {
 	seed: bigint;
 	/** `CavesBossLevel`'s arena water/trap scatter depends on the Stronger Bosses challenge. */
 	strongerBosses: boolean;
-	floors: Map<number, { paint: PaintLevel; rooms: Room[]; feeling: number | null; attempts?: number }>;
+	noScrolls: boolean;
+	levelCreationDropState: LevelCreationDropState;
+	floors: Map<number, { paint: PaintLevel; rooms: Room[]; feeling: number | null; attempts?: number; levelCreationDropState: LevelCreationDropState }>;
 }
 
 let run: RunCache | null = null;
@@ -269,7 +274,7 @@ function resetRunState(seed: bigint): void {
 }
 
 /** One floor, generated exactly as the harness does: push the floor seed, build, paint, pop. */
-function generateFloor(seed: bigint, depth: number, strongerBosses: boolean) {
+function generateFloor(seed: bigint, depth: number, strongerBosses: boolean, noScrolls: boolean, dropState: LevelCreationDropState) {
 	if (depth === 10 || depth === 15 || depth === 20 || depth === 25 || depth === 26) {
 		// Boss floors also run inside Java's per-floor `Random` stream now, so the Caves arena's
 		// `Patch.generate` water/trap scatter is deterministic. Push/pop keeps the shared stream
@@ -279,7 +284,7 @@ function generateFloor(seed: bigint, depth: number, strongerBosses: boolean) {
 			//The run seed rides along for `addCagesToCells()`: depth 10's cage scatter runs
 			//on its own `seedCurDepth()` substream (see `paintPrisonCages`), which needs the
 			//run seed Java's `Dungeon.seedCurDepth()` derives from - not the floor seed above.
-			return generateBossFloor(depth, strongerBosses, seed);
+			return { ...generateBossFloor(depth, strongerBosses, seed), levelCreationDropState: { ...dropState } };
 		} finally {
 			SpdRandom.popGenerator();
 		}
@@ -295,14 +300,16 @@ function generateFloor(seed: bigint, depth: number, strongerBosses: boolean) {
 	entranceRoomContext.branchSeed = floorSeed;
 	SpdRandom.pushGenerator(floorSeed);
 	try {
+		const bossLevel = depth === 5 || depth === 10 || depth === 15 || depth === 20 || depth === 25 || depth === 26;
+		const initialItemsToSpawn = queueLevelCreationItems(depth, bossLevel, noScrolls, dropState);
 		const { rooms, feeling, attempts } = buildRoomGraph(depth, seed);
 		const paint = depth === 5 ? paintSewerBossLevel(rooms, depth)
-			: depth <= 5 ? paintSewerLevel(rooms, depth, feeling)
-			: depth <= 10 ? paintPrisonLevel(rooms, depth, feeling)
-			: depth <= 14 ? paintCavesLevel(rooms, depth, feeling)
-			: depth <= 19 ? paintCityLevel(rooms, depth, feeling)
-			: paintHallsLevel(rooms, depth, feeling);
-		return { paint, rooms, feeling, attempts };
+			: depth <= 5 ? paintSewerLevel(rooms, depth, feeling, initialItemsToSpawn)
+			: depth <= 10 ? paintPrisonLevel(rooms, depth, feeling, initialItemsToSpawn)
+			: depth <= 14 ? paintCavesLevel(rooms, depth, feeling, initialItemsToSpawn)
+			: depth <= 19 ? paintCityLevel(rooms, depth, feeling, initialItemsToSpawn)
+			: paintHallsLevel(rooms, depth, feeling, initialItemsToSpawn);
+		return { paint, rooms, feeling, attempts, levelCreationDropState: { ...dropState } };
 	} finally {
 		SpdRandom.popGenerator();
 	}
@@ -343,18 +350,18 @@ function generateMiningBranch(seed: bigint, depth: number, questType: Blacksmith
  * region floor-only. Idempotent; `portedFloor` calls it too, so live-game behavior is
  * unchanged whichever entry runs first.
  */
-export function primeRunState(seed: bigint, strongerBosses = false): void {
-	if (!run || run.seed !== seed || run.strongerBosses !== strongerBosses) {
+export function primeRunState(seed: bigint, strongerBosses = false, noScrolls = false): void {
+	if (!run || run.seed !== seed || run.strongerBosses !== strongerBosses || run.noScrolls !== noScrolls) {
 		resetRunState(seed);
-		run = { seed, strongerBosses, floors: new Map() };
+		run = { seed, strongerBosses, noScrolls, levelCreationDropState: freshLevelCreationDropState(), floors: new Map() };
 	}
 }
 
-export function portedFloor(seed: bigint, depth: number, strongerBosses = false): PortedFloor {
+export function portedFloor(seed: bigint, depth: number, strongerBosses = false, noScrolls = false): PortedFloor {
 	if (!isPortedDepth(depth)) {
 		throw new Error(`portedFloor: depth ${depth} is not one of the ported depths (${PORTED_DEPTHS.join(', ')})`);
 	}
-	primeRunState(seed, strongerBosses);
+	primeRunState(seed, strongerBosses, noScrolls);
 	if (!run) throw new Error('portedFloor: run state missing after prime');
 	for (const d of PORTED_DEPTHS) {
 		if (d > depth) break;
@@ -365,12 +372,14 @@ export function portedFloor(seed: bigint, depth: number, strongerBosses = false)
 			//floor built after a jump, or a first visit to a floor generated ahead of time, got another floor's ritual site
 			//and crashed on a marker that does not fit its grid - found by tools/verifySaveLoad.mjs).
 			ritualSiteState.ritualPos = -1;
-			run.floors.set(d, generateFloor(seed, d, strongerBosses));
+			run.floors.set(d, generateFloor(seed, d, strongerBosses, noScrolls, run.levelCreationDropState));
+			run.levelCreationDropState = { ...run.floors.get(d)!.levelCreationDropState };
 			ritualPosByDepth.set(d, ritualSiteState.ritualPos);
 		}
 	}
 	const floor = run.floors.get(depth)!;
 	const ported = extract(floor.paint, floor.rooms, floor.feeling, floor.attempts);
+	ported.levelCreationDropState = { ...floor.levelCreationDropState };
 	const ritualPos = ritualPosByDepth.get(depth);
 	if (ritualPos !== undefined && ritualPos >= 0) ported.ritualPos = ritualPos;
 	return ported;

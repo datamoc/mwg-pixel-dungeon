@@ -1559,7 +1559,7 @@ export const npcShopBlacksmithMethods = {
 			largeFeeling: (this.portedPaint?.feeling === 4) || genericLargeFeeling(this.runSeedLong, this.depth),
 			darknessChallenge: isChallengeEnabled('darkness'),
 			upgradeScrollDrops: this.upgradeScrollDrops,
-			trinketCatalystDropped: this.trinketCatalystDropped,
+			trinketCatalystDropped: this.trinketCatalystDropped, levelCreationQueueHandled: this.portedFloorActive,
 			placeTrinketCatalyst: () => this.placeQueuedPortedItem('TrinketCatalyst', this.level.rooms),
 			mimicMultiplier: mimicChanceMultiplier(trinketLevelOf(this, 'trinketMimicTooth')),
 			spyglassExtraLootChance: spyglassExtraLootChance(trinketLevelOf(this, 'trinketCrackedSpyglass')),
