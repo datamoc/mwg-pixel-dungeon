@@ -149,7 +149,8 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		assert.match(death, /for \(const \[dx, dy\] of SKELETON_BONE_NEIGHBOURS\)/);
 		assert.match(death, /shieldOfLightRange\(this\.talentRank\('shield_of_light'\)\)/);
 		assert.match(death, /raw -= this\.subclass\(\) === 'paladin' \? 6 : 2/);
-		assert.match(death, /skeletonBoneEarthrootDamage\(raw, blocked\)/);
+		assert.match(death, /absorbEarthrootArmor\(this\.earthrootArmor\.level, raw/);
+		assert.match(death, /skeletonBoneEarthrootDamage\(raw, raw - absorbed\.damage\)/);
 		assert.match(death, /heroAbsorb: \{ skipEarthroot: true, skipHolyWard: true \}/);
 		assert.match(death, /this\.applyCharacterDamage\(target, damage, \{ pierceArmor: true, cause: 'foe', skipAura: true, deferKill: true/);
 		const damageBoundary = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');

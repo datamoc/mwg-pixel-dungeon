@@ -77,12 +77,12 @@ export const deathSaveRefreshMethods = {
 			//each target's plant pool here. The hero's common boundary is told to skip its
 			//single-hit Earthroot pass after this Java-specific double application.
 			if (target.isHero && this.earthrootArmor) {
-				if (this.earthrootArmor.pos !== this.level.index(target.x, target.y)) this.earthrootArmor = null;
-				else if (raw > 0) {
-					const blocked = Math.min(raw, this.earthrootBlocking());
-					this.earthrootArmor.level -= blocked;
-					raw = skeletonBoneEarthrootDamage(raw, blocked);
-					if (this.earthrootArmor.level <= 0) this.earthrootArmor = null;
+				const moved = this.earthrootArmor.pos !== this.level.index(target.x, target.y);
+				if (moved || raw > 0) {
+					const absorbed = absorbEarthrootArmor(this.earthrootArmor.level, raw, this.earthrootBlocking(), moved);
+					if (absorbed.level === null) this.earthrootArmor = null;
+					else this.earthrootArmor.level = absorbed.level;
+					if (absorbed.damage !== raw) raw = skeletonBoneEarthrootDamage(raw, raw - absorbed.damage);
 				}
 			} else if (!target.isHero && target.earthrootArmorLevel !== undefined) {
 				const absorbed = absorbEarthrootArmor(target.earthrootArmorLevel, raw,
