@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runRepulsionDecision, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -13,7 +13,6 @@ import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
 import { dm300SuperchargeEntry, dm300SuperchargeThreshold } from '../../simulation/dm300Boss';
 import { planShockElementalArc } from '../../simulation/shockArc';
-import { repulsionProcChance } from '../../simulation/combat';
 import { UNSTABLE_DELEGATES } from '../../items/itemAffixes';
 import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, trinityBodyGlyphActive } from '../../simulation/clericSpells';
@@ -726,9 +725,9 @@ export const attackSeamMethods = {
 		if ((defender.isHero || cloneDefenderGate) && ((this.armorGlyphActive(defender) && this.armorGlyph === 'repulsion') || (defender.isHero && this.trinityBodyGlyphIs('repulsion'))) && attacker.hp > 0
 			&& Roguelike.chebyshevDistance(attacker, defender) <= 1) {
 			const level = this.degradedLevel(this.armorLevel);
-			const procChance = repulsionProcChance(level, this.armorProcMultiplier(defender));
-			if (Random.chance(procChance)) {
-				const power = Math.round(2 * Math.max(1, procChance));
+			const repulsion = runRepulsionDecision(level, this.armorProcMultiplier(defender), simulationRandom);
+			if (repulsion.proc) {
+				const power = repulsion.power;
 				const dx = Math.sign(attacker.x - defender.x);
 				const dy = Math.sign(attacker.y - defender.y);
 				for (let step = 0; step < power; step++) {

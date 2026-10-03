@@ -4,7 +4,7 @@ import { resolveAttackTalentBonuses } from '../src/simulation/attackTalentBonuse
 import { modifyAttackDamage } from '../src/simulation/attackModifiers';
 import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, attackFlags, executeDecision, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
 import { preparationCanKo } from '../src/simulation/preparation';
-import { defenderGlyphDecision } from '../src/simulation/attackGlyphs';
+import { defenderGlyphDecision, repulsionDecision } from '../src/simulation/attackGlyphs';
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
@@ -121,6 +121,9 @@ check('the LifeLink share and the Endure bonus are dispatched through the shared
 
 check('postCurveAbsorbs: Earthroot takes min(damage, blocking) and detaches when spent or moved, then a non-adjacent PhantomPiranha hit is halved (rounded)', (() => { const e = { level: 20, blocking: 5, moved: false }; const a = postCurveAbsorbs({ damage: 10, earthroot: e, phantomRemote: false }); const b = postCurveAbsorbs({ damage: 10, earthroot: { ...e, level: 3 }, phantomRemote: false }); const c = postCurveAbsorbs({ damage: 10, earthroot: { ...e, moved: true }, phantomRemote: false }); const d = postCurveAbsorbs({ damage: 5, phantomRemote: true }); const f = postCurveAbsorbs({ damage: 10, earthroot: e, phantomRemote: true }); return a.damage === 5 && a.earthroot?.level === 15 && b.damage === 5 && b.earthroot?.level === null && c.damage === 10 && c.earthroot?.level === null && d.damage === 3 && d.earthroot === null && f.damage === 3 && f.earthroot?.level === 15; })());
 check('the post-curve absorbs are dispatched through the shared runtime and the seam keeps no inline copy', /kind: 'post-curve-absorbs'; inputs: PostCurveInputs/.test(adapter) && /runPostCurveAbsorbs\(\{/.test(seamsSrc) && !/absorbEarthrootArmor\(/.test(seamsSrc));
+
+check('repulsionDecision: one roll at (level+1)/(level+5) x arcana, pushing round(2 x max(1, chance)) cells only on a proc', (() => { const draws: number[] = []; const yes = { float: () => 0, normalRange: () => 0, range: () => 0, int: () => 0, chance: (p: number) => { draws.push(p); return true; } }; const no = { ...yes, chance: () => false }; const a = repulsionDecision(3, 1, yes); const b = repulsionDecision(3, 1, no); const c = repulsionDecision(0, 5, yes); return a.proc && Math.abs(draws[0]! - 4 / 8) < 1e-9 && a.power === 2 && !b.proc && b.power === 0 && c.proc && c.power === Math.round(2 * Math.max(1, (1 / 5) * 5)); })());
+check('Repulsion is dispatched through the shared runtime and the seam keeps no inline roll', /kind: 'repulsion-decision'/.test(adapter) && /runRepulsionDecision\(level/.test(seamsSrc) && !/repulsionProcChance\(/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

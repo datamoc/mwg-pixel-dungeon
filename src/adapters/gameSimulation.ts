@@ -14,6 +14,7 @@ import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
+import { repulsionDecision, type RepulsionDecision } from '../simulation/attackGlyphs';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
 import { resolveAttackWeaponAffixes, type WeaponAffixResolution, type WeaponAffixState } from '../simulation/attackWeaponAffixes';
 import { modifyAttackDamage, type AttackModifierState } from '../simulation/attackModifiers';
@@ -72,6 +73,7 @@ type Command =
 	| { kind: 'life-link-share'; role: 'subject' | 'king'; damage: number; liveSubjects: number }
 	| { kind: 'endure-bonus'; inputs: EndureInputs }
 	| { kind: 'post-curve-absorbs'; inputs: PostCurveInputs }
+	| { kind: 'repulsion-decision'; level: number; procMultiplier: number; randomId: number }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -99,6 +101,7 @@ type Event =
 	| { type: 'life-link-share-result'; share: number }
 	| { type: 'endure-bonus-result'; result: EndureResult }
 	| { type: 'post-curve-absorbs-result'; result: PostCurveResult }
+	| { type: 'repulsion-decision-result'; decision: RepulsionDecision }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -246,6 +249,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'post-curve-absorbs': {
 			const result = postCurveAbsorbs(command.inputs);
 			return { state: { last: { type: 'post-curve-absorbs-result', result } }, events: [{ type: 'post-curve-absorbs-result', result }], status: 'ready', cost: null };
+		}
+		case 'repulsion-decision': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`repulsion random source ${command.randomId} is no longer available`);
+			const decision = repulsionDecision(command.level, command.procMultiplier, random);
+			return { state: { last: { type: 'repulsion-decision-result', decision } }, events: [{ type: 'repulsion-decision-result', decision }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -484,5 +493,16 @@ export function runEndureBonus(inputs: EndureInputs): EndureResult {
 /** Route the Earthroot and PhantomPiranha absorbs (`simulation/attackSoaks.ts` `postCurveAbsorbs`) through the shared runtime - the T60 migration's twenty-sixth command type. */
 export function runPostCurveAbsorbs(inputs: PostCurveInputs): PostCurveResult {
 	return (dispatch({ kind: 'post-curve-absorbs', inputs: { ...inputs, earthroot: inputs.earthroot ? { ...inputs.earthroot } : undefined } }) as { type: 'post-curve-absorbs-result'; result: PostCurveResult }).result;
+}
+
+/** Route Repulsion's proc roll and push power (`simulation/attackGlyphs.ts` `repulsionDecision`) through the shared runtime - the T60 migration's twenty-seventh command type. The random source stays behind a numeric handle. */
+export function runRepulsionDecision(level: number, procMultiplier: number, random: SimulationRandom): RepulsionDecision {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'repulsion-decision', level, procMultiplier, randomId }) as { type: 'repulsion-decision-result'; decision: RepulsionDecision }).decision;
+	} finally {
+		randomSources.delete(randomId);
+	}
 }
 

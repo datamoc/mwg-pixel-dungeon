@@ -1,4 +1,4 @@
-import { displacementProcChance, stoneGlyphReduction } from './combat';
+import { displacementProcChance, repulsionProcChance, stoneGlyphReduction } from './combat';
 import type { SimulationRandom } from './random';
 
 /** The plain facts the defender-glyph half of `Char.attack()` reads (tag `v3.3.8`): which of the two armor glyphs the defender wears and may use, the
@@ -25,3 +25,16 @@ export function defenderGlyphDecision(i: DefenderGlyphInputs, random: Simulation
 	const displace = i.displacement && random.chance(displacementProcChance(i.procMultiplier));
 	return { damage, displace };
 }
+
+export interface RepulsionDecision { proc: boolean; power: number }
+
+/**
+ * `Repulsion.proc()` (`items/armor/glyphs/Repulsion.java`, tag `v3.3.8`): an adjacent attacker is shoved straight away with `round(2 * max(1, (level+1)/(level+5) * arcana))`
+ * cells, on a `(level+1)/(level+5) * arcana` roll. One draw; the scene performs the shove cell by cell (it stops at walls and occupants).
+ */
+export function repulsionDecision(level: number, procMultiplier: number, random: SimulationRandom): RepulsionDecision {
+	const chance = repulsionProcChance(level, procMultiplier);
+	const proc = random.chance(chance);
+	return { proc, power: proc ? Math.round(2 * Math.max(1, chance)) : 0 };
+}
+
