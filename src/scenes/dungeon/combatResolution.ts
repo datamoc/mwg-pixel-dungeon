@@ -8,6 +8,7 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
+import { shieldCascade } from '../../simulation/shieldCascade';
 import { runAttackFlags, runAttackGate, runHeroMitigation, runProcRoll } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
@@ -1291,8 +1292,6 @@ export const combatResolutionMethods: Record<string, any> = {
 		//until its stored rock amount is exhausted, before ordinary ShieldBuff layers.
 		//The port has no distinct Buff priority for RockArmor, so it drains first here;
 		//the amount and half-damage rule are retained even though EarthGuardian is not.
-		const livingEarthBlocked = Math.min(this.livingEarthArmor, Math.ceil(viscosityDamage / 2));
-		this.livingEarthArmor -= livingEarthBlocked;
 		//**Correction, 2026-09-14**: this drain order used to be justified by a
 		//"`ShieldBuff.shieldUsePriority` - BlockBuff (2) before Barrier (0)" comment (also in
 		//PORT_COVERAGE.md's Barrier row) that does not exist in real Java - grepped
@@ -1317,14 +1316,19 @@ export const combatResolutionMethods: Record<string, any> = {
 			this.sealState = sealActivate(this.sealState, size);
 			this.say(t('port.log.shield', { amount: size }), 'positive');
 		}
-		const afterLivingEarth = Math.max(0, viscosityDamage - livingEarthBlocked);
-		const blockedSeal = this.sealBarrier.absorb(afterLivingEarth);
-		const blockedBlocking = this.blockingBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal));
-		const blockedAscended = this.ascendedBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal - blockedBlocking));
-		const blockedBase = this.heroBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal - blockedBlocking - blockedAscended));
+		//How the hit splits across the pools is decided by `shieldCascade` (`simulation/shieldCascade.ts`); each take is applied with `Barrier.absorb`.
+		const takes = shieldCascade(viscosityDamage, {
+			livingEarth: this.livingEarthArmor, seal: this.sealBarrier.total, blocking: this.blockingBarrier.total,
+			ascended: this.ascendedBarrier.total, base: this.heroBarrier.total, rage: this.rageBarrier.total,
+		});
+		this.livingEarthArmor -= takes.livingEarth;
+		this.sealBarrier.absorb(takes.seal);
+		this.blockingBarrier.absorb(takes.blocking);
+		this.ascendedBarrier.absorb(takes.ascended);
+		this.heroBarrier.absorb(takes.base);
 		//`Berserk`'s shield has priority -1: every other shield is consumed first.
-		const blockedRage = this.rageBarrier.absorb(Math.max(0, afterLivingEarth - blockedSeal - blockedBlocking - blockedAscended - blockedBase));
-		const blocked = livingEarthBlocked + blockedSeal + blockedBlocking + blockedAscended + blockedBase + blockedRage;
+		this.rageBarrier.absorb(takes.rage);
+		const blocked = takes.livingEarth + takes.seal + takes.blocking + takes.ascended + takes.base + takes.rage;
 		this.wandCharges.refund(shieldBatteryGain(blocked, this.talentRank('shield_battery')));
 		const reduced = Math.max(0, viscosityDamage - blocked);
 		//`Hero.isAlive()`/`Berserk.berserking()`: a fatal blow at 100% rage with Deathless Fury starts the berserk at 0 HP instead
