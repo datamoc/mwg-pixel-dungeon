@@ -19,6 +19,20 @@ export const bonesHeapMethods = {
 	},
 
 	/**
+	 * `Heap.open()` for a TOMB (`Wraith.spawnAround(hero.pos)`, `Hero.java` 1175's TOMB cue and `shake(1, 0.5)`): a Wraith on each of the hero's four
+	 * orthogonal neighbours that is free and not solid - no sideways fallback (`spawnAt(.., allowAdjacent = false)`). The Wealth bonus is rolled by the caller.
+	 */
+	openTombHeap(this: DungeonScene, _heap: GroundItem): void {
+		runState.audio.cue('tomb', 0.6);
+		this.shakeScreen(1, 0.5);
+		for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]] as const) {
+			const x = this.hero.x + dx;
+			const y = this.hero.y + dy;
+			if (this.level.passable(x, y) && !this.creatureAt(x, y)) this.spawnWraithAt('wraith', x, y);
+		}
+	},
+
+	/**
 	 * `Heap.open()` for a skeleton/remains pile (the Wealth bonus is rolled by the caller). Not ported: the `Speck.RATTLE`
 	 * particle burst, the heap sprite's `link()`/`drop()` re-draw, and the curse particle burst - this port has no such layer.
 	 * Deviation: a hero killed by the curse is attributed to the generic `foe` cause, not Java's `Dungeon.fail(Wraith.class)`.

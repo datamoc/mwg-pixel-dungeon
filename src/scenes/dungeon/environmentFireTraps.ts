@@ -757,7 +757,7 @@ export const environmentFireTrapsMethods = {
 			const kind = portItemKind(item.kind);
 			const remainsGold = item.note?.match(/^remains:gold:(\d+)$/);
 			const fixedGold = item.note?.match(/(?:^|,)qty:(\d+)/);
-			const chest = item.note?.includes('crystalChest') ? 'crystal' : item.note?.includes('chest') ? 'normal' : undefined;
+			const chest = item.note?.includes('crystalChest') ? 'crystal' : item.note?.split(',').includes('skeleton') ? 'skeleton' : item.note?.includes('chest') ? 'normal' : undefined;
 			const payload = remainsGold || fixedGold
 				? { id: 'gold', quantity: Number((remainsGold ?? fixedGold)![1]), stackable: true, identified: true }
 				: sourceInventoryItem(item.kind, item.sourceClass, (kind) => this.newItemInstanceId(kind));

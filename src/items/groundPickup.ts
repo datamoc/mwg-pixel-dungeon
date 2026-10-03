@@ -29,6 +29,8 @@ export interface GroundPickupContext {
 	rollWealthBonusOnOpen(): void;
 	/** `Heap.open()`'s type-specific half for a skeleton/remains pile: the BONES cue and the `haunted` Wraith (see `openBonesHeap` in the scene). */
 	openBonesHeap?(heap: GroundPickupContext['item']): void;
+	/** `Heap.open()` for a TOMB (crypt / grassy grave): the TOMB cue, a small screen shake and a Wraith on every free orthogonal neighbour of the hero. */
+	openTombHeap?(heap: GroundPickupContext['item']): void;
 	setGold(amount: number): void;
 	shopPrice(item: ItemPayload): number;
 	itemName(id: string, identified: boolean, instanceId?: string): string;
@@ -126,6 +128,10 @@ export function pickupGroundItem(context: GroundPickupContext): void {
 	}
 	//`Heap.open()` for the heap types with no key: a plain CHEST, a SKELETON (1 in 20 random level items) and a REMAINS pile (the previous hero's bones). All three
 	//roll the Wealth bonus; the last two also play BONES and may be haunted (`Hero.java` 2414, `Heap.java` open/`setHauntedIfCursed`).
+	if (item.tomb) {
+		context.openTombHeap?.(item);
+		context.rollWealthBonusOnOpen();
+	}
 	if (item.chest === 'normal' || item.chest === 'skeleton' || item.chest === 'remains') {
 		if (item.chest !== 'normal') context.openBonesHeap?.(item);
 		context.rollWealthBonusOnOpen();

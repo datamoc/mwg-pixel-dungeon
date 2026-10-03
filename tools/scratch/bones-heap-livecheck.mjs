@@ -22,6 +22,13 @@ export default async (game) => {
 		s.explodeHeapEntry(sk2, new Set()); out.skeletonAfterBlast = sk2.chest ?? null;
 		c = free(); const rem2 = s.spawnGroundItem('gold', c.x, c.y, { id: 'gold', quantity: 1, identified: true }, undefined); s.markRemainsHeap(rem2);
 		s.explodeHeapEntry(rem2, new Set()); out.remainsAfterBlast = rem2.chest ?? null;
+		// 4. a tomb spawns a wraith on every free orthogonal neighbour of the hero
+		c = free(); const tomb = s.spawnGroundItem('gold', c.x, c.y, { id: 'gold', quantity: 2, identified: true }); tomb.tomb = true;
+		s.hero.x = c.x; s.hero.y = c.y;
+		const free4 = [[0,-1],[1,0],[0,1],[-1,0]].filter(([dx,dy]) => s.level.passable(c.x+dx, c.y+dy) && !s.creatureAt(c.x+dx, c.y+dy)).length;
+		const w1 = s.creatures.filter((m) => m.kind === 'wraith').length;
+		s.pickupGroundItemAt(c.x, c.y);
+		out.tombWraiths = s.creatures.filter((m) => m.kind === 'wraith').length - w1; out.tombFreeNeighbours = free4;
 		return out;
 	`);
 	console.log(JSON.stringify(r));

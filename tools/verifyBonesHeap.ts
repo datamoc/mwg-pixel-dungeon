@@ -22,5 +22,8 @@ check('Heap.explode() breaks a skeleton open like a chest but leaves remains alo
 check('both Bones placements (room pick and the Mining entrance cell) mark the heap as remains', /placeQueuedPortedItem\(item\.id, rooms, item, true\)/.test(traps) && /markRemainsHeap\(remains\)/.test(traps) && /if \(asRemains && heap\) this\.markRemainsHeap\(heap\)/.test(traps));
 check('the haunted flag survives a floor save', /tomb, haunted, hidden \}\) =>/.test(spawn) && /heap\.haunted = item\.haunted/.test(spawn));
 
+check('level-generator heaps tagged skeleton (Mass Grave room) become skeleton piles', /split\(','\)\.includes\('skeleton'\) \? 'skeleton'/.test(traps));
+check('opening a tomb (crypt / grassy grave) rolls the Wealth bonus and spawns a Wraith on each free orthogonal neighbour of the hero, with no sideways fallback', /if \(item\.tomb\) \{\s+context\.openTombHeap\?\.\(item\);\s+context\.rollWealthBonusOnOpen\(\);/.test(pickup) && /\[\[0, -1\], \[1, 0\], \[0, 1\], \[-1, 0\]\]/.test(bones) && /!this\.creatureAt\(x, y\)\) this\.spawnWraithAt\('wraith', x, y\)/.test(bones));
+
 if (failed > 0) { console.log(`verifyBonesHeap: ${failed} FAILED`); process.exit(1); }
 console.log('verifyBonesHeap: OK');

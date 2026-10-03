@@ -1745,6 +1745,7 @@ export const npcShopBlacksmithMethods = {
 			//chest position, and `tryWealthBonusDrop` no-ops without a Wealth ring.
 			rollWealthBonusOnOpen: () => this.tryWealthBonusDrop(this.hero, 1),
 			openBonesHeap: (heap) => this.openBonesHeap(heap),
+			openTombHeap: (heap) => this.openTombHeap(heap),
 			cursedKeyDistracts: () => this.cursedKeyDistracts(),
 			realKeyLockOpened: (kind) => this.realKeyLockOpened(kind),
 			//`WornKey.doPickUp()` (tag `v3.3.8`): the first pickup shows
