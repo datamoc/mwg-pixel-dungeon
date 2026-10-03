@@ -6,7 +6,7 @@ import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, attackFlags, e
 import { preparationCanKo } from '../src/simulation/preparation';
 import { defenderGlyphDecision } from '../src/simulation/attackGlyphs';
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
-import { bruteRevival, soakPools } from '../src/simulation/attackSoaks';
+import { bruteRevival, endureBonus, lifeLinkShare, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
 let failed = 0;
@@ -114,6 +114,10 @@ check('every Java bloodBurstA caller has a port site: Combo crush splash, DeathM
 check('soakPools: the King shield, then any Blocking shield, then the charged DM-300 barrier absorb before HP, each only for its owner', (() => { const base = { kind: 'rat' as string | undefined, kingShield: 5, blockShield: 3, dmBarrier: 7, damage: 10 }; const a = soakPools({ ...base, kind: 'king' }); const b = soakPools(base); const c = soakPools({ ...base, kind: 'dm300' }); const d = soakPools({ ...base, kind: 'king', damage: 4 }); return a.damage === 2 && a.kingShield === 0 && a.blockShield === 0 && a.dmBarrier === 7 && b.damage === 7 && b.kingShield === 5 && b.blockShield === 0 && c.damage === 0 && c.dmBarrier === 0 && d.damage === 0 && d.kingShield === 1 && d.blockShield === 3; })());
 check('bruteRevival: the first lethal blow on a Brute leaves HT/2+4 (ArmoredBrute HT/2+1 with a fresh decay counter); a raged Brute, a hero execute or a live Brute never revive', (() => { const base = { kind: 'brute' as string | undefined, maxHp: 20, hp: 0, hasRaged: false, heroExecuted: false }; const a = bruteRevival(base); const b = bruteRevival({ ...base, kind: 'armoredBrute' }); return a.revive && a.hp === 14 && a.armoredRageTicks === null && b.revive && b.hp === 11 && b.armoredRageTicks === 0 && !bruteRevival({ ...base, hasRaged: true }).revive && !bruteRevival({ ...base, heroExecuted: true }).revive && !bruteRevival({ ...base, hp: 3 }).revive && !bruteRevival({ ...base, kind: 'rat' }).revive; })());
 check('the soak pools and the Brute revival are dispatched through the shared runtime and the seams keep no inline copy', /kind: 'soak-pools'; inputs: SoakInputs/.test(adapter) && /kind: 'brute-revival'; inputs: BruteRevivalInputs/.test(adapter) && /case 'soak-pools':[\s\S]*?soakPools\(command\.inputs\)/.test(adapter) && /runSoakPools\(\{/.test(seamsSrc) && /runBruteRevival\(\{/.test(seamsSrc) && !/absorbShield\(/.test(seamsSrc));
+
+check('lifeLinkShare: a subject splits the hit in two with the King, the King divides by 1 + his live subjects, alone he takes it all', lifeLinkShare('subject', 7, 0) === 4 && lifeLinkShare('subject', 8, 5) === 4 && lifeLinkShare('king', 10, 3) === 3 && lifeLinkShare('king', 9, 2) === 3 && lifeLinkShare('king', 9, 0) === 9);
+check('endureBonus: nothing while the window is open or no hits are banked, then +banked per hit and the tracker closes on the last', (() => { const base = { enduring: false, hits: 2, banked: 5, damage: 10 }; const a = endureBonus(base); const b = endureBonus({ ...base, hits: 1 }); return a.damage === 15 && a.hits === 1 && !a.windowClosed && b.damage === 15 && b.hits === 0 && b.windowClosed && endureBonus({ ...base, enduring: true }).damage === 10 && endureBonus({ ...base, hits: 0 }).damage === 10; })());
+check('the LifeLink share and the Endure bonus are dispatched through the shared runtime', /kind: 'life-link-share'/.test(adapter) && /kind: 'endure-bonus'/.test(adapter) && (seamsSrc.match(/runLifeLinkShare\(/g) ?? []).length === 2 && !/Math\.ceil\(damage \/ 2\)/.test(seamsSrc) && !/Math\.ceil\(damage \/ \(live\.length/.test(seamsSrc) && /runEndureBonus\(\{/.test(readFileSync('src/scenes/dungeon/hero/weaponSpellsGear.ts', 'utf8')));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

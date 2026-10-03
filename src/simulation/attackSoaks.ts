@@ -49,3 +49,26 @@ export function bruteRevival(i: BruteRevivalInputs): BruteRevival {
 		? { revive: true, hp: Math.round(i.maxHp / 2 + 1), armoredRageTicks: 0 }
 		: { revive: true, hp: Math.round(i.maxHp / 2 + 4), armoredRageTicks: null };
 }
+
+/**
+ * `LifeLink`'s damage division (`Char.damage()`, tag `v3.3.8`): the hit is divided `ceil(dmg / (links + 1))` across the linked actors. A linked subject carries exactly one
+ * link (the King), hence `/2`; the King's divisor counts his live subjects. With no live subject the King takes the whole hit.
+ */
+export function lifeLinkShare(role: 'subject' | 'king', damage: number, liveSubjects: number): number {
+	if (role === 'subject') return Math.ceil(damage / 2);
+	return liveSubjects > 0 ? Math.ceil(damage / (liveSubjects + 1)) : damage;
+}
+
+export interface EndureInputs { enduring: boolean; hits: number; banked: number; damage: number }
+export interface EndureResult { damage: number; hits: number; windowClosed: boolean }
+
+/**
+ * `EndureTracker.damageFactor()`, once per hero attack: while the endure window is still open it does nothing; afterwards it adds the per-hit banked bonus and
+ * consumes one of the tracker's hits, closing the tracker (`windowClosed`) on the last.
+ */
+export function endureBonus(i: EndureInputs): EndureResult {
+	if (i.enduring || i.hits <= 0) return { damage: i.damage, hits: i.hits, windowClosed: false };
+	const hits = i.hits - 1;
+	return { damage: i.damage + i.banked, hits, windowClosed: hits <= 0 };
+}
+

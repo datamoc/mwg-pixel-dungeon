@@ -1,3 +1,4 @@
+import { runEndureBonus } from '../../../adapters/gameSimulation';
 import { heroWeaponStrReq } from '../strengthGear';
 import type { DungeonScene } from '../../dungeonScene';
 import { Game, Random, Roguelike } from 'mwg';
@@ -619,10 +620,10 @@ export const weaponSpellsGearMethods = {
 	 * afterwards it adds the banked-per-hit bonus and consumes one of the tracker's hits.
 	 */
 	consumeEndureBonus(this: DungeonScene, damage: number): number {
-		if (this.endureEnduring || this.endureHits <= 0) return damage;
-		this.endureHits--;
-		if (this.endureHits <= 0) this.endureTurns = 0;
-		return damage + this.endureBanked;
+		const r = runEndureBonus({ enduring: this.endureEnduring, hits: this.endureHits, banked: this.endureBanked, damage });
+		this.endureHits = r.hits;
+		if (r.windowClosed) this.endureTurns = 0;
+		return r.damage;
 	},
 
 	/**

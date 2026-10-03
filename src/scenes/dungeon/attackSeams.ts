@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runDamageModifiers, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -491,7 +491,7 @@ export const attackSeamMethods = {
 		if (defender.kind !== 'king' && !defender.isHero) {
 			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
 			if (linkKing) {
-				const share = Math.ceil(damage / 2);
+				const share = runLifeLinkShare('subject', damage, 0);
 				const dealt = doomDamage(share, linkKing);
 				const kingPreHp = linkKing.hp;
 				if (!this.deferMonsterDamage(linkKing, dealt)) {
@@ -513,7 +513,7 @@ export const attackSeamMethods = {
 		if (defender.kind === 'king' && defender.hp > 0) {
 			const live = [...this.kingLinkedAdds].filter((s) => s.hp > 0);
 			if (live.length > 0) {
-				const share = Math.ceil(damage / (live.length + 1));
+				const share = runLifeLinkShare('king', damage, live.length);
 				for (const subject of live) {
 					subject.hp -= doomDamage(share, subject);
 					if (subject.hp <= 0) this.kill(subject);

@@ -10,7 +10,7 @@ import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
 import { throwLanding } from '../simulation/throwLanding';
-import { bruteRevival, soakPools, type BruteRevival, type BruteRevivalInputs, type SoakInputs, type SoakResult } from '../simulation/attackSoaks';
+import { bruteRevival, endureBonus, lifeLinkShare, soakPools, type EndureInputs, type EndureResult, type BruteRevival, type BruteRevivalInputs, type SoakInputs, type SoakResult } from '../simulation/attackSoaks';
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
@@ -69,6 +69,8 @@ type Command =
 	| { kind: 'throw-landing'; path: Cell[]; worldId: number }
 	| { kind: 'soak-pools'; inputs: SoakInputs }
 	| { kind: 'brute-revival'; inputs: BruteRevivalInputs }
+	| { kind: 'life-link-share'; role: 'subject' | 'king'; damage: number; liveSubjects: number }
+	| { kind: 'endure-bonus'; inputs: EndureInputs }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -93,6 +95,8 @@ type Event =
 	| { type: 'throw-landing-result'; cell: Cell }
 	| { type: 'soak-pools-result'; result: SoakResult }
 	| { type: 'brute-revival-result'; result: BruteRevival }
+	| { type: 'life-link-share-result'; share: number }
+	| { type: 'endure-bonus-result'; result: EndureResult }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -228,6 +232,14 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'brute-revival': {
 			const result = bruteRevival(command.inputs);
 			return { state: { last: { type: 'brute-revival-result', result } }, events: [{ type: 'brute-revival-result', result }], status: 'ready', cost: null };
+		}
+		case 'life-link-share': {
+			const share = lifeLinkShare(command.role, command.damage, command.liveSubjects);
+			return { state: { last: { type: 'life-link-share-result', share } }, events: [{ type: 'life-link-share-result', share }], status: 'ready', cost: null };
+		}
+		case 'endure-bonus': {
+			const result = endureBonus(command.inputs);
+			return { state: { last: { type: 'endure-bonus-result', result } }, events: [{ type: 'endure-bonus-result', result }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -451,5 +463,15 @@ export function runSoakPools(inputs: SoakInputs): SoakResult {
 /** Route the Brute's first-death revival decision (`simulation/attackSoaks.ts` `bruteRevival`) through the shared runtime - the twenty-third command type. */
 export function runBruteRevival(inputs: BruteRevivalInputs): BruteRevival {
 	return (dispatch({ kind: 'brute-revival', inputs: { ...inputs } }) as { type: 'brute-revival-result'; result: BruteRevival }).result;
+}
+
+/** Route LifeLink's damage division (`simulation/attackSoaks.ts` `lifeLinkShare`) through the shared runtime - the T60 migration's twenty-fourth command type. */
+export function runLifeLinkShare(role: 'subject' | 'king', damage: number, liveSubjects: number): number {
+	return (dispatch({ kind: 'life-link-share', role, damage, liveSubjects }) as { type: 'life-link-share-result'; share: number }).share;
+}
+
+/** Route the Endure counter-attack bonus (`simulation/attackSoaks.ts` `endureBonus`) through the shared runtime - the twenty-fifth command type. */
+export function runEndureBonus(inputs: EndureInputs): EndureResult {
+	return (dispatch({ kind: 'endure-bonus', inputs: { ...inputs } }) as { type: 'endure-bonus-result'; result: EndureResult }).result;
 }
 
