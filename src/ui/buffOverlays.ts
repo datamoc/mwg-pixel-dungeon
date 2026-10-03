@@ -44,7 +44,7 @@ export const BUFF_TEXT_NEGATIVE_HIGH_CONTRAST = 0xff00ff;
  *   (Java `MonkEnergy`) shows an energy count this port's flag buff has no equivalent of.
  * Hunger states have no override either way.
  */
-const ICON_TEXT_KIND: Partial<Record<BuffId | 'hungry' | 'starving', 'flavour' | 'left'>> = {
+const ICON_TEXT_KIND: Partial<Record<BuffId | 'hungry' | 'starving' | 'sealShield', 'flavour' | 'left'>> = {
 	bless: 'flavour',
 	hex: 'flavour',
 	daze: 'flavour',
@@ -131,7 +131,7 @@ const ICON_TEXT_KIND: Partial<Record<BuffId | 'hungry' | 'starving', 'flavour' |
  * bottom-right, or `null` where Java shows none. `turns` is this port's remaining-turns
  * value (`hero.buffs[id]`), the same quantity Java's `cooldown()`/`left` holds.
  */
-export function buffIconText(id: BuffId | 'hungry' | 'starving', turns: number | undefined): string | null {
+export function buffIconText(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined): string | null {
 	const kind = ICON_TEXT_KIND[id];
 	if (!kind || turns === undefined) return null;
 	if (kind === 'flavour') return String(Math.max(0, Math.trunc(turns + 1)));
@@ -141,7 +141,7 @@ export function buffIconText(id: BuffId | 'hungry' | 'starving', turns: number |
 
 /** The text tint for a buff id - Java's `buff.type == POSITIVE ? POSITIVE : NEGATIVE`.
  * High contrast wins over colorblind where both settings are on. */
-export function buffIconTextColor(id: BuffId | 'hungry' | 'starving'): number {
+export function buffIconTextColor(id: BuffId | 'hungry' | 'starving' | 'sealShield'): number {
 	const negative = (NEGATIVE_BUFFS as ReadonlySet<string>).has(id);
 	if (highContrast()) return negative ? BUFF_TEXT_NEGATIVE_HIGH_CONTRAST : BUFF_TEXT_POSITIVE_HIGH_CONTRAST;
 	if (colorblind()) return negative ? BUFF_TEXT_NEGATIVE_COLORBLIND : BUFF_TEXT_POSITIVE_COLORBLIND;
@@ -157,7 +157,7 @@ export function buffIconTextColor(id: BuffId | 'hungry' | 'starving'): number {
  * durations, unknown values) fade nothing - Java's `Fury`/`Shadows` likewise define no
  * fade. `Berserk`'s state-fraction fade is supplied by `statusPane.ts` from rage state.
  */
-export function buffIconFade(id: BuffId | 'hungry' | 'starving', turns: number | undefined): number {
+export function buffIconFade(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined): number {
 	if (turns === undefined) return 0;
 	const duration = (BUFF_DURATION as Partial<Record<string, number>>)[id] ?? 0;
 	if (!(duration > 0) || duration >= 9999) return 0;

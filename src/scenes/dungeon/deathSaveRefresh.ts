@@ -1367,6 +1367,8 @@ export const deathSaveRefreshMethods = {
 				freerunTurns: this.momentumState.freerunTurns,
 				freerunCooldown: this.momentumState.freerunCooldown,
 			} : undefined,
+			//`BrokenSeal.WarriorShield.icon()` is `NONE` unless cooling down / shielding / negative cooldown (BrokenSeal.java 263-270).
+			sealShield: this.sealIconState(),
 			staff: this.heroClass === 'mage' ? { current: this.wandCharges.current, max: this.wandCharges.max } : null,
 			ammo: CLASS_AMMO.has(this.heroClass) ? this.ammo : null,
 			carriedCount,

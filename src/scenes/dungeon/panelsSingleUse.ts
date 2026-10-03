@@ -13,6 +13,7 @@ import { buffInfo } from '../../ui/buffInfo';
 import { recallTrackedPortId } from '../../items/scrollEffects';
 import { getCurse } from '../../items/itemCurses';
 import { showBuffInfoWindow } from '../../ui/buffInfoWindow';
+import { sealIconVisible, type SealIconState } from '../../simulation/sealShield';
 import { InventoryWindow } from '../../ui/inventoryWindow';
 import { InventoryDock } from '../../ui/inventoryDock';
 import { inventoryDocked } from '../../ui/interfaceMode';
@@ -712,6 +713,13 @@ export const panelsSingleUseMethods = {
 		this.stage.addChild(banner);
 	},
 
+	/** `BrokenSeal.WarriorShield`'s icon state, or undefined while its `icon()` is `NONE` or no seal is affixed. */
+	sealIconState(this: DungeonScene): SealIconState | undefined {
+		if (!this.armorSealed) return undefined;
+		const state = { cooldown: this.sealState.cooldown, shielding: this.sealBarrier.total, initialShield: this.sealState.initialShield };
+		return sealIconVisible(state) ? state : undefined;
+	},
+
 	/** `BuffIndicator` click -> `WndInfoBuff`: shows the clicked icon's real name/description. */
 	showBuffInfo(this: DungeonScene, buff: string): void {
 		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
@@ -737,9 +745,9 @@ export const panelsSingleUseMethods = {
 			freerunTurns: this.momentumState.freerunTurns,
 			freerunCooldown: this.momentumState.freerunCooldown,
 		} : undefined;
-		const info = buffInfo(buff as BuffId | 'hungry' | 'starving', turns,
+		const info = buffInfo(buff as BuffId | 'hungry' | 'starving' | 'sealShield', turns,
 			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : undefined,
-			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum);
+			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined);
 		if (!info) return;
 		const window = showBuffInfoWindow(info);
 		this.buffInfoOpen = window;

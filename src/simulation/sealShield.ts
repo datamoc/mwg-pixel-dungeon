@@ -7,6 +7,50 @@
 
 export const SEAL_COOLDOWN_START = 150;
 
+/**
+ * The status-pane face of `WarriorShield` (`BrokenSeal.java` 263-315, tag `v3.3.8`): `icon()` shows `SEAL_SHIELD` only while cooling down,
+ * shielding or on a negative cooldown; `tintIcon()` dims a cooling-down icon with no shield (brightness 0.3); `iconFadePercent()` drains with
+ * the shield used up, else with the cooldown; `iconTextDisplay()` is the shield left, else the cooldown. Pure, so the pane and the buff info
+ * window read one answer.
+ */
+export interface SealIconState {
+	cooldown: number;
+	shielding: number;
+	initialShield: number;
+}
+
+export function sealIconVisible(s: SealIconState): boolean {
+	return s.cooldown > 0 || s.shielding > 0 || s.cooldown < 0;
+}
+
+/** `tintIcon()`: 'dim' while cooling down with the shield gone, 'invert' on a negative cooldown, else untouched. */
+export function sealIconTint(s: SealIconState): 'dim' | 'invert' | 'none' {
+	if (s.cooldown > 0 && s.shielding === 0) return 'dim';
+	if (s.cooldown < 0) return 'invert';
+	return 'none';
+}
+
+export function sealIconFade(s: SealIconState): number {
+	const gate = (v: number) => Math.min(1, Math.max(0, v));
+	if (s.shielding > 0) return gate(1 - s.shielding / Math.max(1, s.initialShield));
+	if (s.cooldown > 0) return gate(s.cooldown / SEAL_COOLDOWN_START);
+	if (s.cooldown < 0) return gate((SEAL_COOLDOWN_START + s.cooldown) / SEAL_COOLDOWN_START);
+	return 0;
+}
+
+export function sealIconText(s: SealIconState): string {
+	if (s.shielding > 0) return String(Math.trunc(s.shielding));
+	if (s.cooldown > 0 || s.cooldown < 0) return String(s.cooldown);
+	return '';
+}
+
+/** `desc()`: which of the three messages applies, with its arguments (`{0}` shield, `{1}` cooldown; the others take the cooldown as `{0}`). */
+export function sealDescription(s: SealIconState): { key: 'desc_active' | 'desc_negative_cooldown' | 'desc_cooldown'; args: Record<string, number> } {
+	if (s.shielding > 0) return { key: 'desc_active', args: { 0: Math.trunc(s.shielding), 1: s.cooldown } };
+	if (s.cooldown < 0) return { key: 'desc_negative_cooldown', args: { 0: s.cooldown } };
+	return { key: 'desc_cooldown', args: { 0: s.cooldown } };
+}
+
 export interface SealState {
 	cooldown: number;
 	turnsSinceEnemies: number;

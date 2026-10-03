@@ -3,6 +3,7 @@ import { Bar, Label, NinePatch } from 'mwg';
 import { SPD_TITLE_COLOR } from './spdTheme';
 import { buffIconFade, buffIconText, buffIconTextColor } from './buffOverlays';
 import type { BuffId } from '../simulation/buffs';
+import { sealIconFade, sealIconText, sealIconTint, type SealIconState } from '../simulation/sealShield';
 
 /**
  * The hero's status pane, ported from `ui/StatusPane.java` (small layout live, `large`
@@ -87,6 +88,8 @@ const BUFF_ICON: Record<string, number> = {
 	berserk: 40,
 	//MOMENTUM = 51 (`BuffIndicator.java`, tag `v3.3.8`)
 	momentum: 51,
+	//SEAL_SHIELD = 84 (`BuffIndicator.java`, tag `v3.3.8`): `BrokenSeal.WarriorShield.icon()`, drawn from the seal state, not a buff-map entry.
+	sealShield: 84,
 	//RECHARGING = 34; HASTE = 41 (`BuffIndicator.java`, tag `v3.3.8`)
 	recharging: 34,
 	//`BuffIndicator.WAND` (`ScrollEmpower.java`, tag `v3.3.8`).
@@ -193,6 +196,8 @@ export interface StatusPaneState {
 	 * 127-161, tag `v3.3.8`) are state-dependent rather than a timer; absent while the icon
 	 * is hidden. */
 	momentum?: { stacks: number; freerunTurns: number; freerunCooldown: number };
+	/** `BrokenSeal.WarriorShield` icon state (`simulation/sealShield.ts`); absent while `icon()` would be `NONE`. */
+	sealShield?: SealIconState;
 	staff: { current: number; max: number } | null;
 	ammo: number | null;
 	carriedCount: number;
@@ -477,7 +482,7 @@ export class StatusPane extends Container {
 		);
 		this.statsText.setColor(state.hunger === 'starving' ? 0xff8800 : 0xcccccc);
 
-		this.layoutBuffs([...state.buffs, ...(state.hunger === 'none' ? [] : [{ id: state.hunger, turns: undefined }])], state.berserk, state.momentum);
+		this.layoutBuffs([...state.buffs, ...(state.hunger === 'none' ? [] : [{ id: state.hunger, turns: undefined }]), ...(state.sealShield ? [{ id: 'sealShield' as const, turns: undefined }] : [])], state.berserk, state.momentum, state.sealShield);
 	}
 
 	/**
@@ -492,8 +497,8 @@ export class StatusPane extends Container {
 	 * every other icon - all small ones, large ones with no text - gets the `iconFadePercent()`
 	 * grey wash growing down from the top as the buff expires.
 	 */
-	private layoutBuffs(buffs: { id: BuffId | 'hungry' | 'starving'; turns: number | undefined }[], berserk?: StatusPaneState['berserk'], momentum?: StatusPaneState['momentum']): void {
-		const key = `${buffs.map((buff) => `${buff.id}:${buff.turns ?? ''}`).join(',')}|${berserk ? `${berserk.mode}:${berserk.power}:${berserk.maxPower}:${berserk.shield}:${berserk.maxShield}:${berserk.levelRecovery}:${berserk.turnRecovery}:${berserk.deathlessFuryRank}` : ''}|${momentum ? `${momentum.stacks}:${momentum.freerunTurns}:${momentum.freerunCooldown}` : ''}`;
+	private layoutBuffs(buffs: { id: BuffId | 'hungry' | 'starving' | 'sealShield'; turns: number | undefined }[], berserk?: StatusPaneState['berserk'], momentum?: StatusPaneState['momentum'], seal?: SealIconState): void {
+		const key = `${buffs.map((buff) => `${buff.id}:${buff.turns ?? ''}`).join(',')}|${berserk ? `${berserk.mode}:${berserk.power}:${berserk.maxPower}:${berserk.shield}:${berserk.maxShield}:${berserk.levelRecovery}:${berserk.turnRecovery}:${berserk.deathlessFuryRank}` : ''}|${momentum ? `${momentum.stacks}:${momentum.freerunTurns}:${momentum.freerunCooldown}` : ''}|${seal ? `${seal.cooldown}:${seal.shielding}:${seal.initialShield}` : ''}`;
 		if (key === this.lastBuffs) return;
 		this.lastBuffs = key;
 		this.buffLayer.removeChildren().forEach((child) => child.destroy());
@@ -542,6 +547,12 @@ export class StatusPane extends Container {
 			if (buff === 'momentum' && momentum) {
 				icon.tint = momentum.freerunCooldown === 0 || momentum.freerunTurns > 0 ? 0xffff00 : 0x8080ff;
 			}
+			//`WarriorShield.tintIcon()`: brightness 0.3 while cooling down with the shield gone; `invert()` on a negative cooldown (a lethal-defense talent can
+			//drive it below zero) has no multiply-tint form and the pixi interop exposes no colour-matrix filter, so a light-blue tint marks that state - a stated reduction.
+			if (buff === 'sealShield' && seal) {
+				const tint = sealIconTint(seal);
+				if (tint === 'dim') icon.tint = 0x4d4d4d; else if (tint === 'invert') icon.tint = 0x66ccff;
+			}
 			icon.x = x;
 			icon.scale.set(SCALE);
 			//`WndInfoBuff`: Java opens the buff's own info window on click. `onBuffClick` reads
@@ -569,7 +580,8 @@ export class StatusPane extends Container {
 					: momentum.freerunCooldown > 0 ? String(Math.max(0, Math.trunc(momentum.freerunCooldown)))
 						: null
 				: null;
-			const text = this.large ? rageText ?? momentumText ?? (buff === 'momentum' ? null : buffIconText(buff, turns)) : null;
+			const sealText = seal && buff === 'sealShield' ? sealIconText(seal) : null;
+			const text = this.large ? rageText ?? momentumText ?? sealText ?? (buff === 'momentum' || buff === 'sealShield' ? null : buffIconText(buff, turns)) : null;
 			if (text !== null) {
 				const overlay = new Label({ text, size: 7 });
 				overlay.setColor(buffIconTextColor(buff));
@@ -599,6 +611,7 @@ export class StatusPane extends Container {
 					? Math.min(1, Math.max(0, momentum.freerunTurns > 0
 						? (20 - momentum.freerunTurns) / 20
 						: momentum.freerunCooldown > 0 ? momentum.freerunCooldown / 30 : 0))
+					: buff === 'sealShield' && seal ? sealIconFade(seal)
 					: buffIconFade(buff, turns);
 				const fadeHeight = fade * buffSize;
 				const snapped = fadeHeight <= 0 ? 0

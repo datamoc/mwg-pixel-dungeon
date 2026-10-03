@@ -1,6 +1,7 @@
 import { t, titleCase } from '../i18n';
 import type { BuffId } from '../simulation/buffs';
 import { berserkDamageFactor, berserkShieldBoost } from '../simulation/subclassPassives';
+import { sealDescription, type SealIconState } from '../simulation/sealShield';
 
 /**
  * `WndInfoBuff`: clicking a `BuffIndicator` icon opens a small window with the buff's real
@@ -149,8 +150,14 @@ function hungerInfo(state: 'hungry' | 'starving'): BuffInfo {
  * item (`%1$s`), which the scene maps back from its Java class. `undefined` prints
  * `?` - reachable only if the tracker lapsed without detaching.
  */
-export function buffInfo(id: BuffId | 'hungry' | 'starving', turns: number | undefined, maxHp?: number, itemName?: string, berserk?: BerserkBuffInfoState, momentum?: MomentumBuffInfoState): BuffInfo | null {
+export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined, maxHp?: number, itemName?: string, berserk?: BerserkBuffInfoState, momentum?: MomentumBuffInfoState, seal?: SealIconState): BuffInfo | null {
 	if (id === 'hungry' || id === 'starving') return hungerInfo(id);
+	//`BrokenSeal.WarriorShield.desc()` picks active / negative-cooldown / cooldown text from the live seal state (BrokenSeal.java 306-315, tag `v3.3.8`).
+	if (id === 'sealShield') {
+		if (!seal) return null;
+		const { key, args } = sealDescription(seal);
+		return { name: titleCase(t('items.brokenseal$warriorshield.name')), desc: t(`items.brokenseal$warriorshield.${key}`, args) };
+	}
 	//`ScrollEmpower.desc()` takes fixed +2 level boost and its remaining zap count
 	//(actors/buffs/ScrollEmpower.java, tag `v3.3.8`); this is an action count, not turns.
 	if (id === 'scrollEmpower') {
