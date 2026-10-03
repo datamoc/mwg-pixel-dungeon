@@ -21,8 +21,7 @@ import { trinketLevelOf } from './trinkets';
  * With a Shard of Oblivion carried (`ShardOfOblivion.passiveIDDisabled()`) nothing identifies by itself: the counter just reaches "ready", the player
  * is told once, and the Shard's Identify action (or a Scroll of Identify) finishes the job.
  *
- * Stated gaps: `Belongings.observe()`'s end-of-run ready marking is not tracked; the counters reset on nothing (Java's `reset()` on an upgrade
- * is not applied).
+ * Stated gaps: the counters reset on nothing (Java's `reset()` on an upgrade is not applied).
  */
 const progressByScene = new WeakMap<object, Map<string, IdProgress>>();
 
@@ -355,4 +354,28 @@ export function useShardOfOblivion(scene: DungeonScene): void {
 		scene.say(t('items.trinkets.shardofoblivion.identify'), 'positive');
 		scene.refreshInventoryPanel?.();
 	});
+}
+
+/**
+ * `Belongings.observe()`'s worn-gear half, run when the hero drinks from the Well of Awareness
+ * (`WaterOfAwareness.affectHero()`, `Belongings.java:338-390`, tag `v3.3.8`): every unidentified worn
+ * weapon, armor and ring is silently identified - `Item.identify()` prints nothing - or, with a Shard
+ * of Oblivion carried, its counter is marked ready instead and Java's single `identify_ready_worn`
+ * line fires (unconditionally under the Shard, even with nothing left to mark). The wielded wand is
+ * deliberately untouched: `Belongings` has no wand slot, so Java's `observe()` never reaches wand ID
+ * state either (a wielded wand keeps counting zaps toward its own class counter). Java's remaining
+ * halves have no port model and stay gaps, rowed with the R119 coverage: the second-weapon and
+ * artifact/misc slots, the `Badges.validateItemLevelAquired()` calls on the identify branches, and
+ * the backpack loop's missile stacks (Java's `EquipableItem` loop covers `MissileWeapon`, which the
+ * well's own loop does not name).
+ */
+export function observeWornGear(scene: DungeonScene): void {
+	const disabled = passiveIdDisabled(scene);
+	for (const kind of ['weapon', 'armor', 'ring'] as const) {
+		const gear = worn(scene, kind);
+		if (!gear || gear.identified) continue;
+		if (disabled) markReady(progressOf(scene, gear));
+		else identifyWorn(scene, kind, false);
+	}
+	if (disabled) scene.say(t('items.trinkets.shardofoblivion.identify_ready_worn'), 'positive');
 }
