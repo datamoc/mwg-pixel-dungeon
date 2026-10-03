@@ -4554,6 +4554,9 @@ function talismanDrive(overrides = {}) {
 	assert.equal(wealthDeathRolls(true, false), 15);
 	assert.equal(wealthDeathRolls(false, true), 5);
 	assert.equal(wealthDeathRolls(false, false), 1);
+	const low = (roll) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.5, roll])).plans[0];
+	assert.deepEqual([0, 1, 2, 3].map(low), [{ kind: 'gold' }, { kind: 'stone' }, { kind: 'potion' }, { kind: 'scroll' }],
+		'low-tier generator keeps Java\\'s gold/stone/potion/scroll order');
 	// A scripted RNG, so the counter arithmetic and the plan sequence are pinned exactly.
 	const scripted = (values) => {
 		const queue = [...values];
@@ -4570,14 +4573,20 @@ function talismanDrive(overrides = {}) {
 	// out (`dropsToEquip` 6 -> 5) and the counter refills by the drawn 4, landing at 3.
 	// `Random.Float()` 0.5 takes the low tier, whose `Int(4)` of 2 is a potion, and `bonus - 1` = 0.
 	// the mid tier's cases 1 and 2 are the exotic halves (R052); the high tier's float decides Divine Inspiration / Metamorphosis
-	const mid = (roll) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.7, roll])).plans[0];
+	const mid = (roll, ...tail) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.7, roll, ...tail])).plans[0];
 	assert.deepEqual(mid(1), { kind: 'exoticPotion' });
 	assert.deepEqual(mid(2), { kind: 'exoticScroll' });
+	// RingOfWealth.genMidValueConsumable() case 3 draws Int(2) for the usable unstable pair;
+	// case 5 is Honeypot (RingOfWealth.java, tag 3.3.8).
+	assert.deepEqual(mid(3, 0), { kind: 'unstableBrew' });
+	assert.deepEqual(mid(3, 1), { kind: 'unstableSpell' });
+	assert.deepEqual(mid(5), { kind: 'honeypot' });
 	const high = (roll, chance, float) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.95, roll, float]), chance).plans[0];
 	assert.deepEqual(high(2, 0.5, 0.2), { kind: 'potionDivineInspiration' });
 	assert.deepEqual(high(2, 0, 0.2), { kind: 'potionExperience' }, 'no ExoticCrystals: the chance is 0');
 	assert.deepEqual(high(3, 0.5, 0.2), { kind: 'scrollMetamorphosis' });
 	assert.deepEqual(high(3, 0.5, 0.9), { kind: 'scrollTransmutation' });
+	assert.deepEqual(high(1, 0, 0), { kind: 'stoneOfEnchantment' });
 	const one = planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.5, 2, 4]));
 	assert.deepEqual(one.plans, [{ kind: 'potion' }]);
 	assert.deepEqual(one.tiers, [1], 'the consumable plan retains the low-tier flare selection');
@@ -4595,6 +4604,12 @@ function talismanDrive(overrides = {}) {
 	], 'a doubly-doubled potion, then the equip payout at equipBonus - 1');
 	assert.deepEqual(boss.tiers, [3, null], 'the high consumable tier is retained and equipment waits for its generated level');
 	assert.deepEqual(boss.trackers, { triesToDrop: 2, dropsToEquip: 8 }, 'the equip counter refilled by the drawn 8');
+	const equip = (roll) => planWealthDrops({ triesToDrop: 1, dropsToEquip: 0 }, 1, 1, 1, scripted([roll, 1, 1])).plans[0];
+	assert.deepEqual([0, 1, 2, 3, 4].map(equip), [
+		{ kind: 'equip', slot: 'weapon', level: 0 }, { kind: 'equip', slot: 'weapon', level: 0 },
+		{ kind: 'equip', slot: 'armor', level: 0 }, { kind: 'equip', slot: 'ring', level: 0 },
+		{ kind: 'equip', slot: 'artifact', level: 0 },
+	], 'equipment generator preserves Java\\'s weapon/weapon/armor/ring/artifact deck');
 	// The mid tier's Bomb case becomes a DoubleBomb when the high tier doubles it, exactly as
 	// Java's `if (i instanceof Bomb) return new Bomb.DoubleBomb();` does.
 	const doubleBomb = planWealthDrops({ triesToDrop: 0, dropsToEquip: 5 }, 1, 1, 1, scripted([0.95, 0, 4, 7]));
