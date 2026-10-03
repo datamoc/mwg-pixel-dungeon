@@ -1977,6 +1977,8 @@ export const inventoryQuickslotMethods = {
 				pending.inFlight = true;
 				//`Buff.append()` permits multiple `CircleBack` instances, and each `act()` animates
 				//from its throw cell to its own original hero cell (`HeavyBoomerang.java`, v3.3.8).
+//Java fades the actual boomerang MissileSprite in over distance/20; this port animates
+//the return with `spawnBoltFromCell`'s generic dot because it has no boomerang art here.
 				this.spawnBoltFromCell({ x: pending.fromX, y: pending.fromY }, { x: pending.returnX, y: pending.returnY },
 					0xffffff, () => {
 						const index = this.boomerangReturns.indexOf(pending);
