@@ -52,5 +52,7 @@ check('the adapter dispatches an attack-gate command whose live guards stay behi
 
 check('attack() presents its swing and misses through the seams', /this\.presentAttackSwing\(attacker, defender\)/.test(scene) && (scene.match(/this\.presentAttackMiss\(attacker, subject, object\)/g) ?? []).length === 3 && !/attackerSprite\.play\('attack'/.test(scene));
 
+check('attack() opens a landed hit through openLandedHit (no inline combo/Corrupting/Searing Light)', /damage = this\.openLandedHit\(attacker, defender, gearAttacker, surprise, damage\)/.test(scene) && !/searingLightBonus\(/.test(scene) && !/port\.log\.gladiatorcombo/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

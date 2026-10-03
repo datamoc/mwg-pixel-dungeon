@@ -454,62 +454,8 @@ export const combatResolutionMethods: Record<string, any> = {
 		const glyphOutcome = this.applyDefenderGlyphProcs(attacker, defender, gearAttacker, cloneDefenderGate, damage);
 		if (glyphOutcome.consumed) return false;
 		damage = glyphOutcome.damage;
-		runState.audio.cue('hit', 0.6);
-		//DEVIATION (Gladiator): Java's `Combo` (actors/buffs/Combo.java, tag `v3.3.8`) is a buff
-		//whose `hit()` counts landed hits (decaying 5 turns, 15+15*Cleave after a kill) and unlocks
-		//the finisher moves CLOBBER/SLAM/PARRY/CRUSH/FURY at 2/4/6/8/10 through `WndCombo`; it adds
-		//NO damage to ordinary hits. This port has no Combo buff or move UI, so it keeps an older
-		//stand-in: every third landed hero hit deals +3 (+Enhanced Combo rank). See PORT_COVERAGE.md.
-		if (attacker.isHero && this.subclass() === 'gladiator') {
-			attacker.combo = (attacker.combo ?? 0) + 1;
-			if (attacker.combo % 3 === 0) {
-				damage += 3 + this.talentRank('enhanced_combo');
-				this.say(t('port.log.gladiatorcombo'), 'positive');
-			}
-		} else if (attacker.isHero) {
-			attacker.combo = 0;
-		}
-		if (attacker.isHero && this.heroClass === 'rogue' && surprise) {
-			damage += (this.subclass() === 'assassin' ? 4 : 2) + assassinReachBonus(this.subclass(), this.talentRank('assassins_reach'));
-			this.awardBadge('surprises');
-		}
-		//Corrupting.proc() is a weapon proc, so Java runs it in `attackProc()` - before
-		//`enemy.damage()`, and therefore on the pre-`damage()`-override value. Its
-		//`damage >= defender.HP` guard must see that value: a hit that only reaches lethal
-		//after the defender's own curves cut it down (a Slime's 4+/5 soft cap) still counts
-		//as lethal in Java. A lethal hit converts a living Mob instead of killing it - the
-		//port's ally model already provides the permanent controlled actor shape, so keep
-		//the target, fully heal it, clear negative buffs, and mark it as an ally.
-		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
-			&& !defender.isHero && !defender.isNPC && !defender.isAlly && Random.chance(
-			corruptingProcChance(Math.max(0, this.degradedLevel(this.weaponLevel)), this.enchantProcMultiplier()))) {
-			defender.hp = defender.maxHp;
-			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
-			this.sprite(defender);
-			defender.isAlly = true;
-			defender.allyKind = 'mirror';
-			defender.sleeping = false;
-			damage = 0;
-			this.say(t('port.log.corrupting', { target: defender.name }), 'positive');
-		}
-		//`Char.attack()`'s illuminated half (tag `v3.3.8`): any landed hit on an
-		//illuminated enemy consumes the debuff - Java detaches in `attack()` before
-		//damage resolution, so even a fully absorbed hit clears it, and so does this.
-		//The Cleric hero's own melee hit additionally deals Searing Light's `1 + 2*points`,
-		//placed before the defender curves below, where Java's pre-`defenseProc` add sits
-		//relative to the `damage()` overrides. Two stated placement differences remain:
-		//thrown hero hits bypass it (`MissileWeapon` never calls `Char.attack()` in Java,
-		//hence the `attackMode` gate, the file's melee precedent), and Berserk/Fury do not
-		//multiply it (they scale the roll upstream in `simulation/combat.ts`, where the
-		//defender's illuminated state is not visible). The Priest ally strike needs the
-		//subclass and stays unported.
-		if (defender.buffs['illuminated'] !== undefined) {
-			delete defender.buffs['illuminated'];
-			if (attacker.isHero && attacker.attackMode !== 'throw' && this.heroClass === 'cleric') {
-				const searing = this.talentRank('searing_light');
-				if (searing > 0) damage += searingLightBonus(searing);
-			}
-		}
+		//Hit cue, Gladiator combo stand-in, rogue surprise, Corrupting conversion and the illuminated consume (with Searing Light): see `openLandedHit`.
+		damage = this.openLandedHit(attacker, defender, gearAttacker, surprise, damage);
 		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging,
 		//`DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) applies here, at Java's point: after
 		//the attacker's multipliers and procs, before shields and HP. One call rather than four

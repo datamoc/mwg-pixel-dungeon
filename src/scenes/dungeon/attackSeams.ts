@@ -18,7 +18,7 @@ import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
 import { modifyAttackDamage } from '../../simulation/attackModifiers';
 import { resolveAttackTalentBonuses } from '../../simulation/attackTalentBonuses';
-import { friendlyProcChance, kineticConserveRelease, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
+import { corruptingProcChance, friendlyProcChance, kineticConserveRelease, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
 import { runState } from '../../runState';
@@ -313,13 +313,27 @@ export const attackSeamMethods = {
 	},
 
 	/**
-	 * T61 slice 8: the landed-hit prelude of `attack()` - the hit cue, the rogue
-	 * surprise bonus, the Corrupting conversion, and the illuminated consume with
+	 * T61 slice 8: the landed-hit prelude of `attack()` - the hit cue, the Gladiator
+	 * combo stand-in, the rogue surprise bonus, the Corrupting conversion, and the illuminated consume with
 	 * Searing Light. Verbatim move; runs after the glyph seam, before the defender
 	 * damage curves, exactly where it did inline.
 	 */
-	openLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, surprise: boolean, damage: number): number {
+	openLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, surprise: boolean, damage: number): number {
 		runState.audio.cue('hit', 0.6);
+		//DEVIATION (Gladiator): Java's `Combo` (actors/buffs/Combo.java, tag `v3.3.8`) is a buff
+		//whose `hit()` counts landed hits (decaying 5 turns, 15+15*Cleave after a kill) and unlocks
+		//the finisher moves CLOBBER/SLAM/PARRY/CRUSH/FURY at 2/4/6/8/10 through `WndCombo`; it adds
+		//NO damage to ordinary hits. This port has no Combo buff or move UI, so it keeps an older
+		//stand-in: every third landed hero hit deals +3 (+Enhanced Combo rank). See PORT_COVERAGE.md.
+		if (attacker.isHero && this.subclass() === 'gladiator') {
+			attacker.combo = (attacker.combo ?? 0) + 1;
+			if (attacker.combo % 3 === 0) {
+				damage += 3 + this.talentRank('enhanced_combo');
+				this.say(t('port.log.gladiatorcombo'), 'positive');
+			}
+		} else if (attacker.isHero) {
+			attacker.combo = 0;
+		}
 		if (attacker.isHero && this.heroClass === 'rogue' && surprise) {
 			damage += (this.subclass() === 'assassin' ? 4 : 2) + assassinReachBonus(this.subclass(), this.talentRank('assassins_reach'));
 			this.awardBadge('surprises');
@@ -331,12 +345,12 @@ export const attackSeamMethods = {
 		//as lethal in Java. A lethal hit converts a living Mob instead of killing it - the
 		//port's ally model already provides the permanent controlled actor shape, so keep
 		//the target, fully heal it, clear negative buffs, and mark it as an ally.
-		if (attacker === this.hero && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
+		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
 			&& !defender.isHero && !defender.isNPC && !defender.isAlly && Random.chance(
-			((Math.max(0, this.degradedLevel(this.weaponLevel)) + 5) / (Math.max(0, this.degradedLevel(this.weaponLevel)) + 25))
-				* this.enchantProcMultiplier())) {
+			corruptingProcChance(Math.max(0, this.degradedLevel(this.weaponLevel)), this.enchantProcMultiplier()))) {
 			defender.hp = defender.maxHp;
 			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
+			this.sprite(defender);
 			defender.isAlly = true;
 			defender.allyKind = 'mirror';
 			defender.sleeping = false;
