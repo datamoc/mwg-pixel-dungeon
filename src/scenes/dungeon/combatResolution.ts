@@ -10,6 +10,7 @@ import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
 import { preparationCanKo } from '../../simulation/preparation';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
+import { attackGate } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { spawnBloodBurst } from './bloodBurst';
@@ -262,7 +263,8 @@ export const combatResolutionMethods: Record<string, any> = {
 		//extends Monk` and shares this unchanged - previously excluded here too by the same
 		//literal-kind-check bug, so a Senior's Focus buff (granted at spawn, and regained via
 		//the `takeMonsterTurn` fix above) never actually did anything defensively.
-		if ((defender.kind === 'monk' || defender.kind === 'senior') && defender.buffs['focus']) {
+		const gateOutcome = attackGate(defender, { yogShielded: () => this.yogShielded(defender), fistGuarded: () => this.guardFist(defender) });
+		if (gateOutcome === 'monkFocus') {
 			delete defender.buffs['focus'];
 			//Monk.defenseVerb(): a parry starts a fresh NormalFloat(6,7) cooldown;
 			//Senior inherits this and only differs in its movement reduction.
@@ -271,29 +273,19 @@ export const combatResolutionMethods: Record<string, any> = {
 			this.say(t(attacker.isHero ? 'port.log.monkdodgehero' : 'port.log.monkdodge', { subject, object }), 'negative');
 			return false;
 		}
-		//YogDzewa is invulnerable while any fist lives - the whole point of the gates.
-		//Routed through the shared gate (see `yogShielded`) so bombs, DoT, traps and gas
-		//below honor it exactly the way `Char.damage()` does for every source.
-		if (defender.kind === 'yog' && this.yogShielded(defender)) {
+		//YogDzewa is invulnerable while any fist lives (`yogShielded`) and a YogFist guards its proximity (`guardFist`) - both routed through the shared
+		//gates so bombs, DoT, traps and gas honor them exactly the way `Char.damage()` does for every source. `Pylon.isInvulnerable()` and
+		//`DM300.isInvulnerable()` (a supercharged boss ignores every incoming effect until an active pylon dies) end the attack the same way.
+		if (gateOutcome === 'yogShielded') {
 			defender.sleeping = false;
 			this.say(t('port.log.yogshielded'), 'negative');
 			return false;
 		}
-		//YogFist proximity guard (see `guardFist`) - same central-choke treatment.
-		if (defender.kind === 'yogFist' && this.guardFist(defender)) {
+		if (gateOutcome === 'fistGuarded' || gateOutcome === 'pylonInert') {
 			defender.sleeping = false;
 			return false;
 		}
-		//Pylon.isInvulnerable(): a neutral pylon cannot be damaged until the DM-300 gate
-		//activates it. Active-pylon damage reduction is applied below before procs/death.
-		if (defender.kind === 'pylon' && !defender.pylonActive) {
-			defender.sleeping = false;
-			return false;
-		}
-		//DM300.isInvulnerable(): a supercharged boss ignores every incoming effect until
-		//an active pylon is destroyed. The Java class checks this centrally, so this gate
-		//also covers melee, thrown, wand, bomb, DoT, and environmental damage routed here.
-		if (defender.kind === 'dm300' && defender.dmSupercharged) {
+		if (gateOutcome === 'dm300Supercharged') {
 			defender.sleeping = false;
 			this.say(t('port.log.dm300overcharge'), 'negative');
 			return false;
