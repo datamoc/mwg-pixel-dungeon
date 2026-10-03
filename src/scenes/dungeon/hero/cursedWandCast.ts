@@ -186,8 +186,14 @@ export const cursedWandCastMethods = {
 			this.spawnGroundItem(groundKindForItem(item, 'food'), this.hero.x, this.hero.y, item);
 			this.say(t('items.wands.cursedwand.transmogrify_wand'), 'warning');
 		} else if (effect === 'heroShapeShift') {
-			const classes = ['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric'].filter((id) => id !== this.heroClass);
-			this.hero.heroDisguiseClass = Random.element(classes) as typeof this.hero.heroDisguiseClass;
+			//Java `HeroDisguise.fx()` (`HeroDisguise.java`, tag `v3.3.8`) picks from
+			//`HeroClass.values()` and rerolls while it matches the real class. Keep that
+			//draw order rather than pre-filtering the six-class list.
+			const classes = ['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric'] as const;
+			let disguiseClass: typeof classes[number];
+			do disguiseClass = Random.element(classes)!;
+			while (disguiseClass === this.heroClass);
+			this.hero.heroDisguiseClass = disguiseClass;
 			this.hero.buffs['heroDisguise'] = 1000;
 			this.refreshHeroArmorSprite();
 			this.say(t('items.wands.cursedwand.disguise'), 'warning');

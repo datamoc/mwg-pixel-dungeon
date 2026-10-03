@@ -70,6 +70,8 @@ assert.match(armorAbilitySource, /spare\.entry\.cursed\) this\.castCursedWandEff
 	'Wild Magic performs the extra Resin check only after a non-cursed spare wand zap');
 assert.match(scene, /effect === 'randomTransmogrify'[\s\S]*?if \(positiveOnly\)[\s\S]*?startMetamorphosis\(this, undefined, false, false\)/,
 	'positive RandomTransmogrify opens metamorphosis without consuming a scroll or adding a turn');
+assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?while \(disguiseClass === this\.heroClass\)/,
+	'HeroShapeShift rerolls Java’s full HeroClass list when the pick is the active class');
 assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
 	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
 const pitfall = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
@@ -80,6 +82,27 @@ assert.match(metamorphosis, /startMetamorphosis\(scene: DungeonScene, scrollInst
 	'the shared chooser preserves scroll behavior while allowing the cursed effect to be free');
 assert.match(metamorphosis, /if \(spendTurnAfterPick\)[\s\S]*?scene\.actionSpentTurn = true;[\s\S]*?scene\.spendHeroTurn\(1\)/,
 	'a free CursedWand chooser selection does not spend a second turn');
+const saveSource = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
+const loadSource = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
+assert.match(saveSource, /\.\.\.heroDisguiseSaveState\(this\.hero\)/,
+	'HeroShapeShift saves its selected disguise while its Java duration buff is active');
+assert.match(loadSource, /this\.hero\.buffs\s*= Object\.fromEntries\(s\.buffs \?\? \[\]\)[\s\S]*?restoreHeroDisguise\(this\.hero, s\)/,
+	'HeroShapeShift restores its saved disguise class only while the duration buff remains active');
+const disguiseSource = new URL('../src/scenes/dungeon/heroDisguiseSave.ts', import.meta.url);
+writeFileSync(join(output, 'heroDisguiseSave.cjs'), ts.transpileModule(readFileSync(disguiseSource, 'utf8'), {
+	compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+}).outputText);
+const { heroDisguiseSaveState, restoreHeroDisguise } = createRequire(import.meta.url)(join(output, 'heroDisguiseSave.cjs'));
+assert.deepEqual(heroDisguiseSaveState({ buffs: { heroDisguise: 712 }, heroDisguiseClass: 'duelist' }), { heroDisguiseClass: 'duelist' });
+const restoredDisguise = { buffs: { heroDisguise: 712 } };
+restoreHeroDisguise(restoredDisguise, { heroDisguiseClass: 'duelist' });
+assert.equal(restoredDisguise.heroDisguiseClass, 'duelist');
+const expiredDisguise = { buffs: {} };
+restoreHeroDisguise(expiredDisguise, { heroDisguiseClass: 'duelist' });
+assert.equal(expiredDisguise.heroDisguiseClass, undefined, 'an expired disguise does not restore its old sprite');
+const oldDisguiseSave = { buffs: { heroDisguise: 712 }, heroDisguiseClass: 'unknown' };
+restoreHeroDisguise(oldDisguiseSave, oldDisguiseSave);
+assert.equal(oldDisguiseSave.heroDisguiseClass, undefined, 'unknown class ids from old or malformed saves are discarded');
 
 // R061 (closed 2026-10-01): the cursed path runs Java's whole
 // `Wand.wandProc(target, origin.buffedLvl(), 1)` tail (`CursedWand.java:135-138`), not just

@@ -6,6 +6,7 @@ import { divineStateFor } from '../../items/divineInspiration';
 import { recoverFromFear } from '../../simulation/fear';
 import type { DungeonScene } from '../dungeonScene';
 import type { SaveShape } from './shared';
+import { restoreHeroDisguise } from './heroDisguiseSave';
 import { fallenItemStore } from './fallenItems';
 import { growRegrowthBomb } from './regrowthBomb';
 import { InfoWindow } from '../../ui/infoWindow';
@@ -504,6 +505,7 @@ export const panelsSingleUseMethods = {
 		this.hero.hp = Math.min(s.hp, s.maxHp);
 		this.hero.maxHp = s.maxHp;
 		this.hero.buffs = Object.fromEntries(s.buffs ?? []) as Partial<Record<BuffId, number>>;
+		restoreHeroDisguise(this.hero, s);
 		//Java's Preparation stores its independent `turnsInvis` counter, not only the
 		//invisibility buff. Restore it before the derived prep level is synchronized below;
 		//old saves have no counter and correctly restart at Preparation level 1.

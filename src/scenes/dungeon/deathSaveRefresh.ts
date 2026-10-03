@@ -5,6 +5,7 @@ import { trinketLevelOf } from './trinkets';
 import { visualGrid } from '../../settings';
 import type { DungeonScene } from '../dungeonScene';
 import type { SaveShape } from './shared';
+import { heroDisguiseSaveState } from './heroDisguiseSave';
 import { fallenItemStore } from './fallenItems';
 import { FogOfWar } from '../../ui/fogOfWar';
 import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
@@ -1812,6 +1813,7 @@ export const deathSaveRefreshMethods = {
 			timeBubblePresses: [...this.timeBubblePresses],
 			hourglassFreeze: this.hourglassFreeze,
 			hourglassTurnsToCost: this.hourglassTurnsToCost,
+			...heroDisguiseSaveState(this.hero),
 			buffs: Object.entries(this.hero.buffs) as [BuffId, number][],
 			//Java's `Preparation.storeInBundle` writes `turnsInvis` independently of the
 			//invisibility buff; preserve that counter so a mid-stealth save keeps its damage/blink tier.
