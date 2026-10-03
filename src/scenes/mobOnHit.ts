@@ -22,6 +22,8 @@ export interface MobOnHitContext {
 	/** `ShadowAlly.defenseProc`'s roll, precomputed once by `attack()` (one roll per landed
 	 * attack, as Java's single `defenseProc` call costs). Callers without it draw their own. */
 	readonly cloneDefenseGate?: boolean;
+	/** `Goo.attackProc()`'s five black sprite particles when its Ooze proc succeeds. */
+	gooOozeBurst?: (target: Creature) => void;
 	hunger: number;
 	earthrootArmor: { level: number; pos: number } | null;
 	readonly hero: Creature;
@@ -261,11 +263,12 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	}
 	//`Goo.attackProc()` (`Goo.java`, tag `v3.3.8`): a third of landed hits
 	//afflict Ooze for its full duration - the same `addBuff` the FetidRat
-	//branch just above uses. Java also emits five black sprite particles; this
-	//port has no Goo sprite burst adapter, so it keeps the visible status log and buff.
+	//branch just above uses. Java also emits five black sprite particles; the scene
+	//uses a five-black-pixel stand-in on that same proc (sprite cadence is simplified).
 	//The death-by-ooze badge also has no bucket here (see the death-badge note).
 	if (attacker.kind === 'goo' && gooAttackOozeProc(Random.int(3))) {
 		addBuff(defender, 'ooze');
+		ctx.gooOozeBurst?.(defender);
 		ctx.say(t(defender.isHero ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
 	}
 	//Spinner.attackProc() (Spinner.java, v3.3.8): half of landed bites apply

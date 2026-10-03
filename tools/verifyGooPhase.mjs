@@ -133,6 +133,15 @@ assert.match(bossScene,
 assert.match(bossScene,
 	/gooPumpWarnCells\(this: DungeonScene, creature: Creature\)/,
 	'the aura sync reads Goo warn cells through a scene method');
+const hitScene = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
+const combatScene = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
+const bursts = readFileSync(new URL('../src/ui/effectBursts.ts', import.meta.url), 'utf8');
+assert.match(hitScene, /if \(attacker\.kind === 'goo' && gooAttackOozeProc\(Random\.int\(3\)\)\) \{[\s\S]*?ctx\.gooOozeBurst\?\.\(defender\);/,
+	'the landed one-in-three Goo Ooze proc emits its sprite-particle stand-in');
+assert.match(combatScene, /gooOozeBurst: \(target\) => spawnTrapSpecks\(scene\.effectLayer, scene\.effectBursts, target\.x, target\.y, 'ooze'\)/,
+	'the production attack context emits the burst at the defender cell');
+assert.match(bursts, /ooze: \{[^\n]*max: 5[^\n]*tint: 0x000000[^\n]*count: 5/,
+	'Goo burst preserves Java five-black-particle count and color');
 
 // Optional Java runtime trace: actual Goo.doAttack() calls with fixed Java RNG seeds exercise
 // the same enrage/pump predicates and challenge target used by takeGooTurn().

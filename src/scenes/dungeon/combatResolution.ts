@@ -37,6 +37,7 @@ import { isChallengeEnabled } from '../../challenges';
 import { spiritHawkDodges } from '../../simulation/huntressAbilities';
 import { combinedLethalityTest, exposeWeaknessDuration, feignedRetreatHaste } from '../../simulation/duelistAbilities';
 import { mobOnHit } from '../mobOnHit';
+import { spawnTrapSpecks } from '../../ui/effectBursts';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { getCurse } from '../../items/itemCurses';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
@@ -2030,6 +2031,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			//are not an ordinary landed attack (e.g. `monsterAi`'s own hook), in which case
 			//`mobOnHit` draws it itself.
 			cloneDefenseGate,
+			gooOozeBurst: (target) => spawnTrapSpecks(scene.effectLayer, scene.effectBursts, target.x, target.y, 'ooze'),
 		}, attacker, defender, damage);
 	},
 
