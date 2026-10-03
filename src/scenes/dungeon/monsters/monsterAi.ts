@@ -23,7 +23,7 @@ import { SPD_TERRAIN_TO_GAME_KIND, toGameTerrain } from '../../../spdLevelGen/ga
 import { CITY_IMP_SHOP, PRISON_ARENA, PRISON_TENGU_CELL, PRISON_TENGU_CELL_CENTER, PRISON_TENGU_CELL_DOOR, prisonBossArena, prisonBossEnd, prisonBossPause } from '../../../spdLevelGen/bossLevels';
 import { hallsCenterPieceLayer, hallsCenterWallLayer } from '../../../spdLevelGen/hallsBossVisuals';
 import { spdPatchGenerate } from '../../../spdLevelGen/spdPatch';
-import { tenguTrapFill } from '../../../simulation/tenguDart';
+import { tenguCellBaseFill, tenguTrapFill } from '../../../simulation/tenguDart';
 import { Terrain, type PaintLevel } from '../../../spdLevelGen/paintLevel';
 import { runState } from '../../../runState';
 import { isChallengeEnabled } from '../../../challenges';
@@ -1876,8 +1876,7 @@ export const monsterAiMethods = {
 			this.moveTo(tengu, at);
 			break;
 		}
-		const half = tengu.maxHp / 2;
-		const baseFill = Math.min(0.9, Math.max(0.4, 0.9 - 0.5 * ((tengu.hp - half) / half)));
+		const baseFill = tenguCellBaseFill(tengu.hp, tengu.maxHp);
 		//Java's PrisonBossLevel.placeTrapsInTenguCell() changes density to .675 + fill/4
 		//under STRONGER_BOSSES, placing traps in roughly 78-90% of the candidate patch.
 		const fill = tenguTrapFill(baseFill, isChallengeEnabled('stronger_bosses'));
