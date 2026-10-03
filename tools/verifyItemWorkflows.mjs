@@ -54,6 +54,7 @@ compile(join(root, 'src/items/weaponAbilities.ts'), 'items/weaponAbilities.js');
 	compile(join(root, 'src/items/resurrect.ts'), 'items/resurrect.js');
 	compile(join(root, 'src/items/itemActions.ts'), 'items/itemActions.js');
 	compile(join(root, 'src/items/equipment.ts'), 'items/equipment.js');
+	compile(join(root, 'src/simulation/shopValue.ts'), 'simulation/shopValue.js');
 	compile(join(root, 'src/items/shopPricing.ts'), 'items/shopPricing.js');
 	compile(join(root, 'src/items/statueWeapons.ts'), 'items/statueWeapons.js');
 	compile(join(root, 'src/items/shopActions.ts'), 'items/shopActions.js');
@@ -4556,7 +4557,7 @@ function talismanDrive(overrides = {}) {
 	assert.equal(wealthDeathRolls(false, false), 1);
 	const low = (roll) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.5, roll, 4])).plans[0];
 	assert.deepEqual([0, 1, 2, 3].map(low), [{ kind: 'gold' }, { kind: 'stone' }, { kind: 'potion' }, { kind: 'scroll' }],
-		'low-tier generator keeps Java\\'s gold/stone/potion/scroll order');
+		'low-tier generator keeps Java\'s gold/stone/potion/scroll order');
 	// A scripted RNG, so the counter arithmetic and the plan sequence are pinned exactly.
 	const scripted = (values) => {
 		const queue = [...values];
@@ -4610,7 +4611,7 @@ function talismanDrive(overrides = {}) {
 		{ kind: 'equip', slot: 'weapon', level: 0 }, { kind: 'equip', slot: 'weapon', level: 0 },
 		{ kind: 'equip', slot: 'armor', level: 0 }, { kind: 'equip', slot: 'ring', level: 0 },
 		{ kind: 'equip', slot: 'artifact', level: 0 },
-	], 'equipment generator preserves Java\\'s weapon/weapon/armor/ring/artifact deck');
+	], 'equipment generator preserves Java\'s weapon/weapon/armor/ring/artifact deck');
 	// The mid tier's Bomb case becomes a DoubleBomb when the high tier doubles it, exactly as
 	// Java's `if (i instanceof Bomb) return new Bomb.DoubleBomb();` does.
 	const doubleBomb = planWealthDrops({ triesToDrop: 0, dropsToEquip: 5 }, 1, 1, 1, scripted([0.95, 0, 4, 7]));

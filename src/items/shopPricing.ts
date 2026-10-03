@@ -18,6 +18,7 @@
 
 /** Per-unit `value()` bodies for the traded ids (quantity folds in at the call). */
 import { MWL_EQUIPMENT_VALUE_RULES, MWL_ITEM_UNIT_VALUES, MWL_MISSILE_DEFINITIONS } from '../mwlContent';
+import { shopItemValue, type ShopItemMeta, type ShopTables } from '../simulation/shopValue';
 
 const MISSILE_TIER = new Map(MWL_MISSILE_DEFINITIONS.map((definition) => [definition.id, definition.tier]));
 
@@ -31,36 +32,17 @@ const UNIT_VALUES = MWL_ITEM_UNIT_VALUES;
  * super.value()`); unknown ids are worthless (`Item.value()` defaults to 0, which is
  * also what gates `Shopkeeper.canSell`).
  */
-export interface ShopItemMeta { tier?: number; level?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; seal?: boolean }
+export type { ShopItemMeta } from '../simulation/shopValue';
+
+//The rule itself is pure (`simulation/shopValue.ts`); this module supplies the MWL-authored tables. `generatedGear` is read lazily so a missing rule only throws when a generated piece is priced.
+const TABLES: ShopTables = {
+	unitValues: UNIT_VALUES,
+	missileTiers: MISSILE_TIER,
+	get generatedGear() { return MWL_EQUIPMENT_VALUE_RULES.generatedGear; },
+};
 
 export function itemValue(itemId: string, quantity = 1, identified = true, meta: ShopItemMeta = {}): number {
-	if ((itemId === 'scrollUpgrade' || itemId === 'scrollTransmutation') && !identified) {
-		return 30 * quantity;
-	}
-	if (meta.seal) return 0;
-	if (itemId === 'weaponReward' || itemId === 'armorReward') {
-		const rule = MWL_EQUIPMENT_VALUE_RULES.generatedGear;
-		if (!rule) throw new Error('MWL equipment value rule is missing: generatedGear');
-		let price = rule.basePerTier * Math.max(1, meta.tier ?? 1);
-		if (meta.affix && !meta.affix.toLowerCase().includes('curse')) price *= rule.positiveAffixMultiplier;
-		if (meta.cursedKnown && (meta.cursed || meta.affix?.toLowerCase().includes('curse'))) price *= rule.knownCurseMultiplier;
-		if (identified && (meta.level ?? 0) > 0) price *= (rule.identifiedLevelBase + meta.level!);
-		return Math.max(1, Math.floor(price)) * quantity;
-	}
-	//`MissileWeapon.value()` (tag `v3.3.8`): `5 * tier * quantity`, x1.5 with a good enchant, halved when known cursed,
-	//x(level+1) when the level is known, never below 1. Missing here, every missile priced at 0 - a shop shelf sold a
-	//throwing club for free, and a thrown weapon could not be sold for anything.
-	const missileTier = MISSILE_TIER.get(itemId);
-	if (missileTier !== undefined) {
-		let price = 5 * missileTier * quantity;
-		if (meta.affix && !meta.affix.toLowerCase().includes('curse')) price *= 1.5;
-		if (meta.cursedKnown && (meta.cursed || meta.affix?.toLowerCase().includes('curse'))) price /= 2;
-		if (identified && (meta.level ?? 0) > 0) price *= meta.level! + 1;
-		return Math.max(1, Math.floor(price));
-	}
-	// Ring/Wand ids are runtime-specific, so their family value is the authored fallback.
-	const unitValue = itemId.startsWith('ring_') ? UNIT_VALUES.ring : UNIT_VALUES[itemId];
-	return (unitValue ?? 0) * quantity;
+	return shopItemValue(TABLES, itemId, quantity, identified, meta);
 }
 
 /**
