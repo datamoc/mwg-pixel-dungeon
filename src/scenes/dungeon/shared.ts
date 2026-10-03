@@ -552,7 +552,7 @@ export interface SaveShape {
 	/** Java Dungeon.LimitedDrops.COOKING_HP count, persisted for SeedToPotion's healing reroll. */
 	cookingHpCount?: number;
 	bag: { id: string; quantity: number; instanceId?: string; identified?: boolean; level?: number; tier?: number; wealthDropTier?: 1 | 2 | 3 | 4; sourceClass?: string; sandBags?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; curseInfusionBonus?: boolean; ghostWeapon?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; ghostArmor?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; returnDepth?: number; returnBranch?: number; returnPos?: number; returnX?: number; returnY?: number;
-		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; hardened?: boolean; wandCur?: number; wandPartial?: number; wandMax?: number }[];
+		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; hardened?: boolean; wandCur?: number; wandPartial?: number; wandMax?: number; imbuedElement?: 'fire' | 'frost' | 'shock' | 'chaos' }[];
 	/** MWG actor inventory save; `bag` remains for loading pre-migration slots. */
 	bagState?: Actors.SavedInventory;
 	bagDefinitions?: [string, Actors.ItemDefinition][];
