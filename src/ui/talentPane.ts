@@ -17,9 +17,8 @@ import { talentIconIndex } from './talentIconIndex';
  * `WndInfoTalent` - icon, title (`+points` once ranked), the description and, while a point can be spent,
  * an "Upgrade Talent" red button; the point is spent only from that button.
  *
- * Simplified (`PORT_COVERAGE.md`): the port keeps its own T1-T4 tabs instead of Java's one scrolling column of
- * every unlocked tier, stars are drawn as small plus shapes rather than `Speck.STAR`, the upgrade has no
- * star burst or level-up sound, and the random-talent shuffle button is not ported.
+ * Simplified (`PORT_COVERAGE.md`): stars are drawn as small plus shapes rather than `Speck.STAR`, the upgrade has
+ * no star burst or level-up sound, and the random-talent shuffle button is not ported.
  */
 export const TALENT_TILE_W = 20;
 export const TALENT_TILE_H = 26;

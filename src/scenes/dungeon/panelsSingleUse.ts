@@ -72,6 +72,7 @@ import { createItemPickerWindow } from '../../ui/itemPicker';
 import { itemFrameFor } from '../../ui/itemFrame';
 import { itemDescription } from '../../items/displayName';
 import { createTalentInfoWindow, talentTierPane } from '../../ui/talentPane';
+import { ScrollBox } from 'mwg/two-d/ui';
 import { appearanceItemFrame } from '../../items/appearanceFrames';
 import { CLASS_ARMOR_ID_BY_CLASS, isClassArmorId, weaponCombat } from '../../items/catalog';
 import { MWL_HERO_BASE_STATS, mwlItemEffectValue } from '../../mwlContent';
@@ -772,18 +773,11 @@ export const panelsSingleUseMethods = {
 		this.gameWindows.push(window);
 	},
 
-	/** **Simplified UI (found undocumented 2026-09-25):** real Java's talent picker is
-	 * `TalentsPane`/`TalentButton`/`TalentIcon` (`ui/TalentsPane.java` etc., tag `v3.3.8`) - a
-	 * grid of square icon buttons (`Assets.Interfaces.TALENT_BUTTON` background, each talent's
-	 * own `TalentIcon` sprite, a fill-bar under the icon showing `pointsInTalent/maxPoints`) that
-	 * opens `WndInfoTalent` (name/description plus an explicit "Upgrade" confirm button) on
-	 * click, rather than committing the point immediately. This port's `refreshTalentPanel`
-	 * below renders a plain vertical list of text buttons (`"<name>  <rank>/<max>"`) that spend
-	 * the point on the first click, with no icon art and no confirmation step. The tier
-	 * tabs/point-gating/max-rank/cost logic itself is real and correct (see the click handler a
-	 * few lines down) - only the presentation and the two-click confirm flow are reduced. No
-	 * `TALENT_ICON`-equivalent spritesheet asset exists in this port to draw from. Recorded in
-	 * `PORT_COVERAGE.md`. */
+	/** Java's `TalentsPane` (`ui/TalentsPane.java`, tag `v3.3.8`) stacks every unlocked
+	 * `TalentTierPane` in one scrolling column. Each tier shows its stars and `TalentButton`
+	 * icon tiles; selecting a tile opens `WndInfoTalent`, and its explicit Upgrade button
+	 * spends the point. This port uses that stacked scrolling layout and keeps Java's
+	 * level/subclass/armor-ability gates below. */
 	createTalentWindow(this: DungeonScene): void {
 		const window = new Window({ width: 320, height: 220, title: t('port.action.talents'), anchor: 'center', blocker: true });
 		window.onClose.add(() => {
@@ -888,45 +882,38 @@ export const panelsSingleUseMethods = {
 			if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
 			return;
 		}
-		const points = this.talentPoints[this.talentTier - 1] ?? 0;
-		//Java's tier-3 tab is the single `talents.get(2)` map: class tier-3 talents
+		//Java's tier-3 pane is the single `talents.get(2)` map: class tier-3 talents
 		//(Cleric's CLEANSE/LIGHT_READING) beside the subclass three, keyed by
-		//talent so the class pair appears once. Other classes have no class
-		//tier-3 row, so their tab is unchanged.
-		//the tab lists the hero's talents with any `ScrollOfMetamorphosis` swaps applied (`metamorphScroll.ts`)
-		const defs: TalentDefinition[] = heroTalentDefinitions(this, this.talentTier);
-		const panelHeight = 92;
+		//talent so the class pair appears once. `heroTalentDefinitions` includes any
+		//`ScrollOfMetamorphosis` swaps, so the stacked panes use the live talent maps.
+		const unlockedTiers = ([1, 2, 3, 4] as const).flatMap((tier) => {
+			const unlocked = tier === 1
+				|| (tier === 2 && this.progression.level >= TALENT_TIERS[2])
+				|| (tier === 3 && this.progression.level >= TALENT_TIERS[3]
+					&& (!!this.subclass() || hasClassTier3Row(this.heroClass)))
+				|| (tier === 4 && this.armorAbility !== null && this.progression.level >= TALENT_TIERS[4] - 1
+					&& armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0);
+			return unlocked ? [{ tier, defs: heroTalentDefinitions(this, tier) }] : [];
+		});
+		const paneWidth = width - 16;
+		const rowGap = 8;
+		const paneHeights = unlockedTiers.map(({ tier, defs }) => talentTierPane({
+			tier, tiles: [], width: paneWidth, open: this.talentPoints[tier - 1] ?? 0,
+			spent: defs.reduce((sum, def) => sum + this.talentRank(def.id), 0), onSelect: () => {},
+		}).height);
+		const contentHeight = paneHeights.reduce((sum, height) => sum + height, 0) + rowGap * Math.max(0, unlockedTiers.length - 1);
+		const viewportHeight = Math.min(160, contentHeight);
+		const panelHeight = 28 + viewportHeight + 8;
 		this.talentPanel.addChild(new Graphics().roundRect(0, 0, width, panelHeight, 6)
 			.fill({ color: 0x101116, alpha: 0.96 }).stroke({ width: 2, color: 0x8b7651 }));
-		[1, 2, 3, 4].forEach(tier => {
-			const tab = new Button({ width: 38, height: 17, text: `T${tier}`, onClick: () => {
-				//T4 is Java's armor-ability tier: it opens at level 20 (	ierLevelThresholds[4] - 1`)
-				//and only once an ability has actually been chosen, since `Hero.talentPointsAvailable(4)`
-				//returns 0 while `armorAbility == null`. An ability with no ported talent row (the
-				//Cleric's, and Ratmogrify) has no tab rather than an empty one.
-				//`Hero.talentPointsAvailable(3)` (`Hero.java`, tag `v3.3.8`) returns 0
-				//while `subClass == NONE` - Java's tier-3 tab needs the subclass
-				//choice first. This port banks tier-3 points from level 13 with
-				//no subclass gate, so the literal rule would strand them until
-				//(and unless) the choice is made; a class-authored tier-3 row
-				//opens the tab at the level threshold instead (other classes
-				//still wait for the choice, exactly as before).
-				const unlocked = tier === 1
-					|| (tier === 2 && this.progression.level >= TALENT_TIERS[2])
-					|| (tier === 3 && this.progression.level >= TALENT_TIERS[3]
-						&& (!!this.subclass() || hasClassTier3Row(this.heroClass)))
-					|| (tier === 4 && this.armorAbility !== null && this.progression.level >= TALENT_TIERS[4] - 1
-						&& armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0);
-				if (unlocked) { this.talentTier = tier as 1 | 2 | 3 | 4; this.refreshTalentPanel(); }
-			} });
-			tab.position.set(width - 162 + (tier - 1) * 40, 4);
-			this.talentPanel.addChild(tab);
-		});
-		//`TalentsPane.TalentTierPane` (`ui/TalentsPane.java`, tag `v3.3.8`): the tier title with its stars and a row of
-		//icon tiles; a tile opens `WndInfoTalent`, and the point is spent from that window's Upgrade button (Java's two-step flow).
-		const spendPoint = (def: TalentDefinition): void => {
+		//Java's `TalentsPane` is a single `ScrollPane`, not tier tabs. The viewport fits
+		//one or two tiers and scrolls when all unlocked tiers exceed 160px.
+		const scroll = new ScrollBox({ width: paneWidth, height: viewportHeight, contentHeight });
+		scroll.position.set(8, 28);
+		this.talentPanel.addChild(scroll);
+		const spendPoint = (def: TalentDefinition, tier: number): void => {
 			const rank = this.talentRank(def.id);
-			const tierIndex = this.talentTier - 1;
+			const tierIndex = tier - 1;
 			if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
 				this.talentPoints[tierIndex]--;
 				this.talentRanks[def.id] = rank + 1;
@@ -945,24 +932,31 @@ export const panelsSingleUseMethods = {
 				this.refresh();
 			}
 		};
-		const tierIndex = this.talentTier - 1;
-		const tierPane = talentTierPane({
-			tier: this.talentTier,
-			tiles: defs.map((def) => ({ id: def.id, title: t(talentTitleKey(def.id)), rank: this.talentRank(def.id), max: def.maxRank })),
-			width: width - 16,
-			open: points,
-			spent: defs.reduce((sum, def) => sum + this.talentRank(def.id), 0),
-			onSelect: (id) => {
-				const def = defs.find((candidate) => candidate.id === id);
-				if (!def) return;
-				const rank = this.talentRank(id);
-				const canUpgrade = rank < def.maxRank && (this.talentPoints[tierIndex] ?? 0) > 0;
-				const info = createTalentInfoWindow({ id, title: t(talentTitleKey(id)), rank, description: t(talentDescKey(id)), onUpgrade: canUpgrade ? () => spendPoint(def) : undefined });
-				this.gameWindows.push(info);
-			},
-		}).pane;
-		tierPane.position.set(8, 30);
-		this.talentPanel.addChild(tierPane);
+		let y = 0;
+		unlockedTiers.forEach(({ tier, defs }, index) => {
+			const tierPane = talentTierPane({
+				tier,
+				tiles: defs.map((def) => ({ id: def.id, title: t(talentTitleKey(def.id)), rank: this.talentRank(def.id), max: def.maxRank })),
+				width: paneWidth,
+				open: this.talentPoints[tier - 1] ?? 0,
+				spent: defs.reduce((sum, def) => sum + this.talentRank(def.id), 0),
+				onSelect: (id) => {
+					const def = defs.find((candidate) => candidate.id === id);
+					if (!def) return;
+					const rank = this.talentRank(id);
+					const canUpgrade = rank < def.maxRank && (this.talentPoints[tier - 1] ?? 0) > 0;
+					const info = createTalentInfoWindow({ id, title: t(talentTitleKey(id)), rank, description: t(talentDescKey(id)), onUpgrade: canUpgrade ? () => spendPoint(def, tier) : undefined });
+					this.gameWindows.push(info);
+				},
+			}).pane;
+			tierPane.position.set(0, y);
+			scroll.content.addChild(tierPane);
+			y += tierPane.height;
+			if (index < unlockedTiers.length - 1) {
+				scroll.content.addChild(new Graphics().rect(4, y + rowGap / 2, paneWidth - 8, 1).fill({ color: 0x574a34, alpha: 0.9 }));
+				y += rowGap;
+			}
+		});
 		this.talentWindow.resize(width, panelHeight + 34);
 		this.talentWindow.place(this.windowViewport().width, this.windowViewport().height);
 		if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
