@@ -5,6 +5,7 @@ import { modifyAttackDamage } from '../src/simulation/attackModifiers';
 import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, attackFlags, executeDecision, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
 import { preparationCanKo } from '../src/simulation/preparation';
 import { defenderGlyphDecision } from '../src/simulation/attackGlyphs';
+import { defenseCuts } from '../src/simulation/attackDefenseCuts';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
 let failed = 0;
@@ -97,6 +98,9 @@ check('defenderGlyphDecision: Stone cuts by ceil(damage x stoneGlyphReduction) o
 check('the defender-glyph decisions are dispatched through the shared runtime and the seam keeps no inline copy', /kind: 'glyph-decision'; inputs: DefenderGlyphInputs; randomId: number/.test(adapter) && /case 'glyph-decision':[\s\S]*?defenderGlyphDecision\(command\.inputs, random\)/.test(adapter) && /runGlyphDecision\(\{/.test(seamsSrc) && !/stoneGlyphReduction\(/.test(seamsSrc) && !/displacementProcChance\(/.test(seamsSrc));
 
 check('the hit cue plays from presentLandedHit, not from a resolution seam', (() => { const i = seamsSrc.indexOf('openLandedHit(this'); const j = seamsSrc.indexOf('applyPostCurveAbsorbs(this'); const k = seamsSrc.indexOf('presentLandedHit(this'); return i > 0 && !/audio\.cue\('hit'/.test(seamsSrc.slice(i, j)) && /audio\.cue\('hit'/.test(seamsSrc.slice(k, k + 700)); })());
+
+check('defenseCuts: the Skeleton ward takes 2 (floored at 0), ShieldOfLight then takes NormalIntRange(1+r, 2+2r), each only while the hit is positive', (() => { const draws: [number, number][] = []; const r = { float: () => 0, normalRange: (a: number, b: number) => { draws.push([a, b]); return 3; }, range: () => 0, int: () => 0, chance: () => true }; const base = { damage: 10, skeletonWard: false, shieldOfLight: false, shieldOfLightRank: 2 }; return defenseCuts({ ...base, skeletonWard: true }, r) === 8 && defenseCuts({ ...base, damage: 1, skeletonWard: true }, r) === 0 && draws.length === 0 && defenseCuts({ ...base, shieldOfLight: true }, r) === 7 && draws.length === 1 && draws[0]![0] === 3 && draws[0]![1] === 6 && defenseCuts({ ...base, damage: 2, skeletonWard: true, shieldOfLight: true }, r) === 0 && draws.length === 1 && defenseCuts(base, r) === 10; })());
+check('the hero and ally defense cuts are dispatched through the shared runtime and the seam keeps no inline copy', /kind: 'defense-cuts'; inputs: DefenseCutInputs; randomId: number/.test(adapter) && /case 'defense-cuts':[\s\S]*?defenseCuts\(command\.inputs, random\)/.test(adapter) && (seamsSrc.match(/runDefenseCuts\(\{/g) ?? []).length === 2 && !/shieldOfLightRange\(/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

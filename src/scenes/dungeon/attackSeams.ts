@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runDamageModifiers, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runDamageModifiers, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -16,7 +16,7 @@ import { planShockElementalArc } from '../../simulation/shockArc';
 import { repulsionProcChance } from '../../simulation/combat';
 import { UNSTABLE_DELEGATES } from '../../items/itemAffixes';
 import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '../../items/ringModifiers';
-import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
+import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
 import { corruptingProcChance, friendlyProcChance, grimExecuteChance, lethalMomentumChance, kineticConserveRelease } from '../../simulation/attackWeaponAffixes';
@@ -429,18 +429,13 @@ export const attackSeamMethods = {
 			//2 less on top of the ward's own 1 (the non-Paladin "doubled" amount; the
 			//Paladin's 6 needs the subclass). Placed pre-absorb, where Java's attackProc
 			//sits relative to defenseProc.
-			if (attacker.kind === 'skeleton' && damage > 0 && this.hero.buffs['holyWard'] !== undefined) {
-				damage = Math.max(0, damage - 2);
-			}
-			//`Char.defenseProc()`'s ShieldOfLight half (tag `v3.3.8`): a hit from the
-			//tracked enemy loses `NormalIntRange(min, 2*min)` (`min = 1 + points`),
-			//clamped at zero. The tracker's enemy id rides `shieldOfLightTarget` -
-			//the buff map holds durations only. Placed pre-absorb with the ward line,
-			//where Java's pre-armor `defenseProc` sits relative to `damage()`.
-			if (damage > 0 && this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id) {
-				const [shieldMin, shieldMax] = shieldOfLightRange(this.talentRank('shield_of_light'));
-				damage = Math.max(0, damage - Random.normalRange(shieldMin, shieldMax));
-			}
+			//The Skeleton ward cut and ShieldOfLight's cut decide in `defenseCuts` (`simulation/attackDefenseCuts.ts`), dispatched through the shared runtime.
+			damage = runDefenseCuts({
+				damage,
+				skeletonWard: attacker.kind === 'skeleton' && this.hero.buffs['holyWard'] !== undefined,
+				shieldOfLight: this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id,
+				shieldOfLightRank: this.talentRank('shield_of_light'),
+			}, simulationRandom);
 			//`Hero.damage()`: `CapeOfThorns.Thorns.proc()` runs before `super.damage()` (the
 			//`Char.damage()` shield-absorption/Tenacity/AntiMagic chain `absorbHeroDamage` models),
 			//so the cape sees the raw incoming hit, not what shields already reduced it to.
@@ -540,10 +535,7 @@ export const attackSeamMethods = {
 			//same `NormalIntRange(min, 2*min)` (`min = 1 + points`), clamped at
 			//zero. Mirrors the hero-side cut above: attack path only, ahead of
 			//the pools, where Java's pre-armor `defenseProc` sits.
-			if (damage > 0 && defender.buffs['shieldOfLight'] !== undefined && defender.shieldOfLightTarget === attacker.id) {
-				const [shieldMin, shieldMax] = shieldOfLightRange(this.talentRank('shield_of_light'));
-				damage = Math.max(0, damage - Random.normalRange(shieldMin, shieldMax));
-			}
+			damage = runDefenseCuts({ damage, skeletonWard: false, shieldOfLight: defender.buffs['shieldOfLight'] !== undefined && defender.shieldOfLightTarget === attacker.id, shieldOfLightRank: this.talentRank('shield_of_light') }, simulationRandom);
 		}
 		//DKBarrier: the P2 shield pool absorbs before HP (no per-turn regen here - the
 		//`incShield` half of `DKBarrior.act()` has no modeled trigger to hang it on).
