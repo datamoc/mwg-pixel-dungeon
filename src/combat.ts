@@ -7,7 +7,7 @@ import type { MultiTurnBeamSave } from 'mwg/roguelike';
 import type { GroundItemKind } from './dungeonConstants';
 import type { Combatant, Step } from './simulation/combatState';
 import type { BuffId } from './simulation/buffs';
-import { BUFF_DURATION, NEGATIVE_BUFFS, doomDamage, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, icyBuffImmune, monsterBuffImmune } from './simulation/buffs';
+import { BUFF_DURATION, NEGATIVE_BUFFS, doomDamage, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, heroTimeStasisBlocksNegativeBuff, icyBuffImmune, monsterBuffImmune } from './simulation/buffs';
 import { nextEntityId } from './simulation/entityId';
 import { createCombatAdapter } from './adapters/combatSimulation';
 import { simulationRandom } from './adapters/mwgRandom';
@@ -673,6 +673,10 @@ export function buffBlocked(c: Creature, id: BuffId): boolean {
 	//NEGATIVE applications are refused outright. `AllyBuff`/`LostInventory` have no
 	//port model, so their exclusions are vacuous - stated, not silent.
 	if (c.buffs['cleanseImmunity'] !== undefined && NEGATIVE_BUFFS.has(id)) return true;
+	//`Hero.add()` (`Hero.java:2080-84`, tag `v3.3.8`) rejects every NEGATIVE buff while
+	//either TimekeepersHourglass.timeStasis or `TimeStasis` is attached. This port models
+	//Petrify's `TimeStasis` as one hero timer and uses the same authored negative-buff set.
+	if (heroTimeStasisBlocksNegativeBuff(c.isHero, c.buffs['timeStasis'] !== undefined, id)) return true;
 	//`Char.isImmune()`'s mob half (`resistance-rules.mwl`'s `monsterStatusImmunities` table):
 	//per-kind refusals (INORGANIC/STATIC/ACIDIC/FIERY properties plus the instance lists)
 	//that travel with the kind through every caller above, since all of them funnel here.
