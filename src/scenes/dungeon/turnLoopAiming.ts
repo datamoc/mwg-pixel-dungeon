@@ -745,9 +745,13 @@ export const turnLoopAimingMethods = {
 			//`SpiritBow.speedMultiplier()` while Nature's Power is up (tag `v3.3.8`): the bow
 			//gains `(8 + GROWING_POWER)/24` speed additively, stashed as this shot's turn-cost
 			//divisor for the shared `spendTurn` port below. Java's `SpiritArrow.accuracyFactor()`
-//returns +Infinity when `SpiritBow.sniperSpecial` is active with DAMAGE augmentation
-//(`SpiritBow.java`, tag `v3.3.8`); this port has no sniper-special state, so this shot
-//currently keeps the ordinary bow accuracy factor (the R051 accuracy residual).
+			//returns +Infinity when `SpiritBow.sniperSpecial` is active with DAMAGE augmentation
+			//(`SpiritBow.java`, tag `v3.3.8`). That state belongs to Java's larger `SnipersMark`
+			//system: `Hero.java` schedules a mark after a non-self MissileWeapon attack, and
+			//`SnipersMark.java` exposes the marked target as an action that selects the bow's
+			//NONE snapshot, SPEED volley, or DAMAGE sniper shot. This port has none of that
+			//mark/action/augment state, so its R051 gap is the full follow-up system, not only
+			//this one accuracy clause; ordinary spirit-bow shots keep the normal factor.
 			if (this.naturesPowerTurns > 0) {
 				this.pendingBowNpDivisor = 1 + (8 + this.talentRank('growing_power')) / 24;
 			}
