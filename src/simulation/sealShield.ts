@@ -57,9 +57,11 @@ export interface SealState {
 	initialShield: number;
 }
 
-/** `BrokenSeal.maxShield(armTier, armLvl)`: 3 + 2 x armor tier + Iron Will ranks (5-15); the armor's level plays no part. */
-export function sealMaxShield(armorTier: number, ironWillRank: number): number {
-	return 3 + 2 * armorTier + ironWillRank;
+/** `BrokenSeal.maxShield(armTier, armLvl)` (`BrokenSeal.java`, tag `v3.3.8`): a worn Warrior seal
+ * grants 3 + 2 x armor tier + Iron Will; another class that gained Iron Will through Metamorphosis
+ * gets only the talent points as its shield cap, with no armor seal required. Armor level is unused. */
+export function sealMaxShield(armorTier: number, ironWillRank: number, warriorSeal = true): number {
+	return warriorSeal ? 3 + 2 * armorTier + ironWillRank : Math.max(0, Math.trunc(ironWillRank));
 }
 
 /**

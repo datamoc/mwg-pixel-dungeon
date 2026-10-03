@@ -1303,12 +1303,16 @@ export const combatResolutionMethods: Record<string, any> = {
 		//for that unspecified order, not a reproduction of a real priority field - the seal drains
 		//first here because `HeroClass.initHero()` affixes it before any other buff could exist
 		//for a fresh Warrior, making it the earliest-attached shield in the common case.
-		//`Char.damage()` (tag `v3.3.8`): a hit that leaves the hero at or below half HP - counting the shield already up -
-		//activates a ready `BrokenSeal.WarriorShield` BEFORE the shields absorb, so the fresh shield takes this very hit.
-		if (this.armorSealed && sealShouldActivate({
+		//`Char.damage()`/`BrokenSeal.WarriorShield.maxShield()` (tag `v3.3.8`): a hit that leaves HP at or below half
+		//activates a ready shield before absorption. A non-Warrior with Metamorphosed IRON_WILL gets a rank-sized shield
+		//without wearing a seal; Warriors still require their Broken Seal affixed to worn armor. Since this port stores
+		//defense pools in scene state rather than attaching Java Buff objects, class/rank gates this shared seal pool.
+		const ironWillRank = this.talentRank('iron_will');
+		const warriorSeal = this.heroClass === 'warrior';
+		if ((this.armorSealed || (!warriorSeal && ironWillRank > 0)) && sealShouldActivate({
 			damage: viscosityDamage, hp: this.hero.hp, maxHp: this.hero.maxHp, shielding: this.heroShieldPoolTotal(), coolingDown: this.sealState.cooldown > 0,
 		})) {
-			const size = sealMaxShield(this.armorTier, this.talentRank('iron_will'));
+			const size = sealMaxShield(this.armorTier, ironWillRank, warriorSeal);
 			this.sealBarrier.add(size);
 			this.sealState = sealActivate(this.sealState, size);
 			this.say(t('port.log.shield', { amount: size }), 'positive');

@@ -729,7 +729,8 @@ export const panelsSingleUseMethods = {
 
 	/** `BrokenSeal.WarriorShield`'s icon state, or undefined while its `icon()` is `NONE` or no seal is affixed. */
 	sealIconState(this: DungeonScene): SealIconState | undefined {
-		if (!this.armorSealed) return undefined;
+		//Java's Metamorphosed IRON_WILL attaches the same shield buff for non-Warriors without armor.
+		if (!this.armorSealed && !(this.heroClass !== 'warrior' && this.talentRank('iron_will') > 0)) return undefined;
 		const state = { cooldown: this.sealState.cooldown, shielding: this.sealBarrier.total, initialShield: this.sealState.initialShield };
 		return sealIconVisible(state) ? state : undefined;
 	},

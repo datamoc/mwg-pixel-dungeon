@@ -1,10 +1,21 @@
 // Pins `simulation/sealShield.ts` against `BrokenSeal.WarriorShield` (tag `v3.3.8`). Run through `npm run test:seal`.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { SEAL_COOLDOWN_START, sealActivate, sealDescription, sealIconFade, sealIconText, sealIconTint, sealIconVisible, sealMaxShield, sealReduceCooldown, sealShouldActivate, sealTick } from '../src/simulation/sealShield';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
 
 check('max shield is 3 + 2 x armor tier + Iron Will (5-15), armor level is irrelevant', sealMaxShield(1, 0) === 5 && sealMaxShield(5, 3) === 16 && sealMaxShield(3, 2) === 11);
+check('Metamorphosed Iron Will gives a non-Warrior only its talent rank (including rank 3), with no armor tier', sealMaxShield(5, 1, false) === 1 && sealMaxShield(0, 2, false) === 2 && sealMaxShield(4, 3, false) === 3 && sealMaxShield(2, 0, false) === 0);
+const project = (...parts: string[]) => readFileSync(join(process.cwd(), ...parts), 'utf8');
+const damageSource = project('src', 'scenes', 'dungeon', 'combatResolution.ts');
+const tickSource = project('src', 'scenes', 'dungeon', 'turnLoopAiming.ts');
+const paneSource = project('src', 'scenes', 'dungeon', 'panelsSingleUse.ts');
+check('Metamorphosed non-Warrior Iron Will reaches damage, turn-tick and icon state',
+	/this\.armorSealed\s*\|\|\s*\(!warriorSeal\s*&&\s*ironWillRank > 0\)/.test(damageSource)
+	&& /this\.heroClass !== 'warrior' && this\.talentRank\('iron_will'\) > 0/.test(tickSource)
+	&& /this\.heroClass !== 'warrior' && this\.talentRank\('iron_will'\) > 0/.test(paneSource));
 check('activates when HP is already half or below, or the hit (net of shield) takes it there', sealShouldActivate({ damage: 1, hp: 10, maxHp: 20, shielding: 0, coolingDown: false }) && sealShouldActivate({ damage: 5, hp: 15, maxHp: 20, shielding: 0, coolingDown: false }) && !sealShouldActivate({ damage: 4, hp: 15, maxHp: 20, shielding: 0, coolingDown: false }) && !sealShouldActivate({ damage: 5, hp: 15, maxHp: 20, shielding: 3, coolingDown: false }));
 check('never with a zero hit or while cooling down', !sealShouldActivate({ damage: 0, hp: 5, maxHp: 20, shielding: 0, coolingDown: false }) && !sealShouldActivate({ damage: 3, hp: 5, maxHp: 20, shielding: 0, coolingDown: true }));
 check('activate: cooldown +150 (kept if already negative-floored at 0), counter reset, initial shield remembered', (() => { const s = sealActivate({ cooldown: 0, turnsSinceEnemies: 4, initialShield: 0 }, 9); const n = sealActivate({ cooldown: -100, turnsSinceEnemies: 4, initialShield: 0 }, 9); return s.cooldown === SEAL_COOLDOWN_START && s.turnsSinceEnemies === 0 && s.initialShield === 9 && n.cooldown === 50; })());

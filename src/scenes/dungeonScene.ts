@@ -903,12 +903,12 @@ export class DungeonScene extends Scene2D {
 	applyingDeferredDamage = false;
 	/** Java Barrier/BrokenSeal-style shielding, consumed before HP and saved with the run. */
 	heroBarrier = new Actors.Barrier();
-	/** `BrokenSeal.WarriorShield` (`items/BrokenSeal.java`, tag `v3.3.8`): a persistent shield the
-	 * Warrior's starting armor carries, regenerating `1/30` per hero turn (while regen is on) up to
-	 * `armorTier + armorLevel + pointsInTalent(IRON_WILL)` - unlike `heroBarrier` above, this pool
-	 * never decays on its own, only regenerates and drains on hits, so it needs its own `Barrier`
-	 * instance rather than sharing Barrier's proportional-decay pool. Java affixes the seal to a
-	 * specific `Armor` instance and lets the player detach/re-affix it to a different piece
+	/** `BrokenSeal.WarriorShield` (`items/BrokenSeal.java`, tag `v3.3.8`): a hit at or below half HP
+	 * grants a shield, then a 150-turn cooldown; there is no regeneration. A Warrior needs a worn
+	 * sealed armor (`3 + 2*armorTier + IRON_WILL points`), while a non-Warrior who gains tier-3
+	 * `IRON_WILL` through Metamorphosis gets a cap equal to those talent points without armor.
+	 * Unlike `heroBarrier` above, this pool has its own activation, cooldown, idle-drop and save
+	 * state. Java affixes the seal to a specific `Armor` instance and lets the player detach/re-affix it to a different piece
 	 * (`Armor.AC_DETACH`, `BrokenSeal.AC_AFFIX`) with a `RUNIC_TRANSFERENCE`-gated glyph transfer;
 	 * this port tracks whether the *currently equipped* armor is sealed (`armorSealed`) and
 	 * implements both directions of that pair: `detachSeal` returns the seal to the bag (reached by

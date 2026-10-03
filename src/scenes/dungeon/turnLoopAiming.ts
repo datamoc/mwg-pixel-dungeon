@@ -1650,7 +1650,9 @@ export const turnLoopAimingMethods = {
 				//left up with no enemy in view (and no Combo) for five turns is dropped, refunding part of the cooldown. It does
 				//NOT regenerate - it activates on a hit (`absorbHeroDamage`). The old 1/30-per-turn regrowth stood here.
 				this.rageTurn();
-				if (this.armorSealed) {
+				//Java attaches `WarriorShield` when another class gains Metamorphosed IRON_WILL too;
+				//its `act()` keeps the cooldown and idle-drop rules running without a worn seal.
+				if (this.armorSealed || (this.heroClass !== 'warrior' && this.talentRank('iron_will') > 0)) {
 					const result = sealTick(this.sealState, {
 						regenOn: this.regenOn(), shielding: this.sealBarrier.total, comboActive: this.hero.buffs['combo'] !== undefined,
 						decayFactor: this.sealBarrier.total > 0 ? this.holdFastDecayFactor() : 1,
