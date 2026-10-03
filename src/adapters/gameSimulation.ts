@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { attackGate, type AttackGate, type GateDefender } from '../simulation/attackGates';
 
 /** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
 interface Cell { x: number; y: number }
@@ -19,6 +20,9 @@ interface VertigoWorld {
 	passable: (cell: Cell) => boolean;
 	occupied: (cell: Cell) => boolean;
 }
+
+/** The two guards with side effects of their own (`yogShielded`, `guardFist`): live scene callbacks, so they stay behind a numeric handle like every world here. */
+interface AttackGateChecks { yogShielded: () => boolean; fistGuarded: () => boolean }
 
 interface SpdActor extends Actor { id: string; }
 
@@ -37,7 +41,8 @@ type Command =
 	| { kind: 'hero-action'; action: string; paralysed: boolean; turnCostMod: number; hasMealTalent: boolean }
 	| { kind: 'movement'; position: { x: number; y: number }; move: { x: number; y: number }; worldId: number }
 	| { kind: 'search'; position: { x: number; y: number }; radius: number; worldId: number; options?: SearchOptions }
-	| { kind: 'vertigo-step'; from: Cell; intended: Cell; roll: number; worldId: number };
+	| { kind: 'vertigo-step'; from: Cell; intended: Cell; roll: number; worldId: number }
+	| { kind: 'attack-gate'; defender: GateDefender; checksId: number };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -47,7 +52,8 @@ type Event =
 	| { type: 'hero-action-plan'; plan: HeroActionPlan }
 	| { type: 'movement-plan'; plan: MovementPlan }
 	| { type: 'search-result'; outcome: SearchOutcome }
-	| { type: 'vertigo-step-result'; cell: Cell | null };
+	| { type: 'vertigo-step-result'; cell: Cell | null }
+	| { type: 'attack-gate-result'; gate: AttackGate };
 
 interface State { last: Event | null; }
 
@@ -60,6 +66,7 @@ const monsterTurnEffects = new Map<number, MonsterTurnEffects>();
 const movementWorlds = new Map<number, MovementWorld>();
 const searchWorlds = new Map<number, SearchWorld>();
 const vertigoWorlds = new Map<number, VertigoWorld>();
+const gateChecks = new Map<number, AttackGateChecks>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command) => {
 	switch (command.kind) {
@@ -108,6 +115,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!world) throw new Error(`search world ${command.worldId} is no longer available`);
 			const outcome = planSearch(command.position, command.radius, world, command.options);
 			return { state: { last: { type: 'search-result', outcome } }, events: [{ type: 'search-result', outcome }], status: 'ready', cost: null };
+		}
+		case 'attack-gate': {
+			const checks = gateChecks.get(command.checksId);
+			if (!checks) throw new Error(`attack gate checks ${command.checksId} are no longer available`);
+			const gate = attackGate(command.defender, checks);
+			return { state: { last: { type: 'attack-gate-result', gate } }, events: [{ type: 'attack-gate-result', gate }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -215,5 +228,17 @@ export function runVertigoStep(from: Cell, intended: Cell, roll: number, world: 
 		return (dispatch({ kind: 'vertigo-step', from, intended, roll, worldId }) as { type: 'vertigo-step-result'; cell: Cell | null }).cell;
 	} finally {
 		vertigoWorlds.delete(worldId);
+	}
+}
+
+/** Route the pre-roll attack gates (`simulation/attackGates.ts`) through the shared runtime - the T60 migration's next command type. Only the defender's plain
+ * gate fields and a numeric handle for the side-effecting guards enter MWG's cloned command journal. */
+export function runAttackGate(defender: GateDefender, checks: AttackGateChecks): AttackGate {
+	const checksId = ++nextHandle;
+	gateChecks.set(checksId, checks);
+	try {
+		return (dispatch({ kind: 'attack-gate', defender: { kind: defender.kind, buffs: { ...defender.buffs }, pylonActive: defender.pylonActive, dmSupercharged: defender.dmSupercharged }, checksId }) as { type: 'attack-gate-result'; gate: AttackGate }).gate;
+	} finally {
+		gateChecks.delete(checksId);
 	}
 }

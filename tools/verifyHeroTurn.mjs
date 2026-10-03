@@ -53,6 +53,18 @@ export function verifyHeroTurn(require, check) {
 		}), 2);
 		assert.deepEqual(calls, ['act', 'after', 'cost']);
 	});
+	check('the shared SimulationRuntime routes the pre-roll attack gates, keeping the live guards behind a handle and running them lazily', () => {
+		const { runAttackGate } = require('./adapters/gameSimulation');
+		const calls = [];
+		const checks = { yogShielded: () => { calls.push('yog'); return true; }, fistGuarded: () => { calls.push('fist'); return true; } };
+		assert.equal(runAttackGate({ kind: 'monk', buffs: { focus: 2 } }, checks), 'monkFocus');
+		assert.equal(runAttackGate({ kind: 'rat', buffs: {} }, checks), null);
+		assert.equal(runAttackGate({ kind: 'yog', buffs: {} }, checks), 'yogShielded');
+		assert.equal(runAttackGate({ kind: 'yogFist', buffs: {} }, checks), 'fistGuarded');
+		assert.equal(runAttackGate({ kind: 'pylon', buffs: {}, pylonActive: false }, checks), 'pylonInert');
+		assert.equal(runAttackGate({ kind: 'dm300', buffs: {}, dmSupercharged: true }, checks), 'dm300Supercharged');
+		assert.deepEqual(calls, ['yog', 'fist'], 'only the Yog and fist defenders read their guard');
+	});
 	check('fatal buff damage prevents scheduler spending and automatic actions', () => {
 		const f = fixture();
 		f.effects.applyBuffDamage = () => { f.state.hp = 0; return true; };

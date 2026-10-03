@@ -14,7 +14,9 @@ check('the thunks run lazily: a plain mob reads neither guard', attackGate({ kin
 check('a neutral pylon is inert, an active one is not', attackGate({ kind: 'pylon', buffs: {}, pylonActive: false }, never) === 'pylonInert' && attackGate({ kind: 'pylon', buffs: {}, pylonActive: true }, never) === null);
 check('a supercharged DM-300 ignores the attack, an ordinary one does not', attackGate({ kind: 'dm300', buffs: {}, dmSupercharged: true }, never) === 'dm300Supercharged' && attackGate({ kind: 'dm300', buffs: {} }, never) === null);
 const scene = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8');
-check('the scene resolves these gates through attackGate, with no inline copy of the checks left', /attackGate\(defender, \{ yogShielded:/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
+check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
+const adapter = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
+check('the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle', /kind: 'attack-gate'; defender: GateDefender; checksId: number/.test(adapter) && /case 'attack-gate':[\s\S]*?attackGate\(command\.defender, checks\)/.test(adapter) && /gateChecks\.delete\(checksId\)/.test(adapter));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

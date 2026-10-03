@@ -10,7 +10,7 @@ import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
 import { preparationCanKo } from '../../simulation/preparation';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
-import { attackGate } from '../../simulation/attackGates';
+import { runAttackGate } from '../../adapters/gameSimulation';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { spawnBloodBurst } from './bloodBurst';
@@ -263,7 +263,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//extends Monk` and shares this unchanged - previously excluded here too by the same
 		//literal-kind-check bug, so a Senior's Focus buff (granted at spawn, and regained via
 		//the `takeMonsterTurn` fix above) never actually did anything defensively.
-		const gateOutcome = attackGate(defender, { yogShielded: () => this.yogShielded(defender), fistGuarded: () => this.guardFist(defender) });
+		const gateOutcome = runAttackGate(defender, { yogShielded: () => this.yogShielded(defender), fistGuarded: () => this.guardFist(defender) });
 		if (gateOutcome === 'monkFocus') {
 			delete defender.buffs['focus'];
 			//Monk.defenseVerb(): a parry starts a fresh NormalFloat(6,7) cooldown;
