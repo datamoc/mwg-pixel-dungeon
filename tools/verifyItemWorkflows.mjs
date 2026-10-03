@@ -1972,7 +1972,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 			.filter((line) => line && !line.startsWith('//') && line !== 'const [');
 		const loads = source.slice(loadStart, source.indexOf(']);', loadStart))
 			.split('\n').map((line) => (/loadImage\((\w+)\)/.exec(line.trim()) ?? [])[1]).filter(Boolean);
-		const ALIASES = { spawnerUrl: 'demonSpawner', ripperUrl: 'ripperDemon', itemAtlasUrl: 'items' };
+		const ALIASES = { spawnerUrl: 'demonSpawner', ripperUrl: 'ripperDemon', itemAtlasUrl: 'items', uiIconsJavaUrl: 'uiIconsSpd338' };
 		assert.equal(names.length, loads.length, 'images.ts texture lists are the same length');
 		names.forEach((name, index) => {
 			const url = loads[index];
