@@ -142,3 +142,36 @@ export function tickRegeneration(hp: number, maxHp: number, partial: number, inp
 	}
 	return { hp: hp + healed, partial: next, healed };
 }
+
+/** Everything one natural-regeneration actor tick reads: the hero's HP and carried partial heal, the gates, the delay inputs and the `LockedFloor` clock state. */
+export interface NaturalRegenerationInput {
+	hp: number;
+	maxHp: number;
+	partial: number;
+	regenOn: boolean;
+	starving: boolean;
+	delay: RegenerationDelayInput;
+	/** Actor time this action spent (Java acts once per 1.0). */
+	ticks: number;
+	lockLeft: number | null;
+	lockCarry: number;
+	floorLocked: boolean;
+	strongerBosses: boolean;
+}
+
+export interface NaturalRegenerationResult { hp: number; partial: number; lockLeft: number | null; lockCarry: number; healed: number }
+
+/**
+ * One whole `Regeneration.act()` plus the `LockedFloor` clock, in the order the scene always ran them: the heal scaled by the action's cost, then the lock's
+ * once-per-1.0 decrements (a fraction carries so a hasted half-cost action does not burn a whole lock turn).
+ */
+export function naturalRegenerationTurn(i: NaturalRegenerationInput): NaturalRegenerationResult {
+	const next = tickRegeneration(i.hp, i.maxHp, i.partial, { regenOn: i.regenOn, starving: i.starving, delay: regenerationDelay(i.delay), ticks: i.ticks });
+	let carry = i.lockCarry + i.ticks;
+	if (i.lockLeft === null && i.floorLocked) carry = 0;
+	let lockLeft = i.lockLeft;
+	if (!i.floorLocked || lockLeft === null) lockLeft = tickLockedFloor(lockLeft, i.floorLocked, i.strongerBosses);
+	for (; carry >= 1; carry--) lockLeft = tickLockedFloor(lockLeft, i.floorLocked, i.strongerBosses);
+	return { hp: next.hp, partial: next.partial, lockLeft, lockCarry: carry, healed: next.healed };
+}
+

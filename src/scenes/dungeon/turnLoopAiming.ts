@@ -19,7 +19,8 @@ import { tomeChargeCap, tomeTickRate } from '../../simulation/clericSpells';
 import { advanceToolkitWarmup } from '../../simulation/toolkitWarmup';
 import { advanceWellFed, HUNGRY, STARVING } from '../../simulation/hunger';
 import { passiveIdOnThrownUse, passiveIdOnWandUse } from './passiveId';
-import { addLockedFloorTime, lockedFloorBossTime, regenOn, regenerationDelay, removeLockedFloorTime, tickLockedFloor, tickRegeneration } from '../../simulation/regeneration';
+import { addLockedFloorTime, lockedFloorBossTime, regenOn, removeLockedFloorTime } from '../../simulation/regeneration';
+import { runNaturalRegeneration } from '../../adapters/gameSimulation';
 import { isChallengeEnabled } from '../../challenges'; import { prolongPrismaticWandLight } from '../../simulation/prismaticWandLight';
 import { ARMOR_CHARGE_MAX, ARMOR_CHARGE_PER_TURN } from '../../armorAbilities';
 import { CLASSES } from '../../classes';
@@ -2193,29 +2194,25 @@ export const turnLoopAimingMethods = {
 	 */
 	tickNaturalRegeneration(this: DungeonScene, turnCost: number): void {
 		const chalice = this.bag.find('chalice') as (typeof this.bag.items[number] & { level?: number }) | undefined;
-		const delay = regenerationDelay({
-			//Java's `else if` order: a carried (equipped) chalice wins; else SpiritForm's chalice at `artifactLevel()`.
-			chaliceLevel: chalice ? (chalice.level ?? 0)
-				: this.trinityForm === 'spirit' && this.trinityTurns > 0 && this.trinitySpiritEffect === 'chalice' ? this.trinityArtifactLevel() : -1,
-			chaliceCursed: chalice?.cursed === true,
-			magicImmune: this.hero.magicImmune === true,
-			artifactChargeMultiplier: ringEnergyMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) * this.lightCloakChargeMultiplier(),
-			saltCubeDivisor: saltRegenDelayDivisor(this, this.floorLocked()),
+		//The heal and the `LockedFloor` clock decide together in `naturalRegenerationTurn` (`simulation/regeneration.ts`), dispatched through the shared runtime.
+		const result = runNaturalRegeneration({
+			hp: this.hero.hp, maxHp: this.hero.maxHp, partial: this.regeneration.partial,
+			regenOn: this.regenOn(), starving: this.hunger >= STARVING, ticks: turnCost,
+			delay: {
+				//Java's `else if` order: a carried (equipped) chalice wins; else SpiritForm's chalice at `artifactLevel()`.
+				chaliceLevel: chalice ? (chalice.level ?? 0)
+					: this.trinityForm === 'spirit' && this.trinityTurns > 0 && this.trinitySpiritEffect === 'chalice' ? this.trinityArtifactLevel() : -1,
+				chaliceCursed: chalice?.cursed === true,
+				magicImmune: this.hero.magicImmune === true,
+				artifactChargeMultiplier: ringEnergyMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) * this.lightCloakChargeMultiplier(),
+				saltCubeDivisor: saltRegenDelayDivisor(this, this.floorLocked()),
+			},
+			lockLeft: this.regeneration.lockLeft, lockCarry: this.regeneration.lockCarry ?? 0,
+			floorLocked: this.floorLocked(), strongerBosses: isChallengeEnabled('stronger_bosses'),
 		});
-		const next = tickRegeneration(this.hero.hp, this.hero.maxHp, this.regeneration.partial, {
-			regenOn: this.regenOn(), starving: this.hunger >= STARVING, delay, ticks: turnCost,
-		});
-		this.hero.hp = next.hp;
-		this.regeneration.partial = next.partial;
-		//`LockedFloor` acts once per 1.0 of actor time, not per action: carry the fraction so a
-		//hasted half-cost action does not burn a whole lock turn.
-		const locked = this.floorLocked();
-		const stronger = isChallengeEnabled('stronger_bosses');
-		this.regeneration.lockCarry = (this.regeneration.lockCarry ?? 0) + turnCost;
-		if (this.regeneration.lockLeft === null && locked) this.regeneration.lockCarry = 0;
-		if (!locked || this.regeneration.lockLeft === null) this.regeneration.lockLeft = tickLockedFloor(this.regeneration.lockLeft, locked, stronger);
-		for (; this.regeneration.lockCarry >= 1; this.regeneration.lockCarry--) {
-			this.regeneration.lockLeft = tickLockedFloor(this.regeneration.lockLeft, locked, stronger);
-		}
+		this.hero.hp = result.hp;
+		this.regeneration.partial = result.partial;
+		this.regeneration.lockLeft = result.lockLeft;
+		this.regeneration.lockCarry = result.lockCarry;
 	},
 };

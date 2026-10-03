@@ -61,6 +61,19 @@ assert.ok(Math.abs(R.lockedFloorBossTime('yog', 20, 20, true) - 20 / 3) < 1e-9, 
 assert.equal(R.lockedFloorBossTime('yogFist', 20, 0, false), 0, 'YogFist: dmgTaken > 0 guard');
 assert.equal(R.lockedFloorBossTime('rat', 20, 20, false), 0, 'non-boss buys no time');
 
+//`naturalRegenerationTurn`: the heal and the LockedFloor clock in one tick, in the scene's old order.
+const turn = (over = {}) => R.naturalRegenerationTurn({ hp: 5, maxHp: 20, partial: 0, regenOn: true, starving: false, delay: plain, ticks: 1, lockLeft: null, lockCarry: 0, floorLocked: false, strongerBosses: false, ...over });
+assert.deepEqual([turn().hp, turn().partial], [5, 0.1], 'one tick at delay 10 banks 0.1 of a point');
+assert.equal(turn({ partial: 0.95 }).hp, 6, 'a whole point lands');
+assert.equal(turn({ regenOn: false, partial: 0.95 }).hp, 5, 'regen off: no heal');
+assert.equal(turn({ starving: true, partial: 0.95 }).hp, 5, 'starving: no heal');
+assert.equal(turn({ hp: 20 }).hp, 20, 'full HP: no heal');
+assert.equal(turn({ floorLocked: true, lockLeft: null }).lockLeft, 50, 'a fresh lock starts at 50 and does not tick the turn it starts');
+assert.equal(turn({ floorLocked: true, lockLeft: 10 }).lockLeft, 9, 'a held lock burns one turn per whole tick');
+const half = turn({ floorLocked: true, lockLeft: 10, ticks: 0.5 });
+assert.deepEqual([half.lockLeft, half.lockCarry], [10, 0.5], 'a half-cost action carries the fraction, burning no whole lock turn');
+assert.deepEqual([turn({ floorLocked: true, lockLeft: 10, ticks: 0.5, lockCarry: 0.5 }).lockLeft], [9], 'two half-cost actions burn one');
+
 const loop = read('../src/scenes/dungeon/turnLoopAiming.ts');
 const heroTurn = read('../src/simulation/heroTurn.ts');
 assert.match(heroTurn, /advanceHunger\(turnCost\);\n\teffects\.tickRegeneration\?\.\(\);/, 'Regeneration acts right after the hero (HERO_PRIO - 1)');
@@ -80,7 +93,8 @@ for (const [file, hook] of [
 	['../src/scenes/dungeon/bosses/bossLogic.ts', "this.applyCharacterDamage(monster, tick, { pierceArmor: true, cause: 'foe', skipAura: true, deferKill: true });"],
 	['../src/scenes/dungeon/monsters/monsterAi.ts', "this.creditLockedFloor('tengu', preHp - tengu.hp, preHp - tengu.hp);\n\t\tif (tenguPhase1Edge(tengu.tenguPhase ?? 'cell', tengu.hp, tengu.maxHp)) {"],
 	['../src/scenes/dungeon/deathSaveRefresh.ts', 'this.lockedFloorBossDamage(king, chip, 0);'],
-	['../src/scenes/dungeon/turnLoopAiming.ts', 'for (; this.regeneration.lockCarry >= 1; this.regeneration.lockCarry--)'],
+	['../src/simulation/regeneration.ts', 'for (; carry >= 1; carry--) lockLeft = tickLockedFloor(lockLeft, i.floorLocked, i.strongerBosses);'],
+	['../src/scenes/dungeon/turnLoopAiming.ts', 'const result = runNaturalRegeneration({'],
 ]) assert.ok(read(file).includes(hook), `lock hook wired in ${file}: ${hook.slice(0, 40)}`);
 assert.match(read('../src/scenes/dungeon/bosses/bossLogic.ts'),
 	/showHeal: \(target, amount\) => \{ if \(this\.fov\.isVisible\(target\.x, target\.y\)\) this\.showHeal\(target, amount\); \}/,

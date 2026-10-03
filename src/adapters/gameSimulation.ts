@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
 import { resolveAttackWeaponAffixes, type WeaponAffixResolution, type WeaponAffixState } from '../simulation/attackWeaponAffixes';
@@ -54,7 +55,8 @@ type Command =
 	| { kind: 'damage-modifiers'; damage: number; state: AttackModifierState }
 	| { kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number }
 	| { kind: 'glyph-decision'; inputs: DefenderGlyphInputs; randomId: number }
-	| { kind: 'defense-cuts'; inputs: DefenseCutInputs; randomId: number };
+	| { kind: 'defense-cuts'; inputs: DefenseCutInputs; randomId: number }
+	| { kind: 'natural-regeneration'; inputs: NaturalRegenerationInput };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -72,7 +74,8 @@ type Event =
 	| { type: 'damage-modifiers-result'; damage: number }
 	| { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution }
 	| { type: 'glyph-decision-result'; decision: DefenderGlyphDecision }
-	| { type: 'defense-cuts-result'; damage: number };
+	| { type: 'defense-cuts-result'; damage: number }
+	| { type: 'natural-regeneration-result'; result: NaturalRegenerationResult };
 
 interface State { last: Event | null; }
 
@@ -176,6 +179,10 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`defense cuts random source ${command.randomId} is no longer available`);
 			const damage = defenseCuts(command.inputs, random);
 			return { state: { last: { type: 'defense-cuts-result', damage } }, events: [{ type: 'defense-cuts-result', damage }], status: 'ready', cost: null };
+		}
+		case 'natural-regeneration': {
+			const result = naturalRegenerationTurn(command.inputs);
+			return { state: { last: { type: 'natural-regeneration-result', result } }, events: [{ type: 'natural-regeneration-result', result }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -355,5 +362,10 @@ export function runDefenseCuts(inputs: DefenseCutInputs, random: SimulationRando
 	} finally {
 		randomSources.delete(randomId);
 	}
+}
+
+/** Route one natural-regeneration tick (`simulation/regeneration.ts` `naturalRegenerationTurn`: the heal and the `LockedFloor` clock) through the shared runtime - the T60 migration's eighteenth command type. */
+export function runNaturalRegeneration(inputs: NaturalRegenerationInput): NaturalRegenerationResult {
+	return (dispatch({ kind: 'natural-regeneration', inputs: { ...inputs, delay: { ...inputs.delay } } }) as { type: 'natural-regeneration-result'; result: NaturalRegenerationResult }).result;
 }
 
