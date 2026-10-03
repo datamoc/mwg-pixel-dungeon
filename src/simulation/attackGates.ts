@@ -112,3 +112,14 @@ export function executeDecision(i: ExecuteInputs): ExecuteDecision {
 	return { gate: cl.tests, combined: cl.executes, assassin };
 }
 
+/** Both pre-roll flags `Char.attack()` derives before the hit roll, in one plain-data decision: whether the swing is a surprise attack and whether it always connects. */
+export interface AttackFlagInputs {
+	surprise: Parameters<typeof isSurpriseAttack>[0];
+	forced: Parameters<typeof isForcedHit>[0];
+}
+export interface AttackFlags { surprise: boolean; forced: boolean }
+
+export function attackFlags(i: AttackFlagInputs): AttackFlags {
+	return { surprise: isSurpriseAttack(i.surprise), forced: isForcedHit(i.forced) };
+}
+

@@ -7,8 +7,8 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
-import { runAttackGate } from '../../adapters/gameSimulation';
-import { daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../../simulation/attackGates';
+import { runAttackFlags, runAttackGate } from '../../adapters/gameSimulation';
+import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { noteHeroTarget, trinketLevelOf } from './trinkets';
@@ -228,23 +228,30 @@ export const combatResolutionMethods: Record<string, any> = {
 		//`Crossbow.ChargedShot`: the next fired dart always hits (consumed in the throw
 		//branch below, which also spreads the on-hit effects over the 5x5 area).
 		const chargedShotHit = attacker.attackMode === 'throw' && this.chargedShotArmed;
-		const surprise = isSurpriseAttack({
-			attackerIsHero: attacker.isHero === true, canSurprise: gate, defenderSleeping: defender.sleeping === true, defenderIsHero: defender.isHero === true,
-			defenderSeesHero: defender.seesHero === true, attackerInvisible: attacker.buffs['invisibility'] !== undefined,
+		//Surprise and forced-hit flags decide together in `attackFlags` (`simulation/attackGates.ts`), dispatched through the shared runtime;
+		//the invisibility read happens here, before the dispel below. A spinning flail, a charged shot, an ability's guaranteed hit, an armed
+		//crossbow melee and an illuminated target all ride the surprise channel (`INFINITE_ACCURACY` inside `rollHit`).
+		const flags = runAttackFlags({
+			surprise: {
+				attackerIsHero: attacker.isHero === true, canSurprise: gate, defenderSleeping: defender.sleeping === true, defenderIsHero: defender.isHero === true,
+				defenderSeesHero: defender.seesHero === true, attackerInvisible: attacker.buffs['invisibility'] !== undefined,
+			},
+			forced: {
+				chargedShotThrow: chargedShotHit, heroSpinning: attacker === this.hero && this.spinSpins > 0, abilityForceHit: this.abilityForceHit === true,
+				//`Crossbow.proc`: a melee swing with an armed shot never misses either.
+				crossbowMeleeWithShot: attacker === this.hero && attacker.attackMode !== 'throw' && this.chargedShotArmed === true && this.weaponMeleeKey() === 'crossbow',
+				//`Mob.defenseSkill()` (tag `v3.3.8`): an illuminated mob defends at 0 against the Cleric's STR-sufficient physical attacks and against any
+				//non-hero attacker (Java's `else return 0`) - GuidingLight's own guaranteed hit. Thrown hero copies ride it too: throws resolve through this same `attack()`.
+				illuminatedGuaranteed: defender.buffs['illuminated'] !== undefined && this.clericIlluminatedHit(defender, attacker),
+			},
 		});
+		const surprise = flags.surprise;
 		// Invisibility is dispelled by an aggressive action (Invisibility.dispel()).
 		if (attacker.buffs['invisibility']) delete attacker.buffs['invisibility'];
 		//A spinning flail is guaranteed to hit while spinning (`ability_desc`); a charged
 		//shot always hits. Both ride the surprise channel (`INFINITE_ACCURACY` inside
 		//`rollHit`), which is exactly "guaranteed to hit" with no other change.
-		const forceHit = isForcedHit({
-			chargedShotThrow: chargedShotHit, heroSpinning: attacker === this.hero && this.spinSpins > 0, abilityForceHit: this.abilityForceHit === true,
-			//`Crossbow.proc`: a melee swing with an armed shot never misses either.
-			crossbowMeleeWithShot: attacker === this.hero && attacker.attackMode !== 'throw' && this.chargedShotArmed === true && this.weaponMeleeKey() === 'crossbow',
-			//`Mob.defenseSkill()` (tag `v3.3.8`): an illuminated mob defends at 0 against the Cleric's STR-sufficient physical attacks and against any
-			//non-hero attacker (Java's `else return 0`) - GuidingLight's own guaranteed hit. Thrown hero copies ride it too: throws resolve through this same `attack()`.
-			illuminatedGuaranteed: defender.buffs['illuminated'] !== undefined && this.clericIlluminatedHit(defender, attacker),
-		});
+		const forceHit = flags.forced;
 		//Monk Focus: the first attack against a focused monk always misses and spends the
 		//focus (re-earned over ~6 of its own turns via combo in takeMonsterTurn). `Senior
 		//extends Monk` and shares this unchanged - previously excluded here too by the same
