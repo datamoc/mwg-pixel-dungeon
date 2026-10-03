@@ -1884,6 +1884,17 @@ export const inventoryQuickslotMethods = {
 					this.spawnGroundItem(groundKindForItem(payload, 'food'), cell.x, cell.y, payload);
 					return this.groundItemAt(cell.x, cell.y);
 				}
+				case 'unstableBrew':
+				case 'unstableSpell': {
+					//`new UnstableBrew()` / `new UnstableSpell()` - a brew lands as a potion-kind
+					//ground item and a spell as a scroll-kind one, the way thrown flasks land as 'potion'.
+					const brew = plan.kind === 'unstableBrew';
+					const cell = this.freeCellNear(at);
+					if (!cell) return null;
+					const payload = { id: plan.kind, quantity: 1, identified: true, instanceId: this.newItemInstanceId(plan.kind) };
+					this.spawnGroundItem(brew ? 'potion' : 'scroll', cell.x, cell.y, payload);
+					return this.groundItemAt(cell.x, cell.y);
+				}
 				case 'doubled': {
 					//Java: `i.quantity(i.quantity()*2)`. A payload-bearing heap doubles in place (exactly
 					//Java's stack); a heap with no payload gets a second copy beside it instead.

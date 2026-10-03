@@ -195,7 +195,7 @@ export const elementalStrikeAbilityMethods = {
 					//80% low (half-gold/stone/potion/scroll, equal 25% cases) and 20% mid
 					//(doubled-low/exotic-potion/exotic-scroll/unstable/bomb/honeypot, equal
 					//1/6 cases). Exotics and unstable items stand in as their regular potion/
-					//scroll here because those item classes do not exist in this port.
+					//scroll here (exotics have no classes; UnstableBrew/UnstableSpell are real and drop as themselves).
 					//`Dungeon.level.drop(Lucky.genLoot(), ch.pos)`: heaps stack, so the loot
 					//lands on the victim outright - no free-cell search.
 					const cell = () => ({ x: ch.x, y: ch.y });
@@ -226,7 +226,14 @@ export const elementalStrikeAbilityMethods = {
 							case 0: low(true); break;
 							case 1: kind('potion'); break;
 							case 2: kind('scroll'); break;
-							case 3: kind(Random.int(2) === 0 ? 'potion' : 'scroll'); break;
+							case 3: {
+								//`Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` - both are real
+								//usable items here, so the brew drops as potion-kind and the spell as scroll-kind.
+								const brew = Random.int(2) === 0;
+								const at = cell();
+								if (at) this.spawnGroundItem(brew ? 'potion' : 'scroll', at.x, at.y, { id: brew ? 'unstableBrew' : 'unstableSpell', quantity: 1, identified: true, instanceId: this.newItemInstanceId(brew ? 'unstableBrew' : 'unstableSpell') });
+								break;
+							}
 							case 4: kind('bomb'); break;
 							default: kind('honeypot'); break;
 						}

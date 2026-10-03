@@ -1715,7 +1715,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//`RingOfWealth.genConsumableDrop(-5)` (`Lucky.java`/`RingOfWealth.java`, tag `v3.3.8`):
 		//80% low (half-gold/stone/potion/scroll @25% each) + 20% mid (doubled-low/exotic
 		//potion/exotic scroll/unstable brew-or-spell/bomb/honeypot @1/6 each), 0% high -
-		//consumables and gold only, never equipment. Exotics/unstables have no port items,
+		//consumables and gold only, never equipment. Exotics have no port items (UnstableBrew/UnstableSpell are real and drop as themselves),
 		//so they stand in as their regular potion/scroll (the same reduction
 		//`items/wealthDrops.ts` documents for the ring's own drops); the doubled-low branch
 		//doubles exactly (gold via its payload quantity, like `materialiseWealthDrop`'s own
@@ -1752,7 +1752,14 @@ export const combatResolutionMethods: Record<string, any> = {
 						case 0: luckyLow(true); break;
 						case 1: luckyKind('potion'); break;
 						case 2: luckyKind('scroll'); break;
-						case 3: luckyKind(Random.int(2) === 0 ? 'potion' : 'scroll'); break;
+						case 3: {
+							//`Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` - both are real
+							//usable items here, so the brew drops as potion-kind and the spell as scroll-kind.
+							const brew = Random.int(2) === 0;
+							const at = this.freeLuckyCell(defender);
+							if (at) this.spawnGroundItem(brew ? 'potion' : 'scroll', at.x, at.y, { id: brew ? 'unstableBrew' : 'unstableSpell', quantity: 1, identified: true, instanceId: this.newItemInstanceId(brew ? 'unstableBrew' : 'unstableSpell') });
+							break;
+						}
 						case 4: luckyKind('bomb'); break;
 						default: luckyKind('honeypot'); break;
 					}

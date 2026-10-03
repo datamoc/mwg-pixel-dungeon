@@ -40,6 +40,9 @@ export type WealthDropPlan =
 	/** `ExoticPotion.regToExo` of a defaults-rolled potion (`genMidValueConsumable()` case 1). */
 	| { kind: 'exoticPotion' }
 	| { kind: 'exoticScroll' }
+	/** `Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` (`genMidValueConsumable()` case 3). */
+	| { kind: 'unstableBrew' }
+	| { kind: 'unstableSpell' }
 	| { kind: 'potionDivineInspiration' }
 	| { kind: 'scrollMetamorphosis' }
 	| { kind: 'scrollTransmutation' }
@@ -103,8 +106,8 @@ function planLowValue(rng: WealthRng): WealthDropPlan {
 /**
  * `genMidValueConsumable()`: `Random.Int(6)`, in Java's own order. Two of its six cases are the
  * *exotic* half of a potion or scroll (the exotic counterpart of a defaults-rolled regular one),
- * and a third is `UnstableBrew`/`UnstableSpell`; **this port has no unstable items yet (R082)**, so
- * that case still returns a regular potion or scroll - a stated reduction, not a silent swap.
+ * and a third is `UnstableBrew`/`UnstableSpell`; **this port has both unstable items are real and usable here (R082 tracks only the recipes)**, so
+ * the case plans them directly.
  * The caller makes every draw Java makes (`Int(6)`, then `Int(2)` for the unstable pair), so
  * the stream stays Java's shape.
  */
@@ -113,10 +116,8 @@ function planMidValue(rng: WealthRng): WealthDropPlan {
 		case 0: return { kind: 'doubled', inner: planLowValue(rng) };
 		case 1: return { kind: 'exoticPotion' };
 		case 2: return { kind: 'exoticScroll' };
-		//`Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` - both are random-effect
-		//consumables this port has no items for, so the draw is made and a regular potion or scroll
-		//stands in for them (documented in PORT_COVERAGE.md).
-		case 3: return rng.int(2) === 0 ? { kind: 'potion' } : { kind: 'scroll' };
+		//`Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` (`RingOfWealth.java` 245, tag `v3.3.8`) - both are real usable items here (`unstableBrew` drink/throw flow, `unstableSpell` cast flow), so the plan names them directly.
+		case 3: return rng.int(2) === 0 ? { kind: 'unstableBrew' } : { kind: 'unstableSpell' };
 		case 4: return { kind: 'bomb' };
 		default: return { kind: 'honeypot' };
 	}
