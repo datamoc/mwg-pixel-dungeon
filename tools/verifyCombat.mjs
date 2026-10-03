@@ -461,7 +461,7 @@ export function verifyCombat(require, check) {
 			'wielded holy flat routes Paladin 6 : 2 through the affix seam');
 		assert.match(readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8'), /doomDamage\(holyWeaponBonus\(this\.subclass\(\)\), defender\)/,
 			'mirror-image holy flat is Paladin ? 6 : 2');
-		assert.match(attack, /scaled - Math\.round\(holyWardBlock\(this\.subclass\(\)\) \* this\.armorProcMultiplier\(this\.hero\)\)/,
+		assert.match(attack, /holyWardCut: [^\n]*Math\.round\(holyWardBlock\(this\.subclass\(\)\) \* this\.armorProcMultiplier\(this\.hero\)\)/,
 			'worn holy block is Paladin ? 3 : 1');
 	});
 	check('Mob.add(Amok) wakes sleeping mobs directly into HUNTING', () => {
