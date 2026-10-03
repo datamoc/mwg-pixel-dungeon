@@ -50,5 +50,7 @@ check('the scene resolves these gates through the shared runtime (runAttackGate)
 const adapter = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
 check('the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle', /kind: 'attack-gate'; defender: GateDefender; checksId: number/.test(adapter) && /case 'attack-gate':[\s\S]*?attackGate\(command\.defender, checks\)/.test(adapter) && /gateChecks\.delete\(checksId\)/.test(adapter));
 
+check('attack() presents its swing and misses through the seams', /this\.presentAttackSwing\(attacker, defender\)/.test(scene) && (scene.match(/this\.presentAttackMiss\(attacker, subject, object\)/g) ?? []).length === 3 && !/attackerSprite\.play\('attack'/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

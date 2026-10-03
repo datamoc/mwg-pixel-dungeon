@@ -5,8 +5,8 @@ import { MWL_HERO_BASE_STATS } from '../../mwlContent';
 import { CHALLENGE_DAMAGE_FACTOR } from './challengeArena';
 import type { DungeonScene } from '../dungeonScene';
 import { noteMonsterAttack } from './monsters/monsterSpeed';
-import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
-import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
+import { placeCharacterArt } from '../../ui/characterPlacement';
+import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { preparationCanKo } from '../../simulation/preparation';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
@@ -154,18 +154,8 @@ export const combatResolutionMethods: Record<string, any> = {
 		//v3.3.8): every attack on the hero without a damaged spire within 8 pays `[2] -= 100`,
 		//misses included, so it sits ahead of the roll exactly where Java's override runs.
 		if (attacker.kind === 'crystalGuardian') this.crystalGuardianAttackScore(attacker, defender);
-		faceCharacter(this.sprite(attacker), attacker.x, defender.x);
-		const attackerSprite = this.sprite(attacker);
-		if (attackerSprite instanceof AnimatedSprite && attackerSprite.has('attack')) attackerSprite.play('attack', true);
-		//`FistSprite.onComplete()` (tag `v3.3.8`): every Yog fist melee attack shakes
-		//(`4, 0.2f`) when the swing completes - placed with the swing, like the anim,
-		//so it fires on misses too. (The `yogfistslam` log nearby is the fist *summon*,
-		//a different event with no Java shake of its own.)
-		if (attacker.kind === 'yogFist') this.shakeScreen(4, 0.2);
-		//`DM300Sprite.slam()` (tag `v3.3.8`): DM300's melee swing shakes (`3, 0.7f`)
-		//with the slam anim, hit or miss. (`DM300.java` 325's *travelling* shake has
-		//no expression: this port's DM300 has no travelling state.)
-		if (attacker.kind === 'dm300') this.shakeScreen(3, 0.7);
+		//Swing anim + Yog fist/DM300 slam shakes (hit or miss): see `presentAttackSwing` in attackSeams.ts.
+		this.presentAttackSwing(attacker, defender);
 		//`Preparation` must be read *before* this dispel: Java reads it into a local at the top of
 		//`Char.attack()` and only calls `Invisibility.dispel()` after the whole attack returns
 		//(`Hero.java` 2325), so the stealth state still applies to this attack's damage roll and
@@ -329,9 +319,8 @@ export const combatResolutionMethods: Record<string, any> = {
 				}
 				if (this.talentRank('counter_ability') > 0) this.hero.buffs['counterAbility'] = BUFF_DURATION.counterAbility;
 			}
-			runState.audio.cue('miss', 0.55);
 			defender.sleeping = false;
-			this.say(t(attacker.isHero ? 'port.log.misshero' : 'port.log.miss', { subject, object }), 'negative');
+			this.presentAttackMiss(attacker, subject, object);
 			return false;
 		}
 		//`SpiritHawk.HawkAlly.defenseSkill()`: with `SWIFT_SPIRIT` ranked the hawk outright dodges
@@ -340,9 +329,8 @@ export const combatResolutionMethods: Record<string, any> = {
 		//damage and on-hit effects never run - and the miss is presented like any other.
 		if (defender.allyKind === 'spiritHawk' && (defender.spiritHawkDodges ?? 0) > 0) {
 			defender.spiritHawkDodges = (defender.spiritHawkDodges ?? 0) - 1;
-			runState.audio.cue('miss', 0.55);
 			defender.sleeping = false;
-			this.say(t(attacker.isHero ? 'port.log.misshero' : 'port.log.miss', { subject, object }), 'negative');
+			this.presentAttackMiss(attacker, subject, object);
 			return false;
 		}
 		//`Dagger`/`Dirk`/`AssassinsBlade` surprise passive (`damageRoll`, tag `v3.3.8`):
@@ -391,9 +379,8 @@ export const combatResolutionMethods: Record<string, any> = {
 			if (daggerSurpriseFrac > 0) this.hero.damage = heroDamageBefore;
 		}
 		if (!attackRoll.hit) {
-			runState.audio.cue('miss', 0.55);
 			defender.sleeping = false;
-			this.say(t(attacker.isHero ? 'port.log.misshero' : 'port.log.miss', { subject, object }), 'negative');
+			this.presentAttackMiss(attacker, subject, object);
 			return false;
 		}
 		//`DwarfKing.damage()` (tag `v3.3.8`) checks the source only after a landed hit:
