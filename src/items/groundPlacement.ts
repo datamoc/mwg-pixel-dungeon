@@ -34,7 +34,7 @@ export interface GroundPlacementContext {
 	placeTorch(x: number, y: number): void;
 	canPlaceKey(x: number, y: number): boolean;
 	spawnMimic(x: number, y: number, item: ItemPayload): void;
-	spawnGround(kind: string, x: number, y: number, item: ItemPayload, chest?: 'normal' | 'locked'): void;
+	spawnGround(kind: string, x: number, y: number, item: ItemPayload, chest?: 'normal' | 'locked' | 'skeleton'): void;
 	placeUpgradeScroll(): void;
 }
 
@@ -92,8 +92,10 @@ export function placeGroundItems(context: GroundPlacementContext): { upgradeScro
 				}
 				break;
 			}
+			//`RegularLevel.createItems()` `switch (Random.Int(20))` (tag `v3.3.8`): case 0 is `Heap.Type.SKELETON`
+			//(the 1-in-20 "skeletal remains" pile), cases 1-4 `CHEST`, everything else a plain `HEAP`.
 			context.spawnGround(groundKindForItem(item, 'food'), at.x, at.y, item,
-				heapRoll >= 1 && heapRoll <= 4 ? 'normal' : undefined);
+				heapRoll === 0 ? 'skeleton' : heapRoll >= 1 && heapRoll <= 4 ? 'normal' : undefined);
 			break;
 		}
 	}

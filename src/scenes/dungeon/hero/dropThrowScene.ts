@@ -184,15 +184,15 @@ export const dropThrowMethods = {
 	 */
 	explodeHeapEntry(this: DungeonScene, ground: GroundItem, chained: Set<string>): boolean {
 		if (!this.groundItems.includes(ground)) return false;
-		//`Heap.explode()` breaks open plain chests (and skeletons, which this port
-		//never spawns as a heap kind) instead of destroying them, and leaves every
-		//other non-HEAP container - locked/crystal chests, shop stands, tombs -
+		//`Heap.explode()` breaks open plain chests and skeletons (`type == CHEST || SKELETON`; both are heap kinds here now)
+		//instead of destroying them, and leaves every other non-HEAP container - locked/crystal chests, remains piles,
+		//shop stands, tombs -
 		//untouched (tag `v3.3.8`). Clearing the flag is the open: contents stay on
 		//the cell. Tomb-marked levelgen drops carry the marker onto the scene heap
 		//at floor build, so a blast meets the same early return Java's non-`HEAP`
 		//branch takes.
 		//The heap-sprite drop/link has no port equivalent (see PORT_COVERAGE.md).
-		if (ground.chest === 'normal' && !ground.forSale) {
+		if ((ground.chest === 'normal' || ground.chest === 'skeleton') && !ground.forSale) {
 			ground.chest = undefined;
 			return false;
 		}

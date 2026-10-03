@@ -24,11 +24,11 @@ export interface GroundPickupContext {
 	 *  depth alone cannot tell two same-kind keys apart once both sit in the bag,
 	 *  so removal targets the depth-matched entry by instance (tag `v3.3.8`). */
 	mintKeyInstanceId(): string;
-	/** `Heap.open()` (tag `v3.3.8`): opening a chest rolls `RingOfWealth.tryForBonusDrop`
-	 *  once. Called after either chest unlock; ordinary ground pickups never roll it -
-	 *  Java rolls in `open()`, which only chests (and skeleton/remains heaps, which this
-	 *  port has no heap kind for) reach. */
+	/** `Heap.open()` (tag `v3.3.8`): opening any non-plain heap (every chest, a skeleton or remains pile) rolls `RingOfWealth.tryForBonusDrop`
+	 *  once. Ordinary ground pickups never roll it - Java rolls in `open()`, which only the container heap types reach. */
 	rollWealthBonusOnOpen(): void;
+	/** `Heap.open()`'s type-specific half for a skeleton/remains pile: the BONES cue and the `haunted` Wraith (see `openBonesHeap` in the scene). */
+	openBonesHeap?(heap: GroundPickupContext['item']): void;
 	setGold(amount: number): void;
 	shopPrice(item: ItemPayload): number;
 	itemName(id: string, identified: boolean, instanceId?: string): string;
@@ -122,6 +122,12 @@ export function pickupGroundItem(context: GroundPickupContext): void {
 		context.removeKeyForDepth('goldenKey');
 		context.realKeyLockOpened?.('golden');
 		context.say(context.messages.unlockChest, 'positive');
+		context.rollWealthBonusOnOpen();
+	}
+	//`Heap.open()` for the heap types with no key: a plain CHEST, a SKELETON (1 in 20 random level items) and a REMAINS pile (the previous hero's bones). All three
+	//roll the Wealth bonus; the last two also play BONES and may be haunted (`Hero.java` 2414, `Heap.java` open/`setHauntedIfCursed`).
+	if (item.chest === 'normal' || item.chest === 'skeleton' || item.chest === 'remains') {
+		if (item.chest !== 'normal') context.openBonesHeap?.(item);
 		context.rollWealthBonusOnOpen();
 	}
 	item.chest = undefined;

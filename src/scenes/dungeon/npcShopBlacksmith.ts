@@ -53,7 +53,7 @@ import { newSpareWandCharges } from '../../simulation/spareWands';
 import { itemDescription, itemStatsLine } from '../../items/displayName';
 import { normalizePlantKindName } from '../../items/plantText';
 import { wandmakerQuestType, wandmakerQuestWands } from '../../spdLevelGen/wandmaker';
-import { CHEST_FRAME, CRYSTAL_CHEST_FRAME, DOOR, DOOR_CLOSED, EMBERS, FLOOR, GRASS, HIGH_GRASS, ITEM_FRAME, LOCKED_CHEST_FRAME, TERRAIN_FRAME, TILE, WALL, WATER, type GroundItemKind } from '../../dungeonConstants';
+import { BONES_FRAME, CHEST_FRAME, CRYSTAL_CHEST_FRAME, DOOR, DOOR_CLOSED, EMBERS, FLOOR, GRASS, HIGH_GRASS, ITEM_FRAME, LOCKED_CHEST_FRAME, REMAINS_FRAME, TERRAIN_FRAME, TILE, WALL, WATER, type GroundItemKind } from '../../dungeonConstants';
 import { REGION_GRASS, REGION_WATER, patchGenerate, type Region } from '../../genericDungeon';
 import { type Creature, type GroundItem, type Step } from '../../combat';
 import { nextEntityId } from '../../simulation/entityId';
@@ -1640,7 +1640,7 @@ export const npcShopBlacksmithMethods = {
 		this.spawnGroundItem(groundKindForItem(item, 'armor'), at.x, at.y, item);
 	},
 
-	spawnGroundItem(this: DungeonScene, kind: GroundItemKind, x: number, y: number, item?: GroundItem['item'], chest?: 'normal' | 'locked' | 'crystal', forSale?: boolean): GroundItem | null {
+	spawnGroundItem(this: DungeonScene, kind: GroundItemKind, x: number, y: number, item?: GroundItem['item'], chest?: GroundItem['chest'], forSale?: boolean): GroundItem | null {
 		//`Challenges.isItemBlocked()` (`Challenges.java`) and `Level.drop()` (`levels/Level.java:976`,
 		//tag `v3.3.8`) discard Dewdrops under
 		//NO_HERBALISM. Apply it at the shared drop seam so grass, plants, mob loot and throws agree.
@@ -1673,6 +1673,8 @@ export const npcShopBlacksmithMethods = {
 		let groundFrame = chest === 'crystal' ? CRYSTAL_CHEST_FRAME
 			: chest === 'locked' ? LOCKED_CHEST_FRAME
 			: chest === 'normal' ? CHEST_FRAME
+			: chest === 'skeleton' ? BONES_FRAME
+			: chest === 'remains' ? REMAINS_FRAME
 			: kind === 'bomb' && item?.id === 'doubleBomb' ? ITEM_FRAME[kind] + 1
 			//each trinket wears its own sprite (`ItemSpriteSheet.RAT_SKULL`..), not the family cell
 			: kind === 'trinket' && item ? (MWL_ITEM_SPECIFIC_FRAMES[item.id] ?? ITEM_FRAME[kind]) : ITEM_FRAME[kind];
@@ -1742,6 +1744,7 @@ export const npcShopBlacksmithMethods = {
 			//chest cell - stepping onto it is what picks it up - so hero position is the
 			//chest position, and `tryWealthBonusDrop` no-ops without a Wealth ring.
 			rollWealthBonusOnOpen: () => this.tryWealthBonusDrop(this.hero, 1),
+			openBonesHeap: (heap) => this.openBonesHeap(heap),
 			cursedKeyDistracts: () => this.cursedKeyDistracts(),
 			realKeyLockOpened: (kind) => this.realKeyLockOpened(kind),
 			//`WornKey.doPickUp()` (tag `v3.3.8`): the first pickup shows

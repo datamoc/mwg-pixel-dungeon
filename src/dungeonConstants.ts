@@ -30,6 +30,9 @@ export const SOLID = 9;
 // heap pictures for ordinary, locked, and crystal chests. Java selects these
 // while a heap is unopened; using the contained item's frame would reveal the
 // reward before the player unlocks it.
+//`ItemSpriteSheet.BONES` / `REMAINS` (`CONTAINERS+0` / `+1`): the skeleton and remains heap pictures.
+export const BONES_FRAME = 32;
+export const REMAINS_FRAME = 33;
 export const CHEST_FRAME = 36;
 export const LOCKED_CHEST_FRAME = 37;
 export const CRYSTAL_CHEST_FRAME = 38;

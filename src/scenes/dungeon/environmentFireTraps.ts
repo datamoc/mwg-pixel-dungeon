@@ -794,7 +794,7 @@ export const environmentFireTrapsMethods = {
 		this.placePendingBones(floor.rooms);
 	},
 
-	placeQueuedPortedItem(this: DungeonScene, sourceId: string, rooms: { left: number; top: number; right: number; bottom: number }[], payload?: GroundItem['item']): boolean {
+	placeQueuedPortedItem(this: DungeonScene, sourceId: string, rooms: { left: number; top: number; right: number; bottom: number }[], payload?: GroundItem['item'], asRemains = false): boolean {
 		const kind = portItemKind(sourceId);
 		if (!kind) return false;
 		const candidates: Step[] = [];
@@ -809,7 +809,8 @@ export const environmentFireTrapsMethods = {
 		}
 		if (candidates.length === 0) return false;
 		const at = Random.element(candidates)!;
-		this.spawnGroundItem(kind, at.x, at.y, payload ?? sourceInventoryItem(sourceId, undefined, (kind) => this.newItemInstanceId(kind)));
+		const heap = this.spawnGroundItem(kind, at.x, at.y, payload ?? sourceInventoryItem(sourceId, undefined, (kind) => this.newItemInstanceId(kind)));
+		if (asRemains && heap) this.markRemainsHeap(heap);
 		return true;
 	},
 
@@ -825,12 +826,13 @@ export const environmentFireTrapsMethods = {
 			const at = { x: this.miningBranchEntrance.x, y: this.miningBranchEntrance.y - 1 };
 			const item = this.bonesItemForPickup(saved);
 			const kind = portItemKind(item.id);
-			if (kind) this.spawnGroundItem(kind, at.x, at.y, item);
+			const remains = kind ? this.spawnGroundItem(kind, at.x, at.y, item) : null;
+			if (remains) this.markRemainsHeap(remains);
 			this.bones.delete('pending');
 			return;
 		}
 		const item = this.bonesItemForPickup(saved);
-		if (this.placeQueuedPortedItem(item.id, rooms, item)) {
+		if (this.placeQueuedPortedItem(item.id, rooms, item, true)) {
 			this.bones.delete('pending');
 		}
 	},

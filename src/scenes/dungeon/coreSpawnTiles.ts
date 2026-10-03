@@ -1084,7 +1084,7 @@ export const coreSpawnTilesMethods = {
 			sacrificialFireCharge: this.sacrificialFireCharge,
 			sacrificialFireCell: this.sacrificialFireCell,
 			sacrificialFirePrize: this.sacrificialFirePrize,
-			groundItems: this.groundItems.map(({ kind, x, y, item, chest, forSale, missileLevel, missileSet, tippedSeed, autoExplored, tomb, hidden }) => ({ kind, x, y, item, chest, forSale, missileLevel, missileSet, tippedSeed, autoExplored, tomb, hidden })),
+			groundItems: this.groundItems.map(({ kind, x, y, item, chest, forSale, missileLevel, missileSet, tippedSeed, autoExplored, tomb, haunted, hidden }) => ({ kind, x, y, item, chest, forSale, missileLevel, missileSet, tippedSeed, autoExplored, tomb, haunted, hidden })),
 			fallingRocks: this.fallingRocks.map((v) => ({ cells: v.cells.map((c) => ({ ...c })), turns: v.turns })),
 			cavesBossEnergyCells: [...this.cavesBossEnergyCells],
 			manualPlants: [...this.manualPlants.entries()],
@@ -1161,6 +1161,7 @@ export const coreSpawnTilesMethods = {
 				heap.tippedSeed = item.tippedSeed;
 				heap.autoExplored = item.autoExplored;
 				heap.tomb = item.tomb;
+				heap.haunted = item.haunted;
 				if (item.hidden) markHeapHidden(this, heap);
 			}
 		}

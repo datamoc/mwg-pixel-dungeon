@@ -453,8 +453,10 @@ export interface GroundItem extends Step {
 	/** Stable across the object's lifetime; see `entityId.ts`. */
 	id: string;
 	kind: GroundItemKind;
-	/** Java Heap.Type.CHEST/CRYSTAL_CHEST; contents are opened instead of auto-picked up. */
-	chest?: 'normal' | 'locked' | 'crystal';
+	/** Java Heap.Type.CHEST/LOCKED_CHEST/CRYSTAL_CHEST/SKELETON/REMAINS; contents are opened instead of auto-picked up. */
+	chest?: 'normal' | 'locked' | 'crystal' | 'skeleton' | 'remains';
+	/** `Heap.haunted` (`setHauntedIfCursed()`): opening this REMAINS heap spawns a Wraith (or curses the opener when none fits). */
+	haunted?: boolean;
 	/** Java Heap.Type.FOR_SALE: a shop stand - priced, never free loot. */
 	forSale?: boolean;
 	/** Java Heap.Type.TOMB: blast and freeze leave the heap untouched (`Heap.explode()`/`freeze()` early-return for non-`HEAP` types). */
