@@ -3,6 +3,7 @@
  * scene as `this`; `dungeonScene.ts` merges them back onto the class prototype.
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
+import { capeRetaliationApplies, kingCooldownAfterHit } from '../../simulation/deathResolution';
 import { passiveIdOnHit } from './passiveId';
 import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
@@ -601,9 +602,8 @@ export const attackSeamMethods = {
 		if (defender.hp <= 0 && defender.kind === 'ghoul') this.ghoulDown(defender);
 		//DwarfKing P1: taken damage accelerates both cooldowns (`-= taken/8`).
 		if (defender.kind === 'king' && (defender.kingPhase ?? 1) === 1 && defender.hp > 0) {
-			const taken = Math.max(0, preHp - defender.hp);
-			defender.kingSummonCd = (defender.kingSummonCd ?? 0) - taken / 8;
-			defender.kingAbilityCd = (defender.kingAbilityCd ?? 0) - taken / 8;
+			defender.kingSummonCd = kingCooldownAfterHit(defender.kingSummonCd ?? 0, preHp, defender.hp);
+			defender.kingAbilityCd = kingCooldownAfterHit(defender.kingAbilityCd ?? 0, preHp, defender.hp);
 		}
 		//Phase transitions ride the damage event, not the King's next turn (see
 		//`kingDamageHook`): accel first, then the transition, matching Java's order.
@@ -637,8 +637,7 @@ export const attackSeamMethods = {
         // Cape of Thorns returns the deflected amount to an adjacent attacker.
         // Defer it until this resolver has finished reading the attacker, because the
         // direct damage may kill and remove that creature from the scene.
-        if (capeRetaliation > 0 && attacker.hp > 0 && !attacker.isHero
-            && Roguelike.chebyshevDistance(attacker, defender) <= 1) {
+        if (capeRetaliationApplies(capeRetaliation, attacker.hp, attacker.isHero === true, Roguelike.chebyshevDistance(attacker, defender))) {
             this.applyBlastDamage(attacker, capeRetaliation, true, 'foe');
         }
 		//`Hero.actAttack()`/`doThrow()`: a landed hit on an enemy feeds the Gladiator's `Combo.hit()` (which also
