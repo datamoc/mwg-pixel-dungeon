@@ -8,6 +8,7 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
+import { swarmSplitCloneHp } from '../../simulation/swarmSplit';
 import { shieldCascade } from '../../simulation/shieldCascade';
 import { runAttackFlags, runAttackGate, runHeroMitigation, runProcRoll } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
@@ -1468,12 +1469,13 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * half the post-hit HP (EXP 0 past generation 0), needing a free 4-neighbour.
 	 */
 	swarmSplit(this: DungeonScene, swarm: Creature, damage: number, preHp: number): void {
-		if (preHp < damage + 2) return;
+		const cloneHp = swarmSplitCloneHp(preHp, damage);
+		if (cloneHp === null) return;
 		for (const [dx, dy] of Roguelike.neighbourOffsets(4)) {
 			const at = { x: swarm.x + dx, y: swarm.y + dy };
 			if (!this.level.passable(at.x, at.y) || (this.isChasmCell(at.x, at.y) && !swarm.flying) || this.creatureAt(at.x, at.y)) continue;
 			const clone = this.spawnMonster('swarm', at);
-			clone.hp = Math.floor((preHp - damage) / 2);
+			clone.hp = cloneHp;
 			swarm.hp -= clone.hp;
 			clone.generation = (swarm.generation ?? 0) + 1;
 			// `Swarm.split()` copies Burning (reignite), Poison (set to 2), and all
