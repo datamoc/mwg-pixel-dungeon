@@ -735,6 +735,10 @@ export interface SaveShape {
 	momentumState?: { attached: boolean; stacks: number; freerunTurns: number; freerunCooldown: number };
 	/** Timed Char buffs survive a save instead of silently clearing on reload. */
 	buffs?: [BuffId, number][];
+	/** R117 HeroShapeShift's disguised class (`CursedWand.HeroShapeShift`), requested by codex
+	 * 2026-10-03 to unblock their save/load pair: the save writes null when the buff is
+	 * inactive, and absent on older saves. */
+	heroDisguiseClass?: 'warrior' | 'mage' | 'rogue' | 'huntress' | 'duelist' | 'cleric' | null;
 	/** `Preparation.turnsInvis`, persisted separately from the invisibility buff in Java's
 	 * `storeInBundle`/`restoreFromBundle`; the derived `prepLevel` is rebuilt after load. */
 	prepInvisibleTurns?: number;
