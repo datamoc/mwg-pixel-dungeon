@@ -106,5 +106,7 @@ check('the natural-regeneration tick (heal + LockedFloor clock) is dispatched th
 
 check('where a thrown item lands is dispatched through the shared runtime (the level predicates stay behind a handle)', /kind: 'throw-landing'; path: Cell\[\]; worldId: number/.test(adapter) && /case 'throw-landing':[\s\S]*?throwLanding\(command\.path, world\.blocked, world\.occupied\)/.test(adapter) && (() => { const t = readFileSync('src/scenes/dungeon/hero/dropThrowScene.ts', 'utf8'); return /runThrowLanding\(path, \{/.test(t) && !/throwLanding\(path/.test(t.replace(/runThrowLanding/g, '')); })());
 
+check('buff apply / reignite / tick are dispatched through the shared runtime from the combat adapter', /kind: 'buff-apply'; buffs: BuffState/.test(adapter) && /kind: 'buff-tick'; buffs: BuffState/.test(adapter) && /case 'buff-apply':[\s\S]*?reigniteBuff\(command\.buffs[\s\S]*?applyBuff\(command\.buffs/.test(adapter) && /case 'buff-tick':[\s\S]*?advanceBuffs\(command\.buffs, random/.test(adapter) && (() => { const c = readFileSync('src/adapters/combatSimulation.ts', 'utf8'); return /runBuffApply\(c\.buffs, id, duration, false\)/.test(c) && /runBuffApply\(c\.buffs, id, duration, true\)/.test(c) && /runBuffTick\(c\.buffs, random, scalingDepth/.test(c) && !/advanceBuffs\(/.test(c); })());
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

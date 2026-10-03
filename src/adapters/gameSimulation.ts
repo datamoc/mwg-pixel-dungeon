@@ -10,6 +10,7 @@ import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
 import { throwLanding } from '../simulation/throwLanding';
+import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
@@ -64,7 +65,9 @@ type Command =
 	| { kind: 'glyph-decision'; inputs: DefenderGlyphInputs; randomId: number }
 	| { kind: 'defense-cuts'; inputs: DefenseCutInputs; randomId: number }
 	| { kind: 'natural-regeneration'; inputs: NaturalRegenerationInput }
-	| { kind: 'throw-landing'; path: Cell[]; worldId: number };
+	| { kind: 'throw-landing'; path: Cell[]; worldId: number }
+	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
+	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -84,7 +87,9 @@ type Event =
 	| { type: 'glyph-decision-result'; decision: DefenderGlyphDecision }
 	| { type: 'defense-cuts-result'; damage: number }
 	| { type: 'natural-regeneration-result'; result: NaturalRegenerationResult }
-	| { type: 'throw-landing-result'; cell: Cell };
+	| { type: 'throw-landing-result'; cell: Cell }
+	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
+	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
 interface State { last: Event | null; }
 
@@ -199,6 +204,17 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!world) throw new Error(`throw landing world ${command.worldId} is no longer available`);
 			const cell = throwLanding(command.path, world.blocked, world.occupied);
 			return { state: { last: { type: 'throw-landing-result', cell } }, events: [{ type: 'throw-landing-result', cell }], status: 'ready', cost: null };
+		}
+		case 'buff-apply': {
+			const r = command.reignite ? reigniteBuff(command.buffs, command.id, command.duration) : applyBuff(command.buffs, command.id, command.duration);
+			return { state: { last: { type: 'buff-apply-result', buffs: r.buffs, event: r.event } }, events: [{ type: 'buff-apply-result', buffs: r.buffs, event: r.event }], status: 'ready', cost: null };
+		}
+		case 'buff-tick': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`buff tick random source ${command.randomId} is no longer available`);
+			let bleedTick: number | null = null;
+			const r = advanceBuffs(command.buffs, random, command.scalingDepth, command.poisonResistant, (tick) => { bleedTick = tick; });
+			return { state: { last: { type: 'buff-tick-result', buffs: r.buffs, damage: r.damage, bleedTick } }, events: [{ type: 'buff-tick-result', buffs: r.buffs, damage: r.damage, bleedTick }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -393,6 +409,24 @@ export function runThrowLanding(path: readonly Cell[], world: ThrowLandingWorld)
 		return (dispatch({ kind: 'throw-landing', path: path.map((c) => ({ x: c.x, y: c.y })), worldId }) as { type: 'throw-landing-result'; cell: Cell }).cell;
 	} finally {
 		landingWorlds.delete(worldId);
+	}
+}
+
+/** Route applying (`reignite = false`) or keep-max reigniting a buff (`simulation/buffs.ts`) through the shared runtime - the T60 migration's twentieth command type. */
+export function runBuffApply(buffs: BuffState, id: BuffId, duration: number | undefined, reignite: boolean): { buffs: BuffState; event: BuffAppliedEvent } {
+	const r = dispatch({ kind: 'buff-apply', buffs: { ...buffs }, id, duration, reignite }) as { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent };
+	return { buffs: r.buffs, event: r.event };
+}
+
+/** Route one buff clock tick (`simulation/buffs.ts` `advanceBuffs`: DoT rolls, expiry) through the shared runtime - the twenty-first command type. The random source stays behind a numeric handle; `Bleeding.act()`'s own tick comes back as `bleedTick` instead of through a callback. */
+export function runBuffTick(buffs: BuffState, random: SimulationRandom, scalingDepth: number, poisonResistant: boolean): { buffs: BuffState; damage: number; bleedTick: number | null } {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		const r = dispatch({ kind: 'buff-tick', buffs: { ...buffs }, scalingDepth, poisonResistant, randomId }) as { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
+		return { buffs: r.buffs, damage: r.damage, bleedTick: r.bleedTick };
+	} finally {
+		randomSources.delete(randomId);
 	}
 }
 
