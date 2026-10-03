@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runExecuteDecision, runTalentBonuses } from '../../adapters/gameSimulation';
+import { runDamageModifiers, runExecuteDecision, runTalentBonuses } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -19,7 +19,6 @@ import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '..
 import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
-import { modifyAttackDamage } from '../../simulation/attackModifiers';
 import { corruptingProcChance, friendlyProcChance, grimExecuteChance, lethalMomentumChance, kineticConserveRelease, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
@@ -119,7 +118,7 @@ export const attackSeamMethods = {
 		//gate in `combatResolution.ts` and `RingOfForce.java:257-274` (v3.3.8). The no-weapon
 		//`RingOfForce.damageRoll()` branch is unreachable because `startingWeapon` is always
 		//present here (`Hero.java:663-676`, `RingOfForce.java:82-129`).
-		return modifyAttackDamage(damage, {
+		return runDamageModifiers(damage, {
 			charmedTowardDefender,
 			defenderSpectatorFrozen,
 			attackerIsHero: attacker === this.hero,

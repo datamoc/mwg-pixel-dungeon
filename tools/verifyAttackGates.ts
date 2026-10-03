@@ -87,5 +87,7 @@ check('the surprise and forced-hit flags are dispatched through the shared runti
 
 check('the hero talent damage chain is dispatched through the shared runtime (the random source stays behind a handle)', /kind: 'talent-bonuses'; damage: number; state: AttackTalentState; randomId: number/.test(adapter) && /case 'talent-bonuses':[\s\S]*?resolveAttackTalentBonuses\(command\.damage, command\.state, random\)/.test(adapter) && /runTalentBonuses\(damage, \{/.test(seamsSrc) && !/resolveAttackTalentBonuses\(/.test(seamsSrc));
 
+check('the pre-armor damage chain is dispatched through the shared runtime', /kind: 'damage-modifiers'; damage: number; state: AttackModifierState/.test(adapter) && /case 'damage-modifiers':[\s\S]*?modifyAttackDamage\(command\.damage, command\.state\)/.test(adapter) && /return runDamageModifiers\(damage, \{/.test(seamsSrc) && !/modifyAttackDamage\(/.test(seamsSrc));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

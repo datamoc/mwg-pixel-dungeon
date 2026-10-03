@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { modifyAttackDamage, type AttackModifierState } from '../simulation/attackModifiers';
 import { resolveAttackTalentBonuses, type AttackTalentResolution, type AttackTalentState } from '../simulation/attackTalentBonuses';
 import { attackFlags, attackGate, executeDecision, type AttackFlagInputs, type AttackFlags, type AttackGate, type ExecuteDecision, type ExecuteInputs, type GateDefender } from '../simulation/attackGates';
 
@@ -46,7 +47,8 @@ type Command =
 	| { kind: 'attack-gate'; defender: GateDefender; checksId: number }
 	| { kind: 'execute-decision'; inputs: ExecuteInputs }
 	| { kind: 'attack-flags'; inputs: AttackFlagInputs }
-	| { kind: 'talent-bonuses'; damage: number; state: AttackTalentState; randomId: number };
+	| { kind: 'talent-bonuses'; damage: number; state: AttackTalentState; randomId: number }
+	| { kind: 'damage-modifiers'; damage: number; state: AttackModifierState };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -60,7 +62,8 @@ type Event =
 	| { type: 'attack-gate-result'; gate: AttackGate }
 	| { type: 'execute-decision-result'; decision: ExecuteDecision }
 	| { type: 'attack-flags-result'; flags: AttackFlags }
-	| { type: 'talent-bonuses-result'; resolution: AttackTalentResolution };
+	| { type: 'talent-bonuses-result'; resolution: AttackTalentResolution }
+	| { type: 'damage-modifiers-result'; damage: number };
 
 interface State { last: Event | null; }
 
@@ -142,6 +145,10 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`talent bonus random source ${command.randomId} is no longer available`);
 			const resolution = resolveAttackTalentBonuses(command.damage, command.state, random);
 			return { state: { last: { type: 'talent-bonuses-result', resolution } }, events: [{ type: 'talent-bonuses-result', resolution }], status: 'ready', cost: null };
+		}
+		case 'damage-modifiers': {
+			const damage = modifyAttackDamage(command.damage, command.state);
+			return { state: { last: { type: 'damage-modifiers-result', damage } }, events: [{ type: 'damage-modifiers-result', damage }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -283,5 +290,10 @@ export function runTalentBonuses(damage: number, state: AttackTalentState, rando
 	} finally {
 		randomSources.delete(randomId);
 	}
+}
+
+/** Route the pre-armor damage chain (`simulation/attackModifiers.ts`: charm/spectator zeroing, weapon augment, Weapon Recharging, Ring of Force) through the shared runtime - the T60 migration's fourteenth command type. */
+export function runDamageModifiers(damage: number, state: AttackModifierState): number {
+	return (dispatch({ kind: 'damage-modifiers', damage, state: { ...state } }) as { type: 'damage-modifiers-result'; damage: number }).damage;
 }
 
