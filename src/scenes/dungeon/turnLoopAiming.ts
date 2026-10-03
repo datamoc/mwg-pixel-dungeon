@@ -44,6 +44,7 @@ import { BUFF_DURATION, addBuff, buffBlocked, rollHit, tickBuffs, type Creature,
 import { NEGATIVE_BUFFS, corruptionImmune, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
 import { sealTick } from '../../simulation/sealShield';
 import { noteHeroTarget, refreshTrinketState, saltHungerDelayDivisor, saltRegenDelayDivisor, vialMaxHealPerTurnOf, wellFedTicksThisTurn } from './trinkets';
+import { spawnBleedSplash } from './bloodBurst';
 import { corruptingPower, corruptionResistance, resolveCorruptionZap } from '../../simulation/wandCorruption';
 import { MONSTERS, BOSSES, isUndeadOrDemonic, type AnyMonsterId } from '../../monsters';
 import { addQuestScore } from '../../rankings';
@@ -1931,6 +1932,10 @@ export const turnLoopAimingMethods = {
 				const wasMagicalSleep = this.hero.buffs['magicalSleep'] !== undefined;
 				const hadHeroDisguise = this.hero.buffs['heroDisguise'] !== undefined;
 				const tickedDamage = tickBuffs(this.hero, this.depth);
+				//`Bleeding.act()`'s own splash (`actors/buffs/Bleeding.java`, tag `v3.3.8`): the
+				//hero's tick draws it too - `tickBuffs` leaves the tick's `round(level)` on
+				//`bleedTick`, and the seam reads and clears it (no-op when nothing bled).
+				spawnBleedSplash(this, this.hero);
 				if (hadHeroDisguise && this.hero.buffs['heroDisguise'] === undefined) {
 					delete this.hero.heroDisguiseClass;
 					this.refreshHeroArmorSprite();

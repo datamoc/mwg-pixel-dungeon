@@ -109,6 +109,8 @@ export function verifyCombat(require, check) {
 		assert.deepEqual(bleedTicks, [6], 'no bleeding, no splash');
 		const bleedSource = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
 		assert.equal((bleedSource.match(/spawnBleedSplash\(this, (monster|ally)\)/g) ?? []).length, 3, 'all three non-hero tickBuffs sites draw the bleed splash');
+		const heroBleedSource = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
+		assert.ok(heroBleedSource.includes('spawnBleedSplash(this, this.hero)'), 'the hero tickBuffs site draws the bleed splash');
 		//R009: `Honeypot.ShatteredPot` is its own item and every Java hook that tells a hostile Bee about its pot is wired (`scenes/dungeon/shatteredPot.ts`).
 		const potHooks = [
 			['hero/dropThrowScene.ts', /potDropped\(this, this\.hero, this\.hero, payload\.quantity\)/, 'doDrop -> dropPot(hero, hero.pos)'],
