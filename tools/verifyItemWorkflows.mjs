@@ -4268,7 +4268,7 @@ function alchemizeDrive(overrides = {}, pickIndex = 0) {
 		'fireWandShot marks zapped victims aware');
 	assert.match(wandAim, /subclass\(\) === 'warlock'[\s\S]*?Random\.float\(\) > soulMarkProcThreshold\(zapLevel, chargesPerCast\)/,
 		'fireWandShot rolls the warlock mark per victim');
-	assert.match(wandAim, /addBuff\(victim, 'soulmark', soulMarkDuration\(zapLevel\)\)/,
+	assert.match(wandAim, /addBuff\(targetCreature, 'soulmark', soulMarkDuration\(zapLevel\)\)/,
 		'the mark lasts 10 + wand level');
 	const leveling = { level: 0, exp: 99 };
 	assert.equal(talismanApplyExp(leveling, 1), true, '100 exp levels a +0 talisman');
