@@ -1,4 +1,5 @@
 import { absorbShield } from './buffs';
+import { absorbEarthrootArmor } from './plantPools';
 
 /** The boss-local damage pools a landed hit meets after the LifeLink split (tag `v3.3.8`): the Dwarf King's DKBarrier, a statue's `BlockBuff`, and DM-300's PylonEnergy barrier. */
 export interface SoakInputs {
@@ -70,5 +71,30 @@ export function endureBonus(i: EndureInputs): EndureResult {
 	if (i.enduring || i.hits <= 0) return { damage: i.damage, hits: i.hits, windowClosed: false };
 	const hits = i.hits - 1;
 	return { damage: i.damage + i.banked, hits, windowClosed: hits <= 0 };
+}
+
+export interface PostCurveInputs {
+	damage: number;
+	/** A mob defender's `Earthroot.Armor` pool (`undefined` for none, and always for the hero, whose own pool the hero-defense chain handles). */
+	earthroot?: { level: number; blocking: number; moved: boolean };
+	/** `PhantomPiranha.damage()`: the source is not adjacent. */
+	phantomRemote: boolean;
+}
+export interface PostCurveResult { damage: number; earthroot: { level: number | null } | null }
+
+/**
+ * The defender-side absorbs between the damage curves and the hero-defense block (tag `v3.3.8`): `Earthroot.Armor` takes `min(damage, blocking)` and detaches when
+ * exhausted or its owner left the grant cell, then `PhantomPiranha.damage()` halves a non-adjacent hit (rounded). `earthroot` is `null` when no pool was involved.
+ */
+export function postCurveAbsorbs(i: PostCurveInputs): PostCurveResult {
+	let damage = i.damage;
+	let earthroot: PostCurveResult['earthroot'] = null;
+	if (i.earthroot) {
+		const a = absorbEarthrootArmor(i.earthroot.level, damage, i.earthroot.blocking, i.earthroot.moved);
+		earthroot = { level: a.level };
+		damage = a.damage;
+	}
+	if (i.phantomRemote) damage = Math.round(damage / 2);
+	return { damage, earthroot };
 }
 

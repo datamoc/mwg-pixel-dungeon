@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -395,19 +395,22 @@ export const attackSeamMethods = {
 		//matching Java's absorb-before-`damage()` order, and wand zaps, bombs, DoTs and traps
 		//never reach `attack()`, so they bypass the pool exactly as Java's direct `damage()`
 		//calls bypass `defenseProc()`.
-		if (!defender.isHero && defender.earthrootArmorLevel !== undefined) {
-			const absorbed = absorbEarthrootArmor(defender.earthrootArmorLevel, damage,
-				this.earthrootBlocking(), this.level.index(defender.x, defender.y) !== defender.earthrootArmorPos);
-			if (absorbed.level === null) {
+		const absorbed = runPostCurveAbsorbs({
+			damage,
+			earthroot: !defender.isHero && defender.earthrootArmorLevel !== undefined
+				? { level: defender.earthrootArmorLevel, blocking: this.earthrootBlocking(), moved: this.level.index(defender.x, defender.y) !== defender.earthrootArmorPos }
+				: undefined,
+			//`PhantomPiranha.damage()` halves damage when its source is not adjacent; this is after the attack's defense/curve work, matching Java's override
+			//boundary, and it triggers the post-hit relocation while still alive.
+			phantomRemote: this.isPhantomRemoteHit(attacker, defender),
+		});
+		if (absorbed.earthroot) {
+			if (absorbed.earthroot.level === null) {
 				delete defender.earthrootArmorLevel;
 				delete defender.earthrootArmorPos;
-			} else defender.earthrootArmorLevel = absorbed.level;
-			damage = absorbed.damage;
+			} else defender.earthrootArmorLevel = absorbed.earthroot.level;
 		}
-		// `PhantomPiranha.damage()` halves damage when its source is not adjacent;
-		// this is after the attack's defense/curve work, matching Java's override
-		// boundary, and it triggers the post-hit relocation while still alive.
-		if (this.isPhantomRemoteHit(attacker, defender)) damage = Math.round(damage / 2);
+		damage = absorbed.damage;
 		return damage;
 	},
 

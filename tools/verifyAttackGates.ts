@@ -6,7 +6,7 @@ import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, attackFlags, e
 import { preparationCanKo } from '../src/simulation/preparation';
 import { defenderGlyphDecision } from '../src/simulation/attackGlyphs';
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
-import { bruteRevival, endureBonus, lifeLinkShare, soakPools } from '../src/simulation/attackSoaks';
+import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
 let failed = 0;
@@ -118,6 +118,9 @@ check('the soak pools and the Brute revival are dispatched through the shared ru
 check('lifeLinkShare: a subject splits the hit in two with the King, the King divides by 1 + his live subjects, alone he takes it all', lifeLinkShare('subject', 7, 0) === 4 && lifeLinkShare('subject', 8, 5) === 4 && lifeLinkShare('king', 10, 3) === 3 && lifeLinkShare('king', 9, 2) === 3 && lifeLinkShare('king', 9, 0) === 9);
 check('endureBonus: nothing while the window is open or no hits are banked, then +banked per hit and the tracker closes on the last', (() => { const base = { enduring: false, hits: 2, banked: 5, damage: 10 }; const a = endureBonus(base); const b = endureBonus({ ...base, hits: 1 }); return a.damage === 15 && a.hits === 1 && !a.windowClosed && b.damage === 15 && b.hits === 0 && b.windowClosed && endureBonus({ ...base, enduring: true }).damage === 10 && endureBonus({ ...base, hits: 0 }).damage === 10; })());
 check('the LifeLink share and the Endure bonus are dispatched through the shared runtime', /kind: 'life-link-share'/.test(adapter) && /kind: 'endure-bonus'/.test(adapter) && (seamsSrc.match(/runLifeLinkShare\(/g) ?? []).length === 2 && !/Math\.ceil\(damage \/ 2\)/.test(seamsSrc) && !/Math\.ceil\(damage \/ \(live\.length/.test(seamsSrc) && /runEndureBonus\(\{/.test(readFileSync('src/scenes/dungeon/hero/weaponSpellsGear.ts', 'utf8')));
+
+check('postCurveAbsorbs: Earthroot takes min(damage, blocking) and detaches when spent or moved, then a non-adjacent PhantomPiranha hit is halved (rounded)', (() => { const e = { level: 20, blocking: 5, moved: false }; const a = postCurveAbsorbs({ damage: 10, earthroot: e, phantomRemote: false }); const b = postCurveAbsorbs({ damage: 10, earthroot: { ...e, level: 3 }, phantomRemote: false }); const c = postCurveAbsorbs({ damage: 10, earthroot: { ...e, moved: true }, phantomRemote: false }); const d = postCurveAbsorbs({ damage: 5, phantomRemote: true }); const f = postCurveAbsorbs({ damage: 10, earthroot: e, phantomRemote: true }); return a.damage === 5 && a.earthroot?.level === 15 && b.damage === 5 && b.earthroot?.level === null && c.damage === 10 && c.earthroot?.level === null && d.damage === 3 && d.earthroot === null && f.damage === 3 && f.earthroot?.level === 15; })());
+check('the post-curve absorbs are dispatched through the shared runtime and the seam keeps no inline copy', /kind: 'post-curve-absorbs'; inputs: PostCurveInputs/.test(adapter) && /runPostCurveAbsorbs\(\{/.test(seamsSrc) && !/absorbEarthrootArmor\(/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

@@ -10,7 +10,7 @@ import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
 import { throwLanding } from '../simulation/throwLanding';
-import { bruteRevival, endureBonus, lifeLinkShare, soakPools, type EndureInputs, type EndureResult, type BruteRevival, type BruteRevivalInputs, type SoakInputs, type SoakResult } from '../simulation/attackSoaks';
+import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type PostCurveResult, lifeLinkShare, soakPools, type EndureInputs, type EndureResult, type BruteRevival, type BruteRevivalInputs, type SoakInputs, type SoakResult } from '../simulation/attackSoaks';
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
@@ -71,6 +71,7 @@ type Command =
 	| { kind: 'brute-revival'; inputs: BruteRevivalInputs }
 	| { kind: 'life-link-share'; role: 'subject' | 'king'; damage: number; liveSubjects: number }
 	| { kind: 'endure-bonus'; inputs: EndureInputs }
+	| { kind: 'post-curve-absorbs'; inputs: PostCurveInputs }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -97,6 +98,7 @@ type Event =
 	| { type: 'brute-revival-result'; result: BruteRevival }
 	| { type: 'life-link-share-result'; share: number }
 	| { type: 'endure-bonus-result'; result: EndureResult }
+	| { type: 'post-curve-absorbs-result'; result: PostCurveResult }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -240,6 +242,10 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'endure-bonus': {
 			const result = endureBonus(command.inputs);
 			return { state: { last: { type: 'endure-bonus-result', result } }, events: [{ type: 'endure-bonus-result', result }], status: 'ready', cost: null };
+		}
+		case 'post-curve-absorbs': {
+			const result = postCurveAbsorbs(command.inputs);
+			return { state: { last: { type: 'post-curve-absorbs-result', result } }, events: [{ type: 'post-curve-absorbs-result', result }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -473,5 +479,10 @@ export function runLifeLinkShare(role: 'subject' | 'king', damage: number, liveS
 /** Route the Endure counter-attack bonus (`simulation/attackSoaks.ts` `endureBonus`) through the shared runtime - the twenty-fifth command type. */
 export function runEndureBonus(inputs: EndureInputs): EndureResult {
 	return (dispatch({ kind: 'endure-bonus', inputs: { ...inputs } }) as { type: 'endure-bonus-result'; result: EndureResult }).result;
+}
+
+/** Route the Earthroot and PhantomPiranha absorbs (`simulation/attackSoaks.ts` `postCurveAbsorbs`) through the shared runtime - the T60 migration's twenty-sixth command type. */
+export function runPostCurveAbsorbs(inputs: PostCurveInputs): PostCurveResult {
+	return (dispatch({ kind: 'post-curve-absorbs', inputs: { ...inputs, earthroot: inputs.earthroot ? { ...inputs.earthroot } : undefined } }) as { type: 'post-curve-absorbs-result'; result: PostCurveResult }).result;
 }
 
