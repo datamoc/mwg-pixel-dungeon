@@ -10,6 +10,7 @@ import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
 import { throwLanding } from '../simulation/throwLanding';
+import { bruteRevival, soakPools, type BruteRevival, type BruteRevivalInputs, type SoakInputs, type SoakResult } from '../simulation/attackSoaks';
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
@@ -66,6 +67,8 @@ type Command =
 	| { kind: 'defense-cuts'; inputs: DefenseCutInputs; randomId: number }
 	| { kind: 'natural-regeneration'; inputs: NaturalRegenerationInput }
 	| { kind: 'throw-landing'; path: Cell[]; worldId: number }
+	| { kind: 'soak-pools'; inputs: SoakInputs }
+	| { kind: 'brute-revival'; inputs: BruteRevivalInputs }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -88,6 +91,8 @@ type Event =
 	| { type: 'defense-cuts-result'; damage: number }
 	| { type: 'natural-regeneration-result'; result: NaturalRegenerationResult }
 	| { type: 'throw-landing-result'; cell: Cell }
+	| { type: 'soak-pools-result'; result: SoakResult }
+	| { type: 'brute-revival-result'; result: BruteRevival }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -215,6 +220,14 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			let bleedTick: number | null = null;
 			const r = advanceBuffs(command.buffs, random, command.scalingDepth, command.poisonResistant, (tick) => { bleedTick = tick; });
 			return { state: { last: { type: 'buff-tick-result', buffs: r.buffs, damage: r.damage, bleedTick } }, events: [{ type: 'buff-tick-result', buffs: r.buffs, damage: r.damage, bleedTick }], status: 'ready', cost: null };
+		}
+		case 'soak-pools': {
+			const result = soakPools(command.inputs);
+			return { state: { last: { type: 'soak-pools-result', result } }, events: [{ type: 'soak-pools-result', result }], status: 'ready', cost: null };
+		}
+		case 'brute-revival': {
+			const result = bruteRevival(command.inputs);
+			return { state: { last: { type: 'brute-revival-result', result } }, events: [{ type: 'brute-revival-result', result }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -428,5 +441,15 @@ export function runBuffTick(buffs: BuffState, random: SimulationRandom, scalingD
 	} finally {
 		randomSources.delete(randomId);
 	}
+}
+
+/** Route the boss soak pools (`simulation/attackSoaks.ts` `soakPools`: DKBarrier, statue block, DM-300 barrier) through the shared runtime - the T60 migration's twenty-second command type. */
+export function runSoakPools(inputs: SoakInputs): SoakResult {
+	return (dispatch({ kind: 'soak-pools', inputs: { ...inputs } }) as { type: 'soak-pools-result'; result: SoakResult }).result;
+}
+
+/** Route the Brute's first-death revival decision (`simulation/attackSoaks.ts` `bruteRevival`) through the shared runtime - the twenty-third command type. */
+export function runBruteRevival(inputs: BruteRevivalInputs): BruteRevival {
+	return (dispatch({ kind: 'brute-revival', inputs: { ...inputs } }) as { type: 'brute-revival-result'; result: BruteRevival }).result;
 }
 

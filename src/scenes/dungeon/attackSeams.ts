@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runDamageModifiers, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runDamageModifiers, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -539,25 +539,12 @@ export const attackSeamMethods = {
 		}
 		//DKBarrier: the P2 shield pool absorbs before HP (no per-turn regen here - the
 		//`incShield` half of `DKBarrior.act()` has no modeled trigger to hang it on).
-		if (defender.kind === 'king' && (defender.kingShield ?? 0) > 0) {
-			const absorbed = absorbShield(defender.kingShield ?? 0, damage);
-			defender.kingShield = absorbed.shield;
-			damage = absorbed.damage;
-		}
-		//`Blocking`'s `BlockBuff` on a statue absorbs before HP (a short-lived pool, see `takeStatueTurn`).
-		if ((defender.blockShield ?? 0) > 0) {
-			const absorbed = absorbShield(defender.blockShield ?? 0, damage);
-			defender.blockShield = absorbed.shield;
-			damage = absorbed.damage;
-		}
-		//DM300.move()/PylonEnergy: Barrier absorbs damage before HP while the boss is
-		//charged. This is a compact boss-local pool; the generic hero Barrier path cannot
-		//be reused because its decay and save state are hero-specific.
-		if (defender.kind === 'dm300' && (defender.dmBarrier ?? 0) > 0) {
-			const blocked = Math.min(defender.dmBarrier ?? 0, damage);
-			defender.dmBarrier = (defender.dmBarrier ?? 0) - blocked;
-			damage -= blocked;
-		}
+		//The King's DKBarrier, a statue's `BlockBuff` and DM-300's PylonEnergy barrier absorb before HP, in that order (`soakPools`, `simulation/attackSoaks.ts`).
+		const pools = runSoakPools({ kind: defender.kind, kingShield: defender.kingShield ?? 0, blockShield: defender.blockShield ?? 0, dmBarrier: defender.dmBarrier ?? 0, damage });
+		if ((defender.kingShield ?? 0) > 0) defender.kingShield = pools.kingShield;
+		if ((defender.blockShield ?? 0) > 0) defender.blockShield = pools.blockShield;
+		if (defender.kind === 'dm300' && (defender.dmBarrier ?? 0) > 0) defender.dmBarrier = pools.dmBarrier;
+		damage = pools.damage;
 		//`RottingFist.damage()` converts the blow to Bleeding instead of HP damage, and
 		//`SoiledFist.damage()` blunts it by the grass cut (see both helpers). Burning itself
 		//does no damage to a soiled fist - see the DoT tick, which skips it.
@@ -636,15 +623,12 @@ export const attackSeamMethods = {
 		//spawnable alternative monster kind) never got the revival at all and could simply be
 		//killed outright, the exact bug this port's own `Brute` fix once corrected for the base
 		//kind. `armoredRageTicks` starts the every-3rd-turn decay counter.
-		if (defender.hp <= 0 && (defender.kind === 'brute' || defender.kind === 'armoredBrute') && !defender.hasRaged && !heroExecuted) {
+		const revival = runBruteRevival({ kind: defender.kind, maxHp: defender.maxHp, hp: defender.hp, hasRaged: defender.hasRaged === true, heroExecuted });
+		if (revival.revive) {
 			defender.hasRaged = true;
 			defender.raged = true;
-			if (defender.kind === 'armoredBrute') {
-				defender.hp = Math.round(defender.maxHp / 2 + 1);
-				defender.armoredRageTicks = 0;
-			} else {
-				defender.hp = Math.round(defender.maxHp / 2 + 4);
-			}
+			defender.hp = revival.hp;
+			if (revival.armoredRageTicks !== null) defender.armoredRageTicks = revival.armoredRageTicks;
 			this.say(t('port.log.bruterage'), 'negative');
 			return true;
 		}

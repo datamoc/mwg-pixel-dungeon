@@ -1138,8 +1138,8 @@ export function verifyArmorAbilities(require, check) {
 		const source = readSceneSource();
 		assert.match(source, /const heroExecuted = attacker === this\.hero && \(combinedLethality \|\| assassinLethality\)/,
 			'the suppression flag must cover both execute paths, not just Combined Lethality');
-		assert.match(source, /!defender\.hasRaged && !heroExecuted/,
-			'the Brute/ArmoredBrute revival gate must read the combined flag');
+		assert.match(source, /runBruteRevival\(\{[^}]*hasRaged: defender\.hasRaged === true, heroExecuted \}\)/,
+			'the Brute/ArmoredBrute revival decision (`bruteRevival`, simulation/attackSoaks.ts) must read the combined flag');
 	});
 	check('a consumed Spirit Blades tracker runs the bow nature-proc, never bonus damage', () => {
 		//`Talent.onAttackProc` (Talent.java 896-901, tag `v3.3.8`): with the tracker armed a
