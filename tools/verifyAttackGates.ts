@@ -8,6 +8,7 @@ import { defenderGlyphDecision, repulsionDecision } from '../src/simulation/atta
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
 import { heroFallLanding } from '../src/simulation/chasmJump';
 import { dartTrapDamage } from '../src/simulation/trapDamage';
+import { heroMitigation } from '../src/simulation/heroMitigation';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -132,6 +133,9 @@ check('the chasm landing is dispatched through the shared runtime and the scene 
 
 check('dartTrapDamage: NormalIntRange(4, 8) minus the full armor roll, floored at 0, dart drawn before armor', (() => { const order: string[] = []; const mk = (dart: number, arm: number) => ({ float: () => 0, normalRange: (a: number, b: number) => { order.push(a === 4 && b === 8 ? 'dart' : 'armor'); return a === 4 && b === 8 ? dart : arm; }, range: () => 0, int: () => 0, chance: () => true }); return dartTrapDamage([2, 5], mk(7, 3)) === 4 && dartTrapDamage([2, 5], mk(5, 9)) === 0 && order.slice(0, 2).join() === 'dart,armor'; })());
 check('the dart trap damage is dispatched through the shared runtime at all four sites (hero and mob, poison and worn)', /kind: 'dart-trap-damage'/.test(adapter) && (() => { const t = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8'); return (t.match(/runDartTrapDamage\(/g) ?? []).length === 4 && !/Random\.normalRange\(4, 8\) - Random/.test(t); })());
+
+check('heroMitigation: Tenacity, Doom, AntiMagic (the one draw), Holy Ward then Viscosity, in order', (() => { const draws: [number, number][] = []; const r = (v: number) => ({ float: () => 0, normalRange: (a: number, b: number) => { draws.push([a, b]); return v; }, range: () => 0, int: () => 0, chance: () => true }); const base = { amount: 10, tenacityMultiplier: 1, doomTarget: { buffs: {} }, antiMagic: null, holyWardCut: null, viscosityPercent: null }; const plain = heroMitigation(base, r(0)); const plainDraws = draws.length; const ten = heroMitigation({ ...base, tenacityMultiplier: 0.75 }, r(0)); const doom = heroMitigation({ ...base, doomTarget: { buffs: { doom: 9999 } } }, r(0)); const am = heroMitigation({ ...base, antiMagic: { level: 2, multiplier: 1 } }, r(4)); const hw = heroMitigation({ ...base, holyWardCut: 3 }, r(0)); const vis = heroMitigation({ ...base, viscosityPercent: 0.5 }, r(0)); const visHigh = heroMitigation({ ...base, viscosityPercent: 2 }, r(0)); return plain.damage === 10 && plain.deferred === 0 && plainDraws === 0 && ten.damage === Math.ceil(7.5) && doom.damage > 10 && am.damage === 6 && draws.length === 1 && draws[0]![0] === 2 && draws[0]![1] === 6 && hw.damage === 7 && vis.damage === 5 && vis.deferred === 5 && visHigh.deferred === 5 && visHigh.damage === 0 && heroMitigation({ ...base, amount: 0, viscosityPercent: 0.5 }, r(0)).deferred === 0; })());
+check('the hero mitigation chain is dispatched through the shared runtime and the scene keeps no inline copy', /kind: 'hero-mitigation'/.test(adapter) && (() => { const c = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8'); return /runHeroMitigation\(\{/.test(c) && !/Math\.ceil\(amount \* tenacityMultiplier\)/.test(c) && !/viscosityDamage \/ percent/.test(c); })());
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

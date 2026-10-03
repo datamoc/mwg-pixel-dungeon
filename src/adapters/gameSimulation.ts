@@ -14,6 +14,7 @@ import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
+import { heroMitigation, type HeroMitigation, type HeroMitigationInputs } from '../simulation/heroMitigation';
 import { dartTrapDamage } from '../simulation/trapDamage';
 import { heroFallLanding, type FallLanding } from '../simulation/chasmJump';
 import { repulsionDecision, type RepulsionDecision } from '../simulation/attackGlyphs';
@@ -78,6 +79,7 @@ type Command =
 	| { kind: 'repulsion-decision'; level: number; procMultiplier: number; randomId: number }
 	| { kind: 'fall-landing'; hp: number; maxHp: number; randomId: number }
 	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
+	| { kind: 'hero-mitigation'; inputs: HeroMitigationInputs; randomId: number }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -108,6 +110,7 @@ type Event =
 	| { type: 'repulsion-decision-result'; decision: RepulsionDecision }
 	| { type: 'fall-landing-result'; landing: FallLanding }
 	| { type: 'dart-trap-damage-result'; damage: number }
+	| { type: 'hero-mitigation-result'; result: HeroMitigation }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -273,6 +276,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`dart trap random source ${command.randomId} is no longer available`);
 			const damage = dartTrapDamage(command.armor, random);
 			return { state: { last: { type: 'dart-trap-damage-result', damage } }, events: [{ type: 'dart-trap-damage-result', damage }], status: 'ready', cost: null };
+		}
+		case 'hero-mitigation': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`hero mitigation random source ${command.randomId} is no longer available`);
+			const result = heroMitigation(command.inputs, random);
+			return { state: { last: { type: 'hero-mitigation-result', result } }, events: [{ type: 'hero-mitigation-result', result }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -541,6 +550,17 @@ export function runDartTrapDamage(armor: readonly [number, number], random: Simu
 	randomSources.set(randomId, random);
 	try {
 		return (dispatch({ kind: 'dart-trap-damage', armor: [armor[0], armor[1]], randomId }) as { type: 'dart-trap-damage-result'; damage: number }).damage;
+	} finally {
+		randomSources.delete(randomId);
+	}
+}
+
+/** Route the hero's Tenacity-to-Viscosity scaling chain (`simulation/heroMitigation.ts`) through the shared runtime - the T60 migration's thirtieth command type. The random source stays behind a numeric handle. */
+export function runHeroMitigation(inputs: HeroMitigationInputs, random: SimulationRandom): HeroMitigation {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'hero-mitigation', inputs: { ...inputs, doomTarget: { ...inputs.doomTarget, buffs: { ...inputs.doomTarget.buffs } }, antiMagic: inputs.antiMagic ? { ...inputs.antiMagic } : null }, randomId }) as { type: 'hero-mitigation-result'; result: HeroMitigation }).result;
 	} finally {
 		randomSources.delete(randomId);
 	}

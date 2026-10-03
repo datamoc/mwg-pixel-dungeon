@@ -1,3 +1,4 @@
+import { simulationRandom } from '../../adapters/mwgRandom';
 import { heroWeaponStrReq } from './strengthGear';
 import { MWL_HERO_BASE_STATS } from '../../mwlContent';
 import { CHALLENGE_DAMAGE_FACTOR } from './challengeArena';
@@ -7,7 +8,7 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
-import { runAttackFlags, runAttackGate } from '../../adapters/gameSimulation';
+import { runAttackFlags, runAttackGate, runHeroMitigation } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
@@ -1271,48 +1272,22 @@ export const combatResolutionMethods: Record<string, any> = {
 				if (this.earthrootArmor.level <= 0) this.earthrootArmor = null;
 			}
 		}
-		//Hero.damage(): `dmg = ceil(dmg * RingOfTenacity.damageMultiplier())` is applied before
-		//Char.damage()'s own Barrier absorption, so Tenacity scales the raw hit here too.
-		const tenacityMultiplier = ringTenacityMultiplier(this.effectiveRing(), this.hero.hp, this.hero.maxHp, this.hero.magicImmune, this.trinitySpiritRing());
-		let scaled = tenacityMultiplier < 1 ? Math.ceil(amount * tenacityMultiplier) : amount;
-		//Hero.damage() applies Hero-only modifiers before Char.damage(); Doom then multiplies
-		//the resulting hit before MagicImmune resistance and the shield pool.
-		scaled = doomDamage(scaled, this.hero);
-		//AntiMagic.drRoll()/Char.damage() (items/armor/glyphs/AntiMagic.java and
-		//actors/Char.java, tag 4.0.0-beta): listed magical sources lose a
-		//NormalIntRange(level*Arcana, (3+1.5*level)*Arcana) roll before shields.
-		//The port's explicit magical flag is used only at its real ranged-magic
-		//callers; physical melee and unclassified environmental damage stay untouched.
-		if (magical && ((this.armorGlyphActive() && this.armorGlyph === 'antimagic') || this.trinityBodyGlyphIs('antimagic'))) {
-			const level = Math.max(0, this.degradedLevel(this.armorLevel));
-			const multiplier = this.armorProcMultiplier(this.hero);
-			const reduction = Random.normalRange(Math.round(level * multiplier), Math.round((3 + level * 1.5) * multiplier));
-			scaled = Math.max(0, scaled - reduction);
-		}
-		//`Armor.proc()`'s `HolyArmBuff` clause (tag `v3.3.8`): the imbued armor blocks
-		//(Paladin ? 3 : 1) more, scaled by the defend-side proc multiplier - Arcana
-		//plus the aura term, never the attack-side Berserk term
-		//(`Armor.Glyph.genericProcChanceMultiplier()`, `Armor.java` 821-831). Placed
-		//pre-shield, where the armor stage sits in Java's `defenseProc()` chain.
-		if (!skipDefenseHooks.skipHolyWard && scaled > 0 && this.hero.buffs['holyWard'] !== undefined) {
-			scaled = Math.max(0, scaled - Math.round(holyWardBlock(this.subclass()) * this.armorProcMultiplier(this.hero)));
-		}
-		let viscosityDamage = Math.max(0, scaled);
-		//Viscosity.proc()/ViscosityTracker.deferDamage() (items/armor/glyphs/Viscosity.java,
-		//tag 4.0.0-beta): after the normal incoming-damage scaling, defer
-		//ceil(damage * (level+1)/(level+6) * Arcana), while the remainder lands now.
-		//When Arcana pushes the fraction above 1, Java instead divides the full hit
-		//by that fraction and defers that reduced amount. The shared hero damage
-		//boundary covers melee, missiles, wands, traps, and environmental damage.
-		if (!this.applyingDeferredDamage && ((this.armorGlyphActive() && this.armorGlyph === 'viscosity') || this.trinityBodyGlyphIs('viscosity')) && viscosityDamage > 0) {
-			const level = Math.max(0, this.degradedLevel(this.armorLevel));
-			const percent = ((level + 1) / (level + 6)) * this.armorProcMultiplier(this.hero);
-			const deferred = percent > 1 ? Math.round(viscosityDamage / percent) : Math.ceil(viscosityDamage * percent);
-			if (deferred > 0) {
-				this.hero.deferredDamage = (this.hero.deferredDamage ?? 0) + deferred;
-				if (!this.hero.deferredDamageDelay) this.hero.deferredDamageDelay = true;
-				viscosityDamage = percent > 1 ? Math.round(viscosityDamage / percent) - deferred : viscosityDamage - deferred;
-			}
+		//Tenacity, Doom, AntiMagic's `drRoll()`, the Holy Ward cut and Viscosity's split decide together in `heroMitigation` (`simulation/heroMitigation.ts`),
+		//dispatched through the shared runtime; the scene supplies the live facts and applies the deferred amount.
+		const antiMagicWorn = magical && ((this.armorGlyphActive() && this.armorGlyph === 'antimagic') || this.trinityBodyGlyphIs('antimagic'));
+		const viscosityWorn = !this.applyingDeferredDamage && ((this.armorGlyphActive() && this.armorGlyph === 'viscosity') || this.trinityBodyGlyphIs('viscosity'));
+		const mitigation = runHeroMitigation({
+			amount,
+			tenacityMultiplier: ringTenacityMultiplier(this.effectiveRing(), this.hero.hp, this.hero.maxHp, this.hero.magicImmune, this.trinitySpiritRing()),
+			doomTarget: { buffs: this.hero.buffs, kind: this.hero.kind, kingPhase: this.hero.kingPhase, allyKind: this.hero.allyKind, isNPC: this.hero.isNPC },
+			antiMagic: antiMagicWorn ? { level: Math.max(0, this.degradedLevel(this.armorLevel)), multiplier: this.armorProcMultiplier(this.hero) } : null,
+			holyWardCut: !skipDefenseHooks.skipHolyWard && this.hero.buffs['holyWard'] !== undefined ? Math.round(holyWardBlock(this.subclass()) * this.armorProcMultiplier(this.hero)) : null,
+			viscosityPercent: viscosityWorn ? ((Math.max(0, this.degradedLevel(this.armorLevel)) + 1) / (Math.max(0, this.degradedLevel(this.armorLevel)) + 6)) * this.armorProcMultiplier(this.hero) : null,
+		}, simulationRandom);
+		let viscosityDamage = mitigation.damage;
+		if (mitigation.deferred > 0) {
+			this.hero.deferredDamage = (this.hero.deferredDamage ?? 0) + mitigation.deferred;
+			if (!this.hero.deferredDamageDelay) this.hero.deferredDamageDelay = true;
 		}
 		//WandOfLivingEarth.RockArmor.absorb(): blocks `damage - damage/2` (ceil half)
 		//until its stored rock amount is exhausted, before ordinary ShieldBuff layers.
