@@ -15,6 +15,7 @@ import {
 import { SPD_TERRAIN_TO_GAME_KIND } from '../../../spdLevelGen/gameBridge';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { doorAwareLevel } from './doorAwareLevel';
+import { spawnBloodBurst } from '../bloodBurst';
 
 /**
  * The Blacksmith CRYSTAL mine quest's three actors (`actors/mobs/CrystalWisp.java`,
@@ -531,6 +532,8 @@ export const crystalMineMethods = {
 		spire.spireHp = spire.hp;
 		spire.spireAbilityCd = (spire.spireAbilityCd ?? 0) - dmg / 10;
 		this.showDamage(spire, dmg);
+		//`CrystalSpire.interact()` (`CrystalSpire.java` 329): the spire's sprite splashes away from the striking hero.
+		spawnBloodBurst(this, this.hero, spire, dmg);
 		if (spire.hp <= spire.maxHp / 3) this.bossBleedLatched = true;
 		spire.spireHits = (spire.spireHits ?? 0) + 1;
 		const hits = spire.spireHits;

@@ -6,9 +6,10 @@ import type { DungeonScene } from '../dungeonScene';
 /**
  * `Char.attack()`'s `enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage)` (`Char.java:565`, tag
  * `v3.3.8`): a landed hit splashes the defender's blood away from the attacker. Pure rules are in
- * `simulation/bloodSplash.ts`. Java's `if (visible)` is the field of view here; the other
- * `bloodBurstA` callers (Combo's AoE, DeathMark, the two dart traps, CrystalSpire,
- * GnollGeomancer) are not routed through this yet - see the coverage row.
+ * `simulation/bloodSplash.ts`. Java's `if (visible)` is the field of view here. The other `bloodBurstA`
+ * callers - Combo's crush splash, DeathMark, the CrystalSpire and GnollGeomancer pickaxe strikes and the two dart
+ * traps - call this too; a self-origin call (DeathMark, the traps) passes the target as its own attacker,
+ * which is Java's zero-angle fan.
  */
 export function spawnBloodBurst(scene: DungeonScene, attacker: Creature, defender: Creature, damage: number): void {
 	if (!bleedsOnHit(defender) || !scene.fov.isVisible(defender.x, defender.y)) return;

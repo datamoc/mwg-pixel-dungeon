@@ -1253,6 +1253,11 @@ export const armorAbilityUseMethods = {
 		if (monster.hp > 0) return;
 		const shield = Math.round(initialHp * (0.125 * this.talentRank('deathly_durability')));
 		if (shield > 0 && !monster.isAlly) this.grantHeroShield(shield, this.hero.maxHp);
+		//`DeathMark.DeathMarkTracker.detach()` (`DeathMark.java` 197-199): a doomed target splashes `HT * 2` worth of blood from its own centre and
+		//the stab and strong-hit cues play before it dies. The sprite flash has no port layer.
+		spawnBloodBurst(this, monster, monster, monster.maxHp * 2);
+		runState.audio.cue('hit_stab', 0.6);
+		runState.audio.cue('hit_strong', 0.6);
 		this.kill(monster);
 	},
 

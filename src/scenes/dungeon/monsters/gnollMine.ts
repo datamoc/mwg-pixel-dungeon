@@ -20,6 +20,7 @@ import {
 import { SPD_TERRAIN_TO_GAME_KIND } from '../../../spdLevelGen/gameBridge';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { BLACKSMITH_QUEST, blacksmithQuestType } from '../../../spdLevelGen/blacksmith';
+import { spawnBloodBurst } from '../bloodBurst';
 
 /**
  * The Blacksmith GNOLL mine quest's three actors (`actors/mobs/GnollGuard.java`,
@@ -620,6 +621,8 @@ export const gnollMineMethods = {
 		//`damage(dmg, p)`: the shield takes it all, but the override's cooldown cut still runs.
 		this.gnollLowerCooldown(geomancer, dmg);
 		this.showDamage(geomancer, dmg);
+		//`GnollGeomancer.interact()` (`GnollGeomancer.java` 217): the geomancer's sprite splashes away from the striking hero.
+		spawnBloodBurst(this, this.hero, geomancer, dmg);
 		geomancer.geomancerHits = (geomancer.geomancerHits ?? 0) + 1;
 		if (geomancer.geomancerHits === 1) this.say(t('port.mob.gnollgeomancer.warning'), 'warning');
 		if (geomancer.geomancerHits === 3) {

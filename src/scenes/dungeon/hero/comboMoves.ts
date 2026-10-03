@@ -1,3 +1,4 @@
+import { spawnBloodBurst } from '../bloodBurst';
 import type { DungeonScene } from '../../dungeonScene';
 import { Random, Roguelike } from 'mwg';
 import { t } from '../../../i18n/index';
@@ -257,6 +258,8 @@ export const comboMovesMethods = {
 			const damage = comboCrushSplash(roll, count, dr, other.buffs['vulnerable'] !== undefined);
 			if (damage <= 0) continue;
 			this.applyAbilityDamage(other, damage);
+			//`Combo.java` 411: the splashed enemy bleeds away from the struck primary target (`ch.sprite.bloodBurstA(target.sprite.center(), aoeHit)`).
+			spawnBloodBurst(this, primary, other, damage);
 			if (other.hp <= 0) this.comboLethalDefense();
 		}
 	},

@@ -61,6 +61,7 @@ import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
 import { nonSolidDistanceMap } from '../../simulation/trapAreas';
 import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { addBossScore, addQuestScore } from '../../rankings';
+import { spawnBloodBurst } from './bloodBurst';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
 function trapAreaDistances(scene: DungeonScene, x: number, y: number, maxDistance: number): number[] {
@@ -2351,6 +2352,8 @@ export const environmentFireTrapsMethods = {
 				cause: 'trap',
 				onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
 			});
+			//`PoisonDartTrap.java` 130: the struck mob splashes from its own centre (the hero's sprite does not bleed).
+			spawnBloodBurst(this, monster, monster, damage);
 			//`reigniteBuff` keeps the max-duration semantics and routes through the shared
 			//immunity gate, so INORGANIC kinds refuse the dart's poison like Java's isImmune.
 			const poisonAmount = kind === 'tenguDart'
@@ -2368,6 +2371,8 @@ export const environmentFireTrapsMethods = {
 				cause: 'trap',
 				onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
 			});
+			//`WornDartTrap.java` 108: as the poison dart - the struck mob splashes from its own centre.
+			spawnBloodBurst(this, monster, monster, damage);
 		} else if (kind === 'grim') {
 			//`GrimTrap` is one of `AntiMagic.RESISTS`' listed source classes (see the hero branch
 			//above) - an AntiMagic champion caught on one takes none of its damage, though the
