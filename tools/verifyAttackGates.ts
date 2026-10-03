@@ -60,5 +60,7 @@ check('attack() routes the boss soak pools and fist overrides through applyBossS
 
 check('attack() applies the executes, shield absorb, HP write and Grim through applyExecutesAndDamage', /this\.applyExecutesAndDamage\(attacker, defender, gearAttacker, phantomRemote, damage\)/.test(scene) && !/combinedLethalityTest\(/.test(scene) && !/absorbCreatureShields\(/.test(scene));
 
+check('attack() runs the boss damage hooks through runBossDamageHooks', /this\.runBossDamageHooks\(defender, preHp\)/.test(scene) && !/dm300SuperchargeEntry\(/.test(scene) && !/this\.yogDamageHook\(/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');
