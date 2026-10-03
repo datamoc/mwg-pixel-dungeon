@@ -335,7 +335,7 @@ export const environmentFireTrapsMethods = {
 			chargeNaturalism: () => {
 				applySandalsNaturalismCharge(scene.sandalsItem(), ringEnergyMultiplier(scene.effectiveRing(), magicImmune, scene.trinitySpiritRing()) * scene.lightCloakChargeMultiplier(), magicImmune);
 			},
-			camouflageDuration: scene.armorGlyphActive() && scene.armorGlyph === 'camouflage'
+			camouflageDuration: (scene.armorGlyphActive() && scene.armorGlyph === 'camouflage') || scene.trinityBodyGlyphIs('camouflage')
 				? Math.round((3 + scene.armorLevel / 2) * scene.genericProcMultiplier())
 				: null,
 			afterTerrainChange: (x, y) => {

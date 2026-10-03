@@ -1029,7 +1029,7 @@ export const panelsSingleUseMethods = {
 		//`Armor.speedFactor()`'s `speed /= 1.2^encumbrance` for an armor above the hero's strength (the same blanket-cost
 		//stand-in as Swiftness, Flow and Bulk below - Java applies `Char.speed()` to movement only).
 		mod *= armorSpeedCostFactor(this);
-		if (this.armorGlyphActive() && this.armorGlyph === 'swiftness') {
+		if ((this.armorGlyphActive() && this.armorGlyph === 'swiftness') || this.trinityBodyGlyphIs('swiftness')) {
 			const hasNearbyEnemy = this.hasSwiftnessEnemyNearby();
 			if (!hasNearbyEnemy) {
 				const level = Math.max(0, this.degradedLevel(this.armorLevel));
@@ -1040,7 +1040,7 @@ export const panelsSingleUseMethods = {
 		// `(2 + 0.5 * buffedLvl) * procChanceMultiplier()` while the hero stands
 		// in water. As with Swiftness above, this speed factor is represented by
 		// dividing the shared action cost.
-		if (this.armorGlyphActive() && this.armorGlyph === 'flow' && this.level.get(this.hero.x, this.hero.y) === WATER) {
+		if (((this.armorGlyphActive() && this.armorGlyph === 'flow') || this.trinityBodyGlyphIs('flow')) && this.level.get(this.hero.x, this.hero.y) === WATER) {
 			const level = Math.max(0, this.degradedLevel(this.armorLevel));
 			mod /= (2 + 0.5 * level) * this.genericProcMultiplier();
 		}

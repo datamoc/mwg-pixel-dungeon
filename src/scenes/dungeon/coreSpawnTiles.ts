@@ -370,7 +370,7 @@ export const coreSpawnTilesMethods = {
 		//Brimstone.proc() has no damage-side effect: Java's glyph contributes a
 		//Burning immunity in Char.isImmune(). Derive the shared buff-boundary flag
 		//from the currently equipped glyph whenever equipment/stats are refreshed.
-		this.hero.fireImmune = this.armorGlyphActive() && this.armorGlyph === 'brimstone';
+		this.hero.fireImmune = (this.armorGlyphActive() && this.armorGlyph === 'brimstone') || this.trinityBodyGlyphIs('brimstone');
 		this.hero.magicImmune = (this.armorGlyphActive() && this.armorGlyph === 'antimagic') || this.hero.buffs['magicImmune'] !== undefined; //`AntiMagic` glyph or the `ScrollOfAntiMagic` buff
 		//Hero.java increments the raw skills, then applies weapon/armor factors when
 		//attackSkill()/defenseSkill() is queried. Keep those counters separate from

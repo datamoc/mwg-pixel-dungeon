@@ -1951,7 +1951,7 @@ export const combatResolutionMethods: Record<string, any> = {
 
 	/** `Char.stealth()`/`Obfuscation.stealthBoost()` (tag 4.0.0-beta). */
 	heroStealth(this: DungeonScene): number {
-		if (this.armorGlyph !== 'obfuscation') return 0;
+		if (this.armorGlyph !== 'obfuscation' && !this.trinityBodyGlyphIs('obfuscation')) return 0;
 		const level = Math.max(0, this.degradedLevel(this.armorLevel));
 		return (1 + level / 3) * this.armorProcMultiplier(this.hero);
 	},

@@ -1563,6 +1563,7 @@ export const turnLoopAimingMethods = {
 					this.trinityBodyAffix = null;
 					this.trinityBodyGlyph = null;
 					this.trinitySpiritEffect = null;
+					this.syncHeroFromStats();
 				}
 			},
 			tickWeaponAbility: () => this.tickWeaponAbility(turnCost),

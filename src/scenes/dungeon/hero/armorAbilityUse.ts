@@ -49,7 +49,7 @@ import { HARMFUL_PLANTS, NATURES_POWER_DURATION } from '../shared';
  * and Java's `BodyForm` glyph independently - `Armor.java`, tag `v3.3.8` - so the port gates
  * each hook the same way). Passives (Flow, Swiftness, Camouflage, Bulk) and the no-op
  * Brimstone/Obfuscation procs have no hook to gate, and curses stay unoffered. */
-const TRINITY_BODY_GLYPH_CLASSES: Readonly<Record<string, string>> = { stone: 'Stone', repulsion: 'Repulsion', antimagic: 'AntiMagic', viscosity: 'Viscosity', thorns: 'Thorns', affection: 'Affection', entanglement: 'Entanglement', potential: 'Potential' };
+const TRINITY_BODY_GLYPH_CLASSES: Readonly<Record<string, string>> = { stone: 'Stone', repulsion: 'Repulsion', antimagic: 'AntiMagic', viscosity: 'Viscosity', thorns: 'Thorns', affection: 'Affection', entanglement: 'Entanglement', potential: 'Potential', brimstone: 'Brimstone', camouflage: 'Camouflage', flow: 'Flow', obfuscation: 'Obfuscation', swiftness: 'Swiftness' };
 
 /** A flow context whose item lookup (`chainsOf`, `armbandOf`, ...) returns `item` for any instance id. */
 function trinitySyntheticFlow<C extends object>(ctx: C, lookup: string, item: object): C {
@@ -260,6 +260,8 @@ export const armorAbilityUseMethods = {
 		this.trinityTurns = trinityBodyDuration(this.talentRank('body_form'));
 		//Java's `Trinity.WndUseTrinity` onPick runs `Invisibility.dispel()` for either BodyForm effect.
 		delete this.hero.buffs['invisibility'];
+		//Brimstone's Burning immunity is a flag derived in `syncHeroFromStats`, so a glyph that starts (or, in `tickTrinityForm`, ends) must refresh it.
+		this.syncHeroFromStats();
 		this.spendHeroAction(1);
 		this.say(`Trinity body form: Glyph: ${glyph}`, 'positive');
 	},
