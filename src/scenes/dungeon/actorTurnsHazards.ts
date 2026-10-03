@@ -40,6 +40,7 @@ import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
 import { NEGATIVE_BUFFS, addBuff, isTerrified, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
 import { spawnBleedSplash } from './bloodBurst';
+import { observeWornGear } from './passiveId';
 import { BOSSES, IMMOVABLE_KINDS } from '../../monsters';
 import { ignoresCrystalGuardianBeckon } from '../../simulation/crystalSpire';
 import { beckonSwarmIntelligence } from './swarmIntelligence';
@@ -463,21 +464,23 @@ export const actorTurnsHazardsMethods = {
 		const kind = this.portedWellWater.get(cell);
 		if (!kind || this.portedPaint?.map[cell] !== Terrain.WELL) return;
 		if (kind === 'awareness' || kind === 'waterOfAwareness') {
-			//WaterOfAwareness.affectHero(): `hero.belongings.observe()` - real Java identifies only
-			//the equipped weapon/armor/artifact/ring (this port already treats those as identified
-			//and curse-known the instant they're equipped, a pre-existing simplification, so there
-			//is nothing left to reveal there) and marks every equipable/wand item still sitting in
-			//the backpack cursed-known, without fully identifying it. The previous `for (item of
-			//bag) Actors.identify(item)` was a real overreach with no Java basis at all - Java's
-			//per-item full identify only happens via the separate `affectItem()` path, triggered by
-			//the water blob spreading onto a *ground* item heap over time, which this port's
-			//one-shot touch-the-well interaction doesn't model. Also grants the `awareness` buff.
+			//WaterOfAwareness.affectHero(): `hero.belongings.observe()` - real Java identifies the
+			//worn weapon/armor/artifact/ring (or marks it ready under the Shard) and marks every
+			//equipable/wand item still sitting in the backpack cursed-known, without fully
+			//identifying it. The worn half runs through `observeWornGear` (it matters under the
+			//Shard, where worn gear is genuinely still unidentified; without it the port already
+			//treats equipped gear as identified, a pre-existing simplification). The previous
+			//`for (item of bag) Actors.identify(item)` was a real overreach with no Java basis at
+			//all - Java's per-item full identify only happens via the separate `affectItem()` path,
+			//triggered by the water blob spreading onto a *ground* item heap over time, which this
+			//port's one-shot touch-the-well interaction doesn't model. Also grants the `awareness` buff.
 			for (const item of this.bag.items) {
 				if (item.id === 'clothArmor' || item.id === 'armor' || item.id === 'armorReward' || isClassArmorId(item.id)
 					|| item.id === 'weaponReward' || item.id === 'wand' || item.id.startsWith('ring_')) {
 					(item as typeof item & { cursedKnown?: boolean }).cursedKnown = true;
 				}
 			}
+			observeWornGear(this);
 			addBuff(this.hero, 'awareness');
 			for (let yy = 0; yy < this.level.height; yy++) for (let xx = 0; xx < this.level.width; xx++) {
 				if (this.secrets.isSecret(xx, yy)) this.secrets.discover(xx, yy);
