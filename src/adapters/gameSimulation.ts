@@ -16,6 +16,7 @@ import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalReg
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
 import { shoveStep } from '../simulation/shove';
 import { charmRecover } from '../simulation/charmRecover';
+import { onHitDamage, type OnHitDamageInputs } from '../simulation/onHitDamage';
 import { procRoll, type ProcRollInputs } from '../simulation/attackProcRolls';
 import { heroMitigation, type HeroMitigation, type HeroMitigationInputs } from '../simulation/heroMitigation';
 import { dartTrapDamage } from '../simulation/trapDamage';
@@ -89,6 +90,7 @@ type Command =
 	| { kind: 'proc-roll'; inputs: ProcRollInputs; randomId: number }
 	| { kind: 'shove-step'; from: Cell; dx: number; dy: number; worldId: number }
 	| { kind: 'charm-recover'; turns: number }
+	| { kind: 'on-hit-damage'; inputs: OnHitDamageInputs }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -123,6 +125,7 @@ type Event =
 	| { type: 'proc-roll-result'; proc: boolean }
 	| { type: 'shove-step-result'; cell: Cell | null }
 	| { type: 'charm-recover-result'; left: number | null }
+	| { type: 'on-hit-damage-result'; damage: number }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -311,6 +314,10 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'charm-recover': {
 			const left = charmRecover(command.turns);
 			return { state: { last: { type: 'charm-recover-result', left } }, events: [{ type: 'charm-recover-result', left }], status: 'ready', cost: null };
+		}
+		case 'on-hit-damage': {
+			const damage = onHitDamage(command.inputs);
+			return { state: { last: { type: 'on-hit-damage-result', damage } }, events: [{ type: 'on-hit-damage-result', damage }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -620,5 +627,11 @@ export function runShoveStep(from: Cell, dx: number, dy: number, canStep: (x: nu
 /** Route `Charm.recover()` (`simulation/charmRecover.ts`) through the shared runtime - the T60 migration's thirty-third command type. */
 export function runCharmRecover(turns: number): number | null {
 	return (dispatch({ kind: 'charm-recover', turns }) as { type: 'charm-recover-result'; left: number | null }).left;
+}
+
+/** Route the Mirror Image's holy on-hit bonus and the Shocking arc's ELECTRIC halving (`simulation/onHitDamage.ts`) through the shared runtime - the T60 migration's thirty-fourth command type. */
+export function runOnHitDamage(inputs: OnHitDamageInputs): number {
+	const copy = inputs.rule === 'mirrorHoly' ? { ...inputs, target: { ...inputs.target, buffs: { ...inputs.target.buffs } } } : { ...inputs, target: { ...inputs.target } };
+	return (dispatch({ kind: 'on-hit-damage', inputs: copy }) as { type: 'on-hit-damage-result'; damage: number }).damage;
 }
 

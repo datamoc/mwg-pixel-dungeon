@@ -459,7 +459,7 @@ export function verifyCombat(require, check) {
 			'paladin and cursed enchants survive the holy suppression');
 		assert.match(attack, /doomDamage\(holyWeaponHitDamage\(holyWeaponBonus\(this\.subclass\(\)\), this\.genericProcMultiplier\(\)\), defender\)/,
 			'wielded holy flat routes Paladin 6 : 2 through the affix seam');
-		assert.match(readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8'), /doomDamage\(holyWeaponBonus\(this\.subclass\(\)\), defender\)/,
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8'), /rule: 'mirrorHoly', bonus: holyWeaponBonus\(this\.subclass\(\)\)/,
 			'mirror-image holy flat is Paladin ? 6 : 2');
 		assert.match(attack, /holyWardCut: [^\n]*Math\.round\(holyWardBlock\(this\.subclass\(\)\) \* this\.armorProcMultiplier\(this\.hero\)\)/,
 			'worn holy block is Paladin ? 3 : 1');
@@ -1063,7 +1063,7 @@ export function verifyCombat(require, check) {
 			'the scene lands arc hits through the armor-piercing blast seam');
 		//2026-09-22: the call now halves per target for ELECTRIC holders
 		//(`Char.Property.ELECTRIC`, tag `v3.3.8`) instead of passing raw damage.
-		assert.ok(scene.includes('electricDamageHalved(target.kind, target.elementalType, target.yogFistType) ? Math.round(arc.damage / 2) : arc.damage'),
+		assert.ok(scene.includes("runOnHitDamage({ rule: 'shockArc', arcDamage: arc.damage,"),
 			'ELECTRIC holders take the Math.round half of the shock arc');
 	});
 	check('Grim execute refuses bosses and halves against statues; Lucky pays consumables-or-gold only', () => {

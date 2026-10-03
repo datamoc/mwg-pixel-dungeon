@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runCharmRecover, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -761,7 +761,7 @@ export const attackSeamMethods = {
 		//credits the kill, as with every other on-hit damage block.
 		if (attacker.allyKind === 'mirror' && this.hero.buffs['holyWeapon'] !== undefined
 			&& !defender.magicImmune && defender.hp > 0) {
-			const dealt = doomDamage(holyWeaponBonus(this.subclass()), defender);
+			const dealt = runOnHitDamage({ rule: 'mirrorHoly', bonus: holyWeaponBonus(this.subclass()), target: { buffs: defender.buffs, kind: defender.kind, kingPhase: defender.kingPhase, allyKind: defender.allyKind, isNPC: defender.isNPC } });
 			defender.hp -= dealt;
 			this.showDamage(defender, dealt);
 		}
@@ -803,7 +803,7 @@ export const attackSeamMethods = {
 					//`Char.Property.ELECTRIC` (`Char.java`, tag `v3.3.8`): the arc hits as
 				//`Shocking`, so every holder takes the `Math.round` half of the 0.4x.
 				if (target && target.hp > 0) this.applyBlastDamage(target,
-					electricDamageHalved(target.kind, target.elementalType, target.yogFistType) ? Math.round(arc.damage / 2) : arc.damage,
+					runOnHitDamage({ rule: 'shockArc', arcDamage: arc.damage, target: { kind: target.kind, elementalType: target.elementalType, yogFistType: target.yogFistType } }),
 					true, 'foe');
 				}
 			}

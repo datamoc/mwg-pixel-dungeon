@@ -12,6 +12,7 @@ import { heroMitigation } from '../src/simulation/heroMitigation';
 import { procChance, procRoll } from '../src/simulation/attackProcRolls';
 import { shoveStep } from '../src/simulation/shove';
 import { charmRecover } from '../src/simulation/charmRecover';
+import { onHitDamage } from '../src/simulation/onHitDamage';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -148,6 +149,9 @@ check('Crossbow knockback, the Spear/Glaive spike and Repulsion shove cell by ce
 
 check('charmRecover: five turns come off a contact, the charm detaches (null) once spent', charmRecover(10) === 5 && charmRecover(6) === 1 && charmRecover(5) === null && charmRecover(2) === null);
 check('charm recovery is dispatched through the shared runtime', /kind: 'charm-recover'/.test(adapter) && /runCharmRecover\(attacker\.buffs\.charm\)/.test(seamsSrc) && !/attacker\.buffs\.charm -= 5/.test(seamsSrc));
+
+check('onHitDamage: the Mirror Image holy bonus is Doom-scaled on the victim; the Shocking arc is halved (rounded) for every ELECTRIC holder only', (() => { const plain = { buffs: {} }; const doomed = { buffs: { doom: 9999 } }; return onHitDamage({ rule: 'mirrorHoly', bonus: 6, target: plain }) === 6 && onHitDamage({ rule: 'mirrorHoly', bonus: 6, target: doomed }) > 6 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'elemental', elementalType: 'shock' } }) === 3 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'pylon' } }) === 3 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'yogFist', yogFistType: 'bright' } }) === 3 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'rat' } }) === 5 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'elemental', elementalType: 'fire' } }) === 5; })());
+check('the mirror holy bonus and the shock arc are dispatched through the shared runtime', /kind: 'on-hit-damage'/.test(adapter) && /runOnHitDamage\(\{ rule: 'mirrorHoly'/.test(seamsSrc) && /runOnHitDamage\(\{ rule: 'shockArc'/.test(seamsSrc) && !/electricDamageHalved\(/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');
