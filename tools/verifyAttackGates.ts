@@ -13,6 +13,7 @@ import { procChance, procRoll } from '../src/simulation/attackProcRolls';
 import { shoveStep } from '../src/simulation/shove';
 import { charmRecover } from '../src/simulation/charmRecover';
 import { onHitDamage } from '../src/simulation/onHitDamage';
+import { capeOfThornsStep } from '../src/simulation/capeOfThorns';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -152,6 +153,8 @@ check('charm recovery is dispatched through the shared runtime', /kind: 'charm-r
 
 check('onHitDamage: the Mirror Image holy bonus is Doom-scaled on the victim; the Shocking arc is halved (rounded) for every ELECTRIC holder only', (() => { const plain = { buffs: {} }; const doomed = { buffs: { doom: 9999 } }; return onHitDamage({ rule: 'mirrorHoly', bonus: 6, target: plain }) === 6 && onHitDamage({ rule: 'mirrorHoly', bonus: 6, target: doomed }) > 6 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'elemental', elementalType: 'shock' } }) === 3 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'pylon' } }) === 3 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'yogFist', yogFistType: 'bright' } }) === 3 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'rat' } }) === 5 && onHitDamage({ rule: 'shockArc', arcDamage: 5, target: { kind: 'elemental', elementalType: 'fire' } }) === 5; })());
 check('the mirror holy bonus and the shock arc are dispatched through the shared runtime', /kind: 'on-hit-damage'/.test(adapter) && /runOnHitDamage\(\{ rule: 'mirrorHoly'/.test(seamsSrc) && /runOnHitDamage\(\{ rule: 'shockArc'/.test(seamsSrc) && !/electricDamageHalved\(/.test(seamsSrc));
+
+check('capeOfThornsStep: charge fills at the cap and starts radiation, the radiating hit is split with one draw and feeds the cape, which levels up at (level+1) x the exp base', (() => { const k = { chargePerDamageBase: 1, chargePerDamagePerLevel: 0.5, chargeCap: 10, cooldownBase: 20, levelCap: 3, expPerLevelBase: 5 }; let draws = 0; const r = (v: number) => ({ float: () => 0, normalRange: () => { draws++; return v; }, range: () => 0, int: () => 0, chance: () => true }); const idle = capeOfThornsStep({ level: 0, charge: 2, cooldown: 0, exp: 0 }, 4, k, r(0)); const idleDraws = draws; const fill = capeOfThornsStep({ level: 1, charge: 8, cooldown: 0, exp: 0 }, 4, k, r(3)); const radiating = capeOfThornsStep({ level: 0, charge: 0, cooldown: 5, exp: 4 }, 6, k, r(2)); return idle.state.charge === 6 && idle.remaining === 4 && idle.deflected === 0 && !idle.radiated && idleDraws === 0 && fill.radiated && fill.state.charge === 0 && fill.state.cooldown === 21 && fill.deflected === 3 && fill.remaining === 1 && radiating.leveledUp && radiating.state.level === 1 && radiating.state.exp === 1 && radiating.remaining === 4 && draws === 2; })());
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

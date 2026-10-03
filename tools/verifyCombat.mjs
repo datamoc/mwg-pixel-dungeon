@@ -245,7 +245,7 @@ export function verifyCombat(require, check) {
 		const artifact = readFileSync(new URL('../src/items/artifactActions.ts', import.meta.url), 'utf8');
 		assert.ok(scene.includes('onRetaliate: (deflected) => { capeRetaliation += deflected; }'));
 		assert.ok(scene.includes('this.applyBlastDamage(attacker, capeRetaliation, true'));
-		assert.ok(artifact.includes('scene.onRetaliate?.(deflected)'));
+		assert.ok(artifact.includes('scene.onRetaliate?.(step.deflected)'));
 	});
 	check('shield pools absorb before HP on every damage seam', () => {
 		//`ShieldBuff.processDamage()`: the pool takes first, HP takes the rest. One

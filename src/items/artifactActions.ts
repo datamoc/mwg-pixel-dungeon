@@ -1,3 +1,5 @@
+import { capeOfThornsStep } from '../simulation/capeOfThorns';
+import { simulationRandom } from '../adapters/mwgRandom';
 import { Actors, Random } from 'mwg';
 import { t } from '../i18n';
 import { mwlItemEffectValue } from '../mwlContent';
@@ -134,35 +136,24 @@ export function applyCapeOfThornsProc(
 ): number {
 	const cape = scene.bag.find('cape') as (typeof scene.bag.items[number] & { charge?: number; cooldown?: number; level?: number; exp?: number }) | undefined;
 	if (!cape || damage <= 0) return damage;
-	const level = cape.level ?? 0;
-	let charge = cape.charge ?? 0;
-	let cooldown = cape.cooldown ?? 0;
-	if (cooldown === 0) {
-		charge += damage * (mwlItemEffectValue('cape', 'chargePerDamageBase') + mwlItemEffectValue('cape', 'chargePerDamagePerLevel') * level);
-		if (charge >= mwlItemEffectValue('cape', 'chargeCap')) {
-			charge = 0;
-			cooldown = mwlItemEffectValue('cape', 'cooldownBase') + level;
-			scene.say(t('items.artifacts.capeofthorns$thorns.radiating'), 'positive');
-		}
-	}
-	let remaining = damage;
-	if (cooldown > 0) {
-		const deflected = Random.normalRange(0, damage);
-		remaining = damage - deflected;
-		scene.onRetaliate?.(deflected);
-		let exp = (cape.exp ?? 0) + deflected;
-		const levelCap = mwlItemEffectValue('cape', 'levelCap');
-		const expToLevel = (level + 1) * mwlItemEffectValue('cape', 'expPerLevelBase');
-		if (exp >= expToLevel && level < levelCap) {
-			exp -= expToLevel;
-			cape.level = level + 1;
-			scene.say(t('items.artifacts.capeofthorns$thorns.levelup'), 'positive');
-		}
-		cape.exp = exp;
-	}
-	cape.charge = charge;
-	cape.cooldown = cooldown;
-	return remaining;
+	const step = capeOfThornsStep(
+		{ level: cape.level ?? 0, charge: cape.charge ?? 0, cooldown: cape.cooldown ?? 0, exp: cape.exp ?? 0 },
+		damage,
+		{
+			chargePerDamageBase: mwlItemEffectValue('cape', 'chargePerDamageBase'), chargePerDamagePerLevel: mwlItemEffectValue('cape', 'chargePerDamagePerLevel'),
+			chargeCap: mwlItemEffectValue('cape', 'chargeCap'), cooldownBase: mwlItemEffectValue('cape', 'cooldownBase'),
+			levelCap: mwlItemEffectValue('cape', 'levelCap'), expPerLevelBase: mwlItemEffectValue('cape', 'expPerLevelBase'),
+		},
+		simulationRandom,
+	);
+	if (step.radiated) scene.say(t('items.artifacts.capeofthorns$thorns.radiating'), 'positive');
+	if (step.deflected > 0 || step.state.cooldown > 0) scene.onRetaliate?.(step.deflected);
+	if (step.leveledUp) scene.say(t('items.artifacts.capeofthorns$thorns.levelup'), 'positive');
+	cape.level = step.state.level;
+	cape.exp = step.state.exp;
+	cape.charge = step.state.charge;
+	cape.cooldown = step.state.cooldown;
+	return step.remaining;
 }
 
 /** The fallback line for a crown this port cannot yet act on. `KingsCrown.execute()`'s `AC_WEAR`

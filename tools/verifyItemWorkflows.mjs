@@ -142,6 +142,8 @@ exports.buffBlocked = () => false;
 	// scene-keyed the same way; exotic ids normalize through `potionRegularCounterpart`).
 	compile(join(root, 'src/items/potionKnow.ts'), 'items/potionKnow.js');
 	compile(join(root, 'src/items/alchemyRules.ts'), 'items/alchemyRules.js');
+	compile(join(root, 'src/simulation/capeOfThorns.ts'), 'simulation/capeOfThorns.js');
+	compile(join(root, 'src/adapters/mwgRandom.ts'), 'adapters/mwgRandom.js');
 	compile(join(root, 'src/items/artifactActions.ts'), 'items/artifactActions.js');
 	compile(join(root, 'src/items/cloak.ts'), 'items/cloak.js');
 	compile(join(root, 'src/items/groundPickup.ts'), 'items/groundPickup.js');
