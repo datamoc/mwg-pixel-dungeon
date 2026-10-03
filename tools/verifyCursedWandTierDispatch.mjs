@@ -23,5 +23,8 @@ assert.deepEqual(tiers.slice(90, 99), Array(9).fill('rare'));
 assert.deepEqual(tiers.slice(99), ['veryRare']);
 
 const scene = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
-assert.match(scene, /else if \(tier === 'rare'\) this\.castCursedWandRareEffect\(target, cell\);[\s\S]*?else this\.castCursedWandVeryRareEffect\(cell, origin\);/);
+assert.match(scene, /else if \(tier === 'rare'\) this\.castCursedWandRareEffect\(target, cell, positiveOnly\);[\s\S]*?else this\.castCursedWandVeryRareEffect\(cell, origin, positiveOnly\);/,
+	'the Resin positiveOnly result reaches both rare-tier handlers');
+assert.match(scene, /if \(positiveOnly\) \{[\s\S]*?mimic\.isAlly = true;/,
+	'positive Golden Mimic receives Java Enthralled ally alignment');
 console.log('PASS CursedWand keeps Java’s 60/30/9/1 tier weights and sends VeryRare casts to their dedicated handler.');

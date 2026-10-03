@@ -158,7 +158,13 @@ export const cursedWandCastMethods = {
 			mimic.hp = mimic.maxHp;
 			mimic.damage = [Math.round(mimic.damage[0] * 1.33), Math.round(mimic.damage[1] * 1.33)];
 			this.revealMimic(mimic);
-			if (positiveOnly) mimic.isAlly = true;
+			if (positiveOnly) {
+				//Java applies `ScrollOfSirensSong.Enthralled`, whose `AllyBuff` sets ALLY
+				//alignment permanently (v3.3.8; it has no duration). This port uses the same
+				//lasting `isAlly` state for behavior but has no named Enthralled buff / heart-state
+				//presentation on monsters.
+				mimic.isAlly = true;
+			}
 		} else if (effect === 'randomTransmogrify') {
 			if (positiveOnly) {
 				//`ScrollOfMetamorphosis.WndMetamorphChoose` (`ScrollOfMetamorphosis.java`, tag
