@@ -370,6 +370,8 @@ export const deathSaveRefreshMethods = {
 			//loot, in every phase - Java's `hero.lvl <= maxLvl` and `lvl > maxLvl+2`
 			//gates both fail unconditionally at -2.
 			if (!isClone && creature.noExp !== true && this.progression.level <= def.maxLvl) this.grantExperience(def.exp);
+			//`Mob.rewardExp()` (tag `v3.3.8`): every enemy kill feeds the Monk's `MonkEnergy.gainEnergy`, whatever the XP.
+			if (!creature.isAlly) this.monkGainEnergy(creature);
 			if (this.subclass() === 'warlock' && this.talentRank('soul_eater') > 0) {
 				const heal = this.talentRank('soul_eater');
 				this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + heal);
@@ -1618,6 +1620,10 @@ export const deathSaveRefreshMethods = {
 			spinTurns: this.spinTurns,
 			cleaveFreeTurns: this.cleaveFreeTurns,
 			guardTurns: this.guardTurns,
+			comboClobberUsed: this.comboClobberUsed,
+			monkEnergy: this.monk.energy,
+			comboParryUsed: this.comboParryUsed,
+			comboInitialTime: this.comboInitialTime,
 			swordDanceTurns: this.swordDanceTurns,
 			defensiveStanceTurns: this.defensiveStanceTurns,
 			chargedShotArmed: this.chargedShotArmed,
@@ -1796,6 +1802,8 @@ export const deathSaveRefreshMethods = {
 				freerunTurns: this.momentumState.freerunTurns,
 				freerunCooldown: this.momentumState.freerunCooldown,
 			},
+			rageState: { ...this.rageState },
+			rageBarrierState: this.rageBarrier.toJSON(),
 			alchemyEnergy: this.alchemyEnergy,
 			weaponAffix: this.weaponAffix,
 			weaponCurseDurability: this.weaponCurseDurability,

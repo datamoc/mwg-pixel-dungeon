@@ -219,6 +219,8 @@ export const panelsSingleUseMethods = {
 			//Java's Momentum.restoreFromBundle does not bundle movedLastTurn; it remains false.
 			movedLastTurn: false,
 		};
+		this.rageState = { mode: 'normal', power: 0, powerLossBuffer: 0, levelRecovery: 0, turnRecovery: 0, zeroHp: false, ...(s.rageState ?? {}) };
+		this.rageBarrier = s.rageBarrierState ? Actors.Barrier.fromJSON(s.rageBarrierState) : new Actors.Barrier();
 		this.weaponLevel = s.weaponLevel;
 		this.weaponTier = s.weaponTier ?? 1;
 		this.armorLevel = s.armorLevel;
@@ -358,6 +360,11 @@ export const panelsSingleUseMethods = {
 		this.spinTurns = (s as { spinTurns?: number }).spinTurns ?? 0;
 		this.cleaveFreeTurns = (s as { cleaveFreeTurns?: number }).cleaveFreeTurns ?? 0;
 		this.guardTurns = (s as { guardTurns?: number }).guardTurns ?? 0;
+		this.comboClobberUsed = (s as { comboClobberUsed?: boolean }).comboClobberUsed ?? false;
+		this.monk.energy = (s as { monkEnergy?: number }).monkEnergy ?? 0;
+		this.monkEnsureBuff();
+		this.comboParryUsed = (s as { comboParryUsed?: boolean }).comboParryUsed ?? false;
+		this.comboInitialTime = (s as { comboInitialTime?: number }).comboInitialTime ?? 0;
 		this.swordDanceTurns = (s as { swordDanceTurns?: number }).swordDanceTurns ?? 0;
 		this.defensiveStanceTurns = (s as { defensiveStanceTurns?: number }).defensiveStanceTurns ?? 0;
 		this.chargedShotArmed = (s as { chargedShotArmed?: boolean }).chargedShotArmed ?? false;
@@ -753,8 +760,9 @@ export const panelsSingleUseMethods = {
 			freerunCooldown: this.momentumState.freerunCooldown,
 		} : undefined;
 		const info = buffInfo(buff as BuffId | 'hungry' | 'starving' | 'sealShield', turns,
-			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : undefined,
-			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined);
+			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : buff === 'monkEnergy' ? this.monkEnergyCap() : undefined,
+			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
+			buff === 'combo' ? this.hero.combo : buff === 'monkEnergy' ? this.monk.energy : undefined);
 		if (!info) return;
 		const window = showBuffInfoWindow(info);
 		this.buffInfoOpen = window;
@@ -1131,8 +1139,9 @@ export const panelsSingleUseMethods = {
 		this.bag.remove('tengusMask', 1);
 		this.say(t('items.tengusmask.used'), 'positive');
 		this.say(t('port.log.talent', { talent: t(`port.subclass.${option}`) }), 'highlight');
-		if (option === 'berserker') addBuff(this.hero, 'berserk');
-		if (option === 'monk_sub') addBuff(this.hero, 'focus');
+		//`Berserk` attaches on the first blow taken (`Hero.defenseProc`); the always-on buff that stood here is gone.
+		//`MonkEnergy` starts empty and carries the status icon; the invented `focus` grant that stood here is gone.
+		if (option === 'monk_sub') this.monkEnsureBuff();
 		this.syncHeroFromStats();
 		this.momentumSync();
 		this.refresh();

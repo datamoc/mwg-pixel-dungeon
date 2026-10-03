@@ -62,6 +62,9 @@ const BUFF_MESSAGE_KEY: Partial<Record<BuffId, string>> = {
 	wellFed: 'actors.buffs.wellfed',
 	daze: 'actors.buffs.daze',
 	vertigo: 'actors.buffs.vertigo',
+	combo: 'actors.buffs.combo',
+	monkEnergy: 'actors.buffs.monkenergy',
+	berserk: 'actors.buffs.berserk',
 	light: 'actors.buffs.light',
 	invulnerability: 'actors.buffs.ankhinvulnerability',
 	prismaticGuard: 'actors.buffs.prismaticguard',
@@ -146,11 +149,12 @@ function hungerInfo(state: 'hungry' | 'starving'): BuffInfo {
  * arrives separately (the scene feeds `prismaticGuardMaxHp`).
  */
 /**
+ * @param comboCount only for `combo`: the hit count (`Combo.desc()`'s `{0}`); `turns` is its `{1}`.
  * @param itemName only for `recallUsed`: `UsedItemTracker.desc()` names the tracked
  * item (`%1$s`), which the scene maps back from its Java class. `undefined` prints
  * `?` - reachable only if the tracker lapsed without detaching.
  */
-export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined, maxHp?: number, itemName?: string, berserk?: BerserkBuffInfoState, momentum?: MomentumBuffInfoState, seal?: SealIconState): BuffInfo | null {
+export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined, maxHp?: number, itemName?: string, berserk?: BerserkBuffInfoState, momentum?: MomentumBuffInfoState, seal?: SealIconState, comboCount?: number): BuffInfo | null {
 	if (id === 'hungry' || id === 'starving') return hungerInfo(id);
 	//`BrokenSeal.WarriorShield.desc()` picks active / negative-cooldown / cooldown text from the live seal state (BrokenSeal.java 306-315, tag `v3.3.8`).
 	if (id === 'sealShield') {
@@ -202,6 +206,14 @@ export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turn
 	}
 	const key = BUFF_MESSAGE_KEY[id];
 	if (!key) return null;
+	if (id === 'combo') {
+		//`Combo.desc()`: `{0}` = the hit count, `{1}` = the turns until it is lost.
+		return { name: titleCase(t(`${key}.name`)), desc: t(`${key}.desc`, { 0: Math.max(0, comboCount ?? 0), 1: Math.max(0, Math.ceil(turns ?? 0)) }) };
+	}
+	if (id === 'monkEnergy') {
+		//`MonkEnergy.desc()`: `{0}` = the energy (whole part), `{1}` = the cap; the counts arrive as `comboCount` / `maxHp`.
+		return { name: titleCase(t(`${key}.name`)), desc: t(`${key}.desc`, { 0: Math.max(0, Math.trunc(comboCount ?? 0)), 1: Math.max(0, Math.trunc(maxHp ?? 0)) }) };
+	}
 	if (id === 'recallUsed') {
 		return { name: titleCase(t(`${key}.name`)), desc: t(`${key}.desc`, { 0: itemName ?? '?', 1: Math.max(0, turns ?? 0) }) };
 	}

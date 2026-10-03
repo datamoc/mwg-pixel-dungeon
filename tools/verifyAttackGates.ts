@@ -70,5 +70,11 @@ check('attack() runs the post-hit riders through runHitRiders', /this\.runHitRid
 check('attack() presents the hit and dispatches the on-hit hooks through the seams (Berserker rage builds on the seam path)', /this\.presentLandedHit\(attacker, defender, surprise, subject, object, damage\)/.test(scene) && /this\.runOnHitHooks\(attacker, defender, damage, roseArmorGate, cloneDefenderGate, cloneGearSwing, roseWeaponSwing\)/.test(scene) && /this\.rageOnDamage\(damage\)/.test(seamsSrc) && !/planShockElementalArc\(/.test(scene));
 check('Berserker rage and Monk Meditate are wired into the hero damage path (fe659b12 had dropped them)', /rageEnchantFactor\(multi, this\.rageState\.power/.test(scene) && /this\.rageBarrier\.absorb\(/.test(scene) && /this\.rageSurvivesDeath\(\)/.test(scene) && /amount = Math\.round\(amount \* MONK_MEDITATE_DAMAGE_FACTOR\)/.test(scene));
 
+const sceneSrc = readFileSync('src/scenes/dungeonScene.ts', 'utf8');
+const ifaceMixins = new Set([...(sceneSrc.match(/Mixed<typeof (\w+)>/g) ?? [])].map((x) => x.replace(/Mixed<typeof (\w+)>/, '$1')));
+const assignLine = (sceneSrc.match(/Object\.assign\(DungeonScene\.prototype, ([^)]*)\)/) ?? [, ''])[1];
+const assignedMixins = new Set(assignLine.split(',').map((x) => x.trim()).filter(Boolean));
+check('every mixin the DungeonScene interface declares is also assigned onto the prototype (a missing assign type-checks but throws at runtime)', ifaceMixins.size > 20 && [...ifaceMixins].every((n) => assignedMixins.has(n)) && [...assignedMixins].every((n) => ifaceMixins.has(n)));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

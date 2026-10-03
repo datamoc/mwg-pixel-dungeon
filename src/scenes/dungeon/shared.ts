@@ -511,6 +511,10 @@ export interface SaveShape {
 	spinTurns?: number;
 	cleaveFreeTurns?: number;
 	guardTurns?: number;
+	comboClobberUsed?: boolean;
+	monkEnergy?: number;
+	comboParryUsed?: boolean;
+	comboInitialTime?: number;
 	swordDanceTurns?: number;
 	/** `Talent.CombinedLethalityAbilityTracker` - see the field's own comment. */
 	clAbilityWeaponClass?: string | null;
@@ -735,6 +739,8 @@ export interface SaveShape {
 	deathlessFuryUsed?: boolean;
 	/** `Momentum` bundle fields; Java deliberately does not persist `movedLastTurn`. */
 	momentumState?: { attached: boolean; stacks: number; freerunTurns: number; freerunCooldown: number };
+	rageState?: { mode: 'normal' | 'berserk' | 'recovering'; power: number; powerLossBuffer: number; levelRecovery: number; turnRecovery: number; zeroHp: boolean };
+	rageBarrierState?: { layers: { amount: number; decayPerTick?: number }[] };
 	/** Timed Char buffs survive a save instead of silently clearing on reload. */
 	buffs?: [BuffId, number][];
 	/** R117 HeroShapeShift's disguised class (`CursedWand.HeroShapeShift`), requested by codex

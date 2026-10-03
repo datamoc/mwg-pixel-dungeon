@@ -17,7 +17,6 @@ import { lotusLeafCells as computeLotusLeafCells } from '../../simulation/pourAu
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { combinedStatBonusLevel, ringDef, ringEnergyMultiplier, ringMightBonus, RING_DEFS } from '../../items/ringModifiers';
 import { MOB_KEYS, has, t } from '../../i18n/index';
-import { unencumberedSpiritEvasion } from '../../talentEffects';
 import { SpdJavaRandom, spdScramble, spdSeedForDepth } from '../../spdRng';
 import { isPortedDepth, miningBranchFloor, portedFloor, toGameTerrain } from '../../spdLevelGen/gameBridge';
 import { CITY_BOTTOM_DOOR, CITY_TOP_DOOR, HALLS_EXIT_CELL } from '../../spdLevelGen/bossLevels';
@@ -271,7 +270,8 @@ export const coreSpawnTilesMethods = {
 		this.itemPickerEntries = [];
 		this.itemPickerBody = undefined;
 		this.itemPickerOnPick = null;
-		this.deathlessFuryUsed = false;
+		this.rageState = { mode: 'normal', power: 0, powerLossBuffer: 0, levelRecovery: 0, turnRecovery: 0, zeroHp: false };
+		this.rageBarrier.clear();
 		this.stealthTalentTicks = 0;
 		this.cloakChargeProgress = 0;
 		this.cloakStealthTurnsToCost = 0;
@@ -392,13 +392,15 @@ export const coreSpawnTilesMethods = {
 		//bonus and the other additive terms (`items/strReq.ts`). Armor evasion, the one place the port has no armor-evasion
 		//model, is this single divisor.
 		const armorEvasionDivisor = evasionDivisor(heroArmorEncumbrance(this));
-		this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus() + unencumberedSpiritEvasion(this.subclass(), this.talentRank('unencumbered_spirit'));
+		this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus();
 		//`Quarterstaff` defensive stance: triples evasion while up (`ability_desc`).
 		if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
 		//Guard (`Hero.defenseSkill`, tag `v3.3.8`): infinite evasion while the tracker
 		//runs - every incoming attack misses, not just the first. The old one-negated-
-		//hit model in 	akeHeroDamage` is gone with it.
+		//hit model in `takeHeroDamage` is gone with it.
 		if (this.guardTurns > 0) this.hero.evasion = 1000000;
+		//`Combo.ParryTracker` (`Hero.defenseSkill`): infinite evasion while the Parry window is up.
+		if (this.comboParryTurns > 0) this.hero.evasion = 1000000;
 		if (this.healingEvasionTurns > 0) this.hero.evasion = this.talentRank('restored_agility') >= 2 ? 1000000 : this.hero.evasion * 4;
 		applyTrinketStats(this);
 		//Strongman and dynamic STR were resolved above before Momentum's Evasive Armor bonus.
@@ -500,7 +502,6 @@ export const coreSpawnTilesMethods = {
 				// Rebuild every cached evasion term after ring modifiers. The previous assignment
 				// dropped Momentum, stance, guard, and healing bonuses whenever a ring affected stats.
 				this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus()
-					+ unencumberedSpiritEvasion(this.subclass(), this.talentRank('unencumbered_spirit'))
 					+ (this.heroClass === 'rogue' ? 3 : 0);
 				if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
 				if (this.guardTurns > 0) this.hero.evasion = 1000000;
@@ -541,6 +542,8 @@ export const coreSpawnTilesMethods = {
 		if (amount > 0) {
 			const currentLevelMaxExp = SPD_LEVEL_CURVE.experienceFor(this.progression.level + 1) - SPD_LEVEL_CURVE.experienceFor(this.progression.level);
 			if (currentLevelMaxExp > 0) {
+				//`Hero.earnExp()`: `Berserk.recover(percent)` pays a death-berserk's level debt.
+				this.rageOnExperience(amount / currentLevelMaxExp);
 				applyToolkitGainCharge({ bag: this.bag }, amount / currentLevelMaxExp, ringEnergyMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) * this.lightCloakChargeMultiplier(), this.hero.magicImmune === true);
 				//`MasterThievesArmband.Thievery.gainCharge()` (tag `v3.3.8`): the same per-XP-grant
 				//hook as the toolkit call just above - see `applyArmbandGainCharge`'s own doc comment.

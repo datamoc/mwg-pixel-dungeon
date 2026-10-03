@@ -12,7 +12,7 @@ import { ringElementsMultiplier, ringEnergyMultiplier, ringSharpshootingBonus } 
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
 import { has, t } from '../../i18n/index';
 import { onZoomChanged, screenShake, setZoomOffset, zoomForOffset, zoomOffset } from '../../settings';
-import { EMPOWERING_SCROLLS_BONUS, arcaneVisionDuration, canImproviseProjectile, enragedCatalystBonus, ironStomachReduction, lightReadingWandMult, monasticVigorShield, preservationChance, soulMarkDuration, soulMarkProcThreshold } from '../../talentEffects';
+import { EMPOWERING_SCROLLS_BONUS, arcaneVisionDuration, canImproviseProjectile, ironStomachReduction, lightReadingWandMult, preservationChance, soulMarkDuration, soulMarkProcThreshold } from '../../talentEffects';
 import { directTomeCharge, findHolyTome } from '../../items/holyTome';
 import { talismanArtifactProcPlan } from '../../items/talisman';
 import { tomeChargeCap, tomeTickRate } from '../../simulation/clericSpells';
@@ -202,7 +202,7 @@ export const turnLoopAimingMethods = {
 			//no direct damage at all, so their zero `raw` stays zero - the flat zap bonuses
 			//must not manufacture damage Java never rolls (they could kill a convert early).
 			if (wandType !== 'corruption' && wandType !== 'corrosion' && victim === targetCreature) {
-				damage += enragedCatalystBonus(this.subclass(), this.talentRank('enraged_catalyst'), this.hero.hp, this.hero.maxHp) + this.wandBonusDamage;
+				damage += this.wandBonusDamage;
 			}
 			if (wandType === 'lightning' && victim === this.hero) damage = Math.round(damage * 0.5);
 			if (wandType === 'frost') {
@@ -452,7 +452,6 @@ export const turnLoopAimingMethods = {
 			}
 			const heal = Math.min(this.hero.maxHp - this.hero.hp, 5 + 2 * this.progression.level);
 			this.hero.hp += heal;
-			this.grantHeroShield(monasticVigorShield(this.subclass(), this.talentRank('monastic_vigor')), this.hero.maxHp);
 			this.say(t('port.log.tomeheal', { heal }), 'positive');
 			return true;
 		}
@@ -1646,6 +1645,7 @@ export const turnLoopAimingMethods = {
 				//`BrokenSeal.WarriorShield.act()` (tag `v3.3.8`): the cooldown runs down while regeneration is on, and a shield
 				//left up with no enemy in view (and no Combo) for five turns is dropped, refunding part of the cooldown. It does
 				//NOT regenerate - it activates on a hit (`absorbHeroDamage`). The old 1/30-per-turn regrowth stood here.
+				this.rageTurn();
 				if (this.armorSealed) {
 					const result = sealTick(this.sealState, {
 						regenOn: this.regenOn(), shielding: this.sealBarrier.total, comboActive: this.hero.buffs['combo'] !== undefined,

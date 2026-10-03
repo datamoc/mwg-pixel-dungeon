@@ -1245,9 +1245,9 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.equal(talents.bountyHunterDropBonus(4, 1), 0.16);
 		assert.equal(talents.bountyHunterDropBonus(1, 3), 0.06);
 		assert.equal(talents.bountyHunterDropBonus(4, 0), 0);
-		assert.equal(talents.unencumberedSpiritEvasion('monk_sub', 2), 2);
+		//`unencumberedSpiritEvasion` / `monasticVigorShield` were invented stand-ins for the Monk's talents; the real ones
+		//(`MonkEnergy.gainEnergy`'s tier bonus, `abilitiesEmpowered`) are pinned in `verifyMonkEnergy`.
 		assert.equal(talents.lethalDefenseShield('gladiator', 2), 2);
-		assert.equal(talents.monasticVigorShield('monk_sub', 2), 2);
 		assert.equal(talents.sharedUpgradeArmor('sniper', 1, 1), 1);
 		assert.equal(talents.sharedUpgradeArmor('sniper', 1, 3), 0);
 		assert.equal(talents.twinUpgradeArmor('champion', 1, 1), 1);
@@ -1255,12 +1255,9 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.equal(talents.projectileMomentumDamageMultiplier('freerunner', 2, true), Math.fround(1.3));
 		assert.equal(talents.projectileMomentumDamageMultiplier('freerunner', 2, false), 1);
 		assert.equal(talents.projectileMomentumDamageMultiplier('sniper', 2, true), 1);
-		assert.equal(talents.enragedCatalystBonus('berserker', 2, 10, 20), 2);
-		assert.equal(talents.enragedCatalystBonus('berserker', 2, 11, 20), 0);
-		assert.equal(talents.cleaveComboSeed('gladiator', 2), 2);
-		assert.equal(talents.cleaveComboSeed('berserker', 2), 0);
-		assert.equal(talents.deathlessFuryTriggers('berserker', 1, false, 20, 10), true);
-		assert.equal(talents.deathlessFuryTriggers('berserker', 1, true, 20, 10), false);
+		//`enragedCatalystBonus` / `deathlessFuryTriggers` were invented stand-ins; the real talents are pinned in `verifyBerserkRage`.
+		//`cleaveComboSeed` (start a kill's combo at 2) is gone: Java's Cleave only lengthens `Combo`'s clock after a kill
+		//(`Combo.hit`, `15 + 15*rank`), pinned in `verifyCombo`.
 		//`enhancedLethalityThreshold` (the flat `0.2*rank` stand-in for the Assassin's execute) is
 		//gone: the talent now feeds `AttackLevel.KOThreshold()`'s table column directly, and that
 		//whole table is pinned in verifyCombat.

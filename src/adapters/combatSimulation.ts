@@ -12,7 +12,7 @@ function combatState(c: Combatant): Combatant {
 		isHero: c.isHero, isAlly: c.isAlly, boss: c.boss, miniboss: c.miniboss,
 		kind: c.kind, kingPhase: c.kingPhase, isNPC: c.isNPC, allyKind: c.allyKind, sleeping: c.sleeping,
 		champion: c.champion, str: c.str, strReq: c.strReq, armorStrPenalty: c.armorStrPenalty,
-		raged: c.raged, championPower: c.championPower,
+		raged: c.raged, championPower: c.championPower, berserkPower: c.berserkPower,
 	};
 }
 
