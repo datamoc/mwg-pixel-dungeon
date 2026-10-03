@@ -23,6 +23,7 @@ import { arcaneVisionDuration, soulMarkDuration, soulMarkProcThreshold } from '.
 import { talismanArtifactProcPlan } from '../../../items/talisman';
 import { resinExtraCurseChance, resinPositiveCurseChance } from '../../../simulation/trinkets';
 import { trinketLevelOf } from '../trinkets';
+import { startMetamorphosis } from '../metamorphScroll';
 
 /** `CursedWand.cursedZap()` (`items/wands/CursedWand.java`, tag `v3.3.8`) - moved verbatim from
  * `armorAbilityUse.ts` as the file-size refactor's extraction once `activateWildMagic`'s cursed
@@ -160,9 +161,11 @@ export const cursedWandCastMethods = {
 			if (positiveOnly) mimic.isAlly = true;
 		} else if (effect === 'randomTransmogrify') {
 			if (positiveOnly) {
-				//Java opens ScrollOfMetamorphosis' item chooser here. This port has no equivalent
-				//choice window yet; do not consume the wand or invent a random target.
-				this.say(t('items.wands.cursedwand.transmogrify_wand'), 'positive');
+				//`ScrollOfMetamorphosis.WndMetamorphChoose` (`ScrollOfMetamorphosis.java`, tag
+				//`v3.3.8`) opens a talent replacement chooser without consuming the Wand or a
+				//second turn. Reuse this port's talent metamorphosis flow without a scroll or
+				//extra turn. Its tier-first list is a layout reduction from Java's single pane.
+				startMetamorphosis(this, undefined, false, false);
 				return;
 			}
 			const categories = [Cat.WEAPON, Cat.ARMOR, Cat.RING, Cat.ARTIFACT] as const;

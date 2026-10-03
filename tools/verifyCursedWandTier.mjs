@@ -68,6 +68,13 @@ assert.match(armorAbilitySource, /fireMindWand:[\s\S]*?if \(fired\)[\s\S]*?tryRe
 	'MindForm checks for a Resin bonus only after its ordinary zap');
 assert.match(armorAbilitySource, /spare\.entry\.cursed\) this\.castCursedWandEffect[\s\S]*?tryResinExtraCursedZap\(procTarget, cell, spare\.entry\)/,
 	'Wild Magic performs the extra Resin check only after a non-cursed spare wand zap');
+assert.match(scene, /effect === 'randomTransmogrify'[\s\S]*?if \(positiveOnly\)[\s\S]*?startMetamorphosis\(this, undefined, false, false\)/,
+	'positive RandomTransmogrify opens metamorphosis without consuming a scroll or adding a turn');
+const metamorphosis = readFileSync(new URL('../src/scenes/dungeon/metamorphScroll.ts', import.meta.url), 'utf8');
+assert.match(metamorphosis, /startMetamorphosis\(scene: DungeonScene, scrollInstanceId: string \| undefined, consume = true, spendTurnAfterPick = true\)/,
+	'the shared chooser preserves scroll behavior while allowing the cursed effect to be free');
+assert.match(metamorphosis, /if \(spendTurnAfterPick\)[\s\S]*?scene\.actionSpentTurn = true;[\s\S]*?scene\.spendHeroTurn\(1\)/,
+	'a free CursedWand chooser selection does not spend a second turn');
 
 // R061 (closed 2026-10-01): the cursed path runs Java's whole
 // `Wand.wandProc(target, origin.buffedLvl(), 1)` tail (`CursedWand.java:135-138`), not just
