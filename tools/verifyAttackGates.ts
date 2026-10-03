@@ -104,5 +104,7 @@ check('the hero and ally defense cuts are dispatched through the shared runtime 
 
 check('the natural-regeneration tick (heal + LockedFloor clock) is dispatched through the shared runtime and the scene keeps no inline copy', /kind: 'natural-regeneration'; inputs: NaturalRegenerationInput/.test(adapter) && /case 'natural-regeneration':[\s\S]*?naturalRegenerationTurn\(command\.inputs\)/.test(adapter) && (() => { const loop = readFileSync('src/scenes/dungeon/turnLoopAiming.ts', 'utf8'); return /runNaturalRegeneration\(\{/.test(loop) && !/tickLockedFloor\(/.test(loop) && !/regenerationDelay\(/.test(loop); })());
 
+check('where a thrown item lands is dispatched through the shared runtime (the level predicates stay behind a handle)', /kind: 'throw-landing'; path: Cell\[\]; worldId: number/.test(adapter) && /case 'throw-landing':[\s\S]*?throwLanding\(command\.path, world\.blocked, world\.occupied\)/.test(adapter) && (() => { const t = readFileSync('src/scenes/dungeon/hero/dropThrowScene.ts', 'utf8'); return /runThrowLanding\(path, \{/.test(t) && !/throwLanding\(path/.test(t.replace(/runThrowLanding/g, '')); })());
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

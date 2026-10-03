@@ -11,7 +11,8 @@ import { groundKindForItem } from '../../../items/itemKinds';
 import { showChoiceWindow } from '../../../ui/portWindows';
 import { AREA_SHATTER_POTION_IDS, shatterPotionAt } from '../../../items/potionEffects';
 import { CAN_CHOOSE_THROW_FRUIT_POTION_IDS, FRUIT_NAME_KEYS, VOLATILE_FRUIT_POTION_IDS, findFruitStack, fruitDescBody, removeFruitUnits } from '../../../items/blandfruit';
-import { canDropBagItem, canThrowBagItem, potionThrowsByDefault, shatterHasEffect, snuffBombFuseOnFreeze, throwLanding, throwNeedsConfirm, MUST_THROW_POTIONS } from '../../../items/dropThrow';
+import { runThrowLanding } from '../../../adapters/gameSimulation';
+import { canDropBagItem, canThrowBagItem, potionThrowsByDefault, shatterHasEffect, snuffBombFuseOnFreeze, throwNeedsConfirm, MUST_THROW_POTIONS } from '../../../items/dropThrow';
 
 /**
  * Scene side of the generic `Item.AC_DROP`/`AC_THROW` verbs (`items/dropThrow.ts`, tag `v3.3.8`): the
@@ -85,9 +86,11 @@ export const dropThrowMethods = {
 		if (!item) return;
 		//`Item.throwPos`: the projectile line stops on the first creature or before the first blocking cell.
 		const path = Roguelike.traceLine({ x: this.hero.x, y: this.hero.y }, target);
-		const landing = throwLanding(path,
-			(x, y) => !this.level.inside(x, y) || (!this.level.passable(x, y) && !this.isChasmCell(x, y)),
-			(x, y) => this.creatureAt(x, y) !== null);
+		//Where it lands is `throwLanding` (`items/dropThrow.ts`), dispatched through the shared runtime.
+		const landing = runThrowLanding(path, {
+			blocked: (x, y) => !this.level.inside(x, y) || (!this.level.passable(x, y) && !this.isChasmCell(x, y)),
+			occupied: (x, y) => this.creatureAt(x, y) !== null,
+		});
 		//`Item.detach(backpack)`: exactly one unit leaves the stack.
 		const payload = { ...item, quantity: 1 } as NonNullable<GroundItem['item']>;
 		if (id === 'blandfruit') {

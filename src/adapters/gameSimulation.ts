@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { throwLanding } from '../simulation/throwLanding';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
@@ -25,6 +26,12 @@ interface Cell { x: number; y: number }
 interface VertigoWorld {
 	passable: (cell: Cell) => boolean;
 	occupied: (cell: Cell) => boolean;
+}
+
+/** Live level predicates for the `throw-landing` command - scene callbacks stay behind a numeric handle like every other world here. */
+interface ThrowLandingWorld {
+	blocked: (x: number, y: number) => boolean;
+	occupied: (x: number, y: number) => boolean;
 }
 
 /** The two guards with side effects of their own (`yogShielded`, `guardFist`): live scene callbacks, so they stay behind a numeric handle like every world here. */
@@ -56,7 +63,8 @@ type Command =
 	| { kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number }
 	| { kind: 'glyph-decision'; inputs: DefenderGlyphInputs; randomId: number }
 	| { kind: 'defense-cuts'; inputs: DefenseCutInputs; randomId: number }
-	| { kind: 'natural-regeneration'; inputs: NaturalRegenerationInput };
+	| { kind: 'natural-regeneration'; inputs: NaturalRegenerationInput }
+	| { kind: 'throw-landing'; path: Cell[]; worldId: number };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -75,7 +83,8 @@ type Event =
 	| { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution }
 	| { type: 'glyph-decision-result'; decision: DefenderGlyphDecision }
 	| { type: 'defense-cuts-result'; damage: number }
-	| { type: 'natural-regeneration-result'; result: NaturalRegenerationResult };
+	| { type: 'natural-regeneration-result'; result: NaturalRegenerationResult }
+	| { type: 'throw-landing-result'; cell: Cell };
 
 interface State { last: Event | null; }
 
@@ -89,6 +98,7 @@ const movementWorlds = new Map<number, MovementWorld>();
 const searchWorlds = new Map<number, SearchWorld>();
 const vertigoWorlds = new Map<number, VertigoWorld>();
 const gateChecks = new Map<number, AttackGateChecks>();
+const landingWorlds = new Map<number, ThrowLandingWorld>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command) => {
 	switch (command.kind) {
@@ -183,6 +193,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'natural-regeneration': {
 			const result = naturalRegenerationTurn(command.inputs);
 			return { state: { last: { type: 'natural-regeneration-result', result } }, events: [{ type: 'natural-regeneration-result', result }], status: 'ready', cost: null };
+		}
+		case 'throw-landing': {
+			const world = landingWorlds.get(command.worldId);
+			if (!world) throw new Error(`throw landing world ${command.worldId} is no longer available`);
+			const cell = throwLanding(command.path, world.blocked, world.occupied);
+			return { state: { last: { type: 'throw-landing-result', cell } }, events: [{ type: 'throw-landing-result', cell }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -367,5 +383,16 @@ export function runDefenseCuts(inputs: DefenseCutInputs, random: SimulationRando
 /** Route one natural-regeneration tick (`simulation/regeneration.ts` `naturalRegenerationTurn`: the heal and the `LockedFloor` clock) through the shared runtime - the T60 migration's eighteenth command type. */
 export function runNaturalRegeneration(inputs: NaturalRegenerationInput): NaturalRegenerationResult {
 	return (dispatch({ kind: 'natural-regeneration', inputs: { ...inputs, delay: { ...inputs.delay } } }) as { type: 'natural-regeneration-result'; result: NaturalRegenerationResult }).result;
+}
+
+/** Route where a thrown item lands (`items/dropThrow.ts` `throwLanding`) through the shared runtime - the T60 migration's nineteenth command type. The two level predicates stay behind a numeric handle. */
+export function runThrowLanding(path: readonly Cell[], world: ThrowLandingWorld): Cell {
+	const worldId = ++nextHandle;
+	landingWorlds.set(worldId, world);
+	try {
+		return (dispatch({ kind: 'throw-landing', path: path.map((c) => ({ x: c.x, y: c.y })), worldId }) as { type: 'throw-landing-result'; cell: Cell }).cell;
+	} finally {
+		landingWorlds.delete(worldId);
+	}
 }
 
