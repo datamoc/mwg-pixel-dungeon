@@ -21,7 +21,7 @@ import { ratsistanceFactor, useRatmogrifyFlow, type RatmogrifyContext } from '..
 import { markRingTypesKnown, ringTypesKnownFor, thiefsIntuitionKnownIds } from '../../../simulation/ringKnow';
 import { markMindFormItemDiscovered } from '../../../items/mindFormDiscovery';
 import { potionKindsKnownFor } from '../../../items/potionKnow';
-import { BADGE_DEFS, BADGE_ICON } from '../../../badges';
+import { BADGE_DEFS, BADGE_ICON, badgeDescriptionKey } from '../../../badges';
 import { Cat, randomUsingDefaults, type GenItem } from '../../../items/generator';
 import { MISSILE_MAX_DURABILITY, TIPPED_DART_BY_SEED } from '../../../items/missiles';
 import { weaponCombat } from '../../../items/catalog';
@@ -1628,7 +1628,9 @@ export const weaponSpellsGearMethods = {
 	awardBadge(this: DungeonScene, counter: string, amount = 1): void {
 		for (const id of this.badges.increment(counter, amount)) {
 			const def = BADGE_DEFS.find((b) => b.id === id);
-			this.say(t('port.log.badge', { badge: def?.description ?? id }), 'positive');
+			//`BADGE_DEFS` holds the English source description; the badge window resolves its text through `badgeDescriptionKey`, so the log line must too
+			//(it used to print the raw English description in every language).
+			this.say(t('port.log.badge', { badge: def ? t(badgeDescriptionKey(def.id)) : id }), 'positive');
 			const icon = BADGE_ICON[id];
 			if (icon !== undefined) this.badgeBanner.show(icon);
 		}

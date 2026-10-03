@@ -218,6 +218,8 @@ check('ja is non-latin', /[^\x00-ɏ]/.test(SPD_MESSAGES.ja['actors.mobs.rat.name
 // `%s` without language-aware parsing. The source call-site/catalog ownership checks above are
 // therefore the sound runtime guarantee this verifier can make.
 
+check('the badge log line resolves its description through badgeDescriptionKey, like the badge window', (() => { const s = readFileSync('src/scenes/dungeon/hero/weaponSpellsGear.ts', 'utf8'); return /t\(badgeDescriptionKey\(def\.id\)\)/.test(s) && !/def\?\.description/.test(s); })());
+
 const total = tables.reduce((sum, [, keys]) => sum + keys.length, 0);
 console.log(
 	failures === 0
