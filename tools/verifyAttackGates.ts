@@ -58,5 +58,7 @@ check('attack() routes post-curve absorbs and the hero defense chain through the
 
 check('attack() routes the boss soak pools and fist overrides through applyBossSoaks', /const soaked = this\.applyBossSoaks\(attacker, defender, damage\)/.test(scene) && !/absorbShield\(/.test(scene) && !/rottingBleedConvert\(/.test(scene));
 
+check('attack() applies the executes, shield absorb, HP write and Grim through applyExecutesAndDamage', /this\.applyExecutesAndDamage\(attacker, defender, gearAttacker, phantomRemote, damage\)/.test(scene) && !/combinedLethalityTest\(/.test(scene) && !/absorbCreatureShields\(/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');
