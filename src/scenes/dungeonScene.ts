@@ -529,6 +529,8 @@ export class DungeonScene extends Scene2D {
 	depth = 1;
 	/** Pending `BeaconOfReturning` arrival cell, consumed by the next floor rebuild. */
 	beaconArrival: Step | null = null;
+	/** `loadRun`'s saved hero cell, consumed once by `enterLevel` after the floor is built (the arrival cell is chosen before boss arenas and other terrain settle, so it is checked late). */
+	loadResumeCell: Step | null = null;
 	/** Java Statistics.deepestFloor, used to cap Bones remains five floors above the run's low point. */
 	deepestDepth = 1;
 	/** `Dungeon.mobsToChampion` (a real Java `float`, not an int - `ChampionEnemy

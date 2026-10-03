@@ -1528,6 +1528,7 @@ export const deathSaveRefreshMethods = {
 		deepestDepth: this.deepestDepth,
 		mobsToChampion: this.mobsToChampion,
 		miningBranchActive: this.miningBranchActive,
+			heroCell: { x: this.hero.x, y: this.hero.y },
 			hp: this.hero.hp,
 			maxHp: this.hero.maxHp,
 			level: this.progression.level,

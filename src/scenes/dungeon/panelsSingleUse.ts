@@ -526,6 +526,9 @@ export const panelsSingleUseMethods = {
 		//Preparation's attack/blink tier is derived from the restored Java `turnsInvis`
 		//payload and the restored invisibility buff; rebuild that mirror before the level loads.
 		this.syncPreparation();
+		//`Hero.restoreFromBundle` keeps `pos`: resume where the run was saved, not on the floor's arrival cell (`enterLevel` falls back to arrival when the cell is
+		//no longer passable or occupied, and older saves carry no cell).
+		this.loadResumeCell = s.heroCell ? { ...s.heroCell } : null;
 		this.enterLevel();
 		this.say(t('port.log.loaded', { depth: s.depth, level: s.level }), 'highlight');
 	},

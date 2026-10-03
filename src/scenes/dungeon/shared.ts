@@ -694,6 +694,8 @@ export interface SaveShape {
 	sealBarrierState?: { layers: { amount: number; decayPerTick?: number }[] };
 	sealState?: { cooldown: number; turnsSinceEnemies: number; initialShield: number };
 	armorSealed?: boolean;
+	/** The hero's own cell at save time (`Hero.pos` in Java's bundle); older saves lack it and resume on the floor's arrival cell. */
+	heroCell?: { x: number; y: number };
 	weaponCurseInfusionBonus?: boolean;
 	armorCurseInfusionBonus?: boolean;
 	stealthTalentTicks?: number;

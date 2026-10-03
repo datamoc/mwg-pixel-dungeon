@@ -1855,10 +1855,14 @@ export const coreSpawnTilesMethods = {
 		const heroSprite = this.sprite(this.hero);
 		this.monsterMotion.get(heroSprite)?.clear();
 		if (heroSprite instanceof AnimatedSprite) heroSprite.play('idle', true);
-		this.hero.x = arrival.x;
-		this.hero.y = arrival.y;
-		this.sprite(this.hero).x = arrival.x * TILE;
-		this.sprite(this.hero).y = arrival.y * TILE;
+		//A loaded run resumes on its saved cell (`Hero.pos`); the check runs here, on the finished floor, and falls back to the arrival cell.
+		const resume = this.loadResumeCell;
+		this.loadResumeCell = null;
+		const placed = resume && this.level.inside(resume.x, resume.y) && this.level.passable(resume.x, resume.y) ? resume : arrival;
+		this.hero.x = placed.x;
+		this.hero.y = placed.y;
+		this.sprite(this.hero).x = placed.x * TILE;
+		this.sprite(this.hero).y = placed.y * TILE;
 		//removeChildren() above cleared every sprite, including the hero's - it survives
 		//floor transitions, so it goes back in rather than being rebuilt
 		this.creatureLayer.addChild(this.sprite(this.hero));
