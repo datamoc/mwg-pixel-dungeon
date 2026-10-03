@@ -97,6 +97,7 @@ export const MWL_ASSET_MANIFEST = [
 	"assets/ui_buffs.png",
 	"assets/ui_chrome.png",
 	"assets/ui_icons.png",
+	"assets/ui_icons_spd338.png",
 	"assets/ui_status_pane.png",
 	"assets/ui_toolbar.png",
 	"assets/wall_blocking.png",

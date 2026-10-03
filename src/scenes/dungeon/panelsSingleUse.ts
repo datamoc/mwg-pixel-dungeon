@@ -72,6 +72,7 @@ import { createItemPickerWindow } from '../../ui/itemPicker';
 import { itemFrameFor } from '../../ui/itemFrame';
 import { itemDescription } from '../../items/displayName';
 import { createTalentInfoWindow, talentTierPane } from '../../ui/talentPane';
+import { distributeRandomTalentPoints } from '../../simulation/talentShuffle';
 import { ScrollBox } from 'mwg/two-d/ui';
 import { appearanceItemFrame } from '../../items/appearanceFrames';
 import { CLASS_ARMOR_ID_BY_CLASS, isClassArmorId, weaponCombat } from '../../items/catalog';
@@ -796,6 +797,7 @@ export const panelsSingleUseMethods = {
 	refreshTalentPanel(this: DungeonScene): void {
 		if (!this.talentPanel) return;
 		if (this.talentOpen && (!this.talentWindow || this.talentWindow.closed)) this.createTalentWindow();
+		const previousScrollOffset = this.talentPanel.children.find((child) => child instanceof ScrollBox)?.offset ?? 0;
 		this.talentPanel.removeChildren().forEach((child) => child.destroy());
 		if (!this.talentOpen) {
 			if (this.talentWindow && !this.talentWindow.closed) this.talentWindow.close();
@@ -908,10 +910,10 @@ export const panelsSingleUseMethods = {
 			.fill({ color: 0x101116, alpha: 0.96 }).stroke({ width: 2, color: 0x8b7651 }));
 		//Java's `TalentsPane` is a single `ScrollPane`, not tier tabs. The viewport fits
 		//one or two tiers and scrolls when all unlocked tiers exceed 160px.
-		const scroll = new ScrollBox({ width: paneWidth, height: viewportHeight, contentHeight });
+		const scroll = new ScrollBox({ width: paneWidth, height: viewportHeight, contentHeight, offset: previousScrollOffset });
 		scroll.position.set(8, 28);
 		this.talentPanel.addChild(scroll);
-		const spendPoint = (def: TalentDefinition, tier: number): void => {
+		const spendPoint = (def: TalentDefinition, tier: number, refreshAfter = true): boolean => {
 			const rank = this.talentRank(def.id);
 			const tierIndex = tier - 1;
 			if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
@@ -929,8 +931,22 @@ export const panelsSingleUseMethods = {
 				this.identifyOnTalentUpgraded(def.id, rank + 1);
 				this.syncHeroFromStats();
 				this.say(t('port.log.talentspent', { stat: t(talentTitleKey(def.id)) }), 'positive');
-				this.refresh();
+				if (refreshAfter) this.refresh();
+				return true;
 			}
+			return false;
+		};
+		const shuffleTier = (tier: number, defs: readonly TalentDefinition[], onlyOne: boolean): void => {
+			if (!this.talentOpen || !this.talentWindow || this.talentWindow.closed) return;
+			const spent = distributeRandomTalentPoints(
+				defs,
+				this.talentPoints[tier - 1] ?? 0,
+				(def) => this.talentRank(def.id),
+				Random.element,
+				(def) => spendPoint(def, tier, false),
+				onlyOne,
+			);
+			if (spent > 0) this.refresh();
 		};
 		let y = 0;
 		unlockedTiers.forEach(({ tier, defs }, index) => {
@@ -948,6 +964,12 @@ export const panelsSingleUseMethods = {
 					const info = createTalentInfoWindow({ id, title: t(talentTitleKey(id)), rank, description: t(talentDescKey(id)), onUpgrade: canUpgrade ? () => spendPoint(def, tier) : undefined });
 					this.gameWindows.push(info);
 				},
+				onShuffle: () => showChoiceWindow(this.gameWindows,
+					t('ui.talentspane.random_title'), t('ui.talentspane.random_sure'), [
+						{ label: t('ui.talentspane.random_yes'), onPick: () => shuffleTier(tier, defs, false) },
+						{ label: t('ui.talentspane.random_one'), onPick: () => shuffleTier(tier, defs, true) },
+						{ label: t('ui.talentspane.random_no'), onPick: () => {} },
+					]),
 			}).pane;
 			tierPane.position.set(0, y);
 			scroll.content.addChild(tierPane);

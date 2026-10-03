@@ -17,8 +17,8 @@ import { talentIconIndex } from './talentIconIndex';
  * `WndInfoTalent` - icon, title (`+points` once ranked), the description and, while a point can be spent,
  * an "Upgrade Talent" red button; the point is spent only from that button.
  *
- * Simplified (`PORT_COVERAGE.md`): stars are drawn as small plus shapes rather than `Speck.STAR`, the upgrade has
- * no star burst or level-up sound, and the random-talent shuffle button is not ported.
+ * Simplified (`PORT_COVERAGE.md`): stars are drawn as small plus shapes rather than `Speck.STAR`; the upgrade has
+ * no star burst or level-up sound. The random shuffle action is ported, with its safety guard documented there.
  */
 export const TALENT_TILE_W = 20;
 export const TALENT_TILE_H = 26;
@@ -72,6 +72,7 @@ export interface TalentTierPaneSpec {
 	readonly open: number;
 	readonly spent: number;
 	readonly onSelect: (id: string) => void;
+	readonly onShuffle?: () => void;
 }
 
 /** `TalentsPane.TalentTierPane`: title, stars, then the tile row; returns the pane and its height. */
@@ -91,6 +92,26 @@ export function talentTierPane(spec: TalentTierPaneSpec): { pane: Container; hei
 		pane.addChild(s);
 		left += 6;
 		if (i === 5) left = title.x + title.width + 2;
+	}
+	if (spec.open > 0 && spec.onShuffle) {
+		//`Icons.SHUFFLE` (`ui/Icons.java`, tag `v3.3.8`) is the 15x12 sprite at
+		//(240,32) in the byte-exact `ui_icons_spd338.png` atlas; Java puts it at the right edge of the tier title.
+		// Java also pulses this icon while qualifiedForRandomVictoryBadge is true. This port
+		// has no random-victory qualification state, so the icon remains static (R067).
+		const shuffle = new Container();
+		const icon = new Sprite(cut(runState.sprites.uiIconsSpd338, 240, 32, 15, 12));
+		icon.position.set(0, 1);
+		shuffle.addChild(icon);
+		shuffle.position.set(spec.width - 16, 0);
+		shuffle.hitArea = new Rectangle(0, 0, 16, 14);
+		shuffle.eventMode = 'static';
+		shuffle.cursor = 'pointer';
+		shuffle.on('pointerdown', () => { icon.tint = 0xdddddd; });
+		const release = () => { icon.tint = 0xffffff; };
+		shuffle.on('pointerup', release);
+		shuffle.on('pointerupoutside', release);
+		shuffle.on('pointertap', spec.onShuffle);
+		pane.addChild(shuffle);
 	}
 	const gap = (spec.width - spec.tiles.length * TALENT_TILE_W) / (spec.tiles.length + 1);
 	let x = gap;
