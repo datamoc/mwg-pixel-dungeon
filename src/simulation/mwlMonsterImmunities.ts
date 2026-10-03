@@ -134,6 +134,14 @@ export const MONSTER_IMMUNITY_DATA = [
     ]
   },
   {
+    "monster": "ward",
+    "subtype": "",
+    "immunities": [
+      "terror",
+      "vertigo"
+    ]
+  },
+  {
     "monster": "goo",
     "subtype": "",
     "immunities": [

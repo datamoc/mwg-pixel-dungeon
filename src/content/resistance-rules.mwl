@@ -63,6 +63,9 @@
           // buff id here (sleeping is a flag, not a buff) and `AllyBuff` has no analogue at
           // all, so the row carries what exists.
           { tag: "row", monster: "ninjaLog", subtype: "", immunities: "terror,amok,charm,bleeding,poison" },
+          // `WandOfWarding.Ward`'s instance list (tag `v3.3.8`): Sleep, Terror, Dread, Vertigo and AllyBuff;
+          // only Terror and Vertigo have port buff ids.
+          { tag: "row", monster: "ward", subtype: "", immunities: "terror,vertigo" },
           { tag: "row", monster: "goo", subtype: "", immunities: "ooze" },
           { tag: "row", monster: "acidic", subtype: "", immunities: "ooze" },
           { tag: "row", monster: "causticSlime", subtype: "", immunities: "ooze" },

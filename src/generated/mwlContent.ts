@@ -35077,6 +35077,21 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"monster": "ward",
+								"subtype": "",
+								"immunities": "terror,vertigo"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
+								"line": 68,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"monster": "goo",
 								"subtype": "",
 								"immunities": "ooze"
@@ -35084,7 +35099,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 66,
+								"line": 69,
 								"column": 13
 							},
 							"gettext": []
@@ -35099,7 +35114,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 67,
+								"line": 70,
 								"column": 13
 							},
 							"gettext": []
@@ -35114,7 +35129,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 68,
+								"line": 71,
 								"column": 13
 							},
 							"gettext": []
@@ -35129,7 +35144,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 69,
+								"line": 72,
 								"column": 13
 							},
 							"gettext": []
@@ -35144,7 +35159,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 70,
+								"line": 73,
 								"column": 13
 							},
 							"gettext": []
@@ -35159,7 +35174,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 71,
+								"line": 74,
 								"column": 13
 							},
 							"gettext": []
@@ -35174,7 +35189,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 72,
+								"line": 75,
 								"column": 13
 							},
 							"gettext": []
@@ -35189,7 +35204,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 73,
+								"line": 76,
 								"column": 13
 							},
 							"gettext": []
@@ -35204,7 +35219,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\resistance-rules.mwl",
-								"line": 74,
+								"line": 77,
 								"column": 13
 							},
 							"gettext": []
