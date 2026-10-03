@@ -10,6 +10,7 @@ import { heroFallLanding } from '../src/simulation/chasmJump';
 import { dartTrapDamage } from '../src/simulation/trapDamage';
 import { heroMitigation } from '../src/simulation/heroMitigation';
 import { procChance, procRoll } from '../src/simulation/attackProcRolls';
+import { shoveStep } from '../src/simulation/shove';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -140,6 +141,9 @@ check('the hero mitigation chain is dispatched through the shared runtime and th
 
 check('procRoll: Friendly 1/12-style, Corrupting (level+5)/(level+25), Grim and Lethal Momentum chances come from the weapon-affix rules and each roll is one draw', (() => { const draws: number[] = []; const r = { float: () => 0, normalRange: () => 0, range: () => 0, int: () => 0, chance: (p: number) => { draws.push(p); return true; } }; const c = procChance({ proc: 'corrupting', weaponLevel: 0, multiplier: 1 }); const lm = procChance({ proc: 'lethalMomentum', rank: 1 }); const fr = procChance({ proc: 'friendly', multiplier: 1 }); const g = procChance({ proc: 'grim', weaponLevel: 2, multiplier: 1, hp: 5, maxHp: 10 }); const ok = procRoll({ proc: 'corrupting', weaponLevel: 0, multiplier: 1 }, r) && draws.length === 1 && draws[0] === c; return Math.abs(c - 5 / 25) < 1e-12 && Math.abs(lm - 0.67) < 1e-12 && fr > 0 && fr < 1 && g > 0 && g < 1 && ok; })());
 check('the single-draw attack() proc rolls are dispatched through the shared runtime in place (short-circuit order kept)', /kind: 'proc-roll'/.test(adapter) && (() => { const c = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8'); const k = seamsSrc; return (k.match(/runProcRoll\(\{/g) ?? []).length === 4 && (c.match(/runProcRoll\(\{/g) ?? []).length === 3 && !/Random\.chance\(\s*(friendlyProcChance|corruptingProcChance)/.test(k + c) && !/Random\.chance\(lethalMomentumChance/.test(k); })());
+
+check('shoveStep: the next cell along (dx, dy), null for no direction or a cell that cannot be entered, one step at a time from the real position', (() => { const open = () => true; const wall = (x: number) => x !== 5; const a = shoveStep({ x: 2, y: 3 }, 1, 0, open); const b = shoveStep({ x: 2, y: 3 }, 0, 0, open); const c = shoveStep({ x: 4, y: 3 }, 1, 0, wall); const d = shoveStep({ x: 5, y: 3 }, 1, 1, open); return a?.x === 3 && a.y === 3 && b === null && c === null && d?.x === 6 && d.y === 4; })());
+check('Crossbow knockback, the Spear/Glaive spike and Repulsion shove cell by cell through the shared runtime', /kind: 'shove-step'/.test(adapter) && (seamsSrc.match(/runShoveStep\(/g) ?? []).length === 3 && !/Math\.sign\(defender\.x - this\.hero\.x\);[\s\S]{0,120}const next = \{/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

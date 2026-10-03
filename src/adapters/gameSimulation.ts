@@ -14,6 +14,7 @@ import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
+import { shoveStep } from '../simulation/shove';
 import { procRoll, type ProcRollInputs } from '../simulation/attackProcRolls';
 import { heroMitigation, type HeroMitigation, type HeroMitigationInputs } from '../simulation/heroMitigation';
 import { dartTrapDamage } from '../simulation/trapDamage';
@@ -40,6 +41,9 @@ interface ThrowLandingWorld {
 	blocked: (x: number, y: number) => boolean;
 	occupied: (x: number, y: number) => boolean;
 }
+
+/** Live level predicate for the `shove-step` command - a scene callback behind a numeric handle like every other world here. */
+interface ShoveWorld { canStep: (x: number, y: number) => boolean }
 
 /** The two guards with side effects of their own (`yogShielded`, `guardFist`): live scene callbacks, so they stay behind a numeric handle like every world here. */
 interface AttackGateChecks { yogShielded: () => boolean; fistGuarded: () => boolean }
@@ -82,6 +86,7 @@ type Command =
 	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
 	| { kind: 'hero-mitigation'; inputs: HeroMitigationInputs; randomId: number }
 	| { kind: 'proc-roll'; inputs: ProcRollInputs; randomId: number }
+	| { kind: 'shove-step'; from: Cell; dx: number; dy: number; worldId: number }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -114,6 +119,7 @@ type Event =
 	| { type: 'dart-trap-damage-result'; damage: number }
 	| { type: 'hero-mitigation-result'; result: HeroMitigation }
 	| { type: 'proc-roll-result'; proc: boolean }
+	| { type: 'shove-step-result'; cell: Cell | null }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -130,6 +136,7 @@ const searchWorlds = new Map<number, SearchWorld>();
 const vertigoWorlds = new Map<number, VertigoWorld>();
 const gateChecks = new Map<number, AttackGateChecks>();
 const landingWorlds = new Map<number, ThrowLandingWorld>();
+const shoveWorlds = new Map<number, ShoveWorld>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command) => {
 	switch (command.kind) {
@@ -291,6 +298,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`proc roll random source ${command.randomId} is no longer available`);
 			const proc = procRoll(command.inputs, random);
 			return { state: { last: { type: 'proc-roll-result', proc } }, events: [{ type: 'proc-roll-result', proc }], status: 'ready', cost: null };
+		}
+		case 'shove-step': {
+			const world = shoveWorlds.get(command.worldId);
+			if (!world) throw new Error(`shove world ${command.worldId} is no longer available`);
+			const cell = shoveStep(command.from, command.dx, command.dy, world.canStep);
+			return { state: { last: { type: 'shove-step-result', cell } }, events: [{ type: 'shove-step-result', cell }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -583,6 +596,17 @@ export function runProcRoll(inputs: ProcRollInputs, random: SimulationRandom): b
 		return (dispatch({ kind: 'proc-roll', inputs: { ...inputs }, randomId }) as { type: 'proc-roll-result'; proc: boolean }).proc;
 	} finally {
 		randomSources.delete(randomId);
+	}
+}
+
+/** Route one cell of a straight shove (`simulation/shove.ts` `shoveStep`: Crossbow knockback, Spear/Glaive spike, Repulsion) through the shared runtime - the T60 migration's thirty-second command type. The enterable-cell predicate stays behind a numeric handle. */
+export function runShoveStep(from: Cell, dx: number, dy: number, canStep: (x: number, y: number) => boolean): Cell | null {
+	const worldId = ++nextHandle;
+	shoveWorlds.set(worldId, { canStep });
+	try {
+		return (dispatch({ kind: 'shove-step', from: { x: from.x, y: from.y }, dx, dy, worldId }) as { type: 'shove-step-result'; cell: Cell | null }).cell;
+	} finally {
+		shoveWorlds.delete(worldId);
 	}
 }
 

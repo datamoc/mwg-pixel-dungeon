@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -674,8 +674,8 @@ export const attackSeamMethods = {
 			const dx = Math.sign(defender.x - this.hero.x);
 			const dy = Math.sign(defender.y - this.hero.y);
 			for (let step = 0; step < 4; step++) {
-				const next = { x: defender.x + dx, y: defender.y + dy };
-				if ((dx === 0 && dy === 0) || !this.level.passable(next.x, next.y) || this.creatureAt(next.x, next.y)) break;
+				const next = runShoveStep(defender, dx, dy, (x, y) => this.level.passable(x, y) && !this.creatureAt(x, y));
+				if (!next) break;
 				this.moveTo(defender, next);
 			}
 			this.chargedShotArmed = false;
@@ -696,10 +696,8 @@ export const attackSeamMethods = {
 				//(see Heroic Leap above), one cell directly away from the hero.
 				const dx = Math.sign(defender.x - this.hero.x);
 				const dy = Math.sign(defender.y - this.hero.y);
-				const next = { x: defender.x + dx, y: defender.y + dy };
-				if ((dx !== 0 || dy !== 0) && this.level.passable(next.x, next.y) && !this.creatureAt(next.x, next.y)) {
-					this.moveTo(defender, next);
-				}
+				const next = runShoveStep(defender, dx, dy, (x, y) => this.level.passable(x, y) && !this.creatureAt(x, y));
+				if (next) this.moveTo(defender, next);
 			}
 		}
 		this.abilityDazeNext = false;
@@ -730,10 +728,10 @@ export const attackSeamMethods = {
 				const dx = Math.sign(attacker.x - defender.x);
 				const dy = Math.sign(attacker.y - defender.y);
 				for (let step = 0; step < power; step++) {
-					const next = { x: attacker.x + dx, y: attacker.y + dy };
 					//a flying attacker may be shoved out over a pit (Java: `avoid`, not `passable`),
 					//but not into a cell Java forced solid - see `canStepOnto`
-					if ((!this.canStepOnto(next.x, next.y) && !(attacker.flying && this.isChasmCell(next.x, next.y))) || this.creatureAt(next.x, next.y)) break;
+					const next = runShoveStep(attacker, dx, dy, (x, y) => (this.canStepOnto(x, y) || (attacker.flying === true && this.isChasmCell(x, y))) && !this.creatureAt(x, y));
+					if (!next) break;
 					this.moveTo(attacker, next);
 					if (attacker.hp <= 0) break;
 				}
