@@ -301,7 +301,8 @@ export function absorbShield(shield: number, damage: number): { shield: number; 
 	return { shield: shield - blocked, damage: damage - blocked };
 }
 
-export function advanceBuffs(previous: Readonly<BuffState>, random: SimulationRandom, scalingDepth = 0, poisonResistant = false): { buffs: BuffState; damage: number } {
+/** `onBleed` receives `Bleeding.act()`'s own `round(level)` for the tick (the combined `damage` cannot be split afterwards) so the scene can draw its splash. */
+export function advanceBuffs(previous: Readonly<BuffState>, random: SimulationRandom, scalingDepth = 0, poisonResistant = false, onBleed?: (tick: number) => void): { buffs: BuffState; damage: number } {
 	const buffs = { ...previous };
 	let damage = 0;
 	for (const id of Object.keys(buffs) as BuffId[]) {
@@ -343,7 +344,7 @@ export function advanceBuffs(previous: Readonly<BuffState>, random: SimulationRa
 		if (id === 'bleeding') {
 			const next = random.normalRange(left / 2, left);
 			const tick = Math.round(next);
-			if (tick > 0) { damage += tick; buffs[id] = next; }
+			if (tick > 0) { damage += tick; onBleed?.(tick); buffs[id] = next; }
 			else delete buffs[id];
 			continue;
 		}

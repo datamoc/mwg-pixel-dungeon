@@ -43,8 +43,9 @@ export function createCombatAdapter(random: SimulationRandom) {
 			return result.event;
 		},
 		/** `scalingDepth` is Java's `Dungeon.scalingDepth()` for the depth-scaled DoT rolls. */
-		tickBuffs(c: { buffs: BuffState; kind?: string }, scalingDepth = 0): number {
-			const result = advanceBuffs(c.buffs, random, scalingDepth, c.kind === 'spinner');
+		tickBuffs(c: { buffs: BuffState; kind?: string; bleedTick?: number }, scalingDepth = 0): number {
+			delete c.bleedTick;
+			const result = advanceBuffs(c.buffs, random, scalingDepth, c.kind === 'spinner', (tick) => { c.bleedTick = tick; });
 			commitBuffs(c.buffs, result.buffs);
 			return result.damage;
 		},

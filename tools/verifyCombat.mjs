@@ -99,6 +99,16 @@ export function verifyCombat(require, check) {
 		assert.equal(require('./simulation/buffs').corruptionImmune(lotus), true, 'Lotus Property.STATIC refuses Corruption');
 		const advanced = advanceBuffs({ doom: 9999 }, { int: () => { throw new Error('Doom has no tick'); } });
 		assert.deepEqual(advanced, { buffs: { doom: 9999 }, damage: 0 });
+		//R026: `Bleeding.act()`'s splash is drawn from the tick's own `round(level)` (`advanceBuffs().bleed`), separate from the combined DoT total.
+		const bleedTicks = [];
+		const bleeding = advanceBuffs({ bleeding: 8, poison: 6 }, { int: () => 1, normalRange: () => 6.4 }, 0, false, (tick) => bleedTicks.push(tick));
+		assert.deepEqual(bleedTicks, [6], 'the bleed share is round(NormalFloat(level/2, level))');
+		assert.equal(bleeding.damage, 6 + 3, 'poison (6/3+1 = 3) adds to the same combined total but not to the splash');
+		assert.equal(bleeding.buffs.bleeding, 6.4, 'the redrawn intensity is kept');
+		advanceBuffs({ poison: 6 }, { int: () => 1 }, 0, false, (tick) => bleedTicks.push(tick));
+		assert.deepEqual(bleedTicks, [6], 'no bleeding, no splash');
+		const bleedSource = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.equal((bleedSource.match(/spawnBleedSplash\(this, (monster|ally)\)/g) ?? []).length, 3, 'all three non-hero tickBuffs sites draw the bleed splash');
 		const guardian = readFileSync(new URL('../src/scenes/dungeon/monsters/crystalMine.ts', import.meta.url), 'utf8');
 		assert.ok(guardian.includes("id !== 'cripple' && id !== 'doom'"), 'crumpling CrystalGuardian retains Doom');
 	});

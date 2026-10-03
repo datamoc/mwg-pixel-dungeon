@@ -39,6 +39,7 @@ import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
 import { NEGATIVE_BUFFS, addBuff, isTerrified, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
+import { spawnBleedSplash } from './bloodBurst';
 import { BOSSES, IMMOVABLE_KINDS } from '../../monsters';
 import { ignoresCrystalGuardianBeckon } from '../../simulation/crystalSpire';
 import { beckonSwarmIntelligence } from './swarmIntelligence';
@@ -1067,6 +1068,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//TransmogRat has no original mob abilities; ordinary pathing/melee is the
 			//faithful common denominator for the compact scene AI.
 			const dot = tickBuffs(monster, this.depth);
+			spawnBleedSplash(this, monster);
 			if (dot > 0) {
 				this.applyCharacterDamage(monster, dot, { pierceArmor: true, cause: 'foe', skipAura: true });
 				if (monster.hp <= 0) return;
@@ -1230,6 +1232,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		const monsterWasOozing = monster.buffs['ooze'] !== undefined;
 		const monsterWasDrowsy = monster.buffs['drowsy'] !== undefined;
 		const dot = tickBuffs(monster, this.depth);
+		spawnBleedSplash(this, monster);
 		//`SoiledFist.damage()` can be ignited but takes no damage from Burning itself. This port's
 		//per-turn tick applies one combined total, so when Burning is the only damaging effect the
 		//whole tick is discarded (the roll is still spent, as Java's own `damage()` call would be);
@@ -1656,6 +1659,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//same reason the enemy path keeps it ahead of its own state checks - Java's buffs act
 		//regardless of the char's own action gates.
 		const allyDot = tickBuffs(ally, this.depth);
+		spawnBleedSplash(this, ally);
 		if (allyDot > 0) {
 			this.applyCharacterDamage(ally, allyDot, { pierceArmor: true, cause: 'foe', skipAura: true });
 			if (ally.hp <= 0) return;

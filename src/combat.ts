@@ -37,6 +37,8 @@ export interface Creature extends Combatant {
 	 * bleed, used only for death-consequence branching (see `setBleeding`). Follows the same
 	 * max-wins overwrite as the level itself. */
 	bleedSource?: 'chasm' | 'sacrificial' | 'harvestBleed';
+	/** `Bleeding.act()`'s `dmg` for the tick `tickBuffs` just ran (`round(level)`), read once by the scene to draw that tick's own splash. */
+	bleedTick?: number;
 	/** Java Mob.target: persistent random destination while the mob is wandering. */
 	patrolTarget?: { x: number; y: number };
 	/**
