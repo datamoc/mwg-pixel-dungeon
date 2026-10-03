@@ -50,3 +50,25 @@ export function isForcedHit(a: {
 }): boolean {
 	return a.chargedShotThrow || a.heroSpinning || a.abilityForceHit || a.crossbowMeleeWithShot || a.illuminatedGuaranteed;
 }
+
+/** `Dagger`/`Dirk`/`AssassinsBlade` surprise passive (`damageRoll`, tag `v3.3.8`): a surprised enemy is rolled from `min + round(diff x fraction)` to max. */
+const DAGGER_SURPRISE_FRACTION: Readonly<Record<string, number>> = { dagger: 0.75, dirk: 0.67, assassinsblade: 0.5 };
+
+/** The fraction for a melee surprise swing with one of the three daggers (0 for anything else, and for thrown attacks - those roll missile damage). */
+export function daggerSurpriseFraction(a: { attackerIsHero: boolean; melee: boolean; surprise: boolean; weaponKey: string }): number {
+	return a.attackerIsHero && a.melee && a.surprise ? DAGGER_SURPRISE_FRACTION[a.weaponKey] ?? 0 : 0;
+}
+
+/** The narrowed `[min, max]` the framework's hero roll uses for one surprised dagger swing. */
+export function daggerSurpriseRange(damage: readonly [number, number], fraction: number): [number, number] {
+	const [lo, hi] = damage;
+	return [lo + Math.round((hi - lo) * fraction), hi];
+}
+
+/**
+ * `Char.attack()`'s PowerOfMany ally multiplier (tag `v3.3.8`): a powered ally deals 1.25x melee damage, or `1.3 + 0.05 x BEAMING_RAY` when its
+ * `BeamingRayBoost` names this victim; both fold into the roll multiplier so they land before the armor subtraction.
+ */
+export function powerAllyAttackFactor(a: { poweredAlly: boolean; beamingMarkOnVictim: boolean; beamingFactor: number; powerFactor: number }): number {
+	return a.poweredAlly ? (a.beamingMarkOnVictim ? a.beamingFactor : a.powerFactor) : 1;
+}

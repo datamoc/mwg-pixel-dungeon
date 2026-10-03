@@ -11,7 +11,7 @@ import { preparationCanKo } from '../../simulation/preparation';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
 import { runAttackGate } from '../../adapters/gameSimulation';
-import { isForcedHit, isSurpriseAttack } from '../../simulation/attackGates';
+import { daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { spawnBloodBurst } from './bloodBurst';
@@ -352,14 +352,11 @@ export const combatResolutionMethods: Record<string, any> = {
 		//of min to max (75%/67%/50%). The framework owns the roll over `hero.damage`,
 		//so the range is narrowed around the synchronous resolution and restored after
 		//(melee only - thrown daggers roll missile damage, never this).
-		const daggerSurpriseFrac = attacker === this.hero && attacker.attackMode !== 'throw' && surprise
-			? { dagger: 0.75, dirk: 0.67, assassinsblade: 0.5 }[this.weaponMeleeKey()] ?? 0
-			: 0;
+		const daggerSurpriseFrac = daggerSurpriseFraction({
+			attackerIsHero: attacker === this.hero, melee: attacker.attackMode !== 'throw', surprise, weaponKey: attacker === this.hero ? this.weaponMeleeKey() : '',
+		});
 		const heroDamageBefore = this.hero.damage;
-		if (daggerSurpriseFrac > 0) {
-			const [lo, hi] = this.hero.damage;
-			this.hero.damage = [lo + Math.round((hi - lo) * daggerSurpriseFrac), hi];
-		}
+		if (daggerSurpriseFrac > 0) this.hero.damage = daggerSurpriseRange(this.hero.damage, daggerSurpriseFrac);
 		// `Mob.defenseSkill(enemy)` (tag `v3.3.8`) is queried at attack time, not only
 		// when an image takes its own turn. Apply its 0/1 result to the live image before
 		// the shared hit roll, then restore the scene creature immediately afterward.
@@ -384,8 +381,10 @@ export const combatResolutionMethods: Record<string, any> = {
 		const beamingMark = attacker.isAlly && attacker.buffs['powerOfMany'] !== undefined
 			&& attacker.buffs['beamingRayBoost'] !== undefined
 			&& attacker.beamingRayTarget !== undefined && attacker.beamingRayTarget === defender.id;
-		const powerAllyMult = attacker.isAlly && attacker.buffs['powerOfMany'] !== undefined
-			? (beamingMark ? beamingRayBoostFactor(this.talentRank('beaming_ray')) : POWER_OF_MANY_ATTACK_FACTOR) : 1;
+		const powerAllyMult = powerAllyAttackFactor({
+			poweredAlly: attacker.isAlly === true && attacker.buffs['powerOfMany'] !== undefined, beamingMarkOnVictim: beamingMark === true,
+			beamingFactor: beamingRayBoostFactor(this.talentRank('beaming_ray')), powerFactor: POWER_OF_MANY_ATTACK_FACTOR,
+		});
 		let attackRoll;
 		try {
 			attackRoll = this.resolveHeroAbilityAttack(attacker, defender, surprise || forceHit, accFactor, damageMultiplier * powerAllyMult);

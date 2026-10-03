@@ -1,6 +1,6 @@
 // Pins `simulation/attackGates.ts` (the extracted pre-roll gates of `Char.attack()`) and that the scene delegates to it. Run through `npm run test:gates`.
 import { readFileSync } from 'node:fs';
-import { attackGate, isForcedHit, isSurpriseAttack } from '../src/simulation/attackGates';
+import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
@@ -20,8 +20,14 @@ check('surprise needs a hero attacker that canSurpriseAttack(), then a sleeping 
 check('a hero target never counts as unaware, only as asleep or via invisibility', !isSurpriseAttack({ ...base, defenderIsHero: true, defenderSeesHero: false }) && isSurpriseAttack({ ...base, defenderIsHero: true, defenderSleeping: true }));
 const none = { chargedShotThrow: false, heroSpinning: false, abilityForceHit: false, crossbowMeleeWithShot: false, illuminatedGuaranteed: false };
 check('forced hits: each of the five sources alone forces a hit, none forces nothing', !isForcedHit(none) && (Object.keys(none) as (keyof typeof none)[]).every((key) => isForcedHit({ ...none, [key]: true })));
+const dag = { attackerIsHero: true, melee: true, surprise: true, weaponKey: 'dagger' };
+check('the dagger surprise passive: 75% / 67% / 50% for dagger / dirk / assassins blade, only for a hero melee surprise', daggerSurpriseFraction(dag) === 0.75 && daggerSurpriseFraction({ ...dag, weaponKey: 'dirk' }) === 0.67 && daggerSurpriseFraction({ ...dag, weaponKey: 'assassinsblade' }) === 0.5
+	&& daggerSurpriseFraction({ ...dag, weaponKey: 'sword' }) === 0 && daggerSurpriseFraction({ ...dag, melee: false }) === 0 && daggerSurpriseFraction({ ...dag, surprise: false }) === 0 && daggerSurpriseFraction({ ...dag, attackerIsHero: false }) === 0);
+check('a surprised dagger rolls from min + round(diff x fraction) to max', daggerSurpriseRange([2, 6], 0.75).join() === '5,6' && daggerSurpriseRange([1, 10], 0.5).join() === '6,10' && daggerSurpriseRange([4, 4], 0.75).join() === '4,4');
+check('the powered ally multiplier: 1 when unpowered, the Beaming Ray factor only on the marked victim, else the PowerOfMany factor', powerAllyAttackFactor({ poweredAlly: false, beamingMarkOnVictim: true, beamingFactor: 1.4, powerFactor: 1.25 }) === 1
+	&& powerAllyAttackFactor({ poweredAlly: true, beamingMarkOnVictim: true, beamingFactor: 1.4, powerFactor: 1.25 }) === 1.4 && powerAllyAttackFactor({ poweredAlly: true, beamingMarkOnVictim: false, beamingFactor: 1.4, powerFactor: 1.25 }) === 1.25);
 const scene = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8');
-check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
+check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && /daggerSurpriseFraction\(\{/.test(scene) && /powerAllyAttackFactor\(\{/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
 const adapter = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
 check('the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle', /kind: 'attack-gate'; defender: GateDefender; checksId: number/.test(adapter) && /case 'attack-gate':[\s\S]*?attackGate\(command\.defender, checks\)/.test(adapter) && /gateChecks\.delete\(checksId\)/.test(adapter));
 

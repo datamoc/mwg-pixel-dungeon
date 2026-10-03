@@ -409,7 +409,7 @@ export function verifyCombat(require, check) {
 		//`Char.attack()` multiplies the ally 1.25x BEFORE `defenseProc`/armor; the old
 		//post-DR application rounded differently whenever armor absorbed anything.
 		const attack = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
-		assert.match(attack, /const powerAllyMult = attacker\.isAlly && attacker\.buffs\['powerOfMany'\] !== undefined[\s\S]*?beamingMark \? beamingRayBoostFactor\(this\.talentRank\('beaming_ray'\)\) : POWER_OF_MANY_ATTACK_FACTOR\) : 1;[\s\S]*?damageMultiplier \* powerAllyMult/,
+		assert.match(attack, /const powerAllyMult = powerAllyAttackFactor\(\{[\s\S]*?beamingFactor: beamingRayBoostFactor\(this\.talentRank\('beaming_ray'\)\), powerFactor: POWER_OF_MANY_ATTACK_FACTOR,\s*\}\);[\s\S]*?damageMultiplier \* powerAllyMult/,
 			'a powered ally folds 1.25x into the roll multiplier, ahead of armor');
 		const seam = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 		assert.doesNotMatch(attack, /Math\.round\(damage \* POWER_OF_MANY_ATTACK_FACTOR\)/,
