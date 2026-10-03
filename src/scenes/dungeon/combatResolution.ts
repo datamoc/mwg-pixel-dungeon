@@ -23,7 +23,7 @@ import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves
 import { dm300ChargeEndTurns, dm300PylonsFinished, dm300PylonEnergySeeds, dm300SuperchargeEntry, dm300SuperchargeThreshold } from '../../simulation/dm300Boss';
 import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticOverkillStore, lethalMomentumChance, luckyProcChance, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
-import { displacementProcChance, repulsionProcChance } from '../../simulation/combat';
+import { repulsionProcChance } from '../../simulation/combat';
 import { fishingSpearPiranhaDamage } from '../../simulation/fishingSpearProc';
 import { fieryDamageHalved } from '../../simulation/buffs';
 import { shadowCloneArmorProc, shadowCloneBladeProc } from '../../simulation/rogueAbilities';
@@ -42,7 +42,7 @@ import { getCurse } from '../../items/itemCurses';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { canSurpriseAttack } from '../../items/strReq';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, fieryElementalSourceDamage, reigniteBuff, rollDamage, rollHit, setBleeding, stoneGlyphReduction, type Creature } from '../../combat';
+import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, fieryElementalSourceDamage, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
 import { absorbCreatureShields } from '../../simulation/allyShields';
 import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
@@ -461,46 +461,11 @@ export const combatResolutionMethods: Record<string, any> = {
 		const roseArmorGate = defender.allyKind === 'ghost' && defender.roseArmor !== undefined;
 		const cloneDefenderGate = roseArmorGate || (defender.allyKind === 'shadowClone'
 			&& shadowCloneArmorProc(Random.int(4), this.talentRank('cloned_armor'), this.armorId != null));
-		if ((defender.isHero || cloneDefenderGate) && ((this.armorGlyphActive(defender) && this.armorGlyph === 'stone') || (defender.isHero && this.trinityBodyGlyphIs('stone'))) && damage > 0) {
-			damage = Math.ceil(damage * stoneGlyphReduction(liveStats(attacker).accuracy, defender.evasion, this.armorProcMultiplier(defender)));
-		}
-		//Displacement.proc(): a 1-in-20 x arcana armor-curse proc teleports the defender
-		//and replaces the incoming hit with zero damage.
-		if ((defender.isHero || cloneDefenderGate) && this.armorGlyphActive(defender) && this.armorGlyph === 'displacement' && Random.chance(displacementProcChance(this.armorProcMultiplier(defender)))) {
-			const armorDisplaceFrom = { x: defender.x, y: defender.y };
-			const destination = this.randomFreeCell(defender);
-			if (destination) {
-				this.moveTo(defender, destination);
-				this.playTeleportAppear(armorDisplaceFrom, destination, defender);
-				defender.sleeping = false;
-				this.say(t('port.log.armordisplace'), 'warning');
-				return false;
-			}
-		}
-		//Friendly.proc()/Charm.java (checked against tag v3.3.8): an already-charmed attacker
-		//deals zero damage to the specific object recorded by Charm.object. On a fresh proc,
-		//Friendly attaches Charm.DURATION (10) to the attacker and Charm.DURATION/2 (5) to the
-		//defender, records each object's stable id, and makes the defender ignore its next hit.
-		//The generic buff map stores only durations, so the two small payloads live in these
-		//scene maps and are persisted with the run. This closes the former missing Friendly curse
-		//without pretending Charm is a global, target-free stun.
-		if (gearAttacker && this.weaponAffix === 'friendly') {
-			if (attacker.buffs['charm'] !== undefined && this.charmTargets.get(attacker.id) === defender.id) damage = 0;
-			if (Random.chance(friendlyProcChance(this.enchantProcMultiplier()))) {
-				addBuff(attacker, 'charm');
-				this.charmTargets.set(attacker.id, defender.id);
-				addBuff(defender, 'charm');
-				this.charmTargets.set(defender.id, attacker.id);
-				this.charmIgnoreNextHit.add(defender.id);
-			}
-		}
-		//Charm.ignoreNextHit is consumed by the next landed hit against that char, before
-		//damage absorption. It is deliberately separate from the attacker's object charm: Java
-		//allows the two flags to coexist on opposite sides of the exchange.
-		if (this.charmIgnoreNextHit.has(defender.id) && defender.buffs['charm'] !== undefined) {
-			this.charmIgnoreNextHit.delete(defender.id);
-			damage = 0;
-		}
+		//Stone's damage cut, the Displacement armor curse, Friendly's charm exchange and `Charm.ignoreNextHit` resolve in `applyDefenderGlyphProcs`; a Displacement
+		//teleport replaces the whole attack (`consumed`), otherwise the possibly-reduced damage continues.
+		const glyphOutcome = this.applyDefenderGlyphProcs(attacker, defender, gearAttacker, cloneDefenderGate, damage);
+		if (glyphOutcome.consumed) return false;
+		damage = glyphOutcome.damage;
 		runState.audio.cue('hit', 0.6);
 		//DEVIATION (Gladiator): Java's `Combo` (actors/buffs/Combo.java, tag `v3.3.8`) is a buff
 		//whose `hit()` counts landed hits (decaying 5 turns, 15+15*Cleave after a kill) and unlocks

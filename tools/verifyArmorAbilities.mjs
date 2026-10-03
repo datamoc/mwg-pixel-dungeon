@@ -218,7 +218,9 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(glyphCommit.includes('if (this.hero.magicImmune) return;'), 'MagicImmune cannot spend charge on a BodyForm glyph');
 		assert.ok(glyphCommit.includes('this.trinityBodyGlyph = glyph'), 'commit stores its glyph');
 		assert.ok(glyphCommit.includes("delete this.hero.buffs['invisibility']"), 'BodyForm selection dispels invisibility');
-		assert.ok(combat.includes("this.trinityBodyGlyphIs('stone')"), 'Stone uses Trinity glyph dispatch');
+		//Stone's damage cut runs in `applyDefenderGlyphProcs` (attackSeams.ts) since the block left `attack()` (BACKLOG B7).
+		const seamSource = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
+		assert.ok(seamSource.includes("this.trinityBodyGlyphIs('stone')"), 'Stone uses Trinity glyph dispatch');
 		assert.ok(combat.includes("this.trinityBodyGlyphIs('repulsion')"), 'Repulsion uses Trinity glyph dispatch');
 		assert.ok(combat.includes("this.trinityBodyGlyphIs('antimagic')"), 'AntiMagic uses Trinity glyph dispatch');
 		assert.ok(combat.includes("this.trinityBodyGlyphIs('viscosity')"), 'Viscosity uses Trinity glyph dispatch');

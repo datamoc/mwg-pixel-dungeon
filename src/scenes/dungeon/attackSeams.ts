@@ -268,19 +268,13 @@ export const attackSeamMethods = {
 	 * the Displacement teleport now reports `consumed` instead of returning out of
 	 * `attack()` directly; the call site honors it at the same point.
 	 */
-	applyDefenderGlyphProcs(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): { damage: number; consumed: boolean } {
-		//`Stone.proc()` (`items/armor/glyphs/Stone.java`, tag `v3.3.8`): the glyph
-		//grants no armor - it replays the to-hit math (attacker accuracy vs the
-		//wearer's evasion) and turns 75% of the dodge chance into damage
-		//reduction, `ceil(damage x hitChance)` clamped to [0.25, 1]. Runs here at
-		//the landed-hit boundary; Java runs it in `defenseProc` pre-armor, the
-		//same stated placement every other defend effect here already carries.
-		if (defender.isHero && ((this.armorGlyphActive() && this.armorGlyph === 'stone') || this.trinityBodyGlyphIs('stone')) && damage > 0) {
-			damage = Math.ceil(damage * stoneGlyphReduction(liveStats(attacker).accuracy, this.hero.evasion, this.armorProcMultiplier(defender)));
+	applyDefenderGlyphProcs(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, cloneDefenderGate: boolean, damage: number): { damage: number; consumed: boolean } {
+		if ((defender.isHero || cloneDefenderGate) && ((this.armorGlyphActive(defender) && this.armorGlyph === 'stone') || (defender.isHero && this.trinityBodyGlyphIs('stone'))) && damage > 0) {
+			damage = Math.ceil(damage * stoneGlyphReduction(liveStats(attacker).accuracy, defender.evasion, this.armorProcMultiplier(defender)));
 		}
 		//Displacement.proc(): a 1-in-20 x arcana armor-curse proc teleports the defender
 		//and replaces the incoming hit with zero damage.
-		if (defender.isHero && this.armorGlyphActive() && this.armorGlyph === 'displacement' && Random.chance(displacementProcChance(this.armorProcMultiplier(defender)))) {
+		if ((defender.isHero || cloneDefenderGate) && this.armorGlyphActive(defender) && this.armorGlyph === 'displacement' && Random.chance(displacementProcChance(this.armorProcMultiplier(defender)))) {
 			const armorDisplaceFrom = { x: defender.x, y: defender.y };
 			const destination = this.randomFreeCell(defender);
 			if (destination) {
@@ -298,8 +292,8 @@ export const attackSeamMethods = {
 		//The generic buff map stores only durations, so the two small payloads live in these
 		//scene maps and are persisted with the run. This closes the former missing Friendly curse
 		//without pretending Charm is a global, target-free stun.
-		if (attacker === this.hero && this.weaponAffix === 'friendly') {
-			if (this.isCharmedToward(attacker, defender)) damage = 0;
+		if (gearAttacker && this.weaponAffix === 'friendly') {
+			if (attacker.buffs['charm'] !== undefined && this.charmTargets.get(attacker.id) === defender.id) damage = 0;
 			if (Random.chance(friendlyProcChance(this.enchantProcMultiplier()))) {
 				addBuff(attacker, 'charm');
 				this.charmTargets.set(attacker.id, defender.id);
