@@ -10,6 +10,7 @@ import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulatio
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
 import { swarmSplitCloneHp } from '../../simulation/swarmSplit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
+import { duelPoolLoss } from '../../simulation/duelLedger';
 import { shieldCascade } from '../../simulation/shieldCascade';
 import { runAttackFlags, runAttackGate, runHeroMitigation, runProcRoll } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
@@ -1240,7 +1241,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		const shieldBefore = this.heroShieldPoolTotal();
 		const recordDuelDamage = (hpLoss: number): void => {
 			if (this.hero.buffs['duelParticipant'] === undefined) return;
-			const poolLoss = shieldBefore - this.heroShieldPoolTotal() + hpLoss;
+			const poolLoss = duelPoolLoss(shieldBefore, this.heroShieldPoolTotal(), hpLoss);
 			if (poolLoss > 0) this.hero.duelTakenDmg = (this.hero.duelTakenDmg ?? 0) + poolLoss;
 		};
 		//`Invulnerability` (the blessed ankh's revive shield): Java negates the damage outright.
