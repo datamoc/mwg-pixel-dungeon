@@ -5,6 +5,8 @@
  * (`heroFall()` resets `jumpConfirmed` first, before the feather check).
  * Pure state machine behind the scene's window; the suite pins the gate.
  */
+import type { SimulationRandom } from './random';
+
 const latchedByScene = new WeakMap<object, boolean>();
 
 /** Whether `scene`'s hero already confirmed this chasm crossing. */
@@ -26,3 +28,17 @@ export function setChasmJumpLatched(scene: object, latched: boolean): void {
 export function chasmStepNeedsConfirm(isChasm: boolean, levitating: boolean, latched: boolean): boolean {
 	return isChasm && !levitating && !latched;
 }
+
+export interface FallLanding { damage: number; bleedAmount: number }
+
+/**
+ * `Chasm.heroLand()` (tag `v3.3.8`): the landing hurts for `max(HP/2, NormalIntRange(HP/2, HT/4))` (floored halves) and leaves a Bleeding of
+ * `round(HT / (6 + 6 * HP/HT))` - both read from the HP at the moment of landing, which is why the scene computes them before applying either. One draw.
+ */
+export function heroFallLanding(hp: number, maxHp: number, random: SimulationRandom): FallLanding {
+	const bleedAmount = Math.round(maxHp / (6 + 6 * (hp / maxHp)));
+	const half = Math.floor(hp / 2);
+	const damage = Math.max(half, random.normalRange(half, Math.floor(maxHp / 4)));
+	return { damage, bleedAmount };
+}
+

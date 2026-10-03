@@ -14,6 +14,7 @@ import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
+import { heroFallLanding, type FallLanding } from '../simulation/chasmJump';
 import { repulsionDecision, type RepulsionDecision } from '../simulation/attackGlyphs';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
 import { resolveAttackWeaponAffixes, type WeaponAffixResolution, type WeaponAffixState } from '../simulation/attackWeaponAffixes';
@@ -74,6 +75,7 @@ type Command =
 	| { kind: 'endure-bonus'; inputs: EndureInputs }
 	| { kind: 'post-curve-absorbs'; inputs: PostCurveInputs }
 	| { kind: 'repulsion-decision'; level: number; procMultiplier: number; randomId: number }
+	| { kind: 'fall-landing'; hp: number; maxHp: number; randomId: number }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -102,6 +104,7 @@ type Event =
 	| { type: 'endure-bonus-result'; result: EndureResult }
 	| { type: 'post-curve-absorbs-result'; result: PostCurveResult }
 	| { type: 'repulsion-decision-result'; decision: RepulsionDecision }
+	| { type: 'fall-landing-result'; landing: FallLanding }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -255,6 +258,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`repulsion random source ${command.randomId} is no longer available`);
 			const decision = repulsionDecision(command.level, command.procMultiplier, random);
 			return { state: { last: { type: 'repulsion-decision-result', decision } }, events: [{ type: 'repulsion-decision-result', decision }], status: 'ready', cost: null };
+		}
+		case 'fall-landing': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`fall landing random source ${command.randomId} is no longer available`);
+			const landing = heroFallLanding(command.hp, command.maxHp, random);
+			return { state: { last: { type: 'fall-landing-result', landing } }, events: [{ type: 'fall-landing-result', landing }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -501,6 +510,17 @@ export function runRepulsionDecision(level: number, procMultiplier: number, rand
 	randomSources.set(randomId, random);
 	try {
 		return (dispatch({ kind: 'repulsion-decision', level, procMultiplier, randomId }) as { type: 'repulsion-decision-result'; decision: RepulsionDecision }).decision;
+	} finally {
+		randomSources.delete(randomId);
+	}
+}
+
+/** Route the chasm landing's damage and bleed (`simulation/chasmJump.ts` `heroFallLanding`) through the shared runtime - the T60 migration's twenty-eighth command type. The random source stays behind a numeric handle. */
+export function runFallLanding(hp: number, maxHp: number, random: SimulationRandom): FallLanding {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'fall-landing', hp, maxHp, randomId }) as { type: 'fall-landing-result'; landing: FallLanding }).landing;
 	} finally {
 		randomSources.delete(randomId);
 	}

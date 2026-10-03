@@ -6,6 +6,7 @@ import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, attackFlags, e
 import { preparationCanKo } from '../src/simulation/preparation';
 import { defenderGlyphDecision, repulsionDecision } from '../src/simulation/attackGlyphs';
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
+import { heroFallLanding } from '../src/simulation/chasmJump';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -124,6 +125,9 @@ check('the post-curve absorbs are dispatched through the shared runtime and the 
 
 check('repulsionDecision: one roll at (level+1)/(level+5) x arcana, pushing round(2 x max(1, chance)) cells only on a proc', (() => { const draws: number[] = []; const yes = { float: () => 0, normalRange: () => 0, range: () => 0, int: () => 0, chance: (p: number) => { draws.push(p); return true; } }; const no = { ...yes, chance: () => false }; const a = repulsionDecision(3, 1, yes); const b = repulsionDecision(3, 1, no); const c = repulsionDecision(0, 5, yes); return a.proc && Math.abs(draws[0]! - 4 / 8) < 1e-9 && a.power === 2 && !b.proc && b.power === 0 && c.proc && c.power === Math.round(2 * Math.max(1, (1 / 5) * 5)); })());
 check('Repulsion is dispatched through the shared runtime and the seam keeps no inline roll', /kind: 'repulsion-decision'/.test(adapter) && /runRepulsionDecision\(level/.test(seamsSrc) && !/repulsionProcChance\(/.test(seamsSrc));
+
+check('heroFallLanding: damage is max(HP/2, NormalIntRange(HP/2, HT/4)) and the bleed round(HT / (6 + 6 HP/HT)), both from the HP at landing, with a single draw', (() => { const draws: [number, number][] = []; const r = (v: number) => ({ float: () => 0, normalRange: (a: number, b: number) => { draws.push([a, b]); return v; }, range: () => 0, int: () => 0, chance: () => true }); const a = heroFallLanding(40, 40, r(3)); const b = heroFallLanding(40, 40, r(30)); const c = heroFallLanding(10, 40, r(1)); return a.damage === 20 && b.damage === 30 && a.bleedAmount === Math.round(40 / 12) && c.damage === 5 && c.bleedAmount === Math.round(40 / (6 + 6 * 0.25)) && draws.length === 3 && draws[0]![0] === 20 && draws[0]![1] === 10; })());
+check('the chasm landing is dispatched through the shared runtime and the scene keeps no inline formula', /kind: 'fall-landing'/.test(adapter) && (() => { const h = readFileSync('src/scenes/dungeon/actorTurnsHazards.ts', 'utf8'); return /runFallLanding\(this\.hero\.hp, this\.hero\.maxHp, simulationRandom\)/.test(h) && !/6 \+ 6 \* \(this\.hero\.hp/.test(h); })());
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

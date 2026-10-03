@@ -9,7 +9,7 @@ import { cureHeroBuffs } from '../../items/potionEffects';
 import { runMovement } from '../../adapters/movementSimulation';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { canDefaultPlaceSwap } from '../../simulation/vertigo';
-import { runVertigoStep } from '../../adapters/gameSimulation';
+import { runFallLanding, runVertigoStep } from '../../adapters/gameSimulation';
 import { simulationRoguelike } from '../../adapters/mwgRoguelike';
 import { takeSentryTurn as takeSentryTurnFlow } from '../../simulation/sentryTurn';
 import { sourceInventoryItem } from '../../items/itemKinds';
@@ -931,8 +931,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
  		if (this.hero.hp <= 0) return;
  		//`Buff.prolong(hero, Cripple.class, Cripple.DURATION)`: keep-max whole 10.
  		reigniteBuff(this.hero, 'cripple');
-		setBleeding(this.hero, Math.round(this.hero.maxHp / (6 + 6 * (this.hero.hp / this.hero.maxHp))), 'chasm');
-		const damage = Math.max(Math.floor(this.hero.hp / 2), Random.normalRange(Math.floor(this.hero.hp / 2), Math.floor(this.hero.maxHp / 4)));
+		//The landing's damage and bleed read the HP at the moment of landing and decide together in `heroFallLanding` (`simulation/chasmJump.ts`), dispatched through the runtime.
+		const landing = runFallLanding(this.hero.hp, this.hero.maxHp, simulationRandom);
+		setBleeding(this.hero, landing.bleedAmount, 'chasm');
+		const damage = landing.damage;
 		//`Chasm.heroLand()` calls `hero.damage(..., new Chasm())` (tag `v3.3.8`): route
 		//the unabsorbed roll through the shared boundary and keep the source-specific falling
 		//death cause instead of collapsing it into the generic foe bucket.
