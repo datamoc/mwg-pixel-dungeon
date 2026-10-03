@@ -223,7 +223,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		}
 		assert.ok(/!heap\.forSale && heap\.chest === undefined[\s\S]{0,700}spawnTrapSpecks\(this\.effectLayer, this\.effectBursts, x, y, 'light'\)/.test(traps), 'teleportation relocates plain heaps and bursts LIGHT at the trap cell');
 		assert.ok(/addBuff\(ch, 'ooze'\);\s*\n\s*this\.markHazardMob\(ch\);/.test(traps), 'ooze marks non-flying mobs');
-		assert.ok(/this\.markHazardMob\(ch\);\s*\n\s*let damage = Math\.max\(0, Random\.normalRange\(5 \+ this\.depth/.test(traps), 'rockfall marks before the hit');
+		assert.ok(/this\.markHazardMob\(ch\);\s*\n\s*let damage = trapHitDamage\(5 \+ this\.depth/.test(traps), 'rockfall marks before the hit');
 		assert.ok(/reigniteBuff\(c, 'cripple'\);\s*\n\s*\/\/[^\n]*\n\s*this\.markHazardMob\(c\);/.test(traps), 'gripping marks the non-flying mob stepper');
 	});
 	check('flying steppers spring every trap Java does not exempt (R071)', () => {

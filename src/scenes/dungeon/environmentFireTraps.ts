@@ -1,5 +1,6 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { runDartTrapDamage } from '../../adapters/gameSimulation';
+import { grippingTrapBleed, trapHitDamage } from '../../simulation/trapDamage';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
 import { placeCharacterArt } from '../../ui/characterPlacement';
@@ -1659,7 +1660,7 @@ export const environmentFireTrapsMethods = {
 			//here, stated). The old `5+d..10+2d` underdealt past the early depths,
 			//and the fire 3 set the stepper burning for free.
 			//Java's dmg -= ch.drRoll() (Bomb.explode()): the old roll skipped armor.
-			let damage = Math.max(0, Random.normalRange(...explosiveTrapBounds(this.depth)) - Random.normalRange(this.hero.armor[0], this.hero.armor[1]));
+			let damage = trapHitDamage(...explosiveTrapBounds(this.depth), this.hero.armor, simulationRandom);
 			const blastBefore = this.hero.hp;
 			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'fire', skipAura: true, deferKill: true });
 			damage = blastBefore - this.hero.hp;
@@ -1818,8 +1819,7 @@ export const environmentFireTrapsMethods = {
 			//no sound; the port substitutes a short red mote burst because that sprite atlas is absent.
 			const c = this.creatureAt(x, y);
 			if (c && c.hp > 0 && !c.flying) {
-				const dr = Math.floor(Random.normalRange(c.armor[0], c.armor[1]) / 2);
-				setBleeding(c, Math.max(0, 2 + Math.floor(this.depth / 2) - dr));
+				setBleeding(c, grippingTrapBleed(this.depth, c.armor, simulationRandom));
 				reigniteBuff(c, 'cripple');
 				//Java marks a mob stepper (`c instanceof Mob`, non-flying branch only).
 				this.markHazardMob(c);
@@ -1857,7 +1857,7 @@ export const environmentFireTrapsMethods = {
 				//`RockfallTrap.activate()` marks each Mob immediately before `damage()`;
 				//the room-wide loop must mark every affected mob, including lethal hits.
 				if (!ch.isHero) this.markHazardMob(ch);
-				let damage = Math.max(0, Random.normalRange(5 + this.depth, 10 + this.depth * 2) - Random.normalRange(ch.armor[0], ch.armor[1]));
+				let damage = trapHitDamage(5 + this.depth, 10 + this.depth * 2, ch.armor, simulationRandom);
 				// Challenge.SpectatorFreeze keeps Java's damage/armor rolls but blocks HP damage.
 				if (ch.buffs['spectatorFreeze'] !== undefined) { /* no HP damage */
 				} else if (ch.isHero) {
@@ -2416,8 +2416,7 @@ export const environmentFireTrapsMethods = {
 			//Same stock-`Bomb.explode()` numbers as the hero branch above
 			//(`4+d..12+3d`, armor-subtracted per Java's own `dmg -= drRoll()`), no
 			//fire seeding.
-			const damage = Math.max(0, Random.normalRange(...explosiveTrapBounds(this.depth))
-				- Random.normalRange(monster.armor[0], monster.armor[1]));
+			const damage = trapHitDamage(...explosiveTrapBounds(this.depth), monster.armor, simulationRandom);
 			//`ExplosiveTrap.activate()` marks every Mob in NEIGHBOURS9 before the
 			//stock Bomb hits any of them, including this stepper in the centre cell.
 			this.markHazardArea(monster.x, monster.y);
@@ -2454,8 +2453,7 @@ export const environmentFireTrapsMethods = {
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const target = this.creatureAt(x + dx, y + dy);
 			if (!target || target.isHero || target.hp <= 0) continue;
-			let damage = Math.max(0, Random.normalRange(...explosiveTrapBounds(this.depth)));
-			damage = Math.max(0, damage - Random.normalRange(target.armor[0], target.armor[1]));
+			const damage = trapHitDamage(...explosiveTrapBounds(this.depth), target.armor, simulationRandom);
 			//Java rolls `dmg -= drRoll()` at the caller and then calls `ch.damage(dmg, this)`,
 			//so the armor cut stays here while the shared dispatch runs the rest of
 			//`Char.damage()` for this source-less blast: aura, Doom, defender curves,

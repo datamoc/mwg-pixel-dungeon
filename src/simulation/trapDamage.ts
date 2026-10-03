@@ -8,3 +8,18 @@ export function dartTrapDamage(armor: readonly [number, number], random: Simulat
 	const dart = random.normalRange(4, 8);
 	return Math.max(0, dart - random.normalRange(armor[0], armor[1]));
 }
+
+/**
+ * A trap or blast hit that rolls its own range, then the target's `drRoll()`, and floors at zero: `ExplosiveTrap`'s stock `Bomb.explode()` (`dmg -= ch.drRoll()`) and
+ * `RockfallTrap` (`NormalIntRange(5 + d, 10 + 2d) - drRoll()`), tag `v3.3.8`. The trap roll is drawn before the armor roll. The scene still decides who is hit and how.
+ */
+export function trapHitDamage(min: number, max: number, armor: readonly [number, number], random: SimulationRandom): number {
+	const hit = random.normalRange(min, max);
+	return Math.max(0, hit - random.normalRange(armor[0], armor[1]));
+}
+
+/** `GrippingTrap.activate()` bleed (`levels/traps/GrippingTrap.java`, tag `v3.3.8`): `max(0, (2 + scalingDepth()/2) - drRoll()/2)` in Java's integer maths. One armor draw. */
+export function grippingTrapBleed(depth: number, armor: readonly [number, number], random: SimulationRandom): number {
+	const dr = Math.floor(random.normalRange(armor[0], armor[1]) / 2);
+	return Math.max(0, 2 + Math.floor(depth / 2) - dr);
+}
