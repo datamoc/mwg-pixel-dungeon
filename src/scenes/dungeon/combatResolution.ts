@@ -21,13 +21,12 @@ import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
 import { planShockElementalArc } from '../../simulation/shockArc';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { dm300ChargeEndTurns, dm300PylonsFinished, dm300PylonEnergySeeds, dm300SuperchargeEntry, dm300SuperchargeThreshold } from '../../simulation/dm300Boss';
-import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticConserveRelease, kineticOverkillStore, lethalMomentumChance, luckyProcChance, resolveAttackWeaponAffixes, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
+import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticOverkillStore, lethalMomentumChance, luckyProcChance, resolveAttackWeaponAffixes, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
 import { displacementProcChance, repulsionProcChance } from '../../simulation/combat';
 import { fishingSpearPiranhaDamage } from '../../simulation/fishingSpearProc';
 import { fieryDamageHalved } from '../../simulation/buffs';
-import { UNSTABLE_DELEGATES } from '../../items/itemAffixes';
 import { shadowCloneArmorProc, shadowCloneBladeProc } from '../../simulation/rogueAbilities';
 import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
@@ -433,28 +432,9 @@ export const combatResolutionMethods: Record<string, any> = {
 		const roseWeaponSwing = attacker !== this.hero && attacker.allyKind === 'ghost' && attacker.roseWeapon !== undefined;
 		delegatedGearSwing = cloneGearSwing || roseWeaponSwing;
 		const gearAttacker = attacker === this.hero || cloneGearSwing || roseWeaponSwing;
-		const strikeAffix = this.weaponAffix === 'unstable' && gearAttacker
-			? Random.element(UNSTABLE_DELEGATES)!
-			: this.weaponAffix;
-		this.unstableDelegated = this.weaponAffix === 'unstable' && gearAttacker ? strikeAffix : null;
-		//`kineticTrackerHit` arms this swing's kill-storage (used below at the death check) -
-		//true whenever THIS swing resolves as Kinetic, whether directly or via Unstable's
-		//delegation draw, matching `KineticTracker` only ever being attached from inside
-		//`Kinetic.proc()` itself.
-		this.kineticTrackerHit = attacker === this.hero && strikeAffix === 'kinetic';
-		this.kineticConservedAdded = 0;
-		//Read-back is a different condition from arming: both `Kinetic.proc()` AND
-		//`Unstable.proc()` read back and clear any conserved damage unconditionally at the
-		//top of their own proc, before Unstable goes on to delegate to a random enchant - so
-		//this fires on every swing of a Kinetic OR Unstable weapon, not only the swings where
-		//Unstable's delegate happens to redraw Kinetic. **Found in the 2026-09-09 item-system
-		//audit**: this used to gate the read-back on `kineticTrackerHit` too, silently
-		//withholding the stored bonus on ~8/9 of an Unstable weapon's own swings.
-		if (attacker === this.hero && (this.weaponAffix === 'kinetic' || this.weaponAffix === 'unstable') && this.kineticStored > 0) {
-			this.kineticConservedAdded = kineticConserveRelease(this.kineticStored);
-			damage += this.kineticConservedAdded;
-			this.kineticStored = 0;
-		}
+		//`Unstable.proc()`/`Kinetic.proc()` arming (the delegate draw, the kill-storage flag, the conserved-damage read-back) is `armStrikeAffix`; it stashes
+		//`unstableDelegated`/`kineticTrackerHit`/`kineticConservedAdded` on the scene for the post-damage branches below.
+		damage = this.armStrikeAffix(attacker, gearAttacker, damage);
 		//`Hero.attackProc()`'s ordered talent bonuses (Empowered Strike, Sucker Punch, the physical-bonus attacks, Patient Strike, Followup and, last, Deadly Followup)
 		//resolve in `simulation/attackTalentBonuses.ts`; `applyHeroTalentBonuses` supplies the live state and spends the one-shot trackers.
 		damage = this.applyHeroTalentBonuses(attacker, defender, surprise, damage);

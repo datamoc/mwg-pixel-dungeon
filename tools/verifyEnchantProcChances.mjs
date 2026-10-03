@@ -122,9 +122,12 @@ const chainStart = chain.indexOf("if (affix === 'blazing'");
 const chainEnd = chain.indexOf("applyBloomingGrass(attacker, defender, level, procChance);");
 assert.ok(chainStart !== -1 && chainEnd !== -1 && chainEnd > chainStart, 'chain bounds found');
 const region = chain.slice(chainStart, chainEnd);
+//`kineticConserveRelease` is called from `armStrikeAffix` (attackSeams.ts) since the arming block left `attack()` (BACKLOG B7).
+const armSeam = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 for (const name of ['spiritBladesFires', 'kineticConserveRelease', 'kineticOverkillStore', 'holyWeaponHitDamage']) {
-	assert.ok(chain.includes(name), `hero blocks delegate to ${name}`);
+	assert.ok((name === 'kineticConserveRelease' ? armSeam : chain).includes(name), `hero blocks delegate to ${name}`);
 }
+assert.ok(!armSeam.includes('Math.ceil(this.kineticStored)'), 'the arming seam keeps no duplicated conserve release');
 // Lethal Momentum arming: Java's 0.34+0.33/point (Mob.die), not the old 2/3 rounding.
 assert.equal(seam.lethalMomentumChance(0), 0.34);
 assert.ok(Math.abs(seam.lethalMomentumChance(1) - 0.67) < 1e-12, 'rank 1 is 0.67');

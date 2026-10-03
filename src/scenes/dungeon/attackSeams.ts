@@ -18,7 +18,7 @@ import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
 import { modifyAttackDamage } from '../../simulation/attackModifiers';
 import { resolveAttackTalentBonuses } from '../../simulation/attackTalentBonuses';
-import { friendlyProcChance, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
+import { friendlyProcChance, kineticConserveRelease, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
 import { runState } from '../../runState';
@@ -137,7 +137,7 @@ export const attackSeamMethods = {
 	 * `kineticTrackerHit`, `kineticConservedAdded`), never a local, so the seam
 	 * returns only the adjusted damage.
 	 */
-	armStrikeAffix(this: DungeonScene, attacker: Creature, damage: number): number {
+	armStrikeAffix(this: DungeonScene, attacker: Creature, gearAttacker: boolean, damage: number): number {
 		//`Unstable.proc()`/`Kinetic.proc()`: an Unstable weapon delegates every swing to one
 		//`Random.element` draw over `UNSTABLE_DELEGATES` (Java's `Random.oneOf(randomEnchants)`
 		//minus the documented exclusions). The pick is stashed so `heroOnHit`'s post-damage
@@ -145,10 +145,11 @@ export const attackSeamMethods = {
 		//conserved damage (`damageBonus()` is `ceil(preserved)`, not floor) and detaches it,
 		//then attaches the tracker - on EVERY Kinetic swing, even at zero conserved, which is
 		//why the later kill-store keys off the flag rather than the amount.
-		const strikeAffix = this.weaponAffix === 'unstable' && attacker === this.hero
+		//`gearAttacker` is the hero or a delegated ShadowAlly/Rose swing (`ShadowAlly.attackProc()` runs the hero's `Weapon.proc`), which also draws the Unstable delegate.
+		const strikeAffix = this.weaponAffix === 'unstable' && gearAttacker
 			? Random.element(UNSTABLE_DELEGATES)!
 			: this.weaponAffix;
-		this.unstableDelegated = this.weaponAffix === 'unstable' && attacker === this.hero ? strikeAffix : null;
+		this.unstableDelegated = this.weaponAffix === 'unstable' && gearAttacker ? strikeAffix : null;
 		//`kineticTrackerHit` arms this swing's kill-storage (used below at the death check) -
 		//true whenever THIS swing resolves as Kinetic, whether directly or via Unstable's
 		//delegation draw, matching `KineticTracker` only ever being attached from inside
@@ -163,7 +164,7 @@ export const attackSeamMethods = {
 		//audit**: this used to gate the read-back on `kineticTrackerHit` too, silently
 		//withholding the stored bonus on ~8/9 of an Unstable weapon's own swings.
 		if (attacker === this.hero && (this.weaponAffix === 'kinetic' || this.weaponAffix === 'unstable') && this.kineticStored > 0) {
-			this.kineticConservedAdded = Math.ceil(this.kineticStored);
+			this.kineticConservedAdded = kineticConserveRelease(this.kineticStored);
 			damage += this.kineticConservedAdded;
 			this.kineticStored = 0;
 		}
