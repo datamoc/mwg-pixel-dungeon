@@ -5,7 +5,7 @@ import { simulationRandom } from '../../../adapters/mwgRandom';
 import { takeGooTurn as runGooTurn } from '../../../simulation/gooBoss';
 import { gooPumpWarnCells as computeGooPumpWarnCells } from '../../../simulation/pourAuras';
 import { traceRayToTarget } from '../../../mechanics/rays';
-import { spawnTrapSpecks } from '../../../ui/effectBursts';
+import { spawnShadowBurst, spawnTrapSpecks } from '../../../ui/effectBursts';
 import { runVertigoStep } from '../../../adapters/gameSimulation';
 import { planRatKingWave, ratKingP1Summon, type RatKingAddKind, type RatKingWavePlan } from '../../../simulation/ratKingBoss';
 import { chooseDM300Ability, dm300TunnelMove, dm300VentPath, planDM300Knockback, planDM300Rockfall, planDM300Tunnel } from '../../../simulation/dm300Boss';
@@ -1284,6 +1284,10 @@ if (monster.hp <= 0) {
 			yog.yogPhase = phase + 1;
 			this.say(t('actors.mobs.yogdzewa.darkness'), 'negative');
 			this.summonFist(yog);
+			//`YogDzewa.damage()` emits ShadowParticle.UP (25/100/25) at exit-1/exit/exit+1
+			//again after every `addFist()` has emitted its own triplet. Keep that phase-wide
+			//burst; `spawnShadowBurst` is this port's white-pixel stand-in for the purple motes.
+			this.burstYogShadowAtExit();
 			//A fresh fist buys Yog room: both cooldowns reset to at least 5, exactly
 			//like `addFist()`'s own `if (cooldown < 5) cooldown = 5` pair.
 			if ((yog.yogSummonCd ?? 0) < 5) yog.yogSummonCd = 5;
@@ -1327,6 +1331,10 @@ if (monster.hp <= 0) {
 		const types = [summons.shift(), ...(isChallengeEnabled('stronger_bosses') ? [challenge.shift()] : [])];
 		for (const type of types) {
 			if (!type) continue;
+			//`YogDzewa.addFist()` emits 25/100/25 ShadowParticle.UP motes on the level exit
+			//for each regular or challenge fist. The port stands in the exit cells for those
+			//motes even though its fist actors are placed beside Yog.
+			this.burstYogShadowAtExit();
 			for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 				const at = { x: yog.x + dx, y: yog.y + dy };
 				if (!this.level.passable(at.x, at.y) || this.isChasmCell(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
@@ -1346,6 +1354,19 @@ if (monster.hp <= 0) {
 				this.say(t('port.log.yogfistslam'), 'warning');
 				break;
 			}
+		}
+	},
+
+	/** Java's `YogDzewa.addFist()` and the phase-edge tail of `YogDzewa.damage()` each
+	 * burst 25/100/25 `ShadowParticle.UP` motes at `Dungeon.level.exit()-1/exit/exit+1`
+	 * (`v3.3.8`). This port has no matching particle art; its rising purple pixel burst
+	 * preserves Java's counts and cell positions. Java emits regardless of FOV; camera
+	 * clipping handles off-screen particles, so this port does not gate emitter creation. */
+	burstYogShadowAtExit(this: DungeonScene): void {
+		for (const [dx, count] of [[-1, 25], [0, 100], [1, 25]] as const) {
+			const x = HALLS_EXIT_CELL.x + dx;
+			const y = HALLS_EXIT_CELL.y;
+			spawnShadowBurst(this.effectLayer, this.effectBursts, x, y, count);
 		}
 	},
 

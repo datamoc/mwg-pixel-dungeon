@@ -57,6 +57,14 @@ for (const name of ['yogDamageResolution', 'fistHalfHpCrossed']) {
 assert.ok(!scene.includes('0.3 * yog.maxHp'), 'no duplicated phase step remains in the hooks');
 assert.ok(!scene.includes('maxHp - step * phase'), 'no duplicated phase line remains in the hooks');
 assert.ok(!scene.includes("=== 4 && !this.creatures.some"), 'no duplicated final-phase gate remains in the hooks');
+assert.match(scene, /burstYogShadowAtExit\(this: DungeonScene\): void[\s\S]*?\[-1, 25\], \[0, 100\], \[1, 25\][\s\S]*?HALLS_EXIT_CELL\.x \+ dx[\s\S]*?spawnShadowBurst\(this\.effectLayer, this\.effectBursts, x, y, count\)/,
+	'Yog exit shadow bursts preserve Java 25/100/25 counts at the exit cells');
+assert.doesNotMatch(scene.match(/burstYogShadowAtExit\(this: DungeonScene\): void[\s\S]*?\n\t\},/)?.[0] ?? '', /fov\.isVisible/,
+	'Java emits Yog phase particles regardless of FOV');
+assert.match(scene, /summonFist\(yog\);[\s\S]*?this\.burstYogShadowAtExit\(\);/,
+	'the phase edge emits Java damage() triplet after the per-fist addFist() triplets');
+assert.match(scene, /for \(const type of types\)[\s\S]*?this\.burstYogShadowAtExit\(\);[\s\S]*?this\.spawnMonster\('yogFist'/,
+	'each regular or challenge fist add emits its own Java triplet');
 
 // Optional runtime parity: the project-authored Java harness calls real YogDzewa.damage().
 if (process.argv[2]) {
