@@ -11,6 +11,7 @@ import { dartTrapDamage } from '../src/simulation/trapDamage';
 import { heroMitigation } from '../src/simulation/heroMitigation';
 import { procChance, procRoll } from '../src/simulation/attackProcRolls';
 import { shoveStep } from '../src/simulation/shove';
+import { charmRecover } from '../src/simulation/charmRecover';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -144,6 +145,9 @@ check('the single-draw attack() proc rolls are dispatched through the shared run
 
 check('shoveStep: the next cell along (dx, dy), null for no direction or a cell that cannot be entered, one step at a time from the real position', (() => { const open = () => true; const wall = (x: number) => x !== 5; const a = shoveStep({ x: 2, y: 3 }, 1, 0, open); const b = shoveStep({ x: 2, y: 3 }, 0, 0, open); const c = shoveStep({ x: 4, y: 3 }, 1, 0, wall); const d = shoveStep({ x: 5, y: 3 }, 1, 1, open); return a?.x === 3 && a.y === 3 && b === null && c === null && d?.x === 6 && d.y === 4; })());
 check('Crossbow knockback, the Spear/Glaive spike and Repulsion shove cell by cell through the shared runtime', /kind: 'shove-step'/.test(adapter) && (seamsSrc.match(/runShoveStep\(/g) ?? []).length === 3 && !/Math\.sign\(defender\.x - this\.hero\.x\);[\s\S]{0,120}const next = \{/.test(seamsSrc));
+
+check('charmRecover: five turns come off a contact, the charm detaches (null) once spent', charmRecover(10) === 5 && charmRecover(6) === 1 && charmRecover(5) === null && charmRecover(2) === null);
+check('charm recovery is dispatched through the shared runtime', /kind: 'charm-recover'/.test(adapter) && /runCharmRecover\(attacker\.buffs\.charm\)/.test(seamsSrc) && !/attacker\.buffs\.charm -= 5/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

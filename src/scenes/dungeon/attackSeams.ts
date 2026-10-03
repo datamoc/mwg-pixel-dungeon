@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runCharmRecover, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -706,11 +706,11 @@ export const attackSeamMethods = {
 		//recorded object; preserve that shortens-on-contact behavior for both
 		//Affection and Friendly charms.
 		if (charmedForTarget && attacker.buffs.charm !== undefined) {
-			attacker.buffs.charm -= 5;
-			if (attacker.buffs.charm <= 0) {
+			const charmLeft = runCharmRecover(attacker.buffs.charm);
+			if (charmLeft === null) {
 				delete attacker.buffs.charm;
 				this.charmTargets.delete(attacker.id);
-			}
+			} else attacker.buffs.charm = charmLeft;
 		}
 		//Repulsion.proc() (items/armor/glyphs/Repulsion.java, tag 4.0.0-beta): an
 		//adjacent attacker is pushed directly away from the armor wearer with
