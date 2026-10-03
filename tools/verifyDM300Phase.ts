@@ -99,6 +99,12 @@ assert.ok(readFileSync(join(process.cwd(), 'src/scenes/dungeon/coreSpawnTiles.ts
 assert.ok(readFileSync(join(process.cwd(), 'src/scenes/dungeon/deathSaveRefresh.ts'), 'utf8')
 	.includes('if (this.currentBoss && (boss ?? null) !== this.currentBoss)'),
 	'initial restored boss assignment does not clear the saved transition latch');
+const bossAudio = readFileSync(join(process.cwd(), 'src/audio.ts'), 'utf8');
+const healthBarRefresh = readFileSync(join(process.cwd(), 'src/scenes/dungeon/deathSaveRefresh.ts'), 'utf8');
+assert.ok(healthBarRefresh.includes('runState.audio.bossBleeding(regionForDepth(this.depth), bleeding)'),
+	'a boss-bar bleeding edge requests the region music transition');
+assert.ok(bossAudio.includes("this.playMusic(bleeding ? `${region}_boss_finale.ogg` : `${region}_boss.ogg`, 1)"),
+	'Caves final-pylon loss selects the finale loop immediately while the port diverges from Java timing');
 
 // Tunnelling (`DM300.getCloser()`, DM300.java 603-651): digs the 3x3's walls toward a target, skipping
 // the gate band (y < 14, x in [12,21)) and anything outside diggableArea (2..31 x 11..40).

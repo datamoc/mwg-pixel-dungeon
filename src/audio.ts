@@ -135,8 +135,11 @@ export class SpdAudio {
 		else this.playMusicTracks(this.regionTrackQueue(region), 1);
 	}
 
-	/** `CavesBossLevel`/`CityBossLevel`/`HallsBossLevel.playLevelMusic()` switches to
-	 * its finale loop when `BossHealthBar.isBleeding()` becomes true. */
+	/** Deliberate timing divergence from SPD v3.3.8: `GameScene.create()` selects a
+	 * boss loop from `BossHealthBar.isBleeding()`, but a later `bleed(true)` (for example,
+	 * DM300's final pylon loss) does not re-run `playLevelMusic()` until the level is
+	 * entered again. This port switches on the live boss-bar edge so the finale track
+	 * accompanies the current fight instead of leaving its regular loop playing. */
 	bossBleeding(region: AudioRegion, bleeding: boolean): void {
 		if (region !== 'caves' && region !== 'city' && region !== 'halls') return;
 		this.playMusic(bleeding ? `${region}_boss_finale.ogg` : `${region}_boss.ogg`, 1);
