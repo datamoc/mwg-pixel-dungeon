@@ -9,6 +9,7 @@ import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
 import { swarmSplitCloneHp } from '../../simulation/swarmSplit';
+import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { shieldCascade } from '../../simulation/shieldCascade';
 import { runAttackFlags, runAttackGate, runHeroMitigation, runProcRoll } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
@@ -1263,13 +1264,13 @@ export const combatResolutionMethods: Record<string, any> = {
 		//taken armor off; a hit therefore burns a little less of the pool here than in Java (stated
 		//in PORT_COVERAGE.md rather than silently). Keep-max, as Java's own `level(value)` is.
 		if (!skipDefenseHooks.skipEarthroot && this.earthrootArmor) {
-			if (this.earthrootArmor.pos !== this.level.index(this.hero.x, this.hero.y)) {
-				this.earthrootArmor = null;
-			} else if (amount > 0) {
-				const blocked = Math.min(amount, this.earthrootBlocking());
-				this.earthrootArmor.level -= blocked;
-				amount -= blocked;
-				if (this.earthrootArmor.level <= 0) this.earthrootArmor = null;
+			//`absorbEarthrootArmor` (`simulation/plantPools.ts`) is the same pure rule a mob defender's pool uses (`runPostCurveAbsorbs`).
+			const moved = this.earthrootArmor.pos !== this.level.index(this.hero.x, this.hero.y);
+			if (moved || amount > 0) {
+				const absorbed = absorbEarthrootArmor(this.earthrootArmor.level, amount, this.earthrootBlocking(), moved);
+				if (absorbed.level === null) this.earthrootArmor = null;
+				else this.earthrootArmor.level = absorbed.level;
+				amount = absorbed.damage;
 			}
 		}
 		//Tenacity, Doom, AntiMagic's `drRoll()`, the Holy Ward cut and Viscosity's split decide together in `heroMitigation` (`simulation/heroMitigation.ts`),
