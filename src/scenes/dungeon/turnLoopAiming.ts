@@ -865,9 +865,10 @@ export const turnLoopAimingMethods = {
 	 * `HeavyBoomerang.CircleBack`, whose visual starts at the landing cell even when
 	 * the missile was effect-spawned and no creature remains there. */
 	spawnBoltFromCell(this: DungeonScene, from: { x: number; y: number }, to: { x: number; y: number }, tint: number,
-		onArrive?: () => void, art?: MissileFlightArt | null, speed = 300): void {
+		onArrive?: () => void, art?: MissileFlightArt | null, speed = 300, fadeIn = false): void {
 		const sprite = new TintedSprite(art ? this.itemsSheet.get(art.frame) : this.dotTexture);
 		if (!art) sprite.tint = tint;
+		if (fadeIn) sprite.alpha = 0;
 		this.creatureLayer.addChild(sprite);
 		const fx = (from.x + 0.5) * TILE, fy = (from.y + 0.5) * TILE;
 		const tx = (to.x + 0.5) * TILE, ty = (to.y + 0.5) * TILE;
@@ -875,6 +876,7 @@ export const turnLoopAimingMethods = {
 			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed }),
 			sprite,
 			spin: art?.spin ?? 0,
+			fadeIn,
 			onArrive,
 		});
 	},

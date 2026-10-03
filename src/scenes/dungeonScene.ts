@@ -621,7 +621,7 @@ export class DungeonScene extends Scene2D {
 	 * bag stack it came from are the same stack, so this is what travels when it is stashed back
 	 * (see `wieldMissile`). A projectile breaks only at 0. */
 	ammoDurability = MISSILE_MAX_DURABILITY;
-	projectiles: Array<{ flight: Projectile; sprite: TintedSprite; spin: number; onArrive?: () => void }> = [];
+	projectiles: Array<{ flight: Projectile; sprite: TintedSprite; spin: number; fadeIn?: boolean; onArrive?: () => void }> = [];
 	/** A thrown item flies its own item sprite (`MissileSprite.view(item)`); anything
 	 * without flight art - wand bolts, monster zaps - keeps the plain dot, which is
 	 * what those effects approximate here rather than a stand-in for a real sprite. */
@@ -2611,7 +2611,9 @@ export class DungeonScene extends Scene2D {
 		for (let i = this.projectiles.length - 1; i >= 0; i--) {
 			const thrown = this.projectiles[i];
 			if (thrown.spin) thrown.sprite.angle = (thrown.sprite.angle + thrown.spin * dt) % 360;
-			if (thrown.flight.update(dt)) {
+			const arrived = thrown.flight.update(dt);
+			if (thrown.fadeIn) thrown.sprite.alpha = thrown.flight.progress;
+			if (arrived) {
 				thrown.sprite.destroy();
 				this.projectiles.splice(i, 1);
 				thrown.onArrive?.();

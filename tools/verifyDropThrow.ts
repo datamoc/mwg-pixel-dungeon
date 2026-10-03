@@ -35,6 +35,14 @@ const envScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/environmen
 const hazardScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/actorTurnsHazards.ts'), 'utf8');
 const bossScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/bosses/bossLogic.ts'), 'utf8');
 const blobSim = readFileSync(join(process.cwd(), 'src/simulation/environmentalBlobs.ts'), 'utf8');
+const quickslotScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/hero/inventoryQuickslot.ts'), 'utf8');
+const aimingScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/turnLoopAiming.ts'), 'utf8');
+const dungeonScene = readFileSync(join(process.cwd(), 'src/scenes/dungeonScene.ts'), 'utf8');
+check('HeavyBoomerang CircleBack returns its item sprite and fades in with AlphaTweener progress',
+	/this\.spawnBoltFromCell\([\s\S]*?missileFlightArt\('HeavyBoomerang'\), 20 \* TILE, true\)/.test(quickslotScene)
+	&& /onArrive\?: \(\) => void, art\?: MissileFlightArt \| null, speed = 300, fadeIn = false/.test(aimingScene)
+	&& /if \(fadeIn\) sprite\.alpha = 0;/.test(aimingScene)
+	&& /if \(thrown\.fadeIn\) thrown\.sprite\.alpha = thrown\.flight\.progress;/.test(dungeonScene));
 check('a blast breaks open plain chests and skeletons (flag cleared, contents stay) and leaves locked/crystal/remains/shop heaps untouched',
 	dropScene.includes("if ((ground.chest === 'normal' || ground.chest === 'skeleton') && !ground.forSale) {")
 	&& dropScene.includes('ground.chest = undefined;')
