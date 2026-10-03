@@ -39,7 +39,12 @@ export function potionKindsKnownFor(scene: object): Set<string> {
  * these through its effect dispatch as anonymous. */
 export const POTION_QUAFF_ANONYMOUS: ReadonlySet<string> = new Set([
 	'elixirAquaticRejuvenation',
+	//`ElixirOfHoneyedHealing.apply()` (tag `v3.3.8`) cures, heals and feeds - no `identify()` either.
+	'elixirHoneyedHealing',
 ]);
+
+/** The elixirs whose `apply()` is a drink the port wires (the others have no effect yet), routed through the quaff action like potions. */
+export const DRINKABLE_ELIXIR_IDS: ReadonlySet<string> = new Set(['elixirAquaticRejuvenation', 'elixirHoneyedHealing']);
 
 /** `Potion.setKnown()` / `ExoticPotion.setKnown()`: mark potion `ids` class-known for `scene`. */
 export function markPotionKindsKnown(scene: object, ids: string[]): void {

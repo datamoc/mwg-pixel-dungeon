@@ -1,6 +1,8 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { potDestroyed, potDropped } from '../shatteredPot';
 import { Roguelike } from 'mwg';
+import { runState } from '../../../runState';
+import { cureHeroBuffs } from '../../../items/potionEffects';
 import { t } from '../../../i18n/index';
 import type { GroundItem } from '../../../combat';
 import { survivesHeapExplosion } from '../../../items/heapBlastProof';
@@ -93,12 +95,38 @@ export const dropThrowMethods = {
 		} else this.bag.remove(id, 1, item.instanceId);
 		if (id.startsWith('potion')) this.shatterThrownPotion(id, landing);
 		else if (id === 'blandfruit') this.shatterThrownFruit(payload, landing);
+		else if (id === 'elixirHoneyedHealing') this.shatterHoneyedHealing(landing);
 		else this.spawnGroundItem(groundKindForItem(payload, 'food'), landing.x, landing.y, payload);
 		//`ShatteredPot.onThrow(cell)` -> `dropPot(curUser, cell)`.
 		if (id === 'shatteredPot') potDropped(this, this.hero, landing, 1);
 		this.refreshInventoryPanel();
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
+	},
+
+	/**
+	 * `ElixirOfHoneyedHealing.shatter(cell)` (tag `v3.3.8`): the flask breaks where it lands (a pit takes it as an ordinary drop in Java; here the landing
+	 * is never a pit), and whoever stands there is cured and healed like the potion; a hostile Bee also becomes an ally and forgets its pot. The mob heal
+	 * is applied at once (`0.8 x HT + 14`, capped at max HP) instead of Java's `Healing` buff ticking 25% per turn, which this port only models for the hero.
+	 */
+	shatterHoneyedHealing(this: DungeonScene, at: { x: number; y: number }): void {
+		runState.audio.cue('shatter', 0.7);
+		const ch = this.creatureAt(at.x, at.y);
+		if (!ch) return;
+		if (ch.isHero) {
+			this.potionEffects.potionHealing();
+		} else {
+			cureHeroBuffs(ch);
+			ch.hp = Math.min(ch.maxHp, ch.hp + Math.round(0.8 * ch.maxHp + 14));
+		}
+		if (ch.kind === 'bee' && !ch.isAlly) {
+			ch.isAlly = true;
+			ch.allyKind = 'mirror';
+			ch.sleeping = false;
+			ch.seesHero = false;
+			delete ch.potPos;
+			delete ch.potHolderId;
+		}
 	},
 
 	/**

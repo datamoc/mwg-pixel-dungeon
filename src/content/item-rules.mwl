@@ -562,6 +562,16 @@
           { tag: "row", item: "blizzardBrew", frame: 401 },
           { tag: "row", item: "shockingBrew", frame: 402 },
           { tag: "row", item: "causticBrew", frame: 403 },
+          //`ItemSpriteSheet.ELIXIRS = xy(9, 26)` (408) + HONEY, AQUA, MIGHT, DRAGON, TOXIC, ICY, ARCANE, FEATHER. This port's older sheet had row 25 blank (brews and
+          //elixirs drew as empty icons), so v3.3.8's 14 cells (400-405, 408-415) were pasted into it at the same indices, pixel-identical.
+          { tag: "row", item: "elixirHoneyedHealing", frame: 408 },
+          { tag: "row", item: "elixirAquaticRejuvenation", frame: 409 },
+          { tag: "row", item: "elixirMight", frame: 410 },
+          { tag: "row", item: "elixirDragonsBlood", frame: 411 },
+          { tag: "row", item: "elixirToxicEssence", frame: 412 },
+          { tag: "row", item: "elixirIcyTouch", frame: 413 },
+          { tag: "row", item: "elixirArcaneArmor", frame: 414 },
+          { tag: "row", item: "featherFall", frame: 415 },
           { tag: "row", item: "corpseDust", frame: 465 },
           { tag: "row", item: "torch", frame: 51 },
         ],

@@ -18,6 +18,7 @@ import { toolkitWarmupPercent } from '../../../simulation/toolkitWarmup';
 import { Actors, Blob, Camera, Game, Random, Roguelike, TintedSprite, Window } from 'mwg';
 import { spawnDeathBursts, spawnFlare, spawnHitFlash, spawnShadowBurst, spawnTeleportBurst, syncBlobCells, syncPourAuras } from '../../../ui/effectBursts';
 import { BOOMERANG_RETURN_ACC_FACTOR, BOOMERANG_RETURN_TURNS, MISSILE_DEFAULT_QUANTITY, MISSILE_MAX_DURABILITY, bolasCrippleTurns, missileDamageRange, missileFlightArt, missileStackId, recordMissileUpgrade, tomahawkBleedRange } from '../../../items/missiles';
+import { isChallengeEnabled } from '../../../challenges';
 import { applyMealEatenEffects, type ConsumableContext } from '../../../items/consumables'; import { eatBerrySeed } from '../../../items/berry';
 import { readScrollFlow, recallPortScrollId, recallTrackedPortId } from '../../../items/scrollEffects';
 import { applyPotionPurity, cureHeroBuffs } from '../../../items/potionEffects';
@@ -135,6 +136,8 @@ export const inventoryQuickslotMethods = {
 			get progression() { return scene.progression; },
 			experienceFor: (level: number) => SPD_LEVEL_CURVE.experienceFor(level),
 			get depth() { return scene.depth; },
+			satisfyHunger: (energy: number) => { scene.hunger = Math.max(0, scene.hunger - (isChallengeEnabled('no_food') ? energy / 3 : energy)); },
+			applyMealEaten: () => { applyMealEatenEffects(scene.consumableContext(), 0); },
 			subclass: this.subclass.bind(this),
 			talentRank: this.talentRank.bind(this),
 			syncHeroFromStats: this.syncHeroFromStats.bind(this),

@@ -1,6 +1,7 @@
 import { SPECIALTY_BOMB_IDS } from './itemKinds';
 import { isClassArmorId } from './catalog';
 import { isBagId, type BagId } from './bags';
+import { DRINKABLE_ELIXIR_IDS } from './potionKnow';
 import { CAN_CHOOSE_THROW_FRUIT_POTION_IDS, DEFAULT_THROW_FRUIT_POTION_IDS } from './blandfruit';
 
 /** Scene services exposed to the item-action router. Item classification and routing belong to
@@ -172,7 +173,7 @@ export function useItemById(scene: ItemActionContext, id: string, instanceId?: s
 			else scene.onAction('eat');
 		}
 		else if (id === 'food' || id === 'smallRation' || id === 'berry' || id === 'supplyRation' || id === 'phantomMeat' || id === 'meat' || id === 'chargrilledMeat' || id === 'frozenCarpaccio' || id === 'stewedMeat' || id === 'meatPie' || id === 'pasty' || id === 'chunks') scene.onAction('eat');
-		else if (id === 'waterskin' || id.startsWith('potion') || id === 'elixirAquaticRejuvenation') scene.onAction('quaff');
+		else if (id === 'waterskin' || id.startsWith('potion') || DRINKABLE_ELIXIR_IDS.has(id)) scene.onAction('quaff');
 		else if (id.startsWith('scroll')) scene.onAction(id === 'scrollUpgrade' ? 'upgrade' : 'read');
 		else if (id.startsWith('ring_')) scene.equipRing(id, instanceId);
 		else if (isClassArmorId(id)) scene.transferClassArmor(id, instanceId);

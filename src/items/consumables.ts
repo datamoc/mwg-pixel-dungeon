@@ -9,7 +9,7 @@ import type { ClassId } from '../classes';
 import { WATERSKIN_MAX } from '../dungeonConstants';
 import { MWL_CONSUMABLE_STATS, mwlItemEffectValue } from '../mwlContent';
 import { BUFF_DURATION_DATA } from '../simulation/mwlBuffDurations';
-import { POTION_QUAFF_ANONYMOUS } from './potionKnow';
+import { DRINKABLE_ELIXIR_IDS, POTION_QUAFF_ANONYMOUS } from './potionKnow';
 import { cookedFruitInstanceId, isCookedFruit, findFruitStack, removeFruitUnits } from './blandfruit';
 
 interface BarrierLike {
@@ -296,7 +296,7 @@ export function quaffPotion(scene: ConsumableContext): boolean {
 	const hurt = scene.hero.hp < scene.hero.maxHp;
 	const ids = scene.requestedItemId === 'waterskin'
 		? []
-		: scene.bag.items.filter((i) => (i.id.startsWith('potion') || i.id === 'elixirAquaticRejuvenation') && i.quantity > 0).map((i) => i.id);
+		: scene.bag.items.filter((i) => (i.id.startsWith('potion') || DRINKABLE_ELIXIR_IDS.has(i.id)) && i.quantity > 0).map((i) => i.id);
 	if (ids.length === 0) {
 		if (scene.waterskin <= 0) {
 			scene.say(t('port.log.nothingtodrink'), 'negative');

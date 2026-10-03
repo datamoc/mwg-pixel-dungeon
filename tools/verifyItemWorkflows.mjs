@@ -628,6 +628,21 @@ assert.equal(missileAdjacentAccFactor(false, true, 3), 1.5, 'thrown weapons and 
 		assert.ok(ids([{ id: 'scrollUpgrade' }, { id: 'stoneOfBlink' }]).includes('unstableSpell'), 'a scroll and a stone find UnstableSpell');
 		assert.equal(ids([seed, seed, seed, seed]).length, 0, 'more than three slotted units never match');
 	}
+	// R082: `ElixirOfHoneyedHealing.Recipe` (`ElixirOfHoneyedHealing.java:79-91`, tag `v3.3.8`) - one identified Healing potion plus one ShatteredPot, cost 2.
+	{
+		const honey = alchemyRecipe('elixirHoneyedHealing');
+		assert.deepEqual([honey.ingredients, honey.energyCost, honey.result.id, honey.result.quantity], [[{ id: 'potionHealing', quantity: 1 }, { id: 'shatteredPot', quantity: 1 }], 2, 'elixirHoneyedHealing', 1], 'the recipe has the Java inputs, cost and output');
+		const pot = new Inventory();
+		pot.add({ id: 'potionHealing', quantity: 1, stackable: true, identified: true });
+		assert.equal(canCraftAlchemy(pot, 'elixirHoneyedHealing'), false, 'a Healing potion alone is not enough');
+		pot.add({ id: 'shatteredPot', quantity: 1, stackable: true, identified: true });
+		assert.equal(craftAlchemy(pot, 'elixirHoneyedHealing'), true, 'Healing + ShatteredPot brews the elixir');
+		assert.deepEqual(pot.items.map((item) => `${item.id}x${item.quantity}`), ['elixirHoneyedHealing' + 'x1'], 'both inputs are consumed and one elixir results');
+		const unknown = new Inventory();
+		unknown.add({ id: 'potionHealing', quantity: 1, stackable: true, identified: false });
+		unknown.add({ id: 'shatteredPot', quantity: 1, stackable: true, identified: true });
+		assert.equal(canCraftAlchemy(unknown, 'elixirHoneyedHealing'), false, 'an unidentified Healing potion cannot brew it (SimpleRecipe.testIngredients)');
+	}
 	const featherRecipe = alchemyRecipe('featherFall');
 	assert.deepEqual(ALCHEMY_RECIPE_MANIFEST.find((entry) => entry.id === 'featherFall'), {
 		id: 'featherFall', group: 'one', javaRecipe: 'ElixirOfFeatherFall.Recipe',

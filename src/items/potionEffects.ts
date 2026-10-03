@@ -8,6 +8,10 @@ import { t } from '../i18n';
 import { mwlItemEffectValue } from '../mwlContent';
 
 export interface PotionEffectsContext {
+	/** `Hunger.satisfy(energy)`: lowers the hunger counter (a third of it under NO_FOOD). */
+	readonly satisfyHunger?: (energy: number) => void;
+	/** `Talent.onFoodEaten()` for a drink that feeds (the Honeyed Healing elixir). */
+	readonly applyMealEaten?: () => void;
 	readonly hero: Creature;
 	readonly creatures: Creature[];
 	readonly level: { width: number; inside(x: number, y: number): boolean; passable(x: number, y: number): boolean; get(x: number, y: number): number };
@@ -159,6 +163,19 @@ export function applyPotionPurity(hero: Creature, say: PotionEffectsContext['say
 	say(t('items.potions.potionofpurity.protected'), 'positive');
 }
 
+/**
+ * `ElixirOfHoneyedHealing.apply()` (`items/potions/elixirs/ElixirOfHoneyedHealing.java`, tag `v3.3.8`): `PotionOfHealing.cure` + `heal` (the same gradual
+ * Healing as the potion, challenge branch included), then `Hunger.satisfy(HUNGRY / 2)` (150) and `Talent.onFoodEaten(hero, HUNGRY / 2, this)`.
+ */
+export function applyHoneyedHealing(context: PotionEffectsContext): void {
+	applyPotionHealing(context);
+	context.satisfyHunger?.(HUNGRY_THRESHOLD / 2);
+	context.applyMealEaten?.();
+}
+
+/** `Hunger.HUNGRY`. */
+const HUNGRY_THRESHOLD = 300;
+
 /** Potion subclasses' effects. Scene-dependent services are injected so this registry remains in the item graph. */
 // `Blandfruit.imbuePotion().anonymize()` (v3.3.8) must survive the apply-to-shatter
 // path: a cooked fruit effect may shatter visibly without revealing its potion class.
@@ -168,6 +185,7 @@ export function createPotionEffects(scene: PotionEffectsContext): Record<string,
 		potionHealing: () => applyPotionHealing(scene),
 		potionShielding: () => applyPotionShielding(scene),
 	elixirAquaticRejuvenation: () => applyAquaHealing(scene),
+		elixirHoneyedHealing: () => applyHoneyedHealing(scene),
 		potionStrength: () => {
 			scene.heroStr += mwlItemEffectValue('potionStrength', 'strengthBonus');
 			scene.syncHeroFromStats();

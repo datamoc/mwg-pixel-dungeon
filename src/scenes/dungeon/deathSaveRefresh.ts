@@ -12,6 +12,7 @@ import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
 import { effectiveInterfaceSize } from '../../ui/interfaceMode';
 import { Actors, AnimatedSprite, Bar, Game, Random, Roguelike, SaveSystem, theme } from 'mwg';
 import { groundKindForItem, portItemKind, sourceInventoryItem } from '../../items/itemKinds';
+import { potDropped } from './shatteredPot';
 import { ringWealthBonus, ringWealthMultiplier } from '../../items/ringModifiers';
 import { GROUND_ITEM_KEYS, MOB_KEYS, REGION_KEYS, capitalize, has, t } from '../../i18n/index';
 import { lethalHasteDuration, soulSiphonCharge } from '../../talentEffects';
@@ -470,6 +471,8 @@ export const deathSaveRefreshMethods = {
 					const held = sourceInventoryItem(heldFamily, heldClass || undefined, (kind) => this.newItemInstanceId(kind));
 					if (held) held.quantity = heldQty;
 					if (heldKind && at && held) this.spawnGroundItem(heldKind, at.x, at.y, held);
+					//`ShatteredPot.dropPot(mimic, pos)` is not called for a mimic in Java, but its bees were re-anchored to the mimic by `pickupPot`; they guard where the pot lands.
+					if (heldKind && at && held && heldFamily === 'shatteredPot') potDropped(this, creature, at, heldQty);
 				}
 			}
 			//Elemental.random()/the four concrete elemental subclasses (Elemental.java and
@@ -696,7 +699,16 @@ export const deathSaveRefreshMethods = {
 			//Bandit extends Thief and shares this unchanged - previously excluded here too by
 			//the same literal-kind-check bug found for its flee behavior above, so a killed
 			//Bandit's stolen item vanished for good instead of being recoverable.
-			if ((creature.kind === 'thief' || creature.kind === 'bandit') && creature.stolen) {
+			if ((creature.kind === 'thief' || creature.kind === 'bandit') && creature.stolenItem) {
+				//`Thief.rollToDropLoot()`: `Dungeon.level.drop(item, pos)`, then `ShatteredPot.dropPot(thief, pos)` re-anchors the pot's bees. The item lies
+				//where the thief died - it is not handed back to the hero (the old port rule).
+				const loot = creature.stolenItem;
+				this.spawnGroundItem(groundKindForItem(loot as NonNullable<GroundItem['item']>, 'food'), creature.x, creature.y, loot as NonNullable<GroundItem['item']>);
+				if (loot.id === 'shatteredPot') potDropped(this, creature, creature, loot.quantity);
+				this.say(t('port.log.thiefloot'), 'positive');
+				this.heroStats.setBase('gold', this.heroStats.base('gold') + 5); noteGoldCollected(this, 5);
+			} else if ((creature.kind === 'thief' || creature.kind === 'bandit') && creature.stolen) {
+				//Pre-`stolenItem` saves carry only the id (or `gold:10`); they keep the old hand-back.
 				if (creature.stolen.startsWith('gold:')) {
 					this.heroStats.setBase('gold', this.heroStats.base('gold') + 10); noteGoldCollected(this, 10);
 				} else {

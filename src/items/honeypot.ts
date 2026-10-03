@@ -64,7 +64,7 @@ export function useHoneypotFlow(ctx: HoneypotFlowContext, instanceId?: string): 
  * around the broken pot, not around its spawn cell). No free cell means no bee and the pot
  * survives, exactly like Java returning the pot itself.
  * @returns the cell the bee spawns on, or `null` when nothing broke. */
-export function releaseBeeFromPot(ctx: HoneypotFlowContext, at: { x: number; y: number }): { x: number; y: number } | null {
+export function releaseBeeFromPot(ctx: HoneypotFlowContext, at: { x: number; y: number }, leavePot = true): { x: number; y: number } | null {
 	//`shatter`'s owner is whoever stands on the landing cell (the bee's first suspect);
 	//an empty cell breaks ownerless (`setPotInfo(pos, null)` - no holder, a ground pot).
 	const occupant = ctx.occupantAt(at.x, at.y);
@@ -77,7 +77,8 @@ export function releaseBeeFromPot(ctx: HoneypotFlowContext, at: { x: number; y: 
 	//the bee must spawn on a free cardinal neighbour. Keeping those cells separate is
 	//important: the bee hunts around the broken pot, not around its spawn cell.
 	ctx.releaseBee(free, at, occupant && !occupant.isNPC ? occupant.id : null);
-	ctx.leaveShatteredPot(at, occupant?.isHero === true);
+	//A Thief / CrystalMimic shattering a stolen pot keeps the returned `ShatteredPot` as its own item (`leavePot` false).
+	if (leavePot) ctx.leaveShatteredPot(at, occupant?.isHero === true);
 	return free;
 }
 

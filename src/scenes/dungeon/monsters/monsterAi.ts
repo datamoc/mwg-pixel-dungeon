@@ -1,3 +1,6 @@
+import { canBeStolen } from '../../../simulation/thiefSteal';
+import { releaseBeeFromPot } from '../../../items/honeypot';
+import { potPickedUp } from '../shatteredPot';
 import type { DungeonScene } from '../../dungeonScene';
 import { faceCharacter } from '../../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
@@ -1430,9 +1433,11 @@ export const monsterAiMethods = {
 	},
 
 	/** `CrystalMimic.steal()` (`actors/mobs/CrystalMimic.java`, tag `v3.3.8`): the first
-	 * neutral attack detaches one eligible backpack stack IN FULL - `randomUnequipped()`
-	 * samples everything including gold and keys (only unique/upgraded entries are
-	 * re-rolled, ten retries), and `detach()` removes the whole stack, not one unit.
+	 * neutral attack detaches one eligible backpack item - `randomUnequipped()` samples
+	 * the backpack (unique/upgraded picks are re-rolled, ten retries) and `Item.detach(Bag)`
+	 * splits ONE unit off a stack of 2+ (`Item.java` 319-343; an earlier reading took it for the
+	 * whole stack). A stolen Honeypot is shattered on the spot (`items.add(honeypot.shatter(this, pos))`)
+	 * and a stolen ShatteredPot tells its bees (`pickupPot(this)`).
 	 * Gold rides the existing `;heldGold:<qty>` death payload; other stacks extend the
 	 * `;held:` payload with their quantity so death returns the same stack. */
 	crystalMimicSteal(this: DungeonScene, monster: Creature): void {
@@ -1443,8 +1448,7 @@ export const monsterAiMethods = {
 		for (let tries = 0; tries <= 10; tries++) {
 			const candidate = Random.element(this.bag.items);
 			if (!candidate) break;
-			const unique = ['pickaxe', 'cloak', 'holyTome', 'spiritBow'].includes(candidate.id);
-			if (!unique && (candidate.level ?? 0) < 1) {
+			if (candidate.id !== 'gold' && candidate.id !== 'energyCrystal' && canBeStolen(candidate)) {
 				picked = candidate;
 				break;
 			}
@@ -1453,8 +1457,17 @@ export const monsterAiMethods = {
 			monster.stolen = 'none';
 			return;
 		}
-		const qty = picked.quantity ?? 1;
+		const qty = picked.id === 'gold' ? picked.quantity ?? 1 : 1;
 		this.bag.remove(picked.id, qty, picked.instanceId);
+		if (picked.id === 'honeypot') {
+			//`CrystalMimic.steal()`: the shattered pot replaces the honeypot when a bee finds room beside the mimic.
+			if (releaseBeeFromPot(this.honeypotContext(), { x: monster.x, y: monster.y }, false)) {
+				const held = 'shatteredPot|ShatteredPot|1';
+				monster.stolen = held;
+				monster.mimicLoot += `;held:${held}`;
+				return;
+			}
+		} else if (picked.id === 'shatteredPot') potPickedUp(this, monster, qty);
 		if (picked.id === 'gold') {
 			monster.stolen = `gold:${qty}`;
 			monster.mimicLoot += `;heldGold:${qty}`;

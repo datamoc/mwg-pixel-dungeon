@@ -9,6 +9,9 @@ import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
 import { preparationCanKo } from '../../simulation/preparation';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
+import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
+import { releaseBeeFromPot } from '../../items/honeypot';
+import { potPickedUp } from './shatteredPot';
 import { spawnBloodBurst } from './bloodBurst';
 import { noteHeroTarget, trinketLevelOf } from './trinkets';
 import { newtVisionMultiplier } from '../../simulation/trinkets';
@@ -2220,21 +2223,29 @@ export const combatResolutionMethods: Record<string, any> = {
 	},
 
 	/**
-	 * Thief.steal: one unequipped consumable (potion/scroll/food, else 10 gold), then FLEEING
-	 * (fleeBelow 1 in takeMonsterTurn). Placeholders/shattering pots need the heap system -
-	 * the item simply leaves the bag and rides on the thief until it dies.
+	 * `Thief.steal()` (`actors/mobs/Thief.java` 155-175, tag `v3.3.8`): `randomUnequipped()` is one uniform pick over the backpack, it only counts when
+	 * the item is not unique and below +1, and ONE unit is detached and carried whole (`thief.stolenItem`, dropped where the thief dies) - a stolen
+	 * Honeypot is shattered on the spot (its bee follows the thief as the pot holder and the thief carries the `ShatteredPot`), a stolen ShatteredPot
+	 * tells its bees (`pickupPot`). A failed pick steals nothing and the thief keeps fighting. The old port rule (first potion/scroll/food, else 10 gold)
+	 * was not Java's; see the Thief row in `coverage/rows-monsters-bosses-and-combat.md`.
 	 */
 	thiefSteal(this: DungeonScene, thief: Creature): void {
-		const victim = this.bag.items.find((i) => ['potion', 'potionHealing', 'scrollIdentify', 'scroll', 'food', 'meat'].includes(i.id) && i.quantity > 0);
-		if (victim) {
-			this.bag.remove(victim.id, 1);
-			thief.stolen = victim.id;
-			this.say(t('port.log.thiefsteals'), 'negative');
-		} else if (this.heroStats.base('gold') >= 10) {
-			this.heroStats.setBase('gold', this.heroStats.base('gold') - 10);
-			thief.stolen = 'gold:10';
-			this.say(t('port.log.thiefgold'), 'negative');
+		const toSteal = randomUnequipped(this.bag.items, (values) => Random.element(values) ?? undefined);
+		if (!toSteal || !canBeStolen(toSteal)) return;
+		this.say(t('actors.mobs.thief.stole', { '0': this.itemDisplayName(toSteal.id, toSteal.identified ?? false, toSteal.instanceId) }), 'warning');
+		this.bag.remove(toSteal.id, 1, toSteal.instanceId);
+		let payload = { ...toSteal, quantity: 1 } as NonNullable<Creature['stolenItem']>;
+		if (payload.id === 'honeypot') {
+			//`item = ((Honeypot) item).shatter(this, this.pos)`: the bee spawns beside the thief, owned by it; no room leaves the honeypot itself.
+			if (releaseBeeFromPot(this.honeypotContext(), { x: thief.x, y: thief.y }, false)) {
+				payload = { id: 'shatteredPot', quantity: 1, identified: true, sourceClass: 'ShatteredPot' };
+			}
+		} else if (payload.id === 'shatteredPot') {
+			potPickedUp(this, thief, 1);
 		}
+		thief.stolenItem = payload;
+		thief.stolen = payload.id;
+		this.refreshInventoryPanel();
 	},
 
 	/**

@@ -259,6 +259,8 @@ export interface Creature extends Combatant {
 	weaponLevel?: number;
 	/** Thief.item: what it stole (dropped again on death); Swarm split generation (EXP=0 past 0) */
 	stolen?: string | null;
+	/** `Thief.item`: the whole stolen unit (`Thief.steal()` keeps the detached Item), dropped at the thief's cell when it dies; `stolen` stays the flag the flee logic reads. */
+	stolenItem?: { id: string; quantity: number; instanceId?: string; identified?: boolean; level?: number; sourceClass?: string; cursed?: boolean; [key: string]: unknown };
 	/** Mimic.java's generated bonus item, carried until the mimic dies. */
 	mimicLoot?: string;
 	/** `EbonyMimic` (`actors/mobs/EbonyMimic.java`): a base mimic that stays almost invisible; see `scenes/dungeon/ebonyMimic.ts`. */

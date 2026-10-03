@@ -586,6 +586,16 @@
             requiresIdentified: true,
           },
           {
+            //`ElixirOfHoneyedHealing.Recipe` (`ElixirOfHoneyedHealing.java:79-91`): one identified Potion of Healing plus one ShatteredPot, cost 2, one elixir.
+            tag: "row",
+            id: "elixirHoneyedHealing",
+            ingredients: "potionHealing:1,shatteredPot:1",
+            result: "elixirHoneyedHealing",
+            resultQuantity: 1,
+            energyCost: 2,
+            requiresIdentified: true,
+          },
+          {
             //`MagicalInfusion.Recipe` (`MagicalInfusion.java:128`): one identified upgrade scroll, cost 12.
             tag: "row",
             id: "magicalInfusion",

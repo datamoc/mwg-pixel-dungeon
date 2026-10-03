@@ -1,5 +1,5 @@
 import type { Roguelike } from 'mwg';
-import type { GroundItem, BuffId } from '../combat';
+import type { Creature, GroundItem, BuffId } from '../combat';
 import type { GroundItemKind, TrapKind } from '../dungeonConstants';
 import type { AnyMonsterId } from '../monsters';
 
@@ -133,6 +133,7 @@ export interface SavedCreature {
 	kingReactionsState?: { active: string[]; spent: string[] };
 	weaponLevel?: number;
 	stolen?: string | null;
+	stolenItem?: Creature['stolenItem'];
 	ebonyMimic?: boolean;
 	ebonyPrizes?: string;
 	mimicToothExtra?: boolean;
