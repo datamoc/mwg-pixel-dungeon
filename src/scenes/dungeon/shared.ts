@@ -564,7 +564,10 @@ export interface SaveShape {
 		/** A tipped dart stack's seed (`TippedDart` only) - same side channel as the set id. */
 		tippedSeed?: string;
 		/** A cooked blandfruit's imbued potion (`Blandfruit.POTIONATTRIB`, tag `v3.3.8`) - same side channel as the seed above. */
-		potionAttrib?: string }[];
+		potionAttrib?: string;
+		/** A SummonElemental spell's imbued element (`SummonElemental.SUMMON_CLASS`, tag `v3.3.8`) - same side channel (the framework
+		 * inventory serializes only declared fields, so without this the imbue is lost on save/load). */
+		imbuedElement?: 'fire' | 'frost' | 'shock' | 'chaos' }[];
 	/** The staff's imbued wand class (`MagesStaff.wandClass()`), defaulting to Magic Missile. */
 	staffImbue?: string;
 	itemSerial?: number;

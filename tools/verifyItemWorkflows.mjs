@@ -3486,7 +3486,7 @@ function beaconDrive(overrides = {}, pickScript = [0]) {
 	useReturningBeaconFlow(home.ctx);
 	assert.deepEqual(home.flags.relocated, { x: 2, y: 2 }, 'same depth steps to the anchor');
 	assert.equal(home.flags.consumed, true, 'consuming the spell');
-	assert.deepEqual(home.flags.spellTalentCalls, [[1, 1 / 3]], 'a successful return runs spell talents once at the recipe chance');
+	assert.deepEqual(home.flags.spellTalentCalls, [[1, 1 / 5]], 'a successful return runs spell talents once at the recipe chance (1/5 over its own 5-output recipe)');
 	assert.ok(home.log.some((l) => l.includes('beaconreturned')), 'with the return line');
 	assert.equal(home.flags.turns, 1, 'and a spent turn');
 	const stayed = beaconDrive({

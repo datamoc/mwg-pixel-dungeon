@@ -332,7 +332,9 @@ export function useReturningBeaconFlow(ctx: BeaconFlowContext, instanceId?: stri
 		ctx.say(ctx.t('items.spells.beaconofreturning.preventing'), 'negative');
 		return;
 	}
-	// Only a successful return reaches Java's onScrollUsed call (v3.3.8, 1/3 recipe chance).
-	ctx.onScrollUsed?.(1, 1 / 3);
+	// Only a successful return reaches Java's onScrollUsed call (v3.3.8) - `talentChance`
+	// is `1/Recipe.OUT_QUANTITY` over the spell's own nested recipe class (`OUT_QUANTITY`
+	// 5), so 1/5, like SummonElemental's 1/6 over its own 6.
+	ctx.onScrollUsed?.(1, 1 / 5);
 	ctx.spendTurn();
 }

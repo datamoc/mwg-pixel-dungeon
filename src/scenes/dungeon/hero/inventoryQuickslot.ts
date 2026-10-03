@@ -1806,8 +1806,10 @@ export const inventoryQuickslotMethods = {
 			this.actionSpentTurn = true;
 			this.spendHeroTurn(1);
 			//`SummonElemental.onCast()` calls `Talent.onScrollUsed` only after successful
-			//summoning and its `Random.Float() < 1/Recipe.OUT_QUANTITY` roll (1/3).
-			this.onScrollUsed(1, 1 / 3);
+			//summoning and its `Random.Float() < talentChance` roll - and `talentChance` is
+			//`1/Recipe.OUT_QUANTITY` where `Recipe` is the spell's own nested recipe class
+			//(`OUT_QUANTITY` 6), so 1/6, not the 1/3 a generic-`Recipe` reading would give.
+			this.onScrollUsed(1, 1 / 6);
 		},
 
 			beginElementalImbue(this: DungeonScene, instanceId?: string): void {
