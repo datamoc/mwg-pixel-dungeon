@@ -32,7 +32,7 @@ import { shadowCloneArmorProc, shadowCloneBladeProc } from '../../simulation/rog
 import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
-import { assassinReachBonus, cleaveComboSeed, deathlessFuryTriggers, empoweredStrikeBonus, farsightMultiplier, shieldBatteryGain, weaponRechargingDamage } from '../../talentEffects';
+import { assassinReachBonus, cleaveComboSeed, deathlessFuryTriggers, farsightMultiplier, shieldBatteryGain, weaponRechargingDamage } from '../../talentEffects';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { runState } from '../../runState';
@@ -499,42 +499,9 @@ export const combatResolutionMethods: Record<string, any> = {
 			damage += this.kineticConservedAdded;
 			this.kineticStored = 0;
 		}
-		if (attacker === this.hero) damage += empoweredStrikeBonus(this.subclass(), this.talentRank('empowered_strike'));
-		//Talent.java's SUCKER_PUNCH branch: `Random.IntRange(points, 2)` (1-2 at rank 1, flat 2
-		//at rank 2), not a flat `points` bonus - found in the 2026-09-09 hero-progression audit.
-		//Real Java attaches a `SuckerPunchTracker` to the enemy on the first proc, so surprising
-		//the same target twice only triggers the bonus once. The port stores that tracker by the
-		//creature's stable id and clears it naturally when a new run starts; it is saved with the
-		//run so save/load cannot reopen the bonus.
-		if (attacker.isHero && surprise) {
-			const rank = this.talentRank('sucker_punch');
-			if (rank > 0 && !this.suckerPunchTargets.has(defender.id)) {
-				damage += Random.range(rank, 2);
-				this.suckerPunchTargets.add(defender.id);
-			}
-		}
-		if (attacker === this.hero && this.physicalBonusAttacks > 0) {
-			damage += this.physicalBonusDamage;
-			this.physicalBonusAttacks--;
-		}
-		if (attacker === this.hero && this.patientStrikeReady) {
-			damage += this.talentRank('patient_strike');
-			this.patientStrikeReady = false;
-		}
-		if (attacker === this.hero && this.followupTarget === defender) {
-			damage += this.followupDamage;
-			this.followupTarget = null;
-			this.followupDamage = 0;
-		}
-		//`Talent.DEADLY_FOLLOWUP`: last in Java's own `onAttackProc` chain, multiplying the
-		//whole accumulated damage rather than adding to it. `attacker === this.hero` already
-		//excludes a thrown hit here (the throw path attacks with a spread copy of `this.hero`,
-		//never the live reference), matching Java's own `attackingWeapon() instanceof
-		//MissileWeapon` exclusion for free.
-		if (attacker === this.hero && this.deadlyFollowupTarget === defender) {
-			damage = Math.round(damage * (1 + 0.08 * this.talentRank('deadly_followup')));
-			this.deadlyFollowupTarget = null;
-		}
+		//`Hero.attackProc()`'s ordered talent bonuses (Empowered Strike, Sucker Punch, the physical-bonus attacks, Patient Strike, Followup and, last, Deadly Followup)
+		//resolve in `simulation/attackTalentBonuses.ts`; `applyHeroTalentBonuses` supplies the live state and spends the one-shot trackers.
+		damage = this.applyHeroTalentBonuses(attacker, defender, surprise, damage);
 		//Polarized/Sacrificial/Displacing (`items/weapon/curses/*.java`, tag `v3.3.8`)
 		//resolve in the affix seam - same formulas, same draw order, same gates. The
 		//gate is `gearAttacker`, not the live hero alone: delegated ShadowAlly/Rose

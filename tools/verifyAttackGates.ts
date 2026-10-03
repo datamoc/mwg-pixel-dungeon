@@ -1,5 +1,6 @@
 // Pins `simulation/attackGates.ts` (the extracted pre-roll gates of `Char.attack()`) and that the scene delegates to it. Run through `npm run test:gates`.
 import { readFileSync } from 'node:fs';
+import { resolveAttackTalentBonuses } from '../src/simulation/attackTalentBonuses';
 import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
 
 let failed = 0;
@@ -26,8 +27,22 @@ check('the dagger surprise passive: 75% / 67% / 50% for dagger / dirk / assassin
 check('a surprised dagger rolls from min + round(diff x fraction) to max', daggerSurpriseRange([2, 6], 0.75).join() === '5,6' && daggerSurpriseRange([1, 10], 0.5).join() === '6,10' && daggerSurpriseRange([4, 4], 0.75).join() === '4,4');
 check('the powered ally multiplier: 1 when unpowered, the Beaming Ray factor only on the marked victim, else the PowerOfMany factor', powerAllyAttackFactor({ poweredAlly: false, beamingMarkOnVictim: true, beamingFactor: 1.4, powerFactor: 1.25 }) === 1
 	&& powerAllyAttackFactor({ poweredAlly: true, beamingMarkOnVictim: true, beamingFactor: 1.4, powerFactor: 1.25 }) === 1.4 && powerAllyAttackFactor({ poweredAlly: true, beamingMarkOnVictim: false, beamingFactor: 1.4, powerFactor: 1.25 }) === 1.25);
+const talentBase = { isHero: true, isLiveHero: true, surprise: false, subclass: null, empoweredStrikeRank: 0, suckerPunchRank: 0, suckerPunchAlreadyUsed: false, physicalBonusAttacks: 0, physicalBonusDamage: 0, patientStrikeReady: false, patientStrikeRank: 0, followupReady: false, followupDamage: 0, deadlyFollowupReady: false, deadlyFollowupRank: 0 };
+const noRandom = { range: () => { throw new Error('no roll expected'); } } as never;
+check('the talent chain adds Patient Strike, Followup and the physical bonus in order, then Deadly Followup multiplies the lot (rounded)', (() => {
+	const r = resolveAttackTalentBonuses(10, { ...talentBase, physicalBonusAttacks: 2, physicalBonusDamage: 3, patientStrikeReady: true, patientStrikeRank: 2, followupReady: true, followupDamage: 4, deadlyFollowupReady: true, deadlyFollowupRank: 2 }, noRandom);
+	return r.damage === Math.round((10 + 3 + 2 + 4) * 1.16) && r.usedPhysicalBonusAttack && r.usedPatientStrike && r.usedFollowup && r.usedDeadlyFollowup && !r.usedSuckerPunch;
+})());
+check('Sucker Punch rolls IntRange(rank, 2) only for a surprised hero hit on a target not already punched', (() => {
+	let rolled: [number, number] | null = null;
+	const random = { range: (lo: number, hi: number) => { rolled = [lo, hi]; return 2; } } as never;
+	const hit = resolveAttackTalentBonuses(5, { ...talentBase, surprise: true, suckerPunchRank: 1 }, random);
+	const again = resolveAttackTalentBonuses(5, { ...talentBase, surprise: true, suckerPunchRank: 1, suckerPunchAlreadyUsed: true }, noRandom);
+	const calm = resolveAttackTalentBonuses(5, { ...talentBase, suckerPunchRank: 1 }, noRandom);
+	return hit.damage === 7 && hit.usedSuckerPunch && String(rolled) === '1,2' && again.damage === 5 && calm.damage === 5;
+})());
 const scene = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8');
-check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && /daggerSurpriseFraction\(\{/.test(scene) && /powerAllyAttackFactor\(\{/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
+check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && /daggerSurpriseFraction\(\{/.test(scene) && /powerAllyAttackFactor\(\{/.test(scene) && /damage = this\.applyHeroTalentBonuses\(attacker, defender, surprise, damage\)/.test(scene) && !/this\.patientStrikeReady = false/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
 const adapter = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
 check('the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle', /kind: 'attack-gate'; defender: GateDefender; checksId: number/.test(adapter) && /case 'attack-gate':[\s\S]*?attackGate\(command\.defender, checks\)/.test(adapter) && /gateChecks\.delete\(checksId\)/.test(adapter));
 
