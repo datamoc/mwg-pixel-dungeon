@@ -133,6 +133,12 @@ async function connectWs(url) {
 class Rpc {
 	constructor(ws) {
 		this.ws = ws; this.id = 0; this.pending = new Map(); this.handlers = [];
+		// Chrome can close its socket before replying to Browser.close. Reject outstanding
+		// requests so browser/profile/server cleanup can finish instead of waiting forever.
+		ws.onclose = () => {
+			for (const { bad } of this.pending.values()) bad(new Error('browser RPC socket closed'));
+			this.pending.clear();
+		};
 		ws.onmessage = (ev) => {
 			const msg = JSON.parse(ev.data);
 			if (msg.id !== undefined && this.pending.has(msg.id)) {
