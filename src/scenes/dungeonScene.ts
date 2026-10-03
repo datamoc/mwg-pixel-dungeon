@@ -1244,6 +1244,7 @@ export class DungeonScene extends Scene2D {
 	fallingRocks: { cells: { x: number; y: number }[]; turns: number; gnoll?: boolean }[] = [];
 	/** `PitfallTrap.DelayedPit`: cells to collapse after the automatic actors take their turns. */
 	pendingPitfallCollapses: number[][] = [];
+	pendingPitfallIgnoreAllies: boolean[] = [];
 	readonly cavesBossPylons = [
 		{ x: 4, y: 13 }, { x: 28, y: 13 }, { x: 4, y: 37 }, { x: 28, y: 37 },
 	] as const;

@@ -1894,7 +1894,7 @@ export const environmentFireTrapsMethods = {
 					spawnTrapSpecks(this.effectLayer, this.effectBursts, px, py, 'pitfall');
 				}
 			}
-			this.schedulePitfallCollapse(x, y);
+			this.schedulePitfallTrapCollapse(x, y);
 			this.say(t(near && this.hero.x === x && this.hero.y === y ? 'levels.traps.pitfalltrap.triggered_hero' : 'levels.traps.pitfalltrap.triggered'), 'negative');
 		} else if (kind === 'frost') {
 			//`FrostTrap.activate()`: `Freezing` volume 20 on every non-solid cell within distance 2 (the

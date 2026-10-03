@@ -64,11 +64,11 @@ export function verifyTraps(require, check) {
 		const source = readSceneSource();
 		const trap = source.slice(source.indexOf('activateUtilityTrap(this: DungeonScene'), source.indexOf('triggerUnattendedTrapAt(this: DungeonScene'));
 		const pitfall = trap.slice(trap.indexOf("kind === 'pitfall'"), trap.indexOf("kind === 'frost'"));
-		assert.match(pitfall, /this\.schedulePitfallCollapse\(x, y\)/);
+		assert.match(pitfall, /this\.schedulePitfallTrapCollapse\(x, y\)/);
 		assert.doesNotMatch(pitfall, /this\.pitfallDrop\(/, 'the trap no longer drops the hero immediately');
 		assert.match(source, /awaitHeroInput: \(\) => \{[\s\S]*?resolvePendingPitfallCollapses\(\)[\s\S]*?this\.awaitingInput = true/,
 			'collapse resolves at the automatic-turn boundary before the next hero input');
-		assert.match(source, /target && !target\.flying[\s\S]*?this\.markHazardMob\(target\)[\s\S]*?this\.kill\(target, 'falling'\)/,
+		assert.match(source, /target && [\s\S]*?!target\.flying[\s\S]*?this\.markHazardMob\(target\)[\s\S]*?this\.kill\(target, 'falling'\)/,
 			'non-flying mobs receive Java Chasm.mobFall hazard credit before dying');
 		assert.match(source, /heap\.forSale \|\| heap\.chest === 'locked' \|\| heap\.chest === 'crystal'[\s\S]*?this\.dropToChasm\(heap\.kind, heap\.item, heap\.chest\)/,
 			'ordinary heap contents fall while shop and special chest heaps remain');

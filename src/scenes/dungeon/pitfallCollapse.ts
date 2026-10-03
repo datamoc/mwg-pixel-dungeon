@@ -9,7 +9,13 @@ const NEIGHBOURS9: ReadonlyArray<readonly [number, number]> = [
 
 /** Scene methods for `PitfallTrap.DelayedPit` (`levels/traps/PitfallTrap.java`, tag `v3.3.8`). */
 export const pitfallCollapseMethods = {
-	schedulePitfallCollapse(this: DungeonScene, x: number, y: number): void {
+	schedulePitfallCollapse(this: DungeonScene, cells: readonly number[], ignoreAllies = false): void {
+		if (cells.length === 0) return;
+		this.pendingPitfallCollapses.push([...cells]);
+		this.pendingPitfallIgnoreAllies.push(ignoreAllies);
+	},
+
+	schedulePitfallTrapCollapse(this: DungeonScene, x: number, y: number): void {
 		const cells: number[] = [];
 		for (const [dx, dy] of NEIGHBOURS9) {
 			const px = x + dx, py = y + dy;
@@ -18,7 +24,7 @@ export const pitfallCollapseMethods = {
 			//This port treats pits as passable for hero collision and keeps their identity separate.
 			if (this.level.passable(px, py) || this.isChasmCell(px, py)) cells.push(this.level.index(px, py));
 		}
-		if (cells.length > 0) this.pendingPitfallCollapses.push(cells);
+		this.schedulePitfallCollapse(cells);
 	},
 
 	/**
@@ -29,14 +35,17 @@ export const pitfallCollapseMethods = {
 	 */
 	resolvePendingPitfallCollapses(this: DungeonScene): boolean {
 		const pending = this.pendingPitfallCollapses.splice(0);
+		const ignoreAllies = this.pendingPitfallIgnoreAllies.splice(0);
 		let heroFalls = false;
-		for (const cells of pending) {
+		for (let collapseIndex = 0; collapseIndex < pending.length; collapseIndex++) {
+			const cells = pending[collapseIndex]!;
+			const spareAllies = ignoreAllies[collapseIndex] ?? false;
 			for (const cell of cells) {
 				const x = cell % this.level.width, y = Math.floor(cell / this.level.width);
 				if (!this.level.inside(x, y) || (!this.level.passable(x, y) && !this.isChasmCell(x, y))) continue;
 				if (this.fov.isVisible(x, y)) spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'pitfall');
 				const target: Creature | null = this.creatureAt(x, y);
-				if (target && !target.flying && target.buffs['levitation'] === undefined
+				if (target && !(spareAllies && (target.isHero || target.isAlly)) && !target.flying && target.buffs['levitation'] === undefined
 					&& !(target.isNPC && target.kind !== undefined && IMMOVABLE_KINDS.has(target.kind))) {
 					if (target.isHero) heroFalls = true;
 					else {
@@ -47,7 +56,7 @@ export const pitfallCollapseMethods = {
 				}
 				//Java drops every ordinary heap payload into Dungeon.droppedItems, but
 				//leaves for-sale, locked-chest and crystal-chest heaps intact.
-				for (const heap of this.heapItemsAt(x, y)) {
+				for (const heap of spareAllies ? [] : this.heapItemsAt(x, y)) {
 					if (heap.forSale || heap.chest === 'locked' || heap.chest === 'crystal') continue;
 					if (heap.item) this.dropToChasm(heap.kind, heap.item, heap.chest);
 					this.removeGroundItem(heap);

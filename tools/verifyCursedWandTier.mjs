@@ -70,6 +70,11 @@ assert.match(armorAbilitySource, /spare\.entry\.cursed\) this\.castCursedWandEff
 	'Wild Magic performs the extra Resin check only after a non-cursed spare wand zap');
 assert.match(scene, /effect === 'randomTransmogrify'[\s\S]*?if \(positiveOnly\)[\s\S]*?startMetamorphosis\(this, undefined, false, false\)/,
 	'positive RandomTransmogrify opens metamorphosis without consuming a scroll or adding a turn');
+assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
+	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
+const pitfall = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
+assert.match(pitfall, /pendingPitfallIgnoreAllies\.push\(ignoreAllies\)[\s\S]*?spareAllies && \(target\.isHero \|\| target\.isAlly\)[\s\S]*?spareAllies \? \[\] : this\.heapItemsAt\(x, y\)/,
+	'positive DelayedPit skips allied characters and heaps while ordinary pitfall traps retain their drops');
 const metamorphosis = readFileSync(new URL('../src/scenes/dungeon/metamorphScroll.ts', import.meta.url), 'utf8');
 assert.match(metamorphosis, /startMetamorphosis\(scene: DungeonScene, scrollInstanceId: string \| undefined, consume = true, spendTurnAfterPick = true\)/,
 	'the shared chooser preserves scroll behavior while allowing the cursed effect to be free');

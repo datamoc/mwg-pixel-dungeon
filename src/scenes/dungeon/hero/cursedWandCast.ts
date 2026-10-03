@@ -207,17 +207,21 @@ export const cursedWandCastMethods = {
 			runState.audio.cue('teleport', 0.7);
 			this.say(t('items.wands.cursedwand.gravity'), positiveOnly ? 'positive' : 'warning');
 		} else if (effect === 'sinkHole') {
-			//`SinkHole.effect()` (tag `v3.3.8`): Java queues a radius-5 `DelayedPit`, then after one turn drops
-			//non-flying characters and ordinary heaps in the area. This wand path remains simplified: it
-			//drops only the hero immediately and leaves mobs/heaps in place because it does not queue the
-			//area-collapse phase now used by the PitfallTrap path.
+			//`SinkHole.effect()` (`CursedWand.java`, tag `v3.3.8`) queues a radius-5 DelayedPit
+			//after traversing cells that are non-solid or passable. The scene's pathfinder uses
+			//passable terrain for distance, a coarse-grid reduction. Java schedules a one-turn Buff
+			//actor; the port resolves it after the automatic-actor phase like PitfallTrap. Positive
+			//mode spares allies and heaps as Java does.
 			const reach = this.pathfinder.distanceMap({ x: this.hero.x, y: this.hero.y });
+			const cells: number[] = [];
 			for (let y = 0; y < this.level.height; y++) for (let x = 0; x < this.level.width; x++) {
 				const steps = reach[this.level.index(x, y)] ?? -1;
-				if (steps >= 0 && steps <= 5 && this.fov.isVisible(x, y)) spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'pitfall');
+				if (steps < 0 || steps > 5) continue;
+				cells.push(this.level.index(x, y));
+				if (this.fov.isVisible(x, y)) spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'pitfall');
 			}
+			this.schedulePitfallCollapse(cells, positiveOnly);
 			this.say(t('items.wands.cursedwand.sinkhole'), positiveOnly ? 'positive' : 'warning');
-			if (!positiveOnly) this.pitfallDrop();
 		} else if (effect === 'abortRetryFail') {
 			//Java saves, then shows an English-only "CURSED WAND ERROR" dialog whose every button calls
 			//`Game.instance.finish()`. Deliberate divergence: a web port must not close the tab, so the
