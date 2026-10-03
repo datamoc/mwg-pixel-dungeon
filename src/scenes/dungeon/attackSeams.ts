@@ -4,13 +4,13 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
+import { runExecuteDecision } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
 import type { DungeonScene } from '../dungeonScene';
 import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
-import { preparationCanKo } from '../../simulation/preparation';
 import { dm300SuperchargeEntry, dm300SuperchargeThreshold } from '../../simulation/dm300Boss';
 import { planShockElementalArc } from '../../simulation/shockArc';
 import { displacementProcChance, repulsionProcChance } from '../../simulation/combat';
@@ -26,7 +26,7 @@ import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
-import { combinedLethalityTest, exposeWeaknessDuration, feignedRetreatHaste } from '../../simulation/duelistAbilities';
+import { exposeWeaknessDuration, feignedRetreatHaste } from '../../simulation/duelistAbilities';
 import { mobOnHit } from '../mobOnHit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
@@ -923,24 +923,23 @@ export const attackSeamMethods = {
 		//`attackingWeapon() instanceof MeleeWeapon`: a hero melee swing with a wielded
 		//weapon (never a throw - bow shots and thrown hits never reach this method
 		//anyway - and never the unarmed `startingWeapon`).
-		const clResult = combinedLethalityTest({
+		//Both halves decide in `executeDecision` (`simulation/attackGates.ts`), dispatched through the shared runtime.
+		const decision = runExecuteDecision({
 			trackerTurns: this.clAbilityTurns,
 			storedWeapon: clStoredWeapon,
 			swingWeapon: clSwingWeapon,
 			isHeroMelee: attacker === this.hero && attacker.attackMode !== 'throw' && this.weaponId !== 'startingWeapon',
 			targetIsAlly: defender.isAlly === true,
-			targetIsBossOrMiniboss: defender.boss === true || defender.miniboss === true,
-			talentPoints: this.talentRank('combined_lethality'),
+			bossOrMiniboss: defender.boss === true || defender.miniboss === true,
+			combinedLethalityPoints: this.talentRank('combined_lethality'),
+			prepLevel: attacker.prepLevel,
+			enhancedLethalityRank: this.subclass() === 'assassin' ? this.talentRank('enhanced_lethality') : 0,
 			predictedHp,
-			targetMaxHp: defender.maxHp,
+			maxHp: defender.maxHp,
 		});
-		const clGate = clResult.tests;
-		const combinedLethality = clResult.executes;
-		const assassinLethality = attacker.prepLevel !== undefined && predictedHp > 0 && preparationCanKo(
-			predictedHp, defender.maxHp, attacker.prepLevel,
-			this.subclass() === 'assassin' ? this.talentRank('enhanced_lethality') : 0,
-			defender.boss === true || defender.miniboss === true,
-		);
+		const clGate = decision.gate;
+		const combinedLethality = decision.combined;
+		const assassinLethality = decision.assassin;
 		if (attacker === this.hero && (combinedLethality || assassinLethality)) {
 			damage = defender.hp;
 			this.say(t('port.log.talentexecute'), 'positive');

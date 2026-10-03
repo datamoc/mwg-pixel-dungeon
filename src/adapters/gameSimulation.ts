@@ -9,7 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
-import { attackGate, type AttackGate, type GateDefender } from '../simulation/attackGates';
+import { attackGate, executeDecision, type AttackGate, type ExecuteDecision, type ExecuteInputs, type GateDefender } from '../simulation/attackGates';
 
 /** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
 interface Cell { x: number; y: number }
@@ -42,7 +42,8 @@ type Command =
 	| { kind: 'movement'; position: { x: number; y: number }; move: { x: number; y: number }; worldId: number }
 	| { kind: 'search'; position: { x: number; y: number }; radius: number; worldId: number; options?: SearchOptions }
 	| { kind: 'vertigo-step'; from: Cell; intended: Cell; roll: number; worldId: number }
-	| { kind: 'attack-gate'; defender: GateDefender; checksId: number };
+	| { kind: 'attack-gate'; defender: GateDefender; checksId: number }
+	| { kind: 'execute-decision'; inputs: ExecuteInputs };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -53,7 +54,8 @@ type Event =
 	| { type: 'movement-plan'; plan: MovementPlan }
 	| { type: 'search-result'; outcome: SearchOutcome }
 	| { type: 'vertigo-step-result'; cell: Cell | null }
-	| { type: 'attack-gate-result'; gate: AttackGate };
+	| { type: 'attack-gate-result'; gate: AttackGate }
+	| { type: 'execute-decision-result'; decision: ExecuteDecision };
 
 interface State { last: Event | null; }
 
@@ -121,6 +123,10 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!checks) throw new Error(`attack gate checks ${command.checksId} are no longer available`);
 			const gate = attackGate(command.defender, checks);
 			return { state: { last: { type: 'attack-gate-result', gate } }, events: [{ type: 'attack-gate-result', gate }], status: 'ready', cost: null };
+		}
+		case 'execute-decision': {
+			const decision = executeDecision(command.inputs);
+			return { state: { last: { type: 'execute-decision-result', decision } }, events: [{ type: 'execute-decision-result', decision }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -242,3 +248,9 @@ export function runAttackGate(defender: GateDefender, checks: AttackGateChecks):
 		gateChecks.delete(checksId);
 	}
 }
+
+/** Route the hero-execute decision (`simulation/attackGates.ts` `executeDecision`) through the shared runtime - the T60 migration's eleventh command type. */
+export function runExecuteDecision(inputs: ExecuteInputs): ExecuteDecision {
+	return (dispatch({ kind: 'execute-decision', inputs: { ...inputs } }) as { type: 'execute-decision-result'; decision: ExecuteDecision }).decision;
+}
+

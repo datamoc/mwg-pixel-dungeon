@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolveAttackTalentBonuses } from '../src/simulation/attackTalentBonuses';
 import { modifyAttackDamage } from '../src/simulation/attackModifiers';
-import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
+import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, executeDecision, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
+import { preparationCanKo } from '../src/simulation/preparation';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
@@ -75,6 +76,11 @@ const ifaceMixins = new Set([...(sceneSrc.match(/Mixed<typeof (\w+)>/g) ?? [])].
 const assignLine = (sceneSrc.match(/Object\.assign\(DungeonScene\.prototype, ([^)]*)\)/) ?? [, ''])[1];
 const assignedMixins = new Set(assignLine.split(',').map((x) => x.trim()).filter(Boolean));
 check('every mixin the DungeonScene interface declares is also assigned onto the prototype (a missing assign type-checks but throws at runtime)', ifaceMixins.size > 20 && [...ifaceMixins].every((n) => assignedMixins.has(n)) && [...assignedMixins].every((n) => ifaceMixins.has(n)));
+
+const exec = { trackerTurns: 5, storedWeapon: 'a', swingWeapon: 'b', isHeroMelee: true, targetIsAlly: false, bossOrMiniboss: false, combinedLethalityPoints: 3, prepLevel: undefined as number | undefined, enhancedLethalityRank: 0, predictedHp: 3, maxHp: 10 };
+check('executeDecision: Combined Lethality tests on a different melee weapon and executes at or under 0.4 x points/3 of max HP (never a boss, never an ally)', (() => { const r = executeDecision(exec); return r.gate && r.combined && !r.assassin && !executeDecision({ ...exec, predictedHp: 5 }).combined && executeDecision({ ...exec, predictedHp: 5 }).gate && !executeDecision({ ...exec, bossOrMiniboss: true }).combined && executeDecision({ ...exec, bossOrMiniboss: true }).gate && !executeDecision({ ...exec, targetIsAlly: true }).combined && !executeDecision({ ...exec, swingWeapon: 'a' }).gate && !executeDecision({ ...exec, isHeroMelee: false }).gate && !executeDecision({ ...exec, trackerTurns: 0 }).gate; })());
+check('executeDecision: the Assassin KO half needs a live Preparation, a surviving hit and follows preparationCanKo exactly', (() => { let ok = true; for (const hp of [1, 2, 3, 5, 9]) for (const level of [1, 2, 3, 4]) for (const boss of [false, true]) { const got = executeDecision({ ...exec, combinedLethalityPoints: 0, predictedHp: hp, prepLevel: level, enhancedLethalityRank: 1, bossOrMiniboss: boss }).assassin; if (got !== preparationCanKo(hp, 10, level, 1, boss)) ok = false; } return ok && !executeDecision({ ...exec, prepLevel: 2, predictedHp: 0 }).assassin && !executeDecision({ ...exec, prepLevel: undefined }).assassin; })());
+check('the execute decision is dispatched through the shared runtime and the seam keeps no inline copy', /kind: 'execute-decision'; inputs: ExecuteInputs/.test(adapter) && /case 'execute-decision':[\s\S]*?executeDecision\(command\.inputs\)/.test(adapter) && /runExecuteDecision\(\{/.test(seamsSrc) && !/combinedLethalityTest\(/.test(seamsSrc) && !/preparationCanKo\(/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

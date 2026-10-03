@@ -60,6 +60,7 @@ B9's coord tasks are T159 (residuals, re-filed after T18-T21 were cancelled as d
   `SimulationRuntime<SpdGameState, SpdCommand, SpdEvent, Creature>`, migrating the scene's direct-mutation call sites
   (`attack()`, `moveTo()`, ...) to `dispatch()` one command type at a time, cheapest first, no big-bang (plan section 25).
   - Progress 2026-10-03 (T60): the B7 pre-roll attack gates (`attackGate`) are the tenth command type, `attack-gate`, dispatched through the shared runtime (`runAttackGate` in `adapters/gameSimulation.ts`): only the defender's plain gate fields and a numeric handle for the two side-effecting guards enter the cloned command journal. Pinned in `tools/verifyHeroTurn.mjs` (order, lazy guards) and `test:gates` (the scene routes through it, the adapter dispatches it).
+  - Progress 2026-10-03 (B6): the hero-execute decision (`executeDecision`: Combined Lethality tracker half and the Assassin's Preparation KO) is the eleventh command type, `execute-decision`, dispatched through the shared runtime from `applyExecutesAndDamage`; pinned in `test:gates` (values, adapter dispatch, no inline copy) and live-checked (`tools/scratch/execute-livecheck.mjs`).
   - Remaining: the commands not yet routed through a runtime; the inert per-runtime scheduler/random pairs
     (search, hunger, movement) still have to be reconciled with the scene's real ones, which waits for the first command
     with a real cost. What is already routed is recorded in `CLOSED.md`'s progress log.

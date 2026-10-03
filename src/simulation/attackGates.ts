@@ -1,3 +1,6 @@
+import { combinedLethalityTest } from './duelistAbilities';
+import { preparationCanKo } from './preparation';
+
 /**
  * The gates that stop an attack before any roll (`Char.attack()` -> `Char.damage()` / `isInvulnerable()` / `Monk.defenseSkill()`, tag `v3.3.8`), as a
  * pure decision. The scene keeps every presentation line and mutation (the log line, waking the defender, spending the Monk's focus) and just
@@ -72,3 +75,40 @@ export function daggerSurpriseRange(damage: readonly [number, number], fraction:
 export function powerAllyAttackFactor(a: { poweredAlly: boolean; beamingMarkOnVictim: boolean; beamingFactor: number; powerFactor: number }): number {
 	return a.poweredAlly ? (a.beamingMarkOnVictim ? a.beamingFactor : a.powerFactor) : 1;
 }
+
+/** What `Char.attack()`'s last step reads to decide a hero execute: the Combined Lethality tracker half and the Assassin's Preparation KO half
+ * (`Char.java` 524-561, tag `v3.3.8`). Plain numbers only, so the command can be cloned into MWG's journal. */
+export interface ExecuteInputs {
+	trackerTurns: number;
+	storedWeapon: string | null | undefined;
+	swingWeapon: string | null | undefined;
+	isHeroMelee: boolean;
+	targetIsAlly: boolean;
+	bossOrMiniboss: boolean;
+	combinedLethalityPoints: number;
+	prepLevel: number | undefined;
+	enhancedLethalityRank: number;
+	predictedHp: number;
+	maxHp: number;
+}
+
+/** `gate`: the Combined Lethality tracker was tested (so it detaches whether or not it fired); `combined` / `assassin`: either half executes the target. */
+export interface ExecuteDecision { gate: boolean; combined: boolean; assassin: boolean }
+
+export function executeDecision(i: ExecuteInputs): ExecuteDecision {
+	const cl = combinedLethalityTest({
+		trackerTurns: i.trackerTurns,
+		storedWeapon: i.storedWeapon,
+		swingWeapon: i.swingWeapon,
+		isHeroMelee: i.isHeroMelee,
+		targetIsAlly: i.targetIsAlly,
+		targetIsBossOrMiniboss: i.bossOrMiniboss,
+		talentPoints: i.combinedLethalityPoints,
+		predictedHp: i.predictedHp,
+		targetMaxHp: i.maxHp,
+	});
+	const assassin = i.prepLevel !== undefined && i.predictedHp > 0
+		&& preparationCanKo(i.predictedHp, i.maxHp, i.prepLevel, i.enhancedLethalityRank, i.bossOrMiniboss);
+	return { gate: cl.tests, combined: cl.executes, assassin };
+}
+
