@@ -1,6 +1,7 @@
 import { openAlchemyRecipes } from '../../../items/alchemy';
 import type { DungeonScene } from '../../dungeonScene';
 import { elementalStrikeAbilityMethods } from './elementalStrikeAbility';
+import { spawnBloodBurst } from '../bloodBurst';
 import { placeCharacterArt } from '../../../ui/characterPlacement';
 import { Random, Roguelike } from 'mwg';
 import { AnimatedSprite } from 'mwg/two-d/render';
@@ -1459,7 +1460,12 @@ export const armorAbilityUseMethods = {
 						//Keep the dispatch's normal death booking, as Java's Char.damage() does.
 						this.applyCharacterDamage(this.hero, selfDamage, { pierceArmor: true, cause: 'foe', magical: true, skipAura: true });
 					}
-					this.applyAbilityDamage(occupant, Random.normalRange(10 * telefrag, 15 * telefrag));
+					const damage = Random.normalRange(10 * telefrag, 15 * telefrag);
+					//`WarpBeacon.returnBeacon()` (tag `v3.3.8`) splashes the occupant's blood
+					//before its hit: `existing.sprite.bloodBurstA(existing.sprite.center(), damage)`.
+					//The self-origin angle is zero, so reuse the shared sprite-colour/FOV/count seam.
+					spawnBloodBurst(this, occupant, occupant, damage);
+					this.applyAbilityDamage(occupant, damage);
 				}
 				//Java pushes the occupant to a random free neighbour from a shuffled candidate list.
 				//An IMMOVABLE occupant (a pylon, say) pushes the *hero* instead, which lands him where

@@ -1098,6 +1098,8 @@ export function verifyArmorAbilities(require, check) {
 			'a post-clamp Doom kill must reach the shared death handler');
 		assert.ok(!/this\.hero\.hp -=/.test(warp[0]),
 			'no hand-rolled hero HP write may remain in the telefrag');
+		assert.match(warp[0], /spawnBloodBurst\(this, occupant, occupant, damage\);[\s\S]*this\.applyAbilityDamage\(occupant, damage\)/,
+			'the Java self-origin bloodBurstA presentation runs before the telefrag hit');
 	});
 	check('CombinedLethality tests only on a weapon-changed hero melee swing, executing at `0.4*points/3`', () => {
 		//`Char.java` 541-561: the tracker's weapon must differ from the attacking weapon

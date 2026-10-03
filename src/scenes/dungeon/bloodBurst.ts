@@ -7,7 +7,7 @@ import type { DungeonScene } from '../dungeonScene';
  * `Char.attack()`'s `enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage)` (`Char.java:565`, tag
  * `v3.3.8`): a landed hit splashes the defender's blood away from the attacker. Pure rules are in
  * `simulation/bloodSplash.ts`. Java's `if (visible)` is the field of view here; the other
- * `bloodBurstA` callers (Combo's AoE, DeathMark, WarpBeacon, the two dart traps, CrystalSpire,
+ * `bloodBurstA` callers (Combo's AoE, DeathMark, the two dart traps, CrystalSpire,
  * GnollGeomancer) are not routed through this yet - see the coverage row.
  */
 export function spawnBloodBurst(scene: DungeonScene, attacker: Creature, defender: Creature, damage: number): void {
