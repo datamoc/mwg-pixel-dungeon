@@ -105,9 +105,13 @@ const armSeam = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', imp
 for (const name of ['blazingProcChance', 'bloomingProcChance', 'chillingProcChance', 'elasticProcChance',
 	'luckyProcChance', 'blockingProcChance', 'shockingProcChance', 'vampiricHealChance',
 	'explosiveFuseWear', 'dazzlingProcChance', 'annoyingProcChance', 'waywardProcChance',
-	'grimExecuteChance', 'corruptingProcChance']) {
+	]) {
 	assert.ok(chain.includes(name), `affix chain delegates to ${name}`);
 }
+//Grim, Corrupting, Friendly and Lethal Momentum roll through `runProcRoll` (`simulation/attackProcRolls.ts`, the runtime's `proc-roll` command) at the spots they always drew.
+const procRolls = readFileSync(new URL('../src/simulation/attackProcRolls.ts', import.meta.url), 'utf8');
+for (const name of ['grimExecuteChance', 'corruptingProcChance', 'friendlyProcChance', 'lethalMomentumChance']) assert.ok(procRolls.includes(name), `the proc-roll rule delegates to ${name}`);
+assert.ok(chain.includes("runProcRoll({ proc: 'grim'") && chain.includes("runProcRoll({ proc: 'corrupting'") && chain.includes("runProcRoll({ proc: 'friendly'"), 'the chain dispatches grim, corrupting and friendly through the runtime');
 // Grim/Corrupting resolve outside the blazing chain (hero path + Shockwave mirrors),
 // so their no-duplicate gate covers the whole file, not just the chain region.
 assert.ok(!chain.includes('(0.5 + 0.05 * level) * this.enchantProcMultiplier()'), 'no duplicated grim maxChance');
@@ -115,7 +119,7 @@ assert.ok(!chain.includes('((Math.max(0, this.degradedLevel(this.weaponLevel)) +
 // Both curse-trio blocks (attack() and the Shockwave mirror) run the seam now.
 //Both blocks now call `applyWeaponAffixProcs` (attackSeams.ts), which holds the single `resolveAttackWeaponAffixes(damage, {` call (BACKLOG B7).
 assert.equal(chain.split('this.applyWeaponAffixProcs(attacker, defender, gearAttacker, damage)').length - 1, 2, 'both curse blocks delegate');
-assert.equal(armSeam.split('resolveAttackWeaponAffixes(damage, {').length - 1, 1, 'the seam owns the one curse-trio call');
+assert.equal(armSeam.split('runWeaponAffixes(damage, {').length - 1, 1, 'the seam owns the one curse-trio call (dispatched through the runtime`s weapon-affixes command)');
 assert.ok(!chain.includes('damage = Random.chance(0.5) ? Math.round(damage * 1.5) : 0'), 'no duplicated polarized coin-flip');
 assert.ok(!chain.includes('Random.chance((1 / 10) * this.enchantProcMultiplier())'), 'no duplicated sacrificial tenth');
 assert.ok(!chain.includes('Random.chance((1 / 12) * this.enchantProcMultiplier())'), 'no duplicated displacing twelfth');
@@ -134,7 +138,7 @@ assert.ok(!armSeam.includes('Math.ceil(this.kineticStored)'), 'the arming seam k
 assert.equal(seam.lethalMomentumChance(0), 0.34);
 assert.ok(Math.abs(seam.lethalMomentumChance(1) - 0.67) < 1e-12, 'rank 1 is 0.67');
 assert.ok(Math.abs(seam.lethalMomentumChance(2) - 1.0) < 1e-12, 'rank 2 is certain');
-assert.ok(chain.includes('lethalMomentumChance'), 'kill hook delegates to lethalMomentumChance');
+assert.ok(armSeam.includes("runProcRoll({ proc: 'lethalMomentum'"), 'kill hook dispatches the Lethal Momentum roll through the runtime');
 assert.ok(!chain.includes("this.talentRank('lethal_momentum') >= 2 ? 1 : 2 / 3"), 'no duplicated momentum tiers');
 assert.ok(!chain.includes("Random.int(0, 10) < 3 * this.talentRank('spirit_blades')"), 'no duplicated blades roll');
 assert.ok(!chain.includes('Math.ceil(this.kineticStored)'), 'no duplicated conserve release');

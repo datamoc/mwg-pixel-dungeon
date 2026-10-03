@@ -14,6 +14,7 @@ import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
+import { procRoll, type ProcRollInputs } from '../simulation/attackProcRolls';
 import { heroMitigation, type HeroMitigation, type HeroMitigationInputs } from '../simulation/heroMitigation';
 import { dartTrapDamage } from '../simulation/trapDamage';
 import { heroFallLanding, type FallLanding } from '../simulation/chasmJump';
@@ -80,6 +81,7 @@ type Command =
 	| { kind: 'fall-landing'; hp: number; maxHp: number; randomId: number }
 	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
 	| { kind: 'hero-mitigation'; inputs: HeroMitigationInputs; randomId: number }
+	| { kind: 'proc-roll'; inputs: ProcRollInputs; randomId: number }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -111,6 +113,7 @@ type Event =
 	| { type: 'fall-landing-result'; landing: FallLanding }
 	| { type: 'dart-trap-damage-result'; damage: number }
 	| { type: 'hero-mitigation-result'; result: HeroMitigation }
+	| { type: 'proc-roll-result'; proc: boolean }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -282,6 +285,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`hero mitigation random source ${command.randomId} is no longer available`);
 			const result = heroMitigation(command.inputs, random);
 			return { state: { last: { type: 'hero-mitigation-result', result } }, events: [{ type: 'hero-mitigation-result', result }], status: 'ready', cost: null };
+		}
+		case 'proc-roll': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`proc roll random source ${command.randomId} is no longer available`);
+			const proc = procRoll(command.inputs, random);
+			return { state: { last: { type: 'proc-roll-result', proc } }, events: [{ type: 'proc-roll-result', proc }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -561,6 +570,17 @@ export function runHeroMitigation(inputs: HeroMitigationInputs, random: Simulati
 	randomSources.set(randomId, random);
 	try {
 		return (dispatch({ kind: 'hero-mitigation', inputs: { ...inputs, doomTarget: { ...inputs.doomTarget, buffs: { ...inputs.doomTarget.buffs } }, antiMagic: inputs.antiMagic ? { ...inputs.antiMagic } : null }, randomId }) as { type: 'hero-mitigation-result'; result: HeroMitigation }).result;
+	} finally {
+		randomSources.delete(randomId);
+	}
+}
+
+/** Route a single-draw `attack()` proc roll (`simulation/attackProcRolls.ts`: Friendly, Corrupting, Grim, Lethal Momentum) through the shared runtime - the T60 migration's thirty-first command type. The random source stays behind a numeric handle. */
+export function runProcRoll(inputs: ProcRollInputs, random: SimulationRandom): boolean {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'proc-roll', inputs: { ...inputs }, randomId }) as { type: 'proc-roll-result'; proc: boolean }).proc;
 	} finally {
 		randomSources.delete(randomId);
 	}

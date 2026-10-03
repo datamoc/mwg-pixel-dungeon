@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run mwl:compile && tsc --noEmit && vite build && node tools/emit.mjs",
-    "verify": "npm run check && npm run test:simulation && npm run test:items && npm run test:wandid && npm run test:missileid && npm run test:observe && npm run test:summon && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:curseinfusion && npm run test:score && npm run test:beacon && npm run test:mining && npm run test:visual && npm run build && npm run test:combo && npm run test:monk && npm run test:berserk && npm run test:bonesheap",
+    "verify": "npm run check && npm run test:simulation && npm run test:items && npm run test:pins && npm run test:wandid && npm run test:missileid && npm run test:observe && npm run test:summon && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:curseinfusion && npm run test:score && npm run test:beacon && npm run test:mining && npm run test:visual && npm run build && npm run test:combo && npm run test:monk && npm run test:berserk && npm run test:bonesheap",
     "browser:test": "node tools/browserTest.mjs",
     "check": "npm run mwl:compile && tsc --noEmit && npm run i18n:verify && node tools/check-file-budget.mjs && node tools/audit-undefined.mjs",
     "mwl:compile": "node tools/compile-mwl.mjs",
@@ -21,6 +21,7 @@
     "test:monk": "esbuild tools/verifyMonkEnergy.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMonkEnergy.mjs && node tools/scratch/verifyMonkEnergy.mjs",
     "test:berserk": "esbuild tools/verifyBerserkRage.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBerserkRage.mjs && node tools/scratch/verifyBerserkRage.mjs",
     "test:bonesheap": "esbuild tools/verifyBonesHeap.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBonesHeap.mjs && node tools/scratch/verifyBonesHeap.mjs",
+    "test:pins": "node tools/verifyAllyOrders.mjs && node tools/verifyBossChallenge.mjs && node tools/verifyDoom.mjs && node tools/verifyEnchantProcChances.mjs && node tools/verifySubclassPassives.mjs && node tools/verifyCursedWandTierDispatch.mjs && esbuild tools/verifyWandCorruption.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyWandCorruption.mjs && node tools/scratch/verifyWandCorruption.mjs && esbuild tools/verifyGridFrames.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyGridFrames.mjs && node tools/scratch/verifyGridFrames.mjs",
     "test:thief": "esbuild tools/verifyThiefSteal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyThiefSteal.mjs && node tools/scratch/verifyThiefSteal.mjs",
     "test:magicalsight": "esbuild tools/verifyMagicalSight.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMagicalSight.mjs && node tools/scratch/verifyMagicalSight.mjs",
     "test:trinkets": "esbuild tools/verifyTrinkets.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinkets.mjs && node tools/scratch/verifyTrinkets.mjs && npm run test:level-creation-queue",

@@ -27,7 +27,7 @@ const kingCheck = resolution.indexOf('weaponHitDisqualifiesDwarfKingChallenge(de
 assert.ok(hitGate >= 0 && kingCheck > hitGate, 'Dwarf King weapon challenge runs only after an attack lands');
 assert.ok(resolution.includes('this.disqualifyBossChallenge(defender)'), 'melee and throw damage clear the shared challenge flag');
 const bowCheck = aim.indexOf("weaponHitDisqualifiesDwarfKingChallenge(target.kind, 'shoot'");
-const bowDamage = aim.indexOf('this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: \'foe\', magical: false });', bowCheck);
+const bowDamage = aim.indexOf('this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: \'foe\', magical: false, skipAura: true });', bowCheck);
 assert.ok(bowCheck >= 0 && bowDamage > bowCheck, 'Spirit Bow challenge runs on its landed-hit path before damage dispatch');
 
 console.log('verifyBossChallenge: passed 10 assertions');

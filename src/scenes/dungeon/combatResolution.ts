@@ -8,7 +8,7 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
-import { runAttackFlags, runAttackGate, runHeroMitigation } from '../../adapters/gameSimulation';
+import { runAttackFlags, runAttackGate, runHeroMitigation, runProcRoll } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
@@ -17,7 +17,7 @@ import { newtVisionMultiplier } from '../../simulation/trinkets';
 import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { dm300ChargeEndTurns, dm300PylonsFinished, dm300PylonEnergySeeds } from '../../simulation/dm300Boss';
-import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, corruptingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, friendlyProcChance, grimExecuteChance, holyWeaponHitDamage, kineticOverkillStore, luckyProcChance, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
+import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, holyWeaponHitDamage, kineticOverkillStore, luckyProcChance, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
 import { fishingSpearPiranhaDamage } from '../../simulation/fishingSpearProc';
 import { fieryDamageHalved } from '../../simulation/buffs';
@@ -629,7 +629,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	friendlyCurseProc(this: DungeonScene, attacker: Creature, defender: Creature, damage: number, gearAttacker: boolean): number {
 		if (gearAttacker && this.weaponAffix === 'friendly') {
 			if (attacker.buffs['charm'] !== undefined && this.charmTargets.get(attacker.id) === defender.id) damage = 0;
-			if (Random.chance(friendlyProcChance(this.enchantProcMultiplier()))) {
+			if (runProcRoll({ proc: 'friendly', multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 				addBuff(attacker, 'charm');
 				this.charmTargets.set(attacker.id, defender.id);
 				addBuff(defender, 'charm');
@@ -654,8 +654,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 */
 	corruptingEnchantProc(this: DungeonScene, attacker: Creature, defender: Creature, damage: number, gearAttacker: boolean): number {
 		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
-			&& !defender.isHero && !defender.isNPC && !defender.isAlly && Random.chance(
-			corruptingProcChance(Math.max(0, this.degradedLevel(this.weaponLevel)), this.enchantProcMultiplier()))) {
+			&& !defender.isHero && !defender.isNPC && !defender.isAlly && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 			defender.hp = defender.maxHp;
 			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
 			this.sprite(defender);
@@ -690,8 +689,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
 		//statue takes half the execute, not the full `round(currentHP)`.
 		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && !defender.magicImmune && defender.boss !== true) {
-			const chance = grimExecuteChance(Math.max(0, this.degradedLevel(this.weaponLevel)), this.enchantProcMultiplier(), defender.hp, defender.maxHp);
-			if (Random.chance(chance)) {
+			if (runProcRoll({ proc: 'grim', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier(), hp: defender.hp, maxHp: defender.maxHp }, simulationRandom)) {
 				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue';
 				return doomDamage(resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp), defender);
 			}

@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runRepulsionDecision, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -18,7 +18,7 @@ import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '..
 import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
-import { corruptingProcChance, friendlyProcChance, grimExecuteChance, lethalMomentumChance, kineticConserveRelease } from '../../simulation/attackWeaponAffixes';
+import { kineticConserveRelease } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
 import { runState } from '../../runState';
@@ -304,7 +304,7 @@ export const attackSeamMethods = {
 		//without pretending Charm is a global, target-free stun.
 		if (gearAttacker && this.weaponAffix === 'friendly') {
 			if (attacker.buffs['charm'] !== undefined && this.charmTargets.get(attacker.id) === defender.id) damage = 0;
-			if (Random.chance(friendlyProcChance(this.enchantProcMultiplier()))) {
+			if (runProcRoll({ proc: 'friendly', multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 				addBuff(attacker, 'charm');
 				this.charmTargets.set(attacker.id, defender.id);
 				addBuff(defender, 'charm');
@@ -341,8 +341,7 @@ export const attackSeamMethods = {
 		//port's ally model already provides the permanent controlled actor shape, so keep
 		//the target, fully heal it, clear negative buffs, and mark it as an ally.
 		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
-			&& !defender.isHero && !defender.isNPC && !defender.isAlly && Random.chance(
-			corruptingProcChance(Math.max(0, this.degradedLevel(this.weaponLevel)), this.enchantProcMultiplier()))) {
+			&& !defender.isHero && !defender.isNPC && !defender.isAlly && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 			defender.hp = defender.maxHp;
 			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
 			this.sprite(defender);
@@ -655,7 +654,7 @@ export const attackSeamMethods = {
 			//Endless Rage's old free-turn line is gone outright: real `ENDLESS_RAGE` only raises
 			//the Berserk rage cap (`1+0.1667x` max power), which needs the rage gain/decay clock
 			//this port doesn't model (see the Berserk row) - a free turn had no Java basis.
-			if (attacker.isHero && this.talentRank('lethal_momentum') > 0 && Random.chance(lethalMomentumChance(this.talentRank('lethal_momentum')))) this.freeTurnNext = true;
+			if (attacker.isHero && this.talentRank('lethal_momentum') > 0 && runProcRoll({ proc: 'lethalMomentum', rank: this.talentRank('lethal_momentum') }, simulationRandom)) this.freeTurnNext = true;
 			if (attacker.isHero) this.lethalHasteOnKill();
 			this.kill(defender);
 			return true;
@@ -969,8 +968,7 @@ export const attackSeamMethods = {
 		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
 		//statue takes half the execute, not the full `round(currentHP)`.
 		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && !defender.magicImmune && defender.boss !== true) {
-			const chance = grimExecuteChance(Math.max(0, this.degradedLevel(this.weaponLevel)), this.enchantProcMultiplier(), defender.hp, defender.maxHp);
-			if (Random.chance(chance)) {
+			if (runProcRoll({ proc: 'grim', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier(), hp: defender.hp, maxHp: defender.maxHp }, simulationRandom)) {
 				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue';
 				const extra = doomDamage(resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp), defender);
 				defender.hp -= extra;

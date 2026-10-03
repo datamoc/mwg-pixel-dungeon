@@ -9,7 +9,7 @@ const scene = readSceneSource();
 const check = (name, fn) => { fn(); console.log(`PASS ${name}`); };
 
 check('a corruption-immune target (only PowerOfMany.LightAlly here) is doomed instead of converted', () => {
-	assert.ok(scene.includes("else if (outcome.kind === 'doom') addBuff(victim, 'doom', 9999);"));
+	assert.match(scene, /else if \(outcome\.kind === 'doom'\) \{\s*addBuff\(victim, 'doom', 9999\);/);
 });
 check('alreadyDoomed reads the real buff, not the old always-false stub', () => {
 	assert.ok(scene.includes("alreadyDoomed: victim.buffs['doom'] !== undefined,"));
