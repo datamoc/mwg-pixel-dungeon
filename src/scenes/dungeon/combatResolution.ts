@@ -41,7 +41,7 @@ import { spawnTrapSpecks } from '../../ui/effectBursts';
 import { getCurse } from '../../items/itemCurses';
 import { canSurpriseAttack } from '../../items/strReq';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, fieryElementalSourceDamage, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
+import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
 import { absorbCreatureShields } from '../../simulation/allyShields';
 import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
@@ -490,115 +490,10 @@ export const combatResolutionMethods: Record<string, any> = {
 		const heroDefense = this.applyHeroDefense(attacker, defender, damage);
 		damage = heroDefense.damage;
 		const capeRetaliation = heroDefense.capeRetaliation;
-		//`DwarfKing.damage()` (phase 3) and `RustedFist.damage()` both bank every hit into the same
-		//`Viscosity.DeferedDamage` pool the glyph uses instead of losing HP, paying it out on their
-		//own turns. Checked here, before the linked-add split below, so the King's LifeLink share
-		//is deferred the same way.
-		//
-		//These are `damage()` overrides and so are source-independent: `applyBlastDamage` carries the
-		//same guards (Viscosity, DKBarrier, DM-300's barrier, the inactive-pylon refusal, plus the
-		//fist overrides - Rotting conversion, Soiled grass cut, Bright/Dark half-HP) for bombs and
-		//armor abilities, which never come through `attack()`. If one of them changes here, it
-		//changes there too - the two copies exist because this tail also carries attack-only work
-		//(LifeLink, the execute mechanics, Grim) that the shared seam must not run.
-		if (this.deferMonsterDamage(defender, damage)) return true;
-		// `Char.damage()` (tag `v3.3.8`): PowerOfMany reduces damage taken by 25%, or
-		// by `30% + 5% per LIFE_LINK rank` while the powered ally has that talent.
-		// This scene seam represents the attack() path; every other source shares the
-		// same reduction through `applyCharacterDamage` (R105).
-		if (defender.buffs['powerOfMany'] !== undefined) {
-			damage = Math.round(damage * powerOfManyDamageFactor(this.talentRank('life_link')));
-		}
-		//LifeLink (`Char.damage()`): the hit is divided `ceil(dmg / (links+1))` across
-		//every live link partner, and each partner's share lands on it directly -
-		//so damage to a linked subject splits onto the King AND damage to a linked
-		//King splits onto every live subject (the old code halved add damage only,
-		//leaving the King whole no matter how many servants bled for him). A subject
-		//carries exactly one link (the King), hence /2 on this side; the King's
-		//divisor counts his live subjects. Each share runs through the King's P2
-		//shield below like any hit, and the King's P1 cooldowns accelerate off his
-		//own share the way `damage()`'s `taken/8` does (the add-side swing below
-		//never reaches the generic accel block, which measures the ADD's loss).
-		//A share lethal to the King ends the swing here (boss-death transition owns
-		//the rest).
-		if (defender.kind !== 'king' && !defender.isHero) {
-			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
-			if (linkKing) {
-				const share = Math.ceil(damage / 2);
-				const dealt = doomDamage(share, linkKing);
-				const kingPreHp = linkKing.hp;
-				if (!this.deferMonsterDamage(linkKing, dealt)) {
-					linkKing.hp -= dealt;
-					this.lockedFloorBossDamage(linkKing, dealt, kingPreHp - linkKing.hp);
-				}
-				if ((linkKing.kingPhase ?? 1) === 1 && linkKing.hp > 0) {
-					const taken = Math.max(0, kingPreHp - linkKing.hp);
-					linkKing.kingSummonCd = (linkKing.kingSummonCd ?? 0) - taken / 8;
-					linkKing.kingAbilityCd = (linkKing.kingAbilityCd ?? 0) - taken / 8;
-				}
-				if (linkKing.hp <= 0) {
-					this.kill(linkKing);
-					return true;
-				}
-				damage = share;
-			}
-		}
-		if (defender.kind === 'king' && defender.hp > 0) {
-			const live = [...this.kingLinkedAdds].filter((s) => s.hp > 0);
-			if (live.length > 0) {
-				const share = Math.ceil(damage / (live.length + 1));
-				for (const subject of live) {
-					subject.hp -= doomDamage(share, subject);
-					if (subject.hp <= 0) this.kill(subject);
-				}
-				damage = share;
-			}
-		}
-		//LifeLink distributes the incoming hit before each linked Char.damage() applies Doom;
-		//scale the defender's own share here, after the split and before every shield pool.
-		if (!defender.isHero) {
-			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`)
-			//halves FireElemental melee hits on FIERY targets before Char.damage() rounds.
-			damage = fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType,
-				defender.kind, defender.elementalType, defender.yogFistType);
-			damage = doomDamage(damage, defender);
-			//`Char.defenseProc()`'s ShieldOfLight half on the ally side (tag
-			//`v3.3.8`): the Priest's cast tracks the powered ally too for one
-			//turn less (3f), and a hit on it from the tracked enemy loses the
-			//same `NormalIntRange(min, 2*min)` (`min = 1 + points`), clamped at
-			//zero. Mirrors the hero-side cut above: attack path only, ahead of
-			//the pools, where Java's pre-armor `defenseProc` sits.
-			if (damage > 0 && defender.buffs['shieldOfLight'] !== undefined && defender.shieldOfLightTarget === attacker.id) {
-				const [shieldMin, shieldMax] = shieldOfLightRange(this.talentRank('shield_of_light'));
-				damage = Math.max(0, damage - Random.normalRange(shieldMin, shieldMax));
-			}
-		}
-		//DKBarrier: the P2 shield pool absorbs before HP (no per-turn regen here - the
-		//`incShield` half of `DKBarrior.act()` has no modeled trigger to hang it on).
-		if (defender.kind === 'king' && (defender.kingShield ?? 0) > 0) {
-			const absorbed = absorbShield(defender.kingShield ?? 0, damage);
-			defender.kingShield = absorbed.shield;
-			damage = absorbed.damage;
-		}
-		//`Blocking`'s `BlockBuff` on a statue absorbs before HP (a short-lived pool, see `takeStatueTurn`).
-		if ((defender.blockShield ?? 0) > 0) {
-			const absorbed = absorbShield(defender.blockShield ?? 0, damage);
-			defender.blockShield = absorbed.shield;
-			damage = absorbed.damage;
-		}
-		//DM300.move()/PylonEnergy: Barrier absorbs damage before HP while the boss is
-		//charged. This is a compact boss-local pool; the generic hero Barrier path cannot
-		//be reused because its decay and save state are hero-specific.
-		if (defender.kind === 'dm300' && (defender.dmBarrier ?? 0) > 0) {
-			const blocked = Math.min(defender.dmBarrier ?? 0, damage);
-			defender.dmBarrier = (defender.dmBarrier ?? 0) - blocked;
-			damage -= blocked;
-		}
-		//`RottingFist.damage()` converts the blow to Bleeding instead of HP damage, and
-		//`SoiledFist.damage()` blunts it by the grass cut (see both helpers). Burning itself
-		//does no damage to a soiled fist - see the DoT tick, which skips it.
-		damage = this.rottingBleedConvert(defender, damage, attacker === this.hero && this.abilityHarvestNext > 0);
-		damage = this.soiledGrassCut(defender, damage);
+		//Viscosity deferral, PowerOfMany, the LifeLink split, Doom, FIERY halving, ally ShieldOfLight, boss pools and fist overrides: see `applyBossSoaks`.
+		const soaked = this.applyBossSoaks(attacker, defender, damage);
+		if (soaked.finished) return true;
+		damage = soaked.damage;
 		//The execute mechanics are Java's last step in `attack()`: they run after
 		//`enemy.damage()` has applied everything above - the `damage()` overrides (including
 		//`SoiledFist`'s grass reduction just above), the shield pools, and the HP bookkeeping -

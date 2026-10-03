@@ -56,5 +56,7 @@ check('attack() opens a landed hit through openLandedHit (no inline combo/Corrup
 
 check('attack() routes post-curve absorbs and the hero defense chain through the seams', /damage = this\.applyPostCurveAbsorbs\(attacker, defender, damage\)/.test(scene) && /this\.applyHeroDefense\(attacker, defender, damage\)/.test(scene) && !/absorbEarthrootArmor\(/.test(scene) && !/applyCapeOfThornsProc\(/.test(scene));
 
+check('attack() routes the boss soak pools and fist overrides through applyBossSoaks', /const soaked = this\.applyBossSoaks\(attacker, defender, damage\)/.test(scene) && !/absorbShield\(/.test(scene) && !/rottingBleedConvert\(/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

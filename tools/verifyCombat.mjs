@@ -636,7 +636,7 @@ export function verifyCombat(require, check) {
 		const wandSource = readFileSync(new URL('../src/items/wandEffects.ts', import.meta.url), 'utf8');
 		assert.match(wandSource, /fieryResistedDamage\([\s\S]*victim\.kind, victim\.elementalType, victim\.yogFistType/,
 			'Fireblast damage must use FIERY resistance');
-		const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
+		const resolution = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 		assert.ok(resolution.includes('fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType'),
 			'FireElemental source resistance must apply on the normal melee damage seam');
 		const facadeSource = readFileSync(new URL('../src/combat.ts', import.meta.url), 'utf8');

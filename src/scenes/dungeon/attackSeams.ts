@@ -28,7 +28,7 @@ import { mobOnHit } from '../mobOnHit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, stoneGlyphReduction, type Creature } from '../../combat';
+import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, stoneGlyphReduction, type Creature } from '../../combat';
 import { absorbCreatureShields } from '../../simulation/allyShields';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
 import { powerOfManyDamageFactor } from '../../simulation/clericSpells';
@@ -460,11 +460,12 @@ export const attackSeamMethods = {
 
 	/**
 	 * T61 slice 11: the boss soak pools and link splits of a landed `attack()` -
-	 * Viscosity deferral, PowerOfMany taken, the LifeLink split both ways, the
-	 * DKBarrier/statue/DM-300 pools. Verbatim move; a deferred hit or a lethal
+	 * Viscosity deferral, PowerOfMany taken, the LifeLink split both ways, Doom,
+	 * FIERY source halving, the ally ShieldOfLight cut, the DKBarrier/statue/DM-300
+	 * pools and the Rotting/Soiled fist overrides. Verbatim move; a deferred hit or a lethal
 	 * King share reports `finished` instead of returning out of `attack()` directly.
 	 */
-	applyBossSoaks(this: DungeonScene, defender: Creature, damage: number): { damage: number; finished: boolean } {
+	applyBossSoaks(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): { damage: number; finished: boolean } {
 		//`DwarfKing.damage()` (phase 3) and `RustedFist.damage()` both bank every hit into the same
 		//`Viscosity.DeferedDamage` pool the glyph uses instead of losing HP, paying it out on their
 		//own turns. Checked here, before the linked-add split below, so the King's LifeLink share
@@ -500,10 +501,11 @@ export const attackSeamMethods = {
 			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
 			if (linkKing) {
 				const share = Math.ceil(damage / 2);
+				const dealt = doomDamage(share, linkKing);
 				const kingPreHp = linkKing.hp;
-				if (!this.deferMonsterDamage(linkKing, share)) {
-					linkKing.hp -= share;
-					this.lockedFloorBossDamage(linkKing, share, kingPreHp - linkKing.hp);
+				if (!this.deferMonsterDamage(linkKing, dealt)) {
+					linkKing.hp -= dealt;
+					this.lockedFloorBossDamage(linkKing, dealt, kingPreHp - linkKing.hp);
 				}
 				if ((linkKing.kingPhase ?? 1) === 1 && linkKing.hp > 0) {
 					const taken = Math.max(0, kingPreHp - linkKing.hp);
@@ -522,10 +524,29 @@ export const attackSeamMethods = {
 			if (live.length > 0) {
 				const share = Math.ceil(damage / (live.length + 1));
 				for (const subject of live) {
-					subject.hp -= share;
+					subject.hp -= doomDamage(share, subject);
 					if (subject.hp <= 0) this.kill(subject);
 				}
 				damage = share;
+			}
+		}
+		//LifeLink distributes the incoming hit before each linked Char.damage() applies Doom;
+		//scale the defender's own share here, after the split and before every shield pool.
+		if (!defender.isHero) {
+			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`)
+			//halves FireElemental melee hits on FIERY targets before Char.damage() rounds.
+			damage = fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType,
+				defender.kind, defender.elementalType, defender.yogFistType);
+			damage = doomDamage(damage, defender);
+			//`Char.defenseProc()`'s ShieldOfLight half on the ally side (tag
+			//`v3.3.8`): the Priest's cast tracks the powered ally too for one
+			//turn less (3f), and a hit on it from the tracked enemy loses the
+			//same `NormalIntRange(min, 2*min)` (`min = 1 + points`), clamped at
+			//zero. Mirrors the hero-side cut above: attack path only, ahead of
+			//the pools, where Java's pre-armor `defenseProc` sits.
+			if (damage > 0 && defender.buffs['shieldOfLight'] !== undefined && defender.shieldOfLightTarget === attacker.id) {
+				const [shieldMin, shieldMax] = shieldOfLightRange(this.talentRank('shield_of_light'));
+				damage = Math.max(0, damage - Random.normalRange(shieldMin, shieldMax));
 			}
 		}
 		//DKBarrier: the P2 shield pool absorbs before HP (no per-turn regen here - the
@@ -549,6 +570,11 @@ export const attackSeamMethods = {
 			defender.dmBarrier = (defender.dmBarrier ?? 0) - blocked;
 			damage -= blocked;
 		}
+		//`RottingFist.damage()` converts the blow to Bleeding instead of HP damage, and
+		//`SoiledFist.damage()` blunts it by the grass cut (see both helpers). Burning itself
+		//does no damage to a soiled fist - see the DoT tick, which skips it.
+		damage = this.rottingBleedConvert(defender, damage, attacker === this.hero && this.abilityHarvestNext > 0);
+		damage = this.soiledGrassCut(defender, damage);
 		return { damage, finished: false };
 	},
 

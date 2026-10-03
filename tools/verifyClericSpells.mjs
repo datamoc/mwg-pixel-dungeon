@@ -164,7 +164,7 @@ export function verifyClericSpells(require, check) {
 			'the priest branch runs on a priest cast');
 		assert.match(quickslot, /addBuff\(shieldAlly, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS - 1\)/,
 			'the powered ally tracks for one turn less');
-		const combat = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
+		const combat = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 		assert.match(combat, /defender\.buffs\['shieldOfLight'\] !== undefined && defender\.shieldOfLightTarget === attacker\.id/,
 			'the tracked-enemy cut also runs on the ally side');
 	});
