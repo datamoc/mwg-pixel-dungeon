@@ -11,6 +11,7 @@ import { preparationCanKo } from '../../simulation/preparation';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
 import { runAttackGate } from '../../adapters/gameSimulation';
+import { isForcedHit, isSurpriseAttack } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { spawnBloodBurst } from './bloodBurst';
@@ -243,21 +244,23 @@ export const combatResolutionMethods: Record<string, any> = {
 		//`Crossbow.ChargedShot`: the next fired dart always hits (consumed in the throw
 		//branch below, which also spreads the on-hit effects over the 5x5 area).
 		const chargedShotHit = attacker.attackMode === 'throw' && this.chargedShotArmed;
-		const surprise = attacker.isHero === true && gate
-			&& (defender.sleeping === true || (!defender.isHero && !defender.seesHero) || attacker.buffs['invisibility'] !== undefined);
+		const surprise = isSurpriseAttack({
+			attackerIsHero: attacker.isHero === true, canSurprise: gate, defenderSleeping: defender.sleeping === true, defenderIsHero: defender.isHero === true,
+			defenderSeesHero: defender.seesHero === true, attackerInvisible: attacker.buffs['invisibility'] !== undefined,
+		});
 		// Invisibility is dispelled by an aggressive action (Invisibility.dispel()).
 		if (attacker.buffs['invisibility']) delete attacker.buffs['invisibility'];
 		//A spinning flail is guaranteed to hit while spinning (`ability_desc`); a charged
 		//shot always hits. Both ride the surprise channel (`INFINITE_ACCURACY` inside
 		//`rollHit`), which is exactly "guaranteed to hit" with no other change.
-		const forceHit = chargedShotHit || (attacker === this.hero && this.spinSpins > 0) || this.abilityForceHit
+		const forceHit = isForcedHit({
+			chargedShotThrow: chargedShotHit, heroSpinning: attacker === this.hero && this.spinSpins > 0, abilityForceHit: this.abilityForceHit === true,
 			//`Crossbow.proc`: a melee swing with an armed shot never misses either.
-			|| (attacker === this.hero && attacker.attackMode !== 'throw' && this.chargedShotArmed && this.weaponMeleeKey() === 'crossbow')
-			//`Mob.defenseSkill()` (tag `v3.3.8`): an illuminated mob defends at 0 against
-			//the Cleric's STR-sufficient physical attacks and against any non-hero attacker
-			//(Java's `else return 0`) - GuidingLight's own guaranteed hit. Thrown hero
-			//copies ride it too: throws resolve through this same `attack()`.
-			|| (defender.buffs['illuminated'] !== undefined && this.clericIlluminatedHit(defender, attacker));
+			crossbowMeleeWithShot: attacker === this.hero && attacker.attackMode !== 'throw' && this.chargedShotArmed === true && this.weaponMeleeKey() === 'crossbow',
+			//`Mob.defenseSkill()` (tag `v3.3.8`): an illuminated mob defends at 0 against the Cleric's STR-sufficient physical attacks and against any
+			//non-hero attacker (Java's `else return 0`) - GuidingLight's own guaranteed hit. Thrown hero copies ride it too: throws resolve through this same `attack()`.
+			illuminatedGuaranteed: defender.buffs['illuminated'] !== undefined && this.clericIlluminatedHit(defender, attacker),
+		});
 		//Monk Focus: the first attack against a focused monk always misses and spends the
 		//focus (re-earned over ~6 of its own turns via combo in takeMonsterTurn). `Senior
 		//extends Monk` and shares this unchanged - previously excluded here too by the same

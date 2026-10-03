@@ -28,3 +28,25 @@ export function attackGate(defender: GateDefender, checks: { yogShielded: () => 
 	if (defender.kind === 'dm300' && defender.dmSupercharged) return 'dm300Supercharged';
 	return null;
 }
+
+/**
+ * `Mob.surprisedBy(enemy)` (tag `v3.3.8`) from the attacker's side: only the hero surprises, only when `Hero.canSurpriseAttack()` holds, and the target
+ * must be asleep, not have seen the hero on its last turn (never true of the hero itself), or the attacker must be invisible. Invisibility is read
+ * here BEFORE `Invisibility.dispel()`, which Java runs only after the whole attack returns.
+ */
+export function isSurpriseAttack(a: {
+	attackerIsHero: boolean; canSurprise: boolean; defenderSleeping: boolean; defenderIsHero: boolean; defenderSeesHero: boolean; attackerInvisible: boolean;
+}): boolean {
+	return a.attackerIsHero && a.canSurprise && (a.defenderSleeping || (!a.defenderIsHero && !a.defenderSeesHero) || a.attackerInvisible);
+}
+
+/**
+ * The attacks that always connect, riding the surprise channel (`INFINITE_ACCURACY` inside `rollHit`): a `Crossbow.ChargedShot` throw, a spinning flail,
+ * a weapon ability's guaranteed hit, a crossbow melee swing with an armed shot (`Crossbow.proc`), and an attack on an illuminated mob by an attacker
+ * `Mob.defenseSkill()` zeroes its defense against (GuidingLight's own guaranteed hit).
+ */
+export function isForcedHit(a: {
+	chargedShotThrow: boolean; heroSpinning: boolean; abilityForceHit: boolean; crossbowMeleeWithShot: boolean; illuminatedGuaranteed: boolean;
+}): boolean {
+	return a.chargedShotThrow || a.heroSpinning || a.abilityForceHit || a.crossbowMeleeWithShot || a.illuminatedGuaranteed;
+}

@@ -1,6 +1,6 @@
 // Pins `simulation/attackGates.ts` (the extracted pre-roll gates of `Char.attack()`) and that the scene delegates to it. Run through `npm run test:gates`.
 import { readFileSync } from 'node:fs';
-import { attackGate } from '../src/simulation/attackGates';
+import { attackGate, isForcedHit, isSurpriseAttack } from '../src/simulation/attackGates';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
@@ -13,8 +13,15 @@ check('Yog is gated only while a fist lives, and the fist guard only for a YogFi
 check('the thunks run lazily: a plain mob reads neither guard', attackGate({ kind: 'rat', buffs: {} }, never) === null);
 check('a neutral pylon is inert, an active one is not', attackGate({ kind: 'pylon', buffs: {}, pylonActive: false }, never) === 'pylonInert' && attackGate({ kind: 'pylon', buffs: {}, pylonActive: true }, never) === null);
 check('a supercharged DM-300 ignores the attack, an ordinary one does not', attackGate({ kind: 'dm300', buffs: {}, dmSupercharged: true }, never) === 'dm300Supercharged' && attackGate({ kind: 'dm300', buffs: {} }, never) === null);
+const base = { attackerIsHero: true, canSurprise: true, defenderSleeping: false, defenderIsHero: false, defenderSeesHero: true, attackerInvisible: false };
+check('surprise needs a hero attacker that canSurpriseAttack(), then a sleeping or unaware target or an invisible attacker', !isSurpriseAttack(base)
+	&& isSurpriseAttack({ ...base, defenderSleeping: true }) && isSurpriseAttack({ ...base, defenderSeesHero: false }) && isSurpriseAttack({ ...base, attackerInvisible: true })
+	&& !isSurpriseAttack({ ...base, defenderSleeping: true, attackerIsHero: false }) && !isSurpriseAttack({ ...base, defenderSleeping: true, canSurprise: false }));
+check('a hero target never counts as unaware, only as asleep or via invisibility', !isSurpriseAttack({ ...base, defenderIsHero: true, defenderSeesHero: false }) && isSurpriseAttack({ ...base, defenderIsHero: true, defenderSleeping: true }));
+const none = { chargedShotThrow: false, heroSpinning: false, abilityForceHit: false, crossbowMeleeWithShot: false, illuminatedGuaranteed: false };
+check('forced hits: each of the five sources alone forces a hit, none forces nothing', !isForcedHit(none) && (Object.keys(none) as (keyof typeof none)[]).every((key) => isForcedHit({ ...none, [key]: true })));
 const scene = readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8');
-check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
+check('the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left', /runAttackGate\(defender, \{ yogShielded:/.test(scene) && /isSurpriseAttack\(\{/.test(scene) && /isForcedHit\(\{/.test(scene) && !/defender\.kind === 'pylon' && !defender\.pylonActive/.test(scene) && !/defender\.kind === 'dm300' && defender\.dmSupercharged\) \{/.test(scene));
 const adapter = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
 check('the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle', /kind: 'attack-gate'; defender: GateDefender; checksId: number/.test(adapter) && /case 'attack-gate':[\s\S]*?attackGate\(command\.defender, checks\)/.test(adapter) && /gateChecks\.delete\(checksId\)/.test(adapter));
 
