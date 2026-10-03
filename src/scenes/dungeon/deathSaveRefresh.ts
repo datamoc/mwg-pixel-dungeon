@@ -778,10 +778,10 @@ export const deathSaveRefreshMethods = {
 				this.spawnGroundItem('seed', creature.x, creature.y, sourceInventoryItem('seed', 'Rotberry', (kind) => this.newItemInstanceId(kind)));
 			}
 		}
-		//YogDzewa.processFistDeath(): the last fist's death at phase 4 opens phase 5 (hope
-		//yell, a -15 minion-burst debt that 	akeYogTurn`'s summon loop spends down over the
-		//following turns, and `BossHealthBar.bleed(true)` - a bar flag, latched here, not
-		//damage over time).
+		//YogFist.die() -> YogDzewa.processFistDeath(): the last fist's death at phase 4
+		//opens phase 5 (hope yell, a -15 minion-burst debt that `takeYogTurn`'s summon loop
+		//spends down over the following turns, and `BossHealthBar.bleed(true)` - a bar flag,
+		//latched here, not damage over time; YogDzewa.java / YogFist.java, tag v3.3.8).
 		if (creature.kind === 'yogFist') {
 			const yog = this.creatures.find((c) => c.kind === 'yog' && c.hp > 0);
 			const liveFists = this.creatures.filter((c) => c.kind === 'yogFist' && c.hp > 0).length;
