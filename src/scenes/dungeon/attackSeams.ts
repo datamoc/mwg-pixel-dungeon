@@ -324,13 +324,12 @@ export const attackSeamMethods = {
 	},
 
 	/**
-	 * T61 slice 8: the landed-hit prelude of `attack()` - the hit cue, the rogue
+	 * T61 slice 8: the landed-hit prelude of `attack()` - the rogue
 	 * surprise bonus, the Corrupting conversion, and the illuminated consume with
 	 * Searing Light. Verbatim move; runs after the glyph seam, before the defender
 	 * damage curves, exactly where it did inline.
 	 */
 	openLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, surprise: boolean, damage: number): number {
-		runState.audio.cue('hit', 0.6);
 		if (attacker.isHero && this.heroClass === 'rogue' && surprise) {
 			damage += (this.subclass() === 'assassin' ? 4 : 2) + assassinReachBonus(this.subclass(), this.talentRank('assassins_reach'));
 			this.awardBadge('surprises');
@@ -837,6 +836,8 @@ export const attackSeamMethods = {
 		return delegatedDone;
 	},
 	presentLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, surprise: boolean, subject: string, object: string, damage: number): void {
+		//The hit cue is pure audio, so it lives with the rest of the hit presentation (it used to open `openLandedHit`; no resolution step reads it).
+		runState.audio.cue('hit', 0.6);
  		// FrostImbue.proc(): a surviving enemy hit receives Chill for two turns. The compact
  		// status model uses the same short-duration movement/turn lock as the closest Chill hook.
  		if (attacker === this.hero && this.hero.buffs['frostImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC && !buffBlocked(defender, 'cripple')) {
