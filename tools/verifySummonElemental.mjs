@@ -13,6 +13,8 @@ import { readSceneSource } from './sceneSource.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const scene = readSceneSource();
 const beacon = readFileSync(join(root, 'src/items/beacon.ts'), 'utf8').replace(/\r\n/g, '\n');
+const saveSource = readFileSync(join(root, 'src/scenes/dungeon/deathSaveRefresh.ts'), 'utf8');
+const loadSource = readFileSync(join(root, 'src/scenes/dungeon/panelsSingleUse.ts'), 'utf8');
 
 // Spawn candidates are the eight neighbours that are passable, not chasm and unoccupied.
 // Java (`onCast`) filters `passable` and unoccupied only; CHASM carries no PASSABLE flag
@@ -79,6 +81,12 @@ assert.match(scene,
 assert.match(scene,
 	/bag\.remove\(pick\.id, 1, pick\.instanceId\);[\s\S]{0,80}?spell\.imbuedElement = type;/,
 	'imbue consumes the picked unit into the spell');
+assert.match(saveSource,
+	/imbuedElement: item\.id === 'summonElemental'[\s\S]{0,220}?\)\.imbuedElement : undefined,/,
+	'run saves the imbued element on each SummonElemental spell instance');
+assert.match(loadSource,
+	/item\.id === 'summonElemental' && source\?\.imbuedElement !== undefined[\s\S]{0,180}?\.imbuedElement = source\.imbuedElement;/,
+	'run load restores the saved element onto its SummonElemental spell instance');
 
 // `Talent.onScrollUsed`: the chance roll gates everything; a Mage with Inscribed Power
 // resets the shared pool raise-only to factor*(1+rank); a Rogue with Inscribed Stealth
@@ -101,5 +109,18 @@ assert.match(scene,
 assert.match(scene,
 	/scrollEmpowerCharges > 0 \? EMPOWERING_SCROLLS_BONUS : 0[\s\S]{0,200}?scrollEmpowerCharges > 0 \? 2 : 0[\s\S]{0,400}?if \(this\.scrollEmpowerCharges > 0\) this\.scrollEmpowerCharges--;/,
 	'empowered zaps spend one charge with both talent bonuses gated on it');
+
+// Persistence: Java keeps `summonClass` on the spell across save/load (`SUMMON_CLASS`).
+// The imbue rides the `bagSources` side channel like the spare-wand trio: the envelope
+// declares it, the save writes it for the spell only, the load restores it onto the spell.
+assert.match(scene,
+	/imbuedElement\?: 'fire' \| 'frost' \| 'shock' \| 'chaos'/,
+	'the envelope declares the imbue');
+assert.match(scene,
+	/imbuedElement: item\.id === 'summonElemental' \?/,
+	'the save writes the imbue for the spell');
+assert.match(scene,
+	/if \(item\.id === 'summonElemental' && source\?\.imbuedElement !== undefined\)/,
+	'the load restores the imbue onto the spell');
 
 console.log('verifySummonElemental: all R003 flow pins hold');

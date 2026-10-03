@@ -451,6 +451,7 @@ export const panelsSingleUseMethods = {
 				if (source?.returnY !== undefined) beacon.returnY = source.returnY;
 				if (source?.missileSet !== undefined) (item as typeof item & { missileSet?: string }).missileSet = source.missileSet;
 				if (source?.tippedSeed !== undefined) (item as typeof item & { tippedSeed?: string }).tippedSeed = source.tippedSeed;
+				if (item.id === 'summonElemental' && source?.imbuedElement !== undefined) (item as typeof item & { imbuedElement?: SaveShape['bag'][number]['imbuedElement'] }).imbuedElement = source.imbuedElement;
 				//`HolyTome` charge/exp/level (see the save site's comment); only the tome
 				//reads these back, so a horn's `charge` saved under the same key is ignored.
 				if (item.id === 'holyTome') {

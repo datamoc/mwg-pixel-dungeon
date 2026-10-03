@@ -1671,6 +1671,9 @@ export const deathSaveRefreshMethods = {
 				returnY: (item as typeof item & { returnY?: number }).returnY,
 				missileSet: (item as typeof item & { missileSet?: string }).missileSet,
 				tippedSeed: (item as typeof item & { tippedSeed?: string }).tippedSeed,
+				//`SummonElemental.SUMMON_CLASS` (`SummonElemental.java`, tag `v3.3.8`):
+				//the framework's item serializer omits this undeclared spell field.
+				imbuedElement: item.id === 'summonElemental' ? (item as typeof item & { imbuedElement?: SaveShape['bag'][number]['imbuedElement'] }).imbuedElement : undefined,
 				//`Blandfruit.storeInBundle()` (`POTIONATTRIB`, tag `v3.3.8`): the
 				//cooked fruit's imbued potion rides the same side channel (the framework
 				//inventory serializes only declared fields).
