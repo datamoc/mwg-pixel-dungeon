@@ -54,5 +54,7 @@ check('attack() presents its swing and misses through the seams', /this\.present
 
 check('attack() opens a landed hit through openLandedHit (no inline combo/Corrupting/Searing Light)', /damage = this\.openLandedHit\(attacker, defender, gearAttacker, surprise, damage\)/.test(scene) && !/searingLightBonus\(/.test(scene) && !/port\.log\.gladiatorcombo/.test(scene));
 
+check('attack() routes post-curve absorbs and the hero defense chain through the seams', /damage = this\.applyPostCurveAbsorbs\(attacker, defender, damage\)/.test(scene) && /this\.applyHeroDefense\(attacker, defender, damage\)/.test(scene) && !/absorbEarthrootArmor\(/.test(scene) && !/applyCapeOfThornsProc\(/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

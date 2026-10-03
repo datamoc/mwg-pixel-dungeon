@@ -2011,7 +2011,8 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		const combat = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
 		assert.ok(pool.includes("phantom ? 'phantomPiranha' : 'piranha'"), 'pool rooms instantiate the rolled variant');
 		assert.ok(aquarium.includes("phantom ? 'phantomPiranha' : 'piranha'"), 'aquariums instantiate the rolled variant');
-		assert.ok(combat.includes("defender.kind === 'phantomPiranha'"), 'remote damage reads the variant');
+		const seams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
+		assert.ok(seams.includes("defender.kind === 'phantomPiranha'") && combat.includes('this.isPhantomRemoteHit(attacker, defender)'), 'remote damage reads the variant');
 		assert.ok(combat.includes('phantomPiranhaTeleport'), 'live variants teleport after surviving remote damage');
 		const blasts = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
 		const environment = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');

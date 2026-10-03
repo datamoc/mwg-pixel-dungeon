@@ -38,9 +38,7 @@ import { spiritHawkDodges } from '../../simulation/huntressAbilities';
 import { combinedLethalityTest, exposeWeaknessDuration, feignedRetreatHaste } from '../../simulation/duelistAbilities';
 import { mobOnHit } from '../mobOnHit';
 import { spawnTrapSpecks } from '../../ui/effectBursts';
-import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { getCurse } from '../../items/itemCurses';
-import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { canSurpriseAttack } from '../../items/strReq';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
 import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, electricDamageHalved, fieryElementalSourceDamage, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
@@ -484,65 +482,14 @@ export const combatResolutionMethods: Record<string, any> = {
 		//landed hit while pumped (dead code in practice: `damageRoll()` already
 		//consumed the pump by proc time), and Java never interrupts the charge on
 		//damage. The shake told a lie, so it is gone rather than moved.
-		//`Char.attack()`'s "friendly endure": the hero's own banked counter-attack adds to each
-		//landed hit until the tracker's `hitsLeft` runs out (`EndureTracker.damageFactor`). Java
-		//adds it before the armor subtraction; this port's `damage` is already net of armor by this
-		//point, so the bonus lands a little harder here than in Java - the same stated placement
-		//difference as the reduction half. See `consumeEndureBonus`.
-		if (attacker === this.hero && this.endureHits > 0 && damage > 0) damage = this.consumeEndureBonus(damage);
-		//`Char.defenseProc()`'s `Earthroot.Armor` half for a mob defender: the pool absorbs
-		//`min(damage, earthrootBlocking())` of every landed attack hit and detaches on
-		//exhaustion or once its owner has left the grant cell (see `absorbEarthrootArmor`).
-		//Java runs this pre-armor; this port's damage is already net of armor here, so a hit
-		//burns a little less pool than Java's - the same stated placement as the hero's own
-		//`absorbHeroDamage` half. It still runs before the defender damage curves below,
-		//matching Java's absorb-before-`damage()` order, and wand zaps, bombs, DoTs and traps
-		//never reach `attack()`, so they bypass the pool exactly as Java's direct `damage()`
-		//calls bypass `defenseProc()`.
-		if (!defender.isHero && defender.earthrootArmorLevel !== undefined) {
-			const absorbed = absorbEarthrootArmor(defender.earthrootArmorLevel, damage,
-				this.earthrootBlocking(), this.level.index(defender.x, defender.y) !== defender.earthrootArmorPos);
-			if (absorbed.level === null) {
-				delete defender.earthrootArmorLevel;
-				delete defender.earthrootArmorPos;
-			} else defender.earthrootArmorLevel = absorbed.level;
-			damage = absorbed.damage;
-		}
-		// `PhantomPiranha.damage()` halves damage when its source is not adjacent;
-		// this is after the attack's defense/curve work, matching Java's override
-		// boundary, and it triggers the post-hit relocation while still alive.
-		const phantomRemote = defender.kind === 'phantomPiranha'
-			&& Roguelike.chebyshevDistance(defender, attacker) > 1;
-		if (phantomRemote) damage = Math.round(damage / 2);
+		//Endure counter, mob Earthroot armor and the PhantomPiranha remote half resolve in `applyPostCurveAbsorbs`;
+		//the hero's Skeleton ward cut, ShieldOfLight, CapeOfThorns and absorb chain in `applyHeroDefense`.
+		damage = this.applyPostCurveAbsorbs(attacker, defender, damage);
+		const phantomRemote = this.isPhantomRemoteHit(attacker, defender);
 		const preHp = defender.hp;
-        let capeRetaliation = 0;
-		if (defender.isHero) {
-			//`Skeleton.attackProc()` (tag `v3.3.8`): a skeleton hitting a warded hero deals
-			//2 less on top of the ward's own 1 (the non-Paladin "doubled" amount; the
-			//Paladin's 6 needs the subclass). Placed pre-absorb, where Java's attackProc
-			//sits relative to defenseProc.
-			if (attacker.kind === 'skeleton' && damage > 0 && this.hero.buffs['holyWard'] !== undefined) {
-				damage = Math.max(0, damage - 2);
-			}
-			//`Char.defenseProc()`'s ShieldOfLight half (tag `v3.3.8`): a hit from the
-			//tracked enemy loses `NormalIntRange(min, 2*min)` (`min = 1 + points`),
-			//clamped at zero. The tracker's enemy id rides `shieldOfLightTarget` -
-			//the buff map holds durations only. Placed pre-absorb with the ward line,
-			//where Java's pre-armor `defenseProc` sits relative to `damage()`.
-			if (damage > 0 && this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id) {
-				const [shieldMin, shieldMax] = shieldOfLightRange(this.talentRank('shield_of_light'));
-				damage = Math.max(0, damage - Random.normalRange(shieldMin, shieldMax));
-			}
-			//`Hero.damage()`: `CapeOfThorns.Thorns.proc()` runs before `super.damage()` (the
-			//`Char.damage()` shield-absorption/Tenacity/AntiMagic chain `absorbHeroDamage` models),
-			//so the cape sees the raw incoming hit, not what shields already reduced it to.
-            damage = applyCapeOfThornsProc({
-                bag: this.bag,
-                say: this.say.bind(this),
-                onRetaliate: (deflected) => { capeRetaliation += deflected; },
-            }, damage);
-			damage = this.absorbHeroDamage(damage, false, true);
-		}
+		const heroDefense = this.applyHeroDefense(attacker, defender, damage);
+		damage = heroDefense.damage;
+		const capeRetaliation = heroDefense.capeRetaliation;
 		//`DwarfKing.damage()` (phase 3) and `RustedFist.damage()` both bank every hit into the same
 		//`Viscosity.DeferedDamage` pool the glyph uses instead of losing HP, paying it out on their
 		//own turns. Checked here, before the linked-add split below, so the King's LifeLink share
