@@ -14,6 +14,7 @@ import { bruteRevival, endureBonus, postCurveAbsorbs, type PostCurveInputs, type
 import { advanceBuffs, applyBuff, reigniteBuff, type BuffAppliedEvent, type BuffId, type BuffState } from '../simulation/buffs';
 import { naturalRegenerationTurn, type NaturalRegenerationInput, type NaturalRegenerationResult } from '../simulation/regeneration';
 import { defenseCuts, type DefenseCutInputs } from '../simulation/attackDefenseCuts';
+import { dartTrapDamage } from '../simulation/trapDamage';
 import { heroFallLanding, type FallLanding } from '../simulation/chasmJump';
 import { repulsionDecision, type RepulsionDecision } from '../simulation/attackGlyphs';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
@@ -76,6 +77,7 @@ type Command =
 	| { kind: 'post-curve-absorbs'; inputs: PostCurveInputs }
 	| { kind: 'repulsion-decision'; level: number; procMultiplier: number; randomId: number }
 	| { kind: 'fall-landing'; hp: number; maxHp: number; randomId: number }
+	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
 	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
 
@@ -105,6 +107,7 @@ type Event =
 	| { type: 'post-curve-absorbs-result'; result: PostCurveResult }
 	| { type: 'repulsion-decision-result'; decision: RepulsionDecision }
 	| { type: 'fall-landing-result'; landing: FallLanding }
+	| { type: 'dart-trap-damage-result'; damage: number }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
 	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 
@@ -264,6 +267,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`fall landing random source ${command.randomId} is no longer available`);
 			const landing = heroFallLanding(command.hp, command.maxHp, random);
 			return { state: { last: { type: 'fall-landing-result', landing } }, events: [{ type: 'fall-landing-result', landing }], status: 'ready', cost: null };
+		}
+		case 'dart-trap-damage': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`dart trap random source ${command.randomId} is no longer available`);
+			const damage = dartTrapDamage(command.armor, random);
+			return { state: { last: { type: 'dart-trap-damage-result', damage } }, events: [{ type: 'dart-trap-damage-result', damage }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -521,6 +530,17 @@ export function runFallLanding(hp: number, maxHp: number, random: SimulationRand
 	randomSources.set(randomId, random);
 	try {
 		return (dispatch({ kind: 'fall-landing', hp, maxHp, randomId }) as { type: 'fall-landing-result'; landing: FallLanding }).landing;
+	} finally {
+		randomSources.delete(randomId);
+	}
+}
+
+/** Route the poison/worn dart trap's hit damage (`simulation/trapDamage.ts` `dartTrapDamage`) through the shared runtime - the T60 migration's twenty-ninth command type. The random source stays behind a numeric handle. */
+export function runDartTrapDamage(armor: readonly [number, number], random: SimulationRandom): number {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'dart-trap-damage', armor: [armor[0], armor[1]], randomId }) as { type: 'dart-trap-damage-result'; damage: number }).damage;
 	} finally {
 		randomSources.delete(randomId);
 	}

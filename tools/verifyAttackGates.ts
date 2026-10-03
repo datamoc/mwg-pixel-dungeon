@@ -7,6 +7,7 @@ import { preparationCanKo } from '../src/simulation/preparation';
 import { defenderGlyphDecision, repulsionDecision } from '../src/simulation/attackGlyphs';
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
 import { heroFallLanding } from '../src/simulation/chasmJump';
+import { dartTrapDamage } from '../src/simulation/trapDamage';
 import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs, soakPools } from '../src/simulation/attackSoaks';
 import { stoneGlyphReduction } from '../src/simulation/combat';
 
@@ -128,6 +129,9 @@ check('Repulsion is dispatched through the shared runtime and the seam keeps no 
 
 check('heroFallLanding: damage is max(HP/2, NormalIntRange(HP/2, HT/4)) and the bleed round(HT / (6 + 6 HP/HT)), both from the HP at landing, with a single draw', (() => { const draws: [number, number][] = []; const r = (v: number) => ({ float: () => 0, normalRange: (a: number, b: number) => { draws.push([a, b]); return v; }, range: () => 0, int: () => 0, chance: () => true }); const a = heroFallLanding(40, 40, r(3)); const b = heroFallLanding(40, 40, r(30)); const c = heroFallLanding(10, 40, r(1)); return a.damage === 20 && b.damage === 30 && a.bleedAmount === Math.round(40 / 12) && c.damage === 5 && c.bleedAmount === Math.round(40 / (6 + 6 * 0.25)) && draws.length === 3 && draws[0]![0] === 20 && draws[0]![1] === 10; })());
 check('the chasm landing is dispatched through the shared runtime and the scene keeps no inline formula', /kind: 'fall-landing'/.test(adapter) && (() => { const h = readFileSync('src/scenes/dungeon/actorTurnsHazards.ts', 'utf8'); return /runFallLanding\(this\.hero\.hp, this\.hero\.maxHp, simulationRandom\)/.test(h) && !/6 \+ 6 \* \(this\.hero\.hp/.test(h); })());
+
+check('dartTrapDamage: NormalIntRange(4, 8) minus the full armor roll, floored at 0, dart drawn before armor', (() => { const order: string[] = []; const mk = (dart: number, arm: number) => ({ float: () => 0, normalRange: (a: number, b: number) => { order.push(a === 4 && b === 8 ? 'dart' : 'armor'); return a === 4 && b === 8 ? dart : arm; }, range: () => 0, int: () => 0, chance: () => true }); return dartTrapDamage([2, 5], mk(7, 3)) === 4 && dartTrapDamage([2, 5], mk(5, 9)) === 0 && order.slice(0, 2).join() === 'dart,armor'; })());
+check('the dart trap damage is dispatched through the shared runtime at all four sites (hero and mob, poison and worn)', /kind: 'dart-trap-damage'/.test(adapter) && (() => { const t = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8'); return (t.match(/runDartTrapDamage\(/g) ?? []).length === 4 && !/Random\.normalRange\(4, 8\) - Random/.test(t); })());
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

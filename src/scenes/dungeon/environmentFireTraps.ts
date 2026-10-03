@@ -1,3 +1,5 @@
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runDartTrapDamage } from '../../adapters/gameSimulation';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
 import { placeCharacterArt } from '../../ui/characterPlacement';
@@ -1586,7 +1588,7 @@ export const environmentFireTrapsMethods = {
 			//`PoisonDartTrap.activate()` (tag `v3.3.8`): 4-8 minus a full `drRoll()`, plus
 			//depth-scaled poison. The old roll skipped armor entirely, which is why darts
 			//hit the early cloth hero so hard.
-			let damage = Math.max(0, Random.normalRange(4, 8) - Random.normalRange(this.hero.armor[0], this.hero.armor[1]));
+			let damage = runDartTrapDamage(this.hero.armor, simulationRandom);
 			//Hero half of `PoisonDartTrap` -> `Char.damage()`: shared dispatch (absorb, HP write, floater);
 			//`deferKill` leaves the one tail `kill` below, so the hero cannot die twice.
 			const dartBefore = this.hero.hp;
@@ -1609,7 +1611,7 @@ export const environmentFireTrapsMethods = {
 			//WornDartTrap (WornDartTrap.java, tag 3.3.8) is the poison dart's weak
 			//sibling: the same 4-8-minus-armor dart with no poison, and the only trap
 			//depth 1 knows (SewerLevel.trapClasses()).
-			let damage = Math.max(0, Random.normalRange(4, 8) - Random.normalRange(this.hero.armor[0], this.hero.armor[1]));
+			let damage = runDartTrapDamage(this.hero.armor, simulationRandom);
 			const wornBefore = this.hero.hp;
 			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
 			damage = wornBefore - this.hero.hp;
@@ -2342,7 +2344,7 @@ export const environmentFireTrapsMethods = {
 				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
 			}
 		} else if (kind === 'poisonDart' || kind === 'tenguDart') {
-			const damage = Math.max(0, Random.normalRange(4, 8) - Random.normalRange(monster.armor[0], monster.armor[1]));
+			const damage = runDartTrapDamage(monster.armor, simulationRandom);
 			this.markHazardMob(monster);
 			//`Char.damage()` through the shared dispatch (T63): Java's caller already
 			//rolled `drRoll()` (`PoisonDartTrap.java` 137), and aura/Doom/shields/hooks
@@ -2362,7 +2364,7 @@ export const environmentFireTrapsMethods = {
 			reigniteBuff(monster, 'poison', poisonAmount);
 		} else if (kind === 'wornDart') {
 			//Same dart as poisonDart above, minus the poison, like Java's WornDartTrap.
-			const damage = Math.max(0, Random.normalRange(4, 8) - Random.normalRange(monster.armor[0], monster.armor[1]));
+			const damage = runDartTrapDamage(monster.armor, simulationRandom);
 			this.markHazardMob(monster);
 			//`Char.damage()` through the shared dispatch (`WornDartTrap.java` 115 rolls
 			//the `drRoll()` at the caller, hence `pierceArmor`).
