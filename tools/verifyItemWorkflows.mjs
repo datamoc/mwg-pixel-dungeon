@@ -1897,7 +1897,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.weaponReward, 'armor');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.doubleBomb, 'bomb');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.brokenSeal, 'brokenSeal');
-	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 50, 'ground-kind alias count (torch has its alias row; skeletonkey and the new authored alias are included; +18 for the seventeen trinkets and the catalyst)');
+	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 51, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst)');
 	assert.equal(MWL_ITEM_NAME_KEYS.weaponReward, 'port.name.questweapon');
 	assert.equal(MWL_ITEM_NAME_KEYS.sandBag, 'items.artifacts.timekeepershourglass$sandbag.name');
 	assert.equal(MWL_GROUND_ITEM_NAME_KEYS.bomb, 'items.bombs.bomb.name');
@@ -1968,7 +1968,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 		'TrapMechanism', 'MimicTooth', 'WondrousResin', 'EyeOfNewt', 'SaltCube', 'VialOfBlood', 'ShardOfOblivion', 'ChaoticCenser',
 		'FerretTuft', 'CrackedSpyglass', 'TrinketCatalyst',
 		'Bomb', 'DoubleBomb', 'CorpseDust', 'CeremonialCandle', 'Embers', 'Ankh', 'Stylus',
-		'BrokenSeal', 'Honeypot', 'Alchemize', 'Bag', 'SandBag', 'Torch',
+		'BrokenSeal', 'Honeypot', 'ShatteredPot', 'Alchemize', 'Bag', 'SandBag', 'Torch',
 	], 'special inventory identities stay authored in MWL');
 	// ringModifiers.ts derives RING_DEFS from rings.mwl's authored add: level/multiply: BASE^level
 	// effects rather than hand-copying their numbers - this pins the resulting formulas to the
@@ -3852,7 +3852,7 @@ function infusionDrive(kind, overrides = {}, pickIndex = 0) {
 // neighbour with the occupant as suspect; no free cell keeps the pot.
 const { useHoneypotFlow } = require('./items/honeypot.js');
 function potDrive(overrides = {}) {
-	const flags = { aim: null, consumed: 0, bees: [], turns: 0, pending: overrides.pending ?? null };
+	const flags = { aim: null, consumed: 0, bees: [], shatteredPots: [], turns: 0, pending: overrides.pending ?? null };
 	const creatures = overrides.creatures ?? {};
 	const freeCells = overrides.freeCells;
 	const ctx = {
@@ -3865,6 +3865,7 @@ function potDrive(overrides = {}) {
 		occupantAt: (x, y) => creatures[`${x},${y}`] ?? null,
 		isSpawnFree: (x, y) => freeCells ? freeCells.has(`${x},${y}`) : true,
 		releaseBee: (at, potPos, holderId) => { flags.bees.push({ at, potPos, holderId }); },
+		leaveShatteredPot: (at, collectedByHero) => { flags.shatteredPots.push({ at, collectedByHero }); },
 		spendTurn: () => { flags.turns++; },
 		...overrides.ctx,
 	};
@@ -3882,20 +3883,28 @@ function potDrive(overrides = {}) {
 	d.flags.aim.onConfirm({ x: 5, y: 5 });
 	assert.equal(d.flags.pending, null, 'the pending cell clears');
 	assert.deepEqual(d.flags.bees, [{ at: { x: 5, y: 5 }, potPos: { x: 5, y: 5 }, holderId: null }], 'empty cells break ownerless');
+	assert.deepEqual(d.flags.shatteredPots, [{ at: { x: 5, y: 5 }, collectedByHero: false }], 'an empty-cell throw leaves a ShatteredPot on the floor');
 	assert.equal(d.flags.consumed, 1, 'detaching one pot');
 	assert.equal(d.flags.turns, 1, 'and spending the turn');
 	const held = potDrive({ creatures: { '5,5': { id: 'r1' } }, freeCells: new Set(['6,5']) });
 	useHoneypotFlow(held.ctx);
 	held.flags.aim.onConfirm({ x: 5, y: 5 });
 	assert.deepEqual(held.flags.bees, [{ at: { x: 6, y: 5 }, potPos: { x: 5, y: 5 }, holderId: 'r1' }], 'the bee sidesteps but anchors at the shattered pot, suspecting the rat');
+	assert.deepEqual(held.flags.shatteredPots, [{ at: { x: 5, y: 5 }, collectedByHero: false }], 'a rat-held pot lands at the original target cell');
 	const npc = potDrive({ creatures: { '5,5': { id: 'g1', isNPC: true } }, freeCells: new Set(['6,5']) });
 	useHoneypotFlow(npc.ctx);
 	npc.flags.aim.onConfirm({ x: 5, y: 5 });
 	assert.deepEqual(npc.flags.bees, [{ at: { x: 6, y: 5 }, potPos: { x: 5, y: 5 }, holderId: null }], 'NPC occupants pin no holder');
+	assert.deepEqual(npc.flags.shatteredPots, [{ at: { x: 5, y: 5 }, collectedByHero: false }], 'NPC-held pots still leave their shattered item at the target');
+	const heroHeld = potDrive({ creatures: { '5,5': { id: 'hero', isHero: true } }, freeCells: new Set(['6,5']) });
+	useHoneypotFlow(heroHeld.ctx);
+	heroHeld.flags.aim.onConfirm({ x: 5, y: 5 });
+	assert.deepEqual(heroHeld.flags.shatteredPots, [{ at: { x: 5, y: 5 }, collectedByHero: true }], 'the hero collects the ShatteredPot immediately');
 	const stuck = potDrive({ creatures: { '5,5': { id: 'r1' } }, freeCells: new Set() });
 	useHoneypotFlow(stuck.ctx);
 	stuck.flags.aim.onConfirm({ x: 5, y: 5 });
 	assert.deepEqual(stuck.flags.bees, [], 'no free cell means no bee');
+	assert.deepEqual(stuck.flags.shatteredPots, [], 'a pot that cannot shatter leaves no ShatteredPot');
 	assert.equal(stuck.flags.consumed, 0, 'and the pot stays');
 	assert.equal(stuck.flags.turns, 0, 'spending nothing');
 	const preset = potDrive({ pending: { x: 5, y: 5 } });
