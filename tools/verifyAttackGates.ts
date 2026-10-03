@@ -65,5 +65,7 @@ check('attack() runs the boss damage hooks through runBossDamageHooks', /this\.r
 const seamsSrc = readFileSync('src/scenes/dungeon/attackSeams.ts', 'utf8');
 check('attack() resolves death through the seam, which feeds Combo.hit(); a missed blow meets the Parry window; no every-third-hit stand-in', /return this\.resolveAttackDeath\(attacker, defender, damage, preHp, heroExecuted, capeRetaliation\)/.test(scene) && /this\.comboParried\(attacker\)/.test(scene) && /this\.comboHit\(defender\)/.test(seamsSrc) && !/gladiatorcombo/.test(seamsSrc + scene) && !/cleaveComboSeed/.test(seamsSrc + scene));
 
+check('attack() runs the post-hit riders through runHitRiders', /this\.runHitRiders\(attacker, defender, damage, charmedForTarget, cloneDefenderGate\)/.test(scene) && !/statueEnchantProc\(/.test(scene) && !/repulsionProcChance\(/.test(scene));
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

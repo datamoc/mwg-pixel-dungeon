@@ -221,7 +221,7 @@ export function verifyArmorAbilities(require, check) {
 		//Stone's damage cut runs in `applyDefenderGlyphProcs` (attackSeams.ts) since the block left `attack()` (BACKLOG B7).
 		const seamSource = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
 		assert.ok(seamSource.includes("this.trinityBodyGlyphIs('stone')"), 'Stone uses Trinity glyph dispatch');
-		assert.ok(combat.includes("this.trinityBodyGlyphIs('repulsion')"), 'Repulsion uses Trinity glyph dispatch');
+		assert.ok(seamSource.includes("this.trinityBodyGlyphIs('repulsion')"), 'Repulsion uses Trinity glyph dispatch');
 		assert.ok(combat.includes("this.trinityBodyGlyphIs('antimagic')"), 'AntiMagic uses Trinity glyph dispatch');
 		assert.ok(combat.includes("this.trinityBodyGlyphIs('viscosity')"), 'Viscosity uses Trinity glyph dispatch');
 		assert.match(combat, /armorProcMultiplier\(this: DungeonScene, defender: Creature\): number \{[\s\S]*?const arcana = [\s\S]*?ringArcanaMultiplier\([\s\S]*?return arcana \+ auraProcBonus/,
