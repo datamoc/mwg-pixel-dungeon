@@ -101,10 +101,10 @@ export function verifyCombat(require, check) {
 		assert.deepEqual(advanced, { buffs: { doom: 9999 }, damage: 0 });
 		//R026: `Bleeding.act()`'s splash is drawn from the tick's own `round(level)` (`advanceBuffs().bleed`), separate from the combined DoT total.
 		const bleedTicks = [];
-		const bleeding = advanceBuffs({ bleeding: 8, poison: 6 }, { int: () => 1, normalRange: () => 6.4 }, 0, false, (tick) => bleedTicks.push(tick));
+		const bleeding = advanceBuffs({ bleeding: 8, poison: 6 }, { int: () => 1, float: (max) => 0.5 * max }, 0, false, (tick) => bleedTicks.push(tick));
 		assert.deepEqual(bleedTicks, [6], 'the bleed share is round(NormalFloat(level/2, level))');
 		assert.equal(bleeding.damage, 6 + 3, 'poison (6/3+1 = 3) adds to the same combined total but not to the splash');
-		assert.equal(bleeding.buffs.bleeding, 6.4, 'the redrawn intensity is kept');
+		assert.equal(bleeding.buffs.bleeding, 6, 'the redrawn float intensity is kept (4 + (2+2)/2)');
 		advanceBuffs({ poison: 6 }, { int: () => 1 }, 0, false, (tick) => bleedTicks.push(tick));
 		assert.deepEqual(bleedTicks, [6], 'no bleeding, no splash');
 		const bleedSource = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
@@ -160,14 +160,15 @@ export function verifyCombat(require, check) {
 		}
 	});
 	check('Burning rolls Java\'s depth-scaled range and reignites rather than resetting', () => {
-		// `Burning.act()` is `Random.NormalIntRange(1, 3 + Dungeon.scalingDepth()/4)` - an
-		// inclusive range, so the exclusive bound this port's `int` takes is `4 + depth/4`
-		const bounds = [];
-		const spy = { int: (low, high) => { bounds.push([low, high]); return low; }, normalRange: () => 0, float: () => 0 };
-		advanceBuffs({ burning: 5 }, spy, 0);
-		advanceBuffs({ burning: 5 }, spy, 12);
-		advanceBuffs({ burning: 5 }, spy);
-		assert.deepEqual(bounds, [[1, 4], [1, 7], [1, 4]]);
+		// `Burning.act()` is `Random.NormalIntRange(1, 3 + Dungeon.scalingDepth()/4)`: two
+		// `Float()` draws averaged over the inclusive range - never a uniform `int()` or
+		// an integer-triangular `normalRange()`, so both throw if the roll regresses.
+		const draws = [];
+		const half = { int: () => { throw new Error('uniform draw'); }, normalRange: () => { throw new Error('triangular draw'); }, float: (max) => { draws.push(max); return 0.5; } };
+		// float() 0.5 twice: 1 + trunc(max/2) - depth 0 sees max 3, depth 12 sees max 6.
+		assert.equal(advanceBuffs({ burning: 5 }, half, 0).damage, 2);
+		assert.equal(advanceBuffs({ burning: 5 }, half, 12).damage, 4);
+		assert.deepEqual(draws, [1, 1, 1, 1], 'two Float() draws per tick');
 		// `Burning.reignite(ch, duration)` raises the clock only when it is shorter
 		assert.deepEqual(reigniteBuff({ burning: 2 }, 'burning', 8).buffs, { burning: 8 });
 		assert.deepEqual(reigniteBuff({ burning: 9 }, 'burning', 4).buffs, { burning: 9 });
@@ -198,15 +199,15 @@ export function verifyCombat(require, check) {
 		rollDamage(attacker, defender, random);
 		advanceBuffs({ poison: 1, burning: 1 }, random, 0);
 		// poison draws no RNG - `(int)(left/3)+1`, hence 1 at duration 1 - and Burning's
-		// depth-scaled `NormalIntRange(1, 3 + scalingDepth/4)` is `int(1, 4)` at depth 0.
+		// depth-scaled `NormalIntRange(1, 3 + scalingDepth/4)` is two `float(1)` draws averaged.
 		// Since T55 slice 2 the armor pair leads (Java's `Char.attack()` rolls dr at :386
 		// before the damage roll at 404-412): always-on barkskin `NormalIntRange(0, 0)`,
 		// then armor, then damage plus the excess-STR bonus.
 		assert.deepEqual(calls, [['float', 10], ['float', 5], ['normalRange', 0, 0],
-			['normalRange', 0, 3], ['normalRange', 2, 8], ['range', 0, 3], ['int', 1, 4]]);
+			['normalRange', 0, 3], ['normalRange', 2, 8], ['range', 0, 3], ['float', 1], ['float', 1]]);
 		calls.length = 0;
 		advanceBuffs({ burning: 1 }, random, 16);
-		assert.deepEqual(calls, [['int', 1, 8]], 'and the bound grows with depth');
+		assert.deepEqual(calls, [['float', 1], ['float', 1]], 'the draws carry no bound; depth rides burnMax, pinned above');
 	});
 	check('Goo tracks the half-HP boundary live; Brute keys off its one-time rage flag, not HP', () => {
 		assert.deepEqual(liveStats(base({ kind: 'goo', hp: 11 })), { accuracy: 10, evasion: 8, damage: [1, 8] });
@@ -322,9 +323,9 @@ export function verifyCombat(require, check) {
 	check('undefined buffs neither tick nor draw; zero-duration buffs still damage then expire', () => {
 		const original = freeze({ roots: undefined, burning: 0 });
 		let draws = 0;
-		const result = advanceBuffs(original, { int: () => { draws++; return 2; } });
-		assert.equal(draws, 1);
-		assert.deepEqual(result, { buffs: { roots: undefined }, damage: 2 });
+		const result = advanceBuffs(original, { int: () => { draws++; return 2; }, float: () => { draws++; return 0; } });
+		assert.equal(draws, 2, 'a zero-duration burn still ticks once, via two Float() draws');
+		assert.deepEqual(result, { buffs: { roots: undefined }, damage: 1 });
 	});
 	check('Burning removes Chill on attachment and on every damage tick', () => {
 		const creature = { buffs: { chill: 4 } };
@@ -333,7 +334,7 @@ export function verifyCombat(require, check) {
 		const reignited = { buffs: { chill: 4 } };
 		facade.reigniteBuff(reignited, 'burning');
 		assert.equal(reignited.buffs.chill, undefined, 'fresh Burning created through reignite also extinguishes Chill');
-		const tick = advanceBuffs({ burning: 4, chill: 3 }, { int: () => 1 });
+		const tick = advanceBuffs({ burning: 4, chill: 3 }, { int: () => 1, float: () => 0 });
 		assert.equal(tick.buffs.chill, undefined, 'a burn tick extinguishes Chill applied after attachment');
 		assert.equal(tick.buffs.burningActed, 1);
 	});

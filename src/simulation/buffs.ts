@@ -322,7 +322,12 @@ export function advanceBuffs(previous: Readonly<BuffState>, random: SimulationRa
 		if (id === 'burning') {
 			//`Burning.act()` removes `Chill` before ticking damage (Burning.java:100, tag `v3.3.8`).
 			delete buffs.chill;
-			damage += random.int(1, 4 + Math.floor(scalingDepth / 4));
+			//`Random.NormalIntRange(1, 3 + Dungeon.scalingDepth()/4)` (`Burning.java:99`): two
+			//`Float()` draws averaged over the inclusive range - not the uniform `int()` this
+			//used, which matched the bounds but flattened the distribution and burned one draw
+			//instead of two. float32-vs-float64 can flip the truncation in the last ulp.
+			const burnMax = 3 + Math.floor(scalingDepth / 4);
+			damage += 1 + Math.trunc(((random.float(1) + random.float(1)) * burnMax) / 2);
 			//`Burning.act()` sets acted before damage (`Burning.java`, tag `v3.3.8`).
 			buffs.burningActed = 1;
 		}
@@ -342,7 +347,12 @@ export function advanceBuffs(previous: Readonly<BuffState>, random: SimulationRa
 		//deals round(level), and keeps the new intensity until the next actor turn.
 		if (id === 'magicalSleep') continue;
 		if (id === 'bleeding') {
-			const next = random.normalRange(left / 2, left);
+			//`level = Random.NormalFloat(level/2, level)` (`Bleeding.java:100`, tag `v3.3.8`):
+			//two `Float(span)` draws averaged, and the buff keeps the float until the next tick.
+			//The old integer-triangular `normalRange()` quantized kept levels - and could tick 2
+			//off a level-1 bleed Java caps at `round(1.0) = 1`. Same last-ulp caveat as Burning.
+			const span = left / 2;
+			const next = span + (random.float(span) + random.float(span)) / 2;
 			const tick = Math.round(next);
 			if (tick > 0) { damage += tick; onBleed?.(tick); buffs[id] = next; }
 			else delete buffs[id];
