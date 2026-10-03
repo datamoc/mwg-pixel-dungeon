@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
 import { resolveAttackWeaponAffixes, type WeaponAffixResolution, type WeaponAffixState } from '../simulation/attackWeaponAffixes';
 import { modifyAttackDamage, type AttackModifierState } from '../simulation/attackModifiers';
 import { resolveAttackTalentBonuses, type AttackTalentResolution, type AttackTalentState } from '../simulation/attackTalentBonuses';
@@ -50,7 +51,8 @@ type Command =
 	| { kind: 'attack-flags'; inputs: AttackFlagInputs }
 	| { kind: 'talent-bonuses'; damage: number; state: AttackTalentState; randomId: number }
 	| { kind: 'damage-modifiers'; damage: number; state: AttackModifierState }
-	| { kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number };
+	| { kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number }
+	| { kind: 'glyph-decision'; inputs: DefenderGlyphInputs; randomId: number };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -66,7 +68,8 @@ type Event =
 	| { type: 'attack-flags-result'; flags: AttackFlags }
 	| { type: 'talent-bonuses-result'; resolution: AttackTalentResolution }
 	| { type: 'damage-modifiers-result'; damage: number }
-	| { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution };
+	| { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution }
+	| { type: 'glyph-decision-result'; decision: DefenderGlyphDecision };
 
 interface State { last: Event | null; }
 
@@ -158,6 +161,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`weapon affix random source ${command.randomId} is no longer available`);
 			const resolution = resolveAttackWeaponAffixes(command.damage, command.state, random);
 			return { state: { last: { type: 'weapon-affixes-result', resolution } }, events: [{ type: 'weapon-affixes-result', resolution }], status: 'ready', cost: null };
+		}
+		case 'glyph-decision': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`glyph decision random source ${command.randomId} is no longer available`);
+			const decision = defenderGlyphDecision(command.inputs, random);
+			return { state: { last: { type: 'glyph-decision-result', decision } }, events: [{ type: 'glyph-decision-result', decision }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -312,6 +321,17 @@ export function runWeaponAffixes(damage: number, state: WeaponAffixState, random
 	randomSources.set(randomId, random);
 	try {
 		return (dispatch({ kind: 'weapon-affixes', damage, state: { ...state }, randomId }) as { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution }).resolution;
+	} finally {
+		randomSources.delete(randomId);
+	}
+}
+
+/** Route the defender-glyph decisions (`simulation/attackGlyphs.ts`: Stone's cut, Displacement's roll) through the shared runtime - the T60 migration's sixteenth command type. The random source stays behind a numeric handle. */
+export function runGlyphDecision(inputs: DefenderGlyphInputs, random: SimulationRandom): DefenderGlyphDecision {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'glyph-decision', inputs: { ...inputs }, randomId }) as { type: 'glyph-decision-result'; decision: DefenderGlyphDecision }).decision;
 	} finally {
 		randomSources.delete(randomId);
 	}

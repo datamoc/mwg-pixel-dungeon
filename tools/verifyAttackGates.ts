@@ -4,6 +4,8 @@ import { resolveAttackTalentBonuses } from '../src/simulation/attackTalentBonuse
 import { modifyAttackDamage } from '../src/simulation/attackModifiers';
 import { attackGate, daggerSurpriseFraction, daggerSurpriseRange, attackFlags, executeDecision, isForcedHit, isSurpriseAttack, powerAllyAttackFactor } from '../src/simulation/attackGates';
 import { preparationCanKo } from '../src/simulation/preparation';
+import { defenderGlyphDecision } from '../src/simulation/attackGlyphs';
+import { stoneGlyphReduction } from '../src/simulation/combat';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
@@ -90,6 +92,9 @@ check('the hero talent damage chain is dispatched through the shared runtime (th
 check('the pre-armor damage chain is dispatched through the shared runtime', /kind: 'damage-modifiers'; damage: number; state: AttackModifierState/.test(adapter) && /case 'damage-modifiers':[\s\S]*?modifyAttackDamage\(command\.damage, command\.state\)/.test(adapter) && /return runDamageModifiers\(damage, \{/.test(seamsSrc) && !/modifyAttackDamage\(/.test(seamsSrc));
 
 check('the Polarized / Sacrificial / Displacing rolls are dispatched through the shared runtime', /kind: 'weapon-affixes'; damage: number; state: WeaponAffixState; randomId: number/.test(adapter) && /case 'weapon-affixes':[\s\S]*?resolveAttackWeaponAffixes\(command\.damage, command\.state, random\)/.test(adapter) && /runWeaponAffixes\(damage, \{/.test(seamsSrc) && !/resolveAttackWeaponAffixes\(/.test(seamsSrc));
+
+check('defenderGlyphDecision: Stone cuts by ceil(damage x stoneGlyphReduction) only while worn and the hit is positive; Displacement rolls only while worn, in that order', (() => { const draws: number[] = []; const r = { float: () => 0, normalRange: () => 0, range: () => 0, int: () => 0, chance: (p: number) => { draws.push(p); return true; } }; const base = { stone: true, displacement: false, damage: 10, attackerAccuracy: 10, defenderEvasion: 5, procMultiplier: 1 }; const a = defenderGlyphDecision(base, r); const b = defenderGlyphDecision({ ...base, stone: false, displacement: true }, r); const c = defenderGlyphDecision({ ...base, damage: 0 }, r); const d = defenderGlyphDecision({ ...base, stone: false }, r); return a.damage === Math.ceil(10 * stoneGlyphReduction(10, 5, 1)) && !a.displace && b.damage === 10 && b.displace && draws.length === 1 && Math.abs(draws[0]! - 1 / 20) < 1e-9 && c.damage === 0 && !d.displace && d.damage === 10; })());
+check('the defender-glyph decisions are dispatched through the shared runtime and the seam keeps no inline copy', /kind: 'glyph-decision'; inputs: DefenderGlyphInputs; randomId: number/.test(adapter) && /case 'glyph-decision':[\s\S]*?defenderGlyphDecision\(command\.inputs, random\)/.test(adapter) && /runGlyphDecision\(\{/.test(seamsSrc) && !/stoneGlyphReduction\(/.test(seamsSrc) && !/displacementProcChance\(/.test(seamsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

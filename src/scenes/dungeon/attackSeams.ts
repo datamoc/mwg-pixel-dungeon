@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runDamageModifiers, runExecuteDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runDamageModifiers, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -13,7 +13,7 @@ import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
 import { dm300SuperchargeEntry, dm300SuperchargeThreshold } from '../../simulation/dm300Boss';
 import { planShockElementalArc } from '../../simulation/shockArc';
-import { displacementProcChance, repulsionProcChance } from '../../simulation/combat';
+import { repulsionProcChance } from '../../simulation/combat';
 import { UNSTABLE_DELEGATES } from '../../items/itemAffixes';
 import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
@@ -29,7 +29,7 @@ import { mobOnHit } from '../mobOnHit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, stoneGlyphReduction, type Creature } from '../../combat';
+import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
 import { absorbCreatureShields } from '../../simulation/allyShields';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
 import { powerOfManyDamageFactor } from '../../simulation/clericSpells';
@@ -270,12 +270,22 @@ export const attackSeamMethods = {
 	 * `attack()` directly; the call site honors it at the same point.
 	 */
 	applyDefenderGlyphProcs(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, cloneDefenderGate: boolean, damage: number): { damage: number; consumed: boolean } {
-		if ((defender.isHero || cloneDefenderGate) && ((this.armorGlyphActive(defender) && this.armorGlyph === 'stone') || (defender.isHero && this.trinityBodyGlyphIs('stone'))) && damage > 0) {
-			damage = Math.ceil(damage * stoneGlyphReduction(liveStats(attacker).accuracy, defender.evasion, this.armorProcMultiplier(defender)));
-		}
+		//Stone's cut and Displacement's roll decide in `defenderGlyphDecision` (`simulation/attackGlyphs.ts`), dispatched through the shared runtime.
+		const glyphWearer = defender.isHero || cloneDefenderGate;
+		const stoneWorn = glyphWearer && ((this.armorGlyphActive(defender) && this.armorGlyph === 'stone') || (defender.isHero && this.trinityBodyGlyphIs('stone')));
+		const displacementWorn = glyphWearer && this.armorGlyphActive(defender) && this.armorGlyph === 'displacement';
+		const glyphDecision = runGlyphDecision({
+			stone: stoneWorn,
+			displacement: displacementWorn,
+			damage,
+			attackerAccuracy: liveStats(attacker).accuracy,
+			defenderEvasion: defender.evasion,
+			procMultiplier: stoneWorn || displacementWorn ? this.armorProcMultiplier(defender) : 1,
+		}, simulationRandom);
+		damage = glyphDecision.damage;
 		//Displacement.proc(): a 1-in-20 x arcana armor-curse proc teleports the defender
 		//and replaces the incoming hit with zero damage.
-		if ((defender.isHero || cloneDefenderGate) && this.armorGlyphActive(defender) && this.armorGlyph === 'displacement' && Random.chance(displacementProcChance(this.armorProcMultiplier(defender)))) {
+		if (glyphDecision.displace) {
 			const armorDisplaceFrom = { x: defender.x, y: defender.y };
 			const destination = this.randomFreeCell(defender);
 			if (destination) {
