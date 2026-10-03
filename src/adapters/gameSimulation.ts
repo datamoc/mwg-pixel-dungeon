@@ -9,6 +9,7 @@ import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } 
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
+import { resolveAttackTalentBonuses, type AttackTalentResolution, type AttackTalentState } from '../simulation/attackTalentBonuses';
 import { attackFlags, attackGate, executeDecision, type AttackFlagInputs, type AttackFlags, type AttackGate, type ExecuteDecision, type ExecuteInputs, type GateDefender } from '../simulation/attackGates';
 
 /** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
@@ -44,7 +45,8 @@ type Command =
 	| { kind: 'vertigo-step'; from: Cell; intended: Cell; roll: number; worldId: number }
 	| { kind: 'attack-gate'; defender: GateDefender; checksId: number }
 	| { kind: 'execute-decision'; inputs: ExecuteInputs }
-	| { kind: 'attack-flags'; inputs: AttackFlagInputs };
+	| { kind: 'attack-flags'; inputs: AttackFlagInputs }
+	| { kind: 'talent-bonuses'; damage: number; state: AttackTalentState; randomId: number };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -57,7 +59,8 @@ type Event =
 	| { type: 'vertigo-step-result'; cell: Cell | null }
 	| { type: 'attack-gate-result'; gate: AttackGate }
 	| { type: 'execute-decision-result'; decision: ExecuteDecision }
-	| { type: 'attack-flags-result'; flags: AttackFlags };
+	| { type: 'attack-flags-result'; flags: AttackFlags }
+	| { type: 'talent-bonuses-result'; resolution: AttackTalentResolution };
 
 interface State { last: Event | null; }
 
@@ -133,6 +136,12 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		case 'attack-flags': {
 			const flags = attackFlags(command.inputs);
 			return { state: { last: { type: 'attack-flags-result', flags } }, events: [{ type: 'attack-flags-result', flags }], status: 'ready', cost: null };
+		}
+		case 'talent-bonuses': {
+			const random = randomSources.get(command.randomId);
+			if (!random) throw new Error(`talent bonus random source ${command.randomId} is no longer available`);
+			const resolution = resolveAttackTalentBonuses(command.damage, command.state, random);
+			return { state: { last: { type: 'talent-bonuses-result', resolution } }, events: [{ type: 'talent-bonuses-result', resolution }], status: 'ready', cost: null };
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
@@ -263,5 +272,16 @@ export function runExecuteDecision(inputs: ExecuteInputs): ExecuteDecision {
 /** Route the surprise / forced-hit flags (`simulation/attackGates.ts` `attackFlags`) through the shared runtime - the T60 migration's twelfth command type. */
 export function runAttackFlags(inputs: AttackFlagInputs): AttackFlags {
 	return (dispatch({ kind: 'attack-flags', inputs: { surprise: { ...inputs.surprise }, forced: { ...inputs.forced } } }) as { type: 'attack-flags-result'; flags: AttackFlags }).flags;
+}
+
+/** Route the hero's ordered talent damage bonuses (`simulation/attackTalentBonuses.ts`) through the shared runtime - the T60 migration's thirteenth command type. The random source stays behind a numeric handle. */
+export function runTalentBonuses(damage: number, state: AttackTalentState, random: SimulationRandom): AttackTalentResolution {
+	const randomId = ++nextHandle;
+	randomSources.set(randomId, random);
+	try {
+		return (dispatch({ kind: 'talent-bonuses', damage, state: { ...state }, randomId }) as { type: 'talent-bonuses-result'; resolution: AttackTalentResolution }).resolution;
+	} finally {
+		randomSources.delete(randomId);
+	}
 }
 

@@ -4,7 +4,7 @@
  * Source-level pins in `tools/verifyCombat.mjs` read the whole scene directory,
  * so they cover these seams wherever the methods live. */
 import { passiveIdOnHit } from './passiveId';
-import { runExecuteDecision } from '../../adapters/gameSimulation';
+import { runExecuteDecision, runTalentBonuses } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -20,7 +20,6 @@ import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage,
 import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
 import { modifyAttackDamage } from '../../simulation/attackModifiers';
-import { resolveAttackTalentBonuses } from '../../simulation/attackTalentBonuses';
 import { corruptingProcChance, friendlyProcChance, grimExecuteChance, lethalMomentumChance, kineticConserveRelease, resolveAttackWeaponAffixes } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
@@ -192,7 +191,7 @@ export const attackSeamMethods = {
 		//excludes a thrown hit here (the throw path attacks with a spread copy of `this.hero`,
 		//never the live reference), matching Java's own `attackingWeapon() instanceof
 		//MissileWeapon` exclusion for free.
-		const result = resolveAttackTalentBonuses(damage, {
+		const result = runTalentBonuses(damage, {
 			isHero: attacker.isHero === true,
 			isLiveHero: attacker === this.hero,
 			surprise,
