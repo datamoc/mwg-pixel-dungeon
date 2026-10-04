@@ -65,6 +65,7 @@ import { nonSolidDistanceMap } from '../../simulation/trapAreas';
 import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
+import { activateCityHallsTrap } from './cityHallsTraps';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
 function trapAreaDistances(scene: DungeonScene, x: number, y: number, maxDistance: number): number[] {
@@ -84,8 +85,8 @@ function isNonSolidTrapCell(scene: DungeonScene, x: number, y: number): boolean 
 /** DungeonScene methods, moved verbatim from `dungeonScene.ts` (group `environmentFireTraps`). Each takes the scene as `this`;
  * `dungeonScene.ts` merges them back onto the class prototype. */
 /** Traps whose `activate()` this port runs through `activateUtilityTrap`. */
-type UtilityTrap = 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian';
-const UTILITY_TRAPS: ReadonlySet<TrapKind> = new Set<TrapKind>(['alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian']);
+type UtilityTrap = 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration';
+const UTILITY_TRAPS: ReadonlySet<TrapKind> = new Set<TrapKind>(['alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration']);
 function isUtilityTrap(kind: TrapKind): kind is UtilityTrap { return UTILITY_TRAPS.has(kind); }
 /** Utility traps that get no blanket 3x3 hazard-assist mark: the ones that aim at no one, plus those
  * that mark inside their own `activate()` at Java's scope - Frost marks each mob in its distance-2
@@ -93,7 +94,7 @@ function isUtilityTrap(kind: TrapKind): kind is UtilityTrap { return UTILITY_TRA
  * its stepper, Flock/Teleportation their occupants. Gateway marks only the hunting mob it relocates on
  * the linking trigger, Guardian only beckons. (Restored 2026-09-29: an adoption merge had dropped
  * the in-activation marks while keeping these kinds blanket-exempt; `verifySimulation` pins them.) */
-const UNMARKED_TRAPS: ReadonlySet<TrapKind> = new Set<TrapKind>(['alarm', 'teleportation', 'summoning', 'flock', 'warping', 'gripping', 'pitfall', 'gateway', 'guardian', 'frost', 'ooze', 'rockfall']);
+const UNMARKED_TRAPS: ReadonlySet<TrapKind> = new Set<TrapKind>(['alarm', 'teleportation', 'summoning', 'flock', 'warping', 'gripping', 'pitfall', 'gateway', 'guardian', 'frost', 'ooze', 'rockfall', 'weakening', 'flashing', 'blazing', 'disintegration']);
 const PRE_DAMAGE_HAZARD_TRAPS: ReadonlySet<TrapKind> = new Set<TrapKind>(['grim', 'poisonDart', 'tenguDart', 'wornDart', 'explosive', 'rockfall']);
 function isUnmarkedTrap(kind: TrapKind): boolean { return UNMARKED_TRAPS.has(kind); }
 
@@ -1984,6 +1985,8 @@ export const environmentFireTrapsMethods = {
 			//`WarpingTrap` is a `TeleportationTrap` that first wipes the map memory (visited and
 			//mapped cells) when the hero is within one cell of it.
 			if (kind === 'warping' && Roguelike.chebyshevDistance(this.hero, { x, y }) <= 1) this.fov.explored.clear();
+		} else if (kind === 'weakening' || kind === 'flashing' || kind === 'blazing' || kind === 'disintegration') {
+			activateCityHallsTrap(this, kind, x, y);
 			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
 				const cx = x + dx, cy = y + dy;
 				const ch = this.creatureAt(cx, cy);

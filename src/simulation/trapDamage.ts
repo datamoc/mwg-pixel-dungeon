@@ -23,3 +23,9 @@ export function grippingTrapBleed(depth: number, armor: readonly [number, number
 	const dr = Math.floor(random.normalRange(armor[0], armor[1]) / 2);
 	return Math.max(0, 2 + Math.floor(depth / 2) - dr);
 }
+
+/** `FlashingTrap.activate()` bleed (`levels/traps/FlashingTrap.java`, tag `v3.3.8`): `max(0, (4 + scalingDepth()/2) - drRoll()/2)` in Java's integer maths. One armor draw. */
+export function flashingTrapBleed(depth: number, armor: readonly [number, number], random: SimulationRandom): number {
+	const dr = Math.floor(random.normalRange(armor[0], armor[1]) / 2);
+	return Math.max(0, 4 + Math.floor(depth / 2) - dr);
+}

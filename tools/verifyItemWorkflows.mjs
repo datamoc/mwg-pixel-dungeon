@@ -4103,8 +4103,8 @@ const { modeledTrapTable, sewerTrapTable } = require('./dungeonConstants.js');
 	};
 	assert.deepEqual(modeledRow('prison'), { kinds: ['chilling', 'shockingTrap', 'toxic', 'burning', 'poisonDart', 'alarm', 'ooze', 'gripping', 'confusionGas', 'flock', 'summoning', 'teleportation', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 1, 1, 1, 1, 1, 1] }, 'burning and poison wait for prison');
 	assert.deepEqual(modeledRow('caves'), { kinds: ['burning', 'poisonDart', 'frost', 'stormTrap', 'corrosionGas', 'gripping', 'rockfall', 'guardian', 'confusionGas', 'summoning', 'warping', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 1, 1, 1, 1, 1, 1] }, 'storm and corrosion wait for the caves');
-	assert.deepEqual(modeledRow('city'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'rockfall', 'guardian', 'summoning', 'warping', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 2, 2, 1, 1, 1, 1, 1] }, 'the city narrows to the icy, stormy and collapsing traps');
-	assert.deepEqual(modeledRow('halls'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'rockfall', 'guardian', 'summoning', 'warping', 'grim', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 2, 2, 1, 1, 1, 1, 1, 1] }, 'grim waits for the halls');
+	assert.deepEqual(modeledRow('city'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1] }, 'the city keeps the icy, stormy, collapsing, weakening, flashing, blazing and disintegration traps');
+	assert.deepEqual(modeledRow('halls'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'grim', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] }, 'grim waits for the halls');
 }
 // The moved stylus/alchemize pickers (the file-size refactor's twenty-third extraction):
 // driven headlessly with live-object bags, the real armor predicate and energy table.
