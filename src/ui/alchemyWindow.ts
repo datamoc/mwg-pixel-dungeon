@@ -31,6 +31,8 @@ export interface AlchemyWindowView {
 	readonly results: readonly AlchemyResultView[];
 	readonly onSlot: (index: number) => void;
 	readonly onCraft: (index: number) => void;
+	/** `AlchemyScene`'s `energyAdd` button (`WndEnergizeItem.openItemSelector()`): scrap a carried item into energy. */
+	readonly onEnergize?: () => void;
 	readonly onClose: () => void;
 }
 
@@ -77,6 +79,14 @@ export function createAlchemyWindow(view: AlchemyWindowView, width: number): Win
 	energy.position.set(0, infoTop);
 	energy.eventMode = 'none';
 	window.content.addChild(energy);
+	if (view.onEnergize) {
+		//Java puts a 16x16 `+` icon button right of the energy count; the count stays plain text here.
+		const add = new Button({ width: 16, height: 14, text: '+', onClick: view.onEnergize });
+		add.position.set(Math.ceil(energy.width) + 4, infoTop - 3);
+		add.eventMode = 'static';
+		add.cursor = 'pointer';
+		window.content.addChild(add);
+	}
 
 	if (view.results.length === 0) {
 		const none = new Label({ text: t('scenes.alchemyscene.text'), size: 6, wrapWidth: contentWidth - 4, color: theme().color.textDim });

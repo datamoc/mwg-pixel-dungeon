@@ -1,9 +1,9 @@
 import {
-	ALCHEMY_RECIPES, alchemyEnergyAvailable, completeAlchemyRecipe, energizeCarriedToolkit, openTrinketCatalystFlow, toolkitCanEnergize,
+	ALCHEMY_RECIPES, alchemyEnergyAvailable, alchemyEnergyFor, completeAlchemyRecipe, energizeCarriedToolkit, openTrinketCatalystFlow, toolkitCanEnergize,
 	upgradeTrinketUnit, type AlchemyFlowContext, type AlchemyUnitRef,
 } from './alchemy';
 import { findAlchemyRecipes, recipeSlots, selectionFor, type AlchemyUnit, type FoundRecipe } from './alchemyFind';
-import { trinketUpgradeEnergyCost } from '../simulation/trinkets';
+import { isTrinketId, trinketUpgradeEnergyCost } from '../simulation/trinkets';
 import { t } from '../i18n';
 import type { AlchemyWindowView } from '../ui/alchemyWindow';
 
@@ -26,6 +26,48 @@ export interface AlchemySlotsContext extends AlchemyFlowContext {
 const MAX_SLOTS = 3;
 
 type BagUnit = AlchemyUnit & { quantity: number; cursed?: boolean };
+
+/**
+ * `WndEnergizeItem` (`windows/WndEnergizeItem.java`, tag `v3.3.8`) as opened from the alchemy window's `+` button: pick a carried item with
+ * a positive `energyVal()`, then turn one - or the whole stack - into energy; a trinket asks for confirmation first (it is worth only 5).
+ * Not ported: Java's window re-opens its selector after each scrap and unequips an equipped item (only carried stacks are offered), and
+ * the scrapped item's identify popup.
+ */
+function energizeItems(scene: AlchemySlotsContext, refresh: () => void): void {
+	const energyOf = (item: { id: string; identified?: boolean }): number => alchemyEnergyFor(item.id, item.identified ?? false);
+	const rows = scene.bag.items.filter((item) => item.quantity > 0 && item.id !== 'alchemize' && energyOf(item) > 0);
+	if (rows.length === 0) { scene.say(t('port.log.alchemize.nothing'), 'negative'); return; }
+	const scrap = (id: string, instanceId: string | undefined, count: number): void => {
+		const item = scene.bag.items.find((candidate) => candidate.quantity > 0 && candidate.id === id && (candidate.instanceId ?? undefined) === (instanceId ?? undefined));
+		if (!item) return;
+		const each = energyOf(item);
+		const units = Math.min(count, item.quantity);
+		const name = scene.itemDisplayName(item.id, item.identified ?? false, item.instanceId);
+		scene.bag.remove(item.id, units, item.instanceId);
+		scene.alchemyEnergy += each * units;
+		scene.say(t('port.log.alchemize.energized', { item: name }), 'positive');
+		scene.refreshInventoryPanel();
+		refresh();
+	};
+	scene.openItemPicker(t('windows.wndenergizeitem.prompt'),
+		rows.map((item) => ({ id: item.id, instanceId: item.instanceId, identified: item.identified, quantity: item.quantity })), (pick) => {
+			const item = scene.bag.items.find((candidate) => candidate.id === pick.id && (candidate.instanceId ?? undefined) === (pick.instanceId ?? undefined));
+			if (!item) return;
+			const each = energyOf(item);
+			if (isTrinketId(item.id)) {
+				scene.openItemPicker(t('windows.wndenergizeitem.trinket_warn').replace(/_/g, ''), [
+					{ id: item.id, instanceId: item.instanceId, identified: true, quantity: 1, note: t('windows.wndenergizeitem.trinket_yes') },
+					{ id: 'energyCrystal', instanceId: 'no', identified: true, quantity: 1, note: t('windows.wndenergizeitem.trinket_no') },
+				], (answer) => { if (answer.instanceId !== 'no') scrap(item.id, item.instanceId, item.quantity); });
+				return;
+			}
+			if (item.quantity === 1) { scrap(item.id, item.instanceId, 1); return; }
+			scene.openItemPicker(scene.itemDisplayName(item.id, item.identified ?? false, item.instanceId), [
+				{ id: item.id, instanceId: `${item.instanceId ?? ''}|one`, identified: item.identified, quantity: 1, note: t('windows.wndenergizeitem.energize_1', { 0: each }) },
+				{ id: item.id, instanceId: `${item.instanceId ?? ''}|all`, identified: item.identified, quantity: item.quantity, note: t('windows.wndenergizeitem.energize_all', { 0: each * item.quantity }) },
+			], (choice) => scrap(item.id, item.instanceId, (choice.instanceId ?? '').endsWith('|all') ? item.quantity : 1));
+		});
+}
 
 export function openAlchemySlots(scene: AlchemySlotsContext): void {
 	let slots: AlchemyUnitRef[] = [];
@@ -86,6 +128,7 @@ export function openAlchemySlots(scene: AlchemySlotsContext): void {
 				slots = [];
 				render();
 			},
+			onEnergize: () => energizeItems(scene, render),
 			onClose: () => scene.closeAlchemyWindow(),
 		});
 	};
