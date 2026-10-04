@@ -129,6 +129,7 @@ export interface SavedCreature {
 	deferredDamage?: number;
 	deferredDamageDelay?: boolean;
 	corrosionTurns?: number;
+	corruptionBuild?: number;
 	corrosionDamage?: number;
 	kingReactionsState?: { active: string[]; spent: string[] };
 	weaponLevel?: number;

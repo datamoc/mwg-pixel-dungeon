@@ -120,6 +120,8 @@ export interface Creature extends Combatant {
 	/** `Corrosion`'s remaining actor turns and current increasing damage value. */
 	corrosionTurns?: number;
 	corrosionDamage?: number;
+	/** `Corruption.buildToDamage`: set once a Wand of Corruption converts this mob; it then loses `maxHp/100` HP per actor turn. */
+	corruptionBuild?: number;
 	/** `Corrosion.source` (tag `v3.3.8`): `'wand'` when the gas came from the hero's Wand of Corrosion - a fatal tick then books DEATH_FROM_FRIENDLY_MAGIC. */
 	corrosionSource?: 'wand';
 	/** mwg/roguelike's Scheduler.Actor speed: 1 for the hero (a weapon's `DLY` rides the attack cost instead) */

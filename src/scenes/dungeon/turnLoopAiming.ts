@@ -387,10 +387,23 @@ export const turnLoopAimingMethods = {
 				} else if (outcome.kind === 'doom') {
 					addBuff(victim, 'doom', 9999);
 				} else {
-					victim.isAlly = true;
-					victim.allyKind = 'mirror';
+					//`Corruption.corruptionHeal()`: full HP and every NEGATIVE buff cleansed except SoulMark.
 					victim.hp = victim.maxHp;
-					victim.buffs = {};
+					for (const id of Object.keys(victim.buffs)) {
+						if (NEGATIVE_BUFFS.has(id as BuffId) && id !== 'soulmark') delete victim.buffs[id as BuffId];
+					}
+					//`AllyBuff.affectAndLoot()`: converting an enemy pays out as if it had died - its loot roll, its XP (hero level
+					//<= `maxLvl`, no clones/summons) and the Monk's energy - before the alignment flips (allies drop nothing).
+					if (!victim.isAlly && victim.kind && !victim.isNPC) {
+						const def = MONSTERS[victim.kind as AnyMonsterId];
+						const isClone = victim.kind === 'swarm' && (victim.generation ?? 0) > 0;
+						this.rollToDropLoot(victim);
+						if (def && !isClone && victim.noExp !== true && this.progression.level <= def.maxLvl) this.grantExperience(def.exp);
+						this.monkGainEnergy(victim);
+					}
+					victim.isAlly = true;
+					victim.corruptionBuild = 0;
+					victim.allyKind = 'mirror';
 					victim.sleeping = false;
 					victim.seesHero = false;
 					this.say(t('port.log.wandcorruption', { target: victim.name }), 'positive');

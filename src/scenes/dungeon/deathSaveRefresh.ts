@@ -397,6 +397,229 @@ export const deathSaveRefreshMethods = {
 		//rings): one roll per table entry through real rollLoot. `Dungeon.LimitedDrops` decay is
 		//now real for bat/necromancer/guard (`LIMITED_DROP_DECAY`, below) - see `PORT_COVERAGE.md`
 		//for the remaining kinds whose base chance/category still diverges from Java outright.
+		this.rollToDropLoot(creature, cause);
+		//`Mob.die()` (tag `v3.3.8`): a SoulMarked mob that is not itself a Wraith rolls
+		//`0.4 * NECROMANCERS_MINIONS / 3` and, on success, raises a Wraith on its cell with the
+		//`Corruption` buff (a permanent ally) plus a FOV-gated shadow burst and the CURSED cue. Java snapshots
+		//the mark before `super.die()`; the buffs are still intact here. The port has no `Corruption` buff, so
+		//the established wand-of-corruption stand-in applies (`isAlly` + controlled-ally scheduling, buffs
+		//cleared); the roll is drawn at every rank like Java's `&&` chain after the mark test.
+		if (creature.buffs['soulmark'] !== undefined && creature.kind !== 'wraith' && creature.kind !== 'dustWraith'
+			&& Random.float() < 0.4 * this.talentRank('necromancers_minions') / 3) {
+			const wraith = this.spawnWraithAt('wraith', creature.x, creature.y);
+			if (wraith) {
+				wraith.isAlly = true;
+				wraith.allyKind = 'mirror';
+				wraith.buffs = {};
+				wraith.corruptionBuild = 0; //Java gives the Wraith the `Corruption` buff, so it bleeds `HT/100` per turn like a wand conversion
+				wraith.sleeping = false;
+				wraith.seesHero = false;
+				if (this.fov.isVisible(wraith.x, wraith.y)) {
+					spawnTrapSpecks(this.effectLayer, this.effectBursts, wraith.x, wraith.y, 'ooze');
+					runState.audio.cue('cursed', 0.7);
+				}
+			}
+		}
+		//`Mob.die()` (tag `v3.3.8`): an ENEMY-aligned death marks its class seen and counts one encounter in the Bestiary.
+		if (creature.kind && !creature.isHero && !creature.isNPC && !creature.isAlly) recordEncounter(`monster:${creature.kind}`);
+		//Necromancer.die kills its skeleton with it (SpectralNecromancer shares this unchanged)
+		if ((creature.kind === 'necromancer' || creature.kind === 'spectralNecromancer') && creature.skeleton && creature.skeleton.hp > 0) {
+			this.say(t('port.log.skeletoncollapses'));
+			this.kill(creature.skeleton);
+		}
+		this.kingLinkedAdds.delete(creature);
+		//`KingDamager.onDetach()`: every P2-wave add carries the King's own HT/12
+		//(HT/18 on the challenge), dealt to him when the add dies - through the
+		//P2 shield like any hit, which is also what ends P2 (see `kingDamageHook`).
+		//The per-add `kingDamager` flag is the buff: P1/P3 servants never carry it,
+		//so the P1->P2 cull below chips nothing. Conversion off the ENEMY alignment
+		//detaches it in Java too - unmodeled here (stated).
+		if (creature.kingDamager === true) {
+			const king = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && (c.kingPhase ?? 1) === 2);
+			if (king && (king.kingShield ?? 0) > 0) {
+				const chip = Math.floor(king.maxHp / (isChallengeEnabled('stronger_bosses') ? 18 : 12));
+				king.kingShield = Math.max(0, (king.kingShield ?? 0) - chip);
+				this.lockedFloorBossDamage(king, chip, 0); //`m.damage(HT/12)` -> `DwarfKing.damage()`'s addTime
+				this.kingDamageHook(king);
+			}
+		}
+		//RotHeart.die(): every RotLasher on the level dies with it (the same shape as the
+		//necromancer rule above - Java iterates `Dungeon.level.mobs` the same way).
+		if (creature.kind === 'rotHeart') {
+			for (const other of [...this.creatures]) {
+				if (other.kind === 'rotLasher' && other.hp > 0) this.kill(other);
+			}
+			//RotHeart.die() (RotHeart.java, tag v3.3.8) also drops a Rotberry.Seed at its
+			//cell - but only on a real die(): Burning destroys the heart through destroy(),
+			//skipping death processing entirely (no seed, and none of the +2000 quest score
+			//either). The kill cause carries the distinction (`fire` for the burn path).
+			if (cause !== 'fire') {
+				//`RotHeart.die()`: `questScores[1] += 2000` - the player may keep the seed,
+				//so the score lands on the kill, not the turn-in.
+				addQuestScore(this, 1, 2000);
+				this.spawnGroundItem('seed', creature.x, creature.y, sourceInventoryItem('seed', 'Rotberry', (kind) => this.newItemInstanceId(kind)));
+			}
+		}
+		//YogFist.die() -> YogDzewa.processFistDeath(): the last fist's death at phase 4
+		//opens phase 5 (hope yell, a -15 minion-burst debt that `takeYogTurn`'s summon loop
+		//spends down over the following turns, and `BossHealthBar.bleed(true)` - a bar flag,
+		//latched here, not damage over time; YogDzewa.java / YogFist.java, tag v3.3.8).
+		if (creature.kind === 'yogFist') {
+			const yog = this.creatures.find((c) => c.kind === 'yog' && c.hp > 0);
+			const liveFists = this.creatures.filter((c) => c.kind === 'yogFist' && c.hp > 0).length;
+			if (yog && yogFinalPhase(yog.yogPhase ?? 1, liveFists)) {
+				yog.yogPhase = 5;
+				yog.yogSummonCd = -15;
+				this.bossBleedLatched = true;
+				this.say(t('actors.mobs.yogdzewa.hope'), 'warning');
+			}
+		}
+
+		//Imp quest: Monks and Golems drop DwarfTokens half the time on City depths
+		if ((creature.kind === 'monk' || creature.kind === 'golem') && this.depth >= 16 && this.depth <= 19 && Random.chance(0.5)) {
+			this.spawnGroundItem('dwarfToken', creature.x, creature.y);
+			this.say(t('port.log.dropstoken', { who: capitalize(creature.name) }));
+		}
+
+		//`Mob.die()`: an enemy dying while marked by `Trap.HazardAssistTracker` counts
+		//toward `Statistics.hazardAssistedKills` and the `ENEMY_HAZARDS` badge (10 assists).
+		if (!creature.isHero && !creature.isAlly && !creature.isNPC && creature.buffs['hazardAssist'] !== undefined) {
+			this.awardBadge('hazard_assists');
+		}
+		//`Piranha.die()` (`Piranha.java`, tag `v3.3.8`): every piranha death counts
+		//toward `Statistics.piranhasKilled` and the `PIRANHAS` badge at 6 - any
+		//cause, including beaching (`dieOnLand` funnels through `die` too).
+		if (creature.kind === 'piranha' || creature.kind === 'phantomPiranha') this.awardBadge('piranhas');
+		const boss = creature.kind ? BOSSES[this.depth] : undefined;
+		if (boss && boss.kind === creature.kind) {
+			//`boss.victory` used to be raw English text authored directly in `bossTransitions` -
+			//a real i18n gap, since `say()` never translates its argument (unlike every other
+			//call site here, which passes a 	('port.â€¦')` key). It now authors a message key
+			//(`port.log.bossvictory.<region>`) instead, translated the same way every other
+			//port-invented log line is.
+			this.say(t(boss.victory), 'positive');
+			//`GameScene.bossSlain()`: the BOSS_SLAIN banner plus the BOSS sound, gated on the hero
+			//surviving (`Dungeon.hero.isAlive()`). The banner is stage-level so its 5s hold plays
+			//out over the floor the port enters immediately below, the way Java's plays over the
+			//game the player keeps after the kill.
+			if (this.hero.hp > 0) {
+				runState.audio.cue('boss');
+				const slain = new Banner(runState.sprites.bannerBossSlain);
+				slain.show(0xffffff, 0.3, 5);
+				this.showBanner(slain);
+			}
+			//boss badges, one per chapter (BOSS_SLAIN_1..4), plus `BOSS_CHALLENGE_1..5` when
+			//`qualifiedForBossChallengeBadge` survived (weapon-only kill).
+			if (creature.kind === 'goo') {
+				this.awardBadge('boss_goo');
+				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_goo');
+				//`Goo.die()`: `bossScores[0] += 1000` right after the badge block (`Goo.java`, tag `v3.3.8`).
+				addBossScore(this, 0, 1000);
+			}
+			if (creature.kind === 'tengu') {
+				this.awardBadge('boss_tengu');
+				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_tengu');
+				//`Tengu.die()`: `bossScores[1] += 2000` (`Tengu.java`, tag `v3.3.8`).
+				addBossScore(this, 1, 2000);
+			}
+			if (creature.kind === 'dm300') {
+				this.awardBadge('boss_dm300');
+				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_dm300');
+				//`DM300.die()`: `bossScores[2] += 3000` (`DM300.java`, tag `v3.3.8`).
+				addBossScore(this, 2, 3000);
+			}
+			if (creature.kind === 'king') {
+				this.awardBadge('boss_king');
+				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_king');
+				//`DwarfKing.die()`: `bossScores[3] += 4000` (`DwarfKing.java`, tag `v3.3.8`).
+				addBossScore(this, 3, 4000);
+				for (const add of [...this.kingAdds]) if (add.hp > 0) this.kill(add);
+				//`DwarfKing.die()`: the real `defeated` yell, the Warlock Degrade
+				//cleanse ("mainly for convenience"), and the LloydsBeacon upgrade.
+				//The throne-heap spill has no heap seam to land in (stated).
+				this.say(t('actors.mobs.dwarfking.defeated'), 'warning');
+				delete this.hero.buffs['degrade'];
+				const beacon = this.beaconArtifactItem();
+				if (beacon) beacon.level = (beacon.level ?? 0) + 1;
+				//DwarfKing.java drops a non-upgradable King's Crown as a heap. Granted to the
+				//bag instead: the crown has no ground-pickup path here (unlike the Amulet,
+				//which does), so a dropped crown would sit unpickable on the arena floor.
+				this.bag.add({ id: 'kingsCrown', quantity: 1, stackable: true, identified: true });
+				this.say(t('port.log.pickup', { item: t('items.kingscrown.name') }), 'positive');
+			}
+			if (creature.kind === 'yog') {
+				//`YogDzewa.die()` awards this only for STRONGER_BOSSES with all four
+				//DemonSpawners alive; unlike the other boss challenges, it does not use
+				//the general weapon-only qualification flag.
+				const livingSpawners = this.creatures.filter((c) => c.kind === 'demonSpawner' && c.hp > 0).length;
+				if (yogBossChallengeQualified(isChallengeEnabled('stronger_bosses'), livingSpawners)) this.awardBadge('boss_challenge_yog');
+				//`YogDzewa.die()`: `bossScores[4] += 5000 + 1250*spawnersAlive` with the
+				//same live-spawner count the badge above used (`YogDzewa.java`, tag `v3.3.8`).
+				addBossScore(this, 4, 5000 + 1250 * livingSpawners);
+				//`YogDzewa.die()` kills every summoned minion: Larva, YogRipper, YogEye,
+				//YogScorpio (fists die through their own `YogFist.die()` cascade). The list
+				//used to omit `'larva'`, so larvae outlived their summoner - found by the
+				//13th monster-analysis matrix (bosses).
+				for (const minion of this.creatures.filter((c) => c.kind !== undefined && ['yogFist', 'larva', 'ripperDemon', 'eye', 'scorpio'].includes(c.kind))) this.kill(minion);
+			}
+			if (creature.kind === 'tengu') {
+				//`Tengu.die()` drops a `TengusMask` at his cell (wear it to choose a subclass). Granted
+				//to the bag instead of the floor, like the Dwarf King's crown: a heap on the arena floor
+				//has no pickup path of its own here. The hero must still wear it (`useTengusMask`).
+				this.bag.add({ id: 'tengusMask', quantity: 1, stackable: true, identified: true });
+				this.say(t('port.log.pickup', { item: t('items.tengusmask.name') }), 'positive');
+				this.applyTenguDeathTransition();
+				return;
+			}
+			//Java never auto-descends: each level's own `unseal()` (called from the boss's
+			//`die()`) reopens a real, walkable exit and the hero walks out. The four calls
+			//below are this port's `unseal()`s; each opens its own exit stairs in place of
+			//the old shared `depth++`/`enterLevel()`.
+			if (creature.kind === 'goo') {
+								//`Goo.die()` (tag `v3.3.8`): drops a depth-stamped `WornKey` at its
+				//cell (stamped at pickup, like every ground key). The exit niche
+				//stays `LOCKED_EXIT` until the key opens it - see `applyGooDeathUnseal`.
+				this.spawnGroundItem('wornKey', creature.x, creature.y, { id: 'wornKey', quantity: 1, identified: true });
+				applyGooDeathUnseal(this.bossUnsealContext());
+				return;
+			}
+			if (creature.kind === 'dm300') {
+				applyDM300DeathUnseal(this.bossUnsealContext());
+				return;
+			}
+			if (creature.kind === 'king') {
+				applyKingDeathUnseal(this.bossUnsealContext());
+				return;
+			}
+			if (creature.kind === 'yog') {
+				applyYogDeathUnseal(this.bossUnsealContext());
+				return;
+			}
+			this.depth++;
+			this.deepestDepth = Math.max(this.deepestDepth, this.depth);
+			this.justDescended = true;
+			this.enterLevel();
+		} else {
+			this.say(t('port.log.dies', { who: capitalize(creature.name) }));
+		}
+
+		//Ghost.Quest.process() on any of the three minibosses' deaths
+		if (creature.kind === 'fetidRat' || creature.kind === 'gnollTrickster' || creature.kind === 'greatCrab') {
+			//`Ghost.Quest.process()` (tag `v3.3.8`): `questScores[0] += 1000` when the quest
+			//mob dies while given and unprocessed - `active` here, so neither an ungiven
+			//nor an already-turned-in quest scores.
+			const ghostActive = this.quests.status('sadGhost') === 'active';
+			this.gameState.setSwitch('ghostTargetSlain', true);
+			this.quests.advanceStage('sadGhost', this.gameState);
+			if (ghostActive) addQuestScore(this, 0, 1000);
+			this.say(t('port.npc.ghost.echo'));
+		}
+		if (creature.kind === 'gnollSapper' || creature.kind === 'gnollGeomancer') this.gnollMineDied(creature);
+	},
+
+	/** `Mob.rollToDropLoot()` (tag `v3.3.8`): the loot, wealth-ring and Soul Eater rolls of one defeated enemy. Split out of `kill()` so a Wand of
+	 * Corruption conversion (`AllyBuff.affectAndLoot`) can pay out the same loot the enemy would have dropped dying; `kill()` still calls it for every death. */
+	rollToDropLoot(this: DungeonScene, creature: Creature, cause: 'foe' | 'trap' | 'fire' | 'poison' | 'hunger' | 'falling' | 'friendlyMagic' = 'foe'): void {
 		if (creature.kind && !creature.isNPC) {
 			//`Goo.die()` and `DM300.die()` (tag v3.3.8) each roll
 			//`Random.chances({0:0, 1:0, 2:6, 3:3, 4:1})`, then drop that many
@@ -747,222 +970,6 @@ export const deathSaveRefreshMethods = {
 			}
 		}
 
-		//`Mob.die()` (tag `v3.3.8`): a SoulMarked mob that is not itself a Wraith rolls
-		//`0.4 * NECROMANCERS_MINIONS / 3` and, on success, raises a Wraith on its cell with the
-		//`Corruption` buff (a permanent ally) plus a FOV-gated shadow burst and the CURSED cue. Java snapshots
-		//the mark before `super.die()`; the buffs are still intact here. The port has no `Corruption` buff, so
-		//the established wand-of-corruption stand-in applies (`isAlly` + controlled-ally scheduling, buffs
-		//cleared); the roll is drawn at every rank like Java's `&&` chain after the mark test.
-		if (creature.buffs['soulmark'] !== undefined && creature.kind !== 'wraith' && creature.kind !== 'dustWraith'
-			&& Random.float() < 0.4 * this.talentRank('necromancers_minions') / 3) {
-			const wraith = this.spawnWraithAt('wraith', creature.x, creature.y);
-			if (wraith) {
-				wraith.isAlly = true;
-				wraith.allyKind = 'mirror';
-				wraith.buffs = {};
-				wraith.sleeping = false;
-				wraith.seesHero = false;
-				if (this.fov.isVisible(wraith.x, wraith.y)) {
-					spawnTrapSpecks(this.effectLayer, this.effectBursts, wraith.x, wraith.y, 'ooze');
-					runState.audio.cue('cursed', 0.7);
-				}
-			}
-		}
-		//`Mob.die()` (tag `v3.3.8`): an ENEMY-aligned death marks its class seen and counts one encounter in the Bestiary.
-		if (creature.kind && !creature.isHero && !creature.isNPC && !creature.isAlly) recordEncounter(`monster:${creature.kind}`);
-		//Necromancer.die kills its skeleton with it (SpectralNecromancer shares this unchanged)
-		if ((creature.kind === 'necromancer' || creature.kind === 'spectralNecromancer') && creature.skeleton && creature.skeleton.hp > 0) {
-			this.say(t('port.log.skeletoncollapses'));
-			this.kill(creature.skeleton);
-		}
-		this.kingLinkedAdds.delete(creature);
-		//`KingDamager.onDetach()`: every P2-wave add carries the King's own HT/12
-		//(HT/18 on the challenge), dealt to him when the add dies - through the
-		//P2 shield like any hit, which is also what ends P2 (see `kingDamageHook`).
-		//The per-add `kingDamager` flag is the buff: P1/P3 servants never carry it,
-		//so the P1->P2 cull below chips nothing. Conversion off the ENEMY alignment
-		//detaches it in Java too - unmodeled here (stated).
-		if (creature.kingDamager === true) {
-			const king = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && (c.kingPhase ?? 1) === 2);
-			if (king && (king.kingShield ?? 0) > 0) {
-				const chip = Math.floor(king.maxHp / (isChallengeEnabled('stronger_bosses') ? 18 : 12));
-				king.kingShield = Math.max(0, (king.kingShield ?? 0) - chip);
-				this.lockedFloorBossDamage(king, chip, 0); //`m.damage(HT/12)` -> `DwarfKing.damage()`'s addTime
-				this.kingDamageHook(king);
-			}
-		}
-		//RotHeart.die(): every RotLasher on the level dies with it (the same shape as the
-		//necromancer rule above - Java iterates `Dungeon.level.mobs` the same way).
-		if (creature.kind === 'rotHeart') {
-			for (const other of [...this.creatures]) {
-				if (other.kind === 'rotLasher' && other.hp > 0) this.kill(other);
-			}
-			//RotHeart.die() (RotHeart.java, tag v3.3.8) also drops a Rotberry.Seed at its
-			//cell - but only on a real die(): Burning destroys the heart through destroy(),
-			//skipping death processing entirely (no seed, and none of the +2000 quest score
-			//either). The kill cause carries the distinction (`fire` for the burn path).
-			if (cause !== 'fire') {
-				//`RotHeart.die()`: `questScores[1] += 2000` - the player may keep the seed,
-				//so the score lands on the kill, not the turn-in.
-				addQuestScore(this, 1, 2000);
-				this.spawnGroundItem('seed', creature.x, creature.y, sourceInventoryItem('seed', 'Rotberry', (kind) => this.newItemInstanceId(kind)));
-			}
-		}
-		//YogFist.die() -> YogDzewa.processFistDeath(): the last fist's death at phase 4
-		//opens phase 5 (hope yell, a -15 minion-burst debt that `takeYogTurn`'s summon loop
-		//spends down over the following turns, and `BossHealthBar.bleed(true)` - a bar flag,
-		//latched here, not damage over time; YogDzewa.java / YogFist.java, tag v3.3.8).
-		if (creature.kind === 'yogFist') {
-			const yog = this.creatures.find((c) => c.kind === 'yog' && c.hp > 0);
-			const liveFists = this.creatures.filter((c) => c.kind === 'yogFist' && c.hp > 0).length;
-			if (yog && yogFinalPhase(yog.yogPhase ?? 1, liveFists)) {
-				yog.yogPhase = 5;
-				yog.yogSummonCd = -15;
-				this.bossBleedLatched = true;
-				this.say(t('actors.mobs.yogdzewa.hope'), 'warning');
-			}
-		}
-
-		//Imp quest: Monks and Golems drop DwarfTokens half the time on City depths
-		if ((creature.kind === 'monk' || creature.kind === 'golem') && this.depth >= 16 && this.depth <= 19 && Random.chance(0.5)) {
-			this.spawnGroundItem('dwarfToken', creature.x, creature.y);
-			this.say(t('port.log.dropstoken', { who: capitalize(creature.name) }));
-		}
-
-		//`Mob.die()`: an enemy dying while marked by `Trap.HazardAssistTracker` counts
-		//toward `Statistics.hazardAssistedKills` and the `ENEMY_HAZARDS` badge (10 assists).
-		if (!creature.isHero && !creature.isAlly && !creature.isNPC && creature.buffs['hazardAssist'] !== undefined) {
-			this.awardBadge('hazard_assists');
-		}
-		//`Piranha.die()` (`Piranha.java`, tag `v3.3.8`): every piranha death counts
-		//toward `Statistics.piranhasKilled` and the `PIRANHAS` badge at 6 - any
-		//cause, including beaching (`dieOnLand` funnels through `die` too).
-		if (creature.kind === 'piranha' || creature.kind === 'phantomPiranha') this.awardBadge('piranhas');
-		const boss = creature.kind ? BOSSES[this.depth] : undefined;
-		if (boss && boss.kind === creature.kind) {
-			//`boss.victory` used to be raw English text authored directly in `bossTransitions` -
-			//a real i18n gap, since `say()` never translates its argument (unlike every other
-			//call site here, which passes a 	('port.â€¦')` key). It now authors a message key
-			//(`port.log.bossvictory.<region>`) instead, translated the same way every other
-			//port-invented log line is.
-			this.say(t(boss.victory), 'positive');
-			//`GameScene.bossSlain()`: the BOSS_SLAIN banner plus the BOSS sound, gated on the hero
-			//surviving (`Dungeon.hero.isAlive()`). The banner is stage-level so its 5s hold plays
-			//out over the floor the port enters immediately below, the way Java's plays over the
-			//game the player keeps after the kill.
-			if (this.hero.hp > 0) {
-				runState.audio.cue('boss');
-				const slain = new Banner(runState.sprites.bannerBossSlain);
-				slain.show(0xffffff, 0.3, 5);
-				this.showBanner(slain);
-			}
-			//boss badges, one per chapter (BOSS_SLAIN_1..4), plus `BOSS_CHALLENGE_1..5` when
-			//`qualifiedForBossChallengeBadge` survived (weapon-only kill).
-			if (creature.kind === 'goo') {
-				this.awardBadge('boss_goo');
-				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_goo');
-				//`Goo.die()`: `bossScores[0] += 1000` right after the badge block (`Goo.java`, tag `v3.3.8`).
-				addBossScore(this, 0, 1000);
-			}
-			if (creature.kind === 'tengu') {
-				this.awardBadge('boss_tengu');
-				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_tengu');
-				//`Tengu.die()`: `bossScores[1] += 2000` (`Tengu.java`, tag `v3.3.8`).
-				addBossScore(this, 1, 2000);
-			}
-			if (creature.kind === 'dm300') {
-				this.awardBadge('boss_dm300');
-				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_dm300');
-				//`DM300.die()`: `bossScores[2] += 3000` (`DM300.java`, tag `v3.3.8`).
-				addBossScore(this, 2, 3000);
-			}
-			if (creature.kind === 'king') {
-				this.awardBadge('boss_king');
-				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_king');
-				//`DwarfKing.die()`: `bossScores[3] += 4000` (`DwarfKing.java`, tag `v3.3.8`).
-				addBossScore(this, 3, 4000);
-				for (const add of [...this.kingAdds]) if (add.hp > 0) this.kill(add);
-				//`DwarfKing.die()`: the real `defeated` yell, the Warlock Degrade
-				//cleanse ("mainly for convenience"), and the LloydsBeacon upgrade.
-				//The throne-heap spill has no heap seam to land in (stated).
-				this.say(t('actors.mobs.dwarfking.defeated'), 'warning');
-				delete this.hero.buffs['degrade'];
-				const beacon = this.beaconArtifactItem();
-				if (beacon) beacon.level = (beacon.level ?? 0) + 1;
-				//DwarfKing.java drops a non-upgradable King's Crown as a heap. Granted to the
-				//bag instead: the crown has no ground-pickup path here (unlike the Amulet,
-				//which does), so a dropped crown would sit unpickable on the arena floor.
-				this.bag.add({ id: 'kingsCrown', quantity: 1, stackable: true, identified: true });
-				this.say(t('port.log.pickup', { item: t('items.kingscrown.name') }), 'positive');
-			}
-			if (creature.kind === 'yog') {
-				//`YogDzewa.die()` awards this only for STRONGER_BOSSES with all four
-				//DemonSpawners alive; unlike the other boss challenges, it does not use
-				//the general weapon-only qualification flag.
-				const livingSpawners = this.creatures.filter((c) => c.kind === 'demonSpawner' && c.hp > 0).length;
-				if (yogBossChallengeQualified(isChallengeEnabled('stronger_bosses'), livingSpawners)) this.awardBadge('boss_challenge_yog');
-				//`YogDzewa.die()`: `bossScores[4] += 5000 + 1250*spawnersAlive` with the
-				//same live-spawner count the badge above used (`YogDzewa.java`, tag `v3.3.8`).
-				addBossScore(this, 4, 5000 + 1250 * livingSpawners);
-				//`YogDzewa.die()` kills every summoned minion: Larva, YogRipper, YogEye,
-				//YogScorpio (fists die through their own `YogFist.die()` cascade). The list
-				//used to omit `'larva'`, so larvae outlived their summoner - found by the
-				//13th monster-analysis matrix (bosses).
-				for (const minion of this.creatures.filter((c) => c.kind !== undefined && ['yogFist', 'larva', 'ripperDemon', 'eye', 'scorpio'].includes(c.kind))) this.kill(minion);
-			}
-			if (creature.kind === 'tengu') {
-				//`Tengu.die()` drops a `TengusMask` at his cell (wear it to choose a subclass). Granted
-				//to the bag instead of the floor, like the Dwarf King's crown: a heap on the arena floor
-				//has no pickup path of its own here. The hero must still wear it (`useTengusMask`).
-				this.bag.add({ id: 'tengusMask', quantity: 1, stackable: true, identified: true });
-				this.say(t('port.log.pickup', { item: t('items.tengusmask.name') }), 'positive');
-				this.applyTenguDeathTransition();
-				return;
-			}
-			//Java never auto-descends: each level's own `unseal()` (called from the boss's
-			//`die()`) reopens a real, walkable exit and the hero walks out. The four calls
-			//below are this port's `unseal()`s; each opens its own exit stairs in place of
-			//the old shared `depth++`/`enterLevel()`.
-			if (creature.kind === 'goo') {
-								//`Goo.die()` (tag `v3.3.8`): drops a depth-stamped `WornKey` at its
-				//cell (stamped at pickup, like every ground key). The exit niche
-				//stays `LOCKED_EXIT` until the key opens it - see `applyGooDeathUnseal`.
-				this.spawnGroundItem('wornKey', creature.x, creature.y, { id: 'wornKey', quantity: 1, identified: true });
-				applyGooDeathUnseal(this.bossUnsealContext());
-				return;
-			}
-			if (creature.kind === 'dm300') {
-				applyDM300DeathUnseal(this.bossUnsealContext());
-				return;
-			}
-			if (creature.kind === 'king') {
-				applyKingDeathUnseal(this.bossUnsealContext());
-				return;
-			}
-			if (creature.kind === 'yog') {
-				applyYogDeathUnseal(this.bossUnsealContext());
-				return;
-			}
-			this.depth++;
-			this.deepestDepth = Math.max(this.deepestDepth, this.depth);
-			this.justDescended = true;
-			this.enterLevel();
-		} else {
-			this.say(t('port.log.dies', { who: capitalize(creature.name) }));
-		}
-
-		//Ghost.Quest.process() on any of the three minibosses' deaths
-		if (creature.kind === 'fetidRat' || creature.kind === 'gnollTrickster' || creature.kind === 'greatCrab') {
-			//`Ghost.Quest.process()` (tag `v3.3.8`): `questScores[0] += 1000` when the quest
-			//mob dies while given and unprocessed - `active` here, so neither an ungiven
-			//nor an already-turned-in quest scores.
-			const ghostActive = this.quests.status('sadGhost') === 'active';
-			this.gameState.setSwitch('ghostTargetSlain', true);
-			this.quests.advanceStage('sadGhost', this.gameState);
-			if (ghostActive) addQuestScore(this, 0, 1000);
-			this.say(t('port.npc.ghost.echo'));
-		}
-		if (creature.kind === 'gnollSapper' || creature.kind === 'gnollGeomancer') this.gnollMineDied(creature);
 	},
 
 	/** `RingOfWealth.tryForBonusDrop()` (tag v3.3.8): decrement the persistent missed-drop

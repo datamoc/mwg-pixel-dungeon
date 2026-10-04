@@ -1683,6 +1683,17 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//`Viscosity.DeferedDamage.act()` for an ally wearer (tag `v3.3.8`): the
 		//clone-gated Viscosity share banks into the ally's own pool, which pays
 		//out on its turns through the same per-creature tick the monsters use.
+		//`Corruption.act()` (tag `v3.3.8`): a converted mob loses `HT/100` HP every turn (whole points, remainder carried) through
+		//`Char.damage()` - the conversion is a ~100-turn loan, not a permanent ally.
+		if (ally.corruptionBuild !== undefined) {
+			ally.corruptionBuild += ally.maxHp / 100;
+			const bleed = Math.floor(ally.corruptionBuild);
+			ally.corruptionBuild -= bleed;
+			if (bleed > 0) {
+				this.applyCharacterDamage(ally, bleed, { pierceArmor: true, cause: 'foe', skipAura: true });
+				if (ally.hp <= 0) return;
+			}
+		}
 		if (this.tickMonsterDeferredDamage(ally)) return;
 		if (ally.buffs['paralysis'] || ally.buffs['frost']) return;
 		//`SmokeBomb.NinjaLog` never acts: it is an IMMOVABLE decoy whose whole job is to be attacked
