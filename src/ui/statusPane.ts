@@ -202,6 +202,8 @@ export interface StatusPaneState {
 	momentum?: { stacks: number; freerunTurns: number; freerunCooldown: number };
 	/** `BrokenSeal.WarriorShield` icon state (`simulation/sealShield.ts`); absent while `icon()` would be `NONE`. */
 	sealShield?: SealIconState;
+	/** `CloakOfShadows.cloakStealth` icon state (`iconTextDisplay()` = turns to the next charge cost, `iconFadePercent()` = `(4 - turns)/4`, `tintIcon()` brightness 0.6); absent while the cloak is not active. */
+	cloakStealth?: { turnsToCost: number };
 	staff: { current: number; max: number } | null;
 	ammo: number | null;
 	carriedCount: number;
@@ -486,7 +488,7 @@ export class StatusPane extends Container {
 		);
 		this.statsText.setColor(state.hunger === 'starving' ? 0xff8800 : 0xcccccc);
 
-		this.layoutBuffs([...state.buffs, ...(state.hunger === 'none' ? [] : [{ id: state.hunger, turns: undefined }]), ...(state.sealShield ? [{ id: 'sealShield' as const, turns: undefined }] : [])], state.berserk, state.momentum, state.sealShield);
+		this.layoutBuffs([...state.buffs, ...(state.hunger === 'none' ? [] : [{ id: state.hunger, turns: undefined }]), ...(state.sealShield ? [{ id: 'sealShield' as const, turns: undefined }] : [])], state.berserk, state.momentum, state.sealShield, state.cloakStealth);
 	}
 
 	/**
@@ -501,8 +503,8 @@ export class StatusPane extends Container {
 	 * every other icon - all small ones, large ones with no text - gets the `iconFadePercent()`
 	 * grey wash growing down from the top as the buff expires.
 	 */
-	private layoutBuffs(buffs: { id: BuffId | 'hungry' | 'starving' | 'sealShield'; turns: number | undefined }[], berserk?: StatusPaneState['berserk'], momentum?: StatusPaneState['momentum'], seal?: SealIconState): void {
-		const key = `${buffs.map((buff) => `${buff.id}:${buff.turns ?? ''}`).join(',')}|${berserk ? `${berserk.mode}:${berserk.power}:${berserk.maxPower}:${berserk.shield}:${berserk.maxShield}:${berserk.levelRecovery}:${berserk.turnRecovery}:${berserk.deathlessFuryRank}` : ''}|${momentum ? `${momentum.stacks}:${momentum.freerunTurns}:${momentum.freerunCooldown}` : ''}|${seal ? `${seal.cooldown}:${seal.shielding}:${seal.initialShield}` : ''}`;
+	private layoutBuffs(buffs: { id: BuffId | 'hungry' | 'starving' | 'sealShield'; turns: number | undefined }[], berserk?: StatusPaneState['berserk'], momentum?: StatusPaneState['momentum'], seal?: SealIconState, cloak?: StatusPaneState['cloakStealth']): void {
+		const key = `${buffs.map((buff) => `${buff.id}:${buff.turns ?? ''}`).join(',')}|${berserk ? `${berserk.mode}:${berserk.power}:${berserk.maxPower}:${berserk.shield}:${berserk.maxShield}:${berserk.levelRecovery}:${berserk.turnRecovery}:${berserk.deathlessFuryRank}` : ''}|${momentum ? `${momentum.stacks}:${momentum.freerunTurns}:${momentum.freerunCooldown}` : ''}|${seal ? `${seal.cooldown}:${seal.shielding}:${seal.initialShield}` : ''}|${cloak ? cloak.turnsToCost : ''}`;
 		if (key === this.lastBuffs) return;
 		this.lastBuffs = key;
 		this.buffLayer.removeChildren().forEach((child) => child.destroy());
@@ -525,6 +527,8 @@ export class StatusPane extends Container {
 					),
 				})
 			);
+			//`cloakStealth.tintIcon()`: `icon.brightness(0.6f)`, a multiply tint's closest form.
+			if (buff === 'invisibility' && cloak) icon.tint = 0x999999;
 			//Monk's Focus is hardlit green in Java (tintIcon: 0.25, 1.5, 1.0)
 			if (buff === 'focus') icon.tint = 0x40ff80;
 			if (buff === 'artifactRecharge') icon.tint = 0x00ff00;
@@ -585,7 +589,8 @@ export class StatusPane extends Container {
 						: null
 				: null;
 			const sealText = seal && buff === 'sealShield' ? sealIconText(seal) : null;
-			const text = this.large ? rageText ?? momentumText ?? sealText ?? (buff === 'momentum' || buff === 'sealShield' ? null : buffIconText(buff, turns)) : null;
+			const cloakText = cloak && buff === 'invisibility' ? String(Math.max(0, Math.trunc(cloak.turnsToCost))) : null;
+			const text = this.large ? rageText ?? momentumText ?? sealText ?? cloakText ?? (buff === 'momentum' || buff === 'sealShield' || (buff === 'invisibility' && cloak) ? null : buffIconText(buff, turns)) : null;
 			if (text !== null) {
 				const overlay = new Label({ text, size: 7 });
 				overlay.setColor(buffIconTextColor(buff));
@@ -615,6 +620,7 @@ export class StatusPane extends Container {
 					? Math.min(1, Math.max(0, momentum.freerunTurns > 0
 						? (20 - momentum.freerunTurns) / 20
 						: momentum.freerunCooldown > 0 ? momentum.freerunCooldown / 30 : 0))
+					: buff === 'invisibility' && cloak ? Math.min(1, Math.max(0, (4 - cloak.turnsToCost) / 4))
 					: buff === 'sealShield' && seal ? sealIconFade(seal)
 					: buffIconFade(buff, turns);
 				const fadeHeight = fade * buffSize;

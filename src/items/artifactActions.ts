@@ -17,6 +17,8 @@ export interface ArtifactActionContext {
 	spendActivationTurn?(): void;
 	flushTimeBubblePresses(): void;
 	say(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;
+	/** `Sample.INSTANCE.play(...)`: plays a bundled SPD sound by name (absent in headless contexts). */
+	playSound?(name: string): void;
 	/** Rolls the port's combined hero DR range for self-damage effects that call Hero.drRoll(). */
 	rollHeroArmorDR(): number;
 	/** Sends already-rolled self-damage through `Char.damage()`'s shared dispatch. */
@@ -87,6 +89,7 @@ export function useCloak(scene: ArtifactActionContext, instanceId?: string): voi
 	if (cloak.cursed) { scene.say(t('items.artifacts.cloakofshadows.cursed'), 'warning'); return; }
 	if ((cloak.charges ?? cloakChargeCap(cloak.level ?? 0)) <= 0) { scene.say(t('items.artifacts.cloakofshadows.no_charge'), 'warning'); return; }
 	scene.cloakStealthTurnsToCost = mwlItemEffectValue('cloak', 'turnsToCost');
+	scene.playSound?.('meld'); //`CloakOfShadows.execute()`: `Assets.Sounds.MELD`
 	scene.hero.buffs['invisibility'] = 9999;
 	//activation `hero.spend(1f)` and `Talent.onArtifactUsed`
 	scene.spendActivationTurn?.();

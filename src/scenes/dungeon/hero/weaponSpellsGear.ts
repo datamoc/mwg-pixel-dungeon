@@ -1219,6 +1219,7 @@ export const weaponSpellsGearMethods = {
 				//the exotic pickers (Enchantment, Metamorphosis, Siren's Song) read as a generated scroll: the choice is made, nothing is spent
 				|| ((id === 'scrollEnchantment' || id === 'scrollMetamorphosis' || id === 'scrollSirensSong') && readScrollFlow(this.readScrollContext(), { generatedRead: true, forceItemId: id })),
 			heroShielding: () => this.heroShieldPoolTotal(),
+			playSound: (name) => runState.audio.cue(name),
 			confirmChalicePrick: (minDmg, maxDmg, chance, onYes) => showConfirmWindow(this.gameWindows, this.itemDisplayName('chalice', true),
 				t('items.artifacts.chaliceofblood.prick_warn', { 0: minDmg, 1: maxDmg, 2: chance }).replace(/_/g, ''),
 				t('items.artifacts.chaliceofblood.yes'), t('items.artifacts.chaliceofblood.no'), onYes),

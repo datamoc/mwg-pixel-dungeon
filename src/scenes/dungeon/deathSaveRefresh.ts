@@ -1421,6 +1421,7 @@ export const deathSaveRefreshMethods = {
 			} : undefined,
 			//`BrokenSeal.WarriorShield.icon()` is `NONE` unless cooling down / shielding / negative cooldown (BrokenSeal.java 263-270).
 			sealShield: this.sealIconState(),
+			cloakStealth: this.cloakStealthTurnsToCost > 0 && this.hero.buffs['invisibility'] !== undefined ? { turnsToCost: this.cloakStealthTurnsToCost } : undefined,
 			staff: this.heroClass === 'mage' ? { current: this.wandCharges.current, max: this.wandCharges.max } : null,
 			ammo: CLASS_AMMO.has(this.heroClass) ? this.ammo : null,
 			carriedCount,
