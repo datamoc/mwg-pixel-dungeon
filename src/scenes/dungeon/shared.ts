@@ -691,6 +691,7 @@ export interface SaveShape {
 	regrowthTotalChargesUsed?: number;
 	regrowthChargesOverLimit?: number;
 	barrierPartialLoss?: number;
+	heroBarrierDelay?: number;
 	/** `Regeneration`'s `partial_regen` and `LockedFloor`'s `left` (absent/null = no lock). */
 	regenPartial?: number;
 	lockedFloorLeft?: number | null;

@@ -876,6 +876,8 @@ export class DungeonScene extends Scene2D {
 	armorAugment: 'evasion' | 'defense' | 'none' | null = null;
 	/** `Statistics.qualifiedForRandomVictoryBadge`: a Randomize-picked hero that has made no talent, subclass or armor-ability choice by hand. */
 	qualifiedForRandomVictory = false;
+	/** `Barrier.delay()`: turns left before `heroBarrier` starts to decay (the Metamorphosed Satiated Spells shield). */
+	heroBarrierDelay = 0;
 	/** Kinetic's conserved damage (`ConservedDamage.preservedDamage`) - a float: it decays
 	 * 2.5%/turn (min 0.1) and reads back with `ceil`, so no integer rounding here. */
 	kineticStored = 0;

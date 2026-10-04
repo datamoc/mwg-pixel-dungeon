@@ -2328,6 +2328,7 @@ export const inventoryQuickslotMethods = {
 			get waterskin() { return scene.waterskin; }, set waterskin(value) { scene.waterskin = value; },
 			get ammo() { return scene.ammo; }, set ammo(value) { scene.ammo = value; },
 			get freeTurnNext() { return scene.freeTurnNext; }, set freeTurnNext(value) { scene.freeTurnNext = value; },
+			delayHeroBarrier: (turns) => { scene.heroBarrierDelay = Math.max(scene.heroBarrierDelay, turns); },
 			get wandBonusDamage() { return scene.wandBonusDamage; }, set wandBonusDamage(value) { scene.wandBonusDamage = value; },
 			get physicalBonusDamage() { return scene.physicalBonusDamage; }, set physicalBonusDamage(value) { scene.physicalBonusDamage = value; },
 			get physicalBonusAttacks() { return scene.physicalBonusAttacks; }, set physicalBonusAttacks(value) { scene.physicalBonusAttacks = value; },

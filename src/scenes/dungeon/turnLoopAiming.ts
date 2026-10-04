@@ -1649,7 +1649,8 @@ export const turnLoopAimingMethods = {
 				//proportional decay at all, so Blocking's own pool is exempt here.
 				//Deliberate simplification carried over from the Barrier row: neither this nor
 				//the cliff below is scaled by HoldFast.buffDecayFactor() (no HoldFast buff here).
-				if (this.heroBarrier.total > 0) {
+				if (this.heroBarrierDelay > 0) this.heroBarrierDelay--;
+				else if (this.heroBarrier.total > 0) {
 					this.barrierPartialLoss += Math.min(1, this.heroBarrier.total / 20);
 					if (this.barrierPartialLoss >= 1) {
 						this.heroBarrier.absorb(1);

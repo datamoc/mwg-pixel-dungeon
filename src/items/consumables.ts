@@ -35,6 +35,8 @@ export interface ConsumableContext {
 	readonly talentRank: (id: string) => number;
 	readonly eatBerrySeedPayout: () => void;
 	readonly grantHeroShield: (amount: number, cap: number) => void;
+	/** `Barrier.delay(turns)`: postpones the shield's decay (`heroBarrierDelay`). */
+	readonly delayHeroBarrier?: (turns: number) => void;
 	readonly wandCharges: { refund(amount: number): void };
 	showHeal(target: Creature, amount: number): void;
 	say(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;
@@ -123,7 +125,18 @@ export function applyMealEatenEffects(scene: ConsumableContext, baseHeal: number
 	//`v3.3.8`): a Cleric with the talent gains the `SatiatedSpellsTracker`, which the
 	//next spell cast converts to shielding. The non-Cleric half (a delayed 3/5 Barrier
 	//via metamorphosis) needs a system this port has none of.
-	if (scene.talentRank('satiated_spells') > 0) addBuff(scene.hero, 'satiatedSpells');
+	if (scene.talentRank('satiated_spells') > 0) {
+		if (scene.heroClass === 'cleric') addBuff(scene.hero, 'satiatedSpells');
+		else {
+			//Any other class (Metamorphosed talent): a `1 + 2*points` Barrier (`setShield` keeps the larger of the current shield and the new
+			//amount) whose decay is postponed to start about ten turns later (`b.delay(max(10 - cooldown, 0))`).
+			const amount = 1 + 2 * scene.talentRank('satiated_spells');
+			if (scene.heroBarrier.total <= amount) {
+				scene.grantHeroShield(amount - scene.heroBarrier.total, amount);
+				scene.delayHeroBarrier?.(10);
+			}
+		}
+	}
 	//`ENLIGHTENING_MEAL`'s Cleric half (same method): eating grants the carried tome
 	//`(1+points)/3` of a charge with no exp (`HolyTome.directCharge`). The -2 eat time
 	//joins every other meal talent's eating-time half as unported (eating takes the

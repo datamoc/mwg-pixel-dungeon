@@ -164,6 +164,7 @@ export const panelsSingleUseMethods = {
 		this.regrowthChargesOverLimit = s.regrowthChargesOverLimit ?? 0;
 		if (!s.heroBarrierState && s.heroShield) this.heroBarrier.add(s.heroShield);
 		this.barrierPartialLoss = s.barrierPartialLoss ?? 0;
+		this.heroBarrierDelay = s.heroBarrierDelay ?? 0;
 		this.regeneration = { partial: s.regenPartial ?? 0, lockLeft: s.lockedFloorLeft ?? null, lockCarry: 0 };
 		this.blockingBarrier = s.blockingBarrierState
 			? Actors.Barrier.fromJSON(s.blockingBarrierState)

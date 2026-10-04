@@ -1790,6 +1790,7 @@ export const deathSaveRefreshMethods = {
 			regrowthTotalChargesUsed: this.regrowthTotalChargesUsed,
 			regrowthChargesOverLimit: this.regrowthChargesOverLimit,
 			barrierPartialLoss: this.barrierPartialLoss,
+			heroBarrierDelay: this.heroBarrierDelay,
 			regenPartial: this.regeneration.partial,
 			lockedFloorLeft: this.regeneration.lockLeft,
 			blockingBarrierState: this.blockingBarrier.toJSON(),
