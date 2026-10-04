@@ -1,8 +1,12 @@
-import { Roguelike } from 'mwg';
+import { Random, Roguelike } from 'mwg';
 import { reigniteBuff, setBleeding } from '../../combat';
 import { WATER } from '../../dungeonConstants';
+import { getArmorCurses, getWeaponCurses } from '../../items/itemCurses';
+import { isMissileStack, isUpgradableItem } from '../../items/itemKinds';
+import { MWL_ITEM_SLOTS } from '../../mwlContent';
 import { BOSS_KINDS, MINIBOSS_KINDS, type MonsterId } from '../../monsters';
 import { runState } from '../../runState';
+import { t } from '../../i18n/index';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
 import { spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
@@ -13,7 +17,7 @@ import { simulationRandom } from '../../adapters/mwgRandom';
  * `v3.3.8`), the city/halls pool traps. Called from `activateUtilityTrap`, so the hero, mob and
  * unattended trigger paths all share it. Each branch states its own Java source and deviations.
  */
-export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | 'flashing' | 'blazing' | 'disintegration', x: number, y: number): void {
+export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing', x: number, y: number): void {
 	if (kind === 'weakening') {
 		//`WeakeningTrap.activate()` (tag `v3.3.8`): a FOV-gated `ShadowParticle.UP` burst of five and
 		//`Weakness` on whoever stands on the trap, plus the hazard-assist mark on a Mob. Java prolongs
@@ -104,5 +108,65 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 				onNonWeaponBossDamage: (boss) => scene.disqualifyBossChallenge(boss),
 			});
 		}
+	} else if (kind === 'cursing') {
+		//`CursingTrap.activate()` (tag `v3.3.8`): a FOV-gated five-mote `ShadowParticle.UP` burst and the
+		//CURSED cue; every upgradable non-missile item on the trap's heap is cursed; a hero standing on
+		//it (not flying - `triggerTrapAt` already bails for Levitation) has one worn piece cursed. The
+		//burst is five black pixels (the `ooze` kind) - the particle atlas is absent.
+		if (scene.fov.isVisible(x, y)) {
+			spawnTrapSpecks(scene.effectLayer, scene.effectBursts, x, y, 'ooze');
+			runState.audio.cue('cursed', 0.7);
+		}
+		const heap = scene.groundItemAt(x, y);
+		if (heap?.item && isUpgradableItem(heap.item as never) && !isMissileStack(heap.item as never)) {
+			//Simplified: this port keeps one payload per heap, so Java's per-item loop is one item.
+			curseItem(heap.item);
+		}
+		if (scene.hero.x === x && scene.hero.y === y) curseHeroGear(scene);
 	}
+}
+
+type CursableItem = { id: string; cursed?: boolean; cursedKnown?: boolean; affix?: string };
+
+/** `CursingTrap.curse(Item)`: flag the item cursed and known-cursed; a weapon with no enchantment gets
+ * a random weapon curse (`Enchantment.randomCurse()`), an armor with no glyph a random armor curse. */
+function curseItem(item: CursableItem): void {
+	item.cursed = true;
+	item.cursedKnown = true;
+	if (item.affix) return;
+	const slot = MWL_ITEM_SLOTS.get(item.id);
+	const pool = slot === 'weapon' ? getWeaponCurses() : slot === 'armor' ? getArmorCurses() : [];
+	const curse = Random.element(pool);
+	if (curse) item.affix = curse.id;
+}
+
+/** `CursingTrap.curse(Hero)`: one candidate among the worn weapon (not the Mage's staff) and armor,
+ * preferring pieces with no enchantment/glyph, is cursed - weapon and armor are shuffled within
+ * their priority class - followed by Java's `EquipableItem.equipCursed(hero)` presentation, here the
+ * log line. Java's `curse()` leaves an existing good enchantment in place; so does this. Simplified:
+ * the hero's starting weapon is a scene phantom with no bag node (`equipment.ts`), so it is never a
+ * candidate - Java would curse it - and only the armor can be picked until another weapon is worn. */
+function curseHeroGear(scene: DungeonScene): void {
+	const weaponWorn = scene.weaponSourceClass !== 'MagesStaff' && scene.weaponId !== 'startingWeapon';
+	const priority: ('weapon' | 'armor')[] = [];
+	const other: ('weapon' | 'armor')[] = [];
+	if (weaponWorn) (scene.weaponAffix === null ? priority : other).push('weapon');
+	(scene.armorGlyph === null ? priority : other).push('armor');
+	const pick = Random.element(priority.length > 0 ? priority : other);
+	if (pick === 'weapon') {
+		scene.weaponCursed = true;
+		scene.weaponCursedKnown = true;
+		if (scene.weaponAffix === null) {
+			const curse = Random.element(getWeaponCurses());
+			if (curse) scene.setWeaponAffix(curse.id);
+		}
+	} else if (pick === 'armor') {
+		scene.armorCursed = true;
+		scene.armorCursedKnown = true;
+		if (scene.armorGlyph === null) {
+			const curse = Random.element(getArmorCurses());
+			if (curse) scene.setArmorGlyph(curse.id);
+		}
+	}
+	scene.say(t('levels.traps.cursingtrap.curse'), 'negative');
 }
