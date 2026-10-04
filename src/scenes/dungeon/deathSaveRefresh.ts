@@ -42,7 +42,8 @@ import { Banner } from '../../ui/banner';
 import { bruteLootArmor, randomArmor, randomMissile, randomUsingDefaults, randomUsingDefaultsAnyCategory, Cat, type GenItem } from '../../items/generator';
 import { generatedInventoryItem } from '../../items/generatedItems';
 import { initialiseWealthTrackers, planWealthDrops, wealthDropFlareColor, wealthEquipBonus, type WealthDropTier, type WealthTrackers } from '../../items/wealthDrops';
-import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
+import { spawnFlare, spawnSplash, spawnTrapSpecks } from '../../ui/effectBursts';
+import { bloodColor } from '../../simulation/bloodSplash';
 import { recordEncounter } from '../../bestiary';
 import { wandmakerQuestType, wandmakerQuestWands } from '../../spdLevelGen/wandmaker';
 import { FLOOR, SOLID, TILE, WALL, WATER, WATERSKIN_MAX } from '../../dungeonConstants';
@@ -248,6 +249,9 @@ export const deathSaveRefreshMethods = {
 		//this shared path. The table returns [] for kinds with no burst, so the hero and
 		//ordinary monsters need no branch here.
 		this.playDeathBursts(deathBurstsFor(creature.kind, creature.allyKind), creature.x, creature.y);
+		//`YogSprite.die()` (tag `v3.3.8`): `Splash.at(center(), blood(), 12)` - a twelve-drop blood splash in every direction on top of the
+		//ordinary death animation. (`link()` also turns the ground shadow off, `perspectiveRaise` is 5/16: neither has a seam here.)
+		if (creature.kind === 'yog') spawnSplash(this.effectLayer, this.effectBursts, creature.x + 0.5, creature.y + 0.5, 0, Math.PI * 2, bloodColor('yog'), 12);
 		//the hero's sprite outlives `kill()` for the game-over screen (see the `gameOver`
 		//check further down) - every other creature's sprite is either already destroyed above
 		//or now only reachable through `dyingMonsters`, keyed by the sprite object itself, so
