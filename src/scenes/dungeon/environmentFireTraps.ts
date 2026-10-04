@@ -1437,6 +1437,11 @@ export const environmentFireTrapsMethods = {
 			removePortedPlant: (cell) => {
 				const plantIndex = this.portedPaint?.plants.findIndex((plant) => plant.pos === cell && !plant.kind.startsWith('wellWater:')) ?? -1;
 				if (plantIndex >= 0) this.portedPaint!.plants.splice(plantIndex, 1);
+		//`Web.evolve()` (tag `v3.3.8`) forces `flamable[cell] = true` while a web has volume, and
+		//`Terrain.flags[FURROWED_GRASS] = flags[HIGH_GRASS]` (FLAMABLE). Runtime-furrowed cells
+		//(`furrowedGrass`, rejuvenating steps / trampling) sit on a level cell the ported paint map
+		//never recorded as grass, so both are checked here beside the painted terrain.
+		if (this.web.volumeAt(x, y) > 0 || this.furrowedGrass.has(cell)) return true;
 				this.manualPlants.delete(cell);
 				if (this.portedFeatures.has(cell) && this.portedFeatures.kindAt(cell)?.startsWith('plant:')) this.portedFeatures.remove(cell);
 			},
