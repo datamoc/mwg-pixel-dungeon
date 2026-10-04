@@ -27,6 +27,7 @@ import { ARMOR_CHARGE_MAX, ARMOR_CHARGE_PER_TURN } from '../../armorAbilities';
 import { CLASSES } from '../../classes';
 import { drawAimPreview } from '../../ui/aimOverlay';
 import { drawTravelPreview } from '../../ui/travelOverlay';
+import { spawnEarthBurst } from '../../ui/effectBursts';
 import { emitToxicImbueGas } from '../../simulation/environmentalBlobs';
 import { absorbEarthrootArmor, tickSungrassHealth } from '../../simulation/plantPools';
 import { tickAquaHealing } from '../../simulation/aquaHealing';
@@ -254,6 +255,13 @@ export const turnLoopAimingMethods = {
 				//damage roll; the guardian is never damaged by its own wand.
 				victim.hp = Math.min(victim.maxHp, victim.hp + Math.max(0, raw));
 				this.showHeal(victim, Math.max(0, raw));
+				//`onZap()`'s "shooting at the guardian" branch (`WandOfLivingEarth.java:107`,
+				//tag v3.3.8) opens with `guardian.sprite.centerEmitter().burst(EarthParticle.ATTRACT,
+				//8 + buffedLvl()/2)` - the rock-motes gathering into the guardian it just healed.
+				if (this.fov.isVisible(victim.x, victim.y)) {
+					spawnEarthBurst(this.effectLayer, this.effectBursts, victim.x, victim.y,
+						'attract', 8 + Math.floor(zapLevel / 2));
+				}
 			} else {
 				//`DwarfKing.damage()` 459-467: any `Wand` except `WandOfLightning` clears the
 				//boss-challenge flag. Lightning keeps it (Java's explicit exception). Stays
@@ -332,10 +340,25 @@ export const turnLoopAimingMethods = {
 				//guardian): an ally or neutral non-mimic target gets `armorToAdd = 0`, so it neither banks armor nor heals the guardian.
 				const armorToAdd = victim.isAlly === true || victim.isHero === true || victim.isNPC === true ? 0 : Math.max(0, raw);
 				const guardian = this.creatures.find((c) => c.allyKind === 'earthGuardian' && c.hp > 0);
+				//Java's plain branch (`:173`) and summon branch (`:127`) both open with
+				//`ch.sprite.centerEmitter().burst(EarthParticle.BURST, 5 + buffedLvl()/2)`
+				//ahead of `ch.damage()`, so every non-guardian victim of the bolt gets the
+				//outward rock-spark - including a MagicImmune hit whose damage is zeroed,
+				//which is why this sits outside the damage dispatch above.
+				if (this.fov.isVisible(victim.x, victim.y)) {
+					spawnEarthBurst(this.effectLayer, this.effectBursts, victim.x, victim.y,
+						'burst', 5 + Math.floor(zapLevel / 2));
+				}
 				if (guardian) {
 					guardian.hp = Math.min(guardian.maxHp, guardian.hp + armorToAdd);
 					if (!victim.isAlly && !victim.isNPC && !victim.isHero) guardian.earthGuardianAggro = victim;
 					if (armorToAdd > 0) this.showHeal(guardian, armorToAdd);
+					//Plain-branch tail (`WandOfLivingEarth.java:185`): an existing guardian
+					//answers the bolt with its own ATTRACT gather, whatever this roll banked.
+					if (this.fov.isVisible(guardian.x, guardian.y)) {
+						spawnEarthBurst(this.effectLayer, this.effectBursts, guardian.x, guardian.y,
+							'attract', 8 + Math.floor(zapLevel / 2));
+					}
 				} else if (armorToAdd > 0) {
 					this.livingEarthWandLevel = Math.max(this.livingEarthWandLevel, zapLevel);
 					this.livingEarthArmor = Math.min(
@@ -343,6 +366,15 @@ export const turnLoopAimingMethods = {
 						this.livingEarthArmor + armorToAdd,
 					);
 					this.maybeSummonEarthGuardian(victim, victim);
+					//Exactly one ATTRACT, Java's own: the fresh guardian's after a successful
+					//spawn (`:164`), otherwise the hero's (`:145` no free adjacent cell, `:181`
+					//guardian still absent) - both only while this roll banked armor.
+					const gathered = this.creatures.find((c) => c.allyKind === 'earthGuardian' && c.hp > 0)
+						?? this.hero;
+					if (this.fov.isVisible(gathered.x, gathered.y)) {
+						spawnEarthBurst(this.effectLayer, this.effectBursts, gathered.x, gathered.y,
+							'attract', 8 + Math.floor(zapLevel / 2));
+					}
 				}
 			}
 			if (wandType === 'blastWave' && victim.hp > 0) {

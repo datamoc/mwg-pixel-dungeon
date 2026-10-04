@@ -18,7 +18,7 @@ import { ringElementsMultiplier } from '../../items/ringModifiers';
 import { capitalize, has, t } from '../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
-import { spawnTrapSpecks } from '../../ui/effectBursts';
+import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
 import { SPIRIT_HAWK_LIFESPAN, goForTheEyesEffect, spiritHawkSpeed, spiritHawkViewDistance } from '../../simulation/huntressAbilities';
@@ -2182,6 +2182,16 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		if (!target) {
 			this.livingEarthWandLevel = Math.max(this.livingEarthWandLevel, guardian.earthGuardianWandLevel ?? 0);
 			this.livingEarthArmor = Math.min(2 * (8 + 4 * this.livingEarthWandLevel), this.livingEarthArmor + guardian.hp);
+			//`EarthGuardian.Wandering.act()` (`WandOfLivingEarth.java:472`, tag v3.3.8): banking
+			//the armor back is followed by `Dungeon.hero.sprite.centerEmitter().burst(EarthParticle.ATTRACT,
+			//8 + wandLevel/2)` on the hero before `destroy()`/`sprite.die()` - the rock returning
+			//to its owner. Java reads the guardian's own `wandLevel` field, hence the `?? 0` off
+			//`earthGuardianWandLevel` rather than the scene's accumulated `livingEarthWandLevel`.
+			const wandLevel = guardian.earthGuardianWandLevel ?? 0;
+			if (this.fov.isVisible(this.hero.x, this.hero.y)) {
+				spawnEarthBurst(this.effectLayer, this.effectBursts, this.hero.x, this.hero.y,
+					'attract', 8 + Math.floor(wandLevel / 2));
+			}
 			this.kill(guardian);
 			return;
 		}

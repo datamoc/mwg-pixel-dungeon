@@ -175,6 +175,46 @@ export function spawnShadowBurst(layer: Container, alive: LiveBurst[], x: number
 	track(layer, alive, emitter, x, y, count, 1);
 }
 
+/** `MagicMissile.EarthParticle` (`effects/MagicMissile.java:368-427`, tag v3.3.8): a 0.5s
+ * `PixelParticle.Shrinking` pixel whose constructor sets `acc.set(0, +40)`, tinted one-in-ten
+ * gold (`ColorMath.random(0xFFF266, 0x80771A)`) and otherwise brown
+ * (`ColorMath.random(0x805500, 0x332500)`). `WandOfLivingEarth` bursts it from
+ * `centerEmitter()` on its zap/reform sites, in two flavours:
+ * - `burst` (`resetBurst`) flies outwards at `polar(0..2pi, 40..60)`;
+ * - `attract` (`resetAttract`) rolls the same omni direction at 24-32px/s but is then placed
+ *   `speed * lifespan` *back* from the emitter with `acc` cleared, so the mote drifts *into*
+ *   the sprite over its whole life - this is the guardian/hero "rock gathers" tell.
+ * Callers pass Java's own counts: `8 + buffedLvl()/2` per `ATTRACT` site, `5 + buffedLvl()/2`
+ * per `BURST` one.
+ * Simplified (white-pixel backend, same constraint as the trap specks above): the counts,
+ * 0.5s life, both speed bands, `burst`'s +40px/s^2 fall and the brown midpoint tint are kept,
+ * but the backend has no per-particle target, so `attract` spawns across the 12-16px ring
+ * Java's pre-positioning lays out (ellipse, radius 16) and drifts rather than converging, and
+ * the 1-in-10 gold shimmer is not rolled. */
+export function spawnEarthBurst(
+	layer: Container, alive: LiveBurst[], x: number, y: number,
+	kind: 'burst' | 'attract', count: number,
+): void {
+	if (count <= 0) return;
+	const attract = kind === 'attract';
+	const emitter = new ParticleEmitter({
+		texture: Texture.WHITE,
+		max: count,
+		rate: 0,
+		life: 0.5,
+		speed: attract ? ([24, 32] as [number, number]) : ([40, 60] as [number, number]),
+		angle: [0, Math.PI * 2] as [number, number],
+		gravity: attract ? { x: 0, y: 0 } : { x: 0, y: 40 },
+		scale: [4, 0] as [number, number],
+		alpha: () => 1,
+		tint: 0x5a3d00,
+		spawn: attract
+			? { shape: 'ellipse' as const, width: 32, height: 32 }
+			: { shape: 'rect' as const, width: TILE, height: TILE },
+	});
+	track(layer, alive, emitter, x, y, count, 0.5);
+}
+
 /** A continuous pour aura owned by `syncPourAuras` below, pinned to its own cell so remote warn emitters can sit off-creature. */
 export interface LiveAura {
 	x: number;
