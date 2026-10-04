@@ -43,10 +43,11 @@ export function createJournalWindow(tabs: JournalTab[], onClose: () => void): Wi
 	} });
 	const close = new Button({ width: window.contentWidth, height: 18, text: t('port.window.close'), onClick: () => { onClose(); window.close(); } });
 	for (const [index, tab] of tabs.entries()) {
-		const button = new Button({ width: 84, height: 18, text: tab.label, onClick: () => {
+		const tabWidth = Math.floor(window.contentWidth / tabs.length);
+		const button = new Button({ width: tabWidth, height: 18, text: tab.label, onClick: () => {
 			tabIndex = index; pageIndex = 0; paragraphIndex = 0; render();
 		} });
-		button.position.set(index * 84, 0);
+		button.position.set(index * tabWidth, 0);
 		tabButtons.push(button);
 	}
 	title.position.set(0, 23);

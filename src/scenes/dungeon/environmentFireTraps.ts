@@ -66,6 +66,7 @@ import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
 import { activateCityHallsTrap } from './cityHallsTraps';
+import { recordEncounter } from '../../bestiary';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
 function trapAreaDistances(scene: DungeonScene, x: number, y: number, maxDistance: number): number[] {
@@ -1562,6 +1563,7 @@ export const environmentFireTrapsMethods = {
 		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
 		//before `activate()`; none of the three trigger seams did.
 		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
+		recordEncounter(`trap:${kind}`);
 
 		if (kind === 'toxic') {
 			//ToxicTrap.activate(): seeds the real ToxicGas blob (`300 + 20*scalingDepth()`) and
@@ -2274,6 +2276,7 @@ export const environmentFireTrapsMethods = {
 		const cell = this.level.index(x, y);
 		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
 		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
+		recordEncounter(`trap:${kind}`);
 		if (kind === 'toxic') {
 			this.toxicGas.seed(x, y, 300 + 20 * this.depth);
 			this.say(t('port.log.trap.toxic'), 'negative');
@@ -2345,6 +2348,7 @@ export const environmentFireTrapsMethods = {
 		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
 		//before `activate()`; none of the three trigger seams did.
 		if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
+		recordEncounter(`trap:${kind}`);
 		if (kind === 'toxic') this.toxicGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
 		else if (kind === 'confusionGas') this.confusionGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
 		else if (isUtilityTrap(kind)) this.activateUtilityTrap(kind, monster.x, monster.y);

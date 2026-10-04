@@ -43,6 +43,7 @@ import { bruteLootArmor, randomArmor, randomMissile, randomUsingDefaults, random
 import { generatedInventoryItem } from '../../items/generatedItems';
 import { initialiseWealthTrackers, planWealthDrops, wealthDropFlareColor, wealthEquipBonus, type WealthDropTier, type WealthTrackers } from '../../items/wealthDrops';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
+import { recordEncounter } from '../../bestiary';
 import { wandmakerQuestType, wandmakerQuestWands } from '../../spdLevelGen/wandmaker';
 import { FLOOR, SOLID, TILE, WALL, WATER, WATERSKIN_MAX } from '../../dungeonConstants';
 import { regionForDepth } from '../../genericDungeon';
@@ -763,6 +764,8 @@ export const deathSaveRefreshMethods = {
 				}
 			}
 		}
+		//`Mob.die()` (tag `v3.3.8`): an ENEMY-aligned death marks its class seen and counts one encounter in the Bestiary.
+		if (creature.kind && !creature.isHero && !creature.isNPC && !creature.isAlly) recordEncounter(`monster:${creature.kind}`);
 		//Necromancer.die kills its skeleton with it (SpectralNecromancer shares this unchanged)
 		if ((creature.kind === 'necromancer' || creature.kind === 'spectralNecromancer') && creature.skeleton && creature.skeleton.hp > 0) {
 			this.say(t('port.log.skeletoncollapses'));

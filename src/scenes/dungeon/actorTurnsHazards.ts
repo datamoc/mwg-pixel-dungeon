@@ -3,6 +3,7 @@ import { CRYSTAL_MINE_KINDS } from './monsters/crystalMine';
 import type { DungeonScene } from '../dungeonScene';
 import { beginMonsterTurn } from './monsters/monsterSpeed';
 import { weaponCombat } from '../../items/catalog';
+import { recordEncounter } from '../../bestiary';
 import { FogOfWar } from '../../ui/fogOfWar';
 import { Actors, Random, Roguelike } from 'mwg';
 import { cureHeroBuffs } from '../../items/potionEffects';
@@ -612,6 +613,8 @@ export const actorTurnsHazardsMethods = {
 		this.travelTarget = null;
 		const kind = (featureKind?.startsWith('plant:') ? featureKind.slice('plant:'.length) : index >= 0 ? this.portedPaint!.plants[index]!.kind : manualKind!)
 			.replace(/Seed$/, '').toLowerCase();
+		//`Plant.trigger()` (tag `v3.3.8`): the plant is marked seen and counted in the Bestiary.
+		recordEncounter(`plant:${kind}`);
 		if (this.lotusPreservesSeed(cell, kind)) {
 			const sourceClass = kind.charAt(0).toUpperCase() + kind.slice(1);
 			this.spawnGroundItem('seed', x, y, sourceInventoryItem('seed', sourceClass, (itemKind) => this.newItemInstanceId(itemKind)));

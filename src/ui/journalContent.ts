@@ -2,6 +2,7 @@ import { POTION_CLASS_BY_PORT_ID } from '../items/transmutation';
 import { RING_DEFS } from '../items/ringModifiers';
 import { MWL_CONSUMABLE_CLASS_ALIASES } from '../mwlContent';
 import { t, REGION_KEYS } from '../i18n/index';
+import { bestiary } from '../bestiary';
 import type { JournalPage, JournalTab } from './journalWindow';
 
 export interface JournalContentContext {
@@ -47,10 +48,34 @@ export function createJournalTabs(context: JournalContentContext): JournalTab[] 
 		title: t('port.ui.journal.items'),
 		body: [t('port.ui.journal.potions'), potionIds.map(itemLine).join('\n'), '', t('port.ui.journal.scrolls'), scrollIds.map(itemLine).join('\n'), '', t('port.ui.journal.rings'), Object.keys(RING_DEFS).map(id => itemLine(`ring_${id}`)).join('\n')].join('\n'),
 	}];
+	/** `Bestiary` (`journal/Bestiary.java`): one page per seen entry, enemies first, then traps and plants. Enemy pages end with the
+	 * defeat count (`catalogtab.enemy_count`), plant pages with the trample count (`plant_count`); Java shows no trap count. */
+	const translated = (key: string, fallback: string): string => { const text = t(key); return text === key ? fallback : text; };
+	const trapStem = (kind: string): string => ({ confusionGas: 'confusion', corrosionGas: 'corrosion', shockingTrap: 'shocking', stormTrap: 'storm' } as Record<string, string>)[kind] ?? kind.toLowerCase();
+	const bestiaryPages: JournalPage[] = [
+		...bestiary.seenKeys('monster:').map((key) => {
+			const kind = key.slice('monster:'.length);
+			const base = `actors.mobs.${kind.toLowerCase()}`;
+			return { title: translated(`${base}.name`, kind), body: `${translated(`${base}.desc`, '')}
+
+${t('windows.wndjournal$catalogtab.enemy_count', { 0: bestiary.encounterCount(key) })}`.replace(/_/g, '') };
+		}),
+		...bestiary.seenKeys('trap:').map((key) => {
+			const base = `levels.traps.${trapStem(key.slice('trap:'.length))}trap`;
+			return { title: translated(`${base}.name`, key.slice('trap:'.length)), body: translated(`${base}.desc`, '') };
+		}),
+		...bestiary.seenKeys('plant:').map((key) => {
+			const base = `plants.${key.slice('plant:'.length)}`;
+			return { title: translated(`${base}.name`, key.slice('plant:'.length)), body: `${translated(`${base}.desc`, '')}
+
+${t('windows.wndjournal$catalogtab.plant_count', { 0: bestiary.encounterCount(key) })}`.replace(/_/g, '') };
+		}),
+	];
 	return [
 		{ label: t('port.ui.journal.guide'), pages: guidePages },
 		{ label: t('port.ui.journalnotes'), pages: [...regionPages, ...notesPages] },
 		{ label: t('port.ui.journal.items'), pages: itemPages },
+		{ label: t('windows.wndjournal$catalogtab.title_bestiary'), pages: bestiaryPages.length ? bestiaryPages : [{ title: t('windows.wndjournal$catalogtab.title_bestiary'), body: t('windows.wndjournal$catalogtab.not_seen_enemy') }] },
 	];
 }
 
