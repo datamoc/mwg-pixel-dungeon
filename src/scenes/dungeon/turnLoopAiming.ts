@@ -612,6 +612,8 @@ export const turnLoopAimingMethods = {
 			//finally honours Point Blank, and *only* as accuracy: this port used to apply the
 			//talent as a `1 + 0.2*rank` damage multiplier at `distance <= 2`, which Java never
 			//does (see `missiles.ts`'s `missileAdjacentAccFactor`).
+			//the landing cell of the shot, read before on-hit effects can move the target (`chargedShotPos = cell` in `Dart.onThrow`)
+			const chargedOrigin = { x: target.x, y: target.y };
 			const thrownAccFactor = missileAdjacentAccFactor(
 				Roguelike.chebyshevDistance(this.hero, target) === 1,
 				true,
@@ -623,14 +625,14 @@ export const turnLoopAimingMethods = {
 			//also applies on-hit effects to enemies in a 5x5 area around the target (tipped
 			//darts last longer than that area's ordinary coverage - see `TippedDart`).
 			//Consumed on the throw, hit or miss.
+			//`Dart.processChargedShot()` (tag `v3.3.8`, see `chargedShotTippedArea`): the area pass only re-runs a *tipped* dart's seed
+			//effect on the chars within path distance 3 of the landing cell, with Java's per-dart ally filters. It skips the Crossbow's
+			//own enchantment (`if (bow != null && !processingChargedShot) bow.proc(...)`) and an untipped dart's `proc` deals no damage,
+			//so a plain charged shot touches only its target - this block used to fire the wielded weapon's enchantment at every
+			//enemy within 2 cells, which Java never does (deliberate correction, coverage row).
 			if (this.chargedShotArmed) {
 				this.chargedShotArmed = false;
-				if (this.weaponAffix && !getCurse(this.weaponAffix)) {
-					for (const other of this.creatures.filter((c) => c !== target && !c.isHero && !c.isNPC && c.hp > 0
-						&& Roguelike.chebyshevDistance(target, c) <= 2 && this.fov.isVisible(c.x, c.y))) {
-						this.heroOnHit({ ...this.hero, kind: undefined, attackMode: 'throw' }, other, 0);
-					}
-				}
+				if (hit && thrownTippedSeed !== undefined) this.chargedShotTippedArea(chargedOrigin, target, thrownTippedSeed);
 			}
 			//`SpiritBow.proc()`'s Nature's-Power block runs on the hit, before the missile's own
 			//durability bookkeeping below.

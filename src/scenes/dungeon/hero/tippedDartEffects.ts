@@ -2,6 +2,7 @@ import type { DungeonScene } from '../../dungeonScene';
 import { Random } from 'mwg';
 import { BUFF_DURATION, NEGATIVE_BUFFS, addBuff, doomDamage, reigniteBuff, resistedBuffDuration, type BuffId, type Creature } from '../../../combat';
 import { TILE, WATER } from '../../../dungeonConstants';
+import { runState } from '../../../runState';
 import { cureHeroBuffs } from '../../../items/potionEffects';
 import { isUndeadOrDemonic } from '../../../monsters';
 
@@ -13,6 +14,30 @@ import { isUndeadOrDemonic } from '../../../monsters';
  * the dart-damage/durability half; PORT_COVERAGE.md's tipped-dart row carries the
  * per-effect scoping rationale. */
 export const tippedDartEffectsMethods = {
+
+		/**
+		 * `Dart.processChargedShot()` (`Dart.java` 184-211, tag `v3.3.8`): after the main hit, a charged crossbow shot re-runs the
+		 * dart's `proc` on every other char within path distance 3 of the landing cell (over passable cells) with
+		 * `processingChargedShot` set - so an untipped dart does nothing to them (the Crossbow's enchantment is skipped, and `proc`
+		 * deals no damage) while a tipped one applies its seed effect, filtered per dart: most only affect enemies (`attacker.alignment
+		 * != defender.alignment`; allies and the hero are spared, NPCs are not), Holy / Adrenaline / Cleansing spare only the hero,
+		 * and Healing reaches allies only. Simplified: allies = isAlly, the dart's own landing cell is read before the hit moves the
+		 * target, and the main target's effect is applied by the caller afterwards where Java applies it first.
+		 */
+		chargedShotTippedArea(this: DungeonScene, origin: { x: number; y: number }, mainTarget: Creature, seedClass: string | undefined): void {
+			const seed = (seedClass ?? '').toLowerCase();
+			const distances = this.pathfinder.distanceMap(origin);
+			for (const other of [...this.creatures]) {
+				if (other === mainTarget || other.hp <= 0) continue;
+				const steps = distances[this.level.index(other.x, other.y)] ?? -1;
+				if (steps < 0 || steps > 3) continue;
+				const sameSide = other.isHero === true || other.isAlly === true;
+				const spared = seed === 'starflower' || seed === 'swiftthistle' || seed === 'mageroyal' ? other.isHero === true
+					: seed === 'sungrass' ? !(other.isAlly === true && other.isHero !== true)
+					: sameSide;
+				if (!spared) this.applyTippedDartEffect(other, seed);
+			}
+		},
 
 		applyTippedDartEffect(this: DungeonScene, target: Creature, seedClass: string | undefined): void {
 			const seed = (seedClass ?? '').toLowerCase();
@@ -88,10 +113,17 @@ export const tippedDartEffectsMethods = {
 			case 'stormvine':
 				//`ShockingDart.proc()` (`ShockingDart.java`, tag `v3.3.8`): flat
 				//`NormalIntRange(5 + depth/4, 10 + depth/4)` electricity damage and no
-				//status at all - the old daze-3 with no damage was invented. (The
-				//lightning-arc presentation has no seam here.)
+				//status at all - the old daze-3 with no damage was invented. Java then
+				//draws two crossing `Lightning.Arc`s over the defender's sprite (one
+				//horizontal through mid-height, one vertical through mid-width) and plays
+				//LIGHTNING; the arcs reuse the `zapBeams` primitive here, 0.3 s each
+				//(`Lightning`'s own life is not read from Java, a stated approximation).
 				{
 					this.applyCharacterDamage(target, Random.normalRange(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true });
+					const left = target.x * TILE, top = target.y * TILE;
+					this.zapBeams.push({ x1: left, y1: top + TILE / 2, x2: left + TILE, y2: top + TILE / 2, timeLeft: 0.3, duration: 0.3, color: 0xccddff });
+					this.zapBeams.push({ x1: left + TILE / 2, y1: top, x2: left + TILE / 2, y2: top + TILE, timeLeft: 0.3, duration: 0.3, color: 0xccddff });
+					runState.audio.cue('lightning', 0.7);
 				}
 				break;
 			case 'sungrass':
