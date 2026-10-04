@@ -55,7 +55,7 @@ export interface FloorState {
 	sacrificialFireCell?: number;
 	sacrificialFirePrize?: GroundItem['item'];
 	portedFeatures?: { cells: [number, string][] };
-	groundItems: { kind: GroundItemKind; x: number; y: number; item?: GroundItem['item']; chest?: GroundItem['chest']; forSale?: boolean; missileLevel?: number; missileSet?: string; tippedSeed?: string; autoExplored?: boolean; tomb?: boolean; haunted?: boolean; hidden?: boolean }[];
+	groundItems: { seen?: boolean; kind: GroundItemKind; x: number; y: number; item?: GroundItem['item']; chest?: GroundItem['chest']; forSale?: boolean; missileLevel?: number; missileSet?: string; tippedSeed?: string; autoExplored?: boolean; tomb?: boolean; haunted?: boolean; hidden?: boolean }[];
 	fallingRocks?: { cells: { x: number; y: number }[]; turns: number }[];
 	cavesBossEnergyCells?: number[];
 	manualPlants?: [number, string][];

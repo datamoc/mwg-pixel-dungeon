@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../dungeonScene';
+import { examineCell } from '../../ui/cellObjects';
 import { Camera, Input, Projectile, Random, Roguelike, TintedSprite, Window, WindowStack } from 'mwg';
 import { dispatchHeroAction } from '../../adapters/heroActions';
 import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, type MissileFlightArt } from '../../items/missiles';
@@ -1223,7 +1224,7 @@ export const turnLoopAimingMethods = {
 			initial: { x: this.hero.x, y: this.hero.y },
 			validate: (cell) => this.level.inside(cell.x, cell.y)
 				&& (this.fov.isVisible(cell.x, cell.y) || this.fov.isExplored(cell.x, cell.y)),
-			onConfirm: (cell) => this.examineTile(cell.x, cell.y),
+			onConfirm: (cell) => examineCell(this, cell.x, cell.y),
 		});
 	},
 

@@ -42,6 +42,10 @@ export function showInfoWindow(windows: WindowStack, title: string, body: string
 	});
 	close.position.set(0, label.height + 6);
 	window.content.addChild(close);
+	// Size from the actual title/content inset: a translated title can wrap, and
+	// the old fixed 48px allowance let the close button extend below the frame.
+	const missingHeight = close.y + close.height + 6 - window.contentHeight;
+	if (missingHeight > 0) window.resize(width, label.height + 48 + missingHeight);
 	windows.push(window);
 }
 

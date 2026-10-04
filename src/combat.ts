@@ -453,6 +453,8 @@ export interface GroundItem extends Step {
 	/** Stable across the object's lifetime; see `entityId.ts`. */
 	id: string;
 	kind: GroundItemKind;
+	/** Heap.seen (v3.3.8): once observed in hero FOV, remains examinable outside FOV. */
+	seen?: boolean;
 	/** Java Heap.Type.CHEST/LOCKED_CHEST/CRYSTAL_CHEST/SKELETON/REMAINS; contents are opened instead of auto-picked up. */
 	chest?: 'normal' | 'locked' | 'crystal' | 'skeleton' | 'remains';
 	/** `Heap.haunted` (`setHauntedIfCursed()`): opening this REMAINS heap spawns a Wraith (or curses the opener when none fits). */

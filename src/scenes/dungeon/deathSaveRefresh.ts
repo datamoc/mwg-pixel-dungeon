@@ -1317,6 +1317,8 @@ export const deathSaveRefreshMethods = {
 		const heapTops = new Map<number, typeof this.groundItems[number]>();
 		for (const item of this.groundItems) heapTops.set(this.level.index(item.x, item.y), item);
 		for (const item of this.groundItems) {
+			// Level.updateFieldOfView / Heap.seen (v3.3.8): mapping alone does not reveal a heap.
+			if (this.fov.isVisible(item.x, item.y)) item.seen = true;
 			this.sprite(item).visible = heapTops.get(this.level.index(item.x, item.y)) === item && this.fov.isExplored(item.x, item.y);
 			//`Bomb.glowing()` (`items/bombs/Bomb.java`, tag `v3.3.8`): keep lit fuses red
 			//through FOV/heap refreshes; an armed Noisemaker stays lit after its fuse is spent.
