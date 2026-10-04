@@ -2,7 +2,7 @@ import { Random, Roguelike } from 'mwg';
 import { reigniteBuff, setBleeding, type Creature } from '../../combat';
 import { WATER } from '../../dungeonConstants';
 import { getArmorCurses, getWeaponCurses } from '../../items/itemCurses';
-import { isMissileStack, isUpgradableItem } from '../../items/itemKinds';
+import { groundKindForItem, isMissileStack, isUpgradableItem } from '../../items/itemKinds';
 import { MWL_ITEM_SLOTS } from '../../mwlContent';
 import { BOSS_KINDS, MINIBOSS_KINDS, MONSTERS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { potMoved } from './shatteredPot';
@@ -128,11 +128,9 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 	} else if (kind === 'disarming') {
 		//`DisarmingTrap.activate()` (tag `v3.3.8`): a plain heap on the cell is picked up and dropped on a
 		//random respawn cell (marked seen, a moved ShatteredPot's bees follow, the 3x3 around the new cell is
-		//explored, TELEPORT cue + four light motes); a Statue on the cell dies the same way. Not ported: the
-		//hero half (a non-cursed worn weapon is unequipped and dropped 10-20 steps away) - this port keeps
-		//the worn weapon as a scene value with no real floor item to drop (a ground weapon is the "+1 level"
-		//stand-in of `pickupWeapon`), so the trap leaves a hero's weapon alone. Java's re-roll loop for a
-		//respawn cell is one `randomFreeCell` here, and an unlucky draw simply skips the relocation.
+		//explored, TELEPORT cue + four light motes); a Statue on the cell dies the same way; a hero
+		//standing on it loses a non-cursed weapon (`disarmHeroWeapon`). Java's re-roll loop for a respawn cell is one
+		//`randomFreeCell` here, and an unlucky draw simply skips the heap relocation.
 		const heap = scene.groundItemAt(x, y);
 		if (heap && heap.chest === undefined && !heap.forSale && !heap.tomb && heap.item) {
 			const destination = scene.randomFreeCell();
@@ -154,6 +152,7 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 			runState.audio.cue('teleport', 0.7);
 			spawnTrapSpecks(scene.effectLayer, scene.effectBursts, x, y, 'light');
 		}
+		if (scene.hero.x === x && scene.hero.y === y && !scene.weaponCursed && scene.hero.buffs['levitation'] === undefined) disarmHeroWeapon(scene, x, y);
 	} else if (kind === 'distortion') {
 		//`DistortionTrap.activate()` (tag `v3.3.8`): 3 mobs, +1 on a coin flip and +1 more on another, are
 		//placed on distinct free passable NEIGHBOURS8 cells, woken and wandering. Slot 1 is a 1-in-100
@@ -205,6 +204,58 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 
 /** `MobSpawner.RARE_ALTS` values (tag `v3.3.8`) the distortion trap's fourth slot draws from. */
 const RARE_VARIANTS: readonly AnyMonsterId[] = ['albino', 'causticSlime', 'bandit', 'spectralNecromancer', 'senior'] as AnyMonsterId[];
+
+/**
+ * `DisarmingTrap.activate()`'s hero half (tag `v3.3.8`): a non-cursed wielded weapon is taken from the hero and dropped on a random
+ * respawn cell 10-20 path steps from the trap (50 tries, else nothing happens), marked seen, with the 3x3 around it mapped, the
+ * `disarm` line, the TELEPORT cue and four light motes at the trap. The hero's slot falls back to the port's unarmed starter state
+ * (`startingWeapon`, as `confirmResurrect` leaves it); the dropped item is a real `weaponReward` payload that carries its class, level,
+ * tier, affix and hardening and can be picked up and wielded again - the starting weapon drops as its own class
+ * (`STARTING_WEAPON_CLASS`). Not ported: Java also clears the weapon's quickslot entry.
+ */
+function disarmHeroWeapon(scene: DungeonScene, x: number, y: number): void {
+	const distances = scene.pathfinder.distanceMap({ x, y });
+	let destination: { x: number; y: number } | null = null;
+	for (let tries = 0; tries < 50 && !destination; tries++) {
+		const cell = scene.randomFreeCell();
+		if (!cell) break;
+		const steps = distances[scene.level.index(cell.x, cell.y)] ?? -1;
+		if (steps >= 10 && steps <= 20 && !scene.groundItemAt(cell.x, cell.y)) destination = cell;
+	}
+	if (!destination) return;
+	const starter = scene.weaponId === 'startingWeapon';
+	const payload = {
+		id: starter ? 'weaponReward' : scene.weaponId, quantity: 1, instanceId: scene.weaponInstanceId ?? scene.newItemInstanceId('weapon'),
+		identified: scene.weaponIdentified, cursed: false, cursedKnown: scene.weaponCursedKnown,
+		sourceClass: starter ? STARTING_WEAPON_CLASS[scene.heroClass] : scene.weaponSourceClass,
+		level: scene.weaponLevel, tier: scene.weaponTier,
+		...(scene.weaponAffix ? { affix: scene.weaponAffix } : {}),
+		...(scene.weaponHardened ? { hardened: true } : {}),
+		...(scene.weaponCurseInfusionBonus ? { curseInfusionBonus: true } : {}),
+	};
+	scene.weaponId = 'startingWeapon';
+	scene.weaponInstanceId = undefined;
+	scene.weaponSourceClass = 'startingWeapon';
+	scene.weaponTier = 1;
+	scene.weaponLevel = 0;
+	scene.weaponAffix = null;
+	scene.weaponHardened = false;
+	scene.weaponCursed = false;
+	scene.weaponCursedKnown = false;
+	scene.weaponIdentified = true;
+	scene.weaponCurseInfusionBonus = false;
+	const dropped = scene.spawnGroundItem(groundKindForItem(payload as never, 'food'), destination.x, destination.y, payload as never);
+	if (dropped) dropped.seen = true;
+	for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
+		const cx = destination.x + dx, cy = destination.y + dy;
+		if (scene.level.inside(cx, cy)) scene.fov.explored.add(scene.level.index(cx, cy));
+	}
+	scene.syncHeroFromStats();
+	scene.say(t('levels.traps.disarmingtrap.disarm'), 'warning');
+	runState.audio.cue('teleport', 0.7);
+	spawnTrapSpecks(scene.effectLayer, scene.effectBursts, x, y, 'light');
+	scene.refresh();
+}
 
 type CursableItem = { id: string; cursed?: boolean; cursedKnown?: boolean; affix?: string };
 
