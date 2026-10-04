@@ -121,7 +121,7 @@ export function spawnCrystalSplash(layer: Container, alive: LiveBurst[], x: numb
  * tag `v3.3.8`). SPD's directional film particles are not available in the generic
  * white-pixel backend; burst counts, colors and broad direction are carried where known,
  * while timed emitter cadence and film artwork are simplified. */
-export type TrapSpeckKind = 'scream' | 'light' | 'frost' | 'ooze' | 'wool' | 'wound' | 'rock' | 'pitfall' | 'steam' | 'flame' | 'splash' | 'leaf' | 'blast' | 'elmo';
+export type TrapSpeckKind = 'rattle' | 'scream' | 'light' | 'frost' | 'ooze' | 'wool' | 'wound' | 'rock' | 'pitfall' | 'steam' | 'flame' | 'splash' | 'leaf' | 'blast' | 'elmo';
 export function spawnTrapSpecks(layer: Container, alive: LiveBurst[], x: number, y: number, kind: TrapSpeckKind): void {
 	const options: Record<TrapSpeckKind, ParticleEmitterOptions & { count: number; duration: number }> = {
 		scream: { texture: Texture.WHITE, max: 3, rate: 0, life: 0.8, speed: [10, 18] as [number, number], angle: [-Math.PI * 0.72, -Math.PI * 0.28] as [number, number], scale: [4, 0] as [number, number], alpha: (t) => 1 - t, tint: 0xFFFF88, spawn: { shape: 'rect', width: TILE / 3, height: TILE / 3 }, count: 3, duration: 0.8 },
@@ -148,6 +148,8 @@ export function spawnTrapSpecks(layer: Container, alive: LiveBurst[], x: number,
 		//(0xEE7722) motes when the blast is destructive, FOV-gated by the caller.
 		blast: { texture: Texture.WHITE, max: 30, rate: 0, life: 0.8, speed: [32, 64] as [number, number], angle: [-Math.PI, 0] as [number, number], gravity: { x: 0, y: 50 }, scale: [8, 0] as [number, number], alpha: (t) => 1 - t, tint: 0xEE7722, spawn: { shape: 'rect', width: TILE, height: TILE }, count: 30, duration: 0.8 },
 		//`GooSprite.triggerEmitters()` (tag `v3.3.8`): every warn emitter bursts 10 `ElmoParticle` (0x22EE66, 0.6s, static start rising at -80, shrinking from 4) - the same white-pixel stand-in shape as `flame`, only the tint differs.
+		//`Speck.RATTLE` (the Necromancer's `summoningBones`, `NecromancerSprite`): five pale bone chips tossed up and settling.
+		rattle: { texture: Texture.WHITE, max: 5, rate: 0, life: 0.6, speed: [14, 30] as [number, number], angle: [-Math.PI * 0.8, -Math.PI * 0.2] as [number, number], gravity: { x: 0, y: 90 }, scale: (t) => 3 * (1 - t * 0.5), alpha: (t) => 1 - t * t, tint: 0xE8E4D0, spawn: { shape: 'rect', width: TILE / 2, height: TILE / 4 }, count: 5, duration: 0.6 },
 		elmo: { texture: Texture.WHITE, max: 10, rate: 0, life: 0.6, speed: 0, angle: [-Math.PI / 2, -Math.PI / 2] as [number, number], gravity: { x: 0, y: -80 }, scale: (t) => 4 * (1 - t), alpha: (t) => t < 1 / 5 ? t * 5 : 1 - t, tint: 0x22EE66, spawn: { shape: 'rect', width: TILE, height: TILE }, count: 10, duration: 0.6 },
 	};
 	const { count, duration, ...emitterOptions } = options[kind];

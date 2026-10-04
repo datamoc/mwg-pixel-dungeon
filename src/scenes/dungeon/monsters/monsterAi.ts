@@ -37,6 +37,7 @@ import { DOOR, DOOR_CLOSED, FLOOR, GAME_KIND_CODES, SOLID, TILE, WALL, WATER } f
 import { NEGATIVE_BUFFS, addBuff, isTerrified, applyElementalBacklash, buffBlocked, doomDamage, icyBuffImmune, reigniteBuff, resistedBuffDuration, rollDamage, rollHit, setBleeding, type BuffId, type Creature, type GroundItem, type Step } from '../../../combat';
 import { applyChillFreeze } from '../../../simulation/buffs';
 import { IMMOVABLE_KINDS, liveStats } from '../../../monsters';
+import { spawnTrapSpecks } from '../../../ui/effectBursts';
 import { TENGU_CIRCLE8 } from '../shared';
 import { addBossScore, addQuestScore } from '../../../rankings';
 
@@ -477,6 +478,11 @@ export const monsterAiMethods = {
 	 * handled at the `distance === 1` dispatch via `zapHero` directly). See the
 	 * `rangedAiOverrides.necromancer` entry's own comment for the Java citation. */
 	necromancerRangedTurn(this: DungeonScene, monster: Creature, distance: number): boolean {
+		//`Necromancer.Hunting.act()`: a pending `summoning` is resolved before anything else (`summonMinion()`).
+		if (monster.necroSummoning) {
+			this.summonSkeleton(monster);
+			return true;
+		}
 		const skel = monster.skeleton;
 		//Necromancer.onZapComplete(): while its skeleton lives and is in its own sight, it
 		//supports rather than attacks directly - heals HT/5 if the skeleton is hurt, else
@@ -1031,13 +1037,13 @@ export const monsterAiMethods = {
 	},
 
 	/** Necromancer.summonMinion (`Necromancer.java`): a NecroSkeleton beside the hero.
-	 * Real Java splits this across two turns (turn A picks `summoningPos` - the unoccupied,
-	 * passable, reachable, in-sight hero-neighbour minimizing `trueDistance` to the necro - and
-	 * spends `firstSummon ? TICK : 2*TICK`; turn B summons there), but the placement, push-aside,
-	 * and blocker-damage rules below are all real, collapsed into the single turn this port's
-	 * `necromancerRangedTurn` already spends on a summon. `trueDistance` is Euclidean, so these
+	 * Two turns, as in Java (2026-10-04): turn A picks `summoningPos` - the unoccupied, passable
+	 * hero-neighbour minimizing `trueDistance` to the necro - stores it on the creature
+	 * (`necroSummoning`/`necroSummoningPos`, saved with the floor), plays CHARGEUP and a rattle burst there and
+	 * spends `firstSummon ? TICK : 2*TICK`; turn B (resolved first on the next act, adjacent or not) summons at
+	 * the stored cell with the push-aside and blocker-damage rules below, then BONES and a rattle burst. `trueDistance` is Euclidean, so these
 	 * selections use `Math.hypot`, not the Chebyshev ruler used elsewhere here.
-	 * Deliberate simplifications: no one-turn telegraph (no `summoning` sprite state exists);
+	 * Deliberate simplifications: the telegraph is a single rattle burst, not Java's continuous pour;
 	 * no reachability/FOV gating on the pick (passable + unoccupied only); the LARGE/`openSpace`
 	 * gate on push targets is still unmodeled (LARGE kinds exist now - `LARGE_KINDS` - but this pick doesn't consult `isOpenSpace`); the Pushing visual is a log
 	 * line. Notably NOT simplified anymore: the old "push-aside needs a full knockback system"
@@ -1052,42 +1058,52 @@ export const monsterAiMethods = {
 			const skel = this.spawnMonster('necroSkeleton', at);
 			skel.sleeping = false;
 			necro.skeleton = skel;
-			this.pendingMonsterTurnCost = necro.firstSummon === false ? 2 : 1;
+			//`summoning = firstSummon = false`; the arrival act then costs a plain TICK (the telegraph turn paid `firstSummon ? TICK : 2*TICK`).
+			this.pendingMonsterTurnCost = 1;
 			necro.firstSummon = false;
+			necro.necroSummoning = false;
+			necro.necroSummoningPos = undefined;
+			//`NecromancerSprite.finishSummoning()`: a visible summoning cell plays BONES and bursts five `Speck.RATTLE`.
+			if (this.fov.isVisible(at.x, at.y)) {
+				runState.audio.cue('bones', 0.7);
+				spawnTrapSpecks(this.effectLayer, this.effectBursts, at.x, at.y, 'rattle');
+			}
 			this.say(t('port.log.summonskeleton'), 'warning');
 		};
-		//Turn-A pick: unoccupied + passable hero-neighbour minimizing distance to the necro.
-		let summoningPos: { x: number; y: number } | null = null;
-		let best = Infinity;
-		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
-			const at = { x: this.hero.x + dx, y: this.hero.y + dy };
-			if (!this.level.passable(at.x, at.y) || this.isChasmCell(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
-			const d = Math.hypot(necro.x - at.x, necro.y - at.y);
-			if (d < best) {
-				best = d;
-				summoningPos = at;
+		//Turn A (`Necromancer.Hunting.act()`, tag `v3.3.8`): pick `summoningPos` and telegraph. `sprite.zap(summoningPos)` starts the
+		//pouring `Speck.RATTLE` at that cell (here one burst; the 0.2 s pour has no persistent emitter) with CHARGEUP at 0.8 pitch, a
+		//visible telegraph interrupts the hero's queued travel, and the turn costs `firstSummon ? TICK : 2*TICK`.
+		if (!necro.necroSummoning) {
+			let pick: { x: number; y: number } | null = null;
+			let nearest = Infinity;
+			for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
+				const at = { x: this.hero.x + dx, y: this.hero.y + dy };
+				if (!this.level.passable(at.x, at.y) || this.isChasmCell(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
+				const d = Math.hypot(necro.x - at.x, necro.y - at.y);
+				if (d < nearest) {
+					nearest = d;
+					pick = at;
+				}
 			}
-		}
-		if (summoningPos) {
-			summonAt(summoningPos);
+			//No cell: Java "waits for a turn" (plain TICK, nothing placed).
+			if (!pick) return;
+			necro.necroSummoning = true;
+			necro.necroSummoningPos = pick;
+			this.pendingMonsterTurnCost = necro.firstSummon === false ? 2 : 1;
+			if (this.fov.isVisible(necro.x, necro.y) || this.fov.isVisible(pick.x, pick.y)) {
+				runState.audio.cue('chargeup', 1, 0.8);
+				spawnTrapSpecks(this.effectLayer, this.effectBursts, pick.x, pick.y, 'rattle');
+				this.travelTarget = null;
+			}
 			return;
 		}
-		//No free cell: Java's turn-B logic on the nearest passable neighbour even when occupied.
-		let target: { x: number; y: number } | null = null;
-		best = Infinity;
-		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
-			const at = { x: this.hero.x + dx, y: this.hero.y + dy };
-			if (!this.level.passable(at.x, at.y)) continue;
-			const d = Math.hypot(necro.x - at.x, necro.y - at.y);
-			if (d < best) {
-				best = d;
-				target = at;
-			}
-		}
-		//Nowhere passable at all: Java's turn-A wait (spend the turn placing nothing).
-		if (!target) return;
+		//Turn B (`summonMinion()`): the stored cell is used even if the hero has moved since; an occupant is pushed aside, an immovable
+		//one makes the skeleton take the pushed-to cell, and with nowhere to push the blocker is hit and the necromancer waits.
+		const summoningPos = necro.necroSummoningPos ?? null;
+		if (!summoningPos) { necro.necroSummoning = false; return; }
+		const target = summoningPos;
 		const occupant = this.creatureAt(target.x, target.y);
-		if (!occupant) {
+		if (!occupant && this.level.passable(target.x, target.y)) {
 			summonAt(target);
 			return;
 		}
@@ -1105,9 +1121,10 @@ export const monsterAiMethods = {
 			}
 		}
 		if (pushPos) {
+			//An impassable, empty stored cell (`ch == null`) also moves the skeleton to the pushed-to cell.
 			//Immovable occupants are never shoved - the skeleton takes the freed cell instead
 			//(`kind` is absent on the hero, who is always pushable, like any ordinary mob).
-			if (occupant.kind !== undefined && IMMOVABLE_KINDS.has(occupant.kind)) {
+			if (!occupant || (occupant.kind !== undefined && IMMOVABLE_KINDS.has(occupant.kind))) {
 				summonAt(pushPos);
 				return;
 			}
@@ -1121,6 +1138,8 @@ export const monsterAiMethods = {
 			summonAt(target);
 			return;
 		}
+		//Nobody to hit and nowhere to push: the necromancer just waits a TICK.
+		if (!occupant) return;
 		//No valid push: `SummoningBlockDamage` - a direct NormalIntRange(2, 10) hit on the
 		//blocker with no hit roll (Java calls blocker.damage() straight, never a bolt attack),
 		//then wait. Corrected in the same pass: the old fallback fired the generic

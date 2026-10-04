@@ -230,6 +230,9 @@ export interface Creature extends Combatant {
 	/** Necromancer.firstSummon: true until this necromancer has ever summoned once - its real
 	 * `spend(firstSummon ? TICK : 2*TICK)` only costs double from its second summon onward. */
 	firstSummon?: boolean;
+	/** `Necromancer.summoning` / `summoningPos`: the telegraph turn has picked a cell and the skeleton arrives on the next act. */
+	necroSummoning?: boolean;
+	necroSummoningPos?: { x: number; y: number };
 	/** `Wraith.level`, set by `adjustStats()` at spawn and persisted (`storeInBundle`). */
 	wraithLevel?: number;
 	/** Tengu.arenaJumps: how many times it has relocated this fight */

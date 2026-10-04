@@ -170,6 +170,8 @@ export interface SavedCreature {
 	spireAbilityCd?: number;
 	spireTargets?: number[][];
 	firstSummon?: boolean;
+	necroSummoning?: boolean;
+	necroSummoningPos?: { x: number; y: number };
 	/** `Wraith.level` (`Wraith.java`, tag `v3.3.8`), set by `adjustStats()` at spawn. */
 	wraithLevel?: number;
 	impShopkeeperGreeted?: boolean;

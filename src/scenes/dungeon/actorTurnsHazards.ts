@@ -1551,7 +1551,11 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//excluded here by the same literal-kind-check bug found for ArmoredBrute/DM201/
 			//Senior, so a SpectralNecromancer fought as a plain melee attacker with no ranged
 			//bolt or skeleton summon at all.
-			else if (monster.kind === 'necromancer' || monster.kind === 'spectralNecromancer') this.zapHero(monster, [2, 10]);
+			else if (monster.kind === 'necromancer' || monster.kind === 'spectralNecromancer') {
+				//`Necromancer.Hunting.act()` runs a pending `summoning` before anything else, adjacent or not.
+				if (monster.necroSummoning) this.summonSkeleton(monster);
+				else this.zapHero(monster, [2, 10]);
+			}
 			else if (monster.kind === 'gnollTrickster') this.stepAway(monster);
 			//Thief.FLEEING never attacks - it runs (same stepper as the Trickster's retreat).
 			//`Bandit extends Thief` and shares this unchanged - previously excluded here by the
