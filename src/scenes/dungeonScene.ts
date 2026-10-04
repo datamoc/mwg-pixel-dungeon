@@ -48,7 +48,7 @@ import { aimYogDeathGaze } from '../simulation/yogBoss';
 import { planMonsterPopulation } from '../simulation/levelPopulation';
 import { interactWithGhost as runGhostInteraction, interactWithImp as runImpInteraction, interactWithRatKing as runRatKingInteraction, interactWithWandmaker as runWandmakerInteraction } from '../actors/npcs';
 import { preparationCanKo, preparationLevel, usePreparationBlink, type PreparationBlinkContext } from '../simulation/preparation';
-import { confirmDisintegrationWand, livingEarthZapRange, useDisintegrationWand, type DisintegrationWandScene } from '../items/wands';
+import { confirmDisintegrationWand, useDisintegrationWand, type DisintegrationWandScene } from '../items/wands';
 import { stepTenguAbility, tenguAbilityCost } from '../simulation/tenguAbility';
 import { applyDefenderDamageCurves } from '../simulation/defenderDamageCurves';
 import {

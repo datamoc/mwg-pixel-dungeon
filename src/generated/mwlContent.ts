@@ -39250,6 +39250,23 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"type": "livingEarth",
+								"minBase": "4",
+								"minPerLevel": "0",
+								"maxBase": "6",
+								"maxPerLevel": "2"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
+								"line": 130,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"type": "magicMissile",
 								"minBase": "2",
 								"minPerLevel": "1",
@@ -39259,7 +39276,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 130,
+								"line": 131,
 								"column": 13
 							},
 							"gettext": []
@@ -39276,7 +39293,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 131,
+								"line": 132,
 								"column": 13
 							},
 							"gettext": []
@@ -39293,7 +39310,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 132,
+								"line": 133,
 								"column": 13
 							},
 							"gettext": []
@@ -39310,7 +39327,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 133,
+								"line": 134,
 								"column": 13
 							},
 							"gettext": []
@@ -39327,7 +39344,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 134,
+								"line": 135,
 								"column": 13
 							},
 							"gettext": []
@@ -39344,7 +39361,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 135,
+								"line": 136,
 								"column": 13
 							},
 							"gettext": []
@@ -39361,7 +39378,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 136,
+								"line": 137,
 								"column": 13
 							},
 							"gettext": []
@@ -39393,7 +39410,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 144,
+								"line": 145,
 								"column": 13
 							},
 							"gettext": []
@@ -39410,7 +39427,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 145,
+								"line": 146,
 								"column": 13
 							},
 							"gettext": []
@@ -39427,7 +39444,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 146,
+								"line": 147,
 								"column": 13
 							},
 							"gettext": []
@@ -39444,7 +39461,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 147,
+								"line": 148,
 								"column": 13
 							},
 							"gettext": []
@@ -39461,7 +39478,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 148,
+								"line": 149,
 								"column": 13
 							},
 							"gettext": []
@@ -39478,7 +39495,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 149,
+								"line": 150,
 								"column": 13
 							},
 							"gettext": []
@@ -39486,7 +39503,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-						"line": 140,
+						"line": 141,
 						"column": 9
 					},
 					"gettext": []
@@ -39512,7 +39529,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 157,
+								"line": 158,
 								"column": 13
 							},
 							"gettext": []
@@ -39531,7 +39548,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 158,
+								"line": 159,
 								"column": 13
 							},
 							"gettext": []
@@ -39550,7 +39567,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 159,
+								"line": 160,
 								"column": 13
 							},
 							"gettext": []
@@ -39558,7 +39575,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-						"line": 153,
+						"line": 154,
 						"column": 9
 					},
 					"gettext": []
@@ -39584,7 +39601,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 167,
+								"line": 168,
 								"column": 13
 							},
 							"gettext": []
@@ -39603,7 +39620,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 168,
+								"line": 169,
 								"column": 13
 							},
 							"gettext": []
@@ -39622,7 +39639,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-								"line": 169,
+								"line": 170,
 								"column": 13
 							},
 							"gettext": []
@@ -39630,7 +39647,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\wands.mwl",
-						"line": 163,
+						"line": 164,
 						"column": 9
 					},
 					"gettext": []

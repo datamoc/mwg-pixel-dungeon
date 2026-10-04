@@ -1942,9 +1942,8 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 		'blazing', 'blocking', 'blooming', 'chilling', 'kinetic', 'corrupting', 'elastic',
 		'grim', 'lucky', 'shocking', 'vampiric',
 	], 'Unstable delegates to exactly Java\'s list, in Java\'s order');
-	//Seven, not eight: livingEarth has no row by design - its roll is depth-scaled
-	//(`livingEarthZapRange`), which the level-parameterized table cannot express.
-	assert.equal(tableRows('wandDamageRules').length, 7, 'wand damage rule count');
+	//Eight: livingEarth carries its level-scaled `4..6+2*lvl` zap roll (the depth-scaled roll belongs to the guardian).
+	assert.equal(tableRows('wandDamageRules').length, 8, 'wand damage rule count');
 	assert.equal(tableRows('wandFireblastRules').length, 3, 'Fireblast charge rule count');
 	assert.equal(tableRows('wandRegrowthRules').length, 3, 'Regrowth charge rule count');
 	assert.deepEqual(tableRows('monsterDepthStats', 'monster'), [

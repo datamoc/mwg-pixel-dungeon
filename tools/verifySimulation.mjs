@@ -119,7 +119,7 @@ try {
 	const { runAttackResolution } = require('./adapters/attackSimulation');
 	const { stepTenguAbility, tenguTargetAbilityUses, tenguAbilityCost } = require('./simulation/tenguAbility');
 	const { planDisintegration } = require('./simulation/disintegration');
-	const { wandTypeFromSource, wandTargetRange, wandChargesPerCast, livingEarthZapRange } = require('./items/wands');
+	const { wandTypeFromSource, wandTargetRange, wandChargesPerCast, wandDamageRange, earthGuardianDamageRange } = require('./items/wands');
 	const { runUntilHeroInput } = require('./adapters/sceneSimulation');
 	const { SceneSimulationAdapter } = require('./adapters/sceneSimulation');
 	const { trampleHighGrass } = require('./simulation/highGrass');
@@ -1778,9 +1778,10 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.equal(wandTargetRange('frost', 9), 6);
 		assert.equal(wandChargesPerCast('fireblast', 4), 2);
 		assert.equal(wandChargesPerCast('magicMissile', 4), 1);
-		//`WandOfLivingEarth.damageRoll()` is depth-scaled, never wand-level-scaled:
-		//`NormalIntRange(2, 4 + scalingDepth()/2)` with Java's integer division.
-		assert.deepEqual([1, 2, 3, 5, 10, 25].map(livingEarthZapRange),
+		//`WandOfLivingEarth.min/max` scale with wand level (`4`, `6 + 2*lvl`); the depth-scaled `NormalIntRange(2, 4 + scalingDepth()/2)`
+		//with Java's integer division is the EarthGuardian's own attack roll.
+		assert.deepEqual([0, 1, 5].map((level) => wandDamageRange('livingEarth', level)), [[4, 6], [4, 8], [4, 16]]);
+		assert.deepEqual([1, 2, 3, 5, 10, 25].map(earthGuardianDamageRange),
 			[[2, 4], [2, 5], [2, 5], [2, 6], [2, 9], [2, 16]]);
 	});
 	verifyHeroTurn(require, check);

@@ -8,7 +8,7 @@ import { MOVES } from '../../simulation/heroActions';
 import { dustSpawnerCap, dustSpawnerStep } from '../../simulation/wraith';
 import { runHeroTurn } from '../../adapters/gameSimulation';
 import { usePreparationBlink, type PreparationBlinkContext } from '../../simulation/preparation';
-import { confirmDisintegrationWand, livingEarthZapRange, useDisintegrationWand, wandChargesPerCast, wandDamageRange, wandTargetRange, type DisintegrationWandScene, type WandType } from '../../items/wands';
+import { confirmDisintegrationWand, useDisintegrationWand, wandChargesPerCast, wandDamageRange, wandTargetRange, type DisintegrationWandScene, type WandType } from '../../items/wands';
 import { ringElementsMultiplier, ringEnergyMultiplier, ringSharpshootingBonus } from '../../items/ringModifiers';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
 import { has, t } from '../../i18n/index';
@@ -189,7 +189,7 @@ export const turnLoopAimingMethods = {
 				: wandType === 'blastWave'
 					? Random.normalRange(...wandDamageRange('blastWave', zapLevel))
 				: wandType === 'livingEarth'
-					? Random.normalRange(...livingEarthZapRange(this.depth))
+					? Random.normalRange(...wandDamageRange('livingEarth', zapLevel))
 				: wandType === 'lightning'
 					? Random.normalRange(...wandDamageRange('lightning', zapLevel))
 						: wandType === 'prismaticLight'

@@ -121,12 +121,13 @@
         ],
       },
       {
-        // No livingEarth row: its roll is depth-scaled (`livingEarthZapRange` in
-        // items/wands.ts), which this level-parameterized table cannot express.
+        // livingEarth: `WandOfLivingEarth.min/max` (`4` / `6 + 2*lvl`). The depth-scaled `2..4+depth/2` of that file
+        // is the EarthGuardian's own attack roll, not the zap's.
         tag: "table",
         id: "wandDamageRules",
         columns: "type:string|minBase:number|minPerLevel:number|maxBase:number|maxPerLevel:number",
         children: [
+          { tag: "row", type: "livingEarth", minBase: 4, minPerLevel: 0, maxBase: 6, maxPerLevel: 2 },
           { tag: "row", type: "magicMissile", minBase: 2, minPerLevel: 1, maxBase: 8, maxPerLevel: 2 },
           { tag: "row", type: "frost", minBase: 2, minPerLevel: 1, maxBase: 8, maxPerLevel: 5 },
           { tag: "row", type: "lightning", minBase: 5, minPerLevel: 1, maxBase: 10, maxPerLevel: 5 },

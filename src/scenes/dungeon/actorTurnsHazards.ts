@@ -2130,12 +2130,20 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	/** `WandOfLivingEarth.onZap()` creates the guardian once RockArmor reaches its
 	 * `armorToGuardian()` threshold. The Java actor consumes the stored armor as HP and
 	 * appears in the closest free neighbour of the zap target. */
-	maybeSummonEarthGuardian(this: DungeonScene, target: Creature): void {
+	maybeSummonEarthGuardian(this: DungeonScene, target: { x: number; y: number }): void {
 		if (this.livingEarthArmor < 8 + 4 * this.livingEarthWandLevel) return;
-		//The summon-cell search lives in `simulation/wandering.ts` as
-		//`nearestFreeCell` - shared with the Yog-minion placement below since the
-		//file-size refactor's forty-fourth extraction, behavior-identical.
-		const cell = nearestFreeCellFlow({ x: target.x, y: target.y }, true, this.summonCellContext());
+		//Java: an empty collision cell hosts the guardian itself; an occupied one sends it to the passable, unoccupied
+		//`NEIGHBOURS9` cell with the smallest `trueDistance` to the hero (first found wins ties). With none free the zap
+		//returns without spawning or detaching the armor.
+		let cell: { x: number; y: number } | undefined = this.level.passable(target.x, target.y) && !this.creatureAt(target.x, target.y) ? { x: target.x, y: target.y } : undefined;
+		for (let dy = -1; dy <= 1 && !cell; dy++) {
+			for (let dx = -1; dx <= 1; dx++) {
+				const c = { x: target.x + dx, y: target.y + dy };
+				if (!this.level.inside(c.x, c.y) || !this.level.passable(c.x, c.y) || this.creatureAt(c.x, c.y)) continue;
+				const dist = (p: { x: number; y: number }) => Math.hypot(p.x - this.hero.x, p.y - this.hero.y);
+				if (!cell || dist(c) < dist(cell)) cell = c;
+			}
+		}
 		if (!cell) return;
 		const guardian = this.spawnMonster('earthGuardian', cell, false, undefined, true, 'earthGuardian');
 		guardian.earthGuardianWandLevel = this.livingEarthWandLevel;
