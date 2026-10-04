@@ -21,6 +21,7 @@ import { InventoryDock } from '../../ui/inventoryDock';
 import { inventoryDocked } from '../../ui/interfaceMode';
 import { uiMode } from '../../settings';
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
+import { inspectObject } from '../../ui/cellObjects';
 import { Actors, Bar, Blob, Button, Game, Label, Random, Roguelike, Rpg, Window, WindowStack, theme } from 'mwg';
 import { MISSILE_MAX_DURABILITY } from '../../items/missiles';
 import { cureHeroBuffs, shatterPotionAt } from '../../items/potionEffects';
@@ -687,13 +688,8 @@ export const panelsSingleUseMethods = {
 		this.bossHealthBar.cursor = 'pointer';
 		this.bossHealthBar.on('pointerdown', () => {
 			if (!this.currentBoss) return;
-			this.say(
-				t('port.log.bossinfo', {
-					name: capitalize(this.currentBoss.name),
-					hp: Math.max(0, this.currentBoss.hp),
-					maxHp: this.currentBoss.maxHp,
-				})
-			);
+			//`bossInfo`'s click -> `WndInfoMob(boss)`: the same mob-info window the Look action opens.
+			inspectObject(this, { kind: 'mob', mob: this.currentBoss });
 		});
 	},
 

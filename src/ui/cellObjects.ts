@@ -1,4 +1,5 @@
 import type { Creature, GroundItem } from '../combat';
+import { bestiary } from '../bestiary';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
 import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t } from '../i18n';
@@ -92,8 +93,12 @@ function objectName(scene: DungeonScene, object: CellObject): string {
 	}
 }
 
-function inspectObject(scene: DungeonScene, object: CellObject): void {
+export function inspectObject(scene: DungeonScene, object: CellObject): void {
 	const title = objectName(scene, object);
+	//`GameScene.examineObject` / `WndInfoMob` (tag `v3.3.8`): examining an enemy, plant or trap marks its class seen in the Bestiary.
+	if (object.kind === 'mob' && object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);
+	else if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
+	else if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);
 	switch (object.kind) {
 		case 'hero': {
 			// Java opens WndHero's three tabs; use the port's existing stats window.
