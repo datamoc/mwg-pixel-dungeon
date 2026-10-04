@@ -130,13 +130,12 @@ export const TERRAIN_FRAME = {
 };
 
 /** Levels.java trap kinds with Dungeon-referenced damage numbers (depth-scaled where Java scales) */
-export type TrapKind = 'toxic' | 'burning' | 'poisonDart' | 'tenguDart' | 'wornDart' | 'grim' | 'explosive' | 'confusionGas' | 'corrosionGas' | 'shockingTrap' | 'stormTrap' | 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing';
-export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDart', 'grim', 'explosive', 'confusionGas', 'corrosionGas', 'shockingTrap', 'stormTrap', 'alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration', 'cursing'];
+export type TrapKind = 'toxic' | 'burning' | 'poisonDart' | 'tenguDart' | 'wornDart' | 'grim' | 'explosive' | 'confusionGas' | 'corrosionGas' | 'shockingTrap' | 'stormTrap' | 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing' | 'disarming' | 'distortion';
+export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDart', 'grim', 'explosive', 'confusionGas', 'corrosionGas', 'shockingTrap', 'stormTrap', 'alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration', 'cursing', 'disarming', 'distortion'];
 
 /**
  * Java trap class names (the `regionTrapTables`/`sewerTraps*` MWL spellings) this
- * port models an effect for. Everything else (disarming, distortion
- * and the rest) drops out of random generation rather
+ * port models an effect for. Everything else (the rest) drops out of random generation rather
  * than being padded with invented stand-ins - regions are thinner than Java's,
  * stated here and in the MWL.
  */
@@ -174,6 +173,8 @@ const MODELED_TRAP_CLASSES: Readonly<Record<string, TrapKind>> = {
 	blazing: 'blazing',
 	disintegration: 'disintegration',
 	cursing: 'cursing',
+	disarming: 'disarming',
+	distortion: 'distortion',
 };
 
 /**

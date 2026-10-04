@@ -1,10 +1,11 @@
 import { Random, Roguelike } from 'mwg';
-import { reigniteBuff, setBleeding } from '../../combat';
+import { reigniteBuff, setBleeding, type Creature } from '../../combat';
 import { WATER } from '../../dungeonConstants';
 import { getArmorCurses, getWeaponCurses } from '../../items/itemCurses';
 import { isMissileStack, isUpgradableItem } from '../../items/itemKinds';
 import { MWL_ITEM_SLOTS } from '../../mwlContent';
-import { BOSS_KINDS, MINIBOSS_KINDS, type MonsterId } from '../../monsters';
+import { BOSS_KINDS, MINIBOSS_KINDS, MONSTERS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
+import { potMoved } from './shatteredPot';
 import { runState } from '../../runState';
 import { t } from '../../i18n/index';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
@@ -17,7 +18,7 @@ import { simulationRandom } from '../../adapters/mwgRandom';
  * `v3.3.8`), the city/halls pool traps. Called from `activateUtilityTrap`, so the hero, mob and
  * unattended trigger paths all share it. Each branch states its own Java source and deviations.
  */
-export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing', x: number, y: number): void {
+export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing' | 'disarming' | 'distortion', x: number, y: number): void {
 	if (kind === 'weakening') {
 		//`WeakeningTrap.activate()` (tag `v3.3.8`): a FOV-gated `ShadowParticle.UP` burst of five and
 		//`Weakness` on whoever stands on the trap, plus the hazard-assist mark on a Mob. Java prolongs
@@ -123,8 +124,86 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 			curseItem(heap.item);
 		}
 		if (scene.hero.x === x && scene.hero.y === y) curseHeroGear(scene);
+	} else if (kind === 'disarming') {
+		//`DisarmingTrap.activate()` (tag `v3.3.8`): a plain heap on the cell is picked up and dropped on a
+		//random respawn cell (marked seen, a moved ShatteredPot's bees follow, the 3x3 around the new cell is
+		//explored, TELEPORT cue + four light motes); a Statue on the cell dies the same way. Not ported: the
+		//hero half (a non-cursed worn weapon is unequipped and dropped 10-20 steps away) - this port keeps
+		//the worn weapon as a scene value with no real floor item to drop (a ground weapon is the "+1 level"
+		//stand-in of `pickupWeapon`), so the trap leaves a hero's weapon alone. Java's re-roll loop for a
+		//respawn cell is one `randomFreeCell` here, and an unlucky draw simply skips the relocation.
+		const heap = scene.groundItemAt(x, y);
+		if (heap && heap.chest === undefined && !heap.forSale && !heap.tomb && heap.item) {
+			const destination = scene.randomFreeCell();
+			if (destination && !scene.groundItemAt(destination.x, destination.y)) {
+				scene.removeGroundItem(heap);
+				const dropped = scene.spawnGroundItem(heap.kind, destination.x, destination.y, heap.item);
+				if (dropped) dropped.seen = true;
+				if (heap.item.id === 'shatteredPot') potMoved(scene, { x, y }, destination, heap.item.quantity);
+				for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
+					if (scene.level.inside(destination.x + dx, destination.y + dy)) scene.fov.explored.add(scene.level.index(destination.x + dx, destination.y + dy));
+				}
+				runState.audio.cue('teleport', 0.7);
+				spawnTrapSpecks(scene.effectLayer, scene.effectBursts, x, y, 'light');
+			}
+		}
+		const statue = scene.creatureAt(x, y);
+		if (statue && statue.hp > 0 && (statue.kind === 'statue' || statue.kind === 'armoredStatue')) {
+			scene.kill(statue, 'trap');
+			runState.audio.cue('teleport', 0.7);
+			spawnTrapSpecks(scene.effectLayer, scene.effectBursts, x, y, 'light');
+		}
+	} else if (kind === 'distortion') {
+		//`DistortionTrap.activate()` (tag `v3.3.8`): 3 mobs, +1 on a coin flip and +1 more on another, are
+		//placed on distinct free passable NEIGHBOURS8 cells, woken and wandering. Slot 1 is a 1-in-100
+		//RatKing (never on depth 5) else the first mob of a random non-boss floor's rotation; slot 2 is a
+		//Wraith, Piranha, revealed Mimic or Statue; slots 3 and 5 repeat the random-floor mob; slot 4 is a
+		//rare variant. Simplified: the rotation entry is a random roster member of that floor (Java takes
+		//the shuffled rotation's head); a Piranha roll spawns nothing (Java drops it on land, where it
+		//dies at once); `maxLvl = MAX_LEVEL - 1`, the LARGE-needs-open-space check and Java's staggered
+		//`GameScene.add(mob, DELAY)` are not modelled; spawned mobs press a trap they land on.
+		let count = 3;
+		if (Random.int(0, 2) === 0) {
+			count++;
+			if (Random.int(0, 2) === 0) count++;
+		}
+		const candidates: { x: number; y: number }[] = [];
+		for (const [dx, dy] of Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>) {
+			const cell = { x: x + dx, y: y + dy };
+			if (scene.level.inside(cell.x, cell.y) && scene.level.passable(cell.x, cell.y) && !scene.creatureAt(cell.x, cell.y)) candidates.push(cell);
+		}
+		const randomFloorMob = (): AnyMonsterId | undefined => {
+			let floor: number;
+			do floor = Random.int(1, 25); while (floor % 5 === 0);
+			return Random.element(mobRosterForDepth(floor)) ?? undefined;
+		};
+		const spawned: Creature[] = [];
+		for (let slot = 1; count > 0 && candidates.length > 0; slot++, count--) {
+			const at = candidates.splice(Random.int(0, candidates.length), 1)[0]!;
+			let mobKind: AnyMonsterId | undefined;
+			if (slot === 2) {
+				const roll = Random.int(0, 4);
+				mobKind = roll === 1 ? undefined : roll === 2 ? 'mimic' : roll === 3 ? 'statue' : 'wraith';
+			} else if (slot === 4) {
+				mobKind = Random.element(RARE_VARIANTS.filter((candidate) => candidate in MONSTERS)) ?? undefined;
+			} else if (slot === 1 && scene.depth !== 5 && Random.int(0, 100) === 0) {
+				mobKind = 'ratKing';
+			} else mobKind = randomFloorMob();
+			if (!mobKind) continue;
+			const mob = scene.spawnMonster(mobKind, at, false);
+			if (mobKind === 'mimic') scene.revealMimic(mob);
+			mob.sleeping = false;
+			spawned.push(mob);
+		}
+		for (const mob of spawned) {
+			scene.playTeleportAppear({ x: mob.x, y: mob.y }, { x: mob.x, y: mob.y }, mob);
+			scene.triggerMobTrapAt(mob);
+		}
 	}
 }
+
+/** `MobSpawner.RARE_ALTS` values (tag `v3.3.8`) the distortion trap's fourth slot draws from. */
+const RARE_VARIANTS: readonly AnyMonsterId[] = ['albino', 'causticSlime', 'bandit', 'spectralNecromancer', 'senior'] as AnyMonsterId[];
 
 type CursableItem = { id: string; cursed?: boolean; cursedKnown?: boolean; affix?: string };
 
