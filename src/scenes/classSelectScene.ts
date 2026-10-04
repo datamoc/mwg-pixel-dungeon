@@ -35,6 +35,7 @@ export class ClassSelectScene extends Scene2D {
 	private readonly windows = new WindowStack();
 	private refreshChal: () => void = () => {};
 	private refreshDaily: () => void = () => {};
+	private tickFade: (dt: number) => void = () => {};
 	private layout: () => void = () => {};
 
 	override create(): void {
@@ -160,6 +161,55 @@ export class ClassSelectScene extends Scene2D {
 			const text = diff > 0 ? dailyCountdown(diff) : dailyLabel;
 			if (text !== dailyShown) { dailyShown = text; daily.setText(text); }
 		};
+		//`HeroSelectScene`'s UI fade (`btnFade`, `fadeResetter`, `updateFade`, tag `v3.3.8`): in landscape a chevron beside Start
+		//fades every control out over 0.5s so the splash art can be seen, and the next pointer release fades them back; in portrait the
+		//controls fade out by themselves over 4s once a hero is chosen. An open window cancels the fade. Everything but the splash and
+		//its shade moves into `ui` so one alpha (and one interaction switch) covers the whole screen the way Java's per-widget `alpha()` does.
+		const ui = new Container();
+		for (const child of [...root.children]) if (child !== background && child !== shade) ui.addChild(child);
+		root.addChild(ui);
+		const chevron = new Button({ width: 20, height: 21, icon: new Graphics().poly([0, 0, 4, 5, 8, 0]).stroke({ width: 2, color: 0xffffff }), onClick: () => {
+			if (uiAlpha > 0 && tween === null) tween = { from: 1, to: 0, t: 0 };
+		} });
+		chevron.visible = false;
+		ui.addChild(chevron);
+		let uiAlpha = 1;
+		let tween: { from: number; to: number; t: number } | null = null;
+		const applyFade = (): void => {
+			const alpha = Math.max(0, Math.min(1, uiAlpha));
+			ui.alpha = alpha;
+			ui.eventMode = alpha === 0 ? 'none' : 'passive';
+		};
+		const resetFade = (): void => { uiAlpha = 1; tween = null; applyFade(); };
+		this.stage.eventMode = 'static';
+		this.stage.on('pointerup', () => {
+			if (uiAlpha === 0 && Game.current.width > Game.current.height) tween = { from: 0, to: 1, t: 0 };
+			else if (tween === null) resetFade();
+		});
+		//`PixelScene.fadeIn()` (`Fader`, `FADE_TIME = 1`): the scene opens from black over one second.
+		const fader = new Graphics();
+		fader.eventMode = 'none';
+		this.stage.addChild(fader);
+		let faderTime = 1;
+		const drawFader = (): void => {
+			fader.clear();
+			if (faderTime > 0) fader.rect(0, 0, Game.current.width, Game.current.height).fill({ color: 0x000000, alpha: faderTime });
+		};
+		drawFader();
+		this.tickFade = (dt: number): void => {
+			if (faderTime > 0) { faderTime = Math.max(0, faderTime - dt); drawFader(); }
+			if (!this.windows.isEmpty) resetFade();
+			else if (tween) {
+				tween.t += dt / 0.5;
+				uiAlpha = tween.from + (tween.to - tween.from) * Math.min(1, tween.t);
+				if (tween.t >= 1) { const done = tween.to; tween = null; uiAlpha = done; }
+				applyFade();
+			} else if (Game.current.width <= Game.current.height && this.selected !== null && uiAlpha > 0) {
+				uiAlpha -= dt / 4;
+				applyFade();
+			}
+			chevron.visible = this.selected !== null && Game.current.width > Game.current.height;
+		};
 		this.stage.addChild(this.windows);
 		this.refreshChal = refreshChalIcon;
 		//Port-original keyboard-navigation accessibility work (ROADMAP.md section 8 - Java has
@@ -239,6 +289,7 @@ export class ClassSelectScene extends Scene2D {
 				info.position.set(Math.round(name.x + name.width + 3), Math.round(name.y + (name.height - 14) / 2));
 				description.position.set(Math.round(leftArea / 2 - 50), name.y + name.height + 5);
 				start.position.set(Math.round((leftArea - 80) / 2), heading.y + uiHeight - 21);
+				chevron.position.set(start.x - 20, start.y);
 			} else {
 				const bw = Math.min(35, w / ids.length);
 				focusCols = ids.length;
@@ -275,6 +326,6 @@ export class ClassSelectScene extends Scene2D {
 		this.layout();
 	}
 
-	override update(dt: number): void { this.windows.update(dt); this.refreshChal(); this.refreshDaily(); runState.audio.update(dt); }
+	override update(dt: number): void { this.windows.update(dt); this.tickFade(dt); this.refreshChal(); this.refreshDaily(); runState.audio.update(dt); }
 	override resize(_w: number, _h: number): void { this.layout(); }
 }
