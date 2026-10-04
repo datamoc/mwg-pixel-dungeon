@@ -42,7 +42,7 @@ import { Banner } from '../../ui/banner';
 import { bruteLootArmor, randomArmor, randomMissile, randomUsingDefaults, randomUsingDefaultsAnyCategory, Cat, type GenItem } from '../../items/generator';
 import { generatedInventoryItem } from '../../items/generatedItems';
 import { initialiseWealthTrackers, planWealthDrops, wealthDropFlareColor, wealthEquipBonus, type WealthDropTier, type WealthTrackers } from '../../items/wealthDrops';
-import { spawnFlare } from '../../ui/effectBursts';
+import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
 import { wandmakerQuestType, wandmakerQuestWands } from '../../spdLevelGen/wandmaker';
 import { FLOOR, SOLID, TILE, WALL, WATER, WATERSKIN_MAX } from '../../dungeonConstants';
 import { regionForDepth } from '../../genericDungeon';
@@ -742,6 +742,27 @@ export const deathSaveRefreshMethods = {
 			}
 		}
 
+		//`Mob.die()` (tag `v3.3.8`): a SoulMarked mob that is not itself a Wraith rolls
+		//`0.4 * NECROMANCERS_MINIONS / 3` and, on success, raises a Wraith on its cell with the
+		//`Corruption` buff (a permanent ally) plus a FOV-gated shadow burst and the CURSED cue. Java snapshots
+		//the mark before `super.die()`; the buffs are still intact here. The port has no `Corruption` buff, so
+		//the established wand-of-corruption stand-in applies (`isAlly` + controlled-ally scheduling, buffs
+		//cleared); the roll is drawn at every rank like Java's `&&` chain after the mark test.
+		if (creature.buffs['soulmark'] !== undefined && creature.kind !== 'wraith' && creature.kind !== 'dustWraith'
+			&& Random.float() < 0.4 * this.talentRank('necromancers_minions') / 3) {
+			const wraith = this.spawnWraithAt('wraith', creature.x, creature.y);
+			if (wraith) {
+				wraith.isAlly = true;
+				wraith.allyKind = 'mirror';
+				wraith.buffs = {};
+				wraith.sleeping = false;
+				wraith.seesHero = false;
+				if (this.fov.isVisible(wraith.x, wraith.y)) {
+					spawnTrapSpecks(this.effectLayer, this.effectBursts, wraith.x, wraith.y, 'ooze');
+					runState.audio.cue('cursed', 0.7);
+				}
+			}
+		}
 		//Necromancer.die kills its skeleton with it (SpectralNecromancer shares this unchanged)
 		if ((creature.kind === 'necromancer' || creature.kind === 'spectralNecromancer') && creature.skeleton && creature.skeleton.hp > 0) {
 			this.say(t('port.log.skeletoncollapses'));

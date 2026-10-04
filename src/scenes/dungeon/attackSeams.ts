@@ -19,6 +19,7 @@ import { ringArcanaMultiplier, ringForceBonus, ringTenacityMultiplier } from '..
 import { HOLY_WARD_BLOCK, HOLY_WEAPON_BONUS, auraProcBonus, auraProtectedDamage, satiatedShieldAmount, searingLightBonus, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
+import { soulMarkHeal } from '../../simulation/subclassPassives';
 import { kineticConserveRelease } from '../../simulation/attackWeaponAffixes';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { weaponRechargeWindow } from '../../items/artifactRecharge';
@@ -810,6 +811,22 @@ export const attackSeamMethods = {
 		return delegatedDone;
 	},
 	presentLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, surprise: boolean, subject: string, object: string, damage: number): void {
+		//`Mob.defenseProc()`'s SoulMark branch (tag `v3.3.8`; the rule is `soulMarkHeal`): a landed melee/thrown hit on a
+		//marked mob feeds the hero's hunger by `restoration * SOUL_EATER / 3` and heals `ceil(restoration * 0.4)`, where
+		//`restoration = min(damage, HP + shielding)` of the victim *before* the blow (the port has applied the damage by
+		//now, so that is `hp + damage`; its shield pools are already drained, so shielding counts as 0) and a blow not from the
+		//hero is scaled by `0.4 * SOUL_SIPHON / 3`. Wand zaps call `damage()` directly in Java and never reach this seam;
+		//the spirit-bow shot path does not either (it resolves its own hit) - stated in the coverage row.
+		if (defender.buffs['soulmark'] !== undefined && !defender.isHero && damage > 0) {
+			const mark = soulMarkHeal(damage, defender.hp + damage, 0, attacker.isHero === true,
+				this.talentRank('soul_siphon'), this.talentRank('soul_eater'));
+			if (mark.satiety > 0) this.hunger = Math.max(0, this.hunger - mark.satiety);
+			if (mark.heal > 0 && this.hero.hp < this.hero.maxHp) {
+				const healed = Math.min(this.hero.maxHp, this.hero.hp + mark.heal) - this.hero.hp;
+				this.hero.hp += healed;
+				this.showHeal(this.hero, healed);
+			}
+		}
 		//The hit cue is pure audio, so it lives with the rest of the hit presentation (it used to open `openLandedHit`; no resolution step reads it).
 		runState.audio.cue('hit', 0.6);
  		// FrostImbue.proc(): a surviving enemy hit receives Chill for two turns. The compact
