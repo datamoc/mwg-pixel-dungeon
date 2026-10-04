@@ -209,6 +209,21 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		}
 		assert.ok(quickslot.includes('else scene.triggerEmptyPlantAt(cell.x, cell.y)'), 'an empty root dispatches the null-Char path');
 	});
+	check('Both plant-trigger halves record the Bestiary encounter (R070)', () => {
+		//Source-shape pin (the suite's convention). Java's `Plant.trigger()`
+		//(`plants/Plant.java:74-76`, tag v3.3.8) runs `Bestiary.setSeen` +
+		//`Bestiary.countEncounter` for *any* triggering Char - `Level.pressCell` is called
+		//for every Char (`Level.java:1184`), the Hero/Sheep test only picking the hard press -
+		//so the mob/allied half needs the record as well as the hero path.
+		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.equal(hazards.split('recordEncounter(`plant:').length - 1, 2, 'exactly two plant records: hero path + mob/allied path');
+		const mobStart = hazards.indexOf('triggerMobPlantAt(this: DungeonScene');
+		assert.ok(mobStart > 0, 'the mob/allied plant trigger exists');
+		const body = hazards.slice(mobStart, hazards.indexOf('mobPlantContext(this', mobStart));
+		const rec = body.indexOf('recordEncounter(`plant:${kind}`)');
+		assert.ok(rec > 0, 'the mob/allied half records before it finishes');
+		assert.ok(rec < body.lastIndexOf('return true'), 'the record sits on the taken path, ahead of the success return');
+	});
 	check('Utility traps mark HazardAssistTracker at each Java activate() scope (R007/R075)', () => {
 		//Scene-seam source pin (the suite's convention): the blanket 3x3 mark is skipped for the kinds that
 		//mark themselves inside `activateUtilityTrap`, and each of those call sites exists.

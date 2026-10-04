@@ -750,6 +750,15 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		if (this.portedFeatures.kindAt(cell)?.startsWith('plant:')) this.portedFeatures.remove(cell);
 		if (!kind) return true;
 		runMobPlantEffect(kind, cell, creature, this.mobPlantContext());
+		//`Plant.trigger()` (`plants/Plant.java:74-76`, tag v3.3.8) runs `wither()`,
+		//`activate(ch)` and then `Bestiary.setSeen(getClass())` +
+		//`Bestiary.countEncounter(getClass())` for *any* triggering actor - Java reaches
+		//trigger() from `Level.pressCell`, which `Level.java:1184` calls for every `Char`
+		//(`ch instanceof Hero || ch instanceof Sheep` only selects the *hard* press), so a
+		//monster or ally stepping on the plant records it too. Without this line only the
+		//hero's own presses reached `src/bestiary.ts`; this is R070's mob/allied half,
+		//mirroring `triggerPortedPlantAt`'s hero-path record.
+		recordEncounter(`plant:${kind}`);
 		return true;
 	},
 
