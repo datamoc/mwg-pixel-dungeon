@@ -36,6 +36,10 @@ export interface ArtifactActionContext {
 	castScrollEffect?(id: string): boolean;
 	/** `UnstableSpellbook`'s `WndOptions` between the drawn scroll and its exotic counterpart. */
 	chooseSpellbookScroll?(regularId: string, exoticId: string, onPick: (exotic: boolean) => void): void;
+	/** `hero.shielding()`: the barrier pool `ChaliceOfBlood`'s death-chance estimate adds to HP. */
+	heroShielding?(): number;
+	/** `ChaliceOfBlood`'s `WndOptions` (`prick_warn`/`yes`/`no`): shows the damage range and death chance, calls `onYes` on confirm. */
+	confirmChalicePrick?(minDmg: number, maxDmg: number, deathChancePercent: string, onYes: () => void): void;
 }
 
 /** `TimekeepersHourglass.timeFreeze`: freeze automatic actors while hero actions are free. */
@@ -96,10 +100,9 @@ export function useCloak(scene: ArtifactActionContext, instanceId?: string): voi
  * dispatch for the hero's defense and death hooks. **Simplified:** Java rolls Barkskin, worn armor,
  * weapon defense, and HoldFast as separate terms (and applies strength penalties); this port's
  * `hero.armor` range folds the modeled terms together into one roll and omits the strength penalties.
- * Real Java also shows a `WndOptions`
- * confirmation naming the exact death chance before pricking; this port has no equivalent
- * computed-odds confirmation window (matching every other "use item on self" action here that
- * skips Java's own modal) and pricks immediately. The passive `chaliceRegen` half is not here:
+ * Like Java, a `prick_warn` confirmation first names the damage range and the death chance
+ * (`(max - (HP + shield)) / (max - min)` eased by a squared curve either side of 0.5); the prick runs only on "yes".
+ * A scene without the confirmation hook pricks immediately. The passive `chaliceRegen` half is not here:
  * `Regeneration.act()` reads the carried chalice's level/curse directly (see
  * `tickNaturalRegeneration` and `simulation/regeneration.ts`). */
 export function useChalice(scene: ArtifactActionContext, instanceId?: string): void {
@@ -113,10 +116,22 @@ export function useChalice(scene: ArtifactActionContext, instanceId?: string): v
 	}
 	const minDmg = Math.ceil(mwlItemEffectValue('chalice', 'minDmgBase') + mwlItemEffectValue('chalice', 'minDmgPerLevelSq') * level * level);
 	const maxDmg = Math.floor(mwlItemEffectValue('chalice', 'maxDmgBase') + mwlItemEffectValue('chalice', 'maxDmgPerLevelSq') * level * level);
-	const damage = Math.max(1, Random.normalRange(minDmg, maxDmg) - scene.rollHeroArmorDR());
-	scene.say(t('items.artifacts.chaliceofblood.onprick'), 'warning');
-	if (scene.applyHeroDamage(damage, () => scene.say(t('items.artifacts.chaliceofblood.ondeath'), 'negative'))) return;
-	chalice.level = level + 1;
+	const prick = (): void => {
+		const damage = Math.max(1, Random.normalRange(minDmg, maxDmg) - scene.rollHeroArmorDR());
+		scene.say(t('items.artifacts.chaliceofblood.onprick'), 'warning');
+		if (scene.applyHeroDamage(damage, () => scene.say(t('items.artifacts.chaliceofblood.ondeath'), 'negative'))) return;
+		chalice.level = level + 1;
+	};
+	if (!scene.confirmChalicePrick) { prick(); return; }
+	const totalHp = scene.hero.hp + (scene.heroShielding?.() ?? 0);
+	let deathChance = 0;
+	if (totalHp < maxDmg) {
+		deathChance = (maxDmg - totalHp) / (maxDmg - minDmg);
+		if (deathChance < 0.5) deathChance = (2 * deathChance) ** 2 / 2;
+		else if (deathChance < 1) deathChance = 1 - (2 * (1 - deathChance)) ** 2 / 2;
+		else deathChance = 1;
+	}
+	scene.confirmChalicePrick(minDmg, maxDmg, String(Math.round(10000 * deathChance) / 100), prick);
 }
 
 /** `CapeOfThorns`/`Thorns.proc()` (tag `v3.3.8`): while inactive (`cooldown == 0`), every hit the
