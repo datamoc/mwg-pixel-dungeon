@@ -95,6 +95,22 @@ import { addBossScore, scoreStateFor } from '../../rankings';
  */
 const PORTED_REMAINS_IDS: readonly string[] = ['bowFragment', 'brokenHilt', 'brokenStaff', 'cloakScrap', 'sealShard', 'tornPage'];
 
+/**
+ * `WndEnergizeItem.energize()`'s identify tail (`windows/WndEnergizeItem.java:168`, tag `v3.3.8`), shared by the
+ * two ways an item gets scrapped here: the Alchemize cast (`energize()`'s GameScene branch, which runs
+ * `item.identify()` before its `GLog`) and the alchemy window's `+` (`AlchemyScene.showIdentify`, guarded on
+ * unidentified - identifying twice is a no-op either way). For potions `Potion.identify -> setKnown` marks the
+ * CLASS run-wide, and since the instance is about to leave the bag that class record is the part that survives;
+ * for everything else only the instance flag survives (R112).
+ */
+function identifyEnergized(
+	scene: DungeonScene,
+	target: { id: string; instanceId?: string | undefined; identified?: boolean },
+): void {
+	target.identified = true;
+	if (target.id.startsWith('potion')) markPotionKindsKnown(scene, [target.id]);
+}
+
 /** DungeonScene methods, moved verbatim from `dungeonScene.ts` (group `panelsSingleUse`). Each takes the scene as 	his`;
  * `dungeonScene.ts` merges them back onto the class prototype. */
 export const panelsSingleUseMethods = {
@@ -1340,6 +1356,11 @@ export const panelsSingleUseMethods = {
 		const scene = this;
 		const slotWindow = createAlchemyWindowHost((window) => scene.gameWindows.push(window), () => scene.windowViewport().width);
 		const context: AlchemySlotsContext = {
+			//`AlchemyScene.showIdentify` + `createEnergy` (tag v3.3.8): the scrap identifies
+			//the pick (run-wide for potions, via the shared tail above) and plays the LIGHTNING
+			//cue Java plays on every energize.
+			markIdentified: (target) => identifyEnergized(scene, target),
+			playSound: (cue) => runState.audio.cue(cue),
 			bag: scene.bag,
 			get alchemyEnergy() { return scene.alchemyEnergy; },
 			set alchemyEnergy(value: number) { scene.alchemyEnergy = value; },
@@ -1468,14 +1489,9 @@ export const panelsSingleUseMethods = {
 				&& item.id === id && (item.instanceId ?? undefined) === (instanceId ?? undefined)) ?? null,
 			bankEnergy: (amount) => { scene.alchemyEnergy += amount; },
 			consumeTarget: (id, instanceId) => { scene.bag.remove(id, 1, instanceId); },
-			markIdentified: (target) => {
-				target.identified = true;
-				//`WndEnergizeItem.energize()` ends in `item.identify()` (tag `v3.3.8`,
-				//WndEnergizeItem.java:168), and for potions that marks the CLASS run-wide
-				//(`Potion.identify -> setKnown`) - the instance is about to be consumed,
-				//so the class record is the part that survives (R112).
-				if (target.id.startsWith('potion')) markPotionKindsKnown(scene, [target.id]);
-			},
+			//`WndEnergizeItem.energize()` ends in `item.identify()` (tag `v3.3.8`,
+			//WndEnergizeItem.java:168) - see `identifyEnergized` for the class-wide half (R112).
+			markIdentified: (target) => identifyEnergized(scene, target),
 			targetName: (target) => scene.itemDisplayName(target.id, target.identified ?? false, target.instanceId),
 			refreshPanels: () => { scene.refreshInventoryPanel(); },
 			say: scene.say.bind(scene),

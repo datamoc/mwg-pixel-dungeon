@@ -138,6 +138,7 @@ exports.buffBlocked = () => false;
 	compile(join(root, 'src/items/blandfruit.ts'), 'items/blandfruit.js');
 	compile(join(root, 'src/items/alchemy.ts'), 'items/alchemy.js');
 	compile(join(root, 'src/items/alchemyFind.ts'), 'items/alchemyFind.js');
+	compile(join(root, 'src/items/alchemySlots.ts'), 'items/alchemySlots.js');
 	// R112's run-wide potion class store (the potion twin of `simulation/ringKnow.ts`,
 	// scene-keyed the same way; exotic ids normalize through `potionRegularCounterpart`).
 	compile(join(root, 'src/items/potionKnow.ts'), 'items/potionKnow.js');
@@ -4826,6 +4827,70 @@ function talismanDrive(overrides = {}) {
 	} };
 	openFlowRecipes(energizeScene);
 	assert.equal(energizeBag.find('toolkit').level, 2, 'energizing raises as many levels as the carried energy affords');
+	// `WndEnergizeItem` behind the alchemy window's `+` (tag `v3.3.8`, ROADMAP R062): a scrap
+	// pays the pick's `energyVal() x units`, identifies the pick BEFORE the log names it (Java
+	// runs `item.identify()` ahead of its `GLog`), plays `createEnergy()`'s LIGHTNING cue, and
+	// re-opens the selector (`WndEnergizeItem.onSelect`) so one visit can scrap several stacks.
+	const { openAlchemySlots } = require('./items/alchemySlots.js');
+	const scrapBag = new Inventory();
+	scrapBag.add({ id: 'stoneOfEnchantment', quantity: 1, stackable: true, identified: true });
+	scrapBag.add({ id: 'seedRotberry', quantity: 2, stackable: true });
+	const seedEnergy = alchemyEnergyFor('seedRotberry', false);
+	assert.ok(seedEnergy > 0, 'an unidentified seed still scraps for its base energy');
+	assert.equal(alchemyEnergyFor('stoneOfEnchantment', true), 5, 'the enchantment stone scraps for 5');
+	const scrapSaid = [];
+	const scrapSounds = [];
+	const scrapPicks = [];
+	let scrapIdentified = 0;
+	let scrapView;
+	let scrapStep = 0;
+	const scrapScene = {
+		...flowScene,
+		bag: scrapBag,
+		alchemyEnergy: 0,
+		say: (line) => { scrapSaid.push(line); },
+		refreshInventoryPanel: () => {},
+		itemDisplayName: (id, identified) => (identified ? 'known:' : 'unknown:') + id,
+		showAlchemyWindow: (view) => { scrapView = view; },
+		closeAlchemyWindow: () => {},
+		itemFrame: () => 0,
+		playSound: (cue) => { scrapSounds.push(cue); },
+		markIdentified: (target) => { target.identified = true; scrapIdentified++; },
+		openItemPicker: (_title, entries, onPick) => {
+			scrapPicks.push(entries.map((entry) => `${entry.id}:${entry.instanceId ?? ''}`));
+			if (scrapStep === 0) { scrapStep++; onPick({ id: 'stoneOfEnchantment' }); return; }
+			if (scrapStep === 1) { scrapStep++; onPick({ id: 'seedRotberry' }); return; }
+			const all = entries.find((entry) => (entry.instanceId ?? '').endsWith('|all'));
+			assert.ok(all, 'a stack of more than one offers Java\'s energize_all row');
+			onPick(all);
+		},
+	};
+	openAlchemySlots(scrapScene);
+	assert.equal(scrapPicks.length, 0, 'opening the window opens no picker by itself');
+	assert.ok(scrapView.onEnergize, 'the alchemy window offers Java\'s Energize control');
+	scrapView.onEnergize();
+	assert.equal(scrapPicks.length, 3, 'selector, selector again after the first scrap, then the one/all choice');
+	assert.deepEqual(scrapPicks[1], ['seedRotberry:'], 'the selector re-opens with only what is still scrappable');
+	assert.equal(scrapScene.alchemyEnergy, 5 + seedEnergy * 2, 'each scrap credits energyVal times the units taken');
+	assert.equal(scrapView.energy, 5 + seedEnergy * 2, 'the window redraws with the new pool');
+	assert.deepEqual(scrapSounds, ['lightning', 'lightning'], 'createEnergy() plays LIGHTNING on every scrap');
+	assert.equal(scrapIdentified, 2, 'each scrapped pick is identified as it goes');
+	assert.ok(scrapSaid.some((line) => line.includes('known:seedRotberry')), 'the log names the REVEALED item, Java identifying before it speaks');
+	assert.ok(!scrapSaid.some((line) => line.includes('unknown:')), 'no log line still hides what was scrapped');
+	assert.equal(scrapBag.find('stoneOfEnchantment'), undefined, 'the stone left the bag');
+	assert.equal(scrapBag.find('seedRotberry'), undefined, 'the whole seed stack left the bag');
+	// The two seams the headless context above fakes are wired by the real scene, and both
+	// energize paths share the identify tail (the class-wide potion half is `identifyEnergized`).
+	const panelsSource = readFileSync(join(root, 'src/scenes/dungeon/panelsSingleUse.ts'), 'utf8');
+	assert.match(panelsSource, /markIdentified: \(target\) => identifyEnergized\(scene, target\)/,
+		'the alchemy window context marks scrapped items identified');
+	assert.match(panelsSource, /playSound: \(cue\) => runState\.audio\.cue\(cue\)/,
+		'the alchemy window context plays the cue Java plays');
+	assert.match(panelsSource, /function identifyEnergized\([\s\S]{0,500}markPotionKindsKnown\(scene, \[target\.id\]\)/,
+		'the shared identify tail records the potion CLASS run-wide');
+	const spellsSource = readFileSync(join(root, 'src/items/spells.ts'), 'utf8');
+	assert.match(spellsSource, /markIdentified\(target\);\s*const name = ctx\.targetName\(target\);/,
+		'the Alchemize cast also names the item after it identifies');
 	assert.equal(energizeEnergy, 0, 'energizing spends six carried energy per level');
 	// `MeatPie.Recipe.testIngredients()` (tag `v3.3.8`) accepts Pasty/PhantomMeat,
 	// exactly Food, and MysteryMeat/StewedMeat/ChargrilledMeat/FrozenCarpaccio.

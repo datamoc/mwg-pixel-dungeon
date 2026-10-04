@@ -344,14 +344,17 @@ export function useAlchemizeFlow(ctx: AlchemizeContext, instanceId?: string): vo
 		if (!target) return;
 		const energy = alchemyEnergyFor(target.id, target.identified ?? false);
 		if (energy <= 0) return;
-		const name = ctx.targetName(target);
 		ctx.consumeTarget(target.id, target.instanceId);
 		ctx.consumeSpell('alchemize', instanceId);
 		ctx.bankEnergy(energy);
 	// Alchemize.onCast uses the spell recipe's 1/3 talent chance (v3.3.8).
 		ctx.onScrollUsed?.(1, 1 / 3);
-		//`energize()` identifies the item as it is consumed, even though it is gone.
+		//`energize()` identifies the item as it is consumed, even though it is gone, and its
+		//`GLog.h("You energized: " + item.name())` names the item AFTER that identify - so the
+		//log line is the reveal. (The energy above stays pre-identify: Java reads `energyVal()`
+		//off the still-unidentified item too, and a PotionOfExperience pays 10 only once known.)
 		ctx.markIdentified(target);
+		const name = ctx.targetName(target);
 		ctx.say(ctx.t('port.log.alchemize.energized', { item: name }), 'positive');
 		ctx.refreshPanels();
 	});

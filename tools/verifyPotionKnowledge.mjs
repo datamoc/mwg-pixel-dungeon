@@ -41,21 +41,25 @@ assert.match(scene, /ringTypesKnown: ringTypesKnownFor\(this\),\n\t+potionKindsK
 assert.match(scene, /potionKindsKnown\?: string\[\];/,
 	'the run envelope carries the potion class set');
 assert.match(scene,
-	/ringTypesKnown: \[\.\.\.ringTypesKnownFor\(this\)\],\n\t+potionKindsKnown: \[\.\.\.potionKindsKnownFor\(this\)\],/,
+	/ringTypesKnown: \[\.\.\.ringTypesKnownFor\(this\)\],\n\t+(?:mindFormDiscoveredTypes: [^\n]*,\n\t+)?potionKindsKnown: \[\.\.\.potionKindsKnownFor\(this\)\],/,
 	'the save builder writes the set into the envelope');
 assert.match(scene, /markPotionKindsKnown\(this, s\.potionKindsKnown \?\? \[\]\);/,
 	'loading restores the set into the scene');
 
 // 4. `WndEnergizeItem.energize()` ends in `item.identify()` (tag v3.3.8, WndEnergizeItem.java:168),
-//    so the Alchemize spell's identify-as-consumed marks the class, not just the instance.
+//    so identify-as-consumed marks the class, not just the instance. Both energize paths (the
+//    Alchemize cast and the alchemy window's `+` scrap) go through the one shared tail.
 assert.match(scene,
-	/markIdentified: \(target\) => \{\n\t{4}target\.identified = true;[\s\S]{0,400}?if \(target\.id\.startsWith\('potion'\)\) markPotionKindsKnown\(scene, \[target\.id\]\);/,
-	'the energize identify hook marks the potion class run-wide');
+	/function identifyEnergized\([\s\S]{0,400}?if \(target\.id\.startsWith\('potion'\)\) markPotionKindsKnown\(scene, \[target\.id\]\);/,
+	'the shared energize identify tail marks the potion class run-wide');
+assert.match(scene,
+	/markIdentified: \(target\) => identifyEnergized\(scene, target\),/,
+	'both energize paths call that tail');
 
 // 5. The scroll-read context wires both seams the read flow calls: the class mark on identify
 //    and the `isIdentified() == isKnown()` target gate query.
 assert.match(scene,
-	/markPotionKindsKnown: \(ids\) => markPotionKindsKnown\(scene, ids\),\n\t+potionKindKnown: \(id\) => potionKindKnown\(potionKindsKnownFor\(scene\), id\),/,
+	/markPotionKindsKnown: \(ids\) => markPotionKindsKnown\(scene, ids\),\n\t+(?:markMindFormItemDiscovered: [^\n]*,\n\t+)?potionKindKnown: \(id\) => potionKindKnown\(potionKindsKnownFor\(scene\), id\),/,
 	'readScrollContext wires the class mark and the target gate to the scene set');
 
 console.log('verifyPotionKnowledge: ok (quaff order, display projection, save/load round-trip, energize hook, scroll wiring)');

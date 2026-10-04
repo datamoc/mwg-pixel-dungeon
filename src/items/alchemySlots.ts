@@ -21,6 +21,14 @@ export interface AlchemySlotsContext extends AlchemyFlowContext {
 	readonly closeAlchemyWindow: () => void;
 	/** The item-sheet frame for a bag id (appearance-aware), as the picker rows use. */
 	readonly itemFrame: (id: string) => number | undefined;
+	/** `AlchemyScene.showIdentify()` (`scenes/AlchemyScene.java`, tag v3.3.8): the scrapped
+	 * item is identified as it goes - for potions that marks the CLASS run-wide, and the
+	 * reveal is what the player reads (the port's log stands in for Java's fading name toast).
+	 * Wired by the real scene so the record lands on the run's own potion set; a headless
+	 * context may leave it off, in which case the log keeps the unidentified name. */
+	readonly markIdentified?: (target: { id: string; instanceId?: string | undefined; identified?: boolean }) => void;
+	/** `AlchemyScene.createEnergy()`'s `Assets.Sounds.LIGHTNING` (tag v3.3.8), played on every scrap. */
+	readonly playSound?: (cue: string) => void;
 }
 
 const MAX_SLOTS = 3;
@@ -30,24 +38,40 @@ type BagUnit = AlchemyUnit & { quantity: number; cursed?: boolean };
 /**
  * `WndEnergizeItem` (`windows/WndEnergizeItem.java`, tag `v3.3.8`) as opened from the alchemy window's `+` button: pick a carried item with
  * a positive `energyVal()`, then turn one - or the whole stack - into energy; a trinket asks for confirmation first (it is worth only 5).
- * Not ported: Java's window re-opens its selector after each scrap and unequips an equipped item (only carried stacks are offered), and
- * the scrapped item's identify popup.
+ * Java's `onSelect` re-opens the selector behind its window so several stacks can be scrapped in one visit, and `AlchemyScene.showIdentify`
+ * identifies an unidentified pick (fading the old name into the new); both are wired here.
+ * Divergence (deliberate): Java re-opens the selector even when nothing scrappable is left (an empty bag offers nothing to pick), so this
+ * port ends the visit once `some(scrappable)` fails instead of showing an empty picker.
+ * Not ported: unequipping an equipped item (this port's picker only offers carried stacks - it has no equip-slot model to unequip from),
+ * the fading identify *toast* (the log line names the revealed item instead), and `createEnergy()`'s bubble/spark emitter at the energy
+ * count (the window simply redraws with the new total).
  */
 function energizeItems(scene: AlchemySlotsContext, refresh: () => void): void {
 	const energyOf = (item: { id: string; identified?: boolean }): number => alchemyEnergyFor(item.id, item.identified ?? false);
-	const rows = scene.bag.items.filter((item) => item.quantity > 0 && item.id !== 'alchemize' && energyOf(item) > 0);
+	const scrappable = (item: { id: string; quantity: number; identified?: boolean }): boolean => item.quantity > 0 && item.id !== 'alchemize' && energyOf(item) > 0;
+	const rows = scene.bag.items.filter(scrappable);
 	if (rows.length === 0) { scene.say(t('port.log.alchemize.nothing'), 'negative'); return; }
 	const scrap = (id: string, instanceId: string | undefined, count: number): void => {
 		const item = scene.bag.items.find((candidate) => candidate.quantity > 0 && candidate.id === id && (candidate.instanceId ?? undefined) === (instanceId ?? undefined));
 		if (!item) return;
 		const each = energyOf(item);
 		const units = Math.min(count, item.quantity);
+		//`showIdentify` guards on `!item.isIdentified()` before `item.identify()` - identifying
+		//BEFORE the log is what Java's other branch does (`energize()` calls `item.identify()`
+		//ahead of `GLog.h("You energized: " + item.name())`), so the player reads the reveal.
+		scene.markIdentified?.(item);
 		const name = scene.itemDisplayName(item.id, item.identified ?? false, item.instanceId);
 		scene.bag.remove(item.id, units, item.instanceId);
 		scene.alchemyEnergy += each * units;
+		scene.playSound?.('lightning');
 		scene.say(t('port.log.alchemize.energized', { item: name }), 'positive');
 		scene.refreshInventoryPanel();
 		refresh();
+		//`WndEnergizeItem.onSelect` re-opens the item selector before it shows its window
+		//(tag v3.3.8, WndEnergizeItem.java:199), so the visit continues; the port's picker
+		//closes itself on a pick, so reopen here. Nothing scrappable left ends the visit
+		//instead of reopening Java's now-empty selector.
+		if (scene.bag.items.some(scrappable)) energizeItems(scene, refresh);
 	};
 	scene.openItemPicker(t('windows.wndenergizeitem.prompt'),
 		rows.map((item) => ({ id: item.id, instanceId: item.instanceId, identified: item.identified, quantity: item.quantity })), (pick) => {

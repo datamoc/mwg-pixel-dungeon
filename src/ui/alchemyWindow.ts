@@ -10,8 +10,9 @@ import { runState } from '../runState';
  *
  * Simplified against the Java scene: it is a modal window rather than a full scene, slot taps add one unit through the shared item picker
  * (Java's `WndBag` adds a whole stack for non-stackables and `detachAll`s stackable ones into the slot), units stay in the bag until the craft
- * consumes them (so closing the window needs no "return slotted items" step), and the Guide, Repeat Ingredients and Energize Items buttons are
- * not drawn (the Energize action is offered as an extra result row when the Alchemist's Toolkit can take it).
+ * consumes them (so closing the window needs no "return slotted items" step), and the Guide and Repeat Ingredients buttons are not drawn.
+ * Java's Energize control IS drawn: the `+` beside the energy count (its hover text is `scenes.alchemyscene.energize`, "Energize Items")
+ * opens the scrap picker, and the toolkit's own AC_ENERGIZE stays an extra result row while the slots are empty.
  */
 export interface AlchemySlotView {
 	readonly label?: string;
