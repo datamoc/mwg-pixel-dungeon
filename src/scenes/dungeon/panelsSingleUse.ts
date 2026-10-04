@@ -663,6 +663,10 @@ export const panelsSingleUseMethods = {
 		skull.position.set(5, 5); this.bossChrome.addChild(skull);
 		this.bossChrome.scale.set(2);
 		this.stage.addChild(this.bossChrome);
+		//`BossHealthBar.shieldHP` (`boss_hp.png` strip below the hp strip): drawn behind the hp strip at `(hp + shield) / HT`.
+		this.bossShieldBar = new Bar({ width: 94, height: 8, fillTexture: new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(15, 25, 47, 4) }), background: 0x000000, roundUpToPixel: true });
+		this.bossShieldBar.visible = false;
+		this.stage.addChild(this.bossShieldBar);
 		this.bossHealthBar = new Bar({ width: 94, height: 8, fillTexture: new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(15, 19, 47, 4) }), background: 0x000000, roundUpToPixel: true });
 		this.stage.addChild(this.bossHealthBar);
 		this.stage.addChild(this.bossNameLabel);

@@ -1486,6 +1486,8 @@ export const weaponSpellsGearMethods = {
 			this.bossChrome.y = 40;
 			this.bossHealthBar.x = this.bossChrome.x + 15 * 2;
 			this.bossHealthBar.y = this.bossChrome.y + 3 * 2;
+			this.bossShieldBar.x = this.bossHealthBar.x;
+			this.bossShieldBar.y = this.bossHealthBar.y;
 			this.bossNameLabel.x = this.bossHealthBar.x + 2;
 			this.bossNameLabel.y = this.bossHealthBar.y;
 			this.bossNameLabel.anchor.set(0, 0);

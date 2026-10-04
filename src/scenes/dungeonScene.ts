@@ -1387,6 +1387,7 @@ export class DungeonScene extends Scene2D {
 	bannerPanelFollow = false;
 	bossChrome!: Container;
 	bossHealthBar!: Bar;
+	bossShieldBar!: Bar;
 	bossNameLabel!: Label;
 	/** the boss `bossHealthBar` currently tracks, read by its click-to-inspect handler */
 	currentBoss: Creature | null = null;

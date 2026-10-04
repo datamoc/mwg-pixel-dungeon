@@ -1490,14 +1490,26 @@ export const deathSaveRefreshMethods = {
 			this.bossChrome.visible = true;
 			this.bossHealthBar.visible = true;
 			this.bossNameLabel.visible = true;
-			this.bossNameLabel.text = `${Math.max(0, boss.hp)}/${boss.maxHp}`;
-			const fraction = boss.hp / boss.maxHp;
+			//`BossHealthBar.update()` (tag `v3.3.8`): `Mob.shielding()` is every ShieldBuff pool on the boss; the label reads `hp+shield/max` while one is up,
+			//and the hp / shield strips are scaled down together when `hp + shield` would exceed the bar.
+			const shield = Math.max(0, (boss.kingShield ?? 0) + (boss.dmBarrier ?? 0) + (boss.rockArmor ?? 0) + (boss.blockShield ?? 0));
+			this.bossNameLabel.text = shield > 0 ? `${Math.max(0, boss.hp)}+${shield}/${boss.maxHp}` : `${Math.max(0, boss.hp)}/${boss.maxHp}`;
+			const hpRatio = boss.hp / boss.maxHp;
+			let fraction = hpRatio;
+			let shieldFraction = shield / boss.maxHp;
+			if (fraction + shieldFraction > 1) {
+				const total = fraction + shieldFraction;
+				fraction /= total;
+				shieldFraction /= total;
+			}
+			this.bossShieldBar.visible = shield > 0;
+			this.bossShieldBar.setValue(Math.max(0, fraction + shieldFraction));
 			this.bossHealthBar.setValue(Math.max(0, fraction));
 		//`BossHealthBar.bleed`: a one-shot colour swap when HP crosses 25%, not a
 		//continuous flash - Java's own `update()` only re-tints on the boolean's *edge*.
 		//`bossBleedLatched` ORs in the transition-latched `bleed(true)` (King P3, Yog P5),
 		//which Java sets regardless of the HP fraction.
-		const bleeding = fraction < 0.25 || this.bossBleedLatched;
+		const bleeding = hpRatio < 0.25 || this.bossBleedLatched;
 			if (bleeding !== this.bossBleeding) {
 				this.bossBleeding = bleeding;
 				this.bossHealthBar.setColor(bleeding ? 0xff7777 : 0xffffff);
@@ -1509,6 +1521,7 @@ export const deathSaveRefreshMethods = {
 		} else {
 			this.bossChrome.visible = false;
 			this.bossHealthBar.visible = false;
+			this.bossShieldBar.visible = false;
 			this.bossNameLabel.visible = false;
 			this.bossBleeding = false;
 			this.bossBleedLatched = false;
