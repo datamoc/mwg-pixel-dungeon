@@ -16,6 +16,9 @@ export const BADGE_DEFS: { id: string; counter: string; target: number; descript
 	target: Number(row.target),
 	description: String(row.description),
 }));
+//`Badge.VICTORY_RANDOM` (`Badges.validateVictory`, tag `v3.3.8`): the amulet with a Randomize-picked hero whose talents, subclass and armor ability were all
+//chosen at random. Not in `badgeCatalogue` yet - added here with Java's own description (`badges$badge.victory_random.desc`).
+BADGE_DEFS.push({ id: 'victory_random', counter: 'victory_random', target: 1, description: 'Obtain the Amulet of Yendor with a randomized hero, talent upgrades, subclass, and armor ability' });
 
 /** `Badges` stores the English source description; the badge window resolves its display text by this key. */
 export function badgeDescriptionKey(id: string): string {
@@ -24,6 +27,7 @@ export function badgeDescriptionKey(id: string): string {
 	if (id.startsWith('champion_')) return `badges$badge.${id}.desc`;
 	//`DEATH_FROM_FRIENDLY_MAGIC` likewise has real SPD text under its Java enum name.
 	if (id === 'death_friendly_magic') return 'badges$badge.death_from_friendly_magic.desc';
+	if (id === 'victory_random') return 'badges$badge.victory_random.desc';
 	return `port.badges.${id}.description`;
 }
 
@@ -36,7 +40,7 @@ export function badgeDescriptionKey(id: string): string {
  * borrows `DEATH_FROM_ALL`'s icon (a generic skull) since Java has no "killed by a monster"
  * badge at all - every other entry below is an exact match.
  */
-export const BADGE_ICON: Record<string, number> = Object.fromEntries(BADGE_ROWS.map((row) => [String(row.id), Number(row.icon)]));
+export const BADGE_ICON: Record<string, number> = { ...Object.fromEntries(BADGE_ROWS.map((row) => [String(row.id), Number(row.icon)])), victory_random: 100 };
 
 /** badges earned across runs, shared by the title, select and game scenes */
 export function loadBadges(): Achievements {

@@ -73,6 +73,8 @@ export interface TalentTierPaneSpec {
 	readonly spent: number;
 	readonly onSelect: (id: string) => void;
 	readonly onShuffle?: () => void;
+	/** `Statistics.qualifiedForRandomVictoryBadge` at hero level 3+: the shuffle icon then pulses (`TalentsPane.java` 220-226). */
+	readonly qualified?: () => boolean;
 }
 
 /** `TalentsPane.TalentTierPane`: title, stars, then the tile row; returns the pane and its height. */
@@ -96,12 +98,12 @@ export function talentTierPane(spec: TalentTierPaneSpec): { pane: Container; hei
 	if (spec.open > 0 && spec.onShuffle) {
 		//`Icons.SHUFFLE` (`ui/Icons.java`, tag `v3.3.8`) is the 15x12 sprite at
 		//(240,32) in the byte-exact `ui_icons_spd338.png` atlas; Java puts it at the right edge of the tier title.
-		// Java also pulses this icon while qualifiedForRandomVictoryBadge is true. This port
-		// has no random-victory qualification state, so the icon remains static (R067).
+		// Java pulses this icon (`alpha = |cos(1.5 * PI * t) / 2|`) while the run still qualifies for the random-victory badge.
 		const shuffle = new Container();
 		const icon = new Sprite(cut(runState.sprites.uiIconsSpd338, 240, 32, 15, 12));
 		icon.position.set(0, 1);
 		shuffle.addChild(icon);
+		shuffle.onRender = () => { icon.alpha = spec.qualified?.() ? Math.abs(Math.cos(1.5 * Math.PI * performance.now() / 1000) / 2) : 1; };
 		shuffle.position.set(spec.width - 16, 0);
 		shuffle.hitArea = new Rectangle(0, 0, 16, 14);
 		shuffle.eventMode = 'static';

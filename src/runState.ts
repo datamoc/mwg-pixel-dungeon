@@ -20,12 +20,15 @@ export const runState: {
 	customSeed: string | null;
 	/** Set by the Daily Run button (`Dungeon.daily`): the day's seed (beyond the user-enterable range) and its date label. */
 	dailyRun: { seed: bigint; label: string } | null;
+	/** `GamesInProgress.randomizedClass`: the hero was picked with the Randomize button (cleared by choosing one by hand). */
+	randomizedClass: boolean;
 } = {
 	sprites: undefined as unknown as SpdSprites,
 	audio: undefined as unknown as SpdAudio,
 	pendingClass: 'warrior',
 	customSeed: null,
 	dailyRun: null,
+	randomizedClass: false,
 };
 
 /** Where the language override is persisted - see `main.ts`'s `main()` for why `localStorage`

@@ -247,6 +247,7 @@ export const panelsSingleUseMethods = {
 		this.weaponCurseDurability = s.weaponCurseDurability ?? 100;
 		this.weaponAugment = s.weaponAugment ?? null;
 		this.armorAugment = s.armorAugment ?? null;
+		this.qualifiedForRandomVictory = s.qualifiedForRandomVictory ?? false;
 		this.charmTargets = new Map(s.charmTargets ?? []);
 		this.charmIgnoreNextHit = new Set(s.charmIgnoreNextHit ?? []);
 		this.armorGlyph = s.armorGlyph ?? null;
@@ -856,6 +857,30 @@ export const panelsSingleUseMethods = {
 				cancel.cursor = 'pointer';
 				this.talentPanel.addChild(cancel);
 			}
+			//`WndChooseSubclass` / `WndChooseAbility` carry a shuffle icon (top right) that chooses at random after a Yes / No prompt and
+			//pulses while the run still qualifies for the random-victory badge. The augment picker has none.
+			if (!this.augmentChoiceOpen) {
+				const randomIcon = new Sprite(new Texture({ source: runState.sprites.uiIconsSpd338.source, frame: new Rectangle(240, 32, 15, 12) }));
+				const randomButton = new Container();
+				randomButton.addChild(randomIcon);
+				randomButton.position.set(width - 24, 6);
+				randomButton.hitArea = new Rectangle(-3, -3, 21, 18);
+				randomButton.eventMode = 'static';
+				randomButton.cursor = 'pointer';
+				randomButton.onRender = () => { randomIcon.alpha = this.qualifiedForRandomVictory ? Math.abs(Math.cos(1.5 * Math.PI * performance.now() / 1000) / 2) : 1; };
+				const ability = this.armorChoiceOpen;
+				randomButton.on('pointertap', () => showChoiceWindow(this.gameWindows,
+					t(ability ? 'windows.wndchooseability.random_title' : 'windows.wndchoosesubclass.random_title'),
+					t(ability ? 'windows.wndchooseability.random_sure' : 'windows.wndchoosesubclass.random_sure'), [
+						{ label: t(ability ? 'windows.wndchooseability.yes' : 'windows.wndchoosesubclass.yes'), onPick: () => {
+							const pick = Random.element(ability ? armorAbilitiesFor(this.heroClass) : (SUBCLASS_OPTIONS[this.heroClass] ?? []));
+							if (pick === null || pick === undefined) return;
+							if (ability) this.chooseArmorAbility(pick, true); else this.chooseSubclass(pick, true);
+						} },
+						{ label: t(ability ? 'windows.wndchooseability.no' : 'windows.wndchoosesubclass.no'), onPick: () => {} },
+					]));
+				this.talentPanel.addChild(randomButton);
+			}
 			options.forEach((option, index) => {
 				//`actors.hero.abilities.<class>.<id>` is SPD's own key namespace, so the ability's
 				//real name and description come translated from the generated catalog.
@@ -969,9 +994,10 @@ export const panelsSingleUseMethods = {
 					if (!def) return;
 					const rank = this.talentRank(id);
 					const canUpgrade = rank < def.maxRank && (this.talentPoints[tier - 1] ?? 0) > 0;
-					const info = createTalentInfoWindow({ id, title: t(talentTitleKey(id)), rank, description: t(talentDescKey(id)), onUpgrade: canUpgrade ? () => spendPoint(def, tier) : undefined });
+					const info = createTalentInfoWindow({ id, title: t(talentTitleKey(id)), rank, description: t(talentDescKey(id)), onUpgrade: canUpgrade ? () => { spendPoint(def, tier); this.qualifiedForRandomVictory = false; } : undefined });
 					this.gameWindows.push(info);
 				},
+				qualified: () => this.qualifiedForRandomVictory && this.progression.level >= 3,
 				onShuffle: () => showChoiceWindow(this.gameWindows,
 					t('ui.talentspane.random_title'), t('ui.talentspane.random_sure'), [
 						{ label: t('ui.talentspane.random_yes'), onPick: () => shuffleTier(tier, defs, false) },
@@ -1153,8 +1179,10 @@ export const panelsSingleUseMethods = {
 		return (this.getActionTurnCostMod() / ringFurorMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())) * augmentDelayFactor * danceFactor * weaponDelay;
 	},
 
-	chooseSubclass(this: DungeonScene, option: string): void {
+	chooseSubclass(this: DungeonScene, option: string, randomly = false): void {
 		if (!this.subclassChoiceOpen || !(SUBCLASS_OPTIONS[this.heroClass] ?? []).includes(option)) return;
+		//`WndChooseSubclass` clears `qualifiedForRandomVictoryBadge` on a hand-picked subclass only; the Random button leaves it.
+		if (!randomly) this.qualifiedForRandomVictory = false;
 		//`TengusMask.choose()`: the mask is detached and consumed. Java lets the mask be worn at any
 		//level, so the track's level-13 threshold is passed as the choose level rather than the
 		//hero's own (the tier-3 talent tab still waits for level 13 itself).
@@ -1222,9 +1250,11 @@ export const panelsSingleUseMethods = {
 		return this.armorAbility !== null && armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0;
 	},
 
-	chooseArmorAbility(this: DungeonScene, option: string): void {
+	chooseArmorAbility(this: DungeonScene, option: string, randomly = false): void {
 		const def = armorAbilityDef(option);
 		if (!this.armorChoiceOpen || !def || def.classId !== this.heroClass) return;
+		//`WndChooseAbility` likewise: only a hand-picked ability clears the qualification.
+		if (!randomly) this.qualifiedForRandomVictory = false;
 		this.armorChoiceOpen = false;
 		//`upgradeArmor()` detaches the crown as it transforms the armor.
 		this.bag.remove('kingsCrown', 1);

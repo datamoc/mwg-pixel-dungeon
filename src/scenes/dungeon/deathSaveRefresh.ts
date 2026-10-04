@@ -1839,6 +1839,7 @@ export const deathSaveRefreshMethods = {
 			weaponCurseDurability: this.weaponCurseDurability,
 			weaponAugment: this.weaponAugment,
 			armorAugment: this.armorAugment,
+			qualifiedForRandomVictory: this.qualifiedForRandomVictory,
 			charmTargets: [...this.charmTargets.entries()],
 			charmIgnoreNextHit: [...this.charmIgnoreNextHit],
 			armorGlyph: this.armorGlyph,

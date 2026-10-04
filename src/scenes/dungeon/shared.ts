@@ -619,6 +619,7 @@ export interface SaveShape {
 	weaponAugment?: 'speed' | 'damage' | 'none' | null;
 	/** `Armor.augment` (`StoneOfAugmentation`): EVASION / DEFENSE trade `(2 + level)` points between DR and evasion. */
 	armorAugment?: 'evasion' | 'defense' | 'none' | null;
+	qualifiedForRandomVictory?: boolean;
 	charmTargets?: [string, string][];
 	charmIgnoreNextHit?: string[];
 	armorGlyph?: string | null;

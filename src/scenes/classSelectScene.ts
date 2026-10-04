@@ -95,6 +95,7 @@ export class ClassSelectScene extends Scene2D {
 					setDescription(t('port.ui.locked', { hint: hintKey ? t(hintKey) : '' }));
 					info.visible = false;
 				} else {
+					runState.randomizedClass = false;
 					this.selected = id;
 					background.texture = runState.sprites[CLASS_SPLASH[id]];
 					background.tint = 0xffffff;
@@ -155,6 +156,17 @@ export class ClassSelectScene extends Scene2D {
 				});
 		} });
 		root.addChild(daily);
+		//`HeroSelectScene`'s Randomize button (shown with two or more unlocked heroes, `HeroSelectScene.java` 826-850): picks a random
+		//unlocked hero and marks the run `randomizedClass`, the first requirement of the random-victory badge. Simplified: Java
+		//opens `WndRandomize` (hero / challenges toggles) once the player has won; this port always randomizes the hero only.
+		const unlockedIds = ids.filter((id) => classUnlocked(id, this.badges));
+		const randomize = new Button({ width: 78, height: 20, text: t('scenes.heroselectscene.randomize'), onClick: () => {
+			const pick = unlockedIds[Math.floor(Math.random() * unlockedIds.length)]!;
+			buttons[ids.indexOf(pick)]!.onClick.dispatch();
+			runState.randomizedClass = true;
+		} });
+		randomize.visible = unlockedIds.length >= 2;
+		root.addChild(randomize);
 		let dailyShown = dailyLabel;
 		this.refreshDaily = (): void => {
 			const diff = dailyDiff(Date.now());
@@ -310,6 +322,7 @@ export class ClassSelectScene extends Scene2D {
 			chalCount.position.set(w - 42, 20);
 			seed.position.set(w - 128, 0);
 			daily.position.set(w - 228, 0);
+			randomize.position.set(w - 310, 0);
 			seedLabel.anchor.set(1, 0);
 			seedLabel.position.set(w - 44, 22);
 			this.windows.scale.set(scale);

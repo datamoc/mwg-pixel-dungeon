@@ -1902,6 +1902,8 @@ export const npcShopBlacksmithMethods = {
 				//choice window uses the same official strings; Java's illustrated full-screen scene
 				//is simplified to the shared window component, but both choices and outcomes remain.
 				this.awardBadge('amulet'); this.awardChampionBadges();
+				//`Badges.validateVictory()`: a still-qualified randomized run with a subclass and an armor ability also earns VICTORY_RANDOM.
+				if (this.qualifiedForRandomVictory && this.subclass() !== null && this.armorAbility !== null) this.awardBadge('victory_random');
 				showChoiceWindow(this.gameWindows, '', t('scenes.amuletscene.text'), [
 					{ label: t('scenes.amuletscene.exit'), onPick: () => {
 						this.say(t('scenes.amuletscene.exit'), 'positive');

@@ -874,6 +874,8 @@ export class DungeonScene extends Scene2D {
 	weaponAugment: 'speed' | 'damage' | 'none' | null = null;
 	/** `Armor.augment`: EVASION adds `round(2 * (2 + lvl))` evasion for `-(2 + lvl)` DR, DEFENSE the reverse. Scene-wide like `weaponAugment`. */
 	armorAugment: 'evasion' | 'defense' | 'none' | null = null;
+	/** `Statistics.qualifiedForRandomVictoryBadge`: a Randomize-picked hero that has made no talent, subclass or armor-ability choice by hand. */
+	qualifiedForRandomVictory = false;
 	/** Kinetic's conserved damage (`ConservedDamage.preservedDamage`) - a float: it decays
 	 * 2.5%/turn (min 0.1) and reads back with `ceil`, so no integer rounding here. */
 	kineticStored = 0;
@@ -1561,6 +1563,9 @@ export class DungeonScene extends Scene2D {
 		//`yyyy-MM-dd` label win over a typed seed; a daily is a seeded run (no badges), consumed once here.
 		const daily = runState.dailyRun;
 		runState.dailyRun = null;
+		//`Statistics.qualifiedForRandomVictoryBadge = GamesInProgress.randomizedClass` (`Statistics.reset()`): the flag the Randomize button set.
+		this.qualifiedForRandomVictory = runState.randomizedClass;
+		runState.randomizedClass = false;
 		const requestedSeed = daily ? daily.seed : spdSeedValue(seedText);
 		this.seededRun = daily !== null || Boolean(seedText?.trim());
 		this.runSeedLong = requestedSeed ?? BigInt(Random.int(1, 1 << 30));
