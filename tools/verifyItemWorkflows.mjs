@@ -4556,9 +4556,6 @@ function talismanDrive(overrides = {}) {
 	assert.equal(wealthDeathRolls(true, false), 15);
 	assert.equal(wealthDeathRolls(false, true), 5);
 	assert.equal(wealthDeathRolls(false, false), 1);
-	const low = (roll) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.5, roll, 4])).plans[0];
-	assert.deepEqual([0, 1, 2, 3].map(low), [{ kind: 'gold' }, { kind: 'stone' }, { kind: 'potion' }, { kind: 'scroll' }],
-		'low-tier generator keeps Java\'s gold/stone/potion/scroll order');
 	// A scripted RNG, so the counter arithmetic and the plan sequence are pinned exactly.
 	const scripted = (values) => {
 		const queue = [...values];
@@ -4569,6 +4566,9 @@ function talismanDrive(overrides = {}) {
 		};
 		return rng;
 	};
+	const low = (roll) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.5, roll, 4])).plans[0];
+	assert.deepEqual([0, 1, 2, 3].map(low), [{ kind: 'gold' }, { kind: 'stone' }, { kind: 'potion' }, { kind: 'scroll' }],
+		'low-tier generator keeps Java\'s gold/stone/potion/scroll order');
 	const fresh = initialiseWealthTrackers(scripted([7, 6]));
 	assert.deepEqual(fresh, { triesToDrop: 7, dropsToEquip: 6 });
 	// One call with `tries = 8` on a {7, 6} counter: the counter goes to -1, so one consumable pays
