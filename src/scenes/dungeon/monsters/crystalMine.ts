@@ -207,8 +207,8 @@ export const crystalMineMethods = {
 
 	/**
 	 * The room payloads for the CRYSTAL actors: every one rolls its colour; a guardian starts
-	 * `SLEEPING` (its field initialiser). A spire already smashed is removed again: the mine is
-	 * regenerated from its seed on every entry, as `linkMineQuestActors` does for the geomancer.
+	 * `SLEEPING` (its field initialiser). A spire already smashed is removed again at first
+	 * generation, as `linkMineQuestActors` does for the geomancer; revisits and loads restore the persisted mine floor.
 	 */
 	linkCrystalMineActors(this: DungeonScene, spawns: readonly { x: number; y: number; kind: string }[]): void {
 		for (const spawn of spawns) {

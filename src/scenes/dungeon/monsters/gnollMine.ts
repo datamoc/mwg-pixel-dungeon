@@ -100,9 +100,9 @@ export const gnollMineMethods = {
 	/**
 	 * The room payloads `spawnPortedMobs` cannot carry: `MineLargeRoom` links each sapper to its
 	 * guard (`sapper.linkPartner(guard)`) and records its `spawnPos`; `MineGiantRoom` arms the
-	 * geomancer with `RockArmor.setShield(50)`. A geomancer already beaten is removed again: the
-	 * mine is regenerated from its seed on every entry (it is not a persisted floor here), so
-	 * without this a save/load would raise it a second time.
+	 * geomancer with `RockArmor.setShield(50)`. A geomancer already beaten is removed again at first
+	 * generation; the mine is a persisted floor now (`floorStateKey`), so a revisit or a load restores its
+	 * actors instead of re-running this.
 	 */
 	linkMineQuestActors(this: DungeonScene, spawns: readonly { x: number; y: number; kind: string; spawnPos?: Step; partnerPos?: Step; shield?: number }[]): void {
 		for (const spawn of spawns) {

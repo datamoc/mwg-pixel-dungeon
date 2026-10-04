@@ -1523,7 +1523,7 @@ export const deathSaveRefreshMethods = {
 	 * floors retain their mutable terrain, entities and effects as sprite-free snapshots.
 	 */
 	saveRun(this: DungeonScene): void {
-		if (!this.miningBranchActive) this.captureActiveFloor();
+		this.captureActiveFloor();
 		this.saves.save('run', {
 			runSeed: this.runSeed,
 			runSeedLong: this.runSeedLong.toString(),

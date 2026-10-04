@@ -297,6 +297,7 @@ export const npcShopBlacksmithMethods = {
 	leaveMiningBranch(this: DungeonScene): void {
 		if (!this.miningBranchActive) return;
 		this.cancelBoomerangReturn();
+		this.captureActiveFloor();
 		this.miningBranchActive = false;
 		this.activeFloorDepth = null;
 		this.enterLevel();

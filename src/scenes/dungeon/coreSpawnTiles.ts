@@ -952,6 +952,16 @@ export const coreSpawnTilesMethods = {
 		};
 	},
 
+	/**
+	 * The `floorStates` key of the floor the hero is on. The Blacksmith's `MiningLevel` branch keeps the
+	 * parent depth while swapping the map, so it is stored beside its parent under `depth + 100` (no real
+	 * depth reaches 100). Java keeps the mine as an ordinary persisted `Level` of the run, so a revisit or a
+	 * load brings back its mined rock, broken crystals and live actors instead of regenerating from the seed.
+	 */
+	floorStateKey(this: DungeonScene): number {
+		return this.miningBranchActive ? this.depth + 100 : this.depth;
+	},
+
 	captureActiveFloor(this: DungeonScene): void {
 		if (this.activeFloorDepth === null) return;
 		this.snapshotFloorExplored();
@@ -1031,6 +1041,14 @@ export const coreSpawnTilesMethods = {
 				dmSupercharged: creature.dmSupercharged, dmPylonsActivated: creature.dmPylonsActivated, dmBarrier: creature.dmBarrier,
 				wraithLevel: creature.wraithLevel,
 				skeletonIndex: creature.skeleton ? savedIndex.get(creature.skeleton) : undefined,
+				gnollPartnerIndex: creature.gnollPartnerId ? [...savedIndex].find(([other]) => other.id === creature.gnollPartnerId)?.[1] : undefined,
+				gnollSpawnCell: creature.gnollSpawnCell, gnollAbilityCd: creature.gnollAbilityCd, gnollLastRockfall: creature.gnollLastRockfall,
+				gnollThrowFrom: creature.gnollThrowFrom ? [...creature.gnollThrowFrom] : undefined, gnollThrowTo: creature.gnollThrowTo,
+				gnollWarnCells: creature.gnollWarnCells ? [...creature.gnollWarnCells] : undefined,
+				geomancerHits: creature.geomancerHits, geomancerSapperSpawns: creature.geomancerSapperSpawns ? [...creature.geomancerSapperSpawns] : undefined,
+				rockArmor: creature.rockArmor, crystalTint: creature.crystalTint, guardianRecovering: creature.guardianRecovering,
+				spireHits: creature.spireHits, spireHp: creature.spireHp, spireAbilityCd: creature.spireAbilityCd,
+				spireTargets: creature.spireTargets ? creature.spireTargets.map((cell) => [...cell]) : undefined,
 				firstSummon: creature.firstSummon,
 				impShopkeeperGreeted: creature.impShopkeeperGreeted,
 				isAlly: creature.isAlly,
@@ -1217,6 +1235,13 @@ export const coreSpawnTilesMethods = {
 				dmAbilityTurns: saved.dmAbilityTurns, dmAbilityCd: saved.dmAbilityCd, dmLastAbility: saved.dmLastAbility,
 				dmSupercharged: saved.dmSupercharged ?? false, dmPylonsActivated: saved.dmPylonsActivated ?? 0, dmBarrier: saved.dmBarrier ?? 0,
 				wraithLevel: saved.wraithLevel,
+				gnollSpawnCell: saved.gnollSpawnCell, gnollAbilityCd: saved.gnollAbilityCd, gnollLastRockfall: saved.gnollLastRockfall,
+				gnollThrowFrom: saved.gnollThrowFrom ? [...saved.gnollThrowFrom] : undefined, gnollThrowTo: saved.gnollThrowTo,
+				gnollWarnCells: saved.gnollWarnCells ? [...saved.gnollWarnCells] : undefined,
+				geomancerHits: saved.geomancerHits, geomancerSapperSpawns: saved.geomancerSapperSpawns ? [...saved.geomancerSapperSpawns] : undefined,
+				rockArmor: saved.rockArmor, crystalTint: saved.crystalTint, guardianRecovering: saved.guardianRecovering,
+				spireHits: saved.spireHits, spireHp: saved.spireHp, spireAbilityCd: saved.spireAbilityCd,
+				spireTargets: saved.spireTargets ? saved.spireTargets.map((cell) => [...cell]) : undefined,
 				firstSummon: saved.firstSummon ?? true,
 				impShopkeeperGreeted: saved.impShopkeeperGreeted ?? false,
 				isAlly: saved.isAlly,
@@ -1240,6 +1265,8 @@ export const coreSpawnTilesMethods = {
 			this.syncMimicVisual(creature);
 			this.syncLightAllyVisual(creature);
 			this.applyStatueKit(creature);
+			this.syncGnollMineVisual(creature);
+			this.syncCrystalMineVisual(creature);
 			if (saved.kingReactionsState) {
 				this.kingReactionsFor.set(creature.id, ReactionTable.fromJSON(this.kingPhaseRules(creature), saved.kingReactionsState));
 			}
@@ -1248,6 +1275,8 @@ export const coreSpawnTilesMethods = {
 		for (let i = 0; i < state.creatures.length; i++) {
 			const skeletonIndex = state.creatures[i].skeletonIndex;
 			if (skeletonIndex !== undefined) restored[i].skeleton = restored[skeletonIndex] ?? null;
+			const partnerIndex = state.creatures[i].gnollPartnerIndex;
+			if (partnerIndex !== undefined && restored[partnerIndex]) restored[i].gnollPartnerId = restored[partnerIndex]!.id;
 		}
 		// `DriedRose.storeInBundle()` re-finds its `GhostHero` through `ghostID` after restore.
 		// The floor snapshot's creature index is this port's equivalent actor reference.
@@ -1400,7 +1429,7 @@ export const coreSpawnTilesMethods = {
 		this.scheduler.clear();
 
 		const region = regionForDepth(this.depth);
-		const savedFloor = this.miningBranchActive ? null : this.floorStates.get(this.depth);
+		const savedFloor = this.floorStates.get(this.floorStateKey());
 		//`SewerBossLevel.playLevelMusic()` (and the other boss-level classes, v3.3.8)
 		//switches from the looping boss cue to the region queue once its seal is open.
 		//The port's unsealed-depth set is its persisted equivalent. Java uses the
@@ -1916,7 +1945,7 @@ export const coreSpawnTilesMethods = {
 		if (this.stairsNeedSearching(start)) {
 			this.say(t('port.hint.sealedroom'), 'warning');
 		}
-		this.activeFloorDepth = this.depth;
+		this.activeFloorDepth = this.floorStateKey();
 		this.runTurns();
 		this.showInterlevel(region);
 	},

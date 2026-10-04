@@ -152,6 +152,23 @@ export interface SavedCreature {
 	hasteTurns?: number;
 	hasteBaseSpeed?: number;
 	skeletonIndex?: number;
+	/** Blacksmith mine actors (`gnollMine.ts`/`crystalMine.ts`), so a mine revisit or load keeps them as they were. */
+	gnollPartnerIndex?: number;
+	gnollSpawnCell?: number;
+	gnollAbilityCd?: number;
+	gnollLastRockfall?: boolean;
+	gnollThrowFrom?: number[];
+	gnollThrowTo?: number;
+	gnollWarnCells?: number[];
+	geomancerHits?: number;
+	geomancerSapperSpawns?: number[];
+	rockArmor?: number;
+	crystalTint?: number;
+	guardianRecovering?: boolean;
+	spireHits?: number;
+	spireHp?: number;
+	spireAbilityCd?: number;
+	spireTargets?: number[][];
 	firstSummon?: boolean;
 	/** `Wraith.level` (`Wraith.java`, tag `v3.3.8`), set by `adjustStats()` at spawn. */
 	wraithLevel?: number;
