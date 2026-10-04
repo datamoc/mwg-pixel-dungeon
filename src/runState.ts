@@ -16,10 +16,13 @@ export const runState: {
 	audio: SpdAudio;
 	/** set by ClassSelectScene, read once by DungeonScene.create() */
 	pendingClass: ClassId;
+	/** A seed typed into the class-select screen's Custom Seed window (`HeroSelectScene`); the `?seed=` URL parameter wins. */
+	customSeed: string | null;
 } = {
 	sprites: undefined as unknown as SpdSprites,
 	audio: undefined as unknown as SpdAudio,
 	pendingClass: 'warrior',
+	customSeed: null,
 };
 
 /** Where the language override is persisted - see `main.ts`'s `main()` for why `localStorage`

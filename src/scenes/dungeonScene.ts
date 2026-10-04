@@ -1554,7 +1554,7 @@ export class DungeonScene extends Scene2D {
 		entranceRoomContext.guideSearchingFound = guide?.state.searchingFound ?? false;
 		//per-run appearance shuffle, seeded so the seed fully determines the mapping -
 		//every kind is drawn now, inside the seed, so later lookups never touch the RNG
-		const seedText = new URLSearchParams(window.location.search).get('seed');
+		const seedText = new URLSearchParams(window.location.search).get('seed') ?? runState.customSeed;
 		const requestedSeed = spdSeedValue(seedText);
 		this.seededRun = Boolean(seedText?.trim());
 		this.runSeedLong = requestedSeed ?? BigInt(Random.int(1, 1 << 30));
