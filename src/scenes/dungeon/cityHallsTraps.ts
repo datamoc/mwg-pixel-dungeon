@@ -12,6 +12,7 @@ import { flashingTrapBleed } from '../../simulation/trapDamage';
 import { spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
+import { STARTING_WEAPON_CLASS } from './shared';
 
 /**
  * `WeakeningTrap`/`FlashingTrap`/`BlazingTrap`/`DisintegrationTrap.activate()` (`levels/traps/*.java`, tag
@@ -222,11 +223,10 @@ function curseItem(item: CursableItem): void {
 /** `CursingTrap.curse(Hero)`: one candidate among the worn weapon (not the Mage's staff) and armor,
  * preferring pieces with no enchantment/glyph, is cursed - weapon and armor are shuffled within
  * their priority class - followed by Java's `EquipableItem.equipCursed(hero)` presentation, here the
- * log line. Java's `curse()` leaves an existing good enchantment in place; so does this. Simplified:
- * the hero's starting weapon is a scene phantom with no bag node (`equipment.ts`), so it is never a
- * candidate - Java would curse it - and only the armor can be picked until another weapon is worn. */
+ * log line. Java's `curse()` leaves an existing good enchantment in place; so does this. */
 function curseHeroGear(scene: DungeonScene): void {
-	const weaponWorn = scene.weaponSourceClass !== 'MagesStaff' && scene.weaponId !== 'startingWeapon';
+	const weaponClass = scene.weaponId === 'startingWeapon' ? STARTING_WEAPON_CLASS[scene.heroClass] : scene.weaponSourceClass;
+	const weaponWorn = weaponClass !== 'MagesStaff';
 	const priority: ('weapon' | 'armor')[] = [];
 	const other: ('weapon' | 'armor')[] = [];
 	if (weaponWorn) (scene.weaponAffix === null ? priority : other).push('weapon');

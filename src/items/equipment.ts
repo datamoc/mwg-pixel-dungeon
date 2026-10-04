@@ -247,7 +247,8 @@ export function equipWeapon(scene: GearEquipmentContext, id: string, instanceId?
 	//`EquipableItem.doUnequip()` (`EquipableItem.java`, inherited by `Weapon`, tag `v3.3.8`)
 	//checks the item's own `cursed` flag; a cursed enchantment is separate and does not itself
 	//bind the weapon. Java's MagicImmune gate bypasses this too.
-	if (scene.weaponId !== 'startingWeapon' && scene.weaponCursed && scene.hero.magicImmune !== true) {
+	//The starting weapon is a scene phantom but can now be cursed (Cursing trap), and a cursed one binds the slot too.
+	if (scene.weaponCursed && scene.hero.magicImmune !== true) {
 		scene.say(t('port.log.weaponcursed'), 'negative');
 		return;
 	}
