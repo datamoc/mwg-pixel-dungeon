@@ -179,6 +179,9 @@ export const turnLoopAimingMethods = {
 			this.fire.clear(target.x, target.y);
 			if (this.eternalFire.volumeAt(target.x, target.y) > 0) this.eternalFire.clear(target.x, target.y);
 		}
+		//`WandOfLivingEarth.onZap()` at a bare collision cell: no armor is added (`ch == null`), but banked RockArmor at or over
+		//`armorToGuardian()` (left there by an earlier zap that found no free neighbour) summons the guardian on that very cell.
+		if (wandType === 'livingEarth' && !targetCreature) this.maybeSummonEarthGuardian(target);
 		for (const victim of zapTargets) {
 			//WandOfLightning.onZap() skips characters sharing the caster's alignment,
 			//except for the caster itself, which takes half damage. The target is an
@@ -325,18 +328,21 @@ export const turnLoopAimingMethods = {
 			if (wandType === 'livingEarth' && !livingEarthGuardian) {
 				//WandOfLivingEarth.onZap() adds the successful damage roll to
 				//RockArmor, capped at twice armorToGuardian(). Once the cap is reached,
-				//the Java actor is created and consumes that stored armor.
+				//the Java actor is created and consumes that stored armor. Armor is granted only when shooting an enemy (or the
+				//guardian): an ally or neutral non-mimic target gets `armorToAdd = 0`, so it neither banks armor nor heals the guardian.
+				const armorToAdd = victim.isAlly === true || victim.isHero === true || victim.isNPC === true ? 0 : Math.max(0, raw);
 				const guardian = this.creatures.find((c) => c.allyKind === 'earthGuardian' && c.hp > 0);
 				if (guardian) {
-					guardian.hp = Math.min(guardian.maxHp, guardian.hp + Math.max(0, raw));
-					this.showHeal(guardian, Math.max(0, raw));
-				} else {
+					guardian.hp = Math.min(guardian.maxHp, guardian.hp + armorToAdd);
+					if (!victim.isAlly && !victim.isNPC && !victim.isHero) guardian.earthGuardianAggro = victim;
+					if (armorToAdd > 0) this.showHeal(guardian, armorToAdd);
+				} else if (armorToAdd > 0) {
 					this.livingEarthWandLevel = Math.max(this.livingEarthWandLevel, zapLevel);
 					this.livingEarthArmor = Math.min(
 						2 * (8 + 4 * this.livingEarthWandLevel),
-						this.livingEarthArmor + Math.max(0, raw),
+						this.livingEarthArmor + armorToAdd,
 					);
-					this.maybeSummonEarthGuardian(victim);
+					this.maybeSummonEarthGuardian(victim, victim);
 				}
 			}
 			if (wandType === 'blastWave' && victim.hp > 0) {

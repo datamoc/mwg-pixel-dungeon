@@ -15,6 +15,7 @@ import { SPD_STATUS_COLOR } from '../../../ui/spdTheme';
 import { type LogLevel } from '../../../ui/gameLog';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { runState } from '../../../runState';
+import { spawnShadowBurst } from '../../../ui/effectBursts';
 import { ARMOR_CHARGE_START, armorAbilitiesFor } from '../../../armorAbilities';
 import { endureBankedDamage, endureDamageTaken, endureEndingBonus } from '../../../simulation/warriorAbilities';
 import { ratsistanceFactor, useRatmogrifyFlow, type RatmogrifyContext } from '../../../simulation/ratmogrify';
@@ -1220,6 +1221,8 @@ export const weaponSpellsGearMethods = {
 				|| ((id === 'scrollEnchantment' || id === 'scrollMetamorphosis' || id === 'scrollSirensSong') && readScrollFlow(this.readScrollContext(), { generatedRead: true, forceItemId: id })),
 			heroShielding: () => this.heroShieldPoolTotal(),
 			playSound: (name) => runState.audio.cue(name),
+			curseBurst: (count) => spawnShadowBurst(this.effectLayer, this.effectBursts, this.hero.x, this.hero.y, count),
+			spendTurn: () => { scene.actionSpentTurn = true; scene.spendHeroTurn(1); },
 			confirmChalicePrick: (minDmg, maxDmg, chance, onYes) => showConfirmWindow(this.gameWindows, this.itemDisplayName('chalice', true),
 				t('items.artifacts.chaliceofblood.prick_warn', { 0: minDmg, 1: maxDmg, 2: chance }).replace(/_/g, ''),
 				t('items.artifacts.chaliceofblood.yes'), t('items.artifacts.chaliceofblood.no'), onYes),

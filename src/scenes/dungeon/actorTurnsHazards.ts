@@ -2141,7 +2141,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	/** `WandOfLivingEarth.onZap()` creates the guardian once RockArmor reaches its
 	 * `armorToGuardian()` threshold. The Java actor consumes the stored armor as HP and
 	 * appears in the closest free neighbour of the zap target. */
-	maybeSummonEarthGuardian(this: DungeonScene, target: { x: number; y: number }): void {
+	maybeSummonEarthGuardian(this: DungeonScene, target: { x: number; y: number }, aggro?: Creature): void {
 		if (this.livingEarthArmor < 8 + 4 * this.livingEarthWandLevel) return;
 		//Java: an empty collision cell hosts the guardian itself; an occupied one sends it to the passable, unoccupied
 		//`NEIGHBOURS9` cell with the smallest `trueDistance` to the hero (first found wins ties). With none free the zap
@@ -2166,6 +2166,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		guardian.damage = [2, 4 + Math.floor(this.depth / 2)];
 		guardian.armor = earthGuardianArmorRange(guardian.earthGuardianWandLevel, isChallengeEnabled('no_armor'));
 		this.livingEarthArmor = 0;
+		if (aggro && !aggro.isAlly) guardian.earthGuardianAggro = aggro;
 		this.say(t('port.log.wandlivingearth'), 'positive');
 	},
 
@@ -2175,7 +2176,9 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	takeEarthGuardianTurn(this: DungeonScene, guardian: Creature): void {
 		const hostiles = this.visibleAllyHostiles(guardian)
 			.sort((a, b) => Roguelike.chebyshevDistance(guardian, a) - Roguelike.chebyshevDistance(guardian, b));
-		const target = hostiles[0];
+		//`EarthGuardian.aggro()`: the foe the wand last hit is fought first while it is still alive and in sight.
+		const aggro = guardian.earthGuardianAggro;
+		const target = aggro && aggro.hp > 0 && hostiles.includes(aggro) ? aggro : hostiles[0];
 		if (!target) {
 			this.livingEarthWandLevel = Math.max(this.livingEarthWandLevel, guardian.earthGuardianWandLevel ?? 0);
 			this.livingEarthArmor = Math.min(2 * (8 + 4 * this.livingEarthWandLevel), this.livingEarthArmor + guardian.hp);

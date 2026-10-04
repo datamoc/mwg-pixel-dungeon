@@ -19,6 +19,10 @@ export interface ArtifactActionContext {
 	say(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;
 	/** `Sample.INSTANCE.play(...)`: plays a bundled SPD sound by name (absent in headless contexts). */
 	playSound?(name: string): void;
+	/** `hero.sprite.emitter().burst(ShadowParticle.CURSE, count)` at the hero. */
+	curseBurst?(count: number): void;
+	/** `hero.spend(Actor.TICK)`: a one-turn action that is not a Talent.onArtifactUsed activation. */
+	spendTurn?(): void;
 	/** Rolls the port's combined hero DR range for self-damage effects that call Hero.drRoll(). */
 	rollHeroArmorDR(): number;
 	/** Sends already-rolled self-damage through `Char.damage()`'s shared dispatch. */
@@ -120,8 +124,16 @@ export function useChalice(scene: ArtifactActionContext, instanceId?: string): v
 	const minDmg = Math.ceil(mwlItemEffectValue('chalice', 'minDmgBase') + mwlItemEffectValue('chalice', 'minDmgPerLevelSq') * level * level);
 	const maxDmg = Math.floor(mwlItemEffectValue('chalice', 'maxDmgBase') + mwlItemEffectValue('chalice', 'maxDmgPerLevelSq') * level * level);
 	const prick = (): void => {
-		const damage = Math.max(1, Random.normalRange(minDmg, maxDmg) - scene.rollHeroArmorDR());
+		const raw = Random.normalRange(minDmg, maxDmg) - scene.rollHeroArmorDR();
+		const damage = Math.max(1, raw);
+		//`prick()`: `hero.spend(TICK)`, the warning line, then - only when some damage got through armor - the CURSED
+		//sound and a `ShadowParticle.CURSE` burst of `4 + damage/10`.
+		scene.spendTurn?.();
 		scene.say(t('items.artifacts.chaliceofblood.onprick'), 'warning');
+		if (raw > 0) {
+			scene.playSound?.('cursed');
+			scene.curseBurst?.(4 + Math.trunc(raw / 10));
+		}
 		if (scene.applyHeroDamage(damage, () => scene.say(t('items.artifacts.chaliceofblood.ondeath'), 'negative'))) return;
 		chalice.level = level + 1;
 	};
