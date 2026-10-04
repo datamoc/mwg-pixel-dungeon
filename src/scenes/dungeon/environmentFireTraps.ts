@@ -1207,7 +1207,7 @@ export const environmentFireTrapsMethods = {
 						(x, y) => this.level.terrain[x + y * this.level.width] === WATER)
 					: evolveJavaBlob(this.level.width, this.level.height, current, isSolid);
 				this[blob] = Blob.fromJSON({ width: this.level.width, height: this.level.height, volume: next });
-				if (blob === 'corrosiveGas' && this[blob].total() === 0) this.corrosiveGasStrength = 0;
+				if (blob === 'corrosiveGas' && this[blob].total() === 0) { this.corrosiveGasStrength = 0; this.corrosiveGasWandSource = false; }
 			},
 			cellsAbove: (blob, threshold) => (this[blob] as Blob).cellsAbove(threshold),
 			amountAt: (blob, x, y) => (this[blob] as Blob).volumeAt(x, y),
@@ -1261,6 +1261,8 @@ export const environmentFireTrapsMethods = {
 				//the shared duration hook carries RingOfElements for the hero, while preserving this port's max clock.
 				target.corrosionTurns = Math.max(target.corrosionTurns ?? 0, resistedBuffDuration(target, 'corrosion', 2));
 				target.corrosionDamage = Math.max(target.corrosionDamage ?? 0, strength);
+				//`Corrosion.set(2, strength, source)`: the gas's source rides onto the buff.
+				if (this.corrosiveGasWandSource) target.corrosionSource = 'wand'; else delete target.corrosionSource;
 			},
 			corrosiveStrength: () => this.corrosiveGasStrength,
 			toxicDamage: (target) => target.isHero

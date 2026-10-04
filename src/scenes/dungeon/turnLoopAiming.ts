@@ -169,6 +169,7 @@ export const turnLoopAimingMethods = {
 			//because the port's Ooze stand-in has no increasing damage field.
 			this.corrosiveGas.seed(target.x, target.y, 50 + 10 * zapLevel);
 			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 2 + zapLevel);
+			this.corrosiveGasWandSource = true;
 		}
 		//`WandOfFrost.onZap()` opens with `heap.freeze()` at the collision cell, occupant or not.
 		if (wandType === 'frost') this.freezeHeapAt(target.x, target.y);

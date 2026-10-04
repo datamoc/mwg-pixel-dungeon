@@ -67,9 +67,11 @@ export const actorTurnsHazardsMethods = {
 	 */
 	tickCorrosion(this: DungeonScene, target: Creature): boolean {
 		const turns = target.corrosionTurns ?? 0;
+		const fromWand = target.corrosionSource === 'wand';
 		if (turns <= 0 || target.hp <= 0) {
 			delete target.corrosionTurns;
 			delete target.corrosionDamage;
+			delete target.corrosionSource;
 			return target.hp > 0;
 		}
 		//`Corrosion` is in `RingOfElements`' RESISTS set (`Char.resist()`, tag `v3.3.8`), so the
@@ -106,9 +108,11 @@ export const actorTurnsHazardsMethods = {
 		if (target.corrosionTurns <= 0) {
 			delete target.corrosionTurns;
 			delete target.corrosionDamage;
+			delete target.corrosionSource;
 		}
 		if (target.hp <= 0) {
-			this.kill(target, 'poison');
+			//`Corrosion.onDeath()`: a hero killed by corrosion from their own Wand of Corrosion books DEATH_FROM_FRIENDLY_MAGIC.
+			this.kill(target, target.isHero && fromWand ? 'friendlyMagic' : 'poison');
 			return false;
 		}
 		return true;

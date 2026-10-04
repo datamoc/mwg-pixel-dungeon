@@ -878,6 +878,8 @@ export class DungeonScene extends Scene2D {
 	qualifiedForRandomVictory = false;
 	/** `Barrier.delay()`: turns left before `heroBarrier` starts to decay (the Metamorphosed Satiated Spells shield). */
 	heroBarrierDelay = 0;
+	/** `CorrosiveGas.source == WandOfCorrosion.class`: the live blob was last strengthened by the hero's wand (cleared when the gas is gone). */
+	corrosiveGasWandSource = false;
 	/** Kinetic's conserved damage (`ConservedDamage.preservedDamage`) - a float: it decays
 	 * 2.5%/turn (min 0.1) and reads back with `ceil`, so no integer rounding here. */
 	kineticStored = 0;
