@@ -335,7 +335,7 @@ export const TENGU_CIRCLE8: ReadonlyArray<readonly [number, number]> = [
 	[-1, 0],
 ];
 //Weapon.Augment: SPEED/DAMAGE/NONE, chosen when using StoneOfAugmentation on the equipped weapon.
-export const AUGMENT_OPTIONS = ['speed', 'damage', 'none'] as const;
+export const AUGMENT_OPTIONS = ['speed', 'damage', 'evasion', 'defense', 'none'] as const;
 
 /** `WndBlacksmith`'s flat smith price (`Messages.get(this, "smith", 2000)`). */
 export const BLACKSMITH_SMITH_COST = 2000;
@@ -617,6 +617,8 @@ export interface SaveShape {
 	weaponAffix?: string | null;
 	weaponCurseDurability?: number;
 	weaponAugment?: 'speed' | 'damage' | 'none' | null;
+	/** `Armor.augment` (`StoneOfAugmentation`): EVASION / DEFENSE trade `(2 + level)` points between DR and evasion. */
+	armorAugment?: 'evasion' | 'defense' | 'none' | null;
 	charmTargets?: [string, string][];
 	charmIgnoreNextHit?: string[];
 	armorGlyph?: string | null;

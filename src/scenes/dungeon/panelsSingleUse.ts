@@ -246,6 +246,7 @@ export const panelsSingleUseMethods = {
 		if (this.weaponAffix === 'swiftness') this.weaponAffix = null;
 		this.weaponCurseDurability = s.weaponCurseDurability ?? 100;
 		this.weaponAugment = s.weaponAugment ?? null;
+		this.armorAugment = s.armorAugment ?? null;
 		this.charmTargets = new Map(s.charmTargets ?? []);
 		this.charmIgnoreNextHit = new Set(s.charmIgnoreNextHit ?? []);
 		this.armorGlyph = s.armorGlyph ?? null;
@@ -806,7 +807,13 @@ export const panelsSingleUseMethods = {
 		if (!this.talentWindow || this.talentWindow.closed) return;
 		const width = Math.min(320, Math.max(240, this.windowViewport().width - 24));
 		if (this.subclassChoiceOpen || this.armorChoiceOpen || this.augmentChoiceOpen) {
-			const options: readonly string[] = this.augmentChoiceOpen ? AUGMENT_OPTIONS
+			//`WndAugment` (tag `v3.3.8`) offers every augment of the item except the one it already has. The port's stone has no item
+			//picker, so the weapon's (speed / damage) and the armor's (evasion / defense) choices share one list and `none` removes
+			//whichever augments are set (Java has one Remove button per item).
+			const augmentOptions = AUGMENT_OPTIONS.filter((option) => option === 'none'
+				? (this.weaponAugment ?? 'none') !== 'none' || (this.armorAugment ?? 'none') !== 'none'
+				: option !== this.weaponAugment && option !== this.armorAugment);
+			const options: readonly string[] = this.augmentChoiceOpen ? augmentOptions
 				: this.armorChoiceOpen ? armorAbilitiesFor(this.heroClass) : (SUBCLASS_OPTIONS[this.heroClass] ?? []);
 			//Augment's option text ("Speed (+20% attack speed)") is real Java's own longer wording
 			//(the actual button in `WndAugment` just says "Speed"/"Damage"/"None", with the detail
@@ -826,7 +833,7 @@ export const panelsSingleUseMethods = {
 			this.talentPanel.addChild(new Graphics().roundRect(0, 0, width, panelHeight, 6)
 				.fill({ color: 0x101116, alpha: 0.98 }).stroke({ width: 2, color: 0xc9a24c }));
 			const title = new Label({
-				text: this.augmentChoiceOpen ? t('port.ui.augment.title') : this.armorChoiceOpen ? t('port.ui.armorability') : t('port.ui.subclass'),
+				text: this.augmentChoiceOpen ? t('items.stones.stoneofaugmentation$wndaugment.choice') : this.armorChoiceOpen ? t('port.ui.armorability') : t('port.ui.subclass'),
 				size: 13, bold: true, color: theme().color.textHighlight,
 			});
 			title.position.set(10, 7);
@@ -854,6 +861,7 @@ export const panelsSingleUseMethods = {
 				//real name and description come translated from the generated catalog.
 				const label = this.armorChoiceOpen
 					? titleCase(t(`${armorAbilityKey(option, this.heroClass)}.name`))
+					: this.augmentChoiceOpen && (option === 'evasion' || option === 'defense') ? t(`items.stones.stoneofaugmentation$wndaugment.${option}`)
 					: t(this.augmentChoiceOpen ? `port.ui.augment.${option}` : `port.subclass.${option}`);
 				const button = new Button({
 					width: rows ? width - 16 : columnWidth - 8, height: rowHeight, text: label,
@@ -1487,8 +1495,12 @@ export const panelsSingleUseMethods = {
 	chooseAugment(this: DungeonScene, option: (typeof AUGMENT_OPTIONS)[number]): void {
 		if (!this.augmentChoiceOpen) return;
 		this.augmentChoiceOpen = false;
-		this.weaponAugment = option;
-		this.say(t('port.log.augmentchosen', { augment: t(`port.ui.augment.${option}`) }), 'highlight');
+		//`StoneOfAugmentation.apply(Armor, Armor.Augment)` sets the armor's augment; `none` clears both items' augments.
+		if (option === 'evasion' || option === 'defense') this.armorAugment = option;
+		else if (option === 'none') { this.weaponAugment = 'none'; this.armorAugment = 'none'; }
+		else this.weaponAugment = option;
+		this.syncHeroFromStats();
+		this.say(t('port.log.augmentchosen', { augment: t(option === 'evasion' || option === 'defense' ? `items.stones.stoneofaugmentation$wndaugment.${option}` : `port.ui.augment.${option}`) }), 'highlight');
 		this.refresh();
 	},
 

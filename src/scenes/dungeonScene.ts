@@ -872,6 +872,8 @@ export class DungeonScene extends Scene2D {
 	endureHits = 0;
 	/** Weapon augment choice: SPEED/DAMAGE/NONE. Applied once per weapon at upgrade time. */
 	weaponAugment: 'speed' | 'damage' | 'none' | null = null;
+	/** `Armor.augment`: EVASION adds `round(2 * (2 + lvl))` evasion for `-(2 + lvl)` DR, DEFENSE the reverse. Scene-wide like `weaponAugment`. */
+	armorAugment: 'evasion' | 'defense' | 'none' | null = null;
 	/** Kinetic's conserved damage (`ConservedDamage.preservedDamage`) - a float: it decays
 	 * 2.5%/turn (min 0.1) and reads back with `ceil`, so no integer rounding here. */
 	kineticStored = 0;

@@ -393,6 +393,13 @@ export const coreSpawnTilesMethods = {
 		//model, is this single divisor.
 		const armorEvasionDivisor = evasionDivisor(heroArmorEncumbrance(this));
 		this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus();
+		//`Armor.evasionFactor()` ends with `+ augment.evasionFactor(buffedLvl())` (tag `v3.3.8`), after the Strength divisor and the Momentum
+		//bonus: EVASION adds `round((2 + lvl) * 2)`, DEFENSE subtracts the same.
+		{
+			const augmentLevel = this.degradedLevel(this.effectiveArmorLevel());
+			if (this.armorAugment === 'evasion') this.hero.evasion += Math.round((2 + augmentLevel) * 2);
+			else if (this.armorAugment === 'defense') this.hero.evasion -= Math.round((2 + augmentLevel) * 2);
+		}
 		//`Quarterstaff` defensive stance: triples evasion while up (`ability_desc`).
 		if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
 		//Guard (`Hero.defenseSkill`, tag `v3.3.8`): infinite evasion while the tracker
@@ -430,10 +437,19 @@ export const coreSpawnTilesMethods = {
 		//found dead alongside champion_enemies/darkness while auditing every challenge toggle.
 		//`bark` (Barkskin talent rank) is this port's own additive layer on top of either
 		//formula, not part of Java's DRMin/DRMax bodies themselves, so it stays unconditional.
+		//`Armor.DRMax(lvl)` / `DRMin(lvl)` with an augment (tag `v3.3.8`): `max = tier * (2 + lvl) + augment.defenseFactor(lvl)` (DEFENSE adds
+		//`2 + lvl`, EVASION subtracts it; the NO_ARMOR branch adds it to `1 + tier + lvl`), a max below the level collapses to
+		//`((lvl - max) + 1) / 2`, and `min = lvl >= max ? lvl - max : lvl`. Unaugmented armor keeps the authored range below.
+		const defenseFactor = this.armorAugment === 'defense' ? 2 + effArmor : this.armorAugment === 'evasion' ? -(2 + effArmor) : 0;
+		const augmentedDr = (): [number, number] => {
+			let max = this.armorTier * (2 + effArmor) + defenseFactor;
+			if (effArmor > max) max = Math.trunc((effArmor - max + 1) / 2);
+			return [effArmor >= max ? effArmor - max : effArmor, max];
+		};
 		this.hero.armor = isChallengeEnabled('no_armor')
-			? [bark > 0 ? 1 : 0, 1 + this.armorTier + effArmor + bark]
+			? [bark > 0 ? 1 : 0, 1 + this.armorTier + effArmor + defenseFactor + bark]
 			: (() => {
-				const reduction = armorReductionRange(this.armorTier, effArmor);
+				const reduction = defenseFactor === 0 ? armorReductionRange(this.armorTier, effArmor) : augmentedDr();
 				return [reduction[0] + (bark > 0 ? 1 : 0), reduction[1] + bark];
 			})();
 		//`Talent.HOLD_FAST`: `HoldFast.armorBonus()` is Java's own separate
