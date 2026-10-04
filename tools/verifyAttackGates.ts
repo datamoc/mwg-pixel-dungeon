@@ -171,5 +171,7 @@ check('capeOfThornsStep: charge fills at the cap and starts radiation, the radia
 
 check('flashingTrapBleed: 4 + depth/2 minus half the armor roll, floored at zero, one armor draw; the scene calls it', (() => { let draws = 0; const r = (v: number) => ({ float: () => 0, normalRange: () => { draws++; return v; }, range: () => 0, int: () => 0, chance: () => true }); const bleed = flashingTrapBleed(7, [0, 8], r(5)); const zero = flashingTrapBleed(2, [0, 40], r(30)); return bleed === 4 + 3 - 2 && zero === 0 && draws === 2 && /flashingTrapBleed\(scene\.depth/.test(readFileSync('src/scenes/dungeon/cityHallsTraps.ts', 'utf8')); })());
 
+check('Trap.trigger() TRAP cue: all three trigger seams (hero, mob, unattended) play it when the trap cell is in the hero FOV', (() => { const src = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8'); return (src.match(/this\.fov\.isVisible\([^)]*\)\) runState\.audio\.cue\('trap', 0\.7\)/g) ?? []).length === 3; })());
+
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

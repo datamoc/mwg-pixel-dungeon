@@ -1559,6 +1559,9 @@ export const environmentFireTrapsMethods = {
 		//re-trigger the same cell before its activation returns.
 		if (kind !== 'gateway') this.spentTrapCells.add(this.level.index(x, y));
 		this.featuresMap?.setLayerData('features', this.featureFrames());
+		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
+		//before `activate()`; none of the three trigger seams did.
+		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
 
 		if (kind === 'toxic') {
 			//ToxicTrap.activate(): seeds the real ToxicGas blob (`300 + 20*scalingDepth()`) and
@@ -2270,6 +2273,7 @@ export const environmentFireTrapsMethods = {
 	triggerUnattendedTrapAt(this: DungeonScene, x: number, y: number): void {
 		const cell = this.level.index(x, y);
 		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
+		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
 		if (kind === 'toxic') {
 			this.toxicGas.seed(x, y, 300 + 20 * this.depth);
 			this.say(t('port.log.trap.toxic'), 'negative');
@@ -2338,6 +2342,9 @@ export const environmentFireTrapsMethods = {
 		//Trap.trigger() disarms before activate() (Trap.java, tag v3.3.8); guard recursive
 		//destination presses before a teleport trap can return to this activation frame.
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
+		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
+		//before `activate()`; none of the three trigger seams did.
+		if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
 		if (kind === 'toxic') this.toxicGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
 		else if (kind === 'confusionGas') this.confusionGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
 		else if (isUtilityTrap(kind)) this.activateUtilityTrap(kind, monster.x, monster.y);
