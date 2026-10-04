@@ -439,6 +439,12 @@ export const attackSeamMethods = {
 				shieldOfLight: this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id,
 				shieldOfLightRank: this.talentRank('shield_of_light'),
 			}, simulationRandom);
+			//`Char.defenseProc()`'s else branch (tag `v3.3.8`): a non-Cleric hero with SHIELD_OF_LIGHT (a Metamorphosed talent) whose current
+			//target (`TargetHealthIndicator`, here `censerTarget`) is the attacker takes 1 less on a `Random.Int(6) < 1 + rank` roll (33% / 50%),
+			//only when the Cleric's own tracker cut above did not apply.
+			if (this.heroClass !== 'cleric' && this.talentRank('shield_of_light') > 0 && this.censerTarget === attacker
+				&& !(this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id)
+				&& Random.int(0, 6) < 1 + this.talentRank('shield_of_light')) damage = Math.max(0, damage - 1);
 			//`Hero.damage()`: `CapeOfThorns.Thorns.proc()` runs before `super.damage()` (the
 			//`Char.damage()` shield-absorption/Tenacity/AntiMagic chain `absorbHeroDamage` models),
 			//so the cape sees the raw incoming hit, not what shields already reduced it to.
