@@ -447,15 +447,16 @@ export const turnLoopAimingMethods = {
 		const special = CLASSES[this.heroClass].special;
 
 		if (special.kind === 'none') {
-			//HolyTome: heal 5+2*lvl through slow charges, standing in for the SP economy
-			if (!this.tomeCharges.spend(1)) {
+			//The Cleric's special key opens the real HolyTome cast window (`HolyTome.execute()`'s `AC_CAST`, tag `v3.3.8`). It used
+			//to heal `5 + 2 * lvl` through slow charges - a stand-in with no Java equivalent, removed 2026-10-04 (fidelity policy: do not keep
+			//invented mechanics). Opening the window is free; each cast pays its own charges and turn.
+			const tome = this.bag.find('holyTome');
+			if (!tome) {
 				this.say(t('port.log.tomecharging'));
 				return false;
 			}
-			const heal = Math.min(this.hero.maxHp - this.hero.hp, 5 + 2 * this.progression.level);
-			this.hero.hp += heal;
-			this.say(t('port.log.tomeheal', { heal }), 'positive');
-			return true;
+			this.useHolyTome(tome.instanceId);
+			return false;
 		}
 		const improvised = special.kind === 'throw' && canImproviseProjectile(this.heroClass, this.talentRank('improvised_projectiles'), this.bag.find('stone')?.quantity ?? 0);
 		if (special.kind === 'throw' && this.ammo <= 0 && !improvised) {
