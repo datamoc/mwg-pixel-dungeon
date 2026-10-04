@@ -10,9 +10,10 @@ import { CLASSES, CLASS_UNLOCK_HINT, type ClassId } from '../classes';
 import { loadBadges, classUnlocked } from '../badges';
 import { SpdButton as Button, menuScale } from '../ui/spdButton';
 import { titleIcon } from '../ui/titleIcons';
-import { showChallengesWindow, showInfoWindow } from '../ui/portWindows';
+import { showChallengesWindow, showConfirmWindow, showInfoWindow } from '../ui/portWindows';
 import { beginChallengeRun, endChallengeRun, setupChallenges } from '../challenges';
 import { promptCustomSeed } from '../ui/seedPrompt';
+import { dailyCountdown, dailyDiff, dailySeed, DAY_MS, lastDaily, setLastDaily, todayStart } from '../dailyRun';
 import { TitleScene } from './titleScene';
 import { DungeonScene } from './dungeonScene';
 
@@ -33,6 +34,7 @@ export class ClassSelectScene extends Scene2D {
 	private selected: ClassId | null = null;
 	private readonly windows = new WindowStack();
 	private refreshChal: () => void = () => {};
+	private refreshDaily: () => void = () => {};
 	private layout: () => void = () => {};
 
 	override create(): void {
@@ -124,12 +126,40 @@ export class ClassSelectScene extends Scene2D {
 		//is shown beside the button, and `DungeonScene` marks the run seeded (no badges), like the `?seed=` URL.
 		const seedLabel = new Label({ size: 6, color: theme().color.textHighlight });
 		const refreshSeedLabel = (): void => seedLabel.setText(runState.customSeed ?? '');
-		const seed = new Button({ width: 62, height: 20, text: t('scenes.heroselectscene.custom_seed'), onClick: () => {
+		const seed = new Button({ width: 84, height: 20, text: t('scenes.heroselectscene.custom_seed'), onClick: () => {
 			if (!this.badges.unlocked('victory')) { showInfoWindow(this.windows, t('scenes.heroselectscene.custom_seed'), t('scenes.heroselectscene.custom_seed_nowin')); return; }
 			promptCustomSeed(runState.customSeed, (value) => { runState.customSeed = value; refreshSeedLabel(); this.layout(); });
 		} });
 		root.addChild(seed, seedLabel);
 		refreshSeedLabel();
+		//`HeroSelectScene`'s Daily Run button (`HeroSelectScene.java` 692-796): gated behind the `VICTORY` badge, refused when
+		//`lastDaily` lies more than a day ahead (clock changed), otherwise a Yes/No window. The first attempt of a UTC day is the
+		//ranked daily and records `lastDaily`; later ones replay the same seed as an unranked practice run. While spent, the button
+		//shows the `HH:mm:ss` countdown to the next daily. Not ported: the ranked/replay daily rankings window and the check for a
+		//daily already in progress in another save slot (this port has a single save).
+		const dailyLabel = t('scenes.heroselectscene.daily');
+		const daily: Button = new Button({ width: 96, height: 20, text: dailyLabel, onClick: () => {
+			if (!this.badges.unlocked('victory')) { showInfoWindow(this.windows, dailyLabel, t('scenes.heroselectscene.daily_nowin')); return; }
+			const diff = dailyDiff(Date.now());
+			if (diff > DAY_MS) { showInfoWindow(this.windows, dailyLabel, t('scenes.heroselectscene.daily_unavailable_long', { 0: Math.floor(diff / DAY_MS) + 1 })); return; }
+			showConfirmWindow(this.windows, dailyLabel, t(diff > 0 ? 'scenes.heroselectscene.daily_repeat' : 'scenes.heroselectscene.daily_desc'),
+				t('scenes.heroselectscene.daily_yes'), t('scenes.heroselectscene.daily_no'), () => {
+					//A replay keeps the recorded day (`Dungeon.initSeed()` reads `lastDaily` unchanged), so it is the same dungeon.
+					const dayStart = diff <= 0 ? todayStart(Date.now()) : lastDaily();
+					if (diff <= 0) setLastDaily(dayStart);
+					runState.pendingClass = this.selected ?? runState.pendingClass;
+					runState.dailyRun = dailySeed(dayStart);
+					beginChallengeRun(this.badges.unlocked('victory'));
+					Game.current.switchScene(DungeonScene);
+				});
+		} });
+		root.addChild(daily);
+		let dailyShown = dailyLabel;
+		this.refreshDaily = (): void => {
+			const diff = dailyDiff(Date.now());
+			const text = diff > 0 ? dailyCountdown(diff) : dailyLabel;
+			if (text !== dailyShown) { dailyShown = text; daily.setText(text); }
+		};
 		this.stage.addChild(this.windows);
 		this.refreshChal = refreshChalIcon;
 		//Port-original keyboard-navigation accessibility work (ROADMAP.md section 8 - Java has
@@ -227,7 +257,8 @@ export class ClassSelectScene extends Scene2D {
 			back.position.set(w - 20, 0);
 			chal.position.set(w - 42, 0);
 			chalCount.position.set(w - 42, 20);
-			seed.position.set(w - 106, 0);
+			seed.position.set(w - 128, 0);
+			daily.position.set(w - 228, 0);
 			seedLabel.anchor.set(1, 0);
 			seedLabel.position.set(w - 44, 22);
 			this.windows.scale.set(scale);
@@ -244,6 +275,6 @@ export class ClassSelectScene extends Scene2D {
 		this.layout();
 	}
 
-	override update(dt: number): void { this.windows.update(dt); this.refreshChal(); runState.audio.update(dt); }
+	override update(dt: number): void { this.windows.update(dt); this.refreshChal(); this.refreshDaily(); runState.audio.update(dt); }
 	override resize(_w: number, _h: number): void { this.layout(); }
 }

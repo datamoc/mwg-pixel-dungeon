@@ -1555,11 +1555,15 @@ export class DungeonScene extends Scene2D {
 		//per-run appearance shuffle, seeded so the seed fully determines the mapping -
 		//every kind is drawn now, inside the seed, so later lookups never touch the RNG
 		const seedText = new URLSearchParams(window.location.search).get('seed') ?? runState.customSeed;
-		const requestedSeed = spdSeedValue(seedText);
-		this.seededRun = Boolean(seedText?.trim());
+		//`Dungeon.initSeed()`'s daily branch: the day's seed (outside the 26^9 user-enterable range) and its
+		//`yyyy-MM-dd` label win over a typed seed; a daily is a seeded run (no badges), consumed once here.
+		const daily = runState.dailyRun;
+		runState.dailyRun = null;
+		const requestedSeed = daily ? daily.seed : spdSeedValue(seedText);
+		this.seededRun = daily !== null || Boolean(seedText?.trim());
 		this.runSeedLong = requestedSeed ?? BigInt(Random.int(1, 1 << 30));
 		this.runSeed = Number(this.runSeedLong % 4294967296n) >>> 0;
-		this.runSeedLabel = seedText?.trim() || String(this.runSeed);
+		this.runSeedLabel = daily ? daily.label : seedText?.trim() || String(this.runSeed);
 		//a new run: drop any cached ported floors so Dungeon.init()'s run-level resets
 		//(SecretRoom's budget, the SpecialRoom queue, Generator's decks) run again from scratch
 		resetPortedRun();
