@@ -501,21 +501,14 @@ export const attackSeamMethods = {
 			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
 			if (linkKing) {
 				const share = runLifeLinkShare('subject', damage, 0);
-				const dealt = doomDamage(share, linkKing);
-				const kingPreHp = linkKing.hp;
-				if (!this.deferMonsterDamage(linkKing, dealt)) {
-					linkKing.hp -= dealt;
-					this.lockedFloorBossDamage(linkKing, dealt, kingPreHp - linkKing.hp);
-				}
-				if ((linkKing.kingPhase ?? 1) === 1 && linkKing.hp > 0) {
-					const taken = Math.max(0, kingPreHp - linkKing.hp);
-					linkKing.kingSummonCd = (linkKing.kingSummonCd ?? 0) - taken / 8;
-					linkKing.kingAbilityCd = (linkKing.kingAbilityCd ?? 0) - taken / 8;
-				}
-				if (linkKing.hp <= 0) {
-					this.kill(linkKing);
-					return { damage, finished: true };
-				}
+				//Java lands each share with `ch.damage(dmg, link)` - a full `Char.damage()` (`Char.java`,
+				//tag `v3.3.8`) - so the King's share now enters the shared dispatch: Doom, PowerBuff,
+				//champion factor, DKBarrier, Viscosity deferral, the phase-1 `taken/8` cooldown accel,
+				//boss-lock hooks and the death tail all run there instead of a hand-rolled HP write
+				//(which, despite its own comment, never ran the King's P2 shield for the share).
+				//`pierceArmor` (shares carry no DR) and `cause: 'foe'` (the link is not a Char source).
+				this.applyCharacterDamage(linkKing, share, { pierceArmor: true, cause: 'foe' });
+				if (linkKing.hp <= 0) return { damage, finished: true };
 				damage = share;
 			}
 		}
@@ -523,10 +516,9 @@ export const attackSeamMethods = {
 			const live = [...this.kingLinkedAdds].filter((s) => s.hp > 0);
 			if (live.length > 0) {
 				const share = runLifeLinkShare('king', damage, live.length);
-				for (const subject of live) {
-					subject.hp -= doomDamage(share, subject);
-					if (subject.hp <= 0) this.kill(subject);
-				}
+				//Each linked subject takes its share through `Char.damage()` too (`ch.damage(dmg, link)`):
+				//the shared dispatch supplies Doom, shields, hooks and the kill.
+				for (const subject of live) this.applyCharacterDamage(subject, share, { pierceArmor: true, cause: 'foe' });
 				damage = share;
 			}
 		}
