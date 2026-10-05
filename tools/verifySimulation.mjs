@@ -2379,8 +2379,8 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.deepEqual(pickBurnAndFreeze(false), { userStatus: 'burning', targetStatus: 'frost' });
 	});
 	check('the vault branch stays fully absent (VaultSentry + rooms + quest)', () => {
-		//PORT_COVERAGE.md's VaultSentry row: the mob only spawns from the
-		//unported crystal-key VaultLevel branch, so porting it alone would be
+		//PORT_COVERAGE.md's VaultSentry row: the mob only spawns from the Imp-quest
+		//unported VaultLevel branch (not crystal-key: CrystalKey is the ported crystal-room key), so porting it alone would be
 		//dead code. This pins the absence - no spawn kind, room table, or
 		//quest state may mention it - so a half-port fails loudly.
 		//(`crystalVault`/`crystalChoice` rooms are the ported crystal-key queue,
