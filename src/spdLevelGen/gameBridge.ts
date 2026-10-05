@@ -37,6 +37,7 @@ import { ritualSiteState } from './rooms/standard/ritualSiteRoom';
 import { blacksmithQuestType, resetBlacksmithRunState, type BlacksmithQuestType } from './blacksmith';
 import { resetImpRunState, takeImpSpawn, type ImpQuestSpawn } from './imp';
 import { generateMiningLevel } from './miningLevel';
+import { generateVaultLevel } from './vaultLevel';
 /** The mine rooms' quest-actor kinds, beside the `PortedFloor.mobs` entries that carry them. */
 export { MINE_QUEST_ACTOR_KINDS } from './rooms/quest/mineRooms';
 import { entranceRoomContext } from './rooms/standard/entranceRoom';
@@ -230,7 +231,7 @@ export interface PortedFloor {
 		spawnPos?: { x: number; y: number }; partnerPos?: { x: number; y: number }; shield?: number;
 	}[];
 	/** Room drops emitted by the real Painter, reduced to positions and source item ids. */
-	groundItems: { x: number; y: number; kind: string; note?: string; sourceClass?: string; quantity?: number }[];
+	groundItems: { x: number; y: number; kind: string; note?: string; sourceClass?: string; quantity?: number; level?: number; cursedKnown?: boolean }[];
 	/** Items queued through Java's Level.addItemToSpawn(), placed after room painting. */
 	queuedItems: string[];
 	/** Set only on the City floor whose `Imp.Quest.spawn()` rolled the quest: `alternative` + the ring reward. */
@@ -330,6 +331,17 @@ function generateMiningBranch(seed: bigint, depth: number, questType: Blacksmith
 	}
 }
 
+/** `VaultLevel` (tag `v3.3.8`) on its own branch-1 `seedCurDepth()` stream - see `vaultLevel.ts`. */
+function generateVaultBranch(seed: bigint, depth: number): PortedFloor {
+	SpdRandom.pushGenerator(spdSeedForDepth(seed, depth, 1));
+	try {
+		const { paint, rooms, attempts } = generateVaultLevel(depth);
+		return extract(paint, rooms, null, attempts);
+	} finally {
+		SpdRandom.popGenerator();
+	}
+}
+
 /**
  * The ported floor for `depth`, generating (and caching) every earlier ported depth of this run
  * first.
@@ -403,6 +415,11 @@ export function miningBranchFloor(seed: bigint, depth: number, questType: Blacks
 	return generateMiningBranch(seed, depth, questType, darkness);
 }
 
+/** Generates the Imp quest's vault (depths 16-19, branch 1) without perturbing the main run-level floor cache. */
+export function vaultBranchFloor(seed: bigint, depth: number): PortedFloor {
+	return generateVaultBranch(seed, depth);
+}
+
 /** Discards the cached run, so the next `portedFloor` call re-runs `Dungeon.init()`'s resets. */
 export function resetPortedRun(): void {
 	run = null;
@@ -451,7 +468,9 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 	//rather than on whichever `ENTRANCE` tile the scan above saw last. Only `LastLevel` declares
 	//one today (its entry is 3 wide and 3 tall, and its chamber is sealed by `create()`), which is
 	//exactly the case where the two disagree.
-	const declaredEntrance = paint.transitions.find((transition) => transition.type === 'regularEntrance');
+	//(`VaultEntranceRoom` declares a `BRANCH_ENTRANCE` and never paints an `ENTRANCE` tile, so the vault's hero cell
+	//comes from the transition alone.)
+	const declaredEntrance = paint.transitions.find((transition) => transition.type === 'regularEntrance' || transition.type === 'branchEntrance');
 	if (declaredEntrance !== undefined) {
 		entrance = { x: declaredEntrance.pos % w, y: Math.floor(declaredEntrance.pos / w) };
 	}

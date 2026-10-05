@@ -11,7 +11,7 @@
  * `Door.Type.TUNNEL`'s `tunnelTile()` - each a real desync on chasm floors. If you find another
  * "Feeling isn't modeled" comment in this port, treat it as a bug, not documentation.
  */
-import { Room, Door, DoorType } from './room';
+import { Room, Door, DoorType, isVaultStandardKind } from './room';
 import { SpdRandom } from '../spdRng';
 import { PaintLevel, Terrain, fillXY, isPassableTerrain } from './paintLevel';
 import { paintStandardRoom } from './rooms/standard/registry';
@@ -119,6 +119,8 @@ function canMergeAt(level: PaintLevel, room: Room, p: { x: number; y: number }, 
 	// arena/Empty seam that this port swallowed, shifting every later paint draw).
 	if (room.standardKind === 'gooDiamond' || room.standardKind === 'gooWalled'
 		|| room.standardKind === 'gooThinPillars' || room.standardKind === 'gooThickPillars') return false;
+	//Every vault room overrides `canMerge()` to false except `VaultLasersRoom`, which keeps `StandardRoom`'s (checked below).
+	if (isVaultStandardKind(room.standardKind) && room.standardKind !== 'vaultLasers') return false;
 	if (room.kind === 'entrance' || (room.kind === 'standard' && (room.standardKind === 'sewerPipe' || room.standardKind === 'hallway'))) return false;
 	if (room.kind !== 'standard' && room.kind !== 'exit') return false; // special/shop/secret/connection stand-ins: Room.canMerge() base is false
 	const cell = level.pointToCell(room.pointInside(p, 1));
@@ -215,7 +217,7 @@ export function mergeRooms(level: PaintLevel, r: Room, n: Room, doorPoint: { x: 
 }
 
 /** `RegularPainter.paintDoors()`. */
-function paintDoorsForDepth(level: PaintLevel, rooms: Room[], depth: number, feeling: number | null): void {
+export function paintDoorsForDepth(level: PaintLevel, rooms: Room[], depth: number, feeling: number | null): void {
 	let hiddenDoorChance = depth > 1 ? Math.min(1, depth / 20) : 0;
 	// SECRETS feeling pulls the extra-secret-door chance toward 50%.
 	if (feeling === Feeling.SECRETS) hiddenDoorChance = Math.fround((0.5 + hiddenDoorChance) / 2);

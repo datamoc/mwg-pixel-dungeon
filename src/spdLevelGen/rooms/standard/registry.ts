@@ -10,7 +10,9 @@
  * STANDARD_ROOM_CHANCES comment), so `initRooms()` throws defensively if one ever
  * is (table/registry mismatch, not a real Java code path for this port's scope).
  */
-import type { StandardRoomKind } from '../../room';
+import type { StandardRoomKind, VaultStandardRoomKind } from '../../room';
+import { isVaultStandardKind } from '../../room';
+import { paintVaultRoom } from '../quest/vaultRooms';
 import { PaintLevel } from '../../paintLevel';
 import { Room } from '../../room';
 import { paintShopRoom } from '../special/shopRoom';
@@ -63,7 +65,7 @@ if (roomOrder.length !== 26) throw new Error(`MWL room rule has ${roomOrder.leng
 export const STANDARD_ROOM_CLASS_ORDER = roomOrder as StandardRoomKind[];
 
 type PaintFn = (level: PaintLevel, room: Room) => void;
-const PAINTERS: Record<StandardRoomKind, PaintFn> = {
+const PAINTERS: Record<Exclude<StandardRoomKind, VaultStandardRoomKind>, PaintFn> = {
 	empty: paintEmptyRoom,
 	sewerPipe: paintSewerPipeRoom,
 	ring: paintRingRoom,
@@ -112,7 +114,9 @@ const PAINTERS: Record<StandardRoomKind, PaintFn> = {
 export function paintStandardRoom(level: PaintLevel, room: Room, depth: number): void {
 	if (room.kind === 'entrance') return room.sewerBossVariant === 'entrance' ? paintSewerBossEntranceRoom(level, room) : paintEntranceRoom(level, room);
 	if (room.kind === 'exit') return room.sewerBossVariant === 'exit' ? paintSewerBossExitRoom(level, room) : paintExitRoom(level, room);
-	if (room.kind === 'standard' && room.standardKind) return PAINTERS[room.standardKind](level, room);
+	if (room.kind === 'standard' && room.standardKind) {
+		return isVaultStandardKind(room.standardKind) ? paintVaultRoom(level, room) : PAINTERS[room.standardKind](level, room);
+	}
 	if (room.kind === 'special' && room.specialKind) return paintSpecialRoom(level, room, depth);
 	if (room.kind === 'secret' && room.secretKind) return paintSecretRoom(level, room, depth);
 	if (room.kind === 'connection' || room.kind === 'mazeConnection') {

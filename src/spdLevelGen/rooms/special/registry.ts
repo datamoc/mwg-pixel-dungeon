@@ -28,6 +28,7 @@ import { paintMassGraveRoom } from './massGraveRoom';
 import { paintRotGardenRoom } from './rotGardenRoom';
 import { paintDemonSpawnerRoom } from './demonSpawnerRoom';
 import { paintAmbitiousImpRoom } from './ambitiousImpRoom';
+import { paintVaultFinalRoom } from '../quest/vaultRooms';
 import { paintCryptRoom } from './cryptRoom';
 import { paintPoolRoom } from './poolRoom';
 import { paintArmoryRoom } from './armoryRoom';
@@ -161,6 +162,8 @@ const PAINTERS: Record<SpecialRoomKind, PaintFn> = {
 	demonSpawner: (l, r) => paintDemonSpawnerRoom(l, r),
 	// Imp quest room - appended by imp.ts on City floors, paints through this same dispatch.
 	ambitiousImp: (l, r) => paintAmbitiousImpRoom(l, r),
+	// VaultFinalRoom - appended by `vaultLevel.ts` (`VaultLevel.initRooms()`), never by the queue.
+	vaultFinal: (l, r) => paintVaultFinalRoom(l, r),
 };
 
 export function paintSpecialRoom(level: PaintLevel, room: Room, depth: number): void {
