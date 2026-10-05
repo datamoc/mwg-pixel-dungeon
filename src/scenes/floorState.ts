@@ -201,6 +201,8 @@ export interface SavedCreature {
 	spiritHawkDodges?: number;
 	hasRaged?: boolean;
 	raged?: boolean;
+	/** `Creature.rageShield` (the BruteRage/ArmoredRage `ShieldBuff` pool). */
+	rageShield?: number;
 	/** `Sungrass.Health`'s `level`/`partialHeal`/`pos` (`plants/Sungrass.java`, tag `v3.3.8`). */
 	sungrassLevel?: number;
 	sungrassPartial?: number;

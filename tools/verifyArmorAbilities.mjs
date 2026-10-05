@@ -359,7 +359,7 @@ export function verifyArmorAbilities(require, check) {
 		//dispatch instead of hand-rolling them.
 		assert.ok(traps.includes('this.applyCharacterDamage(target, damage, {'), 'blob and trap damage routes through the shared dispatch');
 		assert.ok(dispatch.includes('damage = absorbCreatureShields(c, damage, this.ascendedTurns > 0);'), 'blob and trap damage drains ally shields at the dispatch');
-		assert.ok(dispatch.indexOf('damage = doomDamage(damage, c);') < dispatch.indexOf('damage = absorbCreatureShields(c, damage, this.ascendedTurns > 0);'), 'Doom applies before the shield drain');
+		assert.ok(dispatch.indexOf('damage = doomDamage(damage, c);') < dispatch.indexOf('this.commitCharacterHp(c, damage, phantomDirect'), 'Doom applies before the shield drain (the shared commitCharacterHp tail)');
 		assert.ok(!traps.includes('doomDamage('), 'no hand-rolled Doom roll is left in the traps file; the mob tails leave it to the dispatch');
 	});
 		assert.deepEqual(armorAbilitiesFor('duelist'), ['challenge', 'elementalstrike', 'feint']);
@@ -1131,15 +1131,17 @@ export function verifyArmorAbilities(require, check) {
 		assert.deepEqual(live({ targetIsBossOrMiniboss: true, predictedHp: 1 }), { tests: true, executes: false });
 		assert.deepEqual(live({ predictedHp: 0 }), { tests: true, executes: false });
 	});
-	check("a hero execute (Combined Lethality or Assassin Preparation KO) suppresses BruteRage revival", () => {
-		//`Char.hit()` (tag `v3.3.8`) runs the identical `enemy.HP = 0` + `BruteRage.detach()`
-		//block for both execute paths - fixed 2026-09-21, this port's own suppression used
-		//to cover only Combined Lethality, letting an Assassin KO still trigger the revive.
+	check("a hero execute (Combined Lethality or Assassin Preparation KO) detaches an existing BruteRage but no longer vetoes a fresh Brute's first rage", () => {
+		//`Char.attack()` (tag `v3.3.8`) runs the identical `enemy.HP = 0` + `if (enemy.buff(BruteRage.class) != null) detach()`
+		//block for both execute paths. The detach clears the pool of an ALREADY enraged Brute, which then dies; a fresh Brute has no buff to
+		//detach, `enemy.isAlive()` re-asks `Brute.isAlive()` and `triggerEnrage()` runs - corrected 2026-10-05, this port used to veto the first rage
+		//on any execute (the old `heroExecuted` flag).
 		const source = readSceneSource();
-		assert.match(source, /const heroExecuted = attacker === this\.hero && \(combinedLethality \|\| assassinLethality\)/,
-			'the suppression flag must cover both execute paths, not just Combined Lethality');
-		assert.match(source, /runBruteRevival\(\{[^}]*hasRaged: defender\.hasRaged === true, heroExecuted \}\)/,
-			'the Brute/ArmoredBrute revival decision (`bruteRevival`, simulation/attackSoaks.ts) must read the combined flag');
+		assert.match(source, /delete defender\.rageShield;\s*this\.say\(t\('port\.log\.talentexecute'\)/,
+			'both execute paths clear an existing rage pool before the HP write');
+		assert.match(source, /runBruteRevival\(\{ kind: defender\.kind, maxHp: defender\.maxHp, hp: defender\.hp, hasRaged: defender\.hasRaged === true \}\)/,
+			'the Brute/ArmoredBrute revival decision (`bruteRevival`, simulation/attackSoaks.ts) reads no execute flag');
+		assert.doesNotMatch(source, /heroExecuted/, 'the execute veto flag is gone');
 	});
 	check('a consumed Spirit Blades tracker runs the bow nature-proc, never bonus damage', () => {
 		//`Talent.onAttackProc` (Talent.java 896-901, tag `v3.3.8`): with the tracker armed a

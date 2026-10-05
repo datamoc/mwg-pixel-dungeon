@@ -512,7 +512,6 @@ export const combatResolutionMethods: Record<string, any> = {
 		const executed = this.applyExecutesAndDamage(attacker, defender, gearAttacker, phantomRemote, damage);
 		if (executed.finished) return true;
 		damage = executed.damage;
-		const heroExecuted = executed.heroExecuted;
 		//DM-300 supercharge edge, Tengu/Gnoll/Crystal/Yog hooks and the fist half-HP edge: see `runBossDamageHooks`.
 		this.runBossDamageHooks(defender, preHp);
 		//Imbue procs, the wake/showDamage/surprise/spawner/aggro/sleep block, the sprite flash, blood burst and the hit log: see `presentLandedHit`.
@@ -522,7 +521,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//Statue enchant, weapon-ability riders, Crossbow knockback, charm recovery, Repulsion and the CrystalMimic reposition: see `runHitRiders`.
 		this.runHitRiders(attacker, defender, damage, charmedForTarget, cloneDefenderGate);
 		//Ghoul/King/Tengu hooks, the Brute revival, Cape retaliation, the kill block and the swarm split: see `resolveAttackDeath`.
-		return this.resolveAttackDeath(attacker, defender, damage, preHp, heroExecuted, capeRetaliation);
+		return this.resolveAttackDeath(attacker, defender, damage, preHp, capeRetaliation);
 	},
 
 	/** hero-side on-hit hooks: enchants, subclass effects, counters */
@@ -694,10 +693,13 @@ export const combatResolutionMethods: Record<string, any> = {
 		//(`Char.damage()`, tag `v3.3.8`), and `Statue` lists `Grim` in its resistances
 		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
 		//statue takes half the execute, not the full `round(currentHP)`.
-		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && !defender.magicImmune && defender.boss !== true) {
+		//`GrimTracker` also needs `HP > 0` (`Char.damage()`): an enraged Brute's `HP` is 0 in Java while its `BruteRage` pool holds (`rageShield`; the port pins
+		//`hp` at 1 there), so it is never eligible. The bonus carries no Doom amp - the in-`damage()` execute is a bare `HP -= extraDmg` (the Shockwave route
+		//re-enters the blast seam and takes that seam's amp, the stated simplification at its call site).
+		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune && defender.boss !== true) {
 			if (runProcRoll({ proc: 'grim', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier(), hp: defender.hp, maxHp: defender.maxHp }, simulationRandom)) {
 				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue';
-				return doomDamage(resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp), defender);
+				return resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp);
 			}
 		}
 		return 0;
@@ -787,11 +789,11 @@ export const combatResolutionMethods: Record<string, any> = {
 		//with every other on-hit damage block.
 		if (attacker === this.hero && this.hero.buffs['holyWeapon'] !== undefined
 			&& !defender.magicImmune && defender.hp > 0) {
-			const holy = doomDamage(holyWeaponHitDamage(holyWeaponBonus(this.subclass()), this.genericProcMultiplier()), defender);
-			if (holy > 0) {
-				defender.hp -= holy;
-				this.showDamage(defender, holy);
-			}
+			//`defender.damage(round(dmg * mult), HolyWeapon.INSTANCE)` is a full `Char.damage()` with a non-Char source: it runs through the shared
+			//dispatch (Aura, PowerBuff, Doom, the champion factor, the defender's own `damage()` overrides, shields, the wake and the HP write). No DR
+			//(`pierceArmor`); the kill stays with the `hp <= 0` backstop (`deferKill`).
+			const holy = holyWeaponHitDamage(holyWeaponBonus(this.subclass()), this.genericProcMultiplier());
+			if (holy > 0) this.applyCharacterDamage(defender, holy, { pierceArmor: true, cause: 'foe', deferKill: true });
 		}
 		//`Blazing.proc()` (tag v3.3.8): `(level+1)/(level+3) x arcana` - 33% at level 0, 50% at 1,
 		//60% at 2 - and on a proc it reignites an unlit target for `Burning`'s own 8 turns (which
@@ -810,13 +812,14 @@ export const combatResolutionMethods: Record<string, any> = {
 					powerMulti -= 1;
 				}
 				if (powerMulti > 0 && defender.hp > 0) {
-					const burnDamage = doomDamage(Math.round(Random.normalRange(1, 3 + Math.floor(this.depth / 4)) * 0.67 * powerMulti), defender);
+					const burnDamage = Math.round(Random.normalRange(1, 3 + Math.floor(this.depth / 4)) * 0.67 * powerMulti);
 					//`Blazing.proc()` passes itself as the damage source; Java's `Char.Property.FIERY`
 					//includes `Blazing.class` in its immunities (`Char.java`, tag `v3.3.8`), so this
 					//direct proc damage is rejected for FireElementals, Newborns and BurningFist.
+					//Otherwise `defender.damage(burnDamage, this)` is a full `Char.damage()`, so it takes the shared dispatch (Doom
+					//moved in there; no DR; the kill stays with the `hp <= 0` backstop).
 					if (burnDamage > 0 && !fieryDamageHalved(defender.kind, defender.elementalType, defender.yogFistType)) {
-						defender.hp -= burnDamage;
-						this.showDamage(defender, burnDamage);
+						this.applyCharacterDamage(defender, burnDamage, { pierceArmor: true, cause: 'fire', deferKill: true });
 					}
 				}
 			}

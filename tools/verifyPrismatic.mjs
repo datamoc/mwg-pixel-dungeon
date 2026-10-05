@@ -105,7 +105,7 @@ export function verifyPrismatic(require, check) {
 			//image into its 5-turn fade instead of a real death.
 			'this.applyCharacterDamage(victim, damage, {',
 			'creature.prismaticFade = PRISMATIC_FADE_TURNS;',
-			'this.enterPrismaticFade(defender, damage)',
+			'this.enterPrismaticFade(c, damage)',
 			'prismaticFade: creature.prismaticFade',
 			'prismaticFade: saved.prismaticFade',
 			'prismaticGuardHp: this.hero.prismaticGuardHp ?? null',
