@@ -13,6 +13,7 @@
  */
 import { PaintLevel, Terrain, fillXY, set, type GroundItem, type PlacedMob } from '../../../paintLevel';
 import type { Door } from '../../../room';
+import { generatedGroundKind, type GenItem } from '../../../../items/generator';
 
 /** What a painter needs from a room: the `Rect` edges (inclusive right/bottom, `Room.width()` = right-left+1),
  *  `center()`/`random(m)` (both consume `Random` exactly as Java), and the placed doors. */
@@ -150,4 +151,26 @@ export function drawInsideRoom(level: PaintLevel, room: VaultRoomLike, from: { x
 		set(level, x, y, value);
 		x += stepX; y += stepY;
 	}
+}
+
+/**
+ * The shared prize pattern of the vault treasure rooms: `level.drop(weapon, cell).type = Heap.Type.CHEST`, then
+ * `if (cursed) { cursed = false; strip a curse enchant }` and `levelKnown = cursedKnown = true` ("not true ID").
+ * None of that consumes RNG; the flags ride on the dropped record for the level wiring to apply to the real item.
+ */
+export function dropVaultWeaponChest(level: PaintLevel, item: GenItem, cell: number): VaultGroundItem {
+	item.cursed = false;
+	const heap = level.drop(generatedGroundKind(item), cell, 'chest') as VaultGroundItem;
+	heap.uncursed = true;
+	heap.levelKnown = true;
+	heap.cursedKnown = true;
+	return heap;
+}
+
+/** `Item i = level.findPrizeItem(); if (i != null) level.drop(i, cell);` - returns whether a prize was dropped. */
+export function dropPrizeItem(level: PaintLevel, cell: number): boolean {
+	const prize = level.findPrizeItem();
+	if (prize === null) return false;
+	level.drop(prize, cell);
+	return true;
 }

@@ -6,7 +6,12 @@ import { VaultPaintLevel, firstDoor } from '../src/spdLevelGen/rooms/quest/vault
 import {
 	paintVaultCircleRoom, paintVaultCrossRoom, paintVaultEntranceRoom, paintVaultFinalRoom, paintVaultQuadrantsRoom,
 } from '../src/spdLevelGen/rooms/quest/vault/vaultStructureRooms';
-import { VAULT_ROOM_META, vaultCanConnectExtra, type VaultRoomKind } from '../src/spdLevelGen/rooms/quest/vault/vaultRoomMeta';
+import {
+	paintVaultEnemyCenterRoom, paintVaultLongRoom, paintVaultRingRoom, paintVaultRingsRoom, paintVaultSimpleEnemyTreasureRoom,
+} from '../src/spdLevelGen/rooms/quest/vault/vaultRatRooms';
+import { paintAlternatingTrapsRoom, paintVaultLasersRoom } from '../src/spdLevelGen/rooms/quest/vault/vaultTrapRooms';
+import type { VaultGroundItem } from '../src/spdLevelGen/rooms/quest/vault/vaultTypes';
+import { VAULT_ROOM_META, rollVaultLongWide, vaultCanConnectExtra, vaultLongDimensions, type VaultRoomKind } from '../src/spdLevelGen/rooms/quest/vault/vaultRoomMeta';
 
 /**
  * Pins for the 19 `levels/rooms/quest/vault/**` painters and their static data (tag `v3.3.8`; ROADMAP R058f):
@@ -193,6 +198,156 @@ for (const seed of seeds) {
 		}
 		assert.equal(at(level, room.left + 1, room.top + 1), Terrain.EMPTY, `${label}: quadrant corner open`);
 	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Rat rooms: EnemyCenter / Ring / Rings / Long / SimpleEnemyTreasure
+// ---------------------------------------------------------------------------------------------------------------
+{
+	const sizes: [number, number][] = [[10, 10], [11, 11], [12, 14], [14, 13], [10, 14]];
+	for (const seed of seeds) for (const [w, h] of sizes) {
+		const label = `${seed} ${w}x${h}`;
+
+		const ec = makeRoom(8, 8, w, h, { side: 'top', offset: 4 });
+		const el = paint(seed, (l) => paintVaultEnemyCenterRoom(l, ec));
+		assertRing(el, ec, `enemyCenter ${label}`);
+		assert.equal(at(el, ec.left + 1, ec.top + 1), Terrain.EMPTY, `enemyCenter ${label}: outer ring`);
+		assert.equal(at(el, ec.left + 2, ec.top + 2), Terrain.WALL, `enemyCenter ${label}: wall ring`);
+		assert.equal(at(el, ec.left + 3, ec.top + 3), Terrain.EMPTY, `enemyCenter ${label}: inner floor`);
+		assert.equal(at(el, ec.left + 2, ec.top + 3), Terrain.EMPTY, `enemyCenter ${label}: lane`);
+		const ecRat = el.vaultMobs[0];
+		assert.ok(ecRat.kind === 'vaultRat' && ecRat.wandering === true, `enemyCenter ${label}: wandering rat`);
+		assert.notEqual(el.map[ecRat.pos], Terrain.WALL, `enemyCenter ${label}: rat on floor`);
+		assert.equal(firstDoor(ec).type, DoorType.REGULAR);
+
+		const ring = makeRoom(8, 8, w, h, { side: 'left', offset: 5 });
+		const rl = paint(seed, (l) => paintVaultRingRoom(l, ring));
+		assertRing(rl, ring, `ring ${label}`);
+		assert.equal(at(rl, ring.left + 4, ring.top + 4), Terrain.WALL, `ring ${label}: solid core`);
+		const rr = rl.vaultMobs[0];
+		assert.ok(rr.kind === 'vaultRat' && rr.wandering === true && rr.wanderPositions?.length === 4, `ring ${label}: rat with four waypoints`);
+		assert.notEqual(rl.map[rr.pos], Terrain.WALL, `ring ${label}: Java's level.solid[] loop is a no-op at paint time, so the rat could start in the core; here it never does`);
+		assert.ok(rr.wanderPosIdx! >= 0 && rr.wanderPosIdx! <= 3, `ring ${label}: wanderPosIdx`);
+		const corners = rr.wanderPositions!.map((p) => rl.cellToPoint(p));
+		assert.deepEqual(corners.map((p) => p.x).sort(), [ring.left + 2, ring.left + 2, ring.right - 2, ring.right - 2].sort(), `ring ${label}: waypoint columns`);
+
+		const rings = makeRoom(8, 8, w, h, { side: 'bottom', offset: 5 });
+		const gl = paint(seed, (l) => paintVaultRingsRoom(l, rings));
+		assertRing(gl, rings, `rings ${label}`);
+		assert.equal(at(gl, rings.left + 3, rings.top + 3), Terrain.WALL, `rings ${label}: pillar`);
+		assert.equal(at(gl, rings.right - 3, rings.bottom - 3), Terrain.WALL, `rings ${label}: pillar`);
+		const gr = gl.vaultMobs[0];
+		assert.ok(gr.kind === 'vaultRat' && gr.wandering === true, `rings ${label}: wandering rat`);
+		assert.notEqual(gl.map[gr.pos], Terrain.WALL, `rings ${label}: rat on floor`);
+		const allWaypoints = new Set<number>();
+		for (const dx of [1, 5, 9]) for (const dy of [1, 5, 9]) allWaypoints.add(gl.pointToCell({ x: rings.left + dx, y: rings.top + dy }));
+		for (const p of gr.wanderPositions!) {
+			assert.ok(allWaypoints.has(p), `rings ${label}: waypoint is one of the nine`);
+			assert.notEqual(gl.map[p], Terrain.WALL, `rings ${label}: no waypoint inside a wall`);
+		}
+		assert.equal(new Set(gr.wanderPositions).size, gr.wanderPositions!.length, `rings ${label}: shuffle keeps waypoints distinct`);
+		if (w === 11 && h === 11) assert.equal(gr.wanderPositions!.length, 9, 'rings 11x11: all nine waypoints are floor');
+		if (w === 10 || h === 10) assert.ok(gr.wanderPositions!.length < 9, `rings ${label}: offset 9 is the outer wall on a 10-wide room and is dropped`);
+	}
+
+	const wideSeen = new Set<boolean>();
+	for (const seed of seeds) {
+		SpdRandom.pushGenerator(seed);
+		const wide = rollVaultLongWide();
+		SpdRandom.popGenerator();
+		wideSeen.add(wide);
+		const { width, height } = vaultLongDimensions(wide);
+		assert.deepEqual(wide ? [width, height] : [height, width], [21, 11]);
+		const room = makeRoom(5, 5, width, height, { side: wide ? 'left' : 'top', offset: wide ? 5 : 10 });
+		const level = paint(seed, (l) => { l.addItemToSpawn('potionOfHaste'); paintVaultLongRoom(l, room, wide); });
+		const label = `long ${seed} wide=${wide}`;
+		assertRing(level, room, label);
+		if (wide) {
+			assert.equal(at(level, room.left + 10, room.top + 5), Terrain.EMPTY, `${label}: centre pocket`);
+			assert.equal(at(level, room.left + 6, room.top + 5), Terrain.WALL, `${label}: core wall`);
+			assert.equal(at(level, room.left + 8, room.top + 4), Terrain.EMPTY, `${label}: pocket corner`);
+			assert.equal(at(level, room.left + 7, room.top + 5), Terrain.WALL, `${label}: outside the pocket`);
+		} else {
+			assert.equal(at(level, room.left + 5, room.top + 10), Terrain.EMPTY, `${label}: centre pocket`);
+			assert.equal(at(level, room.left + 4, room.top + 8), Terrain.EMPTY, `${label}: pocket corner`);
+			assert.equal(at(level, room.left + 5, room.top + 7), Terrain.WALL, `${label}: outside the pocket`);
+		}
+		assert.equal(level.groundItems.length, 1, `${label}: the queued prize is dropped`);
+		assert.equal(level.groundItems[0].kind, 'potionOfHaste');
+		assert.equal(level.groundItems[0].pos, level.pointToCell({ x: room.left + (width - 1) / 2, y: room.top + (height - 1) / 2 }), `${label}: prize on the centre`);
+		const rat = level.vaultMobs[0];
+		assert.ok(rat.kind === 'vaultRat' && rat.wandering === true && rat.wanderPositions?.length === 18, `${label}: rat with 18 waypoints`);
+		for (const p of [rat.pos, ...rat.wanderPositions!]) assert.notEqual(level.map[p], Terrain.WALL, `${label}: every position is floor`);
+	}
+	assert.equal(wideSeen.size, 2, 'both VaultLongRoom orientations occur');
+
+	const layouts = new Set<string>();
+	for (const seed of seeds) for (const [w, h] of [[11, 11], [13, 14]]) {
+		const room = makeRoom(8, 8, w, h, { side: 'left', offset: 2 });
+		const level = paint(seed, (l) => paintVaultSimpleEnemyTreasureRoom(l, room));
+		const label = `simpleEnemyTreasure ${seed} ${w}x${h}`;
+		assertRing(level, room, label);
+		assert.equal(level.groundItems.length, 1, `${label}: one chest`);
+		const chest = level.groundItems[0] as VaultGroundItem;
+		assert.equal(chest.note, 'chest', `${label}: Heap.Type.CHEST`);
+		assert.ok(chest.kind.startsWith('weapon|'), `${label}: a weapon (${chest.kind})`);
+		assert.deepEqual([chest.uncursed, chest.levelKnown, chest.cursedKnown], [true, true, true], `${label}: not-true-ID flags`);
+		assert.equal(level.map[chest.pos], Terrain.EMPTY_SP, `${label}: chest on the special floor`);
+		const rat = level.vaultMobs[0];
+		assert.ok(rat.kind === 'vaultRat' && rat.wandering === undefined, `${label}: sleeping rat`);
+		assert.equal(level.map[rat.pos], Terrain.EMPTY_SP, `${label}: rat on the special floor`);
+		const cr = level.cellToPoint(chest.pos), rp = level.cellToPoint(rat.pos);
+		assert.deepEqual([Math.abs(cr.x - rp.x), Math.abs(cr.y - rp.y)], [1, 1], `${label}: chest diagonal to the rat`);
+		layouts.add(`${cr.x - room.left},${cr.y - room.top}|${room.right - cr.x},${room.bottom - cr.y}`);
+	}
+	assert.ok(layouts.size >= 4, 'all four Random.Int(4) layouts occur');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// AlternatingTrapsRoom / VaultLasersRoom
+// ---------------------------------------------------------------------------------------------------------------
+for (const seed of seeds) for (const [w, h] of [[10, 10], [11, 12], [14, 14]]) {
+	const label = `${seed} ${w}x${h}`;
+	const room = makeRoom(8, 8, w, h, { side: 'top', offset: 3 });
+	const level = paint(seed, (l) => { l.addItemToSpawn('potionOfHaste'); paintAlternatingTrapsRoom(l, room); });
+	assertRing(level, room, `traps ${label}`);
+	assert.equal(level.vaultFlameTraps.length, (w - 2) * (h - 2) - 1, `traps ${label}: every interior cell but the pedestal`);
+	const ped: number[] = [];
+	level.map.forEach((t, i) => { if (t === Terrain.PEDESTAL) ped.push(i); });
+	assert.equal(ped.length, 1, `traps ${label}: one pedestal`);
+	assert.equal(level.groundItems[0]?.pos, ped[0], `traps ${label}: the prize lies on the pedestal`);
+	for (const t of level.vaultFlameTraps) {
+		assert.equal(level.map[t.cell], Terrain.INACTIVE_TRAP, `traps ${label}: INACTIVE_TRAP tile`);
+		assert.deepEqual([t.afterTriggerCD, t.triggers], [2, 1]);
+		assert.ok(t.initialCD === 0 || t.initialCD === 1);
+		assert.equal(level.traps.get(t.cell)?.kind, 'vaultFlameTrap');
+	}
+	//column-major toggle: consecutive cells of a column alternate (the pedestal still advances the toggle)
+	const byCell = new Map(level.vaultFlameTraps.map((t) => [t.cell, t.initialCD]));
+	assert.equal(byCell.get(cell(room.left + 1, room.top + 1)), 0, `traps ${label}: the first cell starts at 0`);
+	const second = byCell.get(cell(room.left + 1, room.top + 2));
+	if (second !== undefined) assert.equal(second, 1, `traps ${label}: the next cell alternates to 1`);
+
+	const lroom = makeRoom(8, 8, w, h, { side: 'bottom', offset: 4 });
+	const ll = paint(seed, (l) => paintVaultLasersRoom(l, lroom));
+	assertRing(ll, lroom, `lasers ${label}`);
+	const lasers = ll.vaultMobs.filter((m) => m.kind === 'vaultLaser');
+	assert.equal(lasers.length, ll.vaultMobs.length);
+	assert.ok(lasers.length >= 1, `lasers ${label}: at least one emitter`);
+	for (const m of lasers) {
+		assert.ok(m.kind === 'vaultLaser');
+		assert.equal(ll.map[m.pos], Terrain.PEDESTAL, `lasers ${label}: emitter on a PEDESTAL`);
+		assert.equal(m.laserDirs.length, 1);
+		assert.equal(ll.map[m.laserDirs[0]], Terrain.EMPTY, `lasers ${label}: beam starts on floor`);
+		const a = ll.cellToPoint(m.pos), b = ll.cellToPoint(m.laserDirs[0]);
+		assert.equal(Math.abs(a.x - b.x) + Math.abs(a.y - b.y), 1, `lasers ${label}: beam target adjacent`);
+		assert.ok(m.afterShotCooldown >= 3 && m.afterShotCooldown <= 7, `lasers ${label}: afterShotCooldown 3..7`);
+		assert.ok(m.curCooldown >= 1 && m.curCooldown <= m.afterShotCooldown, `lasers ${label}: curCooldown 1..afterShotCooldown`);
+		assert.equal(m.giveWarning, undefined, 'default warning kept');
+	}
+	assert.equal(new Set(lasers.map((m) => m.pos)).size, lasers.length, `lasers ${label}: one emitter per cell`);
+	assert.equal(firstDoor(lroom).type, DoorType.REGULAR);
+	assert.equal(at(ll, lroom.left + 4, lroom.bottom - 1), Terrain.EMPTY, `lasers ${label}: door approach`);
 }
 
 console.log('Vault room checks passed.');
