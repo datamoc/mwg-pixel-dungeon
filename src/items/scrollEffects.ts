@@ -606,6 +606,14 @@ export function upgradeGearFlow(context: UpgradeGearContext): boolean {
 	return true;
 }
 
+/** `Armor.upgrade()`'s `lossChanceStart` (`Armor.java` 478-482, tag `v3.3.8`): 4, raised by `1 + points` when a NON-Warrior
+ * holds `RUNIC_TRANSFERENCE` (only reachable through Scroll of Metamorphosis). Only the start level moves - the chance
+ * itself stays `2^(level-4)`, so the first loss roll after the floor is already 2^(floor-4)/10 (e.g. +6 at 1 point). */
+export function armorGlyphLossFloor(context: Pick<UpgradeGearContext, 'heroClass' | 'talentRank'>): number {
+	const points = context.talentRank('runic_transference');
+	return context.heroClass !== 'warrior' && points > 0 ? 4 + 1 + points : 4;
+}
+
 /** Shared `Weapon.upgrade()`/`Armor.upgrade()` affix-loss roll, keyed on the CURRENT
  * upgrade level (before the +1 level is applied). `getCurse` distinguishes curse from
  * good affixes exactly the way `hasCurseEnchant()`/`hasCurseGlyph()` do. */
@@ -636,7 +644,7 @@ export function rollUpgradeAffixLoss(context: UpgradeGearContext, slot: 'weapon'
 			if (slot === 'weapon') context.weaponAffix = null;
 			else context.armorGlyph = null;
 		}
-	} else if (affix && level >= 4 && context.randomFloat(10) < Math.pow(2, level - 4)) {
+	} else if (affix && level >= (slot === 'armor' ? armorGlyphLossFloor(context) : 4) && context.randomFloat(10) < Math.pow(2, level - 4)) {
 		if (slot === 'weapon') {
 			context.weaponAffix = null;
 			context.say(t('items.weapon.weapon.incompatible'), 'warning');

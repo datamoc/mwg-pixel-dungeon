@@ -193,9 +193,7 @@ export const environmentFireTrapsMethods = {
 	 * (`openBlacksmithHarden`), and the loss roll it replaces is `rollUpgradeAffixLoss`'s own
 	 * hardened branch: `level() >= 6 && Random.Float(10) < 2^(level-6)` drops the *hardening*
 	 * instead of the enchant, which is the whole point of buying it. Still not modeled: the seal upgrade
-	 * (`Armor.upgrade` feeds a level-0 BrokenSeal - no seal exists here); RunicTransference
-	 * shifting the armor loss floor for non-warriors (the talent itself has no mechanics
-	 * yet, so the floor stays 4); `Degrade.detach` (no Degrade buff exists - Warlock decay
+	 * (`Armor.upgrade` feeds a level-0 BrokenSeal - no seal exists here); (RunicTransference's raised armor loss floor for non-warriors IS ported, 2026-10-05: `armorGlyphLossFloor`); `Degrade.detach` (no Degrade buff exists - Warlock decay
 	 * is applied directly, see below). Because this port has no item-picker modal,
 	 * `upgradeGear` auto-selects the lower-level equipped weapon/armor; that selection is
 	 * the documented simplification. The selected item's fixed tier is preserved and its
