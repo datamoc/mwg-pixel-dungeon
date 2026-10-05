@@ -2471,6 +2471,15 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		// `ShopRoom.generateItems()` stocks one `new Ankh()` in the shared tail every depth takes.
 		assert.equal(planShopStock(6, null, scripted([0, 0, 0, 0])).filter((p) => p.kind === 'item' && p.id === 'ankh').length, 1, 'every shop stocks one ankh');
 		assert.equal(require('./items/shopPricing.js').itemValue('ankh', 1), 50, 'ankh value() is 50 per unit');
+		// Offline pins of the numbers the R013 gear parity stage (`--stage gear`) verified against the real Java classes.
+		{
+			const { itemValue } = require('./items/shopPricing.js');
+			assert.deepEqual(['bomb', 'doubleBomb', 'fireBomb', 'frostBomb', 'woollyBomb', 'regrowthBomb', 'holyBomb', 'arcaneBomb', 'noisemaker', 'smokeBomb', 'flashbang', 'shrapnelBomb'].map((id) => itemValue(id, 1)),
+				[15, 15, 50, 50, 50, 50, 50, 50, 60, 60, 50, 70], 'bomb value() per class: 15 plain, quantity * (20 + 30/40/50) for the enhanced ones');
+			assert.equal(itemValue('stoneOfAugmentation', 1), 30, 'StoneOfAugmentation.value() is 30');
+			assert.deepEqual([0, 1, 2, 3].map((level) => itemValue('missile_throwingstone', 1, true, { level })), [3, 5, 8, 10], 'ThrowingStone.value() is round(super.value()/2)');
+			assert.equal(itemValue('missile_throwingstone', 3), 8, 'a stack of three is round(15/2), halved after the quantity');
+		}
 	// `Brew.value()` is 60 a unit for every brew.
 	for (const brew of ['infernalBrew', 'blizzardBrew', 'shockingBrew', 'causticBrew']) {
 		assert.equal(require('./items/shopPricing.js').itemValue(brew, 1), 60, `${brew} value() is 60 per unit`);
@@ -4046,7 +4055,7 @@ const { WATERSKIN_MAX } = require('./dungeonConstants.js');
 	// defence
 	assert.equal(stats('Greatshield', 5, 1).defense, 8, 'greatshield 6 + 2*level');
 	assert.equal(stats('RoundShield', 3, 2).defense, 6, 'round shield 4 + level');
-	assert.equal(stats('Katana', 4).defense, 4);
+	assert.equal(stats('Katana', 4).defense, 3, 'Katana.defenseFactor() is 3 (v3.3.8 and v4.0.0; the port read 4 until the R013 gear parity stage)');
 	assert.equal(stats('Quarterstaff', 2).defense, 2);
 	assert.equal(stats('Rapier', 1).defense, 1);
 	assert.equal(stats('Sword', 3).defense, 0, 'an ordinary weapon adds no defence');

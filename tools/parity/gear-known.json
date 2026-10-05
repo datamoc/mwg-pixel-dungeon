@@ -1,0 +1,3 @@
+{
+	"melee.MagesStaff.value": "Java MagesStaff.value() is 0 (the hero's starting staff is never sold); the port prices every melee weapon id through the generated-gear rule (20 * tier * (level + 1)). The generated-gear shop and the Blacksmith reward pools never mint a MagesStaff, so the number is not reachable in play."
+}

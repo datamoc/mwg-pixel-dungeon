@@ -6,6 +6,7 @@ One command rebuilds the Java oracle from source, runs it with fixed seeds and d
 node tools/parity/run-parity.mjs                  # all stages (npm run parity:java)
 node tools/parity/run-parity.mjs --stage combat   # ~4 min
 node tools/parity/run-parity.mjs --stage levelgen
+node tools/parity/run-parity.mjs --stage gear     # ~1 min, no RNG
 ```
 
 Exit code 0 only when every gate holds. Options and the exact steps are in the header of `run-parity.mjs`.
@@ -22,6 +23,7 @@ Exit code 0 only when every gate holds. Options and the exact steps are in the h
 | `ghost` | `GhostRewardHarness` replicates `Ghost.Quest.spawn()`'s RNG sequence per (seed, depth) for 40 seeds x depths 2-4 (spawn gate `Random.Int(5-depth)==0`, `type = depth-1`, tier chances `{0, 0, 10, 6, 3, 1}`, tier deck draw, shared item level, always-rolled enchant/glyph picks, 0.2 keep) at **v3.3.8**, minus the room/position loop (geometry-dependent draws the port places differently) | `tools/parityGhostRewardTrace.ts` runs the port's gate composition + `ghostQuestReward()` on the same seeds with fresh decks | all 612 fields match with empty `ghostreward-known.json` (documented-differences allowlist with stale-entry detection, same convention as loot) |
 | `imp` | `ImpRewardHarness` replicates `Imp.Quest.spawn()`'s RNG sequence per seed for 40 seeds (fresh `fullReset`, `Random.Int(20-depth)==0` gates over depths 17-19, depth-switched `alternative`, `do { random(RING) } while (cursed)` + draw-free `upgrade(2)`), minus the room placement (geometry-dependent draws the port places differently); mechanics identical in both trees so it runs on the **checkout oracle plus the S6 deck backport** | `tools/parityImpTrace.ts` runs the port's gate composition + `impQuestReward()` on the same seeds with fresh decks | all 160 fields match with empty `impReward-known.json` (same convention as ghost) |
 | `blacksmith` | `BlacksmithRewardHarness` calls Java's own `Blacksmith.Quest.generateRewards(true)` per (seed, depth) for 40 seeds x depths 12-14 (spawn gate `Random.Int(15-depth)==0`, `type = IntRange(1, 2)`, floor-set-3 tier rolls, clash re-roll, shared item level, always-rolled enchant/glyph picks, 0.3 keep) at **v3.3.8**, minus the room placement (geometry-dependent draws the port places differently); no backport needed, the v3.3.8 tree already has the deck mechanics | `tools/parityBlacksmithTrace.ts` runs the port's gate + type composition + `blacksmithSmithRewards()` on the same seeds with fresh decks | all 1350 fields match with empty `blacksmith-known.json` (same convention as ghost) |
+| `gear` | `GearHarness` instantiates 31 melee, 5 armor, 15 missile and 77 consumable/bomb/food/stone/misc Java classes at **v3.3.8** and reports tier, `min`/`max`/`DRMin`/`DRMax` per level, `ACC`/`DLY`/`RCH`, `defenseFactor`, `STRReq()` and `value()` (melee/armor levels 0-6, missiles 0-3, scrolls known and unknown); no RNG | `tools/parityGearTrace.ts` reads the same numbers from `weaponCombat()`, `armorReductionRange()`, the `strReq.ts` formulas, `missileDamageRange()` and `itemValue()` (the MWL authored tables) | all 2507 fields match or sit in `gear-known.json` (one documented entry: `MagesStaff.value`); a stale known entry fails. It found Katana defense 3 (port had 4), eight enhanced-bomb and `StoneOfAugmentation` shop values, and `ThrowingStone`'s halved value |
 
 The levelgen oracle is the SPD checkout's own tables, not v3.3.8 (decision recorded 2026-09-26 with B2: the port's room
 tables are byte-identical to the checkout's; v3.3.8 has a different room roster and matches nothing).
@@ -61,6 +63,25 @@ The `dm300` stage invokes real Java `DM300.damage()` for ten threshold cases: no
 The `yog` stage calls actual v3.3.8 `YogDzewa.damage()` for phase-4 floor/cooldown cases, the dormant phase-0 invulnerability return, and phase-1/2/3 threshold crossings (phase 1 in normal and STRONGER_BOSSES modes). It compares HP and cooldowns to `yogDamageResolution`, then checks the Java phase increment and one regular / two challenge fist-add calls. Fixture overrides skip only FOV map observation and actual fist construction; the trace stops at `CellEmitter.get()` because no live GameScene owns the emitters, so later emitter effects and the post-emitter cooldown clamp are not compared. It also calls actual `processFistDeath()` with no remaining fists and matches phase 5, the -15 summon burst cooldown, and the boss-bar bleed latch to the production final-phase path; the scheduled music/finale callback and live fist-kill integration remain outside the trace.
 
 A companion fixture calls real `CavesBossLevel.activatePylon()` and compares the PylonEnergy direct seed set with `dm300PylonEnergySeeds`, including the row-13 lower bound. It also verifies the source excludes the unique closest neutral pylon. The same fixture calls real `DM300.supercharge()` and `loseSupercharge()` in normal and STRONGER_BOSSES modes, while a test sprite suppresses only animation/status rendering. The actual final activation-count branch is also called: charge ends, Java latches boss-bar bleeding, and the finale callback is scheduled. Java `storeInBundle()`/`restoreFromBundle()` also preserves the final-pylon bleed latch. Browser audio is not compared.
+
+## Coverage map and what remains (ROADMAP R013, 2026-10-05)
+
+| Parity area | Fixture | Status |
+|---|---|---|
+| Char.attack hit/damage/armor rolls | `combat` | covered, bare Warrior vs Rat/Crab only |
+| Mob stats, loot chance | `mobdata`, `loot` | covered (loot identity, properties, immunities, resistances not compared) |
+| Level generation, quest rooms | `levelgen`, `quest` | covered for depths 3-9, four seeds; depths 1-2 are unseeded in Java |
+| Ghost / Imp / Blacksmith / Wandmaker rewards | `ghost`, `imp`, `blacksmith`, `quest` | covered |
+| Boss damage and phase seams | `tengu`, `king`, `goo`, `dm300`, `yog` | covered per seam; presentation not compared |
+| Weapon/armor/missile stats, STRReq, shop `value()` | `gear` | covered 2026-10-05 |
+| Hero damage/accuracy/defense with a real weapon and strength bonus (`Hero.damageRoll`, `attackSkill`, `drRoll`) | none | **open**: needs a Hero with an equipped Java item and a seeded `Char.attack` trace; the `combat` stage is unarmed |
+| Enchantment/glyph proc chances, curse price modifiers | none | **open**: seeded draws, plus `Generator` item streams the port does not model |
+| Status effects (durations, tick damage, resistances: Burning, Poison, Bleeding, Paralysis, Chill...) | none | **open**: needs `Buff.act()` driven on a stub `Char` per buff; ticks draw RNG, so each is its own harness |
+| Actor turn order, `Actor.spend`, hunger/regeneration | none | **open**: `Actor.process()` needs a live scene loop (this port's scheduler is an adapter) |
+| Potion/scroll effects, wand charges and zaps, ring/artifact formulas | none | **open**: effects mutate a live level; `gear` covers only `value()` |
+| Item generation (`Generator.random()` decks/probabilities) | partly via `levelgen` traces | **open** as a standalone fixture |
+| Save/load round-trip | browser gate `tools/verifySaveLoad.mjs` | covered by a different mechanism (no Java bundle comparison) |
+| UI, presentation, audio, sprites | none | **not comparable** without a running Java client; the screenshot kit (`tools/parity/screenshots`, `compareScreenshots.mjs`) is the visual route |
 
 ## How the Java half is made reproducible
 

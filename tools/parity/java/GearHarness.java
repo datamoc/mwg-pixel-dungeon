@@ -1,0 +1,209 @@
+package com.shatteredpixel.shatteredpixeldungeon.items;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
+/**
+ * Parity harness (ROADMAP R013, inventory/equipment/shop seam), project-authored: instantiates the
+ * real Java equipment and consumable classes and reports their closed-form numbers - no RNG, no
+ * actor turns - so `tools/parityGearTrace.ts` can diff the port's authored tables against them.
+ *
+ * Per melee weapon class and level 0..6: tier, ACC/DLY/RCH, min(lvl), max(lvl), STRReq(), the
+ * `defenseFactor(owner)` shield/parry bonus and `value()` with a known level. Per armor class:
+ * tier, DRMin/DRMax(lvl), STRReq(), value(). Per missile class: tier, min/max(lvl), STRReq(),
+ * value(). Per consumable class: `value()` of a single fresh item (plus the identified
+ * Upgrade/Transmutation scroll). Output is JSONL; a class that throws reports an `error` line.
+ */
+public class GearHarness {
+
+	private static final String[] MELEE = {
+		"WornShortsword", "MagesStaff", "Dagger", "Gloves", "Rapier", "Shortsword", "HandAxe", "Spear",
+		"Quarterstaff", "Dirk", "Sickle", "Sword", "Mace", "Scimitar", "RoundShield", "Sai", "Whip",
+		"Longsword", "BattleAxe", "Flail", "RunicBlade", "AssassinsBlade", "Crossbow", "Katana",
+		"Greatsword", "WarHammer", "Glaive", "Greataxe", "Greatshield", "Gauntlet", "WarScythe"
+	};
+	private static final String[] ARMOR = {"ClothArmor", "LeatherArmor", "MailArmor", "ScaleArmor", "PlateArmor"};
+	private static final String[] MISSILE = {
+		"ThrowingStone", "ThrowingKnife", "ThrowingSpike", "FishingSpear", "ThrowingClub", "Shuriken",
+		"ThrowingSpear", "Kunai", "Bolas", "Javelin", "Tomahawk", "HeavyBoomerang", "Trident",
+		"ThrowingHammer", "ForceCube"
+	};
+	/** Names relative to the `items` package. */
+	private static final String[] UNIT = {
+		"potions.PotionOfHealing", "potions.PotionOfStrength", "potions.PotionOfLiquidFlame", "potions.PotionOfMindVision",
+		"potions.PotionOfInvisibility", "potions.PotionOfPurity", "potions.PotionOfLevitation", "potions.PotionOfExperience",
+		"potions.PotionOfToxicGas", "potions.PotionOfParalyticGas", "potions.PotionOfHaste", "potions.PotionOfFrost",
+		"potions.exotic.PotionOfShroudingFog", "potions.exotic.PotionOfStormClouds", "potions.exotic.PotionOfCorrosiveGas",
+		"potions.exotic.PotionOfSnapFreeze", "potions.exotic.PotionOfEarthenArmor", "potions.exotic.PotionOfCleansing",
+		"potions.exotic.PotionOfDragonsBreath", "potions.exotic.PotionOfDivineInspiration", "potions.exotic.PotionOfMastery",
+		"potions.exotic.PotionOfStamina", "potions.exotic.PotionOfMagicalSight",
+		"scrolls.ScrollOfIdentify", "scrolls.ScrollOfRemoveCurse", "scrolls.ScrollOfRecharging", "scrolls.ScrollOfTeleportation",
+		"scrolls.ScrollOfTerror", "scrolls.ScrollOfRetribution", "scrolls.ScrollOfLullaby", "scrolls.ScrollOfMagicMapping",
+		"scrolls.ScrollOfMirrorImage", "scrolls.ScrollOfRage",
+		"scrolls.exotic.ScrollOfAntiMagic", "scrolls.exotic.ScrollOfChallenge", "scrolls.exotic.ScrollOfDivination",
+		"scrolls.exotic.ScrollOfDread", "scrolls.exotic.ScrollOfEnchantment", "scrolls.exotic.ScrollOfForesight",
+		"scrolls.exotic.ScrollOfMetamorphosis", "scrolls.exotic.ScrollOfMysticalEnergy", "scrolls.exotic.ScrollOfPrismaticImage",
+		"scrolls.exotic.ScrollOfPsionicBlast", "scrolls.exotic.ScrollOfSirensSong",
+		"scrolls.ScrollOfUpgrade", "scrolls.ScrollOfTransmutation",
+		"food.Food", "food.SmallRation", "food.Berry", "food.Blandfruit", "food.SupplyRation", "food.PhantomMeat", "food.MysteryMeat",
+		"bombs.Bomb", "bombs.Bomb.DoubleBomb", "bombs.Firebomb", "bombs.FrostBomb", "bombs.WoollyBomb", "bombs.Noisemaker", "bombs.FlashBangBomb",
+		"bombs.SmokeBomb", "bombs.RegrowthBomb", "bombs.HolyBomb", "bombs.ArcaneBomb", "bombs.ShrapnelBomb",
+		"stones.StoneOfAugmentation", "stones.StoneOfFear", "stones.StoneOfDeepSleep", "stones.StoneOfShock",
+		"stones.StoneOfBlast", "stones.StoneOfBlink", "stones.StoneOfClairvoyance",
+		"Ankh", "Honeypot", "Torch", "Stylus", "Honeypot.ShatteredPot"
+	};
+
+	private static Object field(Object o, String name) throws Exception {
+		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+			try { Field f = c.getDeclaredField(name); f.setAccessible(true); return f.get(o); }
+			catch (NoSuchFieldException e) { /* keep climbing */ }
+		}
+		throw new NoSuchFieldException(name);
+	}
+
+	private static Object call(Object o, String name, Class<?>[] types, Object... args) throws Exception {
+		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+			try { Method m = c.getDeclaredMethod(name, types); m.setAccessible(true); return m.invoke(o, args); }
+			catch (NoSuchMethodException e) { /* keep climbing */ }
+		}
+		throw new NoSuchMethodException(name);
+	}
+
+	private static Item make(String pkg, String cls) throws Exception {
+		return (Item) Class.forName("com.shatteredpixel.shatteredpixeldungeon.items." + pkg + cls).getDeclaredConstructor().newInstance();
+	}
+
+	private static Item makeUnit(String rel) throws Exception {
+		//`Honeypot.ShatteredPot` is a nested class: retry the dotted name as a binary name.
+		try { return (Item) Class.forName("com.shatteredpixel.shatteredpixeldungeon.items." + rel).getDeclaredConstructor().newInstance(); }
+		catch (ClassNotFoundException e) {
+			int i = rel.lastIndexOf('.');
+			String bin = rel.substring(0, i) + "$" + rel.substring(i + 1);
+			return (Item) Class.forName("com.shatteredpixel.shatteredpixeldungeon.items." + bin).getDeclaredConstructor().newInstance();
+		}
+	}
+
+	private static String err(String kind, String cls, Throwable t) {
+		//Whole cause chain with the top frame of each link: an ExceptionInInitializerError alone says nothing.
+		StringBuilder msg = new StringBuilder();
+		for (Throwable r = t; r != null; r = r.getCause()) {
+			StackTraceElement[] st = r.getStackTrace();
+			msg.append(r).append(st.length > 0 ? " @" + st[0] : "").append(" <- ");
+		}
+		return "{\"kind\":\"" + kind + "\",\"cls\":\"" + cls + "\",\"error\":\"" + msg.toString().replace("\"", "'").replace("\\", "/") + "\"}\n";
+	}
+
+	private static void seedBlankTextures() {
+		for (Class<?> c : com.shatteredpixel.shatteredpixeldungeon.Assets.class.getDeclaredClasses()) {
+			for (Field f : c.getDeclaredFields()) {
+				try {
+					if (f.getType() != String.class) continue;
+					String path = (String) f.get(null);
+					if (path != null && path.endsWith(".png") && !com.watabou.gltextures.TextureCache.contains(path)) {
+						com.watabou.gltextures.TextureCache.create(path, 512, 512);
+					}
+				} catch (Throwable ignored) { /* a non-image or inaccessible constant */ }
+			}
+		}
+	}
+
+	public static String captureOutput() {
+		Hero hero = new Hero();
+		hero.heroClass = HeroClass.WARRIOR;
+		hero.damageInterrupt = false;
+		Level level = new Level() {
+			@Override protected boolean build() { return true; }
+			@Override protected void createMobs() { }
+			@Override protected void createItems() { }
+		};
+		level.setSize(8, 8);
+		Dungeon.level = level;
+		Dungeon.hero = hero;
+		Dungeon.depth = 1;
+		hero.pos = 0;
+
+		//The exported SPD tree carries no image assets, and constructing a potion/scroll/bomb loads its
+		//sprite sheet (`ItemSpriteSheet.Icons`, ...). Pre-seed the texture cache with blank textures for
+		//every `Assets` image path so those constructors run; nothing here reads a pixel.
+		seedBlankTextures();
+		//`Scroll.handler` (the identified-state table `isKnown()`/`identify()` read) is null until a run initialises it.
+		com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll.initLabels();
+		com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion.initColors();
+
+		StringBuilder out = new StringBuilder();
+		out.append("{\"tool\":\"parityGear-java\"}\n");
+
+		for (String cls : MELEE) {
+			try {
+				for (int lvl = 0; lvl <= 6; lvl++) {
+					Item w = make("weapon.melee.", cls);
+					w.level(lvl);
+					w.levelKnown = true;
+					int defense;
+					try { defense = (Integer) call(w, "defenseFactor", new Class<?>[]{com.shatteredpixel.shatteredpixeldungeon.actors.Char.class}, hero); }
+					catch (Exception ignored) { defense = Integer.MIN_VALUE; }
+					out.append("{\"kind\":\"melee\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+						.append(",\"tier\":").append(field(w, "tier"))
+						.append(",\"acc\":").append(field(w, "ACC"))
+						.append(",\"dly\":").append(field(w, "DLY"))
+						.append(",\"rch\":").append(field(w, "RCH"))
+						.append(",\"min\":").append(call(w, "min", new Class<?>[]{int.class}, lvl))
+						.append(",\"max\":").append(call(w, "max", new Class<?>[]{int.class}, lvl))
+						.append(",\"str\":").append(call(w, "STRReq", new Class<?>[]{}))
+						.append(",\"defense\":").append(defense)
+						.append(",\"value\":").append(w.value()).append("}\n");
+				}
+			} catch (Throwable t) { out.append(err("melee", cls, t)); }
+		}
+
+		for (String cls : ARMOR) {
+			try {
+				for (int lvl = 0; lvl <= 6; lvl++) {
+					Item a = make("armor.", cls);
+					a.level(lvl);
+					a.levelKnown = true;
+					out.append("{\"kind\":\"armor\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+						.append(",\"tier\":").append(field(a, "tier"))
+						.append(",\"drmin\":").append(call(a, "DRMin", new Class<?>[]{int.class}, lvl))
+						.append(",\"drmax\":").append(call(a, "DRMax", new Class<?>[]{int.class}, lvl))
+						.append(",\"str\":").append(call(a, "STRReq", new Class<?>[]{}))
+						.append(",\"value\":").append(a.value()).append("}\n");
+				}
+			} catch (Throwable t) { out.append(err("armor", cls, t)); }
+		}
+
+		for (String cls : MISSILE) {
+			try {
+				for (int lvl = 0; lvl <= 3; lvl++) {
+					Item m = make("weapon.missiles.", cls);
+					m.quantity(1); //classes construct with a stack (Throwing Stone 3, darts 2...); value() multiplies by it
+					m.level(lvl);
+					m.levelKnown = true;
+					out.append("{\"kind\":\"missile\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+						.append(",\"tier\":").append(field(m, "tier"))
+						.append(",\"min\":").append(call(m, "min", new Class<?>[]{int.class}, lvl))
+						.append(",\"max\":").append(call(m, "max", new Class<?>[]{int.class}, lvl))
+						.append(",\"str\":").append(call(m, "STRReq", new Class<?>[]{}))
+						.append(",\"value\":").append(m.value()).append("}\n");
+				}
+			} catch (Throwable t) { out.append(err("missile", cls, t)); }
+		}
+
+		for (String rel : UNIT) {
+			try {
+				Item it = makeUnit(rel);
+				out.append("{\"kind\":\"unit\",\"cls\":\"").append(rel).append("\",\"known\":false,\"value\":").append(it.value()).append("}\n");
+				if (rel.endsWith("ScrollOfUpgrade") || rel.endsWith("ScrollOfTransmutation")) {
+					it.identify();
+					out.append("{\"kind\":\"unit\",\"cls\":\"").append(rel).append("\",\"known\":true,\"value\":").append(it.value()).append("}\n");
+				}
+			} catch (Throwable t) { out.append(err("unit", rel, t)); }
+		}
+		return out.toString();
+	}
+}
