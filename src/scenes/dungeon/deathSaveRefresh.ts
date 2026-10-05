@@ -1399,12 +1399,7 @@ export const deathSaveRefreshMethods = {
 			//The guard's buff-map value is a re-armed sentinel, not a duration: the
 			//status pane (icon text, info window) reads the pool instead, which is
 			//what Java's `iconTextDisplay()`/`desc()` show (`(int)HP`, `{0}/{1}`).
-			buffs: [...Object.entries(this.hero.buffs).map(([id, turns]) => ({ id: id as BuffId, turns: id === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0) : turns })),
-				...(this.inscribedPowerZaps > 0 ? [{ id: 'scrollEmpower' as BuffId, turns: this.inscribedPowerZaps }] : []),
-				//`ArtifactRecharge` is a scene-owned timer here; expose the same buff identity the HUD uses in Java.
-				...(this.artifactRechargeTurns > 0 ? [{ id: 'artifactRecharge' as BuffId, turns: this.artifactRechargeTurns }] : []),
-				//`LockedFloor` has no `iconTextDisplay()` override: icon only.
-				...(this.regeneration.lockLeft !== null ? [{ id: 'lockedFloor' as BuffId, turns: undefined }] : [])],
+			buffs: this.heroBuffEntries(),
 			//`Berserk.iconTextDisplay()`/`iconFadePercent()` are driven by rage mode,
 			//not the buff's sentinel duration. Preserve the state needed by those formulas.
 			berserk: this.hero.buffs['berserk'] !== undefined ? {

@@ -8,7 +8,6 @@ import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
 import { wandTypeFromSource } from '../items/wands';
 import { plantDesc, plantName } from '../items/plantText';
 import { getShopPrice } from '../items/shopPricing';
-import { InfoWindow } from './infoWindow';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
 import { itemInfoBody, itemTitleColor } from './itemInfoText';
 import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
@@ -125,20 +124,10 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 	else if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
 	else if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);
 	switch (object.kind) {
-		case 'hero': {
-			// Java opens WndHero's three tabs; use the port's existing stats window.
-			const window = new InfoWindow();
-			window.show(title, [
-				[t('windows.wndhero$statstab.health'), `${Math.max(0, scene.hero.hp)}/${scene.hero.maxHp}`],
-				[t('windows.wndhero$statstab.str'), String(scene.heroStr)],
-				[t('windows.wndhero$statstab.exp'), String(scene.progression.experience)],
-				[t('windows.wndhero$statstab.gold'), String(scene.heroStats.base('gold'))],
-				[t('windows.wndhero$statstab.depth'), String(scene.depth)],
-				[t('windows.wndhero$statstab.dungeon_seed'), scene.runSeedLabel],
-			], scene.windowViewport().width, scene.windowViewport().height);
-			scene.gameWindows.push(window);
+		case 'hero':
+			//`GameScene.examineObject` opens `new WndHero()` for the hero (tag `v3.3.8`): the tabbed window in `ui/heroWindow.ts`.
+			scene.showHeroWindow();
 			return;
-		}
 		case 'mob': {
 			const mob = object.mob;
 			if (mob.hp <= 0 || !scene.creatures.includes(mob)) return;

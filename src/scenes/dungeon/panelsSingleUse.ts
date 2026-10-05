@@ -10,7 +10,7 @@ import type { SaveShape } from './shared';
 import { restoreHeroDisguise } from './heroDisguiseSave';
 import { fallenItemStore } from './fallenItems';
 import { growRegrowthBomb } from './regrowthBomb';
-import { InfoWindow } from '../../ui/infoWindow';
+import { showHeroWindow } from '../../ui/heroWindow';
 import { buffInfo } from '../../ui/buffInfo';
 import { recallTrackedPortId } from '../../items/scrollEffects';
 import { getCurse } from '../../items/itemCurses';
@@ -576,21 +576,8 @@ export const panelsSingleUseMethods = {
 		//version, floor label, carried key counters and the entry point for WndGame.
 		this.dungeonHud = new DungeonHud(() => this.onAction('gameMenu'), () => this.openJournal(), () => showChallengesWindow(this.gameWindows, false));
 		this.stage.addChild(this.dungeonHud);
-		this.statusPane.on('pointertap', () => {
-			//InfoWindow is a spent Window after close, so create a fresh instance for each opening.
-			this.infoPanel = new InfoWindow();
-			this.infoPanel.show(`${capitalize(t(CLASSES[this.heroClass].nameKey))} - ${this.progression.level}`, [
-				[t('windows.wndhero$statstab.health'), `${Math.max(0, this.hero.hp)}/${this.hero.maxHp}`],
-				[t('windows.wndhero$statstab.str'), String(this.heroStr)],
-				[t('port.ui.accuracy'), String(this.hero.accuracy)],
-				[t('port.ui.evasion'), String(this.hero.evasion)],
-				[t('windows.wndhero$statstab.exp'), String(this.progression.experience)],
-				[t('windows.wndhero$statstab.gold'), String(this.heroStats.base('gold'))],
-				[t('windows.wndhero$statstab.depth'), String(this.depth)],
-				[t('windows.wndhero$statstab.dungeon_seed'), this.runSeedLabel],
-			], this.windowViewport().width, this.windowViewport().height);
-			this.gameWindows.push(this.infoPanel);
-		});
+		//`StatusPane` click -> `WndHero` (`ui/heroWindow.ts`).
+		this.statusPane.on('pointertap', () => this.showHeroWindow());
 
 		//StatusPane.java centers the compass around the hero avatar.
 		this.compass = new Compass(runState.sprites.uiIcons);
@@ -755,9 +742,33 @@ export const panelsSingleUseMethods = {
 		return sealIconVisible(state) ? state : undefined;
 	},
 
+	/** The hero's `BuffIndicator` entries as the status pane and the `WndHero` buffs tab list them: every buff-map entry plus the scene-owned timers Java keeps as buffs. */
+	heroBuffEntries(this: DungeonScene): { id: BuffId; turns: number | undefined }[] {
+		//The guard's buff-map value is a re-armed sentinel, not a duration: the
+		//status pane (icon text, info window) reads the pool instead, which is
+		//what Java's `iconTextDisplay()`/`desc()` show (`(int)HP`, `{0}/{1}`).
+		return [...Object.entries(this.hero.buffs).map(([id, turns]) => ({ id: id as BuffId, turns: id === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0) : turns as number | undefined })),
+			...(this.inscribedPowerZaps > 0 ? [{ id: 'scrollEmpower' as BuffId, turns: this.inscribedPowerZaps }] : []),
+			//`ArtifactRecharge` is a scene-owned timer here; expose the same buff identity the HUD uses in Java.
+			...(this.artifactRechargeTurns > 0 ? [{ id: 'artifactRecharge' as BuffId, turns: this.artifactRechargeTurns }] : []),
+			//`LockedFloor` has no `iconTextDisplay()` override: icon only.
+			...(this.regeneration.lockLeft !== null ? [{ id: 'lockedFloor' as BuffId, turns: undefined }] : [])];
+	},
+
 	/** `BuffIndicator` click -> `WndInfoBuff`: shows the clicked icon's real name/description. */
 	showBuffInfo(this: DungeonScene, buff: string): void {
 		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
+		const info = this.heroBuffInfo(buff);
+		if (!info) return;
+		const window = showBuffInfoWindow(info);
+		this.buffInfoOpen = window;
+		window.onClose.add(() => { if (this.buffInfoOpen === window) this.buffInfoOpen = undefined; });
+		window.place(this.windowViewport().width, this.windowViewport().height);
+		this.gameWindows.push(window);
+	},
+
+	/** `Buff.name()`/`desc()` for one hero buff icon, resolved from the live state its description reads. */
+	heroBuffInfo(this: DungeonScene, buff: string): ReturnType<typeof buffInfo> {
 		const turns = buff === 'hungry' || buff === 'starving' ? undefined
 			: buff === 'scrollEmpower' ? this.inscribedPowerZaps
 			: buff === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0)
@@ -784,12 +795,29 @@ export const panelsSingleUseMethods = {
 			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : buff === 'monkEnergy' ? this.monkEnergyCap() : undefined,
 			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
 			buff === 'combo' ? this.hero.combo : buff === 'monkEnergy' ? this.monk.energy : undefined);
-		if (!info) return;
-		const window = showBuffInfoWindow(info);
-		this.buffInfoOpen = window;
-		window.onClose.add(() => { if (this.buffInfoOpen === window) this.buffInfoOpen = undefined; });
-		window.place(this.windowViewport().width, this.windowViewport().height);
-		this.gameWindows.push(window);
+		return info;
+	},
+
+	/** `WndHero` (`windows/WndHero.java`, tag `v3.3.8`), opened by the status pane and by examining the hero. */
+	showHeroWindow(this: DungeonScene): void {
+		showHeroWindow(this);
+	},
+
+	/** The unlocked talent tiers with their live definitions, in `TalentsPane` order. */
+	unlockedTalentTiers(this: DungeonScene): { tier: 1 | 2 | 3 | 4; defs: readonly TalentDefinition[] }[] {
+		//Java's tier-3 pane is the single `talents.get(2)` map: class tier-3 talents
+		//(Cleric's CLEANSE/LIGHT_READING) beside the subclass three, keyed by
+		//talent so the class pair appears once. `heroTalentDefinitions` includes any
+		//`ScrollOfMetamorphosis` swaps, so the stacked panes use the live talent maps.
+		return ([1, 2, 3, 4] as const).flatMap((tier) => {
+			const unlocked = tier === 1
+				|| (tier === 2 && this.progression.level >= TALENT_TIERS[2])
+				|| (tier === 3 && this.progression.level >= TALENT_TIERS[3]
+					&& (!!this.subclass() || hasClassTier3Row(this.heroClass)))
+				|| (tier === 4 && this.armorAbility !== null && this.progression.level >= TALENT_TIERS[4] - 1
+					&& armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0);
+			return unlocked ? [{ tier, defs: heroTalentDefinitions(this, tier) }] : [];
+		});
 	},
 
 	/** Java's `TalentsPane` (`ui/TalentsPane.java`, tag `v3.3.8`) stacks every unlocked
@@ -933,19 +961,7 @@ export const panelsSingleUseMethods = {
 			if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
 			return;
 		}
-		//Java's tier-3 pane is the single `talents.get(2)` map: class tier-3 talents
-		//(Cleric's CLEANSE/LIGHT_READING) beside the subclass three, keyed by
-		//talent so the class pair appears once. `heroTalentDefinitions` includes any
-		//`ScrollOfMetamorphosis` swaps, so the stacked panes use the live talent maps.
-		const unlockedTiers = ([1, 2, 3, 4] as const).flatMap((tier) => {
-			const unlocked = tier === 1
-				|| (tier === 2 && this.progression.level >= TALENT_TIERS[2])
-				|| (tier === 3 && this.progression.level >= TALENT_TIERS[3]
-					&& (!!this.subclass() || hasClassTier3Row(this.heroClass)))
-				|| (tier === 4 && this.armorAbility !== null && this.progression.level >= TALENT_TIERS[4] - 1
-					&& armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0);
-			return unlocked ? [{ tier, defs: heroTalentDefinitions(this, tier) }] : [];
-		});
+		const unlockedTiers = this.unlockedTalentTiers();
 		const paneWidth = width - 16;
 		const rowGap = 8;
 		const paneHeights = unlockedTiers.map(({ tier, defs }) => talentTierPane({
