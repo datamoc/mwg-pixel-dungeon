@@ -1463,6 +1463,7 @@ export const deathSaveRefreshMethods = {
 		if (this.actionBar.setArmorAbility(this.armorAbilityLabel())) {
 			this.positionInterface(Game.current.width, Game.current.height);
 		}
+		this.sniperMarkSync();
 		if (this.actionBar.setBerserkAvailable(this.subclass() === 'berserker'
 			&& this.rageState.mode === 'normal' && this.rageState.power >= 1)) {
 			this.positionInterface(Game.current.width, Game.current.height);
@@ -1862,6 +1863,7 @@ export const deathSaveRefreshMethods = {
 			weaponAugment: this.weaponAugment,
 			armorAugment: this.armorAugment,
 			qualifiedForRandomVictory: this.qualifiedForRandomVictory,
+			bowAugment: this.bowAugment,
 			charmTargets: [...this.charmTargets.entries()],
 			charmIgnoreNextHit: [...this.charmIgnoreNextHit],
 			armorGlyph: this.armorGlyph,
