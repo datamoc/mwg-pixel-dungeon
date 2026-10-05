@@ -2,7 +2,7 @@ import type { Creature, GroundItem } from '../combat';
 import { bestiary } from '../bestiary';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
-import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t } from '../i18n';
+import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t, titleCase } from '../i18n';
 import { itemDescription, itemDisplayName, itemStatsLine } from '../items/displayName';
 import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
 import { wandTypeFromSource } from '../items/wands';
@@ -38,6 +38,21 @@ export function getCellObjects(scene: DungeonScene, x: number, y: number): CellO
 	const trap = scene.trapKinds.get(cell);
 	if (trap !== undefined && !scene.secrets.isSecret(x, y)) objects.push({ kind: 'trap', trap });
 	return objects;
+}
+
+/**
+ * `Mob.info()` (tag `v3.3.8`): `description()` plus, for each ChampionEnemy buff, a paragraph of its title-cased name and desc.
+ * Growing's desc interpolates `(int)(100*(multiplier-1))` and `(int)(100*(1-1/multiplier))` from its live multiplier
+ * (the port's `championPower`, start 1.19). Java wraps the name in `_x_` highlight markup, which this port's plain label
+ * does not render, so the name line is emitted without underscores.
+ */
+function championInfo(mob: Creature): string {
+	const champion = mob.champion;
+	if (!champion) return '';
+	const base = `actors.buffs.championenemy$${champion}`;
+	const m = mob.championPower ?? 1.19;
+	const desc = t(`${base}.desc`, { '0': Math.trunc(100 * (m - 1)), '1': Math.trunc(100 * (1 - 1 / m)) });
+	return `\n\n${titleCase(t(`${base}.name`))}\n${desc}`;
 }
 
 function trapNameKey(trap: TrapKind): string {
@@ -102,7 +117,8 @@ function objectName(scene: DungeonScene, object: CellObject): string {
 
 export function inspectObject(scene: DungeonScene, object: CellObject): void {
 	const title = objectName(scene, object);
-	//`GameScene.examineObject` / `WndInfoMob` (tag `v3.3.8`): examining an enemy, plant or trap marks its class seen in the Bestiary.
+	//`GameScene.examineObject` (tag `v3.3.8`) marks only a plant or trap seen in the Bestiary. Marking an examined enemy too is a
+	//deliberate divergence (Java marks mobs from their own sites, e.g. `Mob.java:848`): a mob you can look at is a mob you have met.
 	if (object.kind === 'mob' && object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);
 	else if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
 	else if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);
@@ -125,9 +141,9 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			if (object.mob.hp <= 0 || !scene.creatures.includes(object.mob)) return;
 			const name = object.mob.kind === undefined ? undefined : MOB_KEYS[object.mob.kind];
 			const desc = name?.replace(/\.name$/, '.desc');
-			// Java WndInfoMob also shows subtype-specific buff descriptions, its sprite
-			// and health bar/buff icons. Those are not represented by this text window.
-			showInfoWindow(scene.gameWindows, title, desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know'));
+			// Java WndInfoMob also shows its sprite and health bar/buff icons. Those are not
+			// represented by this text window; the champion paragraph (Mob.info) is.
+			showInfoWindow(scene.gameWindows, title, (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(object.mob));
 			return;
 		}
 		case 'heap': {
@@ -152,12 +168,12 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			return;
 		}
 		case 'plant':
-			// Java additionally calls Bestiary.setSeen; this port has no Bestiary system.
+			// Bestiary.setSeen for the plant is already done at the top of inspectObject.
 			showInfoWindow(scene.gameWindows, title, plantDesc(object.plant, scene.subclass() === 'warden')
 				?? (object.plant === 'blandfruitbush' ? t('plants.blandfruitbush.desc') : t('scenes.gamescene.dont_know')));
 			return;
 		case 'trap': {
-			// Java additionally calls Bestiary.setSeen and renders the trap's sprite.
+			// Bestiary.setSeen is done at the top of inspectObject; Java also renders the trap's sprite (not ported).
 			const desc = object.trap === 'tenguDart' ? 'levels.traps.tengudarttrap.desc' : trapNameKey(object.trap).replace(/\.name$/, '.desc');
 			showInfoWindow(scene.gameWindows, title, has(desc) ? t(desc) : t('scenes.gamescene.dont_know'));
 		}
