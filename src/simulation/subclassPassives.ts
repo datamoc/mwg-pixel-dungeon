@@ -94,11 +94,6 @@ export function warlockMarkThreshold(wandLevel: number, chargesUsed: number): nu
 	return Math.pow(0.92, wandLevel * chargesUsed + 1) - 0.07;
 }
 
-/** `SoulMark.DURATION` (10) plus one turn per wand level. */
-export function soulMarkDuration(wandLevel: number): number {
-	return 10 + Math.max(0, wandLevel);
-}
-
 export interface SoulMarkHeal {
 	/** HP actually restored (`ceil(restoration x 0.4)`). */
 	heal: number;

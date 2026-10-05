@@ -16,6 +16,7 @@
  */
 
 import { weaponCombat } from './catalog';
+import { MWL_UNSTABLE_DELEGATES } from '../mwlContent';
 
 export interface StatueWeaponStats {
 	min: number;
@@ -61,10 +62,17 @@ const COMMON: readonly StatueEnchant[] = ['blazing', 'chilling', 'kinetic', 'sho
 const UNCOMMON: readonly StatueEnchant[] = ['blocking', 'blooming', 'elastic', 'lucky', 'projecting', 'unstable'];
 const RARE: readonly StatueEnchant[] = ['corrupting', 'grim', 'vampiric'];
 
-/** `Unstable.randomEnchants`: what an unstable weapon draws from on each hit (no projecting: no on-hit effect). */
-export const UNSTABLE_DELEGATES: readonly StatueEnchant[] = [
-	'blazing', 'blocking', 'blooming', 'chilling', 'kinetic', 'corrupting', 'elastic', 'grim', 'lucky', 'shocking', 'vampiric',
-];
+/** Every `StatueEnchant`, for validating the MWL table below against the type. */
+const STATUE_ENCHANT_IDS: ReadonlySet<string> = new Set([...COMMON, ...UNCOMMON, ...RARE]);
+
+/** `Unstable.randomEnchants`: what an unstable weapon draws from on each hit (no projecting: no on-hit effect).
+ * Read from the MWL `unstableEnchants` table - the same source `itemAffixes` exposes - instead of repeating its
+ * ids here, and refuse at load when the table names something outside `StatueEnchant`, so the two lists can
+ * never silently diverge. */
+export const UNSTABLE_DELEGATES: readonly StatueEnchant[] = MWL_UNSTABLE_DELEGATES.map((id) => {
+	if (!STATUE_ENCHANT_IDS.has(id)) throw new Error(`MWL unstable delegate is not a statue enchant: ${id}`);
+	return id as StatueEnchant;
+});
 
 /** `Enchantment.random()`: `float()` in [0,1) picks the rarity, `pick(n)` an index in [0,n). */
 export function rollStatueEnchant(float: () => number, pick: (n: number) => number): StatueEnchant {

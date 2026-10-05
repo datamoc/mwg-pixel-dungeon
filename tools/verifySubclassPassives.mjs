@@ -1,4 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 /**
  * Hero subclass passives, pinned against the real Java source (tag `v3.3.8`):
@@ -16,7 +22,7 @@ export function verifySubclassPassives(require, check) {
 		berserkMaxPower, berserkAccruePower, berserkDecayPower, berserkDamageFactor,
 		berserkShieldBoost, berserkShieldDrain, BERSERK_TURN_RECOVERY_START,
 		BERSERK_LEVEL_RECOVERY_START, COMBO_HIT_WINDOW, comboKillWindow,
-		COMBO_MOVE_THRESHOLDS, warlockMarkThreshold, soulMarkDuration,
+		COMBO_MOVE_THRESHOLDS, warlockMarkThreshold,
 		soulMarkHeal, soulEaterOnEatChance, sniperMarkDuration, sniperMarkBonus,
 		SNIPER_MARK_BASE_DURATION, momentumDecay, MOMENTUM_MAX_STACKS,
 		freerunTurns, freerunCooldown,
@@ -26,6 +32,9 @@ export function verifySubclassPassives(require, check) {
 	// R115 moved the two freerun transitions out of `subclassPassives` into the buff's own
 	// module (`Momentum.speedMultiplier()`/`evasionBonus()` now gate on the live state).
 	const { momentumEvasion, momentumSpeedFactor, NEW_MOMENTUM } = require('./simulation/momentum');
+	//`soulMarkDuration` lives only in `talentEffects` (the Warlock mark's live rule): the
+	//`subclassPassives` fork was dead duplication with a clamped body, so require the survivor.
+	const { soulMarkDuration } = require('./talentEffects');
 
 	check('berserk rage accrues (damage/HT)/4 under the endless-rage cap', () => {
 		assert.equal(berserkMaxPower(0), 1);
@@ -85,6 +94,9 @@ export function verifySubclassPassives(require, check) {
 		assert.ok(Math.abs(warlockMarkThreshold(3, 1) - (Math.pow(0.92, 4) - 0.07)) < 1e-9);
 		assert.equal(soulMarkDuration(0), 10);
 		assert.equal(soulMarkDuration(3), 13);
+		//Single source: the subclassPassives fork is gone, so its module must not define one.
+		const passives = readFileSync(new URL('../src/simulation/subclassPassives.ts', import.meta.url), 'utf8');
+		assert.ok(!/export function soulMarkDuration/.test(passives), 'no soulMarkDuration fork in subclassPassives');
 	});
 
 	check('soul-marked damage heals ceil(0.4 x restoration), satiety on top', () => {
@@ -142,4 +154,31 @@ export function verifySubclassPassives(require, check) {
 		assert.equal(unencumberedEnergyMultiplier(2, 2, 9, false), 1.75);
 		assert.equal(BATTLEMAGE_STAFF_PARTIAL_CHARGE, 0.5);
 	});
+}
+
+// Self-run: `node tools/verifySubclassPassives.mjs` transpiles the three scene-free modules
+// into a temp tree (the same compile() scheme as verifyItemWorkflows) and runs every check.
+// The file used to only export its function, so the test:pins entry passed without running.
+{
+	const out = mkdtempSync(join(tmpdir(), 'spd-subclass-'));
+	writeFileSync(join(out, 'package.json'), '{"type":"commonjs"}');
+	const compileSelf = (source, destination) => {
+		const target = join(out, destination);
+		mkdirSync(dirname(target), { recursive: true });
+		writeFileSync(target, ts.transpileModule(readFileSync(new URL(`../${source}`, import.meta.url), 'utf8'), {
+			compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, rewriteRelativeImportExtensions: true },
+		}).outputText);
+	};
+	compileSelf('src/simulation/subclassPassives.ts', 'simulation/subclassPassives.js');
+	compileSelf('src/simulation/momentum.ts', 'simulation/momentum.js');
+	compileSelf('src/talentEffects.ts', 'talentEffects.js');
+	writeFileSync(join(out, 'harness.cjs'), 'module.exports = {};');
+	const selfRequire = createRequire(join(out, 'harness.cjs'));
+	let failed = 0;
+	verifySubclassPassives(selfRequire, (name, fn) => {
+		try { fn(); console.log(`PASS ${name}`); }
+		catch (error) { failed += 1; console.log(`FAIL ${name}: ${error.message}`); }
+	});
+	if (failed > 0) { console.log(`verifySubclassPassives: ${failed} FAILED`); process.exit(1); }
+	console.log('verifySubclassPassives: OK');
 }
