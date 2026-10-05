@@ -1170,26 +1170,31 @@ export const monsterAiMethods = {
 	 * target stands in water), `FrostElemental` calls `Freezing.freeze`, `ShockElemental` applies
 	 * `Blindness.DURATION/2f`, and `ChaosElemental` delegates to a cursed-wand effect. This port
 	 * used to roll `NormalIntRange(20, 25)` on top of the status, damage real Java never deals -
-	 * an Elemental's threat at range is the status, not a hit. The shared port has no Blindness
-	 * or cursed-wand subsystem, so Shock uses Daze and Chaos uses one existing harmful status as
-	 * explicit stand-ins; Fire/Frost use the existing fire/chill/frost primitives. No explicit hit
-	 * message is logged, matching Java (only the sprite zap and the buff's own announcement).
+	 * an Elemental's threat at range is the status, not a hit. Shock still uses Daze, an explicit
+	 * stand-in for the Blindness subsystem this port does not have; Chaos no longer uses a stand-in
+	 * - it runs the real cursed-wand table through `castCursedWandChaosEffect` (R022, 2026-10-05),
+	 * including `ChaosElemental.zap()`'s own override of the hit check (Java's "//skips accuracy
+	 * check, always hits"), so this function never rolls for it. Fire/Frost use the existing
+	 * fire/chill/frost primitives. No explicit hit message is logged, matching Java (only the
+	 * sprite zap and the buff's own announcement).
 	 *
 	 * `ShockElemental.meleeProc`'s electric arc is modelled in `combatResolution` (not
 	 * here): `planShockElementalArc` reproduces Java's `Shocking.arc` radius/order and
-	 * each hit lands armor-piercing via `ch.damage(round(dmg*0.4))`. Not modelled here:
-	 * the Chaos cursed-wand table. */
+	 * each hit lands armor-piercing via `ch.damage(round(dmg*0.4))`. `ChaosElemental`'s
+	 * melee side of the same table hangs off `mobOnHit`'s `chaosCursedEffect` seam. */
 	elementalRangedTurn(this: DungeonScene, monster: Creature): boolean {
 		const target = this.rangedTarget(monster, 5);
 		if (!target) return false;
 		//`Elemental.zap()` plays the sprite zap (an `attack` clone, tag `v3.3.8`).
 		this.playMonsterZap(monster);
-		if (!rollHit(monster, target, true)) {
+		const type = monster.elementalType ?? 'fire';
+		//`ChaosElemental.zap()` overrides the base hit check with "//skips accuracy check, always
+		//hits" (`Elemental.java`, tag `v3.3.8`): its cursed-wand zap never rolls and never misses.
+		if (type !== 'chaos' && !rollHit(monster, target, true)) {
 			this.say(t('port.log.boltmisses', { who: capitalize(monster.name) }), 'negative');
 			return true;
 		}
 		this.spawnProjectile(monster, target);
-		const type = monster.elementalType ?? 'fire';
 		//`FireElemental.rangedProc()` (`Elemental.java`, tag `v3.3.8`) reignites
 		//Burning with an explicit 4, not the table-default 8.
 		if (type === 'fire' && this.level.get(target.x, target.y) !== WATER) reigniteBuff(target, 'burning', 4);
@@ -1198,7 +1203,11 @@ export const monsterAiMethods = {
 			//(tag `v3.3.8`) - a fire-typed target takes the backlash, never the chill.
 			if (applyElementalBacklash(target, 'chill') === 0 && !icyBuffImmune(target.kind, target.elementalType, 'chill')) target.buffs = applyChillFreeze(target.buffs, 3, resistedBuffDuration(target, 'chill', 1)).buffs;
 		} else if (type === 'shock') addBuff(target, 'daze');
-		else addBuff(target, Random.element(['burning', 'chill', 'cripple', 'daze'] as const) ?? 'daze');
+		//`ChaosElemental.rangedProc()` is `CursedWand.cursedZap(null, this, aim, next())`
+		//(`Elemental.java`, tag `v3.3.8`): Java's 60/30/9/1 tier and effect catalogs, drawn with
+		//`fx: true` because `cursedZap` does run the rainbow FX step before the effect (only
+		//`meleeProc` shortcuts it, which `mobOnHit`'s seam passes as `fx: false`).
+		else this.castCursedWandChaosEffect(monster, target, { x: target.x, y: target.y }, true);
 		return true;
 	},
 

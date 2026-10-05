@@ -24,6 +24,11 @@ export interface MobOnHitContext {
 	readonly cloneDefenseGate?: boolean;
 	/** `Goo.attackProc()`'s five black sprite particles when its Ooze proc succeeds. */
 	gooOozeBurst?: (target: Creature) => void;
+	/** `ChaosElemental.meleeProc` (`Elemental.java`, tag `v3.3.8`): a full cursed-wand effect
+	 * (`CursedWand.randomValidEffect(null, this, aim, false).effect(...)`, aimed at the defender's
+	 * own cell) instead of a status rider. Optional so headless callers keep their slim contexts -
+	 * without it this case is a no-op (nothing is invented in its place). */
+	chaosCursedEffect?: (attacker: Creature, defender: Creature) => void;
 	hunger: number;
 	earthrootArmor: { level: number; pos: number } | null;
 	readonly hero: Creature;
@@ -79,13 +84,16 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	}
 	//Elemental meleeProc() (Elemental.java, tag `v3.3.8`): preserve each concrete subtype's
 	//contact effect. Shock delegates its recursive 40%-damage arc to the scene so the
-	//normal hero-absorption and kill seams still own HP mutation.
+	//normal hero-absorption and kill seams still own HP mutation. Chaos has no status rider
+	//at all: `ChaosElemental.meleeProc` fires a cursed-wand effect through the scene, aimed
+	//at the defender's cell with no FX step first (Java's own `randomValidEffect(...).effect(...)`
+	//shortcut), so the whole table lives behind that callback.
 	if (attacker.kind === 'elemental') {
 		switch (attacker.elementalType ?? 'fire') {
 			case 'fire': if (Random.chance(0.5) && ctx.level.get(defender.x, defender.y) !== WATER) reigniteBuff(defender, 'burning'); break;
 			case 'frost': if (Random.chance(1 / 3) || ctx.level.get(defender.x, defender.y) === WATER) addBuff(defender, 'frost'); break;
 			case 'shock': break;
-			case 'chaos': addBuff(defender, Random.element(['burning', 'chill', 'cripple', 'daze'] as const) ?? 'daze'); break;
+			case 'chaos': ctx.chaosCursedEffect?.(attacker, defender); break;
 		}
 	}
 	//Affection.proc() (items/armor/glyphs/Affection.java, tag 4.0.0-beta):

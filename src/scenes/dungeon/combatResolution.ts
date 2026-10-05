@@ -1425,6 +1425,10 @@ export const combatResolutionMethods: Record<string, any> = {
 			//`mobOnHit` draws it itself.
 			cloneDefenseGate,
 			gooOozeBurst: (target) => spawnTrapSpecks(scene.effectLayer, scene.effectBursts, target.x, target.y, 'ooze'),
+			//`ChaosElemental.meleeProc` (`Elemental.java`, tag `v3.3.8`): Java builds the aim from
+			//the defender's own cell and runs the effect immediately, with no FX step first, so the
+			//scene's cursed table gets `fx: false` here and `fx: true` from the ranged zap.
+			chaosCursedEffect: (attacker, defender) => scene.castCursedWandChaosEffect(attacker, defender, { x: defender.x, y: defender.y }, false),
 		}, attacker, defender, damage);
 	},
 

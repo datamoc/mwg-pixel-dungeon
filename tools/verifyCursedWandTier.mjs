@@ -74,6 +74,46 @@ assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?whil
 	'HeroShapeShift rerolls Java’s full HeroClass list when the pick is the active class');
 assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
 	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
+//R022: ChaosElemental's two call sites (`Elemental.java`, tag `v3.3.8`) draw from this same
+//table with `origin == null`, `positiveOnly == false` and the elemental as `user`, so Java's
+//three differing arguments ride the per-effect slots around the pinned tier dispatch above.
+const chaosEntry = /castCursedWandChaosEffect\(this: DungeonScene[\s\S]*?\n\t\},/.exec(scene);
+assert.ok(chaosEntry, 'ChaosElemental has its own entry point on the scene');
+assert.match(chaosEntry[0], /cursedEffectUser = user;\s*cursedProcHasWandOrigin = false;\s*cursedProcWandLevel = 0;\s*cursedEffectFxSkipped = !fx;/,
+	'it pins the caster, the null origin, the unused wand level and the FX flag before dispatching');
+assert.match(chaosEntry[0], /\} finally \{\s*cursedEffectUser = null;\s*cursedProcHasWandOrigin = true;\s*cursedEffectFxSkipped = false;/,
+	'and restores all three in a finally, so one throwing effect cannot leak a mob caster into the hero path');
+assert.doesNotMatch(chaosEntry[0], /Random\.float\(/,
+	'Java short-circuits positiveOnly on `user == Dungeon.hero` before the Wondrous Resin draw, so a mob caster draws no Resin roll');
+assert.match(chaosEntry[0], /if \(tier === 'common'\)[\s\S]*?else this\.castCursedWandVeryRareEffect\(cell, \{ instanceId: '' \}\);/,
+	'it dispatches all four tiers through the same handlers, with an origin id no bag entry can match');
+assert.match(scene, /if \(!cursedProcHasWandOrigin\) return;/,
+	'applyCursedWandProc reproduces tryForWandProc\'s `origin instanceof Wand` guard for a null origin');
+assert.match(scene, /while \(user !== this\.hero && effect === 'randomWand'\)/,
+	'RandomWand.valid() is `user instanceof Hero`, so a mob caster re-rolls it out of the Common pool');
+assert.match(scene, /\|\| \(user !== this\.hero && effect === 'petrify'\)/,
+	'Petrify.valid() is `user == Dungeon.hero`, so a mob caster re-rolls it out of the Rare pool');
+assert.match(scene, /\|\| \(effect === 'randomTransmogrify' && !cursedProcHasWandOrigin\)/,
+	'RandomTransmogrify.valid() fails on a null origin, so a mob caster re-rolls it out of the VeryRare pool');
+assert.match(scene, /\|\| \(effect === 'heroShapeShift' && user !== this\.hero && !this\.creatureAt\(cell\.x, cell\.y\)\?\.isHero\)/,
+	'HeroShapeShift.valid() needs the hero as caster or collision character, so a non-hero, non-hero-target cast re-rolls it');
+assert.match(scene, /const cone = cursedEffectFxSkipped \? null : coneCells\(\{/,
+	'ConeOfColors builds its ConeAOE inside FX(), so Java\'s own chaos-melee case (cone == null) hits only the defender');
+assert.match(scene, /const affectedCells = cone \? cone\.cells : \(target && target\.hp > 0 \? \[\{ x: target\.x, y: target\.y \}\] : \[\]\);/,
+	'and that null-cone shape is exactly Java\'s `findChar(bolt.collisionPos)` fallback');
+const chaosMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
+assert.match(chaosMobOnHit, /case 'chaos': ctx\.chaosCursedEffect\?\.\(attacker, defender\); break;/,
+	'melee fires the table through the scene instead of the invented status rider');
+assert.doesNotMatch(chaosMobOnHit, /cripple', 'daze'/,
+	'the old Random.element([burning, chill, cripple, daze]) melee stand-in is gone');
+const chaosMonsterAi = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+assert.match(chaosMonsterAi, /if \(type !== 'chaos' && !rollHit\(monster, target, true\)\)/,
+	'ChaosElemental.zap() skips the accuracy check (Java: "//skips accuracy check, always hits")');
+assert.match(chaosMonsterAi, /castCursedWandChaosEffect\(monster, target, \{ x: target\.x, y: target\.y \}, true\);/,
+	'and its rangedProc runs the same table with the FX step cursedZap does perform');
+assert.doesNotMatch(chaosMonsterAi, /cripple', 'daze'/,
+	'the old Random.element([burning, chill, cripple, daze]) ranged stand-in is gone');
+console.log('PASS ChaosElemental runs the real cursed-wand table from both call sites (R022).');
 // Audit every Java positiveOnly branch in CursedWand.java (v3.3.8), including
 // branches whose effect is intentionally unchanged between ordinary and positive casts.
 assert.match(scene, /effect === 'burnAndFreeze'[\s\S]*?if \(!positiveOnly\)[\s\S]*?userStatus[\s\S]*?targetStatus/,
@@ -90,8 +130,8 @@ assert.match(scene, /if \(positiveOnly\) \{\s*this\.hero\.buffs\['challengeArena
 	'positive Alarm starts ChallengeArena');
 assert.match(scene, /positiveOnly && \(victim\.isHero \|\| victim\.isAlly\)/,
 	'positive LightningBolt spares the hero and allies from damage and paralysis');
-assert.match(scene, /if \(positiveOnly\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
-	'positive CurseEquipment Hexes the collision target');
+assert.match(scene, /if \(positiveOnly \|\| user !== this\.hero\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
+	'positive CurseEquipment Hexes the collision target, and so does any non-hero caster (Java: `positiveOnly || !(user instanceof Hero)`), since only the hero\'s own cast may reach the gear-cursing leg');
 assert.match(scene, /const allowed = !positiveOnly && this\.depth > 1/,
 	'positive InterFloorTeleport uses same-floor travel');
 assert.match(scene, /effect === 'summonMonsters'[\s\S]*?if \(positiveOnly\)[\s\S]*?candidates\.slice\(0, 2\)[\s\S]*?spawnMirrorImage\(at\)/,
