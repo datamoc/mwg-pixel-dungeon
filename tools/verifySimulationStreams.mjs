@@ -78,6 +78,25 @@ export function verifySimulationStreams(require, check) {
 		assert.match(readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8'), /runTrapBleed\('flashing', scene\.depth/);
 	});
 
+	check('proc-roll fireImbue / shieldOfLightCut: integer draws (int(2), int(6)) off the ambient stream, not chance(); the seam keeps no inline Random.int', () => {
+		const { procRoll } = require('./simulation/attackProcRolls');
+		Random.push(88);
+		const expected = [Random.int(0, 2) === 0, Random.int(0, 6) < 1 + 2, Random.int(0, 2) === 0];
+		const expectedNext = Random.int(1000);
+		Random.pop();
+		Random.push(88);
+		const got = [sim.runProcRoll({ proc: 'fireImbue' }, simulationRandom), sim.runProcRoll({ proc: 'shieldOfLightCut', rank: 2 }, simulationRandom), sim.runProcRoll({ proc: 'fireImbue' }, simulationRandom)];
+		assert.deepEqual(got, expected);
+		assert.equal(Random.int(1000), expectedNext, 'one draw each');
+		Random.pop();
+		const scripted = (v) => ({ ...simulationRandom, int: () => v });
+		assert.equal(procRoll({ proc: 'shieldOfLightCut', rank: 1 }, scripted(1)), true);
+		assert.equal(procRoll({ proc: 'shieldOfLightCut', rank: 1 }, scripted(2)), false, 'rank 1 cuts on 0 and 1 only (33%)');
+		assert.equal(procRoll({ proc: 'fireImbue' }, scripted(1)), false);
+		const seams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
+		assert.ok(!/Random\.int\(2\) === 0\) reigniteBuff\(defender, 'burning'\)/.test(seams) && !/Random\.int\(0, 6\) < 1 \+ this\.talentRank\('shield_of_light'\)/.test(seams));
+	});
+
 	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
 		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
 		const a = run(5);
@@ -112,6 +131,7 @@ export function verifySimulationStreams(require, check) {
 			{ kind: 'dart-trap-damage', armor: [1, 4], randomId: 0 },
 			{ kind: 'trap-hit-damage', min: 5, max: 12, armor: [1, 6], randomId: 0 },
 			{ kind: 'trap-bleed', trap: 'flashing', depth: 6, armor: [0, 4], randomId: 0 },
+			{ kind: 'proc-roll', inputs: { proc: 'shieldOfLightCut', rank: 2 }, randomId: 0 },
 		];
 		for (const command of commands) runtime.dispatch(command);
 		const journal = runtime.snapshot().journal;
