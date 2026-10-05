@@ -444,7 +444,7 @@ export const attackSeamMethods = {
 			//only when the Cleric's own tracker cut above did not apply.
 			if (this.heroClass !== 'cleric' && this.talentRank('shield_of_light') > 0 && this.censerTarget === attacker
 				&& !(this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id)
-				&& Random.int(0, 6) < 1 + this.talentRank('shield_of_light')) damage = Math.max(0, damage - 1);
+				&& runProcRoll({ proc: 'shieldOfLightCut', rank: this.talentRank('shield_of_light') }, simulationRandom)) damage = Math.max(0, damage - 1);
 			//`Hero.damage()`: `CapeOfThorns.Thorns.proc()` runs before `super.damage()` (the
 			//`Char.damage()` shield-absorption/Tenacity/AntiMagic chain `absorbHeroDamage` models),
 			//so the cape sees the raw incoming hit, not what shields already reduced it to.
@@ -855,7 +855,7 @@ export const attackSeamMethods = {
  		//- prolong, never a fresh overwrite - routed through the shared gate like every
  		//other fire source, so the holder-immunity and kind refusals still apply).
  		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC) {
- 			if (Random.int(2) === 0) reigniteBuff(defender, 'burning');
+ 			if (runProcRoll({ proc: 'fireImbue' }, simulationRandom)) reigniteBuff(defender, 'burning');
  		}
 		//Statue.damage() (Statue.java, tag v3.3.8): any damage flips PASSIVE to HUNTING.
 		//ArmoredStatue inherits it unchanged, so both kinds wake here - previously only

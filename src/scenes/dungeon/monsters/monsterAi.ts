@@ -13,6 +13,7 @@ import { missileFlightArt } from '../../../items/missiles';
 import { throwTenguBomb } from '../../../items/bombs';
 import { runAttackResolution } from '../../../adapters/attackSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
+import { runDm200VentRoll } from '../../../adapters/gameSimulation';
 import { simulationRoguelike } from '../../../adapters/mwgRoguelike';
 import { dustWraithScoresOnAttackNumber, wraithCombatStats } from '../../../simulation/wraith';
 import { stepTenguAbility, tenguAbilityCost } from '../../../simulation/tenguAbility';
@@ -624,8 +625,7 @@ export const monsterAiMethods = {
 			if (Roguelike.chebyshevDistance(monster, c) < Roguelike.chebyshevDistance(monster, enemy)) enemy = c;
 		}
 		const distance = enemy === this.hero ? heroDistance : Roguelike.chebyshevDistance(monster, enemy);
-		if (distance >= 1
-			&& Random.int(Math.max(1, Math.floor(100 / distance))) === 0
+		if (runDm200VentRoll(distance, simulationRandom)
 			&& this.dm200CanVent(monster, enemy)) {
 			this.ventDM200(monster, enemy);
 			return true;

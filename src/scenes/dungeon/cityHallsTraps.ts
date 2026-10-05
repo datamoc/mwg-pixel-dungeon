@@ -8,7 +8,7 @@ import { BOSS_KINDS, MINIBOSS_KINDS, MONSTERS, mobRosterForDepth, type AnyMonste
 import { potMoved } from './shatteredPot';
 import { runState } from '../../runState';
 import { t } from '../../i18n/index';
-import { flashingTrapBleed } from '../../simulation/trapDamage';
+import { runTrapBleed } from '../../adapters/gameSimulation';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
@@ -73,7 +73,7 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		//trap here it is spent once triggered (stated simplification, same as Gripping above).
 		const c = scene.creatureAt(x, y);
 		if (c && c.hp > 0) {
-			setBleeding(c, flashingTrapBleed(scene.depth, c.armor, simulationRandom));
+			setBleeding(c, runTrapBleed('flashing', scene.depth, c.armor, simulationRandom));
 			reigniteBuff(c, 'blindness');
 			reigniteBuff(c, 'cripple', Math.max(c.buffs['cripple'] ?? 0, 20));
 			if (!c.isHero && !c.isNPC) {

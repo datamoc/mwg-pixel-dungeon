@@ -31,6 +31,7 @@ import { verifyTrinitySpirit } from './verifyTrinitySpirit.mjs';
 import { verifyTrinitySpiritRing } from './verifyTrinitySpiritRing.mjs';
 import { verifyTraps } from './verifyTraps.mjs';
 import { verifyMapInput } from './verifyMapInput.mjs';
+import { verifySimulationStreams } from './verifySimulationStreams.mjs';
 import { readSceneSource } from './sceneSource.mjs';
 
 // Compile the actual implementation into a private temporary CommonJS tree. Type-only
@@ -72,9 +73,9 @@ try {
 	// real adapter and the real generated catalogue instead of a hand-copied stub of them - a stub
 	// is how the old, hand-listed framework set above drifted once already, and how the item-frame
 	// table silently lost a ground kind the moment the game's union grew one.
-	'generated/mwlContent', 'mwlContent', 'items/ringModifiers',
+	'generated/mwlContent', 'generated/mwlTableTypes', 'mwlContent', 'items/ringModifiers',
 	// The five per-domain adapters are thin facades over this shared runtime module.
-	'adapters/gameSimulation']) {
+	'adapters/gameSimulation', 'adapters/simulationStreams', 'simulation/dm200Vent']) {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);
 	}
 	compile(new URL('../src/simulation/highGrass.ts', import.meta.url), 'simulation/highGrass.js');
@@ -107,7 +108,7 @@ try {
 	// pulled in; the real namespace module is re-exported under the barrel's own names.
 	mkdirSync(join(output, 'node_modules', 'mwg'), { recursive: true });
 	writeFileSync(join(output, 'node_modules', 'mwg', 'index.js'),
-		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
+		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.createHandles = require(${JSON.stringify(join(dist, 'core', 'Handles.js'))}).createHandles; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
 	const require = createRequire(join(output, 'tests.cjs'));
 	const { advanceHunger, advanceWellFed, exertHunger } = require('./simulation/hunger');
 	const { interactWithImp } = require('./actors/npcs');
@@ -238,7 +239,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		}
 		assert.ok(/!heap\.forSale && heap\.chest === undefined[\s\S]{0,700}spawnTrapSpecks\(this\.effectLayer, this\.effectBursts, x, y, 'light'\)/.test(traps), 'teleportation relocates plain heaps and bursts LIGHT at the trap cell');
 		assert.ok(/addBuff\(ch, 'ooze'\);\s*\n\s*this\.markHazardMob\(ch\);/.test(traps), 'ooze marks non-flying mobs');
-		assert.ok(/this\.markHazardMob\(ch\);\s*\n\s*let damage = trapHitDamage\(5 \+ this\.depth/.test(traps), 'rockfall marks before the hit');
+		assert.ok(/this\.markHazardMob\(ch\);\s*\n\s*let damage = runTrapHitDamage\(5 \+ this\.depth/.test(traps), 'rockfall marks before the hit');
 		assert.ok(/reigniteBuff\(c, 'cripple'\);\s*\n\s*\/\/[^\n]*\n\s*this\.markHazardMob\(c\);/.test(traps), 'gripping marks the non-flying mob stepper');
 	});
 	check('flying steppers spring every trap Java does not exempt (R071)', () => {
@@ -2433,6 +2434,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 	verifyTrinitySpiritRing(require, check);
 verifyTraps(require, check);
 verifyMapInput(require, check);
+verifySimulationStreams(require, check);
 	console.log(`${passed} simulation checks passed.`);
 } finally {
 	// Only the fresh directory returned by mkdtempSync above is removed.

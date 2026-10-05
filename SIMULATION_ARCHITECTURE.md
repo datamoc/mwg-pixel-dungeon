@@ -309,3 +309,21 @@ and the production build passed after correcting the scene query binding to use 
 actual nullable return type. The existing bundle-size warning remains. Review checked
 the retained movement-effect order and lazy query boundaries. Visual gameplay
 verification remains outstanding following the earlier browser policy block.
+
+## Step 12 - the runtime shares the scene's stream and queue (mwg 0.25.0)
+
+Steps 10-11 left the runtime's `Generator` and `Scheduler` inert and reached the live stream
+through a numeric handle to `simulationRandom`, clearing the journal after every dispatch. With
+mwg 0.25.0 that is replaced (`adapters/simulationStreams.ts`, `adapters/gameSimulation.ts`):
+
+- The facade is rebuilt around `Random.active()` (and the scene scheduler bound by
+  `SceneSimulationAdapter`), so rule draws and scene draws are one sequence.
+- A command carries `randomId: 0` for that ambient stream - plain data, journal-replayable - and a
+  `core.createHandles()` lease for any other `SimulationRandom` (scripted verifier sources).
+- `hero-turn`/`monster-turn` report their cost but charge `cost: null`: the turn loop already
+  spends on the now-shared scheduler, and a second spend would double every turn.
+- The production facade is `journal: null`; `createSimulationRuntime` builds a recording one, and
+  `verifySimulationStreams.mjs` replays a journal of ambient random commands with
+  `validateSimulationReplay`.
+
+World and effects callbacks stay numeric maps: they are live closures, not data.
