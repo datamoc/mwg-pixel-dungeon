@@ -1757,7 +1757,9 @@ export const npcShopBlacksmithMethods = {
 				showInfoWindow(this.gameWindows, t('windows.wndsupportprompt.title'), t('windows.wndsupportprompt.intro'));
 			},
 			setGold: (amount) => this.heroStats.setBase('gold', amount),
-			shopPrice: (payload) => getShopPrice(payload.id, this.depth, payload.quantity, payload.identified ?? false),
+			// Shopkeeper.sellPrice uses this item's value(), including gear metadata;
+			// keep the purchase offer identical to Heap.title's advertised price.
+			shopPrice: (payload) => getShopPrice(payload.id, this.depth, payload.quantity, payload.identified ?? false, payload),
 			//`WndTradeItem`: the shop window is the same generic picker the keeper's own window
 			//uses (see `interactWithShopkeeper`), one row for this heap, labelled with SPD's real
 			//`windows.wndtradeitem.buy` string and the price. Only its pick pays; a cancel leaves

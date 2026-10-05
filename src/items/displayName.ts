@@ -156,7 +156,7 @@ export interface ItemDisplayContext {
 }
 
 /** Resolves the player-facing name of a bag item, including appearances and enhancement notes. */
-export function itemDisplayName(scene: ItemDisplayContext, id: string, identified: boolean, instanceId?: string): string {
+export function itemDisplayName(scene: ItemDisplayContext, id: string, identified: boolean, instanceId?: string, presentation: 'label' | 'name' = 'label'): string {
 	if (id === 'toolkit' && instanceId === 'toolkit-energize') return t('items.artifacts.alchemiststoolkit.ac_energize');
 	//`LloydsBeacon.actions()`'s own `AC_ZAP`/`AC_SET`/`AC_RETURN` labels: `useBeaconArtifact`'s
 	//picker rows all share the real `beacon` id (so its own icon/frame render correctly), and
@@ -237,6 +237,8 @@ export function itemDisplayName(scene: ItemDisplayContext, id: string, identifie
 		if (!identified && !scene.ringTypesKnown.has(id)) return t('port.name.ring');
 		const ring = scene.bag.find(id, instanceId);
 		if (!identified) return `${t(RING_KEYS[id.slice(5)] ?? id)}`;
+		// Item.name() excludes Item.title()'s level and inventory-only curse notes.
+		if (presentation === 'name') return t(RING_KEYS[id.slice(5)] ?? id);
 		const curse = ring?.cursed ? ` (${t('port.name.cursed')})` : '';
 		return `${t(RING_KEYS[id.slice(5)] ?? id)} +${ring?.level ?? 0}${curse}`;
 	}
@@ -321,7 +323,7 @@ export function itemDisplayName(scene: ItemDisplayContext, id: string, identifie
 		//duplicate falls back to its own affix. The HOLY glow is unported.
 		let base = t(classKey ?? ITEM_KEYS[id] ?? id);
 		//`Item.title()`'s `%s %+d`: a trinket (always `levelKnown`) shows its level once above +0.
-		if (isTrinketId(id) && (item?.level ?? 0) > 0) base += ` +${item!.level}`;
+		if (presentation === 'label' && isTrinketId(id) && (item?.level ?? 0) > 0) base += ` +${item!.level}`;
 		if (weapon && isEquipped(scene.weaponId, scene.weaponInstanceId) && scene.holyWeaponUp === true
 			&& getCurse(scene.weaponAffix ?? item?.affix ?? '') === undefined) {
 			base = t('actors.hero.spells.holyweapon.ench_name', { '0': base });

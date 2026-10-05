@@ -2,10 +2,10 @@ import type { Creature, GroundItem } from '../combat';
 import { bestiary } from '../bestiary';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
-import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t } from '../i18n';
-import { itemDescription, itemDisplayName, itemStatsLine } from '../items/displayName';
-import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
-import { wandTypeFromSource } from '../items/wands';
+import { CLASS_KEYS, MOB_KEYS, TRAP_KEYS, capitalize, has, t } from '../i18n';
+import { itemDescription, itemStatsLine } from '../items/displayName';
+import { heapContainer, heapTitle, heapTitleColor } from '../items/heapInfo';
+import { showObjectInfoWindow } from './objectInfoWindow';
 import { plantDesc, plantName } from '../items/plantText';
 import { potionKindKnown } from '../items/potionKnow';
 import { InfoWindow } from './infoWindow';
@@ -47,47 +47,11 @@ function trapNameKey(trap: TrapKind): string {
 	return `levels.traps.${trap.toLowerCase()}${trap.endsWith('Trap') ? '' : 'trap'}.name`;
 }
 
-function heapContainer(heap: GroundItem): string | undefined {
-	if (heap.tomb) return 'items.heap.tomb';
-	switch (heap.chest) {
-		case 'normal': return 'items.heap.chest';
-		case 'locked': return 'items.heap.locked_chest';
-		case 'crystal': return 'items.heap.crystal_chest';
-		case 'skeleton': return 'items.heap.skeleton';
-		case 'remains': return 'items.heap.remains';
-	}
-	return undefined;
-}
-
-function heapName(scene: DungeonScene, heap: GroundItem): string {
-	const container = heapContainer(heap);
-	if (container !== undefined) return t(container);
-	const item = heap.item;
-	if (!item) return t(GROUND_ITEM_KEYS[heap.kind] ?? 'scenes.gamescene.dont_know');
-	// Item.name/trueName (v3.3.8) expose equipment type even before identification.
-	// Resolve minted classes without revealing their level, affix or curse state.
-	if (!item.identified && item.sourceClass) {
-		const wand = item.id === 'wand' ? wandTypeFromSource(item.sourceClass) : undefined;
-		const key = item.id === 'weaponReward' ? WEAPON_NAME_BY_CLASS[item.sourceClass.toLowerCase()]
-			: item.id === 'armorReward' ? ARMOR_NAME_BY_CLASS[item.sourceClass.toLowerCase()]
-			: wand == null ? undefined : WAND_KEYS[wand];
-		if (key) return t(key);
-	}
-	// Reuse bag naming with the ground payload, without inserting it in the bag or
-	// revealing hidden identity/level. Java Heap.title uses the top item's title().
-	const bag = new Proxy(scene.bag, { get(target, key, receiver) {
-		if (key === 'find') return (id: string, instanceId?: string) =>
-			id === item.id && instanceId === item.instanceId ? item : target.find(id, instanceId);
-		return Reflect.get(target, key, receiver);
-	} });
-	return itemDisplayName({ ...scene.itemDisplayContext(), bag }, item.id, item.identified ?? false, item.instanceId);
-}
-
 function objectName(scene: DungeonScene, object: CellObject): string {
 	switch (object.kind) {
 		case 'hero': return t(CLASS_KEYS[scene.heroClass]!).toUpperCase();
 		case 'mob': return capitalize(object.mob.name);
-		case 'heap': return capitalize(heapName(scene, object.heap));
+		case 'heap': return capitalize(heapTitle(scene, object.heap));
 		case 'plant': return capitalize(plantName(object.plant) ?? (object.plant === 'blandfruitbush' ? t('plants.blandfruitbush.name') : t('scenes.gamescene.dont_know')));
 		case 'trap': return capitalize(t(trapNameKey(object.trap)));
 	}
@@ -95,9 +59,9 @@ function objectName(scene: DungeonScene, object: CellObject): string {
 
 export function inspectObject(scene: DungeonScene, object: CellObject): void {
 	const title = objectName(scene, object);
-	//`GameScene.examineObject` / `WndInfoMob` (tag `v3.3.8`): examining an enemy, plant or trap marks its class seen in the Bestiary.
-	if (object.kind === 'mob' && object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);
-	else if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
+	// GameScene.examineObject (v3.3.8) discovers plants/traps. This port also
+	// discovers examined hostile mobs; Java discovers them from encounter state.
+	if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
 	else if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);
 	switch (object.kind) {
 		case 'hero': {
@@ -116,6 +80,7 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 		}
 		case 'mob': {
 			if (object.mob.hp <= 0 || !scene.creatures.includes(object.mob)) return;
+			if (object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);
 			const name = object.mob.kind === undefined ? undefined : MOB_KEYS[object.mob.kind];
 			const desc = name?.replace(/\.name$/, '.desc');
 			// Java WndInfoMob also shows subtype-specific buff descriptions, its sprite
@@ -138,19 +103,20 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 				const stats = itemStatsLine(item.id, { ...item, heroStr: scene.heroStr });
 				if (stats) body += `\n\n${stats}`;
 			}
-			// Java WndInfoItem includes class-specific unknown/stats paragraphs and heap
-			// icon and upgrade/degradation title colors. Unknown payloads stay undescribed
-			// here to avoid leaking identity; those info paragraphs remain to be ported.
-			showInfoWindow(scene.gameWindows, title, body);
+			// Java includes class-specific unknown/stats paragraphs. Unknown payloads
+			// stay undescribed until those identity-safe paragraphs are ported. The header
+			// uses existing heap art (generic for some classes in the older atlas).
+			showObjectInfoWindow(scene.gameWindows, title, body, heapTitleColor(object.heap),
+				scene.spriteFor.get(object.heap.id)?.texture, (container !== undefined || object.heap.forSale) && object.heap.hidden);
 			return;
 		}
 		case 'plant':
-			// Java additionally calls Bestiary.setSeen; this port has no Bestiary system.
+			// Java additionally renders the plant sprite; this remains a text window.
 			showInfoWindow(scene.gameWindows, title, plantDesc(object.plant, scene.subclass() === 'warden')
 				?? (object.plant === 'blandfruitbush' ? t('plants.blandfruitbush.desc') : t('scenes.gamescene.dont_know')));
 			return;
 		case 'trap': {
-			// Java additionally calls Bestiary.setSeen and renders the trap's sprite.
+			// Java also renders the trap's sprite; this remains a text window.
 			const desc = object.trap === 'tenguDart' ? 'levels.traps.tengudarttrap.desc' : trapNameKey(object.trap).replace(/\.name$/, '.desc');
 			showInfoWindow(scene.gameWindows, title, has(desc) ? t(desc) : t('scenes.gamescene.dont_know'));
 		}
