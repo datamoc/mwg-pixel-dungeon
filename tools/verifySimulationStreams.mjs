@@ -47,6 +47,22 @@ export function verifySimulationStreams(require, check) {
 		Random.pop();
 	});
 
+	check('trap-hit-damage (ExplosiveTrap / Rockfall): the trap roll then the armor roll off the ambient stream, same as the pure rule; sources are the scene call sites', () => {
+		const { trapHitDamage } = require('./simulation/trapDamage');
+		Random.push(31);
+		const expected = [trapHitDamage(5, 12, [1, 6], simulationRandom), trapHitDamage(9, 20, [0, 0], simulationRandom)];
+		const expectedNext = Random.int(1000);
+		Random.pop();
+		Random.push(31);
+		const got = [sim.runTrapHitDamage(5, 12, [1, 6], simulationRandom), sim.runTrapHitDamage(9, 20, [0, 0], simulationRandom)];
+		assert.deepEqual(got, expected);
+		assert.equal(Random.int(1000), expectedNext, 'exactly two normalRange draws per hit, none extra');
+		Random.pop();
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.equal((traps.match(/runTrapHitDamage\(/g) ?? []).length, 4, 'both explosive-trap hits, rockfall and the mob blast route through the runtime');
+		assert.ok(!/[^n]trapHitDamage\(/.test(traps), 'no direct pure-rule call left in the scene');
+	});
+
 	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
 		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
 		const a = run(5);
@@ -79,6 +95,7 @@ export function verifySimulationStreams(require, check) {
 			{ kind: 'fall-landing', hp: 25, maxHp: 30, randomId: 0 },
 			{ kind: 'repulsion-decision', level: 3, procMultiplier: 1, randomId: 0 },
 			{ kind: 'dart-trap-damage', armor: [1, 4], randomId: 0 },
+			{ kind: 'trap-hit-damage', min: 5, max: 12, armor: [1, 6], randomId: 0 },
 		];
 		for (const command of commands) runtime.dispatch(command);
 		const journal = runtime.snapshot().journal;

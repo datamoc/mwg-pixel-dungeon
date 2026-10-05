@@ -28,6 +28,7 @@ import { resolveAttackWeaponAffixes, type WeaponAffixResolution, type WeaponAffi
 import { modifyAttackDamage, type AttackModifierState } from '../simulation/attackModifiers';
 import { resolveAttackTalentBonuses, type AttackTalentResolution, type AttackTalentState } from '../simulation/attackTalentBonuses';
 import { attackFlags, attackGate, executeDecision, type AttackFlagInputs, type AttackFlags, type AttackGate, type ExecuteDecision, type ExecuteInputs, type GateDefender } from '../simulation/attackGates';
+import { trapHitDamage } from '../simulation/trapDamage';
 
 /** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
 interface Cell { x: number; y: number }
@@ -86,6 +87,7 @@ type Command =
 	| { kind: 'repulsion-decision'; level: number; procMultiplier: number; randomId: number }
 	| { kind: 'fall-landing'; hp: number; maxHp: number; randomId: number }
 	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
+	| { kind: 'trap-hit-damage'; min: number; max: number; armor: [number, number]; randomId: number }
 	| { kind: 'hero-mitigation'; inputs: HeroMitigationInputs; randomId: number }
 	| { kind: 'proc-roll'; inputs: ProcRollInputs; randomId: number }
 	| { kind: 'shove-step'; from: Cell; dx: number; dy: number; worldId: number }
@@ -120,6 +122,7 @@ type Event =
 	| { type: 'repulsion-decision-result'; decision: RepulsionDecision }
 	| { type: 'fall-landing-result'; landing: FallLanding }
 	| { type: 'dart-trap-damage-result'; damage: number }
+	| { type: 'trap-hit-damage-result'; damage: number }
 	| { type: 'hero-mitigation-result'; result: HeroMitigation }
 	| { type: 'proc-roll-result'; proc: boolean }
 	| { type: 'shove-step-result'; cell: Cell | null }
@@ -272,6 +275,11 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			const random = resolveRandom(command.randomId, context.random);
 			const landing = heroFallLanding(command.hp, command.maxHp, random);
 			return { state: { last: { type: 'fall-landing-result', landing } }, events: [{ type: 'fall-landing-result', landing }], status: 'ready', cost: null };
+		}
+		case 'trap-hit-damage': {
+			const random = resolveRandom(command.randomId, context.random);
+			const damage = trapHitDamage(command.min, command.max, command.armor, random);
+			return { state: { last: { type: 'trap-hit-damage-result', damage } }, events: [{ type: 'trap-hit-damage-result', damage }], status: 'ready', cost: null };
 		}
 		case 'dart-trap-damage': {
 			const random = resolveRandom(command.randomId, context.random);
@@ -560,6 +568,11 @@ export function runFallLanding(hp: number, maxHp: number, random: SimulationRand
 	return leaseRandom(random, (randomId) => {
 		return (dispatch({ kind: 'fall-landing', hp, maxHp, randomId }) as { type: 'fall-landing-result'; landing: FallLanding }).landing;
 	});
+}
+
+/** Route a trap or blast hit that rolls its own range then the target's `drRoll()` (`simulation/trapDamage.ts` `trapHitDamage`: `ExplosiveTrap`'s stock `Bomb.explode()`, `RockfallTrap`) through the shared runtime - the thirty-fifth command type. The stream is the runtime's ambient one, so the command is journal-replayable. */
+export function runTrapHitDamage(min: number, max: number, armor: readonly [number, number], random: SimulationRandom): number {
+	return leaseRandom(random, (randomId) => (dispatch({ kind: 'trap-hit-damage', min, max, armor: [armor[0], armor[1]], randomId }) as { type: 'trap-hit-damage-result'; damage: number }).damage);
 }
 
 /** Route the poison/worn dart trap's hit damage (`simulation/trapDamage.ts` `dartTrapDamage`) through the shared runtime - the T60 migration's twenty-ninth command type. The random source stays behind a numeric handle. */
