@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+/**
+ * R124's framework half, with mwg 0.25.0: the `SimulationRuntime` facade shares the scene's real
+ * random stream (`Random.active()`) and turn queue instead of a numeric handle to
+ * `simulationRandom` and a private empty `Scheduler`.
+ * Pins `adapters/simulationStreams.ts` and the stream/scheduler binding in `adapters/gameSimulation.ts`.
+ */
+export function verifySimulationStreams(require, check) {
+	const { Random, Generator } = require('mwg');
+	const { Scheduler, validateSimulationReplay } = require('mwg/simulation');
+	const { simulationRandom } = require('./adapters/mwgRandom');
+	const { generatorRandom, liveRandomLeases } = require('./adapters/simulationStreams');
+	const sim = require('./adapters/gameSimulation');
+	const { dartTrapDamage } = require('./simulation/trapDamage');
+	const { heroFallLanding } = require('./simulation/chasmJump');
+
+	/** Draw from `random` in a fixed interleaving of all five methods. */
+	const drawAll = (random) => [random.float(7), random.normalRange(2, 9), random.range(1, 6), random.int(3, 11), random.chance(0.4), random.range(0, 99), random.int(0, 5)];
+
+	check('generatorRandom(g) draws are the free Random.* functions, draw for draw, on every method', () => {
+		for (const seed of [1, 20260917, 123456789]) {
+			Random.push(seed);
+			const viaFree = [drawAll(simulationRandom), drawAll(simulationRandom)];
+			const afterFree = Random.active().getState();
+			Random.pop();
+			const g = new Generator(seed);
+			const viaGen = [drawAll(generatorRandom(g)), drawAll(generatorRandom(g))];
+			assert.deepEqual(viaGen, viaFree, `seed ${seed}`);
+			assert.deepEqual(g.getState(), afterFree, `seed ${seed}: same number of 32-bit words consumed`);
+		}
+	});
+
+	check('an ambient command draws from Random.active() itself: result and consumed stream match calling the rule directly', () => {
+		const armor = [1, 3];
+		Random.push(777);
+		const expected = [dartTrapDamage(armor, simulationRandom), heroFallLanding(30, 40, simulationRandom)];
+		const expectedState = Random.active().getState();
+		const expectedNext = Random.int(1000);
+		Random.pop();
+		Random.push(777);
+		const got = [sim.runDartTrapDamage(armor, simulationRandom), sim.runFallLanding(30, 40, simulationRandom)];
+		assert.deepEqual(got, expected);
+		assert.deepEqual(Random.active().getState(), expectedState, 'the very generator the scene draws from was consumed, by the same number of words');
+		assert.equal(Random.int(1000), expectedNext, 'the scene stream continues exactly where the rule left it');
+		Random.pop();
+	});
+
+	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
+		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
+		const a = run(5);
+		const b = run(5);
+		const c = run(6);
+		assert.deepEqual(a, b, 'same seed, same stream, however many facades were built in between');
+		assert.notDeepEqual(a, c, 'a different seed gives a different stream');
+	});
+
+	check('a non-ambient source is leased for the dispatch only: scripted draws, ambient stream untouched, lease dropped even on throw', () => {
+		Random.push(42);
+		const before = Random.active().getState();
+		const scripted = { ...simulationRandom, range: (min) => min, int: (min) => min, normalRange: (min) => min, chance: () => true, float: () => 0.5 };
+		const damage = sim.runDartTrapDamage([0, 0], scripted);
+		assert.equal(typeof damage, 'number');
+		assert.deepEqual(Random.active().getState(), before, 'the ambient generator was not consumed');
+		assert.equal(liveRandomLeases(), 0);
+		const boom = { ...simulationRandom, range: () => { throw new Error('boom'); }, int: () => { throw new Error('boom'); }, normalRange: () => { throw new Error('boom'); } };
+		assert.throws(() => sim.runDartTrapDamage([0, 0], boom), /boom/);
+		assert.equal(liveRandomLeases(), 0, 'Handles.with drops the lease when the rule throws');
+		Random.pop();
+	});
+
+	check('ambient random commands are journal-replayable: validateSimulationReplay reproduces every event from the initial snapshot', () => {
+		Random.push(2026);
+		const runtime = sim.createSimulationRuntime({ random: Random.active() });
+		const initial = runtime.snapshot();
+		const commands = [
+			{ kind: 'dart-trap-damage', armor: [0, 2], randomId: 0 },
+			{ kind: 'fall-landing', hp: 25, maxHp: 30, randomId: 0 },
+			{ kind: 'repulsion-decision', level: 3, procMultiplier: 1, randomId: 0 },
+			{ kind: 'dart-trap-damage', armor: [1, 4], randomId: 0 },
+		];
+		for (const command of commands) runtime.dispatch(command);
+		const journal = runtime.snapshot().journal;
+		assert.equal(journal.length, commands.length);
+		// The scene keeps drawing from the same generator afterwards: replay must not depend on that.
+		Random.int(100);
+		const result = validateSimulationReplay(initial, journal, { rule: sim.simulationRule, actorOf: (id) => ({ id }), actorId: (a) => a.id });
+		assert.equal(result.valid, true, JSON.stringify(result.mismatch));
+		assert.equal(result.checked, commands.length);
+		Random.pop();
+	});
+
+	check('the production facade is journal-free (no structuredClone per command) and a journal:null runtime snapshots an empty journal', () => {
+		const rt = sim.createSimulationRuntime({ random: new Generator(1), journal: null });
+		rt.dispatch({ kind: 'dart-trap-damage', armor: [0, 0], randomId: 0 });
+		assert.equal(rt.snapshot().journal.length, 0);
+		const src = readFileSync(new URL('../src/adapters/gameSimulation.ts', import.meta.url), 'utf8');
+		assert.ok(src.includes('createSimulationRuntime({ random, scheduler, journal: null })'));
+		assert.ok(!src.includes('randomSources') && !src.includes('journal.truncate'), 'no handle map for randoms, no per-dispatch truncate');
+	});
+
+	check('the runtime shares the scene scheduler without double-charging: monster-turn reports its cost, only the turn loop spends', () => {
+		const scheduler = new Scheduler();
+		const monster = { id: 'm', speed: 1 };
+		scheduler.add(monster, 0);
+		scheduler.peek();
+		sim.bindSimulationScheduler(scheduler);
+		try {
+			const cost = sim.runMonsterTurn({ act: () => {}, cost: () => 2 });
+			assert.equal(cost, 2, 'the cost still comes back to the caller');
+			assert.equal(scheduler.timeOf(monster), 0, 'the runtime did not spend on the shared scheduler');
+			scheduler.spend(cost);
+			assert.equal(scheduler.timeOf(monster), 2, 'the single spend is the loop\'s');
+		} finally { sim.bindSimulationScheduler(null); }
+	});
+}
