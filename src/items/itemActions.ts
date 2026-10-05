@@ -43,6 +43,7 @@ export interface ItemActionContext {
 	useCandle(instanceId?: string): void;
 	useTorch(instanceId?: string): void;
 	useAnkh(instanceId?: string): void;
+	useEscapeCrystal(instanceId?: string): void;
 	useBomb(id: string, instanceId?: string): void;
 	useHoneypot(instanceId?: string): void;
 	useBrew(id: string, instanceId?: string): void;
@@ -203,6 +204,7 @@ export function useItemById(scene: ItemActionContext, id: string, instanceId?: s
 		else if (id === 'candle') scene.useCandle(instanceId);
 		else if (id === 'torch') scene.useTorch(instanceId);
 		else if (id === 'ankh') scene.useAnkh(instanceId);
+		else if (id === 'escapeCrystal') scene.useEscapeCrystal(instanceId);
 		else if (id === 'bomb' || SPECIALTY_BOMB_IDS.has(id)) scene.useBomb(id, instanceId);
 		else if (id === 'honeypot') scene.useHoneypot(instanceId);
 		else if (id === 'shockingBrew' || id === 'causticBrew' || id === 'infernalBrew' || id === 'blizzardBrew') scene.useBrew(id, instanceId);

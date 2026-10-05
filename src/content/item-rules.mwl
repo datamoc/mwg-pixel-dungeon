@@ -46,6 +46,7 @@
           { tag: "row", item: "goldenKey", nameKey: "items.keys.goldenkey.name" },
           { tag: "row", item: "amulet", nameKey: "items.amulet.name" },
           { tag: "row", item: "pickaxe", nameKey: "items.quest.pickaxe.name" },
+          { tag: "row", item: "escapeCrystal", nameKey: "items.quest.escapecrystal.name" },
           { tag: "row", item: "stone", nameKey: "items.weapon.missiles.throwingstone.name" },
           { tag: "row", item: "knife", nameKey: "items.weapon.missiles.throwingknife.name" },
           { tag: "row", item: "spike", nameKey: "items.weapon.missiles.throwingspike.name" },
@@ -101,6 +102,7 @@
           { tag: "row", sourceClass: "Bag", groundKind: "bag" },
           { tag: "row", sourceClass: "SandBag", groundKind: "sandBag" },
           { tag: "row", sourceClass: "Torch", groundKind: "torch" },
+          { tag: "row", sourceClass: "EscapeCrystal", groundKind: "escapeCrystal" },
         ],
       },
       {
@@ -145,6 +147,7 @@
           { tag: "row", groundKind: "bag", nameKey: "items.bags.bag.name" },
           { tag: "row", groundKind: "sandBag", nameKey: "items.artifacts.timekeepershourglass$sandbag.name" },
           { tag: "row", groundKind: "torch", nameKey: "items.torch.name" },
+          { tag: "row", groundKind: "escapeCrystal", nameKey: "items.quest.escapecrystal.name" },
           //A heap's real name is its item's (`trinket` is only the sprite family); the catalyst has one name.
           { tag: "row", groundKind: "trinket", nameKey: "items.trinkets.trinket$placeholder.name" },
           { tag: "row", groundKind: "trinketCatalyst", nameKey: "items.trinkets.trinketcatalyst.name" },
@@ -196,6 +199,7 @@
           { tag: "row", item: "tengusMask", actionKey: "items.tengusmask.ac_wear", capitalize: false },
           { tag: "row", item: "candle", actionKey: "port.ui.candle.place", capitalize: false },
           { tag: "row", item: "torch", actionKey: "items.torch.ac_light", capitalize: true },
+          { tag: "row", item: "escapeCrystal", actionKey: "items.quest.escapecrystal.ac_use", capitalize: true },
           { tag: "row", item: "ankh", actionKey: "items.ankh.ac_bless", capitalize: true },
           { tag: "row", item: "ring", actionKey: "items.equipableitem.ac_equip", capitalize: true },
           { tag: "row", item: "armor", actionKey: "items.equipableitem.ac_equip", capitalize: true },
@@ -256,6 +260,7 @@
           { tag: "row", sourceClass: "Bag", itemId: "bag", identified: true, cursed: false },
           { tag: "row", sourceClass: "SandBag", itemId: "sandBag", identified: true, cursed: false },
           { tag: "row", sourceClass: "Torch", itemId: "torch", identified: true, cursed: false },
+          { tag: "row", sourceClass: "EscapeCrystal", itemId: "escapeCrystal", identified: true, cursed: false },
         ],
       },
       {
@@ -333,6 +338,7 @@
           { tag: "row", itemId: "bag", groundKind: "bag" },
           { tag: "row", itemId: "sandBag", groundKind: "sandBag" },
           { tag: "row", itemId: "torch", groundKind: "torch" },
+          { tag: "row", itemId: "escapeCrystal", groundKind: "escapeCrystal" },
         ],
       },
       {
@@ -403,6 +409,9 @@
           // `ItemSpriteSheet.TORCH = MISC_CONSUMABLE + 3` (tag `v3.3.8`); MISC_CONSUMABLE is 48
           // (ankh 48, stylus 49 per the rows above), so 51 - not 480, which is the bag's frame.
           { tag: "row", kind: "torch", frame: 51 },
+          // `ItemSpriteSheet.ESCAPE` (`QUEST+9`): this sheet's quest row is one row above tag `v3.3.8`'s, so the
+          // crystal is cell 457 here (not 473); its v3.3.8 pixels were pasted into that empty cell (`src/images.ts`).
+          { tag: "row", kind: "escapeCrystal", frame: 457 },
         ],
       },
       {
@@ -574,6 +583,7 @@
           { tag: "row", item: "featherFall", frame: 415 },
           { tag: "row", item: "corpseDust", frame: 465 },
           { tag: "row", item: "torch", frame: 51 },
+          { tag: "row", item: "escapeCrystal", frame: 457 },
         ],
       },
       {

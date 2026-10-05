@@ -275,13 +275,14 @@ export type GroundItemKind =
 	| 'bag'
 	| 'sandBag'
 	| 'torch'
+	| 'escapeCrystal'
 	| 'trinket'
 	| 'trinketCatalyst';
 
 export const GROUND_ITEM_KINDS: readonly GroundItemKind[] = [
 	'dewdrop', 'petal', 'stone', 'potion', 'scroll', 'meat', 'gold', 'armor', 'weapon', 'wand', 'food', 'seed',
 	'darkGold', 'dwarfToken', 'amulet', 'ring', 'crystalKey', 'ironKey', 'goldenKey', 'wornKey', 'bomb',
-	'corpseDust', 'candle', 'embers', 'ankh', 'stylus', 'brokenSeal', 'honeypot', 'shatteredPot', 'alchemize', 'bag', 'sandBag', 'torch', 'trinket', 'trinketCatalyst',
+	'corpseDust', 'candle', 'embers', 'ankh', 'stylus', 'brokenSeal', 'honeypot', 'shatteredPot', 'alchemize', 'bag', 'sandBag', 'torch', 'escapeCrystal', 'trinket', 'trinketCatalyst',
 ];
 
 /** `ItemSpriteSheet` frame metadata is authored in MWL; this adapter validates the closed
