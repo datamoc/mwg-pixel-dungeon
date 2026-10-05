@@ -1,3 +1,4 @@
+import { branchAt, branchId } from '../../../branches';
 import { openAlchemyRecipes } from '../../../items/alchemy';
 import type { DungeonScene } from '../../dungeonScene';
 import { elementalStrikeAbilityMethods } from './elementalStrikeAbility';
@@ -1406,7 +1407,7 @@ export const armorAbilityUseMethods = {
 			this.say(t('actors.hero.abilities.mage.warpbeacon.invalid_beacon'), 'negative');
 			return false;
 		}
-		this.warpBeacon = { x: target.x, y: target.y, depth: this.depth, branch: this.miningBranchActive ? 1 : 0 };
+		this.warpBeacon = { x: target.x, y: target.y, depth: this.depth, branch: branchId(this.branch) };
 		this.say(t('actors.hero.abilities.mage.warpbeacon.name'), 'positive');
 		//Java dispels on placement too (`WarpBeacon.java`'s own `Invisibility.dispel()` - this
 		//is not one of the two abilities that skip it), which the recall halves already did.
@@ -1440,7 +1441,7 @@ export const armorAbilityUseMethods = {
 	 * the warp refuses with `no_tele`).
 	 */
 	warpToBeacon(this: DungeonScene, def: ArmorAbilityDef, beacon: { x: number; y: number; depth: number; branch: number }): void {
-		const branch = this.miningBranchActive ? 1 : 0;
+		const branch = branchId(this.branch);
 		const crossDepth = beacon.depth !== this.depth || beacon.branch !== branch;
 		const longrange = this.talentRank('longrange_warp');
 		if (crossDepth && longrange === 0) {
@@ -1531,8 +1532,8 @@ export const armorAbilityUseMethods = {
 			this.armorCharge = Math.max(0, this.armorCharge - cost);
 			delete this.hero.buffs['invisibility'];
 			this.beaconArrival = { x: beacon.x, y: beacon.y };
-			this.miningBranchActive = beacon.branch === 1;
 			this.depth = beacon.depth;
+			this.branch = beacon.branch === 1 ? branchAt(beacon.depth) : null;
 			this.enterLevel();
 		}
 	},

@@ -671,6 +671,13 @@ export const environmentFireTrapsMethods = {
 	adoptPortedFeatures(this: DungeonScene, floor: PortedFloor): void {
 		//The run-level quest type becomes known once the Blacksmith room is generated; later floors keep it.
 		if (this.blacksmithQuestType === 0) this.blacksmithQuestType = floor.blacksmithQuestType;
+		//`Imp.Quest.spawn()` ran during this floor's generation (the Imp itself arrives as a room mob): take its
+		//`alternative` flag (monks need 5 tokens, golems 4) and the ring it rolled. Once per run, like Java's `spawned`.
+		if (floor.impQuest && !this.impSpawned) {
+			this.impSpawned = true;
+			this.impNeed = floor.impQuest.alternative ? 5 : 4;
+			this.impReward = floor.impQuest.reward;
+		}
 		this.portedWellWater.clear();
 		//`ToxicGasRoom.paint()` seeds 30 ToxicGas on every interior EMPTY cell before its
 		//vents are placed. The room generator records those Java blob seeds separately from
@@ -804,6 +811,8 @@ export const environmentFireTrapsMethods = {
 		const candidates: Step[] = [];
 		for (const room of rooms) {
 			if (room.left <= 1 || room.top <= 1) continue;
+			//`AmbitiousImpRoom.canPlaceItem()` is false.
+			if ((room as { label?: string }).label === 'special:ambitiousImp') continue;
 			for (let y = room.top + 1; y < room.bottom; y++) for (let x = room.left + 1; x < room.right; x++) {
 				if (!this.level.passable(x, y) || this.creatureAt(x, y) || this.groundItemAt(x, y)) continue;
 				if (this.hero.x === x && this.hero.y === y) continue;
@@ -823,7 +832,7 @@ export const environmentFireTrapsMethods = {
 		if (!saved) return;
 		const matches = saved.branch === 1
 			? this.miningBranchActive && Math.floor(saved.depth / 5) === Math.floor(this.depth / 5)
-			: !this.miningBranchActive && saved.depth === this.depth;
+			: !this.inBranch && saved.depth === this.depth;
 		if (!matches) return;
 		if (this.miningBranchActive && this.miningBranchEntrance) {
 			// MiningLevel.createItems() uses the fixed cell directly above its entrance for Bones.get().
@@ -1900,7 +1909,7 @@ export const environmentFireTrapsMethods = {
 			//otherwise the ground gives way around the trap. Java queues a one-turn `DelayedPit` on
 			//the hero and collapses every non-flying char and ordinary heap in NEIGHBOURS9 after
 			//automatic actors act; `pitfallCollapse.ts` carries the delayed effect.
-			if (this.depth in BOSSES || this.depth > 25 || this.miningBranchActive) {
+			if (this.depth in BOSSES || this.depth > 25 || this.inBranch) {
 				this.say(t('levels.traps.pitfalltrap.no_pit'), 'warning');
 				return;
 			}

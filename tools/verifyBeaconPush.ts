@@ -16,7 +16,7 @@ function context(overrides: Partial<BeaconFlowContext> & { beacon: BeaconItem; o
  const base: BeaconFlowContext = {
 		depth: 3,
 		heroPos: { x: 5, y: 5 },
-		miningBranchActive: false,
+		inBranch: false,
 		beaconOf: () => overrides.beacon,
 		returningBeaconOf: () => overrides.beacon,
 		consumeReturningBeacon: () => undefined,

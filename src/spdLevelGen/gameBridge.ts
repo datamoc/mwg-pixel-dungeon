@@ -35,6 +35,7 @@ import { resetSecretRoomRunState } from './rooms/secret/registry';
 import { resetWandmakerRunState } from './wandmaker';
 import { ritualSiteState } from './rooms/standard/ritualSiteRoom';
 import { blacksmithQuestType, resetBlacksmithRunState, type BlacksmithQuestType } from './blacksmith';
+import { resetImpRunState, takeImpSpawn, type ImpQuestSpawn } from './imp';
 import { generateMiningLevel } from './miningLevel';
 /** The mine rooms' quest-actor kinds, beside the `PortedFloor.mobs` entries that carry them. */
 export { MINE_QUEST_ACTOR_KINDS } from './rooms/quest/mineRooms';
@@ -232,6 +233,8 @@ export interface PortedFloor {
 	groundItems: { x: number; y: number; kind: string; note?: string; sourceClass?: string; quantity?: number }[];
 	/** Items queued through Java's Level.addItemToSpawn(), placed after room painting. */
 	queuedItems: string[];
+	/** Set only on the City floor whose `Imp.Quest.spawn()` rolled the quest: `alternative` + the ring reward. */
+	impQuest?: ImpQuestSpawn;
 	/** Run-level `Blacksmith.Quest.type` (0 until the quest room has been rolled). */
 	blacksmithQuestType: BlacksmithQuestType;
 	feeling: number | null;
@@ -268,6 +271,7 @@ function resetRunState(seed: bigint): void {
 	resetSecretRoomRunState();
 	resetWandmakerRunState();
 	resetBlacksmithRunState();
+	resetImpRunState();
 	generatorFullReset();
 	resetShopRunState();
 	SpdRandom.popGenerator();
@@ -375,6 +379,8 @@ export function portedFloor(seed: bigint, depth: number, strongerBosses = false,
 			run.floors.set(d, generateFloor(seed, d, strongerBosses, noScrolls, run.levelCreationDropState));
 			run.levelCreationDropState = { ...run.floors.get(d)!.levelCreationDropState };
 			ritualPosByDepth.set(d, ritualSiteState.ritualPos);
+			const impSpawn = takeImpSpawn();
+			if (impSpawn) impSpawnByDepth.set(d, impSpawn);
 		}
 	}
 	const floor = run.floors.get(depth)!;
@@ -382,11 +388,15 @@ export function portedFloor(seed: bigint, depth: number, strongerBosses = false,
 	ported.levelCreationDropState = { ...floor.levelCreationDropState };
 	const ritualPos = ritualPosByDepth.get(depth);
 	if (ritualPos !== undefined && ritualPos >= 0) ported.ritualPos = ritualPos;
+	const impSpawnHere = impSpawnByDepth.get(depth);
+	if (impSpawnHere) ported.impQuest = impSpawnHere;
 	return ported;
 }
 
 /** `CeremonialCandle.ritualPos` of each generated floor, captured at its own generation (see `portedFloor`). */
 const ritualPosByDepth = new Map<number, number>();
+/** `Imp.Quest.spawn()`'s outcome of the floor that rolled it, captured at that floor's own generation (see `portedFloor`). */
+const impSpawnByDepth = new Map<number, ImpQuestSpawn>();
 
 /** Generates the Blacksmith branch without perturbing the main run-level floor cache. */
 export function miningBranchFloor(seed: bigint, depth: number, questType: BlacksmithQuestType, darkness = false): PortedFloor {
@@ -397,6 +407,7 @@ export function miningBranchFloor(seed: bigint, depth: number, questType: Blacks
 export function resetPortedRun(): void {
 	run = null;
 	ritualPosByDepth.clear();
+	impSpawnByDepth.clear();
 }
 
 // **** PaintLevel -> PortedFloor ****

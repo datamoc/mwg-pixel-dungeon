@@ -10,6 +10,7 @@ export const MWL_ASSET_MANIFEST = [
 	"assets/caves_boss.png",
 	"assets/caves_quest.png",
 	"assets/city_boss.png",
+	"assets/city_quest.png",
 	"assets/cleric.png",
 	"assets/crab.png",
 	"assets/crystal_guardian.png",

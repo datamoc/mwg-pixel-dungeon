@@ -1,3 +1,4 @@
+import { branchId } from '../../branches';
 import { idProgressFor } from './passiveId';
 import { dropMimicExtras } from './ebonyMimic';
 import { exoticConsumableChance } from '../../simulation/trinkets';
@@ -1221,7 +1222,7 @@ export const deathSaveRefreshMethods = {
 		const kind = portItemKind(item.id) ?? 'gold';
 		this.bones.save('pending', {
 			depth: Math.max(this.depth, this.deepestDepth - 5),
-			branch: this.miningBranchActive ? 1 : 0,
+			branch: branchId(this.branch),
 			kind,
 			item,
 		});
@@ -1598,6 +1599,7 @@ export const deathSaveRefreshMethods = {
 		deepestDepth: this.deepestDepth,
 		mobsToChampion: this.mobsToChampion,
 		miningBranchActive: this.miningBranchActive,
+		branch: branchId(this.branch),
 			heroCell: { x: this.hero.x, y: this.hero.y },
 			hp: this.hero.hp,
 			maxHp: this.hero.maxHp,

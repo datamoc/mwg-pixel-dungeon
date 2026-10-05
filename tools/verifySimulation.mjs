@@ -2365,7 +2365,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.match(cursedWandScene, /effect === 'curseEquipment'[\s\S]*?this\.weaponCursedKnown = true[\s\S]*?getWeaponCurses\(\)[\s\S]*?getArmorCurses\(\)/);
 		assert.match(cursedWandScene, /effect === 'summonMonsters'[\s\S]*?activateUtilityTrap\('summoning', cell\.x, cell\.y\)/);
 		assert.match(cursedWandScene, /effect === 'interFloorTeleport'[\s\S]*?Random\.weighted\(weights\)[\s\S]*?this\.enterLevel\(\)/);
-		assert.match(cursedWandScene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.miningBranchActive && !this\.bag\.find\('amulet'\)/,
+		assert.match(cursedWandScene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.inBranch && !this\.bag\.find\('amulet'\)/,
 			'InterFloorTeleport checks the live boss seal state, mine branch and carried Amulet');
 		assert.match(cursedWandScene, /Java returnPos=-1 selects the destination entrance[\s\S]*?this\.beaconArrival = null/);
 		//ConeOfColors.effect()'s Random.Int(5): burning/frost/poison/ooze/electricity.

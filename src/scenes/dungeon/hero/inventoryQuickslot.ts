@@ -710,7 +710,7 @@ export const inventoryQuickslotMethods = {
 				onScrollUsed: (factor, chance) => scene.onScrollUsed(factor, chance),
 				get depth() { return scene.depth; },
 				get heroPos() { return { x: scene.hero.x, y: scene.hero.y }; },
-				get miningBranchActive() { return scene.miningBranchActive; },
+				get inBranch() { return scene.inBranch; },
 				beaconOf: (instanceId?: string) => scene.beaconArtifactItem(instanceId),
 				beaconTitle: () => t('items.artifacts.lloydsbeacon.name'),
 				openPicker: (title, entries, onPick) => scene.openItemPicker(title, entries, onPick),
@@ -760,7 +760,7 @@ export const inventoryQuickslotMethods = {
 				travelToDepth: (returnDepth, arrival) => {
 					scene.beaconArrival = arrival;
 					scene.depth = returnDepth;
-					scene.miningBranchActive = false;
+					scene.branch = null;
 					scene.enterLevel();
 				},
 				returningBeaconOf: (instanceId?: string) => scene.bag.find('beaconOfReturning', instanceId) as (typeof scene.bag.items[number] & BeaconItem) | undefined,
@@ -1973,14 +1973,14 @@ export const inventoryQuickslotMethods = {
 				level: options?.level ?? this.missileLevel,
 				setId: spawnedForEffect ? '' : this.ammoSetId,
 				depth: this.depth,
-				branch: this.miningBranchActive,
+				branch: this.inBranch,
 				spawnedForEffect,
 			});
 		},
 
 		tickBoomerangReturn(this: DungeonScene): void {
 			for (const pending of [...this.boomerangReturns]) {
-				if (pending.inFlight || this.depth !== pending.depth || this.miningBranchActive !== (pending.branch ?? false)) continue;
+				if (pending.inFlight || this.depth !== pending.depth || this.inBranch !== (pending.branch ?? false)) continue;
 				pending.left--;
 				if (pending.left > 0) continue;
 				pending.inFlight = true;
@@ -1991,7 +1991,7 @@ export const inventoryQuickslotMethods = {
 				this.spawnBoltFromCell({ x: pending.fromX, y: pending.fromY }, { x: pending.returnX, y: pending.returnY },
 					0xffffff, () => {
 						const index = this.boomerangReturns.indexOf(pending);
-						if (index < 0 || this.depth !== pending.depth || this.miningBranchActive !== (pending.branch ?? false)) return;
+						if (index < 0 || this.depth !== pending.depth || this.inBranch !== (pending.branch ?? false)) return;
 						this.boomerangReturns.splice(index, 1);
 						const occupant = this.creatureAt(pending.returnX, pending.returnY);
 						if (occupant?.isHero) {

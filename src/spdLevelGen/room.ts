@@ -207,7 +207,10 @@ export type SpecialRoomKind =
 	// `DemonSpawnerRoom` also extends `SpecialRoom`, but like `massGrave`/`rotGarden` is never
 	// selected through `SpecialRoom.createRoom()`'s run-level queue - `HallsLevel.initRooms()`
 	// appends it directly, unconditionally, on every Halls floor (see `regularLevel.ts`).
-	| 'demonSpawner';
+	| 'demonSpawner'
+	// AmbitiousImpRoom (levels/rooms/quest/, a SpecialRoom): appended directly by
+	// Imp.Quest.spawn() on the City floor that rolls the Imp quest (imp.ts), never via the queue.
+	| 'ambitiousImp';
 
 interface SpecialRoomMeta {
 	minWidth?: number; maxWidth?: number; minHeight?: number; maxHeight?: number;
@@ -233,6 +236,8 @@ export const SPECIAL_ROOM_META: Record<SpecialRoomKind, SpecialRoomMeta> = {
 	rotGarden: { minWidth: 7, minHeight: 7 },
 	// `DemonSpawnerRoom` has no minWidth()/minHeight() override at all - base `SpecialRoom` 5/10.
 	demonSpawner: {},
+	// AmbitiousImpRoom overrides all four to 9 (a fixed 9x9 room).
+	ambitiousImp: { minWidth: 9, maxWidth: 9, minHeight: 9, maxHeight: 9 },
 };
 
 /**

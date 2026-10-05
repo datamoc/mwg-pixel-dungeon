@@ -1,3 +1,4 @@
+import { branchAt } from '../../branches';
 import { idProgressFor } from './passiveId';
 import { masteredItemsFor } from '../../items/mastery';
 import { metamorphedFor } from '../../items/metamorphosis';
@@ -140,7 +141,7 @@ export const panelsSingleUseMethods = {
 		this.depth = s.depth;
 		this.deepestDepth = Math.max(this.depth, s.deepestDepth ?? this.depth);
 		this.mobsToChampion = s.mobsToChampion ?? 0;
-		this.miningBranchActive = s.miningBranchActive ?? false;
+		this.branch = (s.branch ?? (s.miningBranchActive ? 1 : 0)) === 1 ? branchAt(this.depth) : null;
 		this.heroStr = s.str ?? MWL_HERO_BASE_STATS.strength;
 		this.alchemyEnergy = s.alchemyEnergy ?? 0;
 		this.reclaimedTrap = s.reclaimedTrap ?? null;

@@ -8,7 +8,7 @@ import type { DungeonScene } from '../dungeonScene';
  * floor's entrance (`returnPos = -1`). The refusal logs the teleportation scroll's `no_tele` line, and the scroll is spent either way.
  */
 export function readPassage(scene: DungeonScene): void {
-	if (scene.floorLocked() || scene.miningBranchActive || scene.bag.find('amulet')) {
+	if (scene.floorLocked() || scene.inBranch || scene.bag.find('amulet')) {
 		scene.say(t('items.scrolls.scrollofteleportation.no_tele'), 'warning');
 		return;
 	}

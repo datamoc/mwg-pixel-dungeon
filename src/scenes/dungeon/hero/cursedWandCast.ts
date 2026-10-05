@@ -203,7 +203,7 @@ export const cursedWandCastMethods = {
 		//exact origin Wand to remain in the bag; `HeroShapeShift` passes because this caster is the hero.
 		//Java's `user` (see the slot at the top of this file) decides the last two gates below.
 		const user = cursedEffectUser ?? this.hero;
-		const sinkHoleAllowed = !(this.depth in BOSSES) && this.depth <= 25 && !this.miningBranchActive;
+		const sinkHoleAllowed = !(this.depth in BOSSES) && this.depth <= 25 && !this.inBranch;
 		let effect;
 		do effect = pickCursedVeryRareEffect((bound) => Random.int(bound));
 		while ((effect === 'sinkHole' && !sinkHoleAllowed)
@@ -755,13 +755,13 @@ export const cursedWandCastMethods = {
 			//boss-specific unsealing. The mining branch, depth 1 and a carried Amulet also bar
 			//inter-floor travel.
 			const allowed = !positiveOnly && this.depth > 1 && !this.floorLocked()
-				&& user === this.hero && !this.miningBranchActive && !this.bag.find('amulet');
+				&& user === this.hero && !this.inBranch && !this.bag.find('amulet');
 			const weights = allowed ? cursedInterfloorDepthWeights(this.depth) : [];
 			const destinationIndex = weights.length > 0 ? Random.weighted(weights) : null;
 			if (destinationIndex !== null) {
 				this.disarmTimeBubblePresses();
 				this.depth = destinationIndex + 1;
-				this.miningBranchActive = false;
+				this.branch = null;
 				//Java returnPos=-1 selects the destination entrance. Null uses this port's
 				//default entrance cell; {-1,-1} is reserved for Java's distinct returnPos=-2 exit.
 				this.beaconArrival = null;

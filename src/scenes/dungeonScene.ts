@@ -1,3 +1,4 @@
+import { branchAt, type BranchDescriptor } from '../branches';
 import { placeCharacterArt, faceCharacter } from '../ui/characterPlacement';
 import { CharacterEffects } from '../ui/characterEffects';
 import { FogOfWar } from '../ui/fogOfWar';
@@ -489,8 +490,18 @@ export class DungeonScene extends Scene2D {
 	portedWellWater = new Map<number, 'awareness' | 'health' | 'waterOfAwareness' | 'waterOfHealth'>();
 	/** Java's generated wells and plants are mutable level features, not terrain. */
 	portedFeatures = new Roguelike.FeatureLayer<DungeonScene>();
-	/** The Blacksmith MiningLevel branch keeps the parent depth while replacing its map. */
-	miningBranchActive = false;
+	/**
+	 * The side branch the hero is in (R058a), or null on the main dungeon. Java's `Dungeon.branch`
+	 * (see `branches.ts`); the branch keeps the parent depth while replacing its map. Replaces the
+	 * former hard-wired `miningBranchActive` boolean, which survives as the derived getter below.
+	 */
+	branch: BranchDescriptor | null = null;
+	/** True inside any side branch (`Dungeon.branch != 0`): no stairs, no respawns, no inter-floor travel. */
+	get inBranch(): boolean { return this.branch !== null; }
+	/** True inside the Blacksmith's `MiningLevel` specifically (the mine's own rules: pickaxe, entrance exit, quest mobs). */
+	get miningBranchActive(): boolean { return this.branch?.kind === 'mine'; }
+	/** Compatibility setter for the live-check scripts that flip the old flag: on = the mine at the current depth. */
+	set miningBranchActive(on: boolean) { this.branch = on ? branchAt(this.depth) : null; }
 	miningBranchEntrance: Step | null = null;
 	/** Runtime state for visited depths; the generated layout remains the immutable baseline. */
 	floorStates = new Map<number, FloorState>();
@@ -861,7 +872,7 @@ export class DungeonScene extends Scene2D {
 	/**
 	 * `WarpBeacon.WarpBeaconTracker`'s `pos`/`depth`/`branch`, saved with the run (`revivePersists`
 	 * in Java, so it survives death too). Java's `branch` is the dungeon's side-branch index; this
-	 * port has exactly one, the Blacksmith's mine, so it is `miningBranchActive` as 0/1.
+	 * port derives it from `branch` (`branchId`): 1 inside the mine, 0 on the main dungeon.
 	 */
 	warpBeacon: { x: number; y: number; depth: number; branch: number } | null = null;
 	/**
@@ -1501,6 +1512,9 @@ export class DungeonScene extends Scene2D {
 	/** `MiningLevel`'s crystal/boulder tiles and their overhangs, on the quest type's own atlas. */
 	mineTiles: TileMap | null = null; mineOverhangs: TileMap | null = null;
 	branchQuestEntrance: TileMap | null = null;
+	/** `AmbitiousImpRoom.EntranceBarrier`: the pulsing 3x3 overlay on the vault entrance (alpha follows `impBarrierClock`). */
+	impBarrier: TileMap | null = null;
+	impBarrierClock = 0;
 	/** Halls' DemonSpawnerRoom.CustomFloor overlay, rebuilt from the live spawner state. */
 	demonSpawnerFloor: TileMap | null = null;
 	/** `LastLevel`'s three custom tilemaps (depth 26 only), rebuilt when the Amulet is taken. */
@@ -2615,6 +2629,11 @@ export class DungeonScene extends Scene2D {
 		this.wallDecorations?.update(dt, (x, y) => this.fov.isVisible(x, y));
 		this.waterEmbers?.update(dt, (x, y) => this.fov.isVisible(x, y));
 		this.wellRipples?.update(dt, (x, y) => this.fov.isVisible(x, y));
+		if (this.impBarrier) {
+			//EntranceBarrier.update(): alpha(0.3 + 0.3 * sin(Game.timeTotal))
+			this.impBarrierClock += dt;
+			this.impBarrier.alpha = 0.3 + 0.3 * Math.sin(this.impBarrierClock);
+		}
 		//the custom-tilemap layers are chunked like the other maps and must be culled with them,
 		//or every chunk of a floor-wide layer stays live for the whole floor
 		this.vaultVisuals?.cull(this.camera);
