@@ -213,6 +213,7 @@ import { useAnkhFlow, useTorchFlow, type AnkhContext, type TorchContext } from '
 import { foregroundGrassFrames as buildForegroundGrassFrames, terrainFrameAt as buildTerrainFrameAt, terrainFrames as buildTerrainFrames, wallFrameAt as buildWallFrameAt, wallFrames as buildWallFrames, waterFrames as buildWaterFrames, type DungeonTileFrameContext } from './dungeonTileFrames';
 import { Banner } from '../ui/banner';
 import { showDefeatPanel as showDefeatPanelUi, showVictoryPanel as showVictoryPanelUi } from '../ui/endPanels';
+import type { BossBarSkin, BossStrip } from '../ui/bossBar';
 import { createItemPickerWindow } from '../ui/itemPicker';
 import { curseInfusionLevelBonus, reverseCurseInfusion, transferEnhancement } from '../items/itemWorkflows';
 import { armorReductionRange, weaponDamageRange, WEAPON_NAME_BY_CLASS, CLASS_ARMOR_ID_BY_CLASS, isClassArmorId } from '../items/catalog';
@@ -1397,9 +1398,12 @@ export class DungeonScene extends Scene2D {
 	/** While a GAME_OVER banner lives, the defeat panel tracks its alpha squared - Java's two
 	 * buttons do `alpha(pow(gameOver.am, 2))`, and the panel is this port's stand-in for them. */
 	bannerPanelFollow = false;
+	/** both `BossHealthBar` layouts (`ui/bossBar.ts`); the `boss*` fields below alias the active `bossSkin` */
+	bossSkins!: { small: BossBarSkin; large: BossBarSkin };
+	bossSkin!: BossBarSkin;
 	bossChrome!: Container;
-	bossHealthBar!: Bar;
-	bossShieldBar!: Bar;
+	bossHealthBar!: BossStrip;
+	bossShieldBar!: BossStrip;
 	bossNameLabel!: Label;
 	/** the boss `bossHealthBar` currently tracks, read by its click-to-inspect handler */
 	currentBoss: Creature | null = null;

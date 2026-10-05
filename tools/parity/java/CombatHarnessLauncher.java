@@ -12,7 +12,7 @@ import java.io.PrintWriter;
 /**
  * SCRATCH / THROWAWAY - boots a minimal invisible LWJGL3 context (some static
  * initializers need working Gdx.files/Gdx.gl) then runs CombatHarness for one
- * script/seed and writes its JSONL. Env: COMBAT_SCRIPT (2|3|4, default 4),
+ * script/seed and writes its JSONL. Env: COMBAT_SCRIPT (2|3|4|5, default 4),
  * COMBAT_SEED (default 123456789), COMBAT_OUT (default combat_java_out.txt).
  * Not part of the game.
  */

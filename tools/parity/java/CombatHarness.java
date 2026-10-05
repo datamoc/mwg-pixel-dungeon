@@ -28,7 +28,7 @@ import java.util.ArrayList;
  * push (TS fighters are plain objects, zero draws) so the pushed generator is
  * the script's first draw on both sides.
  *
- * Usage: CombatHarness <script 2|3|4> <seed>  (JSONL on stdout)
+ * Usage: CombatHarness <script 2|3|4|5> <seed>  (JSONL on stdout)
  */
 public class CombatHarness {
 
@@ -65,6 +65,9 @@ public class CombatHarness {
 	};
 
 	// Script 4: same shape as script 2, defender is a Crab (real armor path).
+	// Script 5 (ROADMAP R121): the same list against a DwarfKing - the generic Char.attack() hit/
+	// defense/damage exchange of a Property.BOSS mob with a non-trivial drRoll (+NormalIntRange(0, 10)).
+	// Phase 1 and full HP every round, so DwarfKing.damage() takes only its no-phase-change path.
 	private static final Object[][] ROUNDS_4 = ROUNDS_2;
 
 	public static String captureOutput(int script, long seed) {
@@ -74,7 +77,10 @@ public class CombatHarness {
 		// that reaches into GameScene (UI) and NPEs. It burns no draws (pure UI reset),
 		// so clearing it only removes the crash, not stream content.
 		hero.damageInterrupt = false;
-		Mob mob = script == 4 ? new Crab() : new Rat();
+		// Script 5: a King hit (15-25) would kill the 20 HP hero and Hero.die() needs a sprite, so the hero gets 100 HP
+		// (the TS side mirrors it); every other script keeps the 20 HP warrior.
+		if (script == 5) hero.HP = hero.HT = 100;
+		Mob mob = script == 5 ? new DwarfKing() : script == 4 ? new Crab() : new Rat();
 
 		Level level = new Level() {
 			@Override protected boolean build() { return true; }
@@ -100,8 +106,8 @@ public class CombatHarness {
 		Random.traceStackHi = -1;
 		Random.pushGenerator(seed);
 
-		Object[][] rounds = script == 4 ? ROUNDS_4 : script == 3 ? ROUNDS_3 : ROUNDS_2;
-		String mobId = script == 4 ? "crab-1" : "rat-1";
+		Object[][] rounds = script == 4 || script == 5 ? ROUNDS_4 : script == 3 ? ROUNDS_3 : ROUNDS_2;
+		String mobId = script == 5 ? "king-1" : script == 4 ? "crab-1" : "rat-1";
 
 		StringBuilder out = new StringBuilder();
 		out.append("{\"tool\":\"parityCombatTrace-java\",\"scriptVersion\":").append(script)

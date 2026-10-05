@@ -22,6 +22,7 @@ import { inventoryDocked } from '../../ui/interfaceMode';
 import { uiMode } from '../../settings';
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
 import { inspectObject } from '../../ui/cellObjects';
+import { createBossBarSkin, setSkinVisible, setSkullBleeding, type BossBarSkin } from '../../ui/bossBar';
 import { Actors, Bar, Blob, Button, Game, Label, Random, Roguelike, Rpg, Window, WindowStack, theme } from 'mwg';
 import { MISSILE_MAX_DURABILITY } from '../../items/missiles';
 import { cureHeroBuffs, shatterPotionAt } from '../../items/potionEffects';
@@ -671,43 +672,39 @@ export const panelsSingleUseMethods = {
 		this.victoryPanel = new Container();
 		this.stage.addChild(this.victoryPanel);
 		this.victoryPanel.visible = false;
-		this.bossNameLabel = new Label({ text: '', size: 10, align: 'center', color: theme().color.textHighlight });
-		this.stage.addChild(this.bossNameLabel);
-		//BossHealthBar: real 64x16 chrome at an integer scale. Java's hp strip is
-		//source rect (15,19,47,4), corresponding to inset (15,3) in the top frame.
-		this.bossChrome = new Container();
-		this.bossChrome.addChild(new Sprite(new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(0, 0, 64, 16) })));
-		const skull = new Sprite(new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(5, 18, 6, 6) }));
-		skull.position.set(5, 5); this.bossChrome.addChild(skull);
-		this.bossChrome.scale.set(2);
-		this.stage.addChild(this.bossChrome);
-		//`BossHealthBar.shieldHP` (`boss_hp.png` strip below the hp strip): drawn behind the hp strip at `(hp + shield) / HT`.
-		this.bossShieldBar = new Bar({ width: 94, height: 8, fillTexture: new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(15, 25, 47, 4) }), background: 0x000000, roundUpToPixel: true });
-		this.bossShieldBar.visible = false;
-		this.stage.addChild(this.bossShieldBar);
-		this.bossHealthBar = new Bar({ width: 94, height: 8, fillTexture: new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(15, 19, 47, 4) }), background: 0x000000, roundUpToPixel: true });
-		this.stage.addChild(this.bossHealthBar);
-		this.stage.addChild(this.bossNameLabel);
-		this.bossNameLabel.style.fontSize = 7;
-		this.bossNameLabel.alpha = 0.6;
-		this.bossNameLabel.visible = false;
-		this.bossChrome.visible = false;
-		this.bossHealthBar.visible = false;
+		//BossHealthBar, both layouts (`ui/bossBar.ts`): the small 64x16 and the large 128x30 skins are built once
+		//and the scene's `boss*` fields point at the one `refreshHealthBars` selects for the effective interface size.
+		this.bossSkins = { small: createBossBarSkin(runState.sprites.uiBossHp, false), large: createBossBarSkin(runState.sprites.uiBossHp, true) };
+		for (const skin of [this.bossSkins.small, this.bossSkins.large]) {
+			this.stage.addChild(skin.chrome, skin.shield, skin.hp, skin.buffs, skin.label);
+			//`bossInfo`'s click -> `WndInfoMob(boss)`: the same mob-info window the Look action opens.
+			for (const target of [skin.chrome, skin.hp]) {
+				target.eventMode = 'static';
+				target.cursor = 'pointer';
+				target.on('pointerdown', () => { if (this.currentBoss) inspectObject(this, { kind: 'mob', mob: this.currentBoss }); });
+			}
+		}
+		this.useBossBarSkin(this.bossSkins.small);
 		this.badgeBanner = new BadgeBannerLayer(runState.sprites.uiBadges);
 		this.stage.addChild(this.badgeBanner);
 		//last, so a window is always over the HUD and the badge banner
 		this.stage.addChild(this.gameWindows);
 		this.applyWindowZoom(this.windowZoom);
-		//`bossInfo`'s click -> `WndInfoMob`: no mob-info window exists in this port, so this
-		//logs the same name/HP line the bar already shows, the same "detailed window
-		//simplifies to a log line" pattern `awardBadge` already uses for `BadgeBanner`
-		this.bossHealthBar.eventMode = 'static';
-		this.bossHealthBar.cursor = 'pointer';
-		this.bossHealthBar.on('pointerdown', () => {
-			if (!this.currentBoss) return;
-			//`bossInfo`'s click -> `WndInfoMob(boss)`: the same mob-info window the Look action opens.
-			inspectObject(this, { kind: 'mob', mob: this.currentBoss });
-		});
+	},
+
+	/**
+	 * Point the scene's `boss*` fields at one `BossHealthBar` skin (`ui/bossBar.ts`) and hide the other;
+	 * the caller re-runs `positionInterface` and the next `refreshHealthBars` redraws the live state.
+	 */
+	useBossBarSkin(this: DungeonScene, skin: BossBarSkin): void {
+		for (const other of [this.bossSkins.small, this.bossSkins.large]) if (other !== skin) { setSkinVisible(other, false); setSkullBleeding(other, false); }
+		this.bossSkin = skin;
+		this.bossChrome = skin.chrome;
+		this.bossHealthBar = skin.hp;
+		this.bossShieldBar = skin.shield;
+		this.bossNameLabel = skin.label;
+		//force the colour/bleed state to be re-applied on the new skin
+		this.bossBleeding = false;
 	},
 
 	/** LastLevel's Amulet pickup ends the run with a visible, restartable result screen. */
