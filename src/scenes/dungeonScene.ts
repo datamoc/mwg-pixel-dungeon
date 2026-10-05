@@ -332,6 +332,8 @@ import { dropThrowMethods } from './dungeon/hero/dropThrowScene';
 import { comboMovesMethods } from './dungeon/hero/comboMoves'; import { monkAbilitiesMethods } from './dungeon/hero/monkAbilities'; import { berserkRageMethods } from './dungeon/hero/berserkRage';
 import { momentumMethods } from './dungeon/hero/momentum';
 import { bonesHeapMethods } from './dungeon/bonesHeap';
+import { spiritBowMethods } from './dungeon/hero/spiritBow';
+import type { BowAugment, SniperMark } from '../simulation/sniperMark';
 import type { KeyReplacementTracker } from '../items/skeletonKey';
 import { cursedWandCastMethods } from './dungeon/hero/cursedWandCast';
 import { tippedDartEffectsMethods } from './dungeon/hero/tippedDartEffects';
@@ -408,6 +410,8 @@ export class DungeonScene extends Scene2D {
 			//`Momentum.doAction()` (Momentum.java 234-245, tag v3.3.8) spends no turn - the
 			//ability key is only reachable while the hero awaits input, like `berserk` (R115).
 			freerun: () => this.momentumAction(),
+			//`SnipersMark.doAction()` spends its own time (0/1/2 turns by the bow's augment) - R051.
+			sniperMark: () => this.sniperMarkAction(),
 			talents: () => {
 				this.talentOpen = this.subclassChoiceOpen || this.armorChoiceOpen || this.augmentChoiceOpen || this.itemPickerOpen || !this.talentOpen;
 				this.refreshTalentPanel();
@@ -880,6 +884,10 @@ export class DungeonScene extends Scene2D {
 	heroBarrierDelay = 0;
 	/** `CorrosiveGas.source == WandOfCorrosion.class`: the live blob was last strengthened by the hero's wand (cleared when the gas is gone). */
 	corrosiveGasWandSource = false;
+	/** The Huntress's spirit bow augment (`SpiritBow.augment`), chosen with the same Stone of Augmentation panel. `hero/spiritBow.ts`. */
+	bowAugment: BowAugment = null;
+	/** The Sniper's `SnipersMark` (`hero/spiritBow.ts`); transient, not saved. */
+	sniperMark: SniperMark | null = null;
 	/** Kinetic's conserved damage (`ConservedDamage.preservedDamage`) - a float: it decays
 	 * 2.5%/turn (min 0.1) and reads back with `ceil`, so no integer rounding here. */
 	kineticStored = 0;
@@ -2657,5 +2665,5 @@ export class DungeonScene extends Scene2D {
 
 /** The method groups in `./dungeon/` are typed with `this: DungeonScene` and merged onto the prototype here. */
 type Mixed<T> = { [K in keyof T]: OmitThisParameter<T[K]> };
-export interface DungeonScene extends Mixed<typeof coreSpawnTilesMethods>, Mixed<typeof npcShopBlacksmithMethods>, Mixed<typeof environmentFireTrapsMethods>, Mixed<typeof pitfallCollapseMethods>, Mixed<typeof turnLoopAimingMethods>, Mixed<typeof actorTurnsHazardsMethods>, Mixed<typeof monsterAiMethods>, Mixed<typeof bossLogicMethods>, Mixed<typeof gnollMineMethods>, Mixed<typeof crystalMineMethods>, Mixed<typeof combatResolutionMethods>, Mixed<typeof attackSeamMethods>, Mixed<typeof deathSaveRefreshMethods>, Mixed<typeof panelsSingleUseMethods>, Mixed<typeof inventoryQuickslotMethods>, Mixed<typeof heroQuickslotMethods>, Mixed<typeof clericSpellFlowsMethods>, Mixed<typeof armorAbilityUseMethods>, Mixed<typeof powerOfManyMethods>, Mixed<typeof skeletonKeyMethods>, Mixed<typeof dropThrowMethods>, Mixed<typeof cursedWandCastMethods>, Mixed<typeof tippedDartEffectsMethods>, Mixed<typeof weaponSpellsGearMethods>, Mixed<typeof comboMovesMethods>, Mixed<typeof monkAbilitiesMethods>, Mixed<typeof berserkRageMethods>, Mixed<typeof momentumMethods>, Mixed<typeof bonesHeapMethods> {}
-Object.assign(DungeonScene.prototype, coreSpawnTilesMethods, npcShopBlacksmithMethods, environmentFireTrapsMethods, pitfallCollapseMethods, turnLoopAimingMethods, actorTurnsHazardsMethods, monsterAiMethods, bossLogicMethods, gnollMineMethods, crystalMineMethods, combatResolutionMethods, attackSeamMethods, deathSaveRefreshMethods, panelsSingleUseMethods, inventoryQuickslotMethods, heroQuickslotMethods, clericSpellFlowsMethods, armorAbilityUseMethods, powerOfManyMethods, skeletonKeyMethods, dropThrowMethods, cursedWandCastMethods, tippedDartEffectsMethods, weaponSpellsGearMethods, comboMovesMethods, monkAbilitiesMethods, berserkRageMethods, momentumMethods, bonesHeapMethods);
+export interface DungeonScene extends Mixed<typeof coreSpawnTilesMethods>, Mixed<typeof npcShopBlacksmithMethods>, Mixed<typeof environmentFireTrapsMethods>, Mixed<typeof pitfallCollapseMethods>, Mixed<typeof turnLoopAimingMethods>, Mixed<typeof actorTurnsHazardsMethods>, Mixed<typeof monsterAiMethods>, Mixed<typeof bossLogicMethods>, Mixed<typeof gnollMineMethods>, Mixed<typeof crystalMineMethods>, Mixed<typeof combatResolutionMethods>, Mixed<typeof attackSeamMethods>, Mixed<typeof deathSaveRefreshMethods>, Mixed<typeof panelsSingleUseMethods>, Mixed<typeof inventoryQuickslotMethods>, Mixed<typeof heroQuickslotMethods>, Mixed<typeof clericSpellFlowsMethods>, Mixed<typeof armorAbilityUseMethods>, Mixed<typeof powerOfManyMethods>, Mixed<typeof skeletonKeyMethods>, Mixed<typeof dropThrowMethods>, Mixed<typeof cursedWandCastMethods>, Mixed<typeof tippedDartEffectsMethods>, Mixed<typeof weaponSpellsGearMethods>, Mixed<typeof comboMovesMethods>, Mixed<typeof monkAbilitiesMethods>, Mixed<typeof berserkRageMethods>, Mixed<typeof momentumMethods>, Mixed<typeof bonesHeapMethods>, Mixed<typeof spiritBowMethods> {}
+Object.assign(DungeonScene.prototype, coreSpawnTilesMethods, npcShopBlacksmithMethods, environmentFireTrapsMethods, pitfallCollapseMethods, turnLoopAimingMethods, actorTurnsHazardsMethods, monsterAiMethods, bossLogicMethods, gnollMineMethods, crystalMineMethods, combatResolutionMethods, attackSeamMethods, deathSaveRefreshMethods, panelsSingleUseMethods, inventoryQuickslotMethods, heroQuickslotMethods, clericSpellFlowsMethods, armorAbilityUseMethods, powerOfManyMethods, skeletonKeyMethods, dropThrowMethods, cursedWandCastMethods, tippedDartEffectsMethods, weaponSpellsGearMethods, comboMovesMethods, monkAbilitiesMethods, berserkRageMethods, momentumMethods, bonesHeapMethods, spiritBowMethods);

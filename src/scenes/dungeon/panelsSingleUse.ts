@@ -266,6 +266,7 @@ export const panelsSingleUseMethods = {
 		this.weaponAugment = s.weaponAugment ?? null;
 		this.armorAugment = s.armorAugment ?? null;
 		this.qualifiedForRandomVictory = s.qualifiedForRandomVictory ?? false;
+		this.bowAugment = s.bowAugment ?? null;
 		this.charmTargets = new Map(s.charmTargets ?? []);
 		this.charmIgnoreNextHit = new Set(s.charmIgnoreNextHit ?? []);
 		this.armorGlyph = s.armorGlyph ?? null;
@@ -1542,9 +1543,12 @@ export const panelsSingleUseMethods = {
 	chooseAugment(this: DungeonScene, option: (typeof AUGMENT_OPTIONS)[number]): void {
 		if (!this.augmentChoiceOpen) return;
 		this.augmentChoiceOpen = false;
-		//`StoneOfAugmentation.apply(Armor, Armor.Augment)` sets the armor's augment; `none` clears both items' augments.
+		//`StoneOfAugmentation.apply(Armor, Armor.Augment)` sets the armor's augment; `none` clears the weapon's and the armor's.
+		//The Huntress's equipped "weapon" for augmenting is her spirit bow (`SpiritBow.augment`); every other class augments the
+		//wielded weapon as before. The port's stone has no item picker, so a Huntress cannot also augment her melee weapon.
 		if (option === 'evasion' || option === 'defense') this.armorAugment = option;
-		else if (option === 'none') { this.weaponAugment = 'none'; this.armorAugment = 'none'; }
+		else if (option === 'none') { if (this.heroClass === 'huntress') this.bowAugment = 'none'; else this.weaponAugment = 'none'; this.armorAugment = 'none'; }
+		else if (this.heroClass === 'huntress') this.bowAugment = option;
 		else this.weaponAugment = option;
 		this.syncHeroFromStats();
 		this.say(t('port.log.augmentchosen', { augment: t(option === 'evasion' || option === 'defense' ? `items.stones.stoneofaugmentation$wndaugment.${option}` : `port.ui.augment.${option}`) }), 'highlight');

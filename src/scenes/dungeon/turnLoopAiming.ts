@@ -5,6 +5,7 @@ import { dispatchHeroAction } from '../../adapters/heroActions';
 import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, type MissileFlightArt } from '../../items/missiles';
 import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, isBagId, ownsBag } from '../../items/bags';
 import { MOVES } from '../../simulation/heroActions';
+import { bowAugmentDelayFactor } from '../../simulation/sniperMark';
 import { dustSpawnerCap, dustSpawnerStep } from '../../simulation/wraith';
 import { runHeroTurn } from '../../adapters/gameSimulation';
 import { usePreparationBlink, type PreparationBlinkContext } from '../../simulation/preparation';
@@ -697,6 +698,9 @@ export const turnLoopAimingMethods = {
 			if (hit) this.applyNaturesPowerOnHit(target);
 			//`Weapon.proc()` runs on a hit, before the durability bookkeeping below.
 			if (hit) this.applyMissileClassProc(target);
+			//`Hero.attack()`'s SNIPER case (tag `v3.3.8`): a landed thrown missile marks its still-living target, with
+			//Shared Upgrades reading the thrown stack's own level (`wep.buffedLvl()`).
+			if (hit) this.markSniperTarget(target, thrownLevel);
 			//`MissileWeapon.proc()`'s ID half (tag `v3.3.8`): a landed throw spends a use from its class's counters - a miss never runs
 			//`proc` (`rangedMiss` just drops the missile), so this sits on the hit branch, keyed on the thrown class.
 			if (hit) passiveIdOnThrownUse(this, thrownSourceClass);
@@ -797,89 +801,15 @@ export const turnLoopAimingMethods = {
 				this.empoweredZapBonus = 0;
 			}
 		} else {
-			//SpiritBow.damageRoll scales the base by distance (min(3, 1.2 * 1.125^(distance-1)))
-			//before armor; `MissileWeapon.accuracyFactor()` covers the bow too (`SpiritBow`
-			//inherits it: adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`, and the sniperSpecial
-			//+ DAMAGE-augment infinite clause has no bow-augment system here so the plain factor
-			//always applies). Point Blank is accuracy-only in Java: the `1 + 0.2*rank` damage
-			//bonus this branch used to add at close range never existed (one Java site: `adjacentAccFactor`).
 			//`SpiritBow.speedMultiplier()` while Nature's Power is up (tag `v3.3.8`): the bow
-			//gains `(8 + GROWING_POWER)/24` speed additively, stashed as this shot's turn-cost
-			//divisor for the shared `spendTurn` port below. Java's `SpiritArrow.accuracyFactor()`
-			//returns +Infinity when `SpiritBow.sniperSpecial` is active with DAMAGE augmentation
-			//(`SpiritBow.java`, tag `v3.3.8`). That state belongs to Java's larger `SnipersMark`
-			//system: `Hero.java` schedules a mark after a non-self MissileWeapon attack, and
-			//`SnipersMark.java` exposes the marked target as an action that selects the bow's
-			//NONE snapshot, SPEED volley, or DAMAGE sniper shot. This port has none of that
-			//mark/action/augment state, so its R051 gap is the full follow-up system, not only
-			//this one accuracy clause; ordinary spirit-bow shots keep the normal factor.
-			if (this.naturesPowerTurns > 0) {
-				this.pendingBowNpDivisor = 1 + (8 + this.talentRank('growing_power')) / 24;
-			}
-			//`Hero.attackSkill()` applies PROJECTILE_MOMENTUM to every MissileWeapon while
-			//freerunning; `SpiritBow` inherits MissileWeapon's accuracy factor in Java.
-			const bowAccFactor = missileAdjacentAccFactor(
-				Roguelike.chebyshevDistance(this.hero, target) === 1,
-				true,
-				this.talentRank('point_blank'),
-			) * this.projectileMomentumAccFactor();
-			noteHeroTarget(this, target);
-			if (!rollHit(this.hero, target, false, false, bowAccFactor)) {
-				this.say(t('port.log.arrowmisses', { target: target.name }), 'negative');
-				//`GreatCrab.defenseSkill()`: the point-blank dodged bolt scores like a dodged swing.
-				if (crabDodgesMelee(this.hero, target)) addQuestScore(this, 0, -50);
-			} else {
-				const distance = Roguelike.chebyshevDistance(this.hero, target);
-				const multiplier = Math.min(3, 1.2 * Math.pow(1.125, distance - 1));
-				//SpiritBow.min()/max(): RingOfSharpshooting's bonus is asymmetric here - +bonus on
-				//the low end, +2*bonus on the high end (MissileWeapon adds the same to both above).
-				const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
-				const base = Random.normalRange(special.damage[0] + sharpshooting, special.damage[1] + 2 * sharpshooting);
-				const dr = Random.normalRange(target.armor[0], target.armor[1]);
-				let preArmorDamage = Math.round(base * multiplier * (this.subclass() === 'sniper' ? 1.15 : 1));
-				//Java's `Char.attack()` applies AuraOfProtection before `defenseProc()` and `drRoll()`.
-				//The shared damage dispatch skips that step below because the bow resolves it here.
-				preArmorDamage = this.auraProtectedDamage(target, preArmorDamage);
-				//Java's `Char.attack()` calls `defender.defenseProc()` before subtracting `drRoll()`.
-				//Earthroot's armor pool therefore absorbs the scaled bow hit before target armor,
-				//rather than being skipped as it was on this direct-shot path.
-				if (target.earthrootArmorLevel !== undefined) {
-					const absorbed = absorbEarthrootArmor(target.earthrootArmorLevel, preArmorDamage,
-						this.earthrootBlocking(), this.level.index(target.x, target.y) !== target.earthrootArmorPos);
-					if (absorbed.level === null) {
-						delete target.earthrootArmorLevel;
-						delete target.earthrootArmorPos;
-					} else target.earthrootArmorLevel = absorbed.level;
-					preArmorDamage = absorbed.damage;
-				}
-				const damage = Math.max(0, preArmorDamage - dr);
-				//`Mob.defenseProc()` aggros the hit mob and stores the attacker's position even
-				//when the shooter is outside its sight radius. `Mimic.defenseProc()` reveals a
-				//disguised target on any landed hit; an adjacent bow shot must still count as a
-				//shot, never the special melee-bump counterattack.
-				if (!target.isHero && !target.isNPC && !target.isAlly && !target.fleeing) {
-					target.lastSeen = { x: this.hero.x, y: this.hero.y };
-				}
-				if (target.kind === 'mimic' && target.mimicRevealed === false) this.revealMimic(target);
-				if (target.kind === 'crystalMimic' && !target.mimicRevealed) this.revealCrystalMimic(target);
-				//`applyCharacterDamage()` retains the `Char.damage()` boundary, including this
-				//port's first-positive-hit MirrorImage fade and target-specific damage behavior.
-				//`Hero.shoot()` passes its SpiritBow through `Belongings.attackingWeapon()`;
-				//a landed arrow against DwarfKing therefore clears the no-weapon challenge.
-				if (weaponHitDisqualifiesDwarfKingChallenge(target.kind, 'shoot', this.weaponId,
-					this.equippedRing?.id === 'ring_force')) this.disqualifyBossChallenge(target);
-				this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', magical: false, skipAura: true });
-				if (target.hp > 0) this.sprite(target).setColorAdd(1, 1, 1);
-				this.say(t('port.log.shoot', { target: target.name, damage }), 'positive');
-				if (this.talentRank('followup_strike') > 0) { this.followupTarget = target; this.followupDamage = this.talentRank('followup_strike') === 1 ? 2 : 3; }
-				//`Talent.SEER_SHOT` procs from bow shots the same way (`procSeerShot`).
-				this.procSeerShot(target.x, target.y);
-				if (target.hp <= 0) {
-					//SpiritBow kills are missile-weapon kills (`cause instanceof Weapon`): Lethal Haste
-					//fires after the dispatch's kill, like the melee/throw site (wands: not a Weapon).
-					this.lethalHasteOnKill();
-				}
-			}
+			//gains `(8 + GROWING_POWER)/24` speed additively, and an ordinary shot's delay carries the bow's own
+			//`Weapon.Augment.delayFactor` (SPEED 2/3, DAMAGE 5/3). Both are stashed as this shot's turn-cost
+			//divisor for the shared `spendTurn` port (the mark's special shot spends its own cost - see `spiritBow.ts`).
+			const bowSpeed = (this.naturesPowerTurns > 0 ? 1 + (8 + this.talentRank('growing_power')) / 24 : 1) / bowAugmentDelayFactor(this.bowAugment);
+			if (bowSpeed !== 1) this.pendingBowNpDivisor = bowSpeed;
+			//`MissileWeapon.accuracyFactor()` (adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`), the damage roll, the
+			//armor/Earthroot/aura order and the shared `Char.damage()` dispatch all live in `shootSpiritBow`.
+			this.shootSpiritBow(target, null);
 		}
 
 		//MeleeWeapon.useAbility()'s Duelist branch: shield = `1 + 2*points` (3/5), gated on a
@@ -1638,7 +1568,11 @@ export const turnLoopAimingMethods = {
 			},
 			tickWeaponAbility: () => this.tickWeaponAbility(turnCost),
 			//`naturesPowerTracker`'s own eight-turn flavour countdown, on the actor clock.
-			tickNaturesPowerTracker: () => { if (this.naturesPowerTurns > 0) this.naturesPowerTurns = Math.max(0, this.naturesPowerTurns - turnCost); },
+			tickNaturesPowerTracker: () => {
+				if (this.naturesPowerTurns > 0) this.naturesPowerTurns = Math.max(0, this.naturesPowerTurns - turnCost);
+				//`SnipersMark` is a `FlavourBuff`: its duration runs on the same hero-owned actor clock.
+				this.tickSniperMarkTurn(turnCost);
+			},
 			//Preparation.act(): the invisibility counter lives in the hero-turn pipeline next to
 			//the other per-turn buff state, and reads the turn cost this action actually spent.
 			updatePreparation: () => this.trackPreparation(turnCost),
