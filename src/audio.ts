@@ -187,9 +187,10 @@ export class SpdAudio {
 	 * `mwg`'s `Sound.play(gain, pitch)` (its `pitch` parameter landed in MWG 0.12.0 and maps to
 	 * `HTMLAudioElement.playbackRate`). Java varies it per call site rather than per clip, so each
 	 * caller passes its own Java site's value; `1` is Java's own default for the plain
-	 * `play(id)`/`play(id, volume)` overloads. Java's sibling `play(id, leftVolume, rightVolume,
-	 * pitch)` stereo form stays unported - `mwg` documents that a plain `<audio>` element has no
-	 * pan to set, the same call `Positional.audioPan` made.
+	 * `play(id)`/`play(id, volume)` overloads. Java's stereo overload accepts separate left/right gains,
+	 * but the v3.3.8 sites represented here pass equal channel gains, so mono `Sound.play` preserves
+	 * their balance. The separate Web Audio `AudioBus.playSe` path supports panning; this port has
+	 * no cue that needs it.
 	 */
 	cue(name: string, volume = 0.7, pitch = 1): void {
 		if (this.sfxOff) return;
