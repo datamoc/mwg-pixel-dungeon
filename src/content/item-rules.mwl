@@ -447,7 +447,7 @@
           { tag: "row", weapon: "runicblade", maxFormula: "5*tier+round(level*(tier+2))", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "assassinsblade", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "crossbow", maxFormula: "4*(tier+1)+level*tier", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
-          { tag: "row", weapon: "katana", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "4" },
+          { tag: "row", weapon: "katana", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "3" },
           { tag: "row", weapon: "greatsword", maxFormula: "5*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "warhammer", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1.2, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "glaive", maxFormula: "round(6.67*(tier+1))+level*round(1.33*(tier+1))", accuracy: 1, delay: 1.5, reach: 2, defenseFormula: "0" },
