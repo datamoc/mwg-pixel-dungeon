@@ -157,6 +157,28 @@ export function spawnTrapSpecks(layer: Container, alive: LiveBurst[], x: number,
 	track(layer, alive, emitter, x, y, count, duration);
 }
 
+/**
+ * `WandOfBlastWave.BlastWave.blast(pos, radius)` (`items/wands/WandOfBlastWave.java`, tag
+ * `v3.3.8`): the 16x16 `Effects.Type.RIPPLE` frame, centred on the tile, scaled from 0 to
+ * `radius` (in tiles, since the frame is one tile wide) while its alpha falls 1 -> 0 over
+ * `TIME_TO_FADE = 0.2s`. Rides the one-shot `LiveBurst` list as a single-particle emitter whose
+ * sprite is the ripple frame, so no scene state is added. `x`/`y` are the tile's cell
+ * coordinates; `hardLight` is Java's optional `hardlight` tint (unused by `FireBall`).
+ */
+export function spawnBlastWave(layer: Container, alive: LiveBurst[], ripple: Texture, x: number, y: number, radius: number, hardLight?: number): void {
+	const emitter = new ParticleEmitter({
+		texture: ripple,
+		max: 1,
+		rate: 0,
+		life: 0.2,
+		speed: 0,
+		scale: (t) => t * radius,
+		alpha: (t) => 1 - t,
+		...(hardLight !== undefined ? { tint: hardLight } : {}),
+	});
+	track(layer, alive, emitter, x + 0.5, y + 0.5, 1, 0.2);
+}
+
 /** Rising purple motes: the curse infusion's five, and the death-burst
  * table's guard/succubus/ward counts through `spawnDeathBursts` below. */
 export function spawnShadowBurst(layer: Container, alive: LiveBurst[], x: number, y: number, count: number): void {

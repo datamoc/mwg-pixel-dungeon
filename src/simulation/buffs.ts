@@ -223,6 +223,22 @@ export function heroTimeStasisBlocksNegativeBuff(
 	return isHero === true && hasTimeStasis && NEGATIVE_BUFFS.has(id);
 }
 
+/** `Char.invisible` is an integer count that the `Invisibility` buff, `TimeStasis` and
+ * `TimekeepersHourglass.timeStasis` each increment on attach and decrement on detach
+ * (`TimeStasis.java`, tag `v3.3.8`), so the char is invisible while ANY source is live. The port
+ * keeps each source as its own timed buff and derives the count's truthiness from them, which is
+ * the same predicate as Java's ref-count without a counter that could drift (R123). */
+export function charInvisible(buffs: Partial<Record<string, number>>): boolean {
+	return buffs['invisibility'] !== undefined || buffs['timeStasis'] !== undefined;
+}
+
+/** `Char.paralysed` is the same kind of integer count (`Paralysis`, `Frost`, `TimeStasis`,
+ * `TimekeepersHourglass.timeStasis` each increment/decrement it). Derived from the live timed
+ * buffs for the same reason as `charInvisible`; Frost keeps its own existing seams. */
+export function charParalysed(buffs: Partial<Record<string, number>>): boolean {
+	return buffs['paralysis'] !== undefined || buffs['timeStasis'] !== undefined;
+}
+
 export type BuffState = Partial<Record<BuffId, number>>;
 
 export interface BuffAppliedEvent {

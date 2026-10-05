@@ -32,6 +32,7 @@ import { beginSandalsRootFlow } from '../../../items/sandals';
 import { useTalismanFlow } from '../../../items/talisman';
 import { RING_DEFS, ringSharpshootingBonus } from '../../../items/ringModifiers';
 import { MWL_ARMOR_GLYPHS, MWL_MISSILE_BY_CLASS, MWL_WEAPON_ENCHANTS, mwlItemEffectValue } from '../../../mwlContent';
+import { missileSTRReq } from '../../../items/strReq';
 import { TIPPED_DART_BY_SEED, bolasCrippleTurns, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, tippedDartNameKey, tomahawkBleedRange } from '../../../items/missiles';
 import { parseMindEffect, reaimStoredMindForm, startMindFormFlow, type MindFormContext } from '../../../items/mindForm';
 import type { MindFormEffect } from '../../../simulation/mindFormCast';
@@ -396,14 +397,30 @@ export const armorAbilityUseMethods = {
 					//Java's `MissileWeapon.cast(hero, cell)` creates a `spawnedForEffect`
 					//missile: a bare-cell miss spends the cast but never drops an item.
 					this.spawnBoltTo(this.hero, targetCell, 0xffffff, undefined, missileFlightArt(missileClass, tippedSeed));
+					//`MissileWeapon.onThrow()`'s empty-cell branch: the metamorphed Seer Shot reveal (any class but Huntress).
+					if (this.heroClass !== 'huntress') this.procSeerShot(targetCell.x, targetCell.y);
 					if (missileClass === 'HeavyBoomerang') this.scheduleBoomerangReturn(targetCell.x, targetCell.y, false,
 						{ spawnedForEffect: true, level });
 					return true;
 				}
-				const [lo, hi] = missileDamageRange(missileClass, level);
+				//`MissileWeapon.min()/max()` read `buffedLvl() + RingOfSharpshooting.levelDamageBonus(hero)`
+				//(the bonus joins the LEVEL, so a tier-N missile's max gains N per bonus level), and
+				//`Hero.shoot()` runs `attackSkill()`/`damageRoll()` with the Freerunner Projectile Momentum
+				//factors and the missile's own `STRReq()` (R123: the conjured cast used to skip all three).
+				const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
+				const [lo, hi] = missileDamageRange(missileClass, level + sharpshooting);
 				const adjacent = Roguelike.chebyshevDistance(this.hero, target) === 1;
-				const acc = missileAdjacentAccFactor(adjacent, true, this.talentRank('point_blank'));
-				const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: [lo, hi] }, target, acc, 1, missileClass);
+				const acc = missileAdjacentAccFactor(adjacent, true, this.talentRank('point_blank')) * this.projectileMomentumAccFactor();
+				const thrownStrReq = missileSTRReq(MWL_MISSILE_BY_CLASS.get(missileClass)?.tier ?? 1, level);
+				const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: [lo, hi], thrownStrReq,
+					damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, acc, 1, missileClass);
+				//`Talent.onAttackProc()` arms FOLLOWUP_STRIKE / DEADLY_FOLLOWUP on a hostile hit by any
+				//MissileWeapon (a SpiritArrow is excluded from the latter; this is not one).
+				if (hit && !target.isAlly && !target.allyKind) {
+					const followup = this.talentRank('followup_strike');
+					if (followup > 0) { this.followupTarget = target; this.followupDamage = followup === 1 ? 2 : 3; }
+					if (this.talentRank('deadly_followup') > 0) this.deadlyFollowupTarget = target;
+				}
 				if (hit) {
 					//`TippedDart.proc()` runs the chosen concrete dart's seed effect on a hit
 					//(`TippedDart.java`, tag `v3.3.8`); the catalog's twelve class variants are

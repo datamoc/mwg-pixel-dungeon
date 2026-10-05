@@ -100,11 +100,13 @@ export const combatResolutionMethods: Record<string, any> = {
 	 */
 	attack(this: DungeonScene, attacker: Creature, defender: Creature, accFactor = 1, damageMultiplier = 1, thrownSourceClass?: string): boolean {
 		if (attacker.isHero) noteHeroTarget(this, defender); //`QuickSlotButton.target(enemy)` (`Hero.actAttack`) - the Chaotic Censer aims at it
-		//A thrown missile is judged by its own `STRReq()` in Java. MindForm supplies that
-		//requirement on its synthetic attacker; ordinary throws still use the historical
-		//base-strength fallback until their item-instance path carries the missile level.
-		if (attacker.isHero && attacker.attackMode === 'throw' && attacker.strReq !== undefined && thrownSourceClass === undefined) {
-			attacker = { ...attacker, strReq: MWL_HERO_BASE_STATS.strength };
+		//A thrown missile is judged by its own `STRReq()` in Java (`MissileWeapon.STRReq(lvl)`,
+		//tag `v3.3.8`). Throw callers carry that per-missile requirement as `thrownStrReq` (the
+		//ordinary dart/knife/etc. throw and MindForm's conjured cast both do, R123); a throw
+		//without one (the SpiritBow arrow, whose requirement lives on the bow) keeps the
+		//historical base-strength fallback.
+		if (attacker.isHero && attacker.attackMode === 'throw' && attacker.strReq !== undefined) {
+			attacker = { ...attacker, strReq: attacker.thrownStrReq ?? MWL_HERO_BASE_STATS.strength };
 		}
 		//`DriedRose.GhostHero.weapon()`/`armor()` (DriedRose.java, tag v3.3.8) expose the ghost's
 		//own carried gear to the ordinary attack/defense proc pipeline. The port's mature proc hooks

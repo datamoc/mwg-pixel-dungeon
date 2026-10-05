@@ -35,6 +35,7 @@ import { rechargeSpareWand } from '../../simulation/spareWands';
 import { spendTimeBubbleTurn } from '../../simulation/timeBubble';
 import { getCurse } from '../../items/itemCurses';
 import { MWL_MISSILE_BY_CLASS, MWL_TURN_CLOCK, mwlItemEffectValue } from '../../mwlContent';
+import { missileSTRReq } from '../../items/strReq';
 import { applyCapeOfThornsProc, spellbookChargeCap } from '../../items/artifactActions';
 import { applyTalismanPerTurnCharge } from '../../items/talisman';
 import { cloakChargeCap, cloakGainExp, cloakTurnsToCharge } from '../../items/cloak';
@@ -672,7 +673,11 @@ export const turnLoopAimingMethods = {
 				true,
 				this.talentRank('point_blank'),
 			) * this.projectileMomentumAccFactor();
-			const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: thrownDamage,
+			//`MissileWeapon.STRReq()` of THIS missile (`STRReq(tier, level()) - 1`): excess strength adds
+			//`heroDamageIntRange(0, exStr)` and a shortfall divides accuracy by `1.5^enc` (R123: this
+			//used to fall back to the hero's base strength). Mastery's -2 is not tracked per stack.
+			const thrownStrReq = missileSTRReq(missile.tier, thrownLevel);
+			const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: thrownDamage, thrownStrReq,
 				damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, thrownAccFactor);
 			//`Crossbow.ChargedShot`: the forced hit above is the "always hits" half; the dart
 			//also applies on-hit effects to enemies in a 5x5 area around the target (tipped

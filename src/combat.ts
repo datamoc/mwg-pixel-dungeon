@@ -29,6 +29,10 @@ export interface Creature extends Combatant {
 	summonedByElementalSpell?: boolean;
 	/** Internal combat provenance; thrown missiles use the Sniper shared-enchantment gate. */
 	attackMode?: 'melee' | 'throw';
+	/** `MissileWeapon.STRReq()` of the individual missile being thrown (`STRReq(tier, level()) - 1`),
+	 * carried per throw so excess-strength damage and the under-strength accuracy penalty read the
+	 * missile's own level, not the wielded pile's or the hero's base strength (R123). */
+	thrownStrReq?: number;
 	/** Derived from the equipped Brimstone glyph; Java's `Char.isImmune(Burning)` path. */
 	fireImmune?: boolean;
 	/** Derived from AntiMagic; blocks the ported magical status applications. */
