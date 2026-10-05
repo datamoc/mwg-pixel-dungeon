@@ -1,7 +1,7 @@
 import { Actors } from 'mwg';
 import { ITEM_KEYS, RING_KEYS, WAND_KEYS, has, t } from '../i18n';
 import { wandTypeFromSource, type WandType } from './wands';
-import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, isClassArmorId, weaponCombat } from './catalog';
+import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, armorAugmentedRange, isClassArmorId, weaponCombat, type ArmorAugmentKind } from './catalog';
 import { tippedDartNameKey, missileDamageRange } from './missiles';
 import { getCurse } from './itemCurses';
 import { appearanceKindOf, potionRegularCounterpart } from './alchemy';
@@ -87,7 +87,7 @@ ${t('port.skeletonkey.desc_worn')}`;
  * `item.info()`, and `Wand.info()` is desc + class text - charges live in `status()`,
  * the quickslot line, which has no equivalent here). See `PORT_COVERAGE.md`'s shop row.
  */
-export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number } = {}): string | undefined {
+export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number; armorAugment?: ArmorAugmentKind; noArmor?: boolean } = {}): string | undefined {
 	const level = opts.level ?? 0;
 	const heavySuffix = (req: number, heavyKey: string, excessKey?: string): string => {
 		if (opts.heroStr === undefined) return '';
@@ -104,8 +104,9 @@ export function itemStatsLine(id: string, opts: { tier?: number; level?: number;
 	}
 	if (id === 'armor' || id === 'armorReward' || id === 'clothArmor' || id === 'startingArmor' || isClassArmorId(id)) {
 		const tier = opts.tier ?? 1;
-		const drMin = level;
-		const drMax = tier * (2 + level);
+		//`Armor.info()` prints `DRMin()`/`DRMax()`, which include the DEFENSE/EVASION augment
+		//(`Armor.java` 289-322); `armorAugment` is the equipped slot's augment, shop and floor armor has none.
+		const [drMin, drMax] = armorAugmentedRange(tier, level, opts.armorAugment, opts.noArmor);
 		const req = armorSTRReq(tier, level);
 		return t('items.armor.armor.curr_absorb', { '0': tier, '1': drMin, '2': drMax, '3': req })
 			+ heavySuffix(req, 'items.armor.armor.too_heavy');

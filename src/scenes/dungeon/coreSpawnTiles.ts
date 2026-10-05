@@ -48,7 +48,7 @@ import { gridFrames } from '../dungeonGridFrames';
 import { cameraFollowDeadzone, visualGrid } from '../../settings';
 import { mineTileFrames, foregroundGrassFrames as buildForegroundGrassFrames, terrainFrameAt as buildTerrainFrameAt, terrainFrames as buildTerrainFrames, wallFrameAt as buildWallFrameAt, wallFrames as buildWallFrames, waterFrames as buildWaterFrames, type DungeonTileFrameContext } from '../dungeonTileFrames';
 import { bindZoomShortcuts } from './zoomShortcuts';
-import { STARTING_WEAPON_CLASS, armorReductionRange, isClassArmorId, weaponCombat } from '../../items/catalog';
+import { STARTING_WEAPON_CLASS, armorAugmentedRange, isClassArmorId, weaponCombat } from '../../items/catalog';
 import { MWL_HERO_BASE_STATS, MWL_HERO_LEVEL_GROWTH, MWL_SCENARIO_CHAPTERS } from '../../mwlContent';
 import { dungeonRegion } from '../regions';
 import { applyArmbandGainCharge, applyChainsGainExp, applyHornGainCharge, applyToolkitGainCharge } from '../../items/artifactActions';
@@ -443,16 +443,10 @@ export const coreSpawnTilesMethods = {
 		//`Armor.DRMax(lvl)` / `DRMin(lvl)` with an augment (tag `v3.3.8`): `max = tier * (2 + lvl) + augment.defenseFactor(lvl)` (DEFENSE adds
 		//`2 + lvl`, EVASION subtracts it; the NO_ARMOR branch adds it to `1 + tier + lvl`), a max below the level collapses to
 		//`((lvl - max) + 1) / 2`, and `min = lvl >= max ? lvl - max : lvl`. Unaugmented armor keeps the authored range below.
-		const defenseFactor = this.armorAugment === 'defense' ? 2 + effArmor : this.armorAugment === 'evasion' ? -(2 + effArmor) : 0;
-		const augmentedDr = (): [number, number] => {
-			let max = this.armorTier * (2 + effArmor) + defenseFactor;
-			if (effArmor > max) max = Math.trunc((effArmor - max + 1) / 2);
-			return [effArmor >= max ? effArmor - max : effArmor, max];
-		};
 		this.hero.armor = isChallengeEnabled('no_armor')
-			? [bark > 0 ? 1 : 0, 1 + this.armorTier + effArmor + defenseFactor + bark]
+			? [bark > 0 ? 1 : 0, armorAugmentedRange(this.armorTier, effArmor, this.armorAugment, true)[1] + bark]
 			: (() => {
-				const reduction = defenseFactor === 0 ? armorReductionRange(this.armorTier, effArmor) : augmentedDr();
+				const reduction = armorAugmentedRange(this.armorTier, effArmor, this.armorAugment);
 				return [reduction[0] + (bark > 0 ? 1 : 0), reduction[1] + bark];
 			})();
 		//`Talent.HOLD_FAST`: `HoldFast.armorBonus()` is Java's own separate
