@@ -33,7 +33,7 @@ const approx = (actual, expected) => {
 };
 const statusPaneSource = readFileSync(new URL('../src/ui/statusPane.ts', import.meta.url), 'utf8');
 const buffInfoSource = readFileSync(new URL('../src/ui/buffInfo.ts', import.meta.url), 'utf8');
-const deathSaveSource = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
+const deathSaveSource = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
 
 try {
 	writeFileSync(join(output, 'package.json'), '{"type":"commonjs"}');
