@@ -31,7 +31,7 @@ export function verifyCombat(require, check) {
 		assert.match(wandAimingSource, /wandType === 'prismaticLight'\) prolongPrismaticWandLight\(this\.hero\.buffs, this\.depth, isChallengeEnabled\('darkness'\)/);
 	});
 	check('lethal trap kills are hazard-marked before damage and Rockfall uses its full area', () => {
-		const mobTrapSource = trapSource.split('triggerMobTrapAt(this: DungeonScene, monster: Creature): void {')[1]?.split('applyTrapBlast(this: DungeonScene')[0];
+		const mobTrapSource = trapSource.split('triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {')[1]?.split('applyTrapBlast(this: DungeonScene')[0];
 		assert.ok(mobTrapSource, 'mob trap handler exists');
 		for (const kind of ['poisonDart', 'wornDart', 'grim']) {
 			const branchHead = kind === 'poisonDart'

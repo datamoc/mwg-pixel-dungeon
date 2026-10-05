@@ -847,7 +847,15 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		const cells = [...this.timeBubblePresses];
 		this.timeBubblePresses.clear();
 		for (const cell of cells) {
-			if (this.trapKinds.has(cell)) this.triggerTrapAt(cell % this.level.width, Math.floor(cell / this.level.width));
+			if (this.trapKinds.has(cell)) {
+				//`Trap.trigger()` hits whoever stands on the cell when the queue flushes (the presser may have
+				//moved on, or a different char stepped there): the hero's own branch, a mob's, or nobody's.
+				const px = cell % this.level.width, py = Math.floor(cell / this.level.width);
+				const occupant = this.creatureAt(px, py);
+				if (occupant === null || occupant.hp <= 0) this.triggerUnattendedTrapAt(px, py);
+				else if (occupant.isHero) this.triggerTrapAt(px, py);
+				else this.triggerMobTrapAt(occupant, false);
+			}
 			this.portedFeatures.interact(cell, this);
 		}
 	},

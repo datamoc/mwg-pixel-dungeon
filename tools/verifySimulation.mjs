@@ -250,7 +250,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		//rockfall and storm all hit a flying stepper like Java.
 		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
 		assert.ok(traps.includes("\t\tif (monster.isHero || monster.isNPC || monster.hp <= 0) return;"), 'mob entry guard has no flying term');
-		const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature): void {');
+		const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {');
 		assert.ok(start >= 0, 'mob trap seam exists');
 		const body = traps.slice(start, traps.indexOf('applyTrapBlast(this: DungeonScene'));
 		const code = body.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
@@ -265,7 +265,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 			//Source pins on the mob seam (`Char.java` 1364 `Property.BOSS` lists `GrimTrap.class`;
 			//`Level.occupyCell()` hard-presses for `Hero || Sheep`; `Trap.trigger()` plays TRAP + discovers).
 			const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
-			const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature): void {');
+			const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {');
 			const body = traps.slice(start, traps.indexOf('applyTrapBlast(this: DungeonScene'));
 			assert.ok(body.includes("sourceClassResistHalf: BOSS_KINDS.has(monster.kind as AnyMonsterId)"), 'grim halves for boss kinds');
 			assert.ok(/isSecret\(monster\.x, monster\.y\)\) \{\s*\n\s*if \(monster\.allyKind !== 'sheep'\) return;/.test(body), 'only a sheep may press a secret trap');
@@ -274,7 +274,20 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 			const dispatch = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
 			assert.ok(dispatch.includes('if (options.sourceClassResistHalf) damage = Math.round(damage * 0.5);'), 'dispatch applies the halve');
 		});
-		check('Health well satiates like Java instead of force-feeding hunger', () => {
+		check('dart/Grim traps retarget the closest char, fly and land on arrival; non-hero presses queue under a TimeBubble (R071)', () => {
+		//Source pins (`PoisonDartTrap`/`WornDartTrap`/`GrimTrap.activate()`, `Level.pressCell()`, tag `v3.3.8`); behaviour is
+		//live-verified by `tools/scratch/r071-livecheck.mjs`.
+		const targeted = readFileSync(new URL('../src/scenes/dungeon/targetedTraps.ts', import.meta.url), 'utf8');
+		assert.ok(targeted.includes("(ch) => !(kind === 'tenguDart' && ch.kind === 'tengu')"), 'TenguDartTrap.canTarget refuses a Tengu');
+		assert.ok(targeted.includes('spawnBoltFromCell({ x, y }, { x: target.x, y: target.y }, 0xffffff, land'), 'darts fly a MissileSprite and land on arrival');
+		assert.ok(targeted.includes('playGrimTrapVfx(scene, x, y, target, land)'), 'Grim lands its damage in the bolt callback');
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.ok(traps.includes('allowDelay && deferNonHeroTrapPress(this, monster.x, monster.y, true)'), 'mob presses defer under a bubble');
+		assert.ok(traps.includes("fireTargetedTrap(this, kind, x, y);"), 'an unattended press retargets');
+		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.ok(hazards.includes('this.triggerMobTrapAt(occupant, false)'), 'the flush fires on the cell occupant');
+	});
+	check('Health well satiates like Java instead of force-feeding hunger', () => {
 		//`WaterOfHealth.affectHero()` (tag `v3.3.8`) runs `buff(Hunger).satisfy(STARVING)`,
 		//i.e. hunger minus 450 floored at zero - never a jump toward HUNGRY.
 		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');

@@ -67,6 +67,7 @@ import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
 import { activateCityHallsTrap, playGrimTrapVfx } from './cityHallsTraps';
+import { deferNonHeroTrapPress, fireTargetedTrap } from './targetedTraps';
 import { recordEncounter } from '../../bestiary';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
@@ -2263,19 +2264,25 @@ export const environmentFireTrapsMethods = {
 	 * one gets the positional halves below. High grass tramples, a plant triggers,
 	 * and a hard press clears web - wells and chasms already take the flask as an
 	 * ordinary drop, so those halves need no press. Dart/grim traps with nobody on
-	 * them only spend: Java retargets the nearest visible char, which this port has
-	 * no seam for (see PORT_COVERAGE.md). */
+	 * them retarget the closest shootable char (`fireTargetedTrap`). */
 	pressCellFromFlask(this: DungeonScene, x: number, y: number): void {
 		if (!this.level.inside(x, y)) return;
 		const cell = this.level.index(x, y);
 		if (this.trapKinds.has(cell) && !this.spentTrapCells.has(cell)) {
 			if (this.secrets.isSecret(x, y)) this.secrets.discover(x, y);
+			//A hard press under a TimeBubble/timeFreeze is delayed like any other (`Level.pressCell()`).
+			if (deferNonHeroTrapPress(this, x, y, true)) return this.pressCellRest(x, y);
 			const occupant = this.creatureAt(x, y);
 			//A levitating occupant does not veto the press (Java checks flight in `occupyCell`, never in `pressCell` itself): the trap spends through the unattended halves instead.
 			if (occupant !== null && occupant.isHero && occupant.buffs?.['levitation'] === undefined) this.triggerTrapAt(x, y);
 			else if (occupant !== null && !occupant.isHero && !occupant.isNPC && occupant.hp > 0) this.triggerMobTrapAt(occupant);
 			else this.triggerUnattendedTrapAt(x, y);
 		}
+		this.pressCellRest(x, y);
+	},
+
+	/** The tail of `pressCellFromFlask`: the positional halves that need no trap. */
+	pressCellRest(this: DungeonScene, x: number, y: number): void {
 		this.trampleHighGrass(x, y);
 		this.triggerPortedPlantAt(x, y);
 		if (this.web.volumeAt(x, y) > 0) this.web.clear(x, y);
@@ -2285,10 +2292,11 @@ export const environmentFireTrapsMethods = {
 	 * and electricity seed where they always seed, an explosive blast still hits its
 	 * neighbours through `applyTrapBlast`, and utility traps run their shared
 	 * activator (a pitfall with no victim to drop simply spends). Dart and grim
-	 * traps only spend: their Java retarget needs a victim-choosing seam this port
-	 * does not have. Marking mirrors the mob branch. */
+	 * traps retarget the closest shootable char through `fireTargetedTrap`.
+	 * Marking mirrors the mob branch. */
 	triggerUnattendedTrapAt(this: DungeonScene, x: number, y: number): void {
 		const cell = this.level.index(x, y);
+		if (this.spentTrapCells.has(cell)) return;
 		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
 		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
 		recordEncounter(`trap:${kind}`);
@@ -2326,11 +2334,14 @@ export const environmentFireTrapsMethods = {
 			}
 		} else if (kind === 'explosive') {
 			this.applyTrapBlast(x, y);
+		} else if (kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart' || kind === 'grim') {
+			//Nobody on the cell: Java's dart/Grim `Actor` retargets the closest char it can shoot
+			//(`fireTargetedTrap`, which also marks a Mob and defers the hit to the flight's landing).
+			fireTargetedTrap(this, kind, x, y);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		}
-		//PoisonDart/WornDart/Grim with no victim mark nothing (their branches only ever
-		//mark the aimed target) and only spend - see above.
+		//PoisonDart/WornDart/Grim mark only the char they aim at (done inside `fireTargetedTrap`).
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
 	},
@@ -2340,7 +2351,7 @@ export const environmentFireTrapsMethods = {
 	 * hidden trap remains safe because Java's soft press ignores `SECRET_TRAP`. The hero
 	 * handler above owns player-specific Barrier/ring/anti-magic ordering; this companion
 	 * keeps the represented trap effects usable for ordinary monsters and summons. */
-	triggerMobTrapAt(this: DungeonScene, monster: Creature): void {
+	triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {
 		//No blanket flying skip: Java exempts flyers only per trap (`GrippingTrap`
 		//47, `OozeTrap` 47, `PitfallTrap` 106-108, tag v3.3.8) - darts, grim,
 		//explosive, gases, fire, electricity, frost, rockfall and storm all hit
@@ -2361,11 +2372,17 @@ export const environmentFireTrapsMethods = {
 			this.secrets.discover(monster.x, monster.y);
 			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(this.trapKinds.get(cell)!)) }));
 		}
+		//`Level.pressCell()` queues the press instead of firing it while the hero has a TimeBubble or
+		//timeFreeze (`deferNonHeroTrapPress`); `flushTimeBubblePresses` re-enters here with `allowDelay` off.
+		if (allowDelay && deferNonHeroTrapPress(this, monster.x, monster.y, true)) return;
 		const kind = this.trapKinds.get(cell)!;
 		if (kind === 'tenguDart' && monster.kind === 'tengu') {
 			//`TenguDartTrap.canTarget()` (`TenguDartTrap.java`, v3.3.8) excludes Tengu.
-			//This step-based trap seam spends the trap instead of Java's ranged retarget search.
+			//Java then retargets to the closest other char the trap can shoot (`fireTargetedTrap`).
 			this.spentTrapCells.add(cell);
+			if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
+			this.featuresMap?.setLayerData('features', this.featureFrames());
+			fireTargetedTrap(this, 'tenguDart', monster.x, monster.y);
 			return;
 		}
 		//Trap.trigger() disarms before activate() (Trap.java, tag v3.3.8); guard recursive

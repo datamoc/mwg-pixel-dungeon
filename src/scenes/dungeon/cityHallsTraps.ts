@@ -10,29 +10,31 @@ import { runState } from '../../runState';
 import { t } from '../../i18n/index';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../ui/effectBursts';
-import { charInvisible } from '../../simulation/buffs';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { STARTING_WEAPON_CLASS } from './shared';
+import { findTrapTarget } from './targetedTraps';
 
 /**
  * `GrimTrap.activate()`'s visual half (`levels/traps/GrimTrap.java`, tag `v3.3.8`): when the trap or its
  * target is in the hero's FOV Java sends a `MagicMissile.SHADOW` bolt from the trap to the target and,
  * on arrival, plays CURSED for the hero or BURNING for anyone else with a ten-mote `ShadowParticle.UP`
  * burst on the target; with no target at all it bursts ten motes on the trap cell and plays BURNING
- * regardless of FOV. Simplified: the damage lands instantly (Java defers it into a `VFX_PRIO` actor until
- * the bolt arrives), so the bolt and burst are cosmetic and trail the hit; the trap always fires from the
- * stepper's own cell here, so the bolt is zero-length and only the burst and cue play. The shadow burst
- * is the port's purple-mote kind (the particle atlas is absent).
+ * regardless of FOV. The optional `landing` callback carries the deferred damage: it runs when the bolt
+ * arrives (or at once when nothing is in view, as in Java), before the cue and burst; the in-place stepper
+ * branches pass none (their trap cell is the target cell, a zero-length bolt, so their damage lands at once).
+ * The shadow burst is the port's purple-mote kind (the particle atlas is absent).
  */
-export function playGrimTrapVfx(scene: DungeonScene, x: number, y: number, target: { x: number; y: number; isHero?: boolean } | null): void {
+export function playGrimTrapVfx(scene: DungeonScene, x: number, y: number, target: { x: number; y: number; isHero?: boolean } | null, landing?: () => void): void {
 	if (!target) {
 		spawnShadowBurst(scene.effectLayer, scene.effectBursts, x, y, 10);
 		runState.audio.cue('burning', 0.7);
 		return;
 	}
-	if (!scene.fov.isVisible(x, y) && !scene.fov.isVisible(target.x, target.y)) return;
+	if (!scene.fov.isVisible(x, y) && !scene.fov.isVisible(target.x, target.y)) { landing?.(); return; }
 	const burst = (): void => {
+		//`landing` is Java's `finalTarget.damage(finalDmg, GrimTrap.this)` inside the bolt's callback.
+		landing?.();
 		spawnShadowBurst(scene.effectLayer, scene.effectBursts, target.x, target.y, 10);
 		runState.audio.cue(target.isHero ? 'cursed' : 'burning', 0.7);
 	};
@@ -110,23 +112,7 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		//hazard-assist mark. Simplified: Java first calls `heap.explode()` on the trap's own heap and
 		//draws a `Beam.DeathRay` - neither exists here, so the heap is left alone and the ray is a
 		//single `ray` cue. `viewDistance` is the default 8 (no Darkness-challenge shrink).
-		const range = Math.max(6, 8) + 0.5;
-		let target = scene.creatureAt(x, y);
-		if (!target || target.hp <= 0) {
-			target = null;
-			let closest = Number.MAX_VALUE;
-			for (const ch of scene.creatures) {
-				if (ch.hp <= 0) continue;
-				let distance = Math.hypot(ch.x - x, ch.y - y);
-				if (charInvisible(ch.buffs)) distance = Math.max(distance, range);
-				if (!Roguelike.canTarget(scene.level, { x, y }, ch, { range: Math.ceil(range) })) continue;
-				if (distance < closest || (distance === closest && target !== null && ch.isHero)) {
-					target = ch;
-					closest = distance;
-				}
-			}
-			if (closest > range) target = null;
-		}
+		const target = findTrapTarget(scene, x, y);
 		if (target) {
 			if (!target.isHero) scene.markHazardMob(target);
 			if (scene.fov.isVisible(x, y) || scene.fov.isVisible(target.x, target.y)) {
