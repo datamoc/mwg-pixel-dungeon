@@ -1475,12 +1475,12 @@ after dispatch, while the existing local save/restore path remains authoritative
       report entry in the MWG repository. This port should only add an adoption checkbox here after a
       released version exists and has been checked against its declarations. **Closed 2026-09-19:**
       the port side of that last sentence is now automated - `tools/verifyMwgCompatibility.mjs`
-      pins adopted-surface declarations plus a negative `tableReferences` probe (26 checks in
+      pins adopted-surface declarations plus a negative `tableReferences` probe (30 checks in
       `test:mwg`), so an adopted-surface regression fails loudly at the gate instead of
       surfacing as a mistyped cast or a wrong runtime shape; `coneSector`/`ScreenEffects.sequence` stay
       deliberately unasserted (shipped, not adopted). The framework side holds by process: the
       only open upstream items (P1 caller-chosen ids, P2 Types2D values, the gradient-hook
-      candidate) are recorded open and unadopted. See `PORT_COVERAGE.md`'s mwg-usage section.
+      candidate) are recorded open and unadopted. See `coverage/rows-architecture-mwg-and-simulation.md`.
       **Complexity: S.**
 
 ### New proposals from the mwg-usage audit
@@ -2570,7 +2570,7 @@ one.
       `knockbackPath` fix would have been wrong - Java's rule is an 8-neighbour search maximizing
       `trueDistance`, needing no framework primitive at all). No UI-widget/i18n-catalog/scheduler/
       FOV/geometry reimplementation found elsewhere. **Closed 2026-09-17:** the outstanding re-run already happened - the audit was refreshed against installed 0.14.0 on 2026-09-15, and `npm run mwg:check` confirms no newer release exists today (pin, installed and published latest all 0.14.0).
-      See `PORT_COVERAGE.md`'s mwg-usage section. **Progress 2026-09-19:** bumped to 0.15.0 (purely additive - table references, persisted settings + screen, auto-pause/mute, quality scaling, ducking, `Meter`, `SpriteGroup`; `npm run mwg:check` confirms pin/installed/latest all 0.15.0). Adopted: `tableReferences` replaces the hand-copied ground-kind set in `tools/compile-mwl.mjs` (negative-probed), and `SpdAudio` gains the `AudioSuspendRig` pair wired into `new Game({ audio })` for auto-mute on hide. Deferred with reasons: Settings/SettingsScreen (own settings UI + persisted settings), QualityScaler/`SpriteGroup` (need visual verification), ducking/`Meter` (no call-site need). Correction 2026-09-19: the "silent removal" first
+      See `PORT_COVERAGE.md`'s mwg-usage section. **Progress 2026-09-19:** bumped to 0.15.0 (purely additive - table references, persisted settings + screen, auto-pause/mute, quality scaling, ducking, `Meter`, `SpriteGroup`; `npm run mwg:check` confirms pin/installed/latest all 0.15.0). Adopted: `tableReferences` replaces the hand-copied ground-kind set in `tools/compile-mwl.mjs` (negative-probed), and `SpdAudio` gains the `AudioSuspendRig` pair wired into `new Game({ audio })` for auto-mute on hide. Deferred with reasons: `SettingsScreen` does not replace the translated multi-tab SPD settings window; broader SPD per-key preferences remain in `src/settings.ts`. Core `Settings` is adopted for key bindings., QualityScaler/`SpriteGroup` (need visual verification), ducking/`Meter` (no call-site need). Correction 2026-09-19: the "silent removal" first
  written here never happened - the published 0.14.0 artifact already has `category`, no
  `sourceClass` (checked tarball to tarball); the stashweapon writer was new code that never
  compiled under either version, and rides a cast because `sourceClass` is port-owned data.

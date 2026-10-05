@@ -1,4 +1,4 @@
-import { SaveSystem } from 'mwg';
+import { SaveSystem, Settings } from 'mwg';
 import { registerBuiltinPipes } from 'mwg/two-d/pixi-interop';
 import {
 	Game,
@@ -160,5 +160,16 @@ pass(
 	'Music and Sound both use the direct backend',
 	(audioSource.match(/create: createElement/g) ?? []).length === 2
 );
+
+const settingBytes = new Map();
+const settingStorage = { read: (key) => settingBytes.get(key) ?? null, write: (key, value) => settingBytes.set(key, value), remove: (key) => settingBytes.delete(key), keys: () => [...settingBytes.keys()] };
+const settingsProbe = new Settings({ namespace: 'mwg-compatibility', storage: settingStorage });
+settingsProbe.setBindings({ confirm: ['KeyQ'], examine: ['KeyX'] });
+const slots = JSON.stringify({ confirm: ['KeyQ', null, null] });
+settingsProbe.setCustom('keyboardBindingSlots', slots);
+const restoredSettings = new Settings({ namespace: 'mwg-compatibility', storage: settingStorage });
+pass('adopted: MWG Settings round-trips action bindings and custom binding slots', restoredSettings.current.bindings.confirm?.[0] === 'KeyQ' && restoredSettings.current.bindings.examine?.[0] === 'KeyX' && restoredSettings.getCustom('keyboardBindingSlots', '') === slots);
+const keyBindingsSource = readFileSync(new URL('../src/ui/keyBindings.ts', import.meta.url), 'utf8');
+pass('adopted: game key-binding preferences use MWG Settings', keyBindingsSource.includes("import { Input, Settings } from 'mwg'") && keyBindingsSource.includes('settings.setBindings(Input.exportBindings())') && keyBindingsSource.includes('settings.setCustom(SLOT_SETTING'));
 
 console.log(`${checks.length} MWG compatibility checks passed.`);
