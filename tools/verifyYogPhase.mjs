@@ -93,7 +93,11 @@ if (process.argv[2]) {
 		assert.equal(row.addFistCalls, row.stronger ? 2 : 1, 'Java adds the regular and challenge fist sets');
 		assert.equal(row.abilityCd, 7, 'Java phase-edge ability cooldown uses the clamped HP loss');
 		assert.equal(row.summonCd, 7, 'Java phase-edge summon cooldown uses the clamped HP loss');
-		assert.equal(row.stoppedAtVisualBoundary, true, 'the fixture stops at the unavailable scene emitter');
+		assert.equal(row.stoppedAtVisualBoundary, false, 'the recording scene carries the phase past the old visual boundary');
+		assert.deepEqual(row.bursts.map((b) => b.cell), [49, 50, 51], 'Java phase bursts fire at exit-1, exit, exit+1');
+		assert.deepEqual(row.bursts.map((b) => b.quantity), [25, 100, 25], 'Java phase bursts use 25/100/25 counts');
+		// ShadowParticle.UP is the file's third anonymous Factory (after MISSILE, CURSE), hence the $3 runtime name.
+		for (const b of row.bursts) assert.ok(b.factory.endsWith('ShadowParticle$3'), `Java phase bursts use ShadowParticle.UP (got ${b.factory})`);
 	}
 	const final = lines.find((row) => row.kind === 'final-phase');
 	assert.ok(final, 'Java last-fist phase trace exists');
