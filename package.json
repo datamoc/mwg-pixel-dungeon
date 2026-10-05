@@ -48,6 +48,7 @@
     "i18n": "node tools/i18n-extract.mjs",
     "i18n:check": "node tools/i18n-extract.mjs --check",
     "test:imp": "esbuild ./tools/verifyImpRoom.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyImpRoom.mjs && node tools/scratch/verifyImpRoom.mjs",
+    "test:vaultrooms": "esbuild ./tools/verifyVaultRooms.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVaultRooms.mjs && node tools/scratch/verifyVaultRooms.mjs",
     "test:vault": "esbuild ./tools/verifyVaultLevel.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVaultLevel.mjs && node tools/scratch/verifyVaultLevel.mjs",
     "test:mining": "esbuild ./tools/verifyMiningBranch.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMiningBranch.mjs && node tools/scratch/verifyMiningBranch.mjs",
     "test:visual": "node tools/verifyVisualParity.mjs",
