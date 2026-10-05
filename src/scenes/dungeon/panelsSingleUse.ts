@@ -84,7 +84,7 @@ import { useAlchemizeFlow, useStylusFlow, type AlchemizeContext, type StylusCont
 import { useStoneById as routeStoneAction, type StoneActionContext } from '../../items/stoneActions';
 import { setWandmakerQuestType, setWandmakerQuestWands, wandmakerQuestType } from '../../spdLevelGen/wandmaker';
 import { WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, absorbShield, addBuff, doomDamage, npcHasNoOpDamageAndBuff, setAnnounceBuff, setAttachBacklash, setBuffDurationModifier, type BuffId, type Creature, type GroundItem, type Step } from '../../combat';
+import { BUFF_DURATION, addBuff, doomDamage, npcHasNoOpDamageAndBuff, setAnnounceBuff, setAttachBacklash, setBuffDurationModifier, type BuffId, type Creature, type GroundItem, type Step } from '../../combat';
 import { BOSSES } from '../../monsters';
 import { APPEARANCE_TABLES, AUGMENT_OPTIONS, BLACKSMITH_QUEST, IMP_QUEST, SAD_GHOST_QUEST, SPD_LEVEL_CURVE, SUBCLASS_OPTIONS, SUBCLASS_TRACK, WANDMAKER_QUEST } from './shared';
 import { armorSpeedCostFactor, weaponDelayFactor } from './strengthGear';
@@ -1819,6 +1819,8 @@ export const panelsSingleUseMethods = {
 		if (c.isHero) {
 				//`Char.damage()` detaches `MagicalSleep` on any damage (tag `v3.3.8`); the attack tail carries the same line.
 			if (this.hero.buffs['magicalSleep'] !== undefined) delete this.hero.buffs['magicalSleep'];
+		//`Char.damage()`'s LifeLink block precedes the shield chain (R001): the hero's `LifeLinkSpell` partner takes its share first.
+			if (!options.lifeLink) damage = this.applyLifeLinkSplit(this.hero, damage).damage;
 		damage = this.absorbHeroDamage(damage, options.magical === true, false, options.heroAbsorb);
 			this.hero.hp -= damage;
 			this.showDamage(this.hero, damage);
@@ -1863,7 +1865,7 @@ export const panelsSingleUseMethods = {
 		//the attack() tails apply, now shared by every source through this dispatch,
 		//in Java's own Aura-then-PowerBuff-then-Doom order.
 		if (c.buffs['powerOfMany'] !== undefined) {
-			damage = Math.round(damage * powerOfManyDamageFactor(this.talentRank('life_link')));
+			damage = Math.round(damage * powerOfManyDamageFactor(c.buffs['lifeLinkSpellBuff'] !== undefined ? this.talentRank('life_link') : 0));
 		}
 		//This shared blast/bomb/ability path models Char.damage() for non-hero targets;
 		//apply Doom after Aura and before the target-specific curve and shields.
@@ -1930,19 +1932,7 @@ export const panelsSingleUseMethods = {
 		//same pair `attack()` runs (harvest never routes a blast, hence no exemption flag).
 		damage = this.rottingBleedConvert(c, damage, false);
 		damage = this.soiledGrassCut(c, damage);
-		//DKBarrier: the P2 shield pool absorbs before HP (no per-turn regen here - the
-		//`incShield` half of `DKBarrior.act()` has no modeled trigger to hang it on).
-		if (c.kind === 'king' && (c.kingShield ?? 0) > 0) {
-			const absorbed = absorbShield(c.kingShield ?? 0, damage);
-			c.kingShield = absorbed.shield;
-			damage = absorbed.damage;
-		}
-		//DM300.move()/PylonEnergy: Barrier absorbs damage before HP while the boss is charged.
-		if (c.kind === 'dm300' && (c.dmBarrier ?? 0) > 0) {
-			const blocked = Math.min(c.dmBarrier ?? 0, damage);
-			c.dmBarrier = (c.dmBarrier ?? 0) - blocked;
-			damage -= blocked;
-		}
+		//The DKBarrier, a statue's `BlockBuff` and DM-300's PylonEnergy barrier are `ShieldBuff` pools drained by `commitCharacterHp`'s `absorbCreatureShields` below, with every other pool.
 		// Java's `PhantomPiranha.damage()` halves direct bomb/blast damage before HP is changed,
 		// then teleports a surviving fish. These blast callers do not retain a Java `Char` source,
 		// so the source-less random-water branch is the honest port seam.

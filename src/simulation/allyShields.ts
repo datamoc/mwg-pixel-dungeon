@@ -10,6 +10,14 @@ export const BRUTE_RAGE_ALIVE_HP = 1;
 
 /** Per-creature `ShieldBuff` pools a non-hero character can carry. */
 export interface CreatureShields {
+	/** Only the Dwarf King's DKBarrier / DM-300's PylonEnergy barrier read `kind` (their pools live on those bosses alone). */
+	kind?: string;
+	/** `Blocking.BlockBuff`, `shieldUsePriority = 2` (`items/weapon/enchantments/Blocking.java`, tag `v3.3.8`): a statue's short-lived pool, drained first. */
+	blockShield?: number;
+	/** `DwarfKing.DKBarrior` (a `Barrier`, priority 0): the phase-2 shield. */
+	kingShield?: number;
+	/** DM-300's charged `PylonEnergy` barrier (a `Barrier`, priority 0). */
+	dmBarrier?: number;
 	/** `DivineIntervention.DivineShield`, `shieldUsePriority = 1` (tag `v3.3.8`). */
 	divineShield?: number;
 	/** `PowerOfMany.Barrier`, `shieldUsePriority = 0` (tag `v3.3.8`). */
@@ -28,11 +36,28 @@ export interface CreatureShields {
  * Lower-priority pools (`PowerOfMany`'s Barrier, priority 0) belong after DivineShield here.
  */
 export function absorbCreatureShields(creature: CreatureShields, damage: number, ascendedActive: boolean): number {
+	//BlockBuff (priority 2) first. The pool only drains here; its cliff-edge expiry lives with the owner's turn (`monsterAi.ts`).
+	if ((creature.blockShield ?? 0) > 0) {
+		const absorbed = absorbShield(creature.blockShield ?? 0, damage);
+		creature.blockShield = absorbed.shield;
+		damage = absorbed.damage;
+	}
 	if ((creature.divineShield ?? 0) > 0 && ascendedActive) {
 		const absorbed = absorbShield(creature.divineShield ?? 0, damage);
 		creature.divineShield = absorbed.shield;
 		damage = absorbed.damage;
 		if (creature.divineShield <= 0) delete creature.divineShield;
+	}
+	//The priority-0 pools (DKBarrier, DM-300's barrier, PowerOfMany's Barrier, BruteRage) follow in that fixed order; Java ties break on buff-attach order, which this port does not track.
+	if (creature.kind === 'king' && (creature.kingShield ?? 0) > 0) {
+		const absorbed = absorbShield(creature.kingShield ?? 0, damage);
+		creature.kingShield = absorbed.shield;
+		damage = absorbed.damage;
+	}
+	if (creature.kind === 'dm300' && (creature.dmBarrier ?? 0) > 0) {
+		const blocked = Math.min(creature.dmBarrier ?? 0, damage);
+		creature.dmBarrier = (creature.dmBarrier ?? 0) - blocked;
+		damage -= blocked;
 	}
 	if ((creature.powerOfManyBarrier ?? 0) > 0) {
 		const absorbed = absorbShield(creature.powerOfManyBarrier ?? 0, damage);
@@ -75,4 +100,13 @@ export function tickBruteRage(creature: CreatureShields, amount: number): { deta
 		return { detached: false, died: true };
 	}
 	return { detached: false, died: false };
+}
+
+/**
+ * What `absorbCreatureShields` would leave for HP, without touching the creature: the execute checks (`Preparation.canKO`, Combined Lethality) read the HP the hit
+ * actually leaves, i.e. after every shield pool, so they ask this before the real commit.
+ */
+export function shieldedDamagePreview(creature: CreatureShields, damage: number, ascendedActive: boolean): number {
+	const probe: CreatureShields = { ...creature };
+	return absorbCreatureShields(probe, damage, ascendedActive);
 }

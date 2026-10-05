@@ -128,7 +128,7 @@ export function holyWardBlock(subclass: string | undefined): number {
  * pair (HolyIntuition, ShieldOfLight) then the tier-2 row (RecallInscription,
  * Sunray, DivineSense, BlessSpell), each gated on its talent and listed in
  * `getSpellList` order. */
-export type TalentSpellId = 'holyIntuition' | 'shieldOfLight' | 'recallInscription' | 'sunray' | 'divineSense' | 'bless' | 'cleanse' | 'beamingRay';
+export type TalentSpellId = 'holyIntuition' | 'shieldOfLight' | 'recallInscription' | 'sunray' | 'divineSense' | 'bless' | 'cleanse' | 'beamingRay' | 'lifeLink';
 export type SubclassSpellId = 'radiance' | 'holyLance' | 'hallowedGround' | 'mnemonicPrayer' | 'smite' | 'layOnHands' | 'auraOfProtection' | 'wallOfLight' | 'divineIntervention' | 'judgement' | 'flash';
 
 /** `HolyIntuition.chargeUse()`: `4 - points` (3 at rank 1, 2 at rank 2). */
@@ -246,6 +246,12 @@ export function flashRange(talentRank: number): number {
  * `BeamingRayBoost` window carrying the target id.
  */
 export const BEAMING_RAY_COST = 1;
+/** `LifeLinkSpell.chargeUse()` (tag `v3.3.8`): flat 2. */
+export const LIFE_LINK_COST = 2;
+/** `LifeLinkSpell.onCast()`: both `LifeLink` buffs and the `LifeLinkSpellBuff` last `round(6.67 + 3.33*points)` turns (10 / 13 / 17 / 20). */
+export function lifeLinkDuration(talentRank: number): number {
+	return Math.round(6.67 + 3.33 * talentRank);
+}
 export const BEAMING_RAY_BOOST_TURNS = 10;
 export function beamingRayRange(talentRank: number): number {
 	return 4 * Math.max(0, talentRank);
@@ -395,8 +401,7 @@ export function auraProtectedDamage(damage: number, talentRank: number, active: 
 /** `Armor.Glyph.genericProcChanceMultiplier()`'s aura term (`Armor.java` 821-831,
  * tag `v3.3.8`): defend-side procs add `0.25 + 0.25*points` for a same-alignment
  * defender near an active aura. Java also accepts a `LifeLinkSpellBuff` on the
- * defender in place of proximity; this port has no LifeLink buff at all, so that
- * alternative is vacuous rather than omitted. */
+ * defender in place of proximity; callers fold that into `withinAuraRange`. */
 export function auraProcBonus(talentRank: number, active: boolean, sameAlignment: boolean, withinAuraRange: boolean): number {
 	if (!active || !sameAlignment || !withinAuraRange) return 0;
 	return 0.25 + 0.25 * Math.max(0, Math.min(3, talentRank));

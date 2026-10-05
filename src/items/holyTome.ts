@@ -1,6 +1,6 @@
 import type { Actors } from 'mwg';
 import type { Creature, Step } from '../combat';
-import { AURA_COST, BLESS_COST, CLEANSE_COST, DIVINE_INTERVENTION_COST, DIVINE_SENSE_COST, HALLOWED_GROUND_COST, HOLY_LANCE_COST, BEAMING_RAY_COST, JUDGEMENT_COST, LAY_ON_HANDS_COST, PRAYER_COST, RADIANCE_COST, SHIELD_OF_LIGHT_COST, SMITE_COST, SUNRAY_COST, TOME_SPELL_COST, WALL_OF_LIGHT_COST, flashCost, guidingLightCost, holyIntuitionCost, recallInscriptionCost, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../simulation/clericSpells';
+import { AURA_COST, BLESS_COST, CLEANSE_COST, DIVINE_INTERVENTION_COST, DIVINE_SENSE_COST, HALLOWED_GROUND_COST, HOLY_LANCE_COST, BEAMING_RAY_COST, LIFE_LINK_COST, JUDGEMENT_COST, LAY_ON_HANDS_COST, PRAYER_COST, RADIANCE_COST, SHIELD_OF_LIGHT_COST, SMITE_COST, SUNRAY_COST, TOME_SPELL_COST, WALL_OF_LIGHT_COST, flashCost, guidingLightCost, holyIntuitionCost, recallInscriptionCost, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../simulation/clericSpells';
 
 /** The `HolyTome` fields the cast flows read and write on the bag entry. */
 export interface TomeBagItem {
@@ -32,7 +32,7 @@ export function tomeSpellKey(spell: TomeSpellId | TalentSpellId | SubclassSpellI
 		: spell === 'radiance' ? 'radiance' : spell === 'holyLance' ? 'holylance'
 		: spell === 'mnemonicPrayer' ? 'mnemonicprayer' : spell === 'smite' ? 'smite'
 		: spell === 'layOnHands' ? 'layonhands' : spell === 'hallowedGround' ? 'hallowedground'
-		: spell === 'wallOfLight' ? 'walloflight' : spell === 'divineIntervention' ? 'divineintervention' : spell === 'judgement' ? 'judgement' : spell === 'flash' ? 'flash' : spell === 'beamingRay' ? 'beamingray' : 'auraofprotection';
+		: spell === 'wallOfLight' ? 'walloflight' : spell === 'divineIntervention' ? 'divineintervention' : spell === 'judgement' ? 'judgement' : spell === 'flash' ? 'flash' : spell === 'beamingRay' ? 'beamingray' : spell === 'lifeLink' ? 'lifelink' : 'auraofprotection';
 }
 
 /**
@@ -61,6 +61,7 @@ export function tomePickerCost(spell: TomeSpellId | TalentSpellId | SubclassSpel
 	if (spell === 'judgement') return JUDGEMENT_COST;
 	if (spell === 'flash') return flashCost(0);
 if (spell === 'beamingRay') return BEAMING_RAY_COST;
+	if (spell === 'lifeLink') return LIFE_LINK_COST;
 	return TOME_SPELL_COST[spell];
 }
 
@@ -159,6 +160,8 @@ export interface HolyTomeContext {
 	resolveFlash(cell: Step, instanceId?: string): void;
 	/** Scene-side BeamingRay resolution (ally teleport + boost, turn, charge). */
 	resolveBeamingRay(cell: Step, instanceId?: string): void;
+	/** Scene-side LifeLinkSpell resolution (both links + the ally's protection buff, turn, charge). */
+	resolveLifeLink(instanceId?: string): void;
 	say(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;
 	t(key: string, params?: Record<string, string | number>): string;
 }
@@ -225,6 +228,8 @@ export function useHolyTomeFlow(ctx: HolyTomeContext, instanceId?: string): void
 	if (ctx.ascendedActive() && ctx.talentRank('judgement') > 0) rows.push({ spell: 'judgement', affordable: charge >= JUDGEMENT_COST });
 	if (ctx.ascendedActive() && ctx.talentRank('flash') > 0) rows.push({ spell: 'flash', affordable: charge >= flashCost(ctx.ascendedFlashCasts()) });
 if (ctx.talentRank('beaming_ray') > 0) rows.push({ spell: 'beamingRay', affordable: charge >= BEAMING_RAY_COST });
+	//`LifeLinkSpell.canCast()` also needs a live powered ally (Java's stasis ally is unported); the row shows regardless and refuses at cast time.
+	if (ctx.talentRank('life_link') > 0) rows.push({ spell: 'lifeLink', affordable: charge >= LIFE_LINK_COST });
 	ctx.openSpellPicker(rows, (spell) => {
 		if (spell === 'guidingLight') castGuidingLightFlow(ctx, instanceId);
 		else if (spell === 'holyIntuition') castHolyIntuitionFlow(ctx, instanceId);
@@ -246,6 +251,7 @@ if (ctx.talentRank('beaming_ray') > 0) rows.push({ spell: 'beamingRay', affordab
 		else if (spell === 'judgement') castJudgementFlow(ctx, instanceId);
 		else if (spell === 'flash') castFlashFlow(ctx, instanceId);
 else if (spell === 'beamingRay') castBeamingRayFlow(ctx, instanceId);
+		else if (spell === 'lifeLink') castLifeLinkFlow(ctx, instanceId);
 		else ctx.castHolyBuff(spell, instanceId);
 	});
 }
@@ -448,6 +454,21 @@ export function castBeamingRayFlow(ctx: HolyTomeContext, instanceId?: string): v
 		return;
 	}
 	ctx.beginSpellAim((cell) => ctx.resolveBeamingRay(cell, instanceId), ctx.levelSpan());
+}
+
+/**
+ * `LifeLinkSpell.canCast()`/`onCast()` (tag `v3.3.8`): the talent, a live powered ally (Java also accepts a stasis ally - the Stasis spell is unported) and the
+ * 2-charge purse re-check, then the instant cast (`resolveLifeLink`).
+ */
+export function castLifeLinkFlow(ctx: HolyTomeContext, instanceId?: string): void {
+	const tome = findHolyTome(ctx.bag, instanceId);
+	if (!tome) return;
+	if (ctx.talentRank('life_link') <= 0 || !ctx.poweredAlly()
+		|| tomeCastGate(tome.cursed === true, ctx.magicImmune, tome.charge ?? tomeChargeCap(tome.level ?? 0), LIFE_LINK_COST) !== 'ok') {
+		ctx.say(ctx.t('port.log.tomenospell'), 'negative');
+		return;
+	}
+	ctx.resolveLifeLink(instanceId);
 }
 
 /**

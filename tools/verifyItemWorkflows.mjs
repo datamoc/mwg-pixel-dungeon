@@ -2379,7 +2379,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 			satiatedSpells: 9999, shieldOfLight: 5, divineSense: 50, recallUsed: 10,
 			sunrayUsed: 9999, sunrayRecent: 4, cleanseImmunity: 5,
 			scrollEmpower: 9999, rejuvenatingStepsCooldown: 10, rejuvenatingStepsFurrow: 9999,
-			burningActed: 9999, oozeActed: 9999, beamingRayBoost: 10,
+			burningActed: 9999, oozeActed: 9999, beamingRayBoost: 10, lifeLink: 10, lifeLinkSpellBuff: 10,
 			//`HolyLance.LanceCooldown` 30, `AuraOfProtection.AuraBuff.DURATION` 20 and
 			//`GuidingLight.GuidingLightPriestCooldown` 50 are all real Java `FlavourBuff`
 			//DURATIONs; `Smite.SmiteTracker` 1 only satisfies the table's shape (a

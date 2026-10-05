@@ -19,7 +19,6 @@ import { potPickedUp } from './shatteredPot';
 import { noteHeroTarget, trinketLevelOf } from './trinkets';
 import { newtVisionMultiplier } from '../../simulation/trinkets';
 import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
-import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { dm300ChargeEndTurns, dm300PylonsFinished, dm300PylonEnergySeeds } from '../../simulation/dm300Boss';
 import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProcChance, chillingProcChance, dazzlingProcChance, elasticProcChance, explosiveFuseWear, holyWeaponHitDamage, kineticOverkillStore, luckyProcChance, shockingProcChance, spiritBladesFires, vampiricHealChance, waywardProcChance } from '../../simulation/attackWeaponAffixes';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
@@ -468,11 +467,8 @@ export const combatResolutionMethods: Record<string, any> = {
 		damage = glyphOutcome.damage;
 		//Hit cue, Gladiator combo stand-in, rogue surprise, Corrupting conversion and the illuminated consume (with Searing Light): see `openLandedHit`.
 		damage = this.openLandedHit(attacker, defender, gearAttacker, surprise, damage);
-		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging,
-		//`DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) applies here, at Java's point: after
-		//the attacker's multipliers and procs, before shields and HP. One call rather than four
-		//inline blocks, and the `Pylon` curve is now in the same place as the rest instead of
-		//above the multiplier chain where it under-reduced every charged-pylon hit.
+		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging, `DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) now runs in
+		//`applyBossSoaks`, after the attacker's multipliers and procs and in the same sequence `applyCharacterDamage` uses (R001).
 		//`FishingSpear.proc()` (`FishingSpear.java`, tag `v3.3.8`) raises damage after defense
 		//has already subtracted the target's `drRoll()` and after Hero/Talent attack procs, but
 		//before `enemy.damage()` runs defender-side reductions. The former range-minimum patch
@@ -488,8 +484,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//alignment enum, so hero/ally/NPC flags are its ALLY alignment; Chebyshev range is the
 		//documented stand-in for Java's path distance on this compact terrain model.
 		damage = this.auraProtectedDamage(defender, damage);
-		damage = applyDefenderDamageCurves(defender.kind, damage, { beamCharged: defender.beamCharged === true });
-		damage = this.gnollMineDamageTaken(defender, damage);
+		//The defender curves (`Pylon`/`Eye`/`DemonSpawner`/`Slime`) and the sapper quarter run in `applyBossSoaks`, in `applyCharacterDamage`'s order (R001).
 		//The 41st matrix (Goo/Tengu kits) removed a shake here: it cited
 		//`Goo.damage()` 162-164 for shaking when a pumped Goo is hit, but no such
 		//code exists there - Java's only pump shake is in `Goo.attackProc()`, on a
@@ -571,7 +566,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * `genericProcMultiplier()`. */
 	armorProcMultiplier(this: DungeonScene, defender: Creature): number {
 		const sameAlignment = defender.isHero === true || defender.isAlly === true || defender.isNPC === true;
-		const withinRange = Roguelike.chebyshevDistance(defender, this.hero) <= 2;
+		const withinRange = Roguelike.chebyshevDistance(defender, this.hero) <= 2 || defender.buffs['lifeLinkSpellBuff'] !== undefined;
 		//Armor.Glyph.genericProcChanceMultiplier() uses Arcana plus Aura only; Java's
 		//Weapon.Enchantment twin alone adds the Berserk/EnragedCatalyst term.
 		const arcana = defender.allyKind === 'ghost' || defender.allyKind === 'shadowClone'
@@ -1211,7 +1206,8 @@ export const combatResolutionMethods: Record<string, any> = {
 	/** Shared `AuraOfProtection.AuraBuff` incoming-damage gate for scene-owned damage seams. */
 	auraProtectedDamage(this: DungeonScene, target: Creature, damage: number): number {
 		const sameAlignment = target.isHero === true || target.isAlly === true || target.isNPC === true;
-		const withinRange = Roguelike.chebyshevDistance(target, this.hero) <= 2;
+		//`Char.damage()`/`attack()`: `distance <= 2 || buff(LifeLinkSpellBuff.class) != null`.
+		const withinRange = Roguelike.chebyshevDistance(target, this.hero) <= 2 || target.buffs['lifeLinkSpellBuff'] !== undefined;
 		return auraProtectedDamage(damage, this.talentRank('aura_of_protection'),
 			this.hero.buffs['auraProtection'] !== undefined, sameAlignment, withinRange);
 	},
