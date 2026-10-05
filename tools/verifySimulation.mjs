@@ -261,7 +261,20 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		const collapse = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
 		assert.ok(/!target\.flying/.test(collapse), 'pitfall collapse still skips flyers');
 	});
-	check('Health well satiates like Java instead of force-feeding hunger', () => {
+	check('mob trap seam: GrimTrap halved for BOSS steppers, sheep hard-press secrets, spent tile redraws (R071)', () => {
+			//Source pins on the mob seam (`Char.java` 1364 `Property.BOSS` lists `GrimTrap.class`;
+			//`Level.occupyCell()` hard-presses for `Hero || Sheep`; `Trap.trigger()` plays TRAP + discovers).
+			const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+			const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature): void {');
+			const body = traps.slice(start, traps.indexOf('applyTrapBlast(this: DungeonScene'));
+			assert.ok(body.includes("sourceClassResistHalf: BOSS_KINDS.has(monster.kind as AnyMonsterId)"), 'grim halves for boss kinds');
+			assert.ok(/isSecret\(monster\.x, monster\.y\)\) \{\s*\n\s*if \(monster\.allyKind !== 'sheep'\) return;/.test(body), 'only a sheep may press a secret trap');
+			assert.ok(body.includes("runState.audio.cue('trap'") && body.includes("setLayerData('features'"), 'sound + redraw');
+			//The halving itself is the shared dispatch's one `Math.round(damage * 0.5)`.
+			const dispatch = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
+			assert.ok(dispatch.includes('if (options.sourceClassResistHalf) damage = Math.round(damage * 0.5);'), 'dispatch applies the halve');
+		});
+		check('Health well satiates like Java instead of force-feeding hunger', () => {
 		//`WaterOfHealth.affectHero()` (tag `v3.3.8`) runs `buff(Hunger).satisfy(STARVING)`,
 		//i.e. hunger minus 450 floored at zero - never a jump toward HUNGRY.
 		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
