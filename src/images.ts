@@ -8,6 +8,9 @@ import effectsUrl from './assets/effects.png';
 import terrainFeaturesUrl from './assets/terrain_features.png';
 // `levels/MiningLevel.BorderDarken`'s exact 4-tile custom atlas.
 import cavesQuestUrl from './assets/caves_quest.png';
+// `AmbitiousImpRoom.QuestEntrance`/`EntranceBarrier` (`Assets.Environment.CITY_QUEST`), byte-for-byte
+// `environment/custom_tiles/city_quest.png` from tag `v3.3.8`.
+import cityQuestUrl from './assets/city_quest.png';
 import visualGridUrl from './assets/visual_grid.png';
 // `Assets.Environment.TILES_CAVES_CRYSTAL`/`TILES_CAVES_GNOLL` (`MiningLevel.tilesTex()`), byte-for-byte
 // from tag `v3.3.8`. They follow v3.3.8's sheet layout, not the v2.1.4 one `tiles_caves.png` does, so
@@ -185,6 +188,7 @@ const MWL_ASSET_URLS: Readonly<Record<string, string>> = {
 	'assets/banner_game_over.png': bannerGameOverUrl,
 	'assets/banners.png': bannersUrl,
 	'assets/caves_quest.png': cavesQuestUrl,
+	'assets/city_quest.png': cityQuestUrl,
 	'assets/visual_grid.png': visualGridUrl,
 	'assets/cleric.png': clericUrl,
 	'assets/duelist.png': duelistUrl,
@@ -415,6 +419,7 @@ export interface SpdSprites {
 	effects: Texture;
 	terrainFeatures: Texture;
 	cavesQuest: Texture;
+	cityQuest: Texture;
 	/** `environment/visual_grid.png` (`GridTileMap`, v3.3.8, byte-for-byte): 4x4 frames of 16px. */
 	visualGrid: Texture;
 	cavesCrystal: Texture;
@@ -625,6 +630,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		effects,
 		terrainFeatures,
 		cavesQuest,
+		cityQuest,
 		visualGrid,
 		cavesCrystal,
 		cavesGnoll,
@@ -748,6 +754,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		loadImage(effectsUrl),
 		loadImage(terrainFeaturesUrl),
 		loadImage(cavesQuestUrl),
+		loadImage(cityQuestUrl),
 		loadImage(visualGridUrl),
 		loadImage(cavesCrystalUrl),
 		loadImage(cavesGnollUrl),
@@ -874,6 +881,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		effects: Texture.from(effects),
 		terrainFeatures: Texture.from(terrainFeatures),
 		cavesQuest: Texture.from(cavesQuest),
+		cityQuest: Texture.from(cityQuest),
 		visualGrid: Texture.from(visualGrid),
 		cavesCrystal: Texture.from(cavesCrystal),
 		cavesGnoll: Texture.from(cavesGnoll),

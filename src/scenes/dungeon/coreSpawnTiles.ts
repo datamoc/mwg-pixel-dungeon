@@ -1,4 +1,5 @@
-import { branchFloorKey } from '../../branches';
+import { branchAt, branchFloorKey } from '../../branches';
+import { buildImpShrineTiles } from './impShrineTiles';
 import { passiveIdGainExperience } from './passiveId';
 import type { DungeonScene } from '../dungeonScene';
 import { fallenItemStore } from './fallenItems';
@@ -1388,6 +1389,8 @@ export const coreSpawnTilesMethods = {
 		this.mineOverhangs = null;
 		this.branchQuestEntrance?.destroy();
 		this.branchQuestEntrance = null;
+		this.impBarrier?.destroy();
+		this.impBarrier = null;
 		this.demonSpawnerFloor?.destroy();
 		this.demonSpawnerFloor = null;
 		this.wellRipples?.destroy({ children: true });
@@ -1702,7 +1705,9 @@ export const coreSpawnTilesMethods = {
 				this.refreshMineTiles();
 			}
 		}
-		if (!this.inBranch && this.portedBranchExitCells.size > 0) {
+		if (!this.inBranch && this.portedBranchExitCells.size > 0 && branchAt(this.depth)?.kind === 'vault') {
+			buildImpShrineTiles(this);
+		} else if (!this.inBranch && this.portedBranchExitCells.size > 0) {
 			// BlacksmithRoom.QuestEntrance is a one-cell CustomTilemap using atlas tile 0.
 			const quest = new Array(this.level.cellCount).fill(-1);
 			for (const cell of this.portedBranchExitCells) quest[cell] = 0;
@@ -1938,7 +1943,6 @@ export const coreSpawnTilesMethods = {
 				this.maybeSpawnShopkeeper();
 				this.maybeSpawnBlacksmith();
 			}
-			this.maybeSpawnImp();
 			if (!ported) this.maybeSpawnDemonSpawner();
 			if (!this.inBranch) this.placeGroundItems();
 		}

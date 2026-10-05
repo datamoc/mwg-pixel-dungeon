@@ -433,6 +433,8 @@ function canPlaceWaterAt(r: Room, x: number, y: number): boolean {
 	if (r.kind === 'secret' && r.secretKind === 'runestone') return false;
 	// DemonSpawnerRoom.canPlaceWater() always false.
 	if (r.kind === 'special' && r.specialKind === 'demonSpawner') return false;
+	// AmbitiousImpRoom.canPlaceWater(): only at least 3 cells from the centre (keeps the shrine dry).
+	if (r.kind === 'special' && r.specialKind === 'ambitiousImp') return farFromImpCentre(r, x, y);
 	return true;
 }
 function canPlaceGrassAt(r: Room, x: number, y: number): boolean {
@@ -448,7 +450,15 @@ function canPlaceGrassAt(r: Room, x: number, y: number): boolean {
 	if (r.kind === 'special' && (r.specialKind === 'pit' || r.specialKind === 'magicalFire' || r.specialKind === 'demonSpawner')) return false;
 	// SecretRunestoneRoom.canPlaceGrass() always false, same reason as canPlaceWater above.
 	if (r.kind === 'secret' && r.secretKind === 'runestone') return false;
+	// AmbitiousImpRoom.canPlaceGrass(): same at-least-3-from-the-centre rule as water.
+	if (r.kind === 'special' && r.specialKind === 'ambitiousImp') return farFromImpCentre(r, x, y);
 	return true;
+}
+
+/** AmbitiousImpRoom's shared water/grass gate: Point.distance(p, center()) >= 3 (Euclidean; a 9x9 room's centre draws no RNG). */
+function farFromImpCentre(r: Room, x: number, y: number): boolean {
+	const c = r.center();
+	return Math.hypot(x - c.x, y - c.y) >= 3;
 }
 
 /**
@@ -467,6 +477,8 @@ function canPlaceTrapAt(r: Room, x: number, y: number, depth: number): boolean {
 	if (r.kind === 'special' && r.specialKind === 'pit') return false;
 	// DemonSpawnerRoom.canPlaceTrap(): always false.
 	if (r.kind === 'special' && r.specialKind === 'demonSpawner') return false;
+	// AmbitiousImpRoom.canPlaceTrap(): always false.
+	if (r.kind === 'special' && r.specialKind === 'ambitiousImp') return false;
 	// SecretHoardRoom.canPlaceTrap(): always false.
 	if (r.kind === 'secret' && r.secretKind === 'hoard') return false;
 	return true;

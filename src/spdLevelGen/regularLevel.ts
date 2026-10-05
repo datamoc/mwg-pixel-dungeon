@@ -18,6 +18,7 @@ import { createSpecialRoom, initSpecialRoomFloor } from './rooms/special/registr
 import { createSecretRoom, secretsForFloor } from './rooms/secret/registry';
 import { wandmakerSpawnRoom } from './wandmaker';
 import { blacksmithSpawnRooms } from './blacksmith';
+import { impSpawnRooms } from './imp';
 import { randomGooBossKind } from './rooms/sewerBoss/gooBossRoom';
 
 /**
@@ -178,6 +179,9 @@ function initRooms(depth: number, feelingLarge: boolean, feelingSecrets: boolean
 	// paint() also builds a `QuestEntrance`/`LevelTransition` to a separate `MiningLevel` branch;
 	// both are carried through the live bridge after the room-graph roll and room painting.
 	if (region === 'caves') return blacksmithSpawnRooms(rooms, depth);
+
+	// `CityLevel.initRooms()` is `return Imp.Quest.spawn(super.initRooms())` - same append-last shape.
+	if (region === 'city') return impSpawnRooms(rooms, depth);
 
 	// `HallsLevel.initRooms()` is `rooms.add(new DemonSpawnerRoom()); return rooms;` -
 	// unconditional, unlike Blacksmith's roll-gated forge above: every Halls floor gets one, no

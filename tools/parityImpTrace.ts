@@ -13,8 +13,8 @@
  * state), the spawn gates, the alternative roll, then the reward loop (`RING`
  * class pick on the deck substream, `Int(3)` [+ `Int(5)`] level, `Float() < 0.3`
  * curse test, draw-free `upgrade(2)`, reroll while cursed). Stream-position parity
- * with mid-run creation is explicitly out of scope (the port places the Imp shop
- * at scene level while Java rolls inside `spawn()`); what is compared is the
+ * with mid-run creation is out of scope here (`imp.ts` now rolls inside `initRooms()` like
+ * Java, but this driver replays the draws without a level); what is compared is the
  * decision logic draw-for-draw, the same shape as the ghost stage.
  *
  * A Java-side room placement is deliberately not walked: its draws depend on level

@@ -52,6 +52,13 @@
         image: "assets/caves_quest.png",
       },
       {
+        // `AmbitiousImpRoom.QuestEntrance`/`EntranceBarrier` (`Assets.Environment.CITY_QUEST`).
+        tag: "object",
+        id: "asset-city-quest",
+        name: "city-quest",
+        image: "assets/city_quest.png",
+      },
+      {
         tag: "object",
         id: "asset-halls-special",
         name: "halls-special",
