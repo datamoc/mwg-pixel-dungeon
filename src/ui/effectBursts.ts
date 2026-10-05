@@ -273,6 +273,50 @@ export interface PourAuraScene {
 	gooPumpWarnCells?: (creature: Creature) => RemoteAuraCell[] | undefined;
 	/** Leaf-range cells for a Lotus ally (`simulation/pourAuras.ts`'s `lotusLeafCells`); absent (or returning undefined) means no remote emitters. */
 	lotusLeafCells?: (creature: Creature) => RemoteAuraCell[] | undefined;
+	/** Boss-bar bleed latch and chrome (`BossHealthBar.blood`); absent in headless callers, which then get no bar emitter. */
+	bossBleeding?: boolean;
+	bossChrome?: Container;
+	bossNameLabel?: Container;
+	stage?: Container;
+}
+
+const bossBloodByScene = new WeakMap<object, ParticleEmitter>();
+
+/**
+ * `BossHealthBar.blood` (`ui/BossHealthBar.java` 127-132 and 197-203, tag `v3.3.8`): a `BloodParticle.FACTORY`
+ * pour at interval 0.3 s over the 6x6 skull while `bleeding`. `BloodParticle`: tint 0xCC0000, life 0.8,
+ * size 4 shrinking, `acc` +40 px/s^2, speed 0, `am = p > 0.6 ? (1 - p) * 2.5 : 1` with `p = left / lifespan`
+ * (so the fade-in is over the first 0.32 s: `t = 1 - p`, `am = t < 0.4 ? t * 2.5 : 1`). The chrome is drawn at 2x
+ * here, so size, gravity and spawn box are doubled. Stand-in: the skull is the chrome's own baked-in pixels
+ * (it is not a separate `Image` that can be tinted), so Java's `skull.tint(0xcc0000, 0.6)` is reproduced by the bar and label tint.
+ */
+function syncBossBlood(scene: PourAuraScene, dt: number): void {
+	const chrome = scene.bossChrome;
+	const stage = scene.stage;
+	if (!chrome || !stage) return;
+	let emitter = bossBloodByScene.get(scene);
+	const on = scene.bossBleeding === true && chrome.visible;
+	if (!emitter) {
+		if (!on) return;
+		const scale = chrome.scale.x;
+		emitter = new ParticleEmitter({
+			texture: Texture.WHITE, max: 12, rate: 1 / 0.3, life: 0.8, speed: 0,
+			gravity: { x: 0, y: 40 * scale }, scale: [4 * scale, 0] as [number, number],
+			alpha: (t: number) => (t < 0.4 ? t * 2.5 : 1), tint: 0xcc0000,
+			spawn: { shape: 'rect', width: 6 * scale, height: 6 * scale },
+		});
+		const label = scene.bossNameLabel;
+		const at = label && label.parent === stage ? stage.getChildIndex(label) + 1 : stage.children.length;
+		stage.addChildAt(emitter, at);
+		bossBloodByScene.set(scene, emitter);
+		emitter.start();
+	}
+	const scale = chrome.scale.x;
+	emitter.position.set(chrome.x + 5 * scale, chrome.y + 5 * scale);
+	//`blood.on = bleeding`: switching off stops emission, live drops finish falling (Java's emitter keeps updating).
+	if (on) emitter.start(); else emitter.stop();
+	emitter.visible = chrome.visible;
+	if (dt > 0) emitter.update(dt);
 }
 
 /**
@@ -287,6 +331,7 @@ export function syncPourAuras(scene: PourAuraScene, dt = 0): void {
 		live = new Map();
 		aurasByScene.set(scene, live);
 	}
+	syncBossBlood(scene, dt);
 	const warnSpec = gooWarnPourSpec();
 	const leafSpec = lotusLeafPourSpec();
 	const seen = new Set<unknown>();
