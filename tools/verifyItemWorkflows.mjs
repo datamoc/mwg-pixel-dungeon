@@ -5740,6 +5740,16 @@ function upgradeGearDrive(overrides = {}) {
 	assert.ok(wlost.said.some((l) => l.includes('weapon.incompatible')), 'with the weapon incompatible line');
 	const wkept = upgradeGearDrive({ weaponLevel: 4, armorLevel: 5, weaponAffix: 'enchantB', rolls: [9.9] });
 	assert.equal(wkept.state.weaponAffix, 'enchantB', 'a high roll keeps the weapon enchant');
+	//`Armor.upgrade()` lossChanceStart (+1+points for a NON-Warrior holding Runic Transference, i.e. metamorphed).
+	const rtMageSafe = upgradeGearDrive({ heroClass: 'mage', weaponLevel: 9, armorLevel: 5, armorGlyph: 'glyphA', ranks: { runic_transference: 1 }, rolls: [] });
+	assert.equal(rtMageSafe.state.armorGlyph, 'glyphA', 'metamorphed Runic Transference 1: no loss roll at +5 (floor 6)');
+	assert.deepEqual(rtMageSafe.rolls, [], 'no roll consumed below the raised floor');
+	const rtMageRolls = upgradeGearDrive({ heroClass: 'mage', weaponLevel: 9, armorLevel: 6, armorGlyph: 'glyphA', ranks: { runic_transference: 1 }, rolls: [0.0] });
+	assert.equal(rtMageRolls.state.armorGlyph, null, 'at the floor the roll runs and can still lose the glyph');
+	const rtMage2 = upgradeGearDrive({ heroClass: 'mage', weaponLevel: 9, armorLevel: 6, armorGlyph: 'glyphA', ranks: { runic_transference: 2 }, rolls: [] });
+	assert.equal(rtMage2.state.armorGlyph, 'glyphA', 'rank 2: floor 7, so +6 is safe');
+	const rtWarrior = upgradeGearDrive({ heroClass: 'warrior', weaponLevel: 9, armorLevel: 5, armorGlyph: 'glyphA', ranks: { runic_transference: 2 }, rolls: [0.0] });
+	assert.equal(rtWarrior.state.armorGlyph, null, 'a Warrior keeps the plain floor of 4 (the talent acts through the seal instead)');
 	const hardLow = upgradeGearDrive({ weaponLevel: 5, armorLevel: 5, weaponAffix: 'enchantA', weaponHardened: true, rolls: [] });
 	assert.equal(hardLow.state.weaponHardened, true, 'hardening below +6 rolls nothing');
 	assert.deepEqual(hardLow.rolls, [], 'the queue stays full');
