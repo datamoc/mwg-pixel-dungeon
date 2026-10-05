@@ -2406,7 +2406,20 @@ export const inventoryQuickslotMethods = {
 			//`StoneOfFlock`: every sheep gets `initialize(8)`.
 			spawnSheep: (at) => this.spawnSheep(at, 8),
 			beginAiming: this.beginAiming.bind(this),
-			openAugmentChoice: () => { this.augmentChoiceOpen = true; this.talentOpen = true; this.refreshTalentPanel(); },
+			openAugmentChoice: (target) => { this.augmentTarget = target ?? null; this.augmentChoiceOpen = true; this.talentOpen = true; this.refreshTalentPanel(); },
+			//A Huntress's three augmentable items (R051): `SpiritBow` is a `Weapon` of its own in Java, so `ScrollOfEnchantment.enchantable`
+			//accepts it next to the wielded melee weapon and the worn armor. The equipped weapon/armor are slot state here (the starting
+			//ones are not bag entries at all), so they are offered as entries named by their slot ids.
+			huntressAugmentEntries: () => {
+				if (this.heroClass !== 'huntress') return null;
+				const bow = this.bag.find('spiritBow');
+				if (!bow) return null;
+				return [
+					{ id: bow.id, instanceId: bow.instanceId, quantity: 1, identified: true, label: t('items.weapon.spiritbow.name') },
+					{ id: this.weaponId, instanceId: this.weaponInstanceId, quantity: 1, identified: true, frame: this.weaponId === 'startingWeapon' ? MWL_STARTING_WEAPON_FRAMES[this.heroClass] : this.bagItemFrame('weaponReward') },
+					{ id: this.armorId, instanceId: this.armorInstanceId, quantity: 1, identified: true },
+				];
+			},
 			moveHero: (target) => this.moveTo(this.hero, target),
 			playTeleportAppear: (from, to, entity) => this.playTeleportAppear(from, to, entity),
 			revealClairvoyance: (center, distance) => {

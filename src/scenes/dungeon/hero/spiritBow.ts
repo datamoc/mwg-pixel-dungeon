@@ -137,6 +137,12 @@ export const spiritBowMethods = {
 
 	/** Drops a mark whose target is gone and mirrors the rest onto the toolbar's contextual button. */
 	sniperMarkSync(this: DungeonScene): void {
+		//A mark read back from a save names its target by cell (ids are re-minted on load): bind it to whoever stands there now.
+		const saved = this.sniperMark?.cell;
+		if (this.sniperMark && saved && !this.sniperMarkTarget()) {
+			const rebound = this.creatures.find((c) => !c.isHero && c.hp > 0 && c.x === saved.x && c.y === saved.y);
+			this.sniperMark = rebound ? { object: rebound.id, bonus: this.sniperMark.bonus, turns: this.sniperMark.turns } : null;
+		}
 		if (this.sniperMark && !this.sniperMarkTarget()) this.sniperMark = null;
 		if (this.actionBar?.setSniperMark(this.sniperMarkButtonLabel())) {
 			this.positionInterface(Game.current.width, Game.current.height);

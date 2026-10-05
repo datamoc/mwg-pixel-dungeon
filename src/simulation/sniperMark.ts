@@ -15,6 +15,11 @@ export interface SniperMark {
 	bonus: number;
 	/** Turns left; a `FlavourBuff` detaches when its duration runs out. */
 	turns: number;
+	/**
+	 * Set only on a mark read back from a save: creature ids are re-minted when a run loads, so the saved target is found again by the cell
+	 * it stood on (`sniperMarkSync` rebinds `object` and clears this). Java saves the actor id, which survives a bundle round trip.
+	 */
+	cell?: { x: number; y: number };
 }
 
 /**

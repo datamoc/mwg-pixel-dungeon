@@ -1317,6 +1317,8 @@ export class DungeonScene extends Scene2D {
 	/** StoneOfAugmentation.onItemSelected(): reuses the same choice-panel mechanism as the
 	 * level-up armor-ability/subclass windows, but item-use-triggered instead of level-triggered. */
 	augmentChoiceOpen = false;
+	/** Which item a Huntress picked for `StoneOfAugmentation` (R051); `null` is the other classes' combined weapon+armor list. */
+	augmentTarget: 'bow' | 'weapon' | 'armor' | null = null;
 	/** Generic item-picker panel (`windows/WndBag.ItemSelector`): a title, one row per eligible
 	 * bag entry, and a cancel row. First consumer is ScrollOfTransmutation (its real
 	 * `InventoryScroll.itemSelector`); built generic so the other picker-blocked uses
