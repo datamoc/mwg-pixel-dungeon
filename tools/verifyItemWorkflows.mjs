@@ -3372,7 +3372,7 @@ function beaconDrive(overrides = {}, pickScript = [0]) {
 	const ctx = {
 		depth: 5,
 		heroPos: { x: 5, y: 5 },
-		miningBranchActive: false,
+		inBranch: false,
 		beaconOf: () => beacon,
 		beaconTitle: () => 'beacon',
 		openPicker: (title, entries, onPick) => { log.push(`picker:${entries.map((e) => e.instanceId).join(',')}`); onPick(entries[picks.shift() ?? 0]); },
@@ -3487,8 +3487,8 @@ function beaconDrive(overrides = {}, pickScript = [0]) {
 	const walled = beaconDrive(
 		{ beacon: { level: 0, charge: 10, returnDepth: 5, returnPos: 22, returnX: 2, returnY: 2 }, passable: () => false }, [2]);
 	assert.ok(walled.log.some((l) => l.includes('no_tele')), 'a blocked anchor refuses');
-	assert.ok(beaconTeleportBlocked({ isBossDepth: () => true, miningBranchActive: false, hasAmulet: () => false }), 'boss depths block');
-	assert.ok(!beaconTeleportBlocked({ isBossDepth: () => false, miningBranchActive: false, hasAmulet: () => false }), 'open floors do not');
+	assert.ok(beaconTeleportBlocked({ isBossDepth: () => true, inBranch: false, hasAmulet: () => false }), 'boss depths block');
+	assert.ok(!beaconTeleportBlocked({ isBossDepth: () => false, inBranch: false, hasAmulet: () => false }), 'open floors do not');
 	const heroCtx = { heroPos: { x: 5, y: 5 }, creatureAt: () => null };
 	assert.ok(!beaconAdjacentEnemy(heroCtx), 'empty neighbours pass');
 	assert.ok(beaconAdjacentEnemy({ heroPos: { x: 5, y: 5 }, creatureAt: (x, y) => (x === 6 && y === 5 ? { kind: 'rat' } : null) }), 'a hostile neighbour blocks');

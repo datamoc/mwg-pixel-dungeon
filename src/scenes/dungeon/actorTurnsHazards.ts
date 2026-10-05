@@ -307,7 +307,7 @@ export const actorTurnsHazardsMethods = {
 			if (this.miningBranchActive && this.miningBranchEntrance
 				&& target.x === this.miningBranchEntrance.x && target.y === this.miningBranchEntrance.y) {
 				this.tryLeaveMiningBranch();
-			} else if (!this.miningBranchActive && this.portedBranchExitCells.has(this.level.index(target.x, target.y))) {
+			} else if (!this.inBranch && this.portedBranchExitCells.has(this.level.index(target.x, target.y))) {
 				this.tryEnterMiningBranch();
 			}
 			if (this.hasStairs && target.x === this.stairs.x && target.y === this.stairs.y) {
@@ -693,7 +693,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 				//return, not merely being on a boss depth: before the fight starts and after the boss is
 				//dead the floor is free (R047). The mining branch is this port's own extra refusal.
 				//The Warden then takes Fadeleaf's ordinary teleport branch.
-				if (this.depth <= 1 || this.floorLocked() || this.miningBranchActive || this.bag.find('amulet')) return false;
+				if (this.depth <= 1 || this.floorLocked() || this.inBranch || this.bag.find('amulet')) return false;
 				this.disarmTimeBubblePresses();
 				this.depth = Math.max(1, this.depth - 1);
 				//Java returnPos = -2 means the target floor's regular exit, not the
@@ -895,7 +895,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	 * `Char.flying` (Levitation) makes `Char.move` skip the chasm interaction entirely in real
 	 * Java - the same bypass already applied to traps in `triggerTrapAt`. */
 	fallThroughChasm(this: DungeonScene, x: number, y: number): boolean {
-		if (!this.isChasmCell(x, y) || this.miningBranchActive || this.depth >= 26 || this.hero.buffs['levitation']) return false;
+		if (!this.isChasmCell(x, y) || this.inBranch || this.depth >= 26 || this.hero.buffs['levitation']) return false;
 		//`Chasm.heroFall()` resets `jumpConfirmed` first, before the feather check.
 		setChasmJumpLatched(this, false);
 		//`Chasm.heroFall()` plays `FALLING` as the hero drops; the bundled asset was

@@ -1,3 +1,4 @@
+import { branchFloorKey } from '../../branches';
 import { passiveIdGainExperience } from './passiveId';
 import type { DungeonScene } from '../dungeonScene';
 import { fallenItemStore } from './fallenItems';
@@ -907,7 +908,7 @@ export const coreSpawnTilesMethods = {
 	 */
 	snapshotFloorExplored(this: DungeonScene): void {
 		const depth = this.activeFloorDepth ?? this.depth;
-		if (this.miningBranchActive) return;
+		if (this.inBranch) return;
 		if (MWL_SCENARIO_CHAPTERS.some((chapter) => chapter.bossDepth === depth)) return;
 		if (depth === 5 || depth === 10 || depth === 15 || depth === 20 || depth === 25) return;
 		noteFloorExplored(this, depth, this.levelExplorePercent(depth));
@@ -975,7 +976,7 @@ export const coreSpawnTilesMethods = {
 	 * load brings back its mined rock, broken crystals and live actors instead of regenerating from the seed.
 	 */
 	floorStateKey(this: DungeonScene): number {
-		return this.miningBranchActive ? this.depth + 100 : this.depth;
+		return branchFloorKey(this.branch, this.depth);
 	},
 
 	captureActiveFloor(this: DungeonScene): void {
@@ -1608,7 +1609,7 @@ export const coreSpawnTilesMethods = {
 		//start if this port ever grew one.
 		this.entranceCell = { ...start };
 		//depth 26 (LastLevel) has no down staircase - the Amulet is the only way out
-		this.hasStairs = !this.miningBranchActive && !(this.depth in BOSSES) && this.depth < 26;
+		this.hasStairs = !this.inBranch && !(this.depth in BOSSES) && this.depth < 26;
 		if (this.hasStairs) {
 			if (ported?.exit) {
 				this.stairs = ported.exit;
@@ -1701,7 +1702,7 @@ export const coreSpawnTilesMethods = {
 				this.refreshMineTiles();
 			}
 		}
-		if (!this.miningBranchActive && this.portedBranchExitCells.size > 0) {
+		if (!this.inBranch && this.portedBranchExitCells.size > 0) {
 			// BlacksmithRoom.QuestEntrance is a one-cell CustomTilemap using atlas tile 0.
 			const quest = new Array(this.level.cellCount).fill(-1);
 			for (const cell of this.portedBranchExitCells) quest[cell] = 0;
@@ -1939,7 +1940,7 @@ export const coreSpawnTilesMethods = {
 			}
 			this.maybeSpawnImp();
 			if (!ported) this.maybeSpawnDemonSpawner();
-			if (!this.miningBranchActive) this.placeGroundItems();
+			if (!this.inBranch) this.placeGroundItems();
 		}
 		//items that fell from the floor above land on every arrival, new floor or revisit
 		this.landFallenItems();

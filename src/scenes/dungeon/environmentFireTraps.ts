@@ -823,7 +823,7 @@ export const environmentFireTrapsMethods = {
 		if (!saved) return;
 		const matches = saved.branch === 1
 			? this.miningBranchActive && Math.floor(saved.depth / 5) === Math.floor(this.depth / 5)
-			: !this.miningBranchActive && saved.depth === this.depth;
+			: !this.inBranch && saved.depth === this.depth;
 		if (!matches) return;
 		if (this.miningBranchActive && this.miningBranchEntrance) {
 			// MiningLevel.createItems() uses the fixed cell directly above its entrance for Bones.get().
@@ -1900,7 +1900,7 @@ export const environmentFireTrapsMethods = {
 			//otherwise the ground gives way around the trap. Java queues a one-turn `DelayedPit` on
 			//the hero and collapses every non-flying char and ordinary heap in NEIGHBOURS9 after
 			//automatic actors act; `pitfallCollapse.ts` carries the delayed effect.
-			if (this.depth in BOSSES || this.depth > 25 || this.miningBranchActive) {
+			if (this.depth in BOSSES || this.depth > 25 || this.inBranch) {
 				this.say(t('levels.traps.pitfalltrap.no_pit'), 'warning');
 				return;
 			}

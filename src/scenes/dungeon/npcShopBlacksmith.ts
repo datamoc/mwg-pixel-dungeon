@@ -1,3 +1,4 @@
+import { branchAt } from '../../branches';
 import { maybeSpawnEbonyMimic } from './ebonyMimic';
 import type { DungeonScene } from '../dungeonScene';
 import { Actors, Random, Roguelike, TintedSprite } from 'mwg';
@@ -289,7 +290,7 @@ export const npcShopBlacksmithMethods = {
 		//returns to the pile here too rather than flying home onto a map it was not thrown on.
 		this.cancelBoomerangReturn();
 		this.captureActiveFloor();
-		this.miningBranchActive = true;
+		this.branch = branchAt(this.depth);
 		this.activeFloorDepth = null;
 		this.enterLevel();
 	},
@@ -298,7 +299,7 @@ export const npcShopBlacksmithMethods = {
 		if (!this.miningBranchActive) return;
 		this.cancelBoomerangReturn();
 		this.captureActiveFloor();
-		this.miningBranchActive = false;
+		this.branch = null;
 		this.activeFloorDepth = null;
 		this.enterLevel();
 	},
@@ -1648,7 +1649,7 @@ export const npcShopBlacksmithMethods = {
 		if (isItemBlocked(kind)) return null;
 		//`Level.drop()`: an item dropped on a chasm cell falls to the floor below instead of resting here
 		//(a mob killed over a chasm, a thrown item that lands in one) - see `fallenItems.ts`.
-		if (this.isChasmCell(x, y) && !this.miningBranchActive && this.depth < 26) {
+		if (this.isChasmCell(x, y) && !this.inBranch && this.depth < 26) {
 			this.dropToChasm(kind, item, chest);
 			return null;
 		}

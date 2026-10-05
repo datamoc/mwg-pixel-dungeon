@@ -251,7 +251,7 @@ assert.equal(pickCursedEquipmentSlot(false, false, false, false, () => { throw n
 assert.match(scene, /effect === 'summonMonsters'[\s\S]*?activateUtilityTrap\('summoning', cell\.x, cell\.y\)/);
 assert.match(scene, /effect === 'curseEquipment'[\s\S]*?this\.weaponCursedKnown = true[\s\S]*?getWeaponCurses\(\)[\s\S]*?getArmorCurses\(\)/);
 assert.match(scene, /effect === 'interFloorTeleport'[\s\S]*?Random\.weighted\(weights\)[\s\S]*?this\.enterLevel\(\)/);
-assert.match(scene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.miningBranchActive && !this\.bag\.find\('amulet'\)/);
+assert.match(scene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.inBranch && !this\.bag\.find\('amulet'\)/);
 assert.match(scene, /Java returnPos=-1 selects the destination entrance[\s\S]*?this\.beaconArrival = null/);
 console.log('PASS CursedWand Rare roster dispatches SummonMonsters and preference-picks a curseable gear slot.');
 assert.match(scene, /effect === 'randomAreaEffect'/);

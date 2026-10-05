@@ -412,7 +412,10 @@ export interface SaveShape {
 	depth: number;
 	deepestDepth?: number;
 	mobsToChampion?: number;
+	/** Legacy (pre-R058a) flag; still written, read only when `branch` is absent. */
 	miningBranchActive?: boolean;
+	/** `Dungeon.branch` of the saved position: 0 main dungeon, 1 side branch (kind re-derived from `depth`). */
+	branch?: number;
 	hp: number;
 	maxHp: number;
 	level: number;
