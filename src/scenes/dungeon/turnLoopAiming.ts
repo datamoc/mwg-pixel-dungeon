@@ -45,6 +45,29 @@ import { beaconPassiveRecharge, chainsPassiveRecharge, hourglassPassiveRecharge 
 import { beaconChargeCap } from '../../items/beacon';
 import type { ChainsItem } from '../../items/chains';
 import { TILE, WATER } from '../../dungeonConstants';
+
+/** `MissileSprite.SPEED` (`sprites/MissileSprite.java`, tag `v3.3.8`): world pixels per second (16 px tiles, as `DungeonTilemap.SIZE`). */
+const MISSILE_SPRITE_SPEED = 240;
+
+/**
+ * `MissileSprite.setup()`'s orientation (tag `v3.3.8`): the item art is drawn pointing up-right, so the sprite
+ * starts at `135 - atan2(dx, dy)` degrees (clockwise, screen coordinates) and spins at the class's angular speed;
+ * a leftward flight flips the art horizontally, negates the spin and adds 90. The sprite is centred on its path
+ * (`from.x -= width()/2`). Returns the signed spin (degrees per second) for the per-frame update.
+ */
+function orientMissileSprite(sprite: TintedSprite, fx: number, fy: number, tx: number, ty: number, spin: number): number {
+	sprite.anchor.set(0.5);
+	const dx = tx - fx, dy = ty - fy;
+	let angle = 135 - (Math.atan2(dx, dy) / Math.PI) * 180;
+	if (dx >= 0) {
+		sprite.angle = angle;
+		return spin;
+	}
+	angle += 90;
+	sprite.scale.x = -Math.abs(sprite.scale.x || 1);
+	sprite.angle = angle;
+	return -spin;
+}
 import { BUFF_DURATION, addBuff, buffBlocked, rollHit, tickBuffs, type Creature, type Step } from '../../combat';
 import { NEGATIVE_BUFFS, corruptionImmune, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
 import { sealTick } from '../../simulation/sealShield';
@@ -822,10 +845,12 @@ export const turnLoopAimingMethods = {
 		//scene had a real T-key ability path; Java fires it on weapon-ability use
 		//specifically, so it now lives in `takeAbilityCharge` and this block is gone.)
 		//Thrown piles and spirit arrows fly their own item art; wand bolts keep the dot.
-		this.spawnProjectile(this.hero, target,
-			special.kind === 'throw' ? missileFlightArt(thrownSourceClass, thrownTippedSeed)
+		const flightArt = special.kind === 'throw' ? missileFlightArt(thrownSourceClass, thrownTippedSeed)
 			: special.kind === 'shoot' ? missileFlightArt('SpiritArrow')
-			: null);
+			: null;
+		//`MissileSprite.setup()`: a `Dart` (tipped ones are `Dart`s) thrown while a Crossbow is wielded flies at x3 speed.
+		const crossbowDart = special.kind === 'throw' && flightArt && (thrownSourceClass === 'Dart' || thrownSourceClass === 'TippedDart') && this.weaponMeleeKey() === 'crossbow';
+		this.spawnProjectile(this.hero, target, crossbowDart ? { ...flightArt, speedMultiplier: 3 } : flightArt);
 		return true;
 	},
 
@@ -840,9 +865,9 @@ export const turnLoopAimingMethods = {
 		const [fx, fy] = this.worldOf(from);
 		const [tx, ty] = this.worldOf(to);
 		this.projectiles.push({
-			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed: 300 }),
+			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed: MISSILE_SPRITE_SPEED * (art?.speedMultiplier ?? 1) }),
 			sprite,
-			spin: art?.spin ?? 0,
+			spin: art ? orientMissileSprite(sprite, fx, fy, tx, ty, art.spin) : 0,
 		});
 	},
 
@@ -863,7 +888,7 @@ export const turnLoopAimingMethods = {
 	 * `HeavyBoomerang.CircleBack`, whose visual starts at the landing cell even when
 	 * the missile was effect-spawned and no creature remains there. */
 	spawnBoltFromCell(this: DungeonScene, from: { x: number; y: number }, to: { x: number; y: number }, tint: number,
-		onArrive?: () => void, art?: MissileFlightArt | null, speed = 300, fadeIn = false): void {
+		onArrive?: () => void, art?: MissileFlightArt | null, speed = art ? MISSILE_SPRITE_SPEED : 300, fadeIn = false): void {
 		const sprite = new TintedSprite(art ? this.itemsSheet.get(art.frame) : this.dotTexture);
 		if (!art) sprite.tint = tint;
 		if (fadeIn) sprite.alpha = 0;
@@ -871,9 +896,9 @@ export const turnLoopAimingMethods = {
 		const fx = (from.x + 0.5) * TILE, fy = (from.y + 0.5) * TILE;
 		const tx = (to.x + 0.5) * TILE, ty = (to.y + 0.5) * TILE;
 		this.projectiles.push({
-			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed }),
+			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed: speed * (art?.speedMultiplier ?? 1) }),
 			sprite,
-			spin: art?.spin ?? 0,
+			spin: art ? orientMissileSprite(sprite, fx, fy, tx, ty, art.spin) : 0,
 			fadeIn,
 			onArrive,
 		});

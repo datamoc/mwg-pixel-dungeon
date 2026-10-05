@@ -1564,7 +1564,8 @@ export const monsterAiMethods = {
 				this.say(t('port.log.tengudart'), 'negative');
 				this.attack({ ...tengu, kind: undefined, accuracy: 20 }, dartTarget);
 				//Java's `TenguShuriken`: a `MissileSprite` with shuriken art at 2160 spin.
-				this.spawnProjectile(tengu, dartTarget, missileFlightArt('Shuriken'));
+				//`TenguSprite.TenguShuriken` spins at 2160 like a Shuriken and flies at x1.5 `MissileSprite.SPEED`.
+				this.spawnProjectile(tengu, dartTarget, { ...missileFlightArt('Shuriken')!, speedMultiplier: 1.5 });
 			}
 			//else: Java waits here (see above) - no chase step, the turn simply ends.
 		} else {

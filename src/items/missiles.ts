@@ -176,15 +176,24 @@ export const TIPPED_DART_FRAMES: Readonly<Record<string, number>> = {
 	starflower: 170,
 };
 
+/**
+ * `MissileSprite.ANGULAR_SPEEDS` (tag `v3.3.8`): the darts, knives, spikes, spears, kunai, javelin, trident and the
+ * spirit arrow fly straight (0); the boomerang and bolas spin at 1440 and the shuriken at 2160; every other class
+ * (`ThrowingStone`, `ThrowingClub`, `Tomahawk`, `ThrowingHammer`, `ForceCube`) takes `DEFAULT_ANGULAR_SPEED` 720.
+ */
 const MISSILE_SPIN: Readonly<Record<string, number>> = {
+	Dart: 0, ThrowingKnife: 0, ThrowingSpike: 0, FishingSpear: 0, ThrowingSpear: 0, Kunai: 0, Javelin: 0, Trident: 0, SpiritArrow: 0,
 	HeavyBoomerang: 1440,
 	Bolas: 1440,
 	Shuriken: 2160,
 };
+const DEFAULT_ANGULAR_SPEED = 720;
 
 export interface MissileFlightArt {
 	frame: number;
 	spin: number;
+	/** `MissileSprite.setup`'s speed factor on its 240 px/s base: x3 for a crossbow dart, x1.5 for `SpiritArrow`/`TenguShuriken`. */
+	speedMultiplier?: number;
 }
 
 /**
@@ -199,7 +208,8 @@ export function missileFlightArt(sourceClass: string, tippedSeed?: string): Miss
 	}
 	const frame = MISSILE_ITEM_FRAMES[sourceClass];
 	if (frame === undefined) return null;
-	return { frame, spin: MISSILE_SPIN[sourceClass] ?? 0 };
+	const spin = MISSILE_SPIN[sourceClass] ?? DEFAULT_ANGULAR_SPEED;
+	return sourceClass === 'SpiritArrow' ? { frame, spin, speedMultiplier: 1.5 } : { frame, spin };
 }
 
 /**
