@@ -79,7 +79,13 @@ const PASSABLE_TERRAIN = new Set<number>([
 
 export function isPassableTerrain(terrain: number): boolean { return PASSABLE_TERRAIN.has(terrain); }
 
-export interface GroundItem { pos: number; kind: string; note?: string; sourceClass?: string; quantity?: number; }
+export interface GroundItem {
+	pos: number; kind: string; note?: string; sourceClass?: string; quantity?: number;
+	/** The generated item's upgrade level (`Item.level()`), when the dropping room rolled one (the vault's loot). */
+	level?: number;
+	/** `Item.cursedKnown`: the vault marks its loot "not true ID" with `levelKnown = cursedKnown = true`. */
+	cursedKnown?: boolean;
+}
 export interface PlacedMob {
 	pos: number; kind: string; loot?: string; initialWarmup?: number;
 	/** `GnollSapper.spawnPos` and `linkPartner(guard)` (`MineLargeRoom`, tag `v3.3.8`). */
@@ -89,7 +95,7 @@ export interface PlacedMob {
 }
 export interface PlacedTrap { kind: string; hidden: boolean; active: boolean; }
 export interface SeededBlob { pos: number; kind: 'toxicGas' | 'toxicGasSeed'; amount: number; }
-export interface Transition { pos: number; type: 'surface' | 'regularEntrance' | 'regularExit' | 'branchExit'; branch?: number; }
+export interface Transition { pos: number; type: 'surface' | 'regularEntrance' | 'regularExit' | 'branchEntrance' | 'branchExit'; branch?: number; }
 
 /**
  * Stands in for `Level.map`/`Level.mobs`/`Level.heaps`/`Level.traps`/`Level.transitions`/
