@@ -21,6 +21,8 @@ export interface TitledInfoOptions {
 	titleColor?: number;
 	/** `IconTitle`'s icon (an item sprite) or `MobTitle`'s `image`; drawn at its natural size on the left. */
 	icon?: Texture;
+	/** `MobTitle`'s live `mob.sprite()`: used instead of `icon` when given (the caller advances it each frame). */
+	animatedIcon?: Sprite;
 	/** `MobTitle` extras: the bar under the name, and the small `BuffIndicator` icons right of it. */
 	healthBar?: HealthBarState;
 	buffIcons?: Texture[];
@@ -58,7 +60,7 @@ export function showTitledInfoWindow(windows: WindowStack, o: TitledInfoOptions)
 	const window = new Window({ width, height: 100, anchor: 'center', blocker: true });
 	const gap = 2;
 	const cw = window.contentWidth;
-	const icon = o.icon ? new Sprite(o.icon) : null;
+	const icon = o.animatedIcon ?? (o.icon ? new Sprite(o.icon) : null);
 	const iconW = icon ? icon.width : 0;
 	const left = icon ? iconW + gap : 0;
 	const buffs = o.buffIcons ?? [];

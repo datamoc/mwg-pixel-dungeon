@@ -4,7 +4,7 @@ import { baseCreature, type Creature } from '../combat';
 import { TILE } from '../dungeonConstants';
 import { SPRITE_ANIMATIONS } from '../generated/spriteAnimations';
 import { MOB_KEYS, t } from '../i18n/index';
-import { SPRITE_KIND_OVERRIDE, type AnyMonsterId } from '../monsters';
+import { BASE_KIND_ALIASES, MONSTERS, SPRITE_KIND_OVERRIDE, type AnyMonsterId, type MonsterId } from '../monsters';
 import { runState } from '../runState';
 import { placeCharacterArt } from '../ui/characterPlacement';
 import type { monsterSpawnProfile } from '../actors/monsterSpawn';
@@ -109,6 +109,24 @@ export function buildMonsterSprite(kind: AnyMonsterId, at: Step, profile: Monste
 	//Projecting 0x8800FF, AntiMagic 0x00FF00, Giant 0x0088FF, Blessed 0xFFFF00, Growing
 	//0xFF0000. Previously no champion type had any visual treatment at all.
 	if (profile.champion) sprite.tint = CHAMPION_TINT[profile.champion];
+	return sprite;
+}
+
+/**
+ * `WndInfoMob.MobTitle`'s `image = mob.sprite()` (tag `v3.3.8`): a fresh `CharSprite` that plays its idle clip, so the
+ * window shows the mob animating rather than a still of whatever frame the live sprite is on. Built from the same sheet,
+ * frame size and clip table as the scene sprite, with no spawn roll (no champion, no depth scaling - neither affects the
+ * art), and re-centred on its own origin (the scene's centred-cell pivot would shift it inside the window). Null for a
+ * kind outside `MONSTERS` (allies of the scene's own making), where the caller keeps the still of the live frame.
+ */
+export function buildMobInfoPortrait(mob: Pick<Creature, 'kind' | 'shamanType'>, wardTexture: (texture: Texture, tier: number) => Texture): AnimatedSprite | null {
+	const kind = mob.kind as AnyMonsterId | undefined;
+	if (kind === undefined || !(kind in MONSTERS)) return null;
+	const def = MONSTERS[kind];
+	const profile = { baseKind: (BASE_KIND_ALIASES[kind] ?? kind) as MonsterId, def, adjustedDef: def, shamanType: mob.shamanType, champion: null } as unknown as MonsterProfile;
+	const sprite = buildMonsterSprite(kind, { x: 0, y: 0 }, profile, wardTexture);
+	sprite.pivot.set(0, 0);
+	sprite.scale.x = Math.abs(sprite.scale.x) || 1;
 	return sprite;
 }
 

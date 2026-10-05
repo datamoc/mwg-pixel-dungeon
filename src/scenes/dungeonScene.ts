@@ -472,6 +472,8 @@ export class DungeonScene extends Scene2D {
 	 * once at spawn and never re-registered, so a plain `Map` (not a WeakMap) is fine; entries
 	 * are removed explicitly wherever the sprite is destroyed. */
 	spriteFor = new Map<string, TintedSprite>();
+	/** Per-frame callbacks of the animated `WndInfoMob` portraits currently on screen (`ui/cellObjects.ts`). */
+	infoPortraits = new Set<(dt: number) => void>();
 	/** The King's edge-triggered phase-transition `ReactionTable`, keyed by creature id and kept
 	 * outside `Creature` for the same reason `spriteFor` is - see `kingReactions`' own removal
 	 * note in `combat.ts` and `PORT_COVERAGE.md`'s "King combat crash" row: a `ReactionTable`
@@ -2537,6 +2539,7 @@ export class DungeonScene extends Scene2D {
 				this.bannerPanelFollow = false;
 			}
 		}
+		for (const tick of this.infoPortraits) tick(dt);
 		for (const creature of this.creatures) {
 			const liveSprite = this.sprite(creature);
 			if (!liveSprite.destroyed && liveSprite instanceof AnimatedSprite) {

@@ -1524,7 +1524,7 @@ export const deathSaveRefreshMethods = {
 			this.bossHealthBar.setValue(Math.max(0, fraction));
 			//large layout: `skull = boss.sprite()` (the live frame); then the buff row under the bar (`BuffIndicator(boss, large)`).
 			setBossPortrait(this.bossSkin, this.sprite(boss).texture);
-			refreshBossBuffs(this.bossSkin, boss.buffs, runState.sprites.uiBuffs, runState.sprites.uiLargeBuffs);
+			refreshBossBuffs(this.bossSkin, boss.buffs, runState.sprites.uiBuffs, runState.sprites.uiLargeBuffs, (id, turns) => this.showBossBuffInfo(id, turns));
 			layoutBossBar(this.bossSkin);
 		//`BossHealthBar.bleed`: a one-shot colour swap when HP crosses 25%, not a
 		//continuous flash - Java's own `update()` only re-tints on the boolean's *edge*.

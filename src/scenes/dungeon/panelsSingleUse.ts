@@ -764,6 +764,17 @@ export const panelsSingleUseMethods = {
 		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
 		const info = this.heroBuffInfo(buff);
 		if (!info) return;
+		this.openBuffInfoWindow(info);
+	},
+
+	/** A boss-bar `BuffIndicator` icon click -> `WndInfoBuff` (`BuffIndicator.BuffButton.onClick`): the same window the hero's row opens, resolved from the boss's own turns. */
+	showBossBuffInfo(this: DungeonScene, id: string, turns: number | undefined): void {
+		const info = buffInfo(id as BuffId, turns);
+		if (info) this.openBuffInfoWindow(info);
+	},
+
+	openBuffInfoWindow(this: DungeonScene, info: NonNullable<ReturnType<typeof buffInfo>>): void {
+		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
 		const window = showBuffInfoWindow(info);
 		this.buffInfoOpen = window;
 		window.onClose.add(() => { if (this.buffInfoOpen === window) this.buffInfoOpen = undefined; });

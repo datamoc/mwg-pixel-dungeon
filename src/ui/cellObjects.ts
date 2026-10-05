@@ -11,6 +11,8 @@ import { getShopPrice } from '../items/shopPricing';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
 import { itemInfoBody, itemTitleColor } from './itemInfoText';
 import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
+import { buildMobInfoPortrait } from '../scenes/monsterSpawn';
+import { wardTexture } from '../scenes/dungeon/shared';
 import type { Texture } from 'mwg/two-d/pixi-interop';
 
 export type CellObject =
@@ -141,11 +143,19 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			const shield = (mob.blockShield ?? 0) + (mob.divineShield ?? 0) + (mob.rageShield ?? 0) + (mob.kingShield ?? 0);
 			const buffIcons = Object.entries(mob.buffs).filter(([, turns]) => Boolean(turns))
 				.map(([id]) => smallBuffTexture(id)).filter((texture): texture is Texture => texture !== undefined);
-			showTitledInfoWindow(scene.gameWindows, {
-				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture,
+			//The sprite itself is Java's `mob.sprite()`: a fresh idle-playing `CharSprite` (`buildMobInfoPortrait`), ticked by
+			//the scene while the window is up; a kind without a catalogue entry keeps the still of the live frame.
+			const portrait = buildMobInfoPortrait(mob, wardTexture);
+			const window = showTitledInfoWindow(scene.gameWindows, {
+				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture, animatedIcon: portrait ?? undefined,
 				healthBar: { hp: Math.max(0, mob.hp), shield, max: mob.maxHp }, buffIcons,
 				body: (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
 			});
+			if (portrait) {
+				const tick = (dt: number): void => portrait.update(dt);
+				scene.infoPortraits.add(tick);
+				window.onClose.add(() => scene.infoPortraits.delete(tick));
+			}
 			return;
 		}
 		case 'heap': {
