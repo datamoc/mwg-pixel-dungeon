@@ -11,6 +11,12 @@ import {
 } from '../src/spdLevelGen/rooms/quest/vault/vaultRatRooms';
 import { paintAlternatingTrapsRoom, paintVaultLasersRoom } from '../src/spdLevelGen/rooms/quest/vault/vaultTrapRooms';
 import type { VaultGroundItem } from '../src/spdLevelGen/rooms/quest/vault/vaultTypes';
+import {
+	paintVaultBookcaseTreasureRoom, paintVaultFlamePathRoom, paintVaultLaserTreasureRoom, paintVaultManyScansRoom,
+	paintVaultMultipleEnemyTreasureRoom, paintVaultSingleEnemyTreasureRoom,
+} from '../src/spdLevelGen/rooms/quest/vault/vaultTreasureRooms';
+import { Cat, generatedGroundKind, randomUsingDefaults } from '../src/items/generator';
+import { VAULT_ROOM_PAINTERS, paintVaultRoom } from '../src/spdLevelGen/rooms/quest/vault/vaultRooms';
 import { VAULT_ROOM_META, rollVaultLongWide, vaultCanConnectExtra, vaultLongDimensions, type VaultRoomKind } from '../src/spdLevelGen/rooms/quest/vault/vaultRoomMeta';
 
 /**
@@ -350,4 +356,202 @@ for (const seed of seeds) for (const [w, h] of [[10, 10], [11, 12], [14, 14]]) {
 	assert.equal(at(ll, lroom.left + 4, lroom.bottom - 1), Terrain.EMPTY, `lasers ${label}: door approach`);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Treasure rooms (11x11, one door)
+// ---------------------------------------------------------------------------------------------------------------
+{
+	const sides: Side[] = ['left', 'top', 'right', 'bottom'];
+	/** Every door spot the room's own `canConnect(Point)` allows (offsets 1..9 along each edge). */
+	function doorSpots(kind: VaultRoomKind): { side: Side; offset: number }[] {
+		const probe = makeRoom(8, 8, 11, 11);
+		const out: { side: Side; offset: number }[] = [];
+		for (const side of sides) for (let offset = 1; offset <= 9; offset++) {
+			const p = side === 'left' ? { x: probe.left, y: probe.top + offset } : side === 'right' ? { x: probe.right, y: probe.top + offset }
+				: side === 'top' ? { x: probe.left + offset, y: probe.top } : { x: probe.left + offset, y: probe.bottom };
+			if (vaultCanConnectExtra(kind, probe, p)) out.push({ side, offset });
+		}
+		return out;
+	}
+	const inRect = (p: { x: number; y: number }, r: { left: number; top: number; right: number; bottom: number }) =>
+		p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+	function chestOf(level: VaultPaintLevel, label: string): VaultGroundItem {
+		const chests = level.groundItems.filter((g) => g.note === 'chest') as VaultGroundItem[];
+		assert.equal(chests.length, 1, `${label}: exactly one chest`);
+		assert.ok(chests[0].kind.startsWith('weapon|'), `${label}: a weapon chest (${chests[0].kind})`);
+		assert.deepEqual([chests[0].uncursed, chests[0].levelKnown, chests[0].cursedKnown], [true, true, true], `${label}: not-true-ID flags`);
+		return chests[0];
+	}
+	/** The weapon class the generator rolls on the same stream, for painters whose first draw is the weapon. */
+	function expectedWeapon(seed: bigint, cat: Cat): string {
+		SpdRandom.pushGenerator(seed);
+		try { return generatedGroundKind(randomUsingDefaults(cat)); } finally { SpdRandom.popGenerator(); }
+	}
+
+	for (const seed of seeds) {
+		// ---- Bookcase
+		for (const spot of doorSpots('bookcaseTreasure')) for (const queued of [false, true]) {
+			const room = makeRoom(8, 8, 11, 11, spot);
+			const label = `bookcase ${seed} ${spot.side}@${spot.offset} prize=${queued}`;
+			const level = paint(seed, (l) => { if (queued) l.addItemToSpawn('potionOfHaste'); paintVaultBookcaseTreasureRoom(l, room); });
+			assertRing(level, room, label);
+			assert.equal(firstDoor(room).type, DoorType.REGULAR);
+			const peds: number[] = [];
+			level.map.forEach((t, i) => { if (t === Terrain.PEDESTAL) peds.push(i); });
+			assert.equal(peds.length, 2, `${label}: two pedestals`);
+			const chest = chestOf(level, label);
+			assert.ok(peds.includes(chest.pos), `${label}: the chest stands on a pedestal`);
+			const other = peds.find((p) => p !== chest.pos)!;
+			const door = firstDoor(room);
+			const dist = (cellIdx: number) => { const q = level.cellToPoint(cellIdx); return Math.abs(q.x - door.x) + Math.abs(q.y - door.y); };
+			assert.ok(dist(other) < dist(chest.pos), `${label}: the prize pedestal is the near one, the chest the far one`);
+			assert.deepEqual(level.groundItems.some((g) => g.pos === other), queued, `${label}: the queued prize (if any) lies on the near pedestal`);
+			assert.ok(level.itemsToSpawn.includes('potionOfLiquidFlame'), `${label}: PotionOfLiquidFlame queued`);
+			assert.equal(level.itemsToSpawn.includes('potionOfHaste'), false, `${label}: findPrizeItem consumed the queued potion`);
+			assert.ok(level.map.filter((t) => t === Terrain.BOOKSHELF).length >= 45 - 18 - 2, `${label}: bookcase block`);
+			const inner = level.cellToPoint(chest.pos);
+			assert.equal(at(level, door.x === room.left ? room.left + 1 : door.x === room.right ? room.right - 1 : door.x, door.y === room.top ? room.top + 1 : door.y === room.bottom ? room.bottom - 1 : door.y), Terrain.EMPTY_SP, `${label}: door approach`);
+			assert.ok(inRect(inner, room), `${label}: chest inside`);
+		}
+
+		// ---- FlamePath
+		for (const spot of doorSpots('flamePath')) for (const queued of [false, true]) {
+			const room = makeRoom(8, 8, 11, 11, spot);
+			const label = `flamePath ${seed} ${spot.side}@${spot.offset} prize=${queued}`;
+			const level = paint(seed, (l) => { if (queued) l.addItemToSpawn('potionOfHaste'); paintVaultFlamePathRoom(l, room); });
+			assertRing(level, room, label);
+			assert.equal(firstDoor(room).type, DoorType.REGULAR);
+			const { left, top, right, bottom } = room;
+			const lanes = [
+				{ left: left + 1, top: top + 1, right: left + 3, bottom: bottom - 1 }, { left: left + 1, top: top + 1, right: right - 1, bottom: top + 3 },
+				{ left: right - 3, top: top + 1, right: right - 1, bottom: bottom - 1 }, { left: left + 1, top: bottom - 3, right: right - 1, bottom: bottom - 1 },
+			];
+			const chest = chestOf(level, label);
+			assert.equal(level.map[chest.pos], Terrain.EMPTY_SP, `${label}: chest on the safe strip`);
+			assert.ok(level.vaultFlameTraps.length > 0 && level.vaultFlameTraps.length <= 3 * 27, `${label}: three lane groups`);
+			const seen = new Set<number>();
+			for (const t of level.vaultFlameTraps) {
+				assert.ok(!seen.has(t.cell), `${label}: overlapping lane cells are recorded once (last call wins)`);
+				seen.add(t.cell);
+				assert.ok(lanes.some((r) => inRect(level.cellToPoint(t.cell), r)), `${label}: trap inside a lane`);
+				assert.deepEqual([t.afterTriggerCD, t.triggers], [5, 2], `${label}: trap cooldown 5, 2 triggers`);
+				assert.ok(t.initialCD >= 0 && t.initialCD <= 8 + 4, `${label}: initial cooldown delay+offset`);
+				assert.equal(level.map[t.cell], Terrain.INACTIVE_TRAP);
+				assert.notEqual(chest.pos, t.cell, `${label}: no trap under the chest`);
+			}
+			//delays grow by exactly one per cell along a lane's direction of travel (central columns/rows belong to one lane only)
+			const cd = new Map(level.vaultFlameTraps.map((t) => [t.cell, t.initialCD]));
+			for (let y = top + 1; y <= bottom - 1; y++) for (let x = left + 4; x < right - 4; x++) {
+				const a = cd.get(cell(x, y)), b = cd.get(cell(x + 1, y));
+				if (a !== undefined && b !== undefined) assert.equal(Math.abs(a - b), 1, `${label}: horizontal lane delay step at ${x},${y}`);
+			}
+			for (let x = left + 1; x <= right - 1; x++) for (let y = top + 4; y < bottom - 4; y++) {
+				const a = cd.get(cell(x, y)), b = cd.get(cell(x, y + 1));
+				if (a !== undefined && b !== undefined) assert.equal(Math.abs(a - b), 1, `${label}: vertical lane delay step at ${x},${y}`);
+			}
+			assert.equal(level.groundItems.length, queued ? 2 : 1, `${label}: chest + optional prize`);
+			if (queued) {
+				const prize = level.groundItems.find((g) => g.note !== 'chest')!;
+				assert.notEqual(prize.pos, chest.pos, `${label}: prize on a free strip cell`);
+				assert.equal(level.map[prize.pos], Terrain.EMPTY_SP);
+			}
+		}
+
+		// ---- LaserTreasure
+		for (const spot of doorSpots('laserTreasure')) for (const queued of [false, true]) {
+			const room = makeRoom(8, 8, 11, 11, spot);
+			const label = `laserTreasure ${seed} ${spot.side}@${spot.offset} prize=${queued}`;
+			const level = paint(seed, (l) => { if (queued) l.addItemToSpawn('potionOfHaste'); paintVaultLaserTreasureRoom(l, room); });
+			assertRing(level, room, label);
+			const lasers = level.vaultMobs.filter((m) => m.kind === 'vaultLaser') as import('../src/spdLevelGen/rooms/quest/vault/vaultTypes').VaultLaserSpec[];
+			assert.equal(lasers.length, 14, `${label}: 7 emitters on each side of the corridor`);
+			for (const m of lasers) {
+				assert.equal(level.map[m.pos], Terrain.PEDESTAL, `${label}: emitter on a PEDESTAL`);
+				assert.equal(level.map[m.laserDirs[0]], Terrain.EMPTY, `${label}: beam over the corridor floor`);
+				assert.deepEqual([m.afterShotCooldown, m.giveWarning], [3, false], `${label}: 3-turn lasers without warning`);
+				assert.ok(m.curCooldown >= 2 && m.curCooldown <= 8, `${label}: staggered cooldown ${m.curCooldown}`);
+			}
+			const chest = chestOf(level, label);
+			assert.equal(level.map[chest.pos], Terrain.EMPTY_SP, `${label}: chest on the strip`);
+			assert.equal(level.groundItems.length, queued ? 2 : 1, `${label}: chest + optional prize`);
+			if (queued) assert.notEqual(level.groundItems.find((g) => g.note !== 'chest')!.pos, chest.pos);
+			const door = firstDoor(room);
+			const near = level.cellToPoint(level.pointToCell({
+				x: door.x === room.left ? room.left + 1 : door.x === room.right ? room.right - 1 : door.x,
+				y: door.y === room.top ? room.top + 1 : door.y === room.bottom ? room.bottom - 1 : door.y,
+			}));
+			assert.equal(at(level, near.x, near.y), Terrain.EMPTY, `${label}: door approach floor`);
+		}
+
+		// ---- ManyScans
+		for (const spot of doorSpots('manyScans')) {
+			const room = makeRoom(8, 8, 11, 11, spot);
+			const label = `manyScans ${seed} ${spot.side}@${spot.offset}`;
+			const level = paint(seed, (l) => paintVaultManyScansRoom(l, room));
+			const c = cell(13, 13);
+			assert.equal(level.map[c], Terrain.PEDESTAL, `${label}: central pedestal`);
+			const chest = chestOf(level, label);
+			assert.equal(chest.pos, c, `${label}: chest on the pedestal`);
+			assert.equal(chest.kind, expectedWeapon(seed, Cat.WEP_T5), `${label}: WEP_T5 via randomUsingDefaults, no draws before it`);
+			const door = firstDoor(room);
+			const cornersAll = [[9, 9], [13, 9], [17, 9], [9, 13], [17, 13], [9, 17], [13, 17], [17, 17]];
+			const expected = cornersAll.filter(([x, y]) => Math.hypot(x - door.x, y - door.y) >= 2).map(([x, y]) => cell(x, y));
+			const sentries = level.vaultMobs.filter((m) => m.kind === 'vaultSentry') as import('../src/spdLevelGen/rooms/quest/vault/vaultTypes').VaultSentrySpec[];
+			assert.deepEqual(sentries.map((s) => s.pos), expected, `${label}: sentries on every spot at distance >= 2 from the door`);
+			for (const s of sentries) assert.deepEqual([s.scanLength, s.scanWidth, s.scanDirs], [7, 70, [[c]]], `${label}: sentry scan`);
+			assert.equal(at(level, 9, 9), Terrain.EMPTY_SP);
+			assert.ok(level.itemsToSpawn.includes('potionOfInvisibility'), `${label}: PotionOfInvisibility queued`);
+		}
+
+		// ---- MultipleEnemy
+		for (const spot of doorSpots('multipleEnemyTreasure')) {
+			const room = makeRoom(8, 8, 11, 11, spot);
+			const label = `multipleEnemy ${seed} ${spot.side}@${spot.offset}`;
+			const level = paint(seed, (l) => paintVaultMultipleEnemyTreasureRoom(l, room));
+			assertRing(level, room, label);
+			const rats = level.vaultMobs.filter((m) => m.kind === 'vaultRat');
+			assert.equal(rats.length, 3, `${label}: three rats`);
+			for (const r of rats) assert.equal(level.map[r.pos], Terrain.EMPTY_SP, `${label}: rat on the arena floor`);
+			const chest = chestOf(level, label);
+			assert.equal(level.map[chest.pos], Terrain.PEDESTAL, `${label}: chest on a pedestal`);
+			assert.equal(chest.kind, expectedWeapon(seed, Cat.WEP_T5), `${label}: WEP_T5, no draws before it`);
+			const third = level.cellToPoint(rats[2].pos), t = level.cellToPoint(chest.pos);
+			assert.equal(Math.abs(third.x - t.x) + Math.abs(third.y - t.y), 2, `${label}: the third rat is two cells from the chest`);
+			const door = firstDoor(room);
+			const horizontal = door.x === room.left || door.x === room.right;
+			//the chest is on the far side of the third rat from the door
+			if (horizontal) assert.equal(Math.sign(t.x - third.x), door.x === room.left ? 1 : -1, `${label}: chest behind the rat`);
+			else assert.equal(Math.sign(t.y - third.y), door.y === room.top ? 1 : -1, `${label}: chest behind the rat`);
+		}
+
+		// ---- SingleEnemy
+		for (const spot of doorSpots('singleEnemyTreasure')) {
+			const room = makeRoom(8, 8, 11, 11, spot);
+			const label = `singleEnemy ${seed} ${spot.side}@${spot.offset}`;
+			const level = paint(seed, (l) => paintVaultSingleEnemyTreasureRoom(l, room));
+			assertRing(level, room, label);
+			assert.equal(level.vaultMobs.length, 1);
+			const rat = level.vaultMobs[0];
+			assert.equal(rat.pos, cell(13, 13), `${label}: rat on the centre`);
+			assert.equal(level.map[rat.pos], Terrain.EMPTY);
+			const chest = chestOf(level, label);
+			assert.equal(chest.kind, expectedWeapon(seed, Cat.WEP_T4), `${label}: WEP_T4, no draws before it`);
+			const door = firstDoor(room);
+			const expectedChest = door.x === room.left ? rat.pos + 2 : door.y === room.top ? rat.pos + 2 * W : door.x === room.right ? rat.pos - 2 : rat.pos - 2 * W;
+			assert.equal(chest.pos, expectedChest, `${label}: chest two cells behind the rat`);
+			assert.equal(level.map[chest.pos], Terrain.EMPTY, `${label}: chest on the ellipse floor`);
+			assert.equal(firstDoor(room).type, DoorType.REGULAR);
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Registry: every kind has a painter (and the long room goes through its wide flag)
+// ---------------------------------------------------------------------------------------------------------------
+{
+	const kinds = Object.keys(VAULT_ROOM_META) as VaultRoomKind[];
+	assert.deepEqual(Object.keys(VAULT_ROOM_PAINTERS).sort(), kinds.filter((k) => k !== 'long').sort(), 'a painter per kind but long');
+	const room = makeRoom(5, 5, 21, 11, { side: 'left', offset: 5 });
+	const level = paint(1n, (l) => paintVaultRoom('long', l, room, true));
+	assert.equal(level.vaultMobs.length, 1, 'paintVaultRoom dispatches the long room');
+}
 console.log('Vault room checks passed.');

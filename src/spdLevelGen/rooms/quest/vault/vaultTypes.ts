@@ -105,7 +105,11 @@ export class VaultPaintLevel extends PaintLevel {
 	/** `VaultFlameTrap.setupTrap()`: seed the blob arrays, `level.setTrap(new VaultFlameTrap().reveal(), cell)`,
 	 *  then `Painter.set(cell, INACTIVE_TRAP)`. */
 	setupVaultFlameTrap(cell: number, initialCD: number, afterTriggerCD: number, triggers: number): void {
-		this.vaultFlameTraps.push({ cell, initialCD, afterTriggerCD, triggers });
+		//the blob's per-cell arrays are overwritten by a later call on the same cell (overlapping `VaultFlamePathRoom` lanes), so the last call wins
+		const spec = { cell, initialCD, afterTriggerCD, triggers };
+		const existing = this.vaultFlameTraps.findIndex((t) => t.cell === cell);
+		if (existing >= 0) this.vaultFlameTraps[existing] = spec;
+		else this.vaultFlameTraps.push(spec);
 		this.setTrap('vaultFlameTrap', false, false, cell);
 		this.map[cell] = Terrain.INACTIVE_TRAP;
 	}
