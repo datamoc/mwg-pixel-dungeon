@@ -631,7 +631,7 @@ export function runCharmRecover(turns: number): number | null {
 
 /** Route the Mirror Image's holy on-hit bonus and the Shocking arc's ELECTRIC halving (`simulation/onHitDamage.ts`) through the shared runtime - the T60 migration's thirty-fourth command type. */
 export function runOnHitDamage(inputs: OnHitDamageInputs): number {
-	const copy = inputs.rule === 'mirrorHoly' ? { ...inputs, target: { ...inputs.target, buffs: { ...inputs.target.buffs } } } : { ...inputs, target: { ...inputs.target } };
+	const copy = inputs.rule === 'mirrorHoly' ? { ...inputs } : { ...inputs, target: { ...inputs.target } };
 	return (dispatch({ kind: 'on-hit-damage', inputs: copy }) as { type: 'on-hit-damage-result'; damage: number }).damage;
 }
 

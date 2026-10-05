@@ -31,7 +31,7 @@ import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
 import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
-import { absorbCreatureShields } from '../../simulation/allyShields';
+import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP } from '../../simulation/allyShields';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
 import { powerOfManyDamageFactor } from '../../simulation/clericSpells';
 
@@ -459,6 +459,36 @@ export const attackSeamMethods = {
 	},
 
 	/**
+	 * `Char.damage()`'s LifeLink block (`Char.java` 823-846, tag `v3.3.8`) for the Dwarf King's links: the hit is divided `ceil(dmg / (links + 1))` across every live link
+	 * partner, and each partner takes its share as a full `ch.damage(dmg, link)` - so damage to a linked subject splits onto the King AND damage to a linked King
+	 * splits onto every live subject. A subject carries exactly one link (the King), hence /2 on that side; the King's divisor counts his live subjects. Each share
+	 * enters `applyCharacterDamage` with `lifeLink: true` (`src instanceof LifeLink`, which is the recursion's base case), so Doom, PowerBuff, the champion factor,
+	 * the King's P2 DKBarrier, Viscosity deferral, the phase-1 `taken/8` cooldown accel, the boss-lock hooks and the death tail all run in the partner's own
+	 * `damage()` instead of a hand-rolled HP write. Shares carry no DR (`pierceArmor`) and `cause: 'foe'` (the link is not a Char source). Both damage routes call
+	 * this: `applyCharacterDamage` for every source and `applyBossSoaks` for `attack()`. Returns the defender's own share and whether a lethal share took the King down.
+	 * The Cleric's `LifeLinkSpell` links (hero and ally) are not ported, so only the King's links exist here.
+	 */
+	applyLifeLinkSplit(this: DungeonScene, defender: Creature, damage: number): { damage: number; kingDown: boolean } {
+		if (defender.kind !== 'king' && !defender.isHero) {
+			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
+			if (linkKing) {
+				const share = runLifeLinkShare('subject', damage, 0);
+				this.applyCharacterDamage(linkKing, share, { pierceArmor: true, cause: 'foe', lifeLink: true });
+				return { damage: share, kingDown: linkKing.hp <= 0 };
+			}
+		}
+		if (defender.kind === 'king' && defender.hp > 0) {
+			const live = [...this.kingLinkedAdds].filter((s) => s.hp > 0);
+			if (live.length > 0) {
+				const share = runLifeLinkShare('king', damage, live.length);
+				for (const subject of live) this.applyCharacterDamage(subject, share, { pierceArmor: true, cause: 'foe', lifeLink: true });
+				return { damage: share, kingDown: false };
+			}
+		}
+		return { damage, kingDown: false };
+	},
+
+	/**
 	 * T61 slice 11: the boss soak pools and link splits of a landed `attack()` -
 	 * Viscosity deferral, PowerOfMany taken, the LifeLink split both ways, Doom,
 	 * FIERY source halving, the ally ShieldOfLight cut, the DKBarrier/statue/DM-300
@@ -478,49 +508,17 @@ export const attackSeamMethods = {
 		//changes there too - the two copies exist because this tail also carries attack-only work
 		//(LifeLink, the execute mechanics, Grim) that the shared seam must not run.
 		if (this.deferMonsterDamage(defender, damage)) return { damage, finished: true };
+		//LifeLink (`Char.damage()`, ahead of PowerBuff/Doom in Java's order): see `applyLifeLinkSplit`. A share lethal to the King ends the swing here
+		//(the boss-death transition owns the rest).
+		const link = this.applyLifeLinkSplit(defender, damage);
+		if (link.kingDown) return { damage, finished: true };
+		damage = link.damage;
 		// `Char.damage()` (tag `v3.3.8`): PowerOfMany reduces damage taken by 25%, or
 		// by `30% + 5% per LIFE_LINK rank` while the powered ally has that talent.
 		// This scene seam represents the attack() path; every other source shares the
 		// same reduction through `applyCharacterDamage` (R105).
 		if (defender.buffs['powerOfMany'] !== undefined) {
 			damage = Math.round(damage * powerOfManyDamageFactor(this.talentRank('life_link')));
-		}
-		//LifeLink (`Char.damage()`): the hit is divided `ceil(dmg / (links+1))` across
-		//every live link partner, and each partner's share lands on it directly -
-		//so damage to a linked subject splits onto the King AND damage to a linked
-		//King splits onto every live subject (the old code halved add damage only,
-		//leaving the King whole no matter how many servants bled for him). A subject
-		//carries exactly one link (the King), hence /2 on this side; the King's
-		//divisor counts his live subjects. Each share runs through the King's P2
-		//shield below like any hit, and the King's P1 cooldowns accelerate off his
-		//own share the way `damage()`'s `taken/8` does (the add-side swing below
-		//never reaches the generic accel block, which measures the ADD's loss).
-		//A share lethal to the King ends the swing here (boss-death transition owns
-		//the rest).
-		if (defender.kind !== 'king' && !defender.isHero) {
-			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
-			if (linkKing) {
-				const share = runLifeLinkShare('subject', damage, 0);
-				//Java lands each share with `ch.damage(dmg, link)` - a full `Char.damage()` (`Char.java`,
-				//tag `v3.3.8`) - so the King's share now enters the shared dispatch: Doom, PowerBuff,
-				//champion factor, DKBarrier, Viscosity deferral, the phase-1 `taken/8` cooldown accel,
-				//boss-lock hooks and the death tail all run there instead of a hand-rolled HP write
-				//(which, despite its own comment, never ran the King's P2 shield for the share).
-				//`pierceArmor` (shares carry no DR) and `cause: 'foe'` (the link is not a Char source).
-				this.applyCharacterDamage(linkKing, share, { pierceArmor: true, cause: 'foe' });
-				if (linkKing.hp <= 0) return { damage, finished: true };
-				damage = share;
-			}
-		}
-		if (defender.kind === 'king' && defender.hp > 0) {
-			const live = [...this.kingLinkedAdds].filter((s) => s.hp > 0);
-			if (live.length > 0) {
-				const share = runLifeLinkShare('king', damage, live.length);
-				//Each linked subject takes its share through `Char.damage()` too (`ch.damage(dmg, link)`):
-				//the shared dispatch supplies Doom, shields, hooks and the kill.
-				for (const subject of live) this.applyCharacterDamage(subject, share, { pierceArmor: true, cause: 'foe' });
-				damage = share;
-			}
 		}
 		//LifeLink distributes the incoming hit before each linked Char.damage() applies Doom;
 		//scale the defender's own share here, after the split and before every shield pool.
@@ -592,12 +590,31 @@ export const attackSeamMethods = {
 	},
 
 	/**
+	 * `Brute.isAlive()` + `triggerEnrage()` / `ArmoredBrute.triggerEnrage()` (tag `v3.3.8`) as the one shared decision: a Brute at `HP <= 0` that has not raged yet
+	 * attaches `BruteRage` (`HT/2 + 4` shield) / `ArmoredRage` (`HT/2 + 1`), says so, and lives on. `hp` is pinned at `BRUTE_RAGE_ALIVE_HP` for as long as the pool
+	 * holds (see `Creature.rageShield`). Called by `resolveAttackDeath` for the melee/thrown tail and by `kill()` for every other lethal seam, so a bomb, a trap or a
+	 * wand no longer kills a fresh Brute outright. Java also `spend(TICK)`s the Brute on enrage; the port's mob turn has no per-actor spend seam (stated in the row).
+	 */
+	enrageBrute(this: DungeonScene, defender: Creature): boolean {
+		const revival = runBruteRevival({ kind: defender.kind, maxHp: defender.maxHp, hp: defender.hp, hasRaged: defender.hasRaged === true });
+		if (!revival.revive) return false;
+		defender.hasRaged = true;
+		defender.raged = true;
+		//`ShieldBuff.setShield()`: only ever raises the pool.
+		defender.rageShield = Math.max(defender.rageShield ?? 0, revival.shield);
+		defender.hp = BRUTE_RAGE_ALIVE_HP;
+		if (revival.armoredRageTicks !== null) defender.armoredRageTicks = revival.armoredRageTicks;
+		this.say(t('port.log.bruterage'), 'negative');
+		return true;
+	},
+
+	/**
 	 * T61 slice 17: the death resolution of a landed `attack()` - the ghoul/king
 	 * hooks, the Brute revival, cape retaliation, combo feed, the kill block,
 	 * and the swarm split. Verbatim move; every path already returned true,
 	 * so the seam returns the same boolean the call site returns.
 	 */
-	resolveAttackDeath(this: DungeonScene, attacker: Creature, defender: Creature, damage: number, preHp: number, heroExecuted: boolean, capeRetaliation: number): boolean {
+	resolveAttackDeath(this: DungeonScene, attacker: Creature, defender: Creature, damage: number, preHp: number, capeRetaliation: number): boolean {
 		if (defender.hp <= 0 && defender.kind === 'ghoul') this.ghoulDown(defender);
 		//DwarfKing P1: taken damage accelerates both cooldowns (`-= taken/8`).
 		if (defender.kind === 'king' && (defender.kingPhase ?? 1) === 1 && defender.hp > 0) {
@@ -610,28 +627,9 @@ export const attackSeamMethods = {
 		//Tengu bracket jumps resolve after the hit (procs included) but before death.
 		if (defender.kind === 'tengu' && defender.hp > 0) this.tenguBracketJump(defender, preHp);
 
-		//Brute.isAlive()/triggerEnrage(): the first time it would die, it survives instead with
-		//a shield of HT/2+4 (`BruteRage.setShield`) - reproduced here by giving its hp field
-		//that value directly rather than tracking a separate shield pool, so the existing
-		//damage-application code drains it exactly like real hp would. `raged` then boosts its
-		//own damage roll (`liveStats`) and drives the flat 4/turn passive decay in
-		//`takeMonsterTurn`; only ever fires once (`hasRaged`), matching Java exactly.
-		//`ArmoredBrute extends Brute` and overrides `triggerEnrage()` with its own smaller
-		//shield (`HT/2+1`, not `+4`) that decays far slower (1 point every 3 turns via
-		//`ArmoredRage.act()`'s own `spend(3*TICK)`, vs plain `BruteRage`'s 4/turn) - previously
-		//this port's check here was `kind === 'brute'` literally, so ArmoredBrute (a real,
-		//spawnable alternative monster kind) never got the revival at all and could simply be
-		//killed outright, the exact bug this port's own `Brute` fix once corrected for the base
-		//kind. `armoredRageTicks` starts the every-3rd-turn decay counter.
-		const revival = runBruteRevival({ kind: defender.kind, maxHp: defender.maxHp, hp: defender.hp, hasRaged: defender.hasRaged === true, heroExecuted });
-		if (revival.revive) {
-			defender.hasRaged = true;
-			defender.raged = true;
-			defender.hp = revival.hp;
-			if (revival.armoredRageTicks !== null) defender.armoredRageTicks = revival.armoredRageTicks;
-			this.say(t('port.log.bruterage'), 'negative');
-			return true;
-		}
+		//`Brute.isAlive()`/`triggerEnrage()`: the first time it would die, it enrages instead (see `enrageBrute`).
+		//Only ever fires once (`hasRaged`). `kill()` carries the same decision as a backstop for every other lethal seam.
+		if (this.enrageBrute(defender)) return true;
 
         // Cape of Thorns returns the deflected amount to an adjacent attacker.
         // Defer it until this resolver has finished reading the attacker, because the
@@ -759,9 +757,9 @@ export const attackSeamMethods = {
 		//credits the kill, as with every other on-hit damage block.
 		if (attacker.allyKind === 'mirror' && this.hero.buffs['holyWeapon'] !== undefined
 			&& !defender.magicImmune && defender.hp > 0) {
-			const dealt = runOnHitDamage({ rule: 'mirrorHoly', bonus: holyWeaponBonus(this.subclass()), target: { buffs: defender.buffs, kind: defender.kind, kingPhase: defender.kingPhase, allyKind: defender.allyKind, isNPC: defender.isNPC } });
-			defender.hp -= dealt;
-			this.showDamage(defender, dealt);
+			//The holy hit is a full `Char.damage()` on the image's target, so it goes through the shared dispatch (which supplies Doom); no DR, kill left to the backstop.
+			const dealt = runOnHitDamage({ rule: 'mirrorHoly', bonus: holyWeaponBonus(this.subclass()) });
+			this.applyCharacterDamage(defender, dealt, { pierceArmor: true, cause: 'foe', deferKill: true });
 		}
 		if (attacker.isHero) {
 			this.heroOnHit(attacker, defender, damage);
@@ -878,7 +876,7 @@ export const attackSeamMethods = {
 			defender.isHero ? 'negative' : 'info'
 		);
 	},
-	applyExecutesAndDamage(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, phantomRemote: boolean, damage: number): { damage: number; heroExecuted: boolean; finished: boolean } {
+	applyExecutesAndDamage(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, phantomRemote: boolean, damage: number): { damage: number; finished: boolean } {
 		//The execute mechanics are Java's last step in `attack()`: they run after
 		//`enemy.damage()` has applied everything above - the `damage()` overrides (including
 		//`SoiledFist`'s grass reduction just above), the shield pools, and the HP bookkeeping -
@@ -896,7 +894,7 @@ export const attackSeamMethods = {
 		//`<= 0.4*points/3`. Both mechanics test
 		//the HP the hit actually leaves: every reduction above (curves, shields, pools, the
 		//grass cut) lands in `damage` before this point, so `defender.hp - damage` is what the
-		//`defender.hp -= damage` below writes - there is no pre-shield prediction here. Both
+		//HP write in `commitCharacterHp` below applies - there is no pre-shield prediction here. Both
 		//also require the hit to have left the target alive (`predictedHp > 0`, Java's own
 		//`enemy.isAlive()` check after `damage()` returned): a hit that already kills reports
 		//the kill below, not an execution.
@@ -912,9 +910,7 @@ export const attackSeamMethods = {
 		//allies outright - so the only theoretical miss is Java's NEUTRAL sheep, which
 		//this port spawns as an ally). The tracker detaches unconditionally once the gate
 		//holds, whether or not the threshold fired - Java's `combinedLethality.detach()`.
-		//An executed Brute must not revive (`Char.java` detaches `BruteRage` first on
-		//every hero execute path): `heroExecuted` suppresses this method's own revival
-		//branch below, fixed 2026-09-21 to also cover the Assassin KO half.
+		//An execute sets `enemy.HP = 0` and detaches a BruteRage that EXISTS (`Char.attack()`, tag `v3.3.8`): see the execute block below.
 		const predictedHp = defender.hp - damage;
 		const clStoredWeapon = this.clAbilityWeaponInstanceId ?? this.clAbilityWeaponClass;
 		const clSwingWeapon = this.weaponInstanceId ?? this.weaponId;
@@ -940,28 +936,23 @@ export const attackSeamMethods = {
 		const assassinLethality = decision.assassin;
 		if (attacker === this.hero && (combinedLethality || assassinLethality)) {
 			damage = defender.hp;
+			//`Char.attack()` (tag `v3.3.8`) runs the identical `enemy.HP = 0` + `if (enemy.buff(Brute.BruteRage.class) != null) detach()` block for both the
+			//Assassin's Preparation KO and Combined Lethality: the detach clears the pool of a Brute that is ALREADY enraged, which then dies; a fresh Brute has no
+			//buff to detach, so `enemy.isAlive()` re-asks `Brute.isAlive()` and it enrages as usual (`resolveAttackDeath` -> `enrageBrute`). The port used to veto
+			//the first rage on an execute outright, which Java does not do.
+			delete defender.rageShield;
 			this.say(t('port.log.talentexecute'), 'positive');
 		}
-		//`Char.hit()` (tag `v3.3.8`) runs the identical `enemy.HP = 0` +
-		//`enemy.buff(Brute.BruteRage.class).detach()` block for both the Assassin's
-		//Preparation KO (line 523-537) and Combined Lethality (line 540-554) executes -
-		//a forced kill must stick even against a Brute/ArmoredBrute's revive-with-shield,
-		//not just the Combined Lethality half this port used to suppress it for alone.
-		const heroExecuted = attacker === this.hero && (combinedLethality || assassinLethality);
 		if (clGate) {
 			this.clAbilityTurns = 0;
 			this.clAbilityWeaponClass = null;
 			this.clAbilityWeaponInstanceId = undefined;
 		}
-		damage = absorbCreatureShields(defender, damage, this.ascendedTurns > 0);
-		defender.hp -= damage;
-		if (phantomRemote && defender.hp > 0) this.phantomPiranhaTeleport(defender, attacker);
-		if (this.fadeMirrorOnDamage(defender, damage)) {
-			return { damage, heroExecuted, finished: true };
-		}
-		if (this.enterPrismaticFade(defender, damage)) {
-			return { damage, heroExecuted, finished: true };
-		}
+		//`Char.damage()`'s tail (shields, HP write, PhantomPiranha teleport, Mirror/Prismatic fades) is the one shared `commitCharacterHp`, the same call
+		//`applyCharacterDamage` makes for every other source; the hit-specific pre-processing above stays attack-side (see the row for why).
+		const committed = this.commitCharacterHp(defender, damage, phantomRemote ? { attacker } : null);
+		damage = committed.damage;
+		if (committed.faded) return { damage, finished: true };
 		//`Grim.proc()`/`Char.damage()` + `GrimTracker` (tag v3.3.8): the enchant arms
 		//after the hit, then rolls against `(0.5 + .05*buffedWeaponLevel) * Arcana`
 		//scaled by the square of the defender's missing-HP fraction. A successful roll
@@ -979,14 +970,13 @@ export const attackSeamMethods = {
 		//(`Char.damage()`, tag `v3.3.8`), and `Statue` lists `Grim` in its resistances
 		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
 		//statue takes half the execute, not the full `round(currentHP)`.
-		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && !defender.magicImmune && defender.boss !== true) {
-			if (runProcRoll({ proc: 'grim', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier(), hp: defender.hp, maxHp: defender.maxHp }, simulationRandom)) {
-				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue';
-				const extra = doomDamage(resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp), defender);
-				defender.hp -= extra;
-				damage += extra;
-			}
+		//`Char.damage()` applies the execute as a bare `HP -= extraDmg` inside the same call (no Doom amp, no second shield pass), hence a direct write here and
+		//not another `applyCharacterDamage`; the gates and the roll live in `grimExecuteBonus`, shared with the Shockwave path.
+		const extra = this.grimExecuteBonus(defender, gearAttacker);
+		if (extra > 0) {
+			defender.hp -= extra;
+			damage += extra;
 		}
-		return { damage, heroExecuted, finished: false };
+		return { damage, finished: false };
 	},
 };

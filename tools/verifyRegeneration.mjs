@@ -85,7 +85,7 @@ for (const gate of ["this.regenOn() ? 0.1", 'regenOn: this.regenOn(),', 'this.he
 for (const [file, hook] of [
 	['../src/scenes/dungeon/attackSeams.ts', "this.lockedFloorBossDamage(defender, preHp - defender.hp, preHp - defender.hp);\n\t\tif (defender.kind === 'dm300')"],
 	//LifeLink King share now lands through the shared dispatch (R001), which feeds the lock in panelsSingleUse.ts.
-	['../src/scenes/dungeon/attackSeams.ts', "this.applyCharacterDamage(linkKing, share, { pierceArmor: true, cause: 'foe' });"],
+	['../src/scenes/dungeon/attackSeams.ts', "this.applyCharacterDamage(linkKing, share, { pierceArmor: true, cause: 'foe', lifeLink: true });"],
 	['../src/scenes/dungeon/panelsSingleUse.ts', "this.lockedFloorBossDamage(c, damage, preHp - c.hp);\n\t\tif (c.kind === 'tengu')"],
 	['../src/scenes/dungeon/actorTurnsHazards.ts', 'this.applyCharacterDamage(monster, dotDealt, { pierceArmor: true, cause:'],
 	['../src/items/bombEffects.ts', 'context.onBossDamageTaken?.(target, damage, previousHp - target.hp);'],

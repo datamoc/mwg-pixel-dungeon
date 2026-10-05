@@ -210,6 +210,10 @@ export const deathSaveRefreshMethods = {
 		//`CrystalGuardian.isAlive()`: at 0 HP it crumples to 1 HP and recovers instead of dying, whatever
 		//the lethal seam (`crystalMine.ts`).
 		if (creature.kind === 'crystalGuardian' && this.crumpleCrystalGuardian(creature)) return;
+		//`Brute.isAlive()`: the first time a Brute reads as dead it enrages instead, whatever the lethal seam (bomb, trap, wand, DoT; `attack()`'s tail asks
+		//earlier through the same `enrageBrute`). A chasm death is the carve-out (`Brute.die(Chasm)` never lets the enrage trigger), and the port has no
+		//mob-chasm kill path, so the `falling` cause is the hook a future one would use.
+		if (cause !== 'falling' && creature.hp <= 0 && this.enrageBrute(creature)) return;
 		//`CrystalSpire.damage()`: only the pickaxe lowers its HP, so a non-pickaxe lethal seam is undone.
 		if (creature.kind === 'crystalSpire' && this.restoreSpireHp(creature)) return;
 		if (creature.isHero && this.resurrectPending) return;
@@ -1536,7 +1540,10 @@ export const deathSaveRefreshMethods = {
 			this.bossBleedLatched = false;
 		}
 		for (const creature of this.creatures) {
-			const hurt = creature.hp < creature.maxHp && creature.hp > 0;
+			//`CharHealthIndicator` draws `HP` plus `shielding()`: an enraged Brute's `HP` is 0 in Java and its bar is the `BruteRage` pool, which the port keeps in
+			//`rageShield` (with `hp` pinned at 1), so the pool is what the bar shows.
+			const shownHp = creature.rageShield ?? creature.hp;
+			const hurt = shownHp < creature.maxHp && creature.hp > 0;
 			const show = hurt && !creature.isHero && this.sprite(creature).visible;
 
 			let bar = this.healthBars.get(creature);
@@ -1563,7 +1570,7 @@ export const deathSaveRefreshMethods = {
 			bar.visible = true;
 			bar.x = creature.x * TILE + TILE / 6;
 			bar.y = creature.y * TILE - 2;
-			bar.setValue(creature.hp / creature.maxHp);
+			bar.setValue(shownHp / creature.maxHp);
 		}
 	},
 

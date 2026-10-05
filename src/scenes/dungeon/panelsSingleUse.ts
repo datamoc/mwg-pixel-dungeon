@@ -1773,6 +1773,23 @@ export const panelsSingleUseMethods = {
 	},
 
 	/**
+	 * `Char.damage()`'s tail (`ShieldBuff.processDamage()`, `HP -= dmg`, the PhantomPiranha teleport, the Mirror/Prismatic fades; tag `v3.3.8`) as the one place
+	 * both damage routes write a non-hero defender's HP: `applyCharacterDamage` below and `attack()`'s landed-hit tail (`applyExecutesAndDamage`). Returns the damage that
+	 * reached HP after the shields and whether a fade took over the character (the caller then stops, as Java's `damage()` returns before the death check).
+	 */
+	commitCharacterHp(this: DungeonScene, c: Creature, damage: number, phantom: { attacker?: Creature } | null): { damage: number; faded: boolean } {
+		damage = absorbCreatureShields(c, damage, this.ascendedTurns > 0);
+		c.hp -= damage;
+		//Java's `PhantomPiranha.damage()` teleports a surviving fish after the HP change (`phantom` carries the attacker, absent for a source-less hit).
+		if (phantom && c.hp > 0) this.phantomPiranhaTeleport(c, phantom.attacker);
+		//`MirrorImage.damage()` fades on the first positive hit and `PrismaticImage.die()` starts its
+		//healable fade (tag `v3.3.8`): both are defender `damage()` behaviours, so they belong in
+		//the shared tail rather than at each caller (the wand zap loop used to be the only one
+		//that ran them on a direct hit).
+		return { damage, faded: this.fadeMirrorOnDamage(c, damage) || this.enterPrismaticFade(c, damage) };
+	},
+
+	/**
 	 * Shared scene-backed `Char.damage()` boundary for rolled hits that do not first pass through
 	 * `Char.attack()`. Bombs, armor abilities and their sibling blast effects converge here;
 	 * `BombEffectsContext.applyCharacterDamage` bridges ordinary bomb detonation into this same
@@ -1820,6 +1837,10 @@ export const panelsSingleUseMethods = {
 		if (this.crystalMineInvulnerable(c)) return false;
 		options.onNonWeaponBossDamage?.(c);
 		if (!options.pierceArmor) damage = Math.max(0, damage - Random.normalRange(c.armor[0], c.armor[1]));
+		//`Char.damage()`'s LifeLink block runs first, ahead of Aura/PowerBuff/Doom (`Char.java` 823-846, tag `v3.3.8`): the hit is divided across the
+		//links and each partner takes its share as a `LifeLink`-sourced `damage()` of its own (`options.lifeLink` is what stops it re-splitting). Every
+		//source reaches it here, not just melee: a bomb or a trap on a linked add bleeds the King too.
+		if (!options.lifeLink) damage = this.applyLifeLinkSplit(c, damage).damage;
 		//`AuraOfProtection.AuraBuff` is a defender-side `Char.damage()` modifier (tag `v3.3.8`),
 		//so blast damage must pass through the same nearby same-alignment reduction as attacks.
 		if (!options.skipAura) damage = this.auraProtectedDamage(c, damage);
@@ -1916,15 +1937,12 @@ export const panelsSingleUseMethods = {
 		//`ShieldBuff.processDamage()` (`Char.damage()`, tag `v3.3.8`): all shared buffs
 		//absorb after the target's own damage override and before HP. Keep DivineShield's
 		//AscendedForm gate and PowerOfMany's lower priority in the one common scene seam.
-		damage = absorbCreatureShields(c, damage, this.ascendedTurns > 0);
 		const preHp = c.hp;
-		c.hp -= damage;
-		if (phantomDirect && c.hp > 0) this.phantomPiranhaTeleport(c);
-		//`MirrorImage.damage()` fades on the first positive hit and `PrismaticImage.die()` starts its
-		//healable fade (tag `v3.3.8`): both are defender `damage()` behaviours, so they belong in
-		//the shared dispatch rather than at each caller (the wand zap loop used to be the only one
-		//that ran them on a direct hit).
-		if (this.fadeMirrorOnDamage(c, damage) || this.enterPrismaticFade(c, damage)) {
+		//The shield absorb, the HP write, the PhantomPiranha teleport and the Mirror/Prismatic fades are `Char.damage()`'s tail,
+		//shared with `attack()`'s landed-hit tail (`commitCharacterHp`): the two used to carry hand-rolled copies.
+		const committed = this.commitCharacterHp(c, damage, phantomDirect ? {} : null);
+		damage = committed.damage;
+		if (committed.faded) {
 			options.onFade?.();
 			return false;
 		}
