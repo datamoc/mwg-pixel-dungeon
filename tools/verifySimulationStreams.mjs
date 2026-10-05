@@ -63,6 +63,21 @@ export function verifySimulationStreams(require, check) {
 		assert.ok(!/[^n]trapHitDamage\(/.test(traps), 'no direct pure-rule call left in the scene');
 	});
 
+	check('trap-bleed (Gripping / Flashing): one armor draw off the ambient stream, same value and stream position as the pure rule; both scene call sites route', () => {
+		const { grippingTrapBleed, flashingTrapBleed } = require('./simulation/trapDamage');
+		Random.push(59);
+		const expected = [grippingTrapBleed(7, [0, 8], simulationRandom), flashingTrapBleed(9, [2, 10], simulationRandom)];
+		const expectedNext = Random.int(1000);
+		Random.pop();
+		Random.push(59);
+		const got = [sim.runTrapBleed('gripping', 7, [0, 8], simulationRandom), sim.runTrapBleed('flashing', 9, [2, 10], simulationRandom)];
+		assert.deepEqual(got, expected);
+		assert.equal(Random.int(1000), expectedNext, 'one normalRange (two floats) per bleed');
+		Random.pop();
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8'), /runTrapBleed\('gripping', this\.depth/);
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8'), /runTrapBleed\('flashing', scene\.depth/);
+	});
+
 	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
 		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
 		const a = run(5);
@@ -96,6 +111,7 @@ export function verifySimulationStreams(require, check) {
 			{ kind: 'repulsion-decision', level: 3, procMultiplier: 1, randomId: 0 },
 			{ kind: 'dart-trap-damage', armor: [1, 4], randomId: 0 },
 			{ kind: 'trap-hit-damage', min: 5, max: 12, armor: [1, 6], randomId: 0 },
+			{ kind: 'trap-bleed', trap: 'flashing', depth: 6, armor: [0, 4], randomId: 0 },
 		];
 		for (const command of commands) runtime.dispatch(command);
 		const journal = runtime.snapshot().journal;

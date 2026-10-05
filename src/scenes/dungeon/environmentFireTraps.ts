@@ -1,6 +1,5 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
-import { runDartTrapDamage, runTrapHitDamage } from '../../adapters/gameSimulation';
-import { grippingTrapBleed } from '../../simulation/trapDamage';
+import { runDartTrapDamage, runTrapBleed, runTrapHitDamage } from '../../adapters/gameSimulation';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
 import { placeCharacterArt } from '../../ui/characterPlacement';
@@ -1845,7 +1844,7 @@ export const environmentFireTrapsMethods = {
 			//no sound; the port substitutes a short red mote burst because that sprite atlas is absent.
 			const c = this.creatureAt(x, y);
 			if (c && c.hp > 0 && !c.flying) {
-				setBleeding(c, grippingTrapBleed(this.depth, c.armor, simulationRandom));
+				setBleeding(c, runTrapBleed('gripping', this.depth, c.armor, simulationRandom));
 				reigniteBuff(c, 'cripple');
 				//Java marks a mob stepper (`c instanceof Mob`, non-flying branch only).
 				this.markHazardMob(c);
