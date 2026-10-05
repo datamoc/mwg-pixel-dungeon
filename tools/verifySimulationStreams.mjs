@@ -97,6 +97,29 @@ export function verifySimulationStreams(require, check) {
 		assert.ok(!/Random\.int\(2\) === 0\) reigniteBuff\(defender, 'burning'\)/.test(seams) && !/Random\.int\(0, 6\) < 1 \+ this\.talentRank\('shield_of_light'\)/.test(seams));
 	});
 
+	check('dm200-vent-roll: one Random.Int(100/distance) draw only when distance >= 1, bound clamped to 1, ambient stream, called before canVent', () => {
+		const { dm200VentRoll } = require('./simulation/dm200Vent');
+		const bounds = [];
+		const spy = { ...simulationRandom, int: (min, max) => { bounds.push([min, max]); return 0; } };
+		assert.equal(dm200VentRoll(0, spy), false);
+		assert.deepEqual(bounds, [], 'distance < 1 short-circuits before any draw');
+		assert.equal(dm200VentRoll(4, spy), true);
+		assert.equal(dm200VentRoll(250, spy), true);
+		assert.deepEqual(bounds, [[0, 25], [0, 1]], 'floor(100 / distance), never below 1 (Java would throw past 100)');
+		Random.push(404);
+		const expected = [1, 2, 7, 30].map((d) => Random.int(0, Math.max(1, Math.floor(100 / d))) === 0);
+		const expectedNext = Random.int(1000);
+		Random.pop();
+		Random.push(404);
+		const got = [1, 2, 7, 30].map((d) => sim.runDm200VentRoll(d, simulationRandom));
+		assert.deepEqual(got, expected);
+		assert.equal(Random.int(1000), expectedNext);
+		Random.pop();
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.match(ai, /if \(runDm200VentRoll\(distance, simulationRandom\)\s*&& this\.dm200CanVent\(monster, enemy\)\)/);
+		assert.ok(!/Random\.int\(Math\.max\(1, Math\.floor\(100 \/ distance\)\)\)/.test(ai));
+	});
+
 	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
 		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
 		const a = run(5);
@@ -132,6 +155,7 @@ export function verifySimulationStreams(require, check) {
 			{ kind: 'trap-hit-damage', min: 5, max: 12, armor: [1, 6], randomId: 0 },
 			{ kind: 'trap-bleed', trap: 'flashing', depth: 6, armor: [0, 4], randomId: 0 },
 			{ kind: 'proc-roll', inputs: { proc: 'shieldOfLightCut', rank: 2 }, randomId: 0 },
+			{ kind: 'dm200-vent-roll', distance: 9, randomId: 0 },
 		];
 		for (const command of commands) runtime.dispatch(command);
 		const journal = runtime.snapshot().journal;
