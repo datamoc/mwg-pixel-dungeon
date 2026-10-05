@@ -1,4 +1,5 @@
 import { Actors, Roguelike } from 'mwg';
+import { sealLevelAfterArmorUpgrade } from './brokenSeal';
 import { CLASS_AMMO, type ClassId } from '../classes';
 import { BUFF_DURATION, addBuff, buffBlocked, type BuffId, type Creature, type Step } from '../combat';
 import { t } from '../i18n/index';
@@ -542,6 +543,9 @@ export interface UpgradeGearContext {
 	set weaponHardened(hardened: boolean);
 	get armorHardened(): boolean;
 	set armorHardened(hardened: boolean);
+	/** The worn armor's `BrokenSeal` (`Armor.upgrade()` raises a level-0 seal to 1). Optional: headless contexts have no seal. */
+	armorSealed?: boolean;
+	armorSealLevel?: number;
 	/** Scriptable rolls: `Random.int`/`Random.float` in play, a queue in the suite. */
 	readonly randomInt: (min: number, max: number) => number;
 	readonly randomFloat: (bound: number) => number;
@@ -552,16 +556,26 @@ export interface UpgradeGearContext {
 }
 
 export function upgradeGearFlow(context: UpgradeGearContext): boolean {
-	const scroll = context.bag.find('scrollUpgrade');
-	if (!scroll) {
+	if (!context.bag.find('scrollUpgrade')) {
 		context.say(t('port.log.noupgrade'), 'negative');
 		return false;
 	}
-	//The Java item picker can target missiles independently. With no picker, let ammo users
-	//catch missiles up after both equipped items have reached that level; otherwise choose the
-	//lower-level weapon/armor pair below. This preserves a usable missile-upgrade path while
-	//keeping the auto-selection rule deterministic.
-	if (CLASS_AMMO.has(context.heroClass) && context.missileLevel < Math.min(context.weaponLevel, context.armorLevel)) {
+	//The headless auto-selection (no picker): with ammo users, catch missiles up after both equipped items have reached
+	//that level; otherwise choose the lower-level weapon/armor pair. The live scene now opens the Java item picker instead
+	//(`scenes/dungeon/upgradeScrollPick.ts`) and calls `upgradeEquippedSlot` for the chosen worn slot.
+	const target = CLASS_AMMO.has(context.heroClass) && context.missileLevel < Math.min(context.weaponLevel, context.armorLevel) ? 'missile'
+		: context.weaponLevel <= context.armorLevel ? 'weapon' : 'armor';
+	return upgradeEquippedSlot(context, target);
+}
+
+/** One paid Scroll of Upgrade on a worn slot (`Weapon.upgrade()` / `Armor.upgrade()` / the wielded missile stack's
+ * `MissileWeapon.upgrade()`), consuming the scroll. Shared by the headless auto-selection above and the live item picker. */
+export function upgradeEquippedSlot(context: UpgradeGearContext, target: 'missile' | 'weapon' | 'armor'): boolean {
+	if (!context.bag.find('scrollUpgrade')) {
+		context.say(t('port.log.noupgrade'), 'negative');
+		return false;
+	}
+	if (target === 'missile') {
 		context.bag.remove('scrollUpgrade', 1);
 		context.missileLevel++;
 		//`MissileWeapon.upgrade()` on the wielded stack: full wear, and the refill to
@@ -576,9 +590,8 @@ export function upgradeGearFlow(context: UpgradeGearContext): boolean {
 		context.missileThresholds = recordMissileUpgrade(context.missileThresholds, context.ammoSetId, context.missileLevel);
 		context.syncHeroFromStats();
 		context.say(t('port.log.missileupgraded', { level: context.missileLevel }), 'positive');
-	} else if (context.weaponLevel <= context.armorLevel) {
-		//Weapon.upgrade(): fixed class tier, plain +1 level. The missing item picker is
-		//the only reason this port chooses the lower-level equipped item automatically.
+	} else if (target === 'weapon') {
+		//Weapon.upgrade(): fixed class tier, plain +1 level.
 		context.bag.remove('scrollUpgrade', 1);
 		rollUpgradeAffixLoss(context, 'weapon');
 		context.weaponLevel++;
@@ -593,16 +606,17 @@ export function upgradeGearFlow(context: UpgradeGearContext): boolean {
 			'positive'
 		);
 	} else {
-		//Armor.upgrade(): fixed class tier, plain +1 level. This is the lower-level
-		//fallback because the port lacks Java's item-picker modal.
+		//Armor.upgrade(): fixed class tier, plain +1 level.
 		context.bag.remove('scrollUpgrade', 1);
 		rollUpgradeAffixLoss(context, 'armor');
+		//`Armor.upgrade()`: `if (seal != null && seal.level() == 0) seal.upgrade()`, before the armor's own +1.
+		if (context.armorSealed) context.armorSealLevel = sealLevelAfterArmorUpgrade(true, context.armorSealLevel ?? 0);
 		context.armorLevel++;
 		context.syncHeroFromStats();
 		context.say(t('port.log.armorupgraded', { level: context.armorLevel }), 'positive');
 	}
 	//`Scroll.readAnimation()` runs the shared talent hook after the successful upgrade.
-	context.onScrollUsed();
+	context.onScrollUsed(2); //`ScrollOfUpgrade.talentFactor = 2f` (tag `v3.3.8`)
 	return true;
 }
 

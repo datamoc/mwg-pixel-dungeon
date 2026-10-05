@@ -88,7 +88,9 @@ export interface GearEquipmentContext {
 	 * doc comment; equipping alone never implies it. */
 	armorIdentified: boolean;
 	/** `Armor.doEquip()`'s seal-transfer offer; the scene owns the window and the rule. */
-	offerSealTransfer(outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null): void;
+	offerSealTransfer(outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null, outgoingId?: string, outgoingInstanceId?: string): void;
+	/** `BrokenSeal.level()` of the worn armor's seal (0 or 1). */
+	armorSealLevel: number;
 	weaponId: string; weaponInstanceId?: string; weaponLevel: number; weaponTier: number; weaponAffix: string | null; weaponHardened: boolean; weaponCursed: boolean; weaponCursedKnown: boolean;
 	weaponIdentified: boolean;
 	/** Java's slots hold the item object itself (`hero.belongings.weapon = this`), so the worn
@@ -159,9 +161,12 @@ export function equipArmor(scene: GearEquipmentContext, id: string, instanceId?:
 		transferEnhancement({ ...previous, affix: scene.armorGlyph ?? undefined, curseInfusionBonus: scene.armorCurseInfusionBonus }, returned);
 		//The infusion marker travels with its item, like the weapon's above.
 		returned.curseInfusionBonus = scene.armorCurseInfusionBonus;
-		scene.bag.add(returned);
+		//The seal stays on the armor it was affixed to (`Armor.doEquip()`; see the offer below).
+		scene.bag.add(Object.assign(returned, { seal: scene.armorSealed, sealLevel: scene.armorSealLevel }));
 	}
 	scene.bag.remove(id, 1, item.instanceId);
+	const previousId = scene.armorId;
+	const previousInstanceId = scene.armorInstanceId;
 	scene.armorId = id;
 	scene.armorInstanceId = item.instanceId;
 	//`Armor.doEquip()` puts the item object itself in the slot, so its class travels with the
@@ -186,7 +191,13 @@ export function equipArmor(scene: GearEquipmentContext, id: string, instanceId?:
 	//`Armor.doEquip()` (tag `v3.3.8`, `Armor.java` 261-283): a Warrior swapping armor may keep his
 	//seal - Java offers the transfer through a confirm window rather than dropping it silently.
 	const outgoingWasSealed = scene.armorSealed;
-	scene.armorSealed = false;
+	const outgoingId = previousId;
+	const outgoingInstanceId = previousInstanceId;
+	//`Armor.doEquip()`: a seal stays attached to the armor it was affixed to (the old piece keeps it in the backpack unless the
+	//Warrior accepts the offer below), and an incoming piece that carries a seal brings it into play.
+	const incomingSeal = (item as typeof item & { seal?: boolean }).seal === true;
+	scene.armorSealed = incomingSeal;
+	scene.armorSealLevel = incomingSeal ? (item as typeof item & { sealLevel?: number }).sealLevel ?? 0 : 0;
 	scene.syncHeroFromStats();
 	scene.say(t('port.log.armorequipped', { level: scene.effectiveArmorLevel() }), 'positive');
 	//Java pays both sides - `Armor.doEquip` unequips the outgoing piece (`hero.spend( timeToEquip )`,
@@ -194,7 +205,7 @@ export function equipArmor(scene: GearEquipmentContext, id: string, instanceId?:
 	//window opens - 2 turns together, `EquipableItem.timeToEquip` = 1f.
 	scene.spendTurn(2);
 	//After the equip, as in Java: the offer is about the armor now being worn.
-	scene.offerSealTransfer(outgoingWasSealed, item.cursed ?? false, outgoingSealGlyph);
+	scene.offerSealTransfer(outgoingWasSealed && !incomingSeal, item.cursed ?? false, outgoingSealGlyph, outgoingId, outgoingInstanceId);
 }
 
 export interface ClassArmorState { armorInstanceId?: string; armorLevel: number; armorTier: number; armorGlyph: string | null; armorHardened: boolean; armorIdentified: boolean; armorCursed: boolean; armorCursedKnown: boolean; armorCurseInfusionBonus: boolean; armorSealed: boolean }

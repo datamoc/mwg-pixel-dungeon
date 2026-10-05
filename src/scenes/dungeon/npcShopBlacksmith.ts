@@ -1112,6 +1112,7 @@ export const npcShopBlacksmithMethods = {
 			// `Armor.java:728-733`, tag `v3.3.8`). The port stores the armor glyph as `affix`.
 			this.spawnGroundItem('brokenSeal', this.hero.x, this.hero.y, {
 				id: 'brokenSeal', quantity: 1, identified: true,
+				...((discard as typeof discard & { sealLevel?: number }).sealLevel ? { level: (discard as typeof discard & { sealLevel?: number }).sealLevel } : {}),
 				...((discard as typeof discard & { affix?: string }).affix ? { affix: (discard as typeof discard & { affix?: string }).affix } : {}),
 			});
 		}
