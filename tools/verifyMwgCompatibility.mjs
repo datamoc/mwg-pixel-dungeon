@@ -90,7 +90,7 @@ pass('MWG 0.9 exposes the built-in pipe registration facade', typeof registerBui
  * networked pin/latest comparison and is deliberately not part of this).
  *
  * Deliberately NOT asserted here, each with its reason in CLOSED.md's MWG usage audit
- * section rather than here: `setAssetMap` (P6, shipped but not adopted), `coneSector`
+ * section rather than here: `coneSector`
  * (P13, shipped but the port keeps its own exact ConeAOE translation), and
  * `ScreenEffects.sequence` (P8, resolved as a deliberate non-adoption - the curtain is a
  * five-stop gradient, not a flat wash). Their absence from this list is the assertion.
