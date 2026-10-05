@@ -90,6 +90,21 @@ export function ascensionModFor(c: Readonly<Combatant>): number {
 }
 
 /**
+ * The per-turn rage shield drain (`Brute.BruteRage.act()` /
+ * `ArmoredBrute.ArmoredRage.act()`, tag `v3.3.8`): `Math.round(4*statModifier)`
+ * every turn for a Brute, `Math.round(statModifier)` every third turn for an
+ * ArmoredBrute (whose own `spend(3*TICK)` the caller counts). Java drains the
+ * shield pool via `absorbDamage`, outside `Char.damage()` - no Doom, no curves;
+ * the scene keeps routing the amount through its HP-held shield pool (the
+ * accepted stand-in), so only the amount is shared here, not the write.
+ */
+export function bruteRageDrain(c: Readonly<Combatant>): number {
+	const base = c.kind === 'armoredBrute' ? 1 : c.kind === 'brute' ? 4 : NaN;
+	if (!Number.isFinite(base)) throw new Error(`MWL brute rage drain is missing: ${c.kind}`);
+	return Math.round(base * ascensionModFor(c));
+}
+
+/**
  * Combat numbers that can change turn to turn: Goo (`Goo.java`:
  * `damageRoll`/`attackSkill`/`defenseSkill` all branch on `HP*2 <= HT`, so its evasion and
  * damage ceiling both jump the moment it crosses half health, live, not as a state it enters

@@ -39,7 +39,7 @@ import { Cat, randomUsingDefaults } from '../../items/generator';
 import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
-import { NEGATIVE_BUFFS, addBuff, isTerrified, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
+import { NEGATIVE_BUFFS, addBuff, isTerrified, bruteRageDrain, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
 import { spawnBleedSplash } from './bloodBurst';
 import { observeWornGear } from './passiveId';
 import { BOSSES, IMMOVABLE_KINDS } from '../../monsters';
@@ -1336,26 +1336,28 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			}
 			if (this.level.get(monster.x, monster.y) === WATER && !monster.flying) delete monster.buffs['ooze'];
 		}
-		//Brute.BruteRage.act(): while active it drains at a flat 4/turn (Java's
-		//`AscensionChallenge.statModifier` multiplier is 1 with no ascension-challenge UI), on
-		//top of whatever combat damage also lands on it (both drain the same pool). Once it
-		//actually reaches 0 this time, the Brute stays dead - `hasRaged` was already set true at
-		//the revival, so there is no second one.
+		//Brute.BruteRage.act(): while active it drains `round(4*statModifier)`/turn
+		//(`Brute.java:142`, tag `v3.3.8`; `bruteRageDrain` - 4 flat, 9 on an ascended
+		//run), on top of whatever combat damage also lands on it (both drain the same
+		//pool). Once it actually reaches 0 this time, the Brute stays dead - `hasRaged`
+		//was already set true at the revival, so there is no second one. Java drains
+		//the shield via `absorbDamage`, outside `Char.damage()` (no Doom); the HP-held
+		//pool here keeps the existing `doomDamage` routing as the accepted stand-in.
 		if (monster.kind === 'brute' && monster.raged) {
-			monster.hp -= doomDamage(4, monster);
+			monster.hp -= doomDamage(bruteRageDrain(monster), monster);
 			if (monster.hp <= 0) {
 				this.kill(monster);
 				return;
 			}
 		}
-		//ArmoredBrute.ArmoredRage.act(): the same shield, but drains only 1 point every 3rd
-		//turn (`spend(3*TICK)`) instead of 4 every turn - "similar rate...much slower" per
-		//Java's own comment.
+		//ArmoredBrute.ArmoredRage.act(): `round(statModifier)` (`ArmoredBrute.java:82`)
+		//every 3rd turn (`spend(3*TICK)`) instead - "similar rate...much slower" per
+		//Java's own comment. 1 flat, 2 ascended.
 		if (monster.kind === 'armoredBrute' && monster.raged) {
 			monster.armoredRageTicks = (monster.armoredRageTicks ?? 0) + 1;
 			if (monster.armoredRageTicks >= 3) {
 				monster.armoredRageTicks = 0;
-				monster.hp -= doomDamage(1, monster);
+				monster.hp -= doomDamage(bruteRageDrain(monster), monster);
 				if (monster.hp <= 0) {
 					this.kill(monster);
 					return;
