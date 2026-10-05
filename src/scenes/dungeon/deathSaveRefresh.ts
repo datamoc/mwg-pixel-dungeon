@@ -10,6 +10,7 @@ import { fallenItemStore } from './fallenItems';
 import { FogOfWar } from '../../ui/fogOfWar';
 import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
 import { effectiveInterfaceSize } from '../../ui/interfaceMode';
+import { layoutBossBar, refreshBossBuffs, setBossPortrait, setSkullBleeding } from '../../ui/bossBar';
 import { Actors, AnimatedSprite, Bar, Game, Random, Roguelike, SaveSystem, theme } from 'mwg';
 import { groundKindForItem, portItemKind, sourceInventoryItem } from '../../items/itemKinds';
 import { potDropped } from './shatteredPot';
@@ -1495,10 +1496,17 @@ export const deathSaveRefreshMethods = {
 		//an already-tracked boss clears it.
 		if (this.currentBoss && (boss ?? null) !== this.currentBoss) this.bossBleedLatched = false;
 		this.currentBoss = boss ?? null;
+		//`BossHealthBar.createChildren`: `large = SPDSettings.interfaceSize() != 0` picks the whole layout.
+		const wantLarge = effectiveInterfaceSize(this.interfaceSize, Game.current.width, Game.current.height) === 1;
+		if (this.bossSkin.large !== wantLarge) {
+			this.useBossBarSkin(wantLarge ? this.bossSkins.large : this.bossSkins.small);
+			this.positionInterface(Game.current.width, Game.current.height);
+		}
 		if (boss && boss.hp > 0) {
 			this.bossChrome.visible = true;
 			this.bossHealthBar.visible = true;
 			this.bossNameLabel.visible = true;
+			this.bossSkin.buffs.visible = true;
 			//`BossHealthBar.update()` (tag `v3.3.8`): `Mob.shielding()` is every ShieldBuff pool on the boss; the label reads `hp+shield/max` while one is up,
 			//and the hp / shield strips are scaled down together when `hp + shield` would exceed the bar.
 			const shield = Math.max(0, (boss.kingShield ?? 0) + (boss.dmBarrier ?? 0) + (boss.rockArmor ?? 0) + (boss.blockShield ?? 0));
@@ -1514,6 +1522,10 @@ export const deathSaveRefreshMethods = {
 			this.bossShieldBar.visible = shield > 0;
 			this.bossShieldBar.setValue(Math.max(0, fraction + shieldFraction));
 			this.bossHealthBar.setValue(Math.max(0, fraction));
+			//large layout: `skull = boss.sprite()` (the live frame); then the buff row under the bar (`BuffIndicator(boss, large)`).
+			setBossPortrait(this.bossSkin, this.sprite(boss).texture);
+			refreshBossBuffs(this.bossSkin, boss.buffs, runState.sprites.uiBuffs, runState.sprites.uiLargeBuffs);
+			layoutBossBar(this.bossSkin);
 		//`BossHealthBar.bleed`: a one-shot colour swap when HP crosses 25%, not a
 		//continuous flash - Java's own `update()` only re-tints on the boolean's *edge*.
 		//`bossBleedLatched` ORs in the transition-latched `bleed(true)` (King P3, Yog P5),
@@ -1521,8 +1533,7 @@ export const deathSaveRefreshMethods = {
 		const bleeding = hpRatio < 0.25 || this.bossBleedLatched;
 			if (bleeding !== this.bossBleeding) {
 				this.bossBleeding = bleeding;
-				this.bossHealthBar.setColor(bleeding ? 0xff7777 : 0xffffff);
-				this.bossNameLabel.setColor(bleeding ? 0xff3030 : theme().color.textHighlight);
+				setSkullBleeding(this.bossSkin, bleeding);
 				if (this.depth in BOSSES && !this.bossUnsealedDepths.has(this.depth)) {
 					runState.audio.bossBleeding(regionForDepth(this.depth), bleeding);
 				}
@@ -1532,6 +1543,11 @@ export const deathSaveRefreshMethods = {
 			this.bossHealthBar.visible = false;
 			this.bossShieldBar.visible = false;
 			this.bossNameLabel.visible = false;
+			this.bossSkin.buffs.visible = false;
+			//the next boss starts un-tinted (`bleed(false)` in `assignBoss`; the skull tint resets with it)
+			if (this.bossBleeding) {
+				setSkullBleeding(this.bossSkin, false);
+			}
 			this.bossBleeding = false;
 			this.bossBleedLatched = false;
 		}

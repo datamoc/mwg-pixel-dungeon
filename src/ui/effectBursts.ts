@@ -299,42 +299,55 @@ export interface PourAuraScene {
 	bossBleeding?: boolean;
 	bossChrome?: Container;
 	bossNameLabel?: Container;
+	/** The active `BossHealthBar` skin's skull/portrait (`ui/bossBar.ts`): the emitter follows it (`blood.pos(skull)`). */
+	bossSkin?: { skull: { x: number; y: number; texture: { width: number; height: number } } };
 	stage?: Container;
 }
 
-const bossBloodByScene = new WeakMap<object, ParticleEmitter>();
+const bossBloodByScene = new WeakMap<object, { emitter: ParticleEmitter; width: number; height: number }>();
 
 /**
  * `BossHealthBar.blood` (`ui/BossHealthBar.java` 127-132 and 197-203, tag `v3.3.8`): a `BloodParticle.FACTORY`
- * pour at interval 0.3 s over the 6x6 skull while `bleeding`. `BloodParticle`: tint 0xCC0000, life 0.8,
+ * pour at interval 0.3 s over the skull while `bleeding` (`blood.pos(skull)`: the 6x6 skull in the small layout, the
+ * boss's own sprite in the large one). `BloodParticle`: tint 0xCC0000, life 0.8,
  * size 4 shrinking, `acc` +40 px/s^2, speed 0, `am = p > 0.6 ? (1 - p) * 2.5 : 1` with `p = left / lifespan`
  * (so the fade-in is over the first 0.32 s: `t = 1 - p`, `am = t < 0.4 ? t * 2.5 : 1`). The chrome is drawn at 2x
- * here, so size, gravity and spawn box are doubled. Stand-in: the skull is the chrome's own baked-in pixels
- * (it is not a separate `Image` that can be tinted), so Java's `skull.tint(0xcc0000, 0.6)` is reproduced by the bar and label tint.
+ * here, so size, gravity and spawn box are doubled. The skull is a real tintable sprite (`ui/bossBar.ts`
+ * `setSkullBleeding` applies Java's `skull.tint(0xcc0000, 0.6|0.3)`). The emitter is rebuilt when the skull's size
+ * changes (layout swap, different boss portrait) because the spawn box is fixed at construction.
  */
 function syncBossBlood(scene: PourAuraScene, dt: number): void {
 	const chrome = scene.bossChrome;
 	const stage = scene.stage;
-	if (!chrome || !stage) return;
-	let emitter = bossBloodByScene.get(scene);
+	const skull = scene.bossSkin?.skull;
+	if (!chrome || !stage || !skull) return;
+	const scale = chrome.scale.x;
+	const width = skull.texture.width * scale;
+	const height = skull.texture.height * scale;
+	let live = bossBloodByScene.get(scene);
 	const on = scene.bossBleeding === true && chrome.visible;
-	if (!emitter) {
+	if (live && (live.width !== width || live.height !== height)) {
+		live.emitter.destroy();
+		live = undefined;
+		bossBloodByScene.delete(scene);
+	}
+	if (!live) {
 		if (!on) return;
-		const scale = chrome.scale.x;
-		emitter = new ParticleEmitter({
+		const created = new ParticleEmitter({
 			texture: Texture.WHITE, max: 12, rate: 1 / 0.3, life: 0.8, speed: 0,
 			gravity: { x: 0, y: 40 * scale }, scale: [4 * scale, 0] as [number, number],
 			alpha: (t: number) => (t < 0.4 ? t * 2.5 : 1), tint: 0xcc0000,
-			spawn: { shape: 'rect', width: 6 * scale, height: 6 * scale },
+			spawn: { shape: 'rect', width, height },
 		});
 		const label = scene.bossNameLabel;
 		const at = label && label.parent === stage ? stage.getChildIndex(label) + 1 : stage.children.length;
-		stage.addChildAt(emitter, at);
-		bossBloodByScene.set(scene, emitter);
-		emitter.start();
+		stage.addChildAt(created, at);
+		live = { emitter: created, width, height };
+		bossBloodByScene.set(scene, live);
+		created.start();
 	}
-	const scale = chrome.scale.x;
-	emitter.position.set(chrome.x + 5 * scale, chrome.y + 5 * scale);
+	const { emitter } = live;
+	emitter.position.set(chrome.x + skull.x * scale, chrome.y + skull.y * scale);
 	//`blood.on = bleeding`: switching off stops emission, live drops finish falling (Java's emitter keeps updating).
 	if (on) emitter.start(); else emitter.stop();
 	emitter.visible = chrome.visible;

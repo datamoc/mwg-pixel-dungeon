@@ -451,7 +451,7 @@ export interface SpdSprites {
 	uiHeroIcons: Texture;
 	/** `interfaces/badges.png` - `Badges.Badge.image`-indexed 16x16 grid, 8 cols x 16 rows */
 	uiBadges: Texture;
-	/** `interfaces/boss_hp.png` - BossHealthBar's 64x16 chrome */
+	/** `interfaces/boss_hp.png`, the v3.3.8 128x64 sheet byte-for-byte (small chrome 0,0,64,16; hp strips at 71,0 / 71,5; skull 64,0,6,6; large chrome 0,16,128,30; large strips 0,46 / 0,55, 96x9) - see `ui/bossBar.ts` */
 	uiBossHp: Texture;
 	/** `interfaces/arcs1.png` - `Archs`' scrolling background tile */
 	uiArcsBg: Texture;
