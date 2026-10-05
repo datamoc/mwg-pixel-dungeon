@@ -647,7 +647,7 @@ export const turnLoopAimingMethods = {
 			const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 			const missile = special.sourceClass ? MWL_MISSILE_BY_CLASS.get(special.sourceClass) : undefined;
 			if (!missile) throw new Error(`MWL missile definition is missing for ${this.heroClass}`);
-			const thrownDamage = missileDamageRange(missile.sourceClass, thrownLevel, sharpshooting);
+			const thrownDamage = missileDamageRange(missile.sourceClass, thrownLevel + sharpshooting);
 			//`Dart.processChargedShot()`: an untipped dart fired from a wielded crossbow
 			//with an armed shot deals +4+bow level on both ends (tipped darts are
 			//excluded - `!(this instanceof TippedDart)` - and the bow level is the
@@ -675,7 +675,7 @@ export const turnLoopAimingMethods = {
 			) * this.projectileMomentumAccFactor();
 			//`MissileWeapon.STRReq()` of THIS missile (`STRReq(tier, level()) - 1`): excess strength adds
 			//`heroDamageIntRange(0, exStr)` and a shortfall divides accuracy by `1.5^enc` (R123: this
-			//used to fall back to the hero's base strength). Mastery's -2 is not tracked per stack.
+			//used to fall back to the hero's base strength). `PotionOfMastery` only accepts a MeleeWeapon or Armor (R128), so a missile never carries `masteryPotionBonus`.
 			const thrownStrReq = missileSTRReq(missile.tier, thrownLevel);
 			const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: thrownDamage, thrownStrReq,
 				damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, thrownAccFactor);

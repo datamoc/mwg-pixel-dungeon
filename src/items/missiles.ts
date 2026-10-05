@@ -40,15 +40,17 @@
  */
 import { MWL_DEFAULT_MISSILE_BASE_USES, MWL_MISSILE_BY_CLASS, MWL_MISSILE_UPGRADE_RULES } from '../mwlContent';
 
-/** Resolves `MissileWeapon.min()`/`max()` from the authored missile identity and live level. */
-export function missileDamageRange(sourceClass: string, level: number, flatBonus = 0): [number, number] {
+/** Resolves `MissileWeapon.min(lvl)`/`max(lvl)` from the authored missile identity and a level. A caller
+ * applying `RingOfSharpshooting.levelDamageBonus` passes `level + bonus`: Java's `min()`/`max()` add the
+ * bonus to the LEVEL (`min(buffedLvl() + bonus)`), never as a flat amount on the result (R128). */
+export function missileDamageRange(sourceClass: string, level: number): [number, number] {
 	const definition = MWL_MISSILE_BY_CLASS.get(sourceClass);
 	if (!definition) throw new Error(`MWL missile definition is missing for ${sourceClass}`);
 	const upgrade = MWL_MISSILE_UPGRADE_RULES[sourceClass];
 	if (!upgrade) throw new Error(`MWL missile upgrade rule is missing for ${sourceClass}`);
 	return [
-		definition.minDamage + upgrade.minPerLevel * level + flatBonus,
-		definition.maxDamage + upgrade.maxPerLevel * level + flatBonus,
+		definition.minDamage + upgrade.minPerLevel * level,
+		definition.maxDamage + upgrade.maxPerLevel * level,
 	];
 }
 

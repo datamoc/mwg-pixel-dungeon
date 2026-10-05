@@ -1776,7 +1776,8 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	}
 	assert.deepEqual(missileDamageRange('ThrowingStone', 0), [2, 5]);
 	assert.deepEqual(missileDamageRange('ThrowingStone', 3), [5, 8]);
-	assert.deepEqual(missileDamageRange('ThrowingKnife', 3, 2), [7, 14]);
+	//R128: Sharpshooting +2 joins the LEVEL (Java min(buffedLvl()+bonus)): knife min 2+lvl, max 6+2*lvl at lvl 5 = [7, 16]
+	assert.deepEqual(missileDamageRange('ThrowingKnife', 3 + 2), [7, 16]);
 	assert.deepEqual(missileDamageRange('ThrowingSpike', 2), [4, 7]);
 	// `Blacksmith.Quest.complete()` favor: 50 per ore capped at 2000, +1000 for the beaten
 	// quest-branch boss. 15 ore is the minimum turn-in (750), 40 ore hits the cap exactly.

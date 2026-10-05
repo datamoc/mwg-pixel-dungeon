@@ -1998,7 +1998,7 @@ export const inventoryQuickslotMethods = {
 						if (occupant) {
 							//`Hero.shoot()` uses HeavyBoomerang's flat 1.5 adjacent accuracy factor on the return.
 							const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
-							const damage = missileDamageRange('HeavyBoomerang', pending.level, sharpshooting);
+							const damage = missileDamageRange('HeavyBoomerang', pending.level + sharpshooting);
 							this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage,
 								thrownStrReq: missileSTRReq(MWL_MISSILE_BY_CLASS.get('HeavyBoomerang')?.tier ?? 4, pending.level) }, occupant, BOOMERANG_RETURN_ACC_FACTOR);
 						}
