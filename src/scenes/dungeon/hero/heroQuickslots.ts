@@ -96,7 +96,9 @@ export const heroQuickslotMethods = {
 			slots: this.quickslots,
 			findHeld: (id, instanceId) => this.bag.find(id, instanceId),
 			itemFrame: (id) => quickslotItemFrame(id, (kind) => {
-				const category = kind.startsWith('potion') ? 'potion' as const : kind.startsWith('scroll') ? 'scroll' as const : null;
+				let category: 'potion' | 'scroll' | null = null;
+				if (kind.startsWith('potion')) category = 'potion';
+				else if (kind.startsWith('scroll')) category = 'scroll';
 				if (!category) return undefined;
 				try { return appearanceItemFrame(category, scene.appearances.appearanceOf(category, appearanceKindOf(kind))); } catch { return undefined; }
 			}),

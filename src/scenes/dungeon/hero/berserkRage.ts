@@ -52,8 +52,12 @@ export const berserkRageMethods = {
 	holdFastDecayFactor(this: DungeonScene): number {
 		const holdFastRank = this.talentRank('hold_fast');
 		const holdingFast = holdFastRank > 0 && this.holdFastX === this.hero.x && this.holdFastY === this.hero.y;
-		if (!holdingFast) { this.holdFastX = null; this.holdFastY = null; }
-		return holdingFast ? [1, 0.5, 0.25, 0][holdFastRank] ?? 1 : 1;
+		if (!holdingFast) {
+			this.holdFastX = null;
+			this.holdFastY = null;
+			return 1;
+		}
+		return [1, 0.5, 0.25, 0][holdFastRank] ?? 1;
 	},
 
 	/** `Berserk.act()`, once per hero turn. */

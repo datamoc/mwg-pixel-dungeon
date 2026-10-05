@@ -58,15 +58,7 @@ export const monkAbilitiesMethods = {
 	monkAbilityUsed(this: DungeonScene, cost: number): void {
 		this.monk.energy = monkEnergyAfterAbility(this.monk.energy, cost, this.monkEnergyCap());
 		const rank = this.talentRank('combined_energy');
-		if (rank > 0 && cost >= 5 - rank) {
-			if (this.monk.combinedTurns <= 0 || !this.monk.combinedWep) {
-				this.monk.combinedTurns = 5;
-				this.monk.combinedMonk = true;
-			} else {
-				this.monk.combinedMonk = true;
-				this.monkProcessCombinedEnergy();
-			}
-		}
+		if (rank > 0 && cost >= 5 - rank) this.monkArmCombinedEnergy('combinedMonk', 'combinedWep');
 	},
 
 	/**
@@ -75,11 +67,20 @@ export const monkAbilitiesMethods = {
 	 */
 	monkCombinedEnergyWeaponUsed(this: DungeonScene): void {
 		if (this.subclass() !== 'monk_sub' || this.talentRank('combined_energy') <= 0) return;
-		if (this.monk.combinedTurns <= 0 || !this.monk.combinedMonk) {
+		this.monkArmCombinedEnergy('combinedWep', 'combinedMonk');
+	},
+
+	/**
+	 * The arming half of Combined Energy, shared by both sides of the pair: outside a live window
+	 * it opens the 5-turn one with this side armed, inside it the paired use pays the energy. (Both
+	 * originals also wrote their own flag immediately before processing; `monkProcessCombinedEnergy`
+	 * clears every flag again, so only the fresh-window write is observable.)
+	 */
+	monkArmCombinedEnergy(this: DungeonScene, own: 'combinedMonk' | 'combinedWep', paired: 'combinedWep' | 'combinedMonk'): void {
+		if (this.monk.combinedTurns <= 0 || !this.monk[paired]) {
 			this.monk.combinedTurns = 5;
-			this.monk.combinedWep = true;
+			this.monk[own] = true;
 		} else {
-			this.monk.combinedWep = true;
 			this.monkProcessCombinedEnergy();
 		}
 	},
@@ -118,22 +119,18 @@ export const monkAbilitiesMethods = {
 	useMonkAbility(this: DungeonScene, id: MonkAbilityId): void {
 		if (!this.monkUsable(id)) return;
 		const cost = MONK_ABILITIES.find((entry) => entry.id === id)!.cost;
-		if (id === 'focus') {
-			//`Buff.affect(hero, FocusBuff.class)`; free when empowered, else a turn (`spendAndNext(1f)`).
-			const empowered = this.monkEmpowered();
-			this.hero.buffs['focus'] = 9999;
-			this.monkAbilityUsed(cost);
-			if (empowered) this.refresh();
-			else this.spendHeroAction(1);
-			return;
-		}
-		if (id === 'meditate') {
-			this.monkMeditate(cost);
-			return;
-		}
-		if (id === 'dash') {
-			this.monkDashAim(cost);
-			return;
+		switch (id) {
+			case 'focus': {
+				//`Buff.affect(hero, FocusBuff.class)`; free when empowered, else a turn (`spendAndNext(1f)`).
+				const empowered = this.monkEmpowered();
+				this.hero.buffs['focus'] = 9999;
+				this.monkAbilityUsed(cost);
+				if (empowered) this.refresh();
+				else this.spendHeroAction(1);
+				return;
+			}
+			case 'meditate': this.monkMeditate(cost); return;
+			case 'dash': this.monkDashAim(cost); return;
 		}
 		//Flurry / Dragon Kick: a visible enemy in reach (`hero.canAttack`).
 		const reach = this.comboReach();

@@ -70,11 +70,8 @@ export const clericSpellFlowsMethods = {
 		if (!tome) return;
 		const rank = this.talentRank('judgement');
 		const level = tome.level ?? 0;
-		if (this.subclass() !== 'priest' && this.subclass() !== 'paladin') {
-			this.say(t('port.log.tomenospell'), 'negative');
-			return;
-		}
-		if (rank <= 0 || this.ascendedTurns <= 0
+		if (this.subclass() !== 'priest' && this.subclass() !== 'paladin'
+			|| rank <= 0 || this.ascendedTurns <= 0
 			|| tomeCastGate(tome.cursed === true, this.hero.magicImmune === true, tome.charge ?? tomeChargeCap(level), JUDGEMENT_COST) !== 'ok') {
 			this.say(t('port.log.tomenospell'), 'negative');
 			return;
@@ -121,9 +118,9 @@ export const clericSpellFlowsMethods = {
 		}
 		const inRange = this.level.inside(cell.x, cell.y)
 			&& Roguelike.chebyshevDistance(this.hero, cell) <= flashRange(rank);
-		const target = inRange && this.level.passable(cell.x, cell.y)
+		const validCell = inRange && this.level.passable(cell.x, cell.y)
 			&& (!this.creatureAt(cell.x, cell.y) || (cell.x === this.hero.x && cell.y === this.hero.y));
-		if (!target) {
+		if (!validCell) {
 			this.say(t('items.scrolls.scrollofteleportation.cant_reach'), 'warning');
 			return;
 		}
@@ -339,15 +336,7 @@ export const clericSpellFlowsMethods = {
 		const victim = this.creatureAt(cell.x, cell.y);
 		if (victim) {
 			const [min, max] = holyLanceDamage(rank);
-			const rawDamage = isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max);
-			if (rawDamage > 0) this.disqualifyBossChallenge(victim);
-			const parried = victim.kind === 'greatCrab' && !victim.sleeping && victim.seesHero
-				&& victim.buffs['paralysis'] === undefined;
-			if (parried) this.say(t('port.log.crabparries'), 'negative');
-			//`GreatCrab.damage()` (tag `v3.3.8`): the parried bolt scores `questScores[0] -= 50`.
-			if (parried) addQuestScore(this, 0, -50);
-			else this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });
-			victim.sleeping = false;
+			this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max));
 		}
 		addBuff(this.hero, 'lanceCooldown', BUFF_DURATION['lanceCooldown']);
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
@@ -440,21 +429,34 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const [min, max] = smiteBonusDamage(this.progression.level);
-		const damage = isUndeadOrDemonic(target.kind) ? max : Random.normalRange(min, max);
-		if (damage > 0) this.disqualifyBossChallenge(target);
-		const parried = target.kind === 'greatCrab' && !target.sleeping && target.seesHero
-			&& target.buffs['paralysis'] === undefined;
-		if (parried) this.say(t('port.log.crabparries'), 'negative');
-		//`GreatCrab.damage()` (tag `v3.3.8`): the parried bolt scores `questScores[0] -= 50`.
-		if (parried) addQuestScore(this, 0, -50);
-		//`Char.damage()` seam: Doom, defender overrides, shields, hooks, wake and death.
-		else this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', skipAura: true });
-		target.sleeping = false;
+		this.applyTargetedSpellHit(target, isUndeadOrDemonic(target.kind) ? max : Random.normalRange(min, max));
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, SMITE_COST, 'smite');
+	},
+
+	/**
+	 * The direct-hit tail shared by the two `TargetedClericSpell`s that resolve onto a
+	 * character (`HolyLance.onTargetSelected`/`Smite.onTargetSelected`): the boss-challenge
+	 * disqualification Java's `Char.damage()` call carries, `GreatCrab.damage()`'s parry
+	 * (log line plus `questScores[0] -= 50` instead of the hit) or the pierce-armor hit,
+	 * and the wake-up - Java clears `sleeping` either way, parried or not.
+	 */
+	applyTargetedSpellHit(this: DungeonScene, victim: Creature, damage: number): void {
+		if (damage > 0) this.disqualifyBossChallenge(victim);
+		const parried = victim.kind === 'greatCrab' && !victim.sleeping && victim.seesHero
+			&& victim.buffs['paralysis'] === undefined;
+		if (parried) {
+			this.say(t('port.log.crabparries'), 'negative');
+			//`GreatCrab.damage()` (tag `v3.3.8`): the parried bolt scores `questScores[0] -= 50`.
+			addQuestScore(this, 0, -50);
+		} else {
+			//`Char.damage()` seam: Doom, defender overrides, shields, hooks, wake and death.
+			this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'foe', skipAura: true });
+		}
+		victim.sleeping = false;
 	},
 
 	/**
