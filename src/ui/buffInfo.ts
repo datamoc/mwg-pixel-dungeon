@@ -92,6 +92,8 @@ const BUFF_MESSAGE_KEY: Partial<Record<BuffId, string>> = {
 	wandUseTracker: 'items.trinkets.shardofoblivion$wandusetracker',
 	//`ShardOfOblivion.ThrownUseTracker` carries its own name/desc the same way (same tag and `{0}`).
 	thrownUseTracker: 'items.trinkets.shardofoblivion$thrownusetracker',
+	//`SnipersMark` (tag `v3.3.8`); Java's `desc()` passes no argument, so its "Turns remaining: {0}." prints the raw token there - this port fills in the turns.
+	snipersMark: 'actors.buffs.snipersmark',
 };
 
 /**

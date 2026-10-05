@@ -1884,6 +1884,7 @@ export const deathSaveRefreshMethods = {
 			armorAugment: this.armorAugment,
 			qualifiedForRandomVictory: this.qualifiedForRandomVictory,
 			bowAugment: this.bowAugment,
+			sniperMark: this.sniperMark ? { ...this.sniperMark, cell: (({ x, y }) => ({ x, y }))(this.sniperMarkTarget() ?? this.hero) } : null,
 			charmTargets: [...this.charmTargets.entries()],
 			charmIgnoreNextHit: [...this.charmIgnoreNextHit],
 			armorGlyph: this.armorGlyph,

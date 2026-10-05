@@ -624,6 +624,8 @@ export interface SaveShape {
 	armorAugment?: 'evasion' | 'defense' | 'none' | null;
 	qualifiedForRandomVictory?: boolean;
 	bowAugment?: 'speed' | 'damage' | 'none' | null;
+	/** `SnipersMark` (R051): the marked creature's id, the Shared Upgrades bonus and the turns left. */
+	sniperMark?: { object: string; bonus: number; turns: number; cell?: { x: number; y: number } } | null;
 	charmTargets?: [string, string][];
 	charmIgnoreNextHit?: string[];
 	armorGlyph?: string | null;

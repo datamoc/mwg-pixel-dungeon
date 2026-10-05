@@ -11,6 +11,9 @@ export interface ItemPickerEntry {
 	/** Appended after the name - the shop's rows use it for their price (SPD's own
 	 *  `windows.wndtradeitem.buy`), the way Java's trade window prints a price per item. */
 	note?: string;
+	/** A name / item-sheet frame for an entry that is not a plain bag item (an equipped slot), overriding `displayName` / `iconFrame`. */
+	label?: string;
+	frame?: number;
 }
 
 export interface ItemPickerContext {
@@ -73,7 +76,7 @@ export function createItemPickerWindow({ width, title, body, entries, displayNam
 	entries.forEach((entry, index) => {
 		const row = Math.floor(index / cols);
 		const col = index % cols;
-		const label = displayName(entry.id, entry.identified ?? false, entry.instanceId)
+		const label = (entry.label ?? displayName(entry.id, entry.identified ?? false, entry.instanceId))
 			+ (entry.quantity > 1 ? ` x${entry.quantity}` : '')
 			+ (entry.note ? ` ${entry.note}` : '');
 		const button = new Button({ width: columnWidth - 4, height: rowHeight, text: '', onClick: () => { confirmPanel.visible = true; for (const element of listElements) element.visible = false; } });
@@ -82,7 +85,7 @@ export function createItemPickerWindow({ width, title, body, entries, displayNam
 		button.cursor = 'pointer';
 		window.content.addChild(button);
 		listElements.push(button);
-		const frame = iconFrame?.(entry.id, entry.instanceId);
+		const frame = entry.frame ?? iconFrame?.(entry.id, entry.instanceId);
 		const labelLeft = frame === undefined ? 8 : 40;
 		const labelText = new Label({ text: label, size: 6, wrapWidth: columnWidth - labelLeft - 4, color: theme().color.text });
 		labelText.position.set(button.x + labelLeft, button.y + Math.round((rowHeight - labelText.height) / 2));

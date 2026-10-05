@@ -269,6 +269,8 @@ export const panelsSingleUseMethods = {
 		this.armorAugment = s.armorAugment ?? null;
 		this.qualifiedForRandomVictory = s.qualifiedForRandomVictory ?? false;
 		this.bowAugment = s.bowAugment ?? null;
+		//`SnipersMark.storeInBundle`/`restoreFromBundle` keep the target id and the bonus; the mark's remaining clock rides the buff itself.
+		this.sniperMark = s.sniperMark ?? null;
 		this.charmTargets = new Map(s.charmTargets ?? []);
 		this.charmIgnoreNextHit = new Set(s.charmIgnoreNextHit ?? []);
 		this.armorGlyph = s.armorGlyph ?? null;
@@ -752,6 +754,8 @@ export const panelsSingleUseMethods = {
 			//`ArtifactRecharge` is a scene-owned timer here; expose the same buff identity the HUD uses in Java.
 			...(this.artifactRechargeTurns > 0 ? [{ id: 'artifactRecharge' as BuffId, turns: this.artifactRechargeTurns }] : []),
 			//`LockedFloor` has no `iconTextDisplay()` override: icon only.
+			//`SnipersMark` is the scene-owned `sniperMark` here; Java's `BuffIndicator.MARK` icon, `FlavourBuff` countdown.
+			...(this.sniperMark ? [{ id: 'snipersMark' as BuffId, turns: this.sniperMark.turns }] : []),
 			...(this.regeneration.lockLeft !== null ? [{ id: 'lockedFloor' as BuffId, turns: undefined }] : [])];
 	},
 
@@ -771,6 +775,7 @@ export const panelsSingleUseMethods = {
 	heroBuffInfo(this: DungeonScene, buff: string): ReturnType<typeof buffInfo> {
 		const turns = buff === 'hungry' || buff === 'starving' ? undefined
 			: buff === 'scrollEmpower' ? this.inscribedPowerZaps
+			: buff === 'snipersMark' ? this.sniperMark?.turns
 			: buff === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0)
 			: this.hero.buffs[buff as BuffId];
 		const berserk = buff === 'berserk' ? {
@@ -833,6 +838,7 @@ export const panelsSingleUseMethods = {
 			this.subclassChoiceOpen = false;
 			this.armorChoiceOpen = false;
 			this.augmentChoiceOpen = false;
+			this.augmentTarget = null;
 			this.talentPanel = new Container();
 			this.refresh();
 		});
@@ -855,7 +861,14 @@ export const panelsSingleUseMethods = {
 			//`WndAugment` (tag `v3.3.8`) offers every augment of the item except the one it already has. The port's stone has no item
 			//picker, so the weapon's (speed / damage) and the armor's (evasion / defense) choices share one list and `none` removes
 			//whichever augments are set (Java has one Remove button per item).
-			const augmentOptions = AUGMENT_OPTIONS.filter((option) => option === 'none'
+			//A Huntress picks the item first (`augmentTarget`), so her list is that one item's, like Java's `WndAugment(toAugment)`:
+			//Weapon.Augment SPEED/DAMAGE for the bow or the melee weapon, Armor.Augment EVASION/DEFENSE for the armor.
+			const target = this.augmentTarget;
+			const current = target === 'bow' ? this.bowAugment : target === 'weapon' ? this.weaponAugment : target === 'armor' ? this.armorAugment : null;
+			const augmentOptions = target
+				? AUGMENT_OPTIONS.filter((option) => (target === 'armor' ? option !== 'speed' && option !== 'damage' : option !== 'evasion' && option !== 'defense')
+					&& (option === 'none' ? (current ?? 'none') !== 'none' : option !== current))
+				: AUGMENT_OPTIONS.filter((option) => option === 'none'
 				? (this.weaponAugment ?? 'none') !== 'none' || (this.armorAugment ?? 'none') !== 'none'
 				: option !== this.weaponAugment && option !== this.armorAugment);
 			const options: readonly string[] = this.augmentChoiceOpen ? augmentOptions
@@ -1311,7 +1324,7 @@ export const panelsSingleUseMethods = {
 	 * so cancellation and outside clicks are handled by WindowStack rather than scene flags. */
 	openItemPicker(this: DungeonScene,
 		title: string,
-		entries: { id: string; instanceId?: string; identified?: boolean; quantity: number; note?: string }[],
+		entries: { id: string; instanceId?: string; identified?: boolean; quantity: number; note?: string; label?: string; frame?: number }[],
 		onPick: (entry: { id: string; instanceId?: string }) => void,
 		body?: string
 	): void {
@@ -1560,7 +1573,15 @@ export const panelsSingleUseMethods = {
 		//`StoneOfAugmentation.apply(Armor, Armor.Augment)` sets the armor's augment; `none` clears the weapon's and the armor's.
 		//The Huntress's equipped "weapon" for augmenting is her spirit bow (`SpiritBow.augment`); every other class augments the
 		//wielded weapon as before. The port's stone has no item picker, so a Huntress cannot also augment her melee weapon.
-		if (option === 'evasion' || option === 'defense') this.armorAugment = option;
+		const target = this.augmentTarget;
+		this.augmentTarget = null;
+		if (target) {
+			//A Huntress's pick (`StoneOfAugmentation.onItemSelected`): the augment goes to exactly that item, and `none` clears only it.
+			if (target === 'armor') this.armorAugment = option as 'evasion' | 'defense' | 'none';
+			else if (target === 'bow') this.bowAugment = option as 'speed' | 'damage' | 'none';
+			else this.weaponAugment = option as 'speed' | 'damage' | 'none';
+		}
+		else if (option === 'evasion' || option === 'defense') this.armorAugment = option;
 		else if (option === 'none') { if (this.heroClass === 'huntress') this.bowAugment = 'none'; else this.weaponAugment = 'none'; this.armorAugment = 'none'; }
 		else if (this.heroClass === 'huntress') this.bowAugment = option;
 		else this.weaponAugment = option;
