@@ -6,6 +6,7 @@ import { CLASS_KEYS, MOB_KEYS, TRAP_KEYS, capitalize, has, t } from '../i18n';
 import { itemDescription, itemStatsLine } from '../items/displayName';
 import { heapContainer, heapTitle, heapTitleColor } from '../items/heapInfo';
 import { showObjectInfoWindow } from './objectInfoWindow';
+import { itemInfoTexture } from './itemInfoTexture';
 import { plantDesc, plantName } from '../items/plantText';
 import { potionKindKnown } from '../items/potionKnow';
 import { InfoWindow } from './infoWindow';
@@ -105,9 +106,9 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			}
 			// Java includes class-specific unknown/stats paragraphs. Unknown payloads
 			// stay undescribed until those identity-safe paragraphs are ported. The header
-			// uses existing heap art (generic for some classes in the older atlas).
+			// uses the class/appearance art and tight crops from the v3.3.8 atlas.
 			showObjectInfoWindow(scene.gameWindows, title, body, heapTitleColor(object.heap),
-				scene.spriteFor.get(object.heap.id)?.texture, (container !== undefined || object.heap.forSale) && object.heap.hidden);
+				itemInfoTexture(scene, object.heap), (container !== undefined || object.heap.forSale) && object.heap.hidden);
 			return;
 		}
 		case 'plant':

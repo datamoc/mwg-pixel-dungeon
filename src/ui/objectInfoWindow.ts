@@ -24,8 +24,8 @@ export function showObjectInfoWindow(windows: WindowStack, title: string, body: 
 	window.content.addChild(label);
 	// Java dismisses WndInfoItem through its window controls. Keep the port's
 	// explicit close button and measured 180px layout; Java widens 120..220 in
-	// landscape according to body height. Full class-specific art/crops remain
-	// absent from the older atlas, so the caller uses its existing heap texture.
+	// landscape according to body height. The caller supplies the Java-cropped
+	// item texture, or its stated legacy/generic-ring fallback.
 	const close = new SpdButton({ width: window.contentWidth, height: 18, text: t('port.window.close'), onClick: () => window.close() });
 	close.y = label.y + label.height + 6;
 	window.content.addChild(close);

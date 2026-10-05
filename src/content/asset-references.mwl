@@ -140,6 +140,7 @@
             slot: "items",
             image: "assets/items.png",
           },
+          { tag: "row", slot: "itemInfo", image: "assets/items-v3.3.8.png" },
         ],
       },
       {

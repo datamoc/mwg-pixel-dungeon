@@ -82,6 +82,9 @@ import cavesUrl from './assets/tiles_caves.png';
 import cityUrl from './assets/tiles_city.png';
 import hallsUrl from './assets/tiles_halls.png';
 import itemsUrl from './assets/items.png';
+// Exact v3.3.8 sprites/items.png, byte-for-byte: inspection uses Java's tight
+// ItemSpriteSheet crops, while the older gameplay atlas retains its own mapping.
+import itemInfoUrl from './assets/items-v3.3.8.png';
 import ghoulUrl from './assets/ghoul.png';
 import elementalUrl from './assets/elemental.png';
 import warlockUrl from './assets/warlock.png';
@@ -196,6 +199,7 @@ const MWL_ASSET_URLS: Readonly<Record<string, string>> = {
 	'assets/city_boss.png': cityBossUrl,
 	'assets/prison_quest.png': prisonQuestUrl,
 	'assets/items.png': itemsUrl,
+	'assets/items-v3.3.8.png': itemInfoUrl,
 	'assets/loading_caves.png': loadingCavesUrl,
 	'assets/loading_city.png': loadingCityUrl,
 	'assets/loading_halls.png': loadingHallsUrl,
@@ -401,6 +405,7 @@ export interface SpdSprites {
 	demonSpawner: Texture;
 	ripperDemon: Texture;
 	items: Texture;
+	itemInfo: Texture;
 	banners: Texture;
 	/** Java's `BOSS_SLAIN` banner sprite, cut from its own sheet (see the import comment). */
 	bannerBossSlain: Texture;
@@ -616,6 +621,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		demonSpawner,
 		ripperDemon,
 		items,
+		itemInfo,
 		banners,
 		bannerBossSlain,
 		bannerGameOver,
@@ -739,6 +745,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		loadImage(spawnerUrl),
 		loadImage(ripperUrl),
 		loadImage(itemAtlasUrl),
+		loadImage(itemInfoUrl),
 		loadImage(bannersUrl),
 		loadImage(bannerBossSlainUrl),
 		loadImage(bannerGameOverUrl),
@@ -865,6 +872,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		demonSpawner: Texture.from(demonSpawner),
 		ripperDemon: Texture.from(ripperDemon),
 		items: Texture.from(items),
+		itemInfo: Texture.from(itemInfo),
 		banners: Texture.from(banners),
 		bannerBossSlain: Texture.from(bannerBossSlain),
 		bannerGameOver: Texture.from(bannerGameOver),
