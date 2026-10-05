@@ -1475,7 +1475,7 @@ after dispatch, while the existing local save/restore path remains authoritative
       report entry in the MWG repository. This port should only add an adoption checkbox here after a
       released version exists and has been checked against its declarations. **Closed 2026-09-19:**
       the port side of that last sentence is now automated - `tools/verifyMwgCompatibility.mjs`
-      pins adopted-surface declarations plus a negative `tableReferences` probe (30 checks in
+      pins adopted-surface declarations plus a negative `tableReferences` probe (32 checks in
       `test:mwg`), so an adopted-surface regression fails loudly at the gate instead of
       surfacing as a mistyped cast or a wrong runtime shape; `coneSector`/`ScreenEffects.sequence` stay
       deliberately unasserted (shipped, not adopted). The framework side holds by process: the
