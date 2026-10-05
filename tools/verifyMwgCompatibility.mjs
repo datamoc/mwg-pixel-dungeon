@@ -14,7 +14,7 @@ import {
 	Camera,
 	PresentationQueue,
 } from 'mwg';
-import { SpriteSheet, ScreenEffects } from 'mwg/two-d/render';
+import { SpriteSheet, ScreenEffects, StatusVisuals } from 'mwg/two-d/render';
 import { SimulationRuntime, EventPresentation, Scheduler, advanceToInput } from 'mwg/simulation';
 import { TargetingController, MultiTurnBeam, coneSector } from 'mwg/roguelike';
 import { EntityRegistry } from 'mwg/core';
@@ -29,6 +29,15 @@ const pass = (label, condition) => {
 	if (!condition) throw new Error(`FAIL ${label}`);
 	console.log(`PASS ${label}`);
 };
+
+const statusTarget = { colorAdd: 0 };
+const statusVisuals = new StatusVisuals(statusTarget, { styles: { identity: { color: 0xaa7755, strength: 1 } } });
+statusVisuals.set('identity', true);
+statusVisuals.flash(0xffffff, 1, 0.05);
+statusVisuals.update(0);
+const flashedColor = statusTarget.colorAdd;
+statusVisuals.update(0.05);
+pass('MWG StatusVisuals composes and clears a timed flash over persistent identity color', flashedColor === 0xffffff && statusTarget.colorAdd === 0x5577aa);
 
 const values = new Map();
 const storage = {
@@ -90,8 +99,11 @@ pass('adopted: king-transition state machine primitive resolves', typeof Reactio
 pass('adopted: scheduler persistence round-trips through restore', typeof Scheduler.restore === 'function');
 pass('adopted: simulation runtime + presentation tie resolve', typeof SimulationRuntime === 'function' && typeof EventPresentation === 'function' && typeof PresentationQueue === 'function' && typeof advanceToInput === 'function');
 pass('adopted: cell-aimed targeting + multi-turn beams resolve', typeof TargetingController === 'function' && typeof MultiTurnBeam === 'function');
-pass('adopted: entity identity primitive resolves', typeof EntityRegistry === 'function' && typeof EntityRegistry.prototype.add === 'function');
+pass('available: EntityRegistry supports caller-chosen IDs (not used by the port)', typeof EntityRegistry === 'function' && typeof EntityRegistry.prototype.add === 'function');
 pass('adopted: MWL catalog + atomic crafting resolve', typeof contentCatalog === 'function' && typeof validateCatalog === 'function' && typeof craft === 'function');
+const dungeonSceneSource = readFileSync(new URL('../src/scenes/dungeonScene.ts', import.meta.url), 'utf8');
+const damagePresentationSource = readFileSync(new URL('../src/scenes/dungeon/hero/weaponSpellsGear.ts', import.meta.url), 'utf8');
+pass('adopted: Java-timed creature flashes and identity tints route through MWG StatusVisuals', dungeonSceneSource.includes("import { StatusVisuals } from 'mwg/two-d/render'") && dungeonSceneSource.includes('registerCreatureVisuals') && dungeonSceneSource.includes('visuals.update(dt)') && damagePresentationSource.includes('this.flashCreature(creature)'));
 
 // The `tableReferences` adoption is option-level, so no export assertion can pin it:
 // instead, a bogus reference must still report MWL_TABLE_REFERENCE (negative probe -

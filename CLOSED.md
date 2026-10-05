@@ -1475,7 +1475,7 @@ after dispatch, while the existing local save/restore path remains authoritative
       report entry in the MWG repository. This port should only add an adoption checkbox here after a
       released version exists and has been checked against its declarations. **Closed 2026-09-19:**
       the port side of that last sentence is now automated - `tools/verifyMwgCompatibility.mjs`
-      pins 15 adopted-surface declarations plus a negative `tableReferences` probe (19 checks in
+      pins adopted-surface declarations plus a negative `tableReferences` probe (23 checks in
       `test:mwg`), so an adopted-surface regression fails loudly at the gate instead of
       surfacing as a mistyped cast or a wrong runtime shape; `setAssetMap`/`coneSector`/
       `ScreenEffects.sequence` stay
@@ -1516,8 +1516,9 @@ entry in MWG before this port adopts it; P4 is doc-only.
 - [x] **P7 - Compose, don't only prioritise, in `two-d/render/StatusVisuals`. Shipped in MWG 0.7.9
       (item 301, a breaking change).** `StatusVisuals` now composes every active status's colour
       additively (each channel clipping at 1), never writes the multiply `tint`, and gained
-      `flash(color, strength, duration)`. **Not yet adopted**: this port still drives its additive
-      tint channel directly rather than through the class.
+      `flash(color, strength, duration)`. **Adopted 2026-10-05:** creature identity tints and the
+      Java `CharSprite.flash()` 50ms hit pulse now share `StatusVisuals`; its additive composition
+      preserves ally identity through the timed flash without writing the multiply `tint` channel.
 - [x] **P8 - A phase/sequence API for `two-d/render/ScreenEffects`. Shipped in MWG 0.7.9 (item
       302).** `ScreenEffects.sequence(steps)` chains `fadeOut`/`fadeIn`/`flash`/`hold` phases as one
       call, `update` returning false at every step boundary and true only once the whole sequence

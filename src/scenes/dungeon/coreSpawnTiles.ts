@@ -633,7 +633,8 @@ export const coreSpawnTilesMethods = {
 		this.spriteFor.set(monster.id, sprite);
 		if (isAlly) {
 			sprite.alpha = 0.72;
-			sprite.colorAdd = allyIdentityColorAdd(isAlly, allyKind);
+			const identityColor = allyIdentityColorAdd(isAlly, allyKind);
+			if (identityColor !== 0) this.registerCreatureVisuals(monster, identityColor);
 		}
 		//`HawkAlly`'s `attacksAutomatically = false` is a property of the class, not of a summoning,
 		//so it is set here and survives a load without being persisted.
@@ -870,7 +871,6 @@ export const coreSpawnTilesMethods = {
 		sheep.sleeping = false;
 		const sprite = this.sprite(sheep);
 		sprite.alpha = 0.62;
-		sprite.colorAdd = 0xdddddd;
 		return sheep;
 	},
 

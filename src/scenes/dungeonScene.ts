@@ -12,6 +12,7 @@ import { createJournalWindow } from '../ui/journalWindow';
 import { createJournalTabs } from '../ui/journalContent';
 import { Container, FillGradient, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'mwg/two-d/pixi-interop';
 import { Bar, Blob, FloatingTextStack, Game, Scene2D, Input, Random, SaveSystem, Achievements, ReactionTable, type ReactionRule } from 'mwg';
+import { StatusVisuals } from 'mwg/two-d/render';
 import { spawnDeathBursts, spawnShadowBurst, spawnTeleportBurst, syncPourAuras, type LiveBurst } from '../ui/effectBursts';
 import { SceneSimulationAdapter } from '../adapters/sceneSimulation';
 import { dispatchHeroAction, type HeroActionPorts } from '../adapters/heroActions';
@@ -466,6 +467,30 @@ export class DungeonScene extends Scene2D {
 	 * once at spawn and never re-registered, so a plain `Map` (not a WeakMap) is fine; entries
 	 * are removed explicitly wherever the sprite is destroyed. */
 	spriteFor = new Map<string, TintedSprite>();
+	/** MWG composes Java's 50ms hit flash over each creature's persistent ally identity tint. */
+	creatureVisuals = new WeakMap<Creature, { visuals: StatusVisuals; identityColor: number }>();
+	registerCreatureVisuals(creature: Creature, identityColor = allyIdentityColorAdd(creature.isAlly, creature.allyKind)): void {
+		const visuals = new StatusVisuals(this.sprite(creature), {
+			//StatusVisuals takes ordinary 0xRRGGBB; TintedSprite.colorAdd stores red in
+			//the low byte. Reverse the RGB bytes so its packColorAdd preserves the old raw tint.
+			styles: { identity: { color: ((identityColor & 0xff) << 16) | (identityColor & 0xff00) | ((identityColor >>> 16) & 0xff), strength: 1 } },
+		});
+		visuals.set('identity', identityColor !== 0);
+		visuals.update(0);
+		this.creatureVisuals.set(creature, { visuals, identityColor });
+	}
+	flashCreature(creature: Creature): void {
+		const identityColor = allyIdentityColorAdd(creature.isAlly, creature.allyKind);
+		let state = this.creatureVisuals.get(creature);
+		if (!state || state.identityColor !== identityColor) {
+			this.registerCreatureVisuals(creature, identityColor);
+			state = this.creatureVisuals.get(creature)!;
+		}
+		state.visuals.flash(0xffffff, 1, 0.05);
+		//Paint immediately, like Java CharSprite.flash() setting ra/ga/ba in the hit call;
+		//the normal scene update then advances the exact 50ms decay.
+		state.visuals.update(0);
+	}
 	/** The King's edge-triggered phase-transition `ReactionTable`, keyed by creature id and kept
 	 * outside `Creature` for the same reason `spriteFor` is - see `kingReactions`' own removal
 	 * note in `combat.ts` and `PORT_COVERAGE.md`'s "King combat crash" row: a `ReactionTable`
@@ -2612,16 +2637,16 @@ export class DungeonScene extends Scene2D {
 		this.cityBossWalls?.cull(this.camera);
 		this.ritualMarker?.cull(this.camera);
 
-		//the hit-flash fades by clearing only the additive term, never the tint - tint is a
-		//creature's identity colour here, and resetColor() would wipe the sprite's own art
-		//back to a flat white square along with the flash. `colorAdd` doubles as an ally's own
-		//persistent identity tint though (`allyIdentityColorAdd`, set at spawn), so a flashed
-		//ally must fade back to *that* baseline, not to 0 - fixed live (2026-09-19): a hit
-		//Sheep previously lost its tint for good after one frame, since this loop always zeroed
-		//`colorAdd` outright rather than restoring the value the ally was actually spawned with.
+		//`CharSprite.flash()` (tag v3.3.8) restores its prior sprite colour after 50ms. MWG's
+		//StatusVisuals composes that pulse with the ally identity style and advances the same
+		//duration here, so neither effect overwrites the other.
 		for (const creature of this.creatures) {
 			const baseline = allyIdentityColorAdd(creature.isAlly, creature.allyKind);
-			if (this.sprite(creature).colorAdd !== baseline) this.sprite(creature).colorAdd = baseline;
+			const state = this.creatureVisuals.get(creature);
+			if (state || baseline !== 0) {
+				if (!state || state.identityColor !== baseline) this.registerCreatureVisuals(creature, baseline);
+				this.creatureVisuals.get(creature)!.visuals.update(dt);
+			}
 		}
 
 		for (let i = this.projectiles.length - 1; i >= 0; i--) {

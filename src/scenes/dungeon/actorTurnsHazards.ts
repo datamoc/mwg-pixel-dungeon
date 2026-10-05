@@ -2244,11 +2244,9 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			}
 			ward.wardTotalZaps = (ward.wardTotalZaps ?? 0) + 1;
 			//`WardSprite.zap()`'s own-sprite burst + RAY sample (see
-			//`simulation/deathBursts.ts`) plus the attacker flash - the same
-			//one-frame `colorAdd` pulse `showDamage` triggers on a landed hit
-			//(`CharSprite.flash()`), fired on the ward itself here since Java's
-			//`attacker.sprite.flash()` means the zapping ward, not the target.
-			this.sprite(ward).colorAdd = 0xffffff;
+			//`simulation/deathBursts.ts`) plus Java `CharSprite.flash()`'s 50ms attacker pulse,
+			//composed with the ward's identity tint by MWG StatusVisuals.
+			this.flashCreature(ward);
 			this.playDeathBursts(wardZapBursts(), ward.x, ward.y);
 			//`Beam.DeathRay(s, e)` (`WardSprite.zap()`, tag `v3.3.8`): a 0.5s fading/thinning
 			//line from the ward's own cell centre to the target's, drawn every zap regardless

@@ -1540,15 +1540,10 @@ export const weaponSpellsGearMethods = {
 	showDamage(this: DungeonScene, creature: Creature, amount: number): void {
 		if (amount > 0) {
 			this.showStatus(creature, String(amount), SPD_STATUS_COLOR.negative);
-			//`CharSprite.flash()` (tag `v3.3.8`): `Char.attack()` calls this alongside the
-			//blood-burst/damage-number pair (`enemy.sprite.bloodBurstA(...); enemy.sprite.flash();`)
-			//on every landed hit - a brief full-white additive pulse (`ra=ba=ga=1`, decaying over
-			//`FLASH_INTERVAL` = 50ms) this port had a half-built fade-out for (the per-frame
-			//`colorAdd` clear a few screens down, whose own comment already explained the design)
-			//but no trigger anywhere, so no creature ever actually flashed on taking damage. Sets
-			//the same `colorAdd` field that fade-out already clears next frame - one frame's flash
-			//at this port's tick rate, close enough to Java's 50ms without a real timer.
-			this.sprite(creature).colorAdd = 0xffffff;
+			//`CharSprite.flash()` (tag `v3.3.8`) accompanies `bloodBurstA()` on every landed hit:
+			//a white additive pulse that decays over `FLASH_INTERVAL` = 50ms. MWG's StatusVisuals
+			//applies that same timed pulse over persistent identity colour without replacing it.
+			this.flashCreature(creature);
 		}
 	},
 
