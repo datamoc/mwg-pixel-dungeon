@@ -55,6 +55,7 @@ import { useTorchFlow, type TorchContext } from '../../../items/selfUse';
 import { WEAPON_NAME_BY_CLASS, armorReductionRange, isClassArmorId, weaponCombat } from '../../../items/catalog';
 import { getCurse } from '../../../items/itemCurses';
 import { Cat, generatorItemOrder, randomArmor, randomArtifact, randomGold, randomUsingDefaults, randomWeapon } from '../../../items/generator';
+import { missileSTRReq } from '../../../items/strReq';
 import { MWL_ITEM_SLOTS, MWL_ITEM_SPECIFIC_FRAMES, MWL_MISSILE_BY_CLASS, MWL_STARTING_WEAPON_FRAMES, mwlItemEffectValue } from '../../../mwlContent';
 import { useItemById as routeItemAction, type ItemActionContext } from '../../../items/itemActions';
 import { appearanceItemFrame } from '../../../items/appearanceFrames';
@@ -1998,7 +1999,8 @@ export const inventoryQuickslotMethods = {
 							//`Hero.shoot()` uses HeavyBoomerang's flat 1.5 adjacent accuracy factor on the return.
 							const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 							const damage = missileDamageRange('HeavyBoomerang', pending.level, sharpshooting);
-							this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage }, occupant, BOOMERANG_RETURN_ACC_FACTOR);
+							this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage,
+								thrownStrReq: missileSTRReq(MWL_MISSILE_BY_CLASS.get('HeavyBoomerang')?.tier ?? 4, pending.level) }, occupant, BOOMERANG_RETURN_ACC_FACTOR);
 						}
 						if (pending.spawnedForEffect) return;
 						//Ordinary boomerangs drop at the return cell when the hero moved or another

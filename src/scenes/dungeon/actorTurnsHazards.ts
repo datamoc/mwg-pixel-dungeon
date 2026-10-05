@@ -19,6 +19,8 @@ import { capitalize, has, t } from '../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
+import { charInvisible, charParalysed } from '../../simulation/buffs';
+import { shadowCloneGlyphSpeed } from './hero/shadowCloneGlyphSpeed';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
 import { SPIRIT_HAWK_LIFESPAN, goForTheEyesEffect, spiritHawkSpeed, spiritHawkViewDistance } from '../../simulation/huntressAbilities';
@@ -1138,7 +1140,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		monster.seesHero = monster.buffs['blindness'] === undefined
 			&& monsterFov.isVisible(this.hero.x, this.hero.y)
 			&& !this.smokeBlocksSight(monster.x, monster.y, this.hero.x, this.hero.y)
-			&& (monster.kind === 'sentry' || !this.hero.buffs['invisibility']);
+			&& (monster.kind === 'sentry' || !charInvisible(this.hero.buffs));
 		//`Mob.findEnemy()`: a hostile mob may pursue a visible allied Char when the hero is not
 		//currently its enemy. `Mob.chooseEnemy()`'s ally branch lives in `simulation/targeting.ts`
 		// as `findEnemyAlly` - the file-size refactor's forty-third extraction, behavior-identical.
@@ -1412,7 +1414,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		// Invisibility makes monsters lose their target until the hero attacks or the
 		// effect expires. Adjacent monsters retain current awareness, which is the
 		// useful Char.canInteract behaviour without a separate target-memory system.
-		if (this.hero.buffs['invisibility'] && distance > 1 && monster.kind !== 'sentry') return;
+		if (charInvisible(this.hero.buffs) && distance > 1 && monster.kind !== 'sentry') return;
 		//Spinner.Fleeing.act(): a fleeing spider returns to HUNTING once it sees the hero
 		//again and the hero's Poison has worn off. Java also returns early on Terror/Dread,
 		//but this port's own generic terror override owns those two states. Checked for
@@ -1850,6 +1852,12 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//uncommanded and more than one tile away (`PowerOfMany.java`); the ghost and
 			//shadow clone share the shape (see each comment above).
 			if (returningFast) this.pendingMonsterTurnCost = 0.5;
+			//`ShadowAlly.glyphLevel()` + `Char.speed()` (R123): the clone may borrow the hero's Swiftness/Flow/Bulk
+			//for a move, at the clone's own cell; the turn cost is the inverse of the whole speed product.
+			if (ally.allyKind === 'shadowClone') {
+				const glyphSpeed = shadowCloneGlyphSpeed(this, ally);
+				if (glyphSpeed !== 1) this.pendingMonsterTurnCost = (returningFast ? 0.5 : 1) / glyphSpeed;
+			}
 		} else if (!target && defend && ally.allyMovingToDefend) {
 			//`DirectableAlly.Wandering.act()`: if it cannot move closer to the ordered post it
 			//gives up and defends where it stands (`defendingPos = pos; movingToDefendPos = false`).
@@ -1920,7 +1928,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			heroImmovable: false,
 			allyImmovable: ally.allyKind === 'ward' || ally.allyKind === 'lotus'
 				|| (ally.kind !== undefined && IMMOVABLE_KINDS.has(ally.kind)),
-			heroParalysed: (this.hero.buffs['paralysis'] ?? 0) > 0,
+			heroParalysed: charParalysed(this.hero.buffs),
 			allyParalysed: (ally.buffs['paralysis'] ?? 0) > 0,
 			heroRooted: (this.hero.buffs['roots'] ?? 0) > 0,
 			allyRooted: (ally.buffs['roots'] ?? 0) > 0,

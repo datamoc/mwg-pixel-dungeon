@@ -10,6 +10,7 @@ import { runState } from '../../runState';
 import { t } from '../../i18n/index';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
 import { spawnTrapSpecks } from '../../ui/effectBursts';
+import { charInvisible } from '../../simulation/buffs';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { STARTING_WEAPON_CLASS } from './shared';
@@ -92,7 +93,7 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 			for (const ch of scene.creatures) {
 				if (ch.hp <= 0) continue;
 				let distance = Math.hypot(ch.x - x, ch.y - y);
-				if (ch.buffs['invisibility'] !== undefined) distance = Math.max(distance, range);
+				if (charInvisible(ch.buffs)) distance = Math.max(distance, range);
 				if (!Roguelike.canTarget(scene.level, { x, y }, ch, { range: Math.ceil(range) })) continue;
 				if (distance < closest || (distance === closest && target !== null && ch.isHero)) {
 					target = ch;

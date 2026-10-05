@@ -93,3 +93,16 @@ export function shadowCloneBladeProc(roll: number, bladePoints: number, heroHasW
 export function shadowCloneArmorProc(roll: number, armorPoints: number, heroHasArmor: boolean): boolean {
 	return roll < armorPoints && heroHasArmor;
 }
+
+/**
+ * `ShadowAlly.glyphLevel(cls)` (`ShadowClone.java` 240-246, tag `v3.3.8`): `Random.Int(4) <
+ * pointsInTalent(CLONED_ARMOR)` lends the clone the hero's glyph level -
+ * `Math.max(super.glyphLevel(cls), hero.glyphLevel(cls))` where `Char.glyphLevel()` is -1 for a
+ * non-hero outside a Paladin aura - and otherwise leaves it at `super`'s -1. Java draws the
+ * roll on EVERY query (`Char.speed()` asks three times, `isImmune()`/`stealth()` once each), so
+ * the caller passes a fresh `Random.Int(4)` per glyph asked about. `heroGlyphLevel` is -1 when
+ * the hero does not benefit from that glyph.
+ */
+export function shadowCloneGlyphLevel(roll: number, armorPoints: number, heroGlyphLevel: number): number {
+	return roll < armorPoints ? Math.max(-1, heroGlyphLevel) : -1;
+}

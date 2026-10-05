@@ -808,6 +808,8 @@ export function wardTexture(texture: Texture, tier: number): Texture {
 export const EFFECT_MARK_RECTS = [
 { x: 16, y: 8, width: 16, height: 8 },
 { x: 0, y: 16, width: 6, height: 9 },
+//`Effects.Type.RIPPLE` (`uvRect(0, 0, 16, 16)`), the `BlastWave` ring frame (index 2).
+{ x: 0, y: 0, width: 16, height: 16 },
 ] as const;
 
 export const effectMarkSheets = new WeakMap<Texture, SpriteSheet>();

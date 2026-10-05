@@ -233,8 +233,18 @@ try {
 			'the picker gates each modeled class against persistent run discovery');
 		assert.match(scene, /if \(missileClass === 'TippedDart'\) this\.applyTippedDartEffect\(target, tippedSeed\)/,
 			'a conjured TippedDart routes its hit through the established seed effect');
-		assert.match(scene, /this\.attack\(\{ \.\.\.this\.hero, kind: undefined, attackMode: 'throw', damage: \[lo, hi\] \}, target, acc, 1, missileClass\)/,
+		assert.match(scene, /this\.attack\(\{ \.\.\.this\.hero, kind: undefined, attackMode: 'throw', damage: \[lo, hi\], thrownStrReq,\s+damageRollMultiplier: this\.projectileMomentumDmgFactor\(\) \}, target, acc, 1, missileClass\)/,
 			'thrown MindForm attacks pass their conjured source class into class-specific proc gates');
+		//R123: a conjured missile reads Sharpshooting on its LEVEL, the Freerunner momentum factors and its own STRReq().
+		assert.match(scene, /missileDamageRange\(missileClass, level \+ sharpshooting\)/,
+			'the Sharpshooting bonus joins the conjured missile level (tier-N max gains N per bonus level)');
+		assert.match(scene, /missileAdjacentAccFactor\(adjacent, true, this\.talentRank\('point_blank'\)\) \* this\.projectileMomentumAccFactor\(\)/,
+			'the conjured throw takes the Projectile Momentum accuracy factor');
+		assert.match(scene, /const thrownStrReq = missileSTRReq\(MWL_MISSILE_BY_CLASS\.get\(missileClass\)\?\.tier \?\? 1, level\)/,
+			'the conjured missile carries its own STRReq() (the individual level), not the wielded weapon level');
+		const ordinaryThrow = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
+		assert.match(ordinaryThrow, /const thrownStrReq = missileSTRReq\(missile\.tier, thrownLevel\)/,
+			'the ordinary throw also carries the individual missile level into STRReq() (R123)');
 		assert.match(scene, /missileClass === 'HeavyBoomerang'\) this\.scheduleBoomerangReturn\(targetCell\.x, targetCell\.y, false,[\s\S]{0,100}spawnedForEffect: true, level/,
 			'MindForm schedules Java CircleBack for a bare-cell HeavyBoomerang cast');
 		assert.match(scene, /missileClass === 'HeavyBoomerang'\) this\.scheduleBoomerangReturn\(target\.x, target\.y, false,[\s\S]{0,100}spawnedForEffect: true, level/,
