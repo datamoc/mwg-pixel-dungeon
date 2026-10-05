@@ -56,7 +56,7 @@ function championInfo(mob: Creature): string {
 	return `\n\n${titleCase(t(`${base}.name`))}\n${desc}`;
 }
 
-function trapNameKey(trap: TrapKind): string {
+export function trapNameKey(trap: TrapKind): string {
 	// TenguDartTrap inherits PoisonDartTrap.name (v3.3.8 Messages superclass lookup).
 	if (trap === 'tenguDart') return 'levels.traps.poisondarttrap.name';
 	const key = TRAP_KEYS[trap];

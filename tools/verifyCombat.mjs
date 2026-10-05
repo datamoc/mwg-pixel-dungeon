@@ -78,7 +78,14 @@ export function verifyCombat(require, check) {
 						: facade.rollHit(item.attacker, item.defender, item.magic);
 					const damage = api === 'core' ? rollDamage(item.attacker, item.defender, Random)
 						: facade.rollDamage(item.attacker, item.defender);
-					assert.deepEqual({ hit, damage, rng: generator.getState() }, item.expected,
+					const actual = { hit, damage, rng: generator.getState() };
+					//`RECORD_FIXTURES=1` re-records a deliberately corrected rule, printing each change (see the buff check below).
+					if (record && api === 'core' && JSON.stringify(actual) !== JSON.stringify(item.expected)) {
+						console.log(`RECORD ${item.name} seed ${item.seed}: ${JSON.stringify(item.expected)} -> ${JSON.stringify(actual)}`);
+						item.expected = actual;
+						continue;
+					}
+					assert.deepEqual(actual, item.expected,
 						`${api}: ${item.name}, seed ${item.seed}, magic ${item.magic}`);
 				} finally { Random.pop(); }
 			}
@@ -209,9 +216,9 @@ export function verifyCombat(require, check) {
 		// depth-scaled `NormalIntRange(1, 3 + scalingDepth/4)` is two `float(1)` draws averaged.
 		// Since T55 slice 2 the armor pair leads (Java's `Char.attack()` rolls dr at :386
 		// before the damage roll at 404-412): always-on barkskin `NormalIntRange(0, 0)`,
-		// then armor, then damage plus the excess-STR bonus.
+		// then armor, then damage plus the excess-STR bonus (`Hero.heroDamageIntRange(0, exStr)`, a triangular `NormalIntRange`).
 		assert.deepEqual(calls, [['float', 10], ['float', 5], ['normalRange', 0, 0],
-			['normalRange', 0, 3], ['normalRange', 2, 8], ['range', 0, 3], ['float', 1], ['float', 1]]);
+			['normalRange', 0, 3], ['normalRange', 2, 8], ['normalRange', 0, 3], ['float', 1], ['float', 1]]);
 		calls.length = 0;
 		advanceBuffs({ burning: 1 }, random, 16);
 		assert.deepEqual(calls, [['float', 1], ['float', 1]], 'the draws carry no bound; depth rides burnMax, pinned above');

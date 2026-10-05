@@ -235,6 +235,24 @@ export function armorReductionRange(tier: number, level: number): [number, numbe
 	return equipmentStatRange('armorReduction', tier, level);
 }
 
+export type ArmorAugmentKind = 'evasion' | 'defense' | 'none' | null | undefined;
+
+/**
+ * `Armor.DRMin(lvl)` / `DRMax(lvl)` including `Augment.defenseFactor(lvl)` (tag `v3.3.8`,
+ * `Armor.java` 82-102 and 289-322): `max = tier * (2 + lvl) + round((2 + lvl) * (DEFENSE 1 | EVASION -1))`,
+ * a max below the level collapses to `((lvl - max) + 1) / 2`, and `min = lvl >= max ? lvl - max : lvl`.
+ * The NO_ARMOR challenge branch is `[0, 1 + tier + lvl + defenseFactor]`. Un-augmented armor keeps
+ * the authored `armorReduction` rule range (same numbers; it is what `Armor.info()` prints too).
+ */
+export function armorAugmentedRange(tier: number, level: number, augment: ArmorAugmentKind, noArmor = false): [number, number] {
+	const defenseFactor = augment === 'defense' ? 2 + level : augment === 'evasion' ? -(2 + level) : 0;
+	if (noArmor) return [0, 1 + tier + level + defenseFactor];
+	if (defenseFactor === 0) return armorReductionRange(tier, level);
+	let max = tier * (2 + level) + defenseFactor;
+	if (level > max) max = Math.trunc((level - max + 1) / 2);
+	return [level >= max ? level - max : level, max];
+}
+
 
 
 // MWL owns the ring catalogue and effect metadata; SPD-specific formulas remain in

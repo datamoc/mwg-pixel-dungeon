@@ -61,11 +61,12 @@ import { applyChillFreeze } from '../../simulation/buffs';
 import { BLOB_IMMUNE_KINDS, BOSSES, BOSS_KINDS, FLYING_KINDS, IMMATERIAL_KINDS, IMMOVABLE_KINDS, INORGANIC_KINDS, MONSTERS, UNDEAD_KINDS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { ETERNAL_FIRE_BURN, wardTexture, type BonesShape } from './shared';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
+import { trapNameKey } from '../../ui/cellObjects';
 import { nonSolidDistanceMap } from '../../simulation/trapAreas';
 import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
-import { activateCityHallsTrap } from './cityHallsTraps';
+import { activateCityHallsTrap, playGrimTrapVfx } from './cityHallsTraps';
 import { recordEncounter } from '../../bestiary';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
@@ -1562,8 +1563,12 @@ export const environmentFireTrapsMethods = {
 		if (this.spentTrapCells.has(this.level.index(x, y))) return;
 		//Java hard press fires a revealed trap too (Trap.trigger() runs regardless of
 		//reveal state, tag `v3.3.8`) - only the reveal itself needs the secret check.
-		if (this.secrets.isSecret(x, y)) this.secrets.discover(x, y);
 		const kind = this.trapKinds.get(this.level.index(x, y)) ?? 'poisonDart';
+		if (this.secrets.isSecret(x, y)) {
+			this.secrets.discover(x, y);
+			//`Level.pressCell()` SECRET_TRAP + `hard` (tag `v3.3.8`): `GLog.i(hidden_trap, trap.name())`.
+			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(kind)) }));
+		}
 		//Trap.trigger() marks disarmedByActivation before activate() (Trap.java, tag v3.3.8).
 		//Set this first so a teleport trap landing on another active trap cannot recursively
 		//re-trigger the same cell before its activation returns.
@@ -1649,6 +1654,7 @@ export const environmentFireTrapsMethods = {
 			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
 			damage = grimBefore - this.hero.hp;
 			this.say(t('port.log.trap.grim', { damage }), 'negative');
+			playGrimTrapVfx(this, x, y, this.hero);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		} else if (kind === 'shockingTrap') {
@@ -2347,11 +2353,13 @@ export const environmentFireTrapsMethods = {
 		//`Level.occupyCell()` calls `pressCell(pos, ch instanceof Hero || ch instanceof Sheep)` (tag
 		//`v3.3.8`): every other character makes a soft press that ignores a `SECRET_TRAP`, but a
 		//`Sheep` (flock-trap summon, Wand of Ratmogrify-style stand-ins) hard-presses like the hero -
-		//it reveals and fires a hidden trap (R071 `Char` subtype callback). The `hidden_trap` log line
-		//Java prints on a hard secret press is not emitted here, same as the hero seam above.
+		//it reveals and fires a hidden trap (R071 `Char` subtype callback), printing the `hidden_trap`
+		//log line (`Level.pressCell()`'s SECRET_TRAP + `hard` branch, `GLog.i`; ported 2026-10-05 for
+		//the hero seam above and here). Java prints it whoever is the hard presser, FOV-ungated.
 		if (this.secrets.isSecret(monster.x, monster.y)) {
 			if (monster.allyKind !== 'sheep') return;
 			this.secrets.discover(monster.x, monster.y);
+			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(this.trapKinds.get(cell)!)) }));
 		}
 		const kind = this.trapKinds.get(cell)!;
 		if (kind === 'tenguDart' && monster.kind === 'tengu') {
@@ -2434,7 +2442,7 @@ export const environmentFireTrapsMethods = {
 				//among its resistances (`Char.java` 1364, tag `v3.3.8`), so a boss stepper takes
 				//half of the `HT/2 + HP/2` mix (one `Math.round`; no class registers GrimTrap in
 				//`immunities`). No other trap kind has a resistance row for a mob this port
-				//spawns: Eye/DisintegrationTrap (trap not ported at runtime) and
+				//spawns: Eye/DisintegrationTrap (`activateCityHallsTrap`) and
 				//BurningFist/GeyserTrap (`simulation/geyserTrap.ts`) are the only other
 				//trap-class `resistances.add` sites.
 				this.applyCharacterDamage(monster, damage, {
@@ -2443,6 +2451,7 @@ export const environmentFireTrapsMethods = {
 					sourceClassResistHalf: BOSS_KINDS.has(monster.kind as AnyMonsterId),
 					onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
 				});
+				playGrimTrapVfx(this, monster.x, monster.y, monster);
 			}
 		} else if (kind === 'shockingTrap') {
 			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {

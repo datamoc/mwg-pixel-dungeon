@@ -8,6 +8,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.MailArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dagger;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Mace;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.watabou.utils.Random;
 
@@ -28,7 +34,11 @@ import java.util.ArrayList;
  * push (TS fighters are plain objects, zero draws) so the pushed generator is
  * the script's first draw on both sides.
  *
- * Usage: CombatHarness <script 2|3|4|5> <seed>  (JSONL on stdout)
+ * Scripts 6 and 7 (ROADMAP R013, hero gear seam) are script 4's bout (Crab) with the hero wearing real gear:
+ * 6 = Mace +2 (ACC 1.28) and MailArmor +1 at STR 12 (under-strength weapon and armor), 7 = Dagger +1 and
+ * LeatherArmor +2 at STR 14 (excess-strength damage bonus draw, armor with no penalty).
+ *
+ * Usage: CombatHarness <script 2|3|4|5|6|7> <seed>  (JSONL on stdout)
  */
 public class CombatHarness {
 
@@ -80,7 +90,20 @@ public class CombatHarness {
 		// Script 5: a King hit (15-25) would kill the 20 HP hero and Hero.die() needs a sprite, so the hero gets 100 HP
 		// (the TS side mirrors it); every other script keeps the 20 HP warrior.
 		if (script == 5) hero.HP = hero.HT = 100;
-		Mob mob = script == 5 ? new DwarfKing() : script == 4 ? new Crab() : new Rat();
+		Mob mob = script == 5 ? new DwarfKing() : script >= 4 ? new Crab() : new Rat();
+		if (script == 6 || script == 7) {
+			MeleeWeapon wep = script == 6 ? new Mace() : new Dagger();
+			Armor arm = script == 6 ? new MailArmor() : new LeatherArmor();
+			wep.level(script == 6 ? 2 : 1);
+			arm.level(script == 6 ? 1 : 2);
+			wep.levelKnown = true; wep.cursedKnown = true;
+			arm.levelKnown = true; arm.cursedKnown = true;
+			hero.belongings.weapon = wep;
+			hero.belongings.armor = arm;
+			hero.STR = script == 6 ? 12 : 14;
+			// A Mace hit would one-shot the 15 HP Crab and Mob.die() needs a populated level; both sides compare per-hit damage only.
+			mob.HP = mob.HT = 1000;
+		}
 
 		Level level = new Level() {
 			@Override protected boolean build() { return true; }
@@ -106,8 +129,8 @@ public class CombatHarness {
 		Random.traceStackHi = -1;
 		Random.pushGenerator(seed);
 
-		Object[][] rounds = script == 4 || script == 5 ? ROUNDS_4 : script == 3 ? ROUNDS_3 : ROUNDS_2;
-		String mobId = script == 5 ? "king-1" : script == 4 ? "crab-1" : "rat-1";
+		Object[][] rounds = script >= 4 ? ROUNDS_4 : script == 3 ? ROUNDS_3 : ROUNDS_2;
+		String mobId = script == 5 ? "king-1" : script >= 4 ? "crab-1" : "rat-1";
 
 		StringBuilder out = new StringBuilder();
 		out.append("{\"tool\":\"parityCombatTrace-java\",\"scriptVersion\":").append(script)

@@ -36,6 +36,8 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { armorReductionRange, weaponCombat } from '../src/items/catalog';
+import { accuracyDivisor, armorSTRReq, canSurpriseAttack, drPenalty, encumbrance, meleeWeaponSTRReq } from '../src/items/strReq';
 import { resolveAttack } from '../src/simulation/attackResolution';
 import type { Combatant } from '../src/simulation/combatState';
 import type { SimulationRandom } from '../src/simulation/random';
@@ -66,6 +68,13 @@ const SCRIPT_VERSION_3 = 3;
  * `CombatHarness` (real `DwarfKing`, phase 1, full HP every round). Excludes the King's phase logic, which the
  * `king` stage traces, and every presentation branch (sprite/audio/bar). */
 const SCRIPT_VERSION_5 = 5;
+/** Scripts 6 and 7 (ROADMAP R013, hero gear seam): script 4's Crab bout with the hero wearing real gear, mirrored by
+ * the Java `CombatHarness` (real `Mace`/`Dagger` + `MailArmor`/`LeatherArmor` assigned into `belongings`, `STR` set):
+ * 6 = Mace +2 (ACC 1.28) with MailArmor +1 at STR 12 (both under-strength), 7 = Dagger +1 with LeatherArmor +2 at
+ * STR 14 (excess-strength damage bonus draw, no armor penalty). The hero's combat fields are composed from the port's
+ * own shared formulas (`weaponCombat`, `armorReductionRange`, `strReq.ts`) the way `syncHeroFromStats` does. */
+const SCRIPT_VERSION_6 = 6;
+const SCRIPT_VERSION_7 = 7;
 
 const hero: Combatant = {
 	id: 'hero-1', x: 1, y: 1, hp: 20, maxHp: 20,
@@ -136,6 +145,35 @@ const kingNatural: Combatant = {
 	buffs: {}, isHero: false, boss: true,
 };
 
+/** Hero gear loadouts of scripts 6 and 7 (names are the port's lower-case class keys; tiers are Java's own). */
+const GEAR_LOADOUTS: Readonly<Record<number, { weapon: string; weaponTier: number; weaponLevel: number; armorTier: number; armorLevel: number; str: number }>> = {
+	6: { weapon: 'mace', weaponTier: 3, weaponLevel: 2, armorTier: 3, armorLevel: 1, str: 12 },
+	7: { weapon: 'dagger', weaponTier: 1, weaponLevel: 1, armorTier: 2, armorLevel: 2, str: 14 },
+};
+
+/** The geared hero's `Combatant`, composed like `syncHeroFromStats` (evasion divided by `1.5^armorEnc`, armor roll
+ * penalty `2*armorEnc`) and its weapon accuracy factor (`weaponCombat().accuracy`, passed as `accFactor`). */
+function gearedHero(version: number): { fighter: Combatant; accFactor: number; canSurprise: boolean } {
+	const g = GEAR_LOADOUTS[version]!;
+	const rule = weaponCombat(g.weapon, g.weaponTier, g.weaponLevel);
+	const armorEnc = encumbrance(armorSTRReq(g.armorTier, g.armorLevel), g.str);
+	return {
+		accFactor: rule.accuracy,
+		//`Hero.canSurpriseAttack()`: an under-strength weapon cannot surprise-attack, so `Char.hit()` keeps its ordinary rolls.
+		canSurprise: canSurpriseAttack({ thrown: false, unarmed: false, flail: false, heroStr: g.str, weaponTier: g.weaponTier, weaponLevel: g.weaponLevel }),
+		fighter: {
+			...heroNatural,
+			evasion: heroNatural.evasion / accuracyDivisor(armorEnc),
+			damage: [rule.min, rule.max],
+			armor: armorReductionRange(g.armorTier, g.armorLevel),
+			armorStrPenalty: drPenalty(armorEnc),
+			weaponDefense: 0, // `Hero.drRoll()` always rolls `NormalIntRange(0, weapon.defenseFactor())` (Mace and Dagger: 0)
+			str: g.str,
+			strReq: meleeWeaponSTRReq(g.weapon, g.weaponTier, g.weaponLevel),
+		},
+	};
+}
+
 /** The Java `CombatHarness` round list, in order: plain exchanges, one magic (accMulti 2),
  * one surprise (no hit draws), plain exchanges. */
 const SCRIPT_V2: ScriptRound[] = [
@@ -190,7 +228,7 @@ const SCRIPT_V5: ScriptRound[] = SCRIPT_V4.map((step) => (step.attacker === 'cra
  * outcome distribution - matches what the Java build would burn for the same script. The
  * seed goes through the same MX3 scramble `pushGenerator(seed)` applies, so a TS trace and
  * a Java trace with the same seed start from the identical generator state. */
-function seededRandom(seed: bigint): { random: SimulationRandom; nextRound: (burnClover: boolean) => void } {
+function seededRandom(seed: bigint): { random: SimulationRandom; nextRound: (burn: boolean) => void } {
 	const rng = new SpdJavaRandom(spdScramble(seed));
 	// Java's unarmed-hero damage path burns one clover-check float before its NormalIntRange
 	// (`Hero.heroDamageIntRange`, tag `v3.3.8`; chance 0 with no clover, but the draw is still
@@ -200,9 +238,11 @@ function seededRandom(seed: bigint): { random: SimulationRandom; nextRound: (bur
 	// (a miss makes no damage call and burns nothing, exactly like Java). Game code is
 	// untouched; the delta stays documented in the script-2 header above.
 	let normalsThisRound = 0;
-	let cloverPending = false;
+	let burnClover = false;
 	const normalRange = (min: number, max: number): number => {
-		if (cloverPending && normalsThisRound === 2) { rng.nextFloat(); cloverPending = false; }
+		//Every hero damage roll (`Hero.heroDamageIntRange`): the base roll is the 3rd normalRange of a hero attack
+		//(bark, armor, damage) and a weapon's excess-strength bonus the 4th - each preceded by the clover float.
+		if (burnClover && normalsThisRound >= 2) rng.nextFloat();
 		normalsThisRound++;
 		return min + Math.floor(((rng.nextFloat() + rng.nextFloat()) * (max - min + 1)) / 2);
 	};
@@ -214,7 +254,7 @@ function seededRandom(seed: bigint): { random: SimulationRandom; nextRound: (bur
 			int: (min, max) => min + rng.nextInt(max - min),
 			chance: (probability) => rng.nextFloat() < probability,
 		},
-		nextRound: (burnClover: boolean) => { normalsThisRound = 0; cloverPending = burnClover; },
+		nextRound: (burn: boolean) => { normalsThisRound = 0; burnClover = burn; },
 	};
 }
 
@@ -234,16 +274,19 @@ interface TraceRound {
 function runScript(seed: bigint, scriptVersion: number): { header: object; rounds: TraceRound[] } {
 	const { random, nextRound } = seededRandom(seed);
 	const header = { tool: 'parityCombatTrace', scriptVersion, seed: seed.toString() };
-	const script = scriptVersion === SCRIPT_VERSION_5 ? SCRIPT_V5
+	const geared = scriptVersion === SCRIPT_VERSION_6 || scriptVersion === SCRIPT_VERSION_7 ? gearedHero(scriptVersion) : null;
+	const script = geared ? SCRIPT_V4
+		: scriptVersion === SCRIPT_VERSION_5 ? SCRIPT_V5
 		: scriptVersion === SCRIPT_VERSION_4 ? SCRIPT_V4
 		: scriptVersion === SCRIPT_VERSION_3 ? SCRIPT_V3
 		: scriptVersion === SCRIPT_VERSION_2 ? SCRIPT_V2 : SCRIPT;
-	const foe = scriptVersion === SCRIPT_VERSION_5 ? 'king' : scriptVersion === SCRIPT_VERSION_4 ? 'crab' : 'rat';
+	const foe = scriptVersion === SCRIPT_VERSION_5 ? 'king' : geared || scriptVersion === SCRIPT_VERSION_4 ? 'crab' : 'rat';
 	const fighter = (side: 'hero' | 'rat' | 'crab' | 'king'): Combatant => scriptVersion === SCRIPT_VERSION_1
 		? (side === 'rat' ? rat : hero)
+		: geared && side === 'hero' ? geared.fighter
 		: scriptVersion === SCRIPT_VERSION_5 && side === 'hero' ? heroForKing : (side === 'king' ? kingNatural : side === 'crab' ? crabNatural : side === 'rat' ? ratNatural : heroNatural);
 	const rounds: TraceRound[] = script.map((step, i) => {
-		// Script 2's hero is always unarmed (Java `CombatHarness` uses a bare Warrior), so its
+		// Script 2's hero is always unarmed (Java `CombatHarness` uses a bare Warrior; scripts 6-7 wield a real weapon, whose `damageRoll` has no clover draw), so its
 		// damage rolls burn the clover-check float; every other shape burns nothing extra.
 		nextRound(scriptVersion !== SCRIPT_VERSION_1 && (step.attacker ?? 'hero') === 'hero');
 		const attacker: Combatant = {
@@ -262,7 +305,7 @@ function runScript(seed: bigint, scriptVersion: number): { header: object; round
 		setTraceDrawLog(log);
 		let result;
 		try {
-			result = resolveAttack(attacker, defender, random, step.magic ?? false, step.surprise ?? false);
+			result = resolveAttack(attacker, defender, random, step.magic ?? false, (step.surprise ?? false) && !(geared && attackerBase === 'hero' && !geared.canSurprise), geared && attackerBase === 'hero' ? geared.accFactor : 1);
 		} finally {
 			setTraceDrawLog(null);
 		}
@@ -344,7 +387,7 @@ const mode = process.argv[2];
 function scriptArg(): number {
 	const raw = arg('--script') ?? '1';
 	const version = parseInt(raw, 10);
-	if (version !== SCRIPT_VERSION_1 && version !== SCRIPT_VERSION_2 && version !== SCRIPT_VERSION_3 && version !== SCRIPT_VERSION_4 && version !== SCRIPT_VERSION_5) fail(`unknown script version: ${raw}`);
+	if (version !== SCRIPT_VERSION_1 && version !== SCRIPT_VERSION_2 && version !== SCRIPT_VERSION_3 && version !== SCRIPT_VERSION_4 && version !== SCRIPT_VERSION_5 && version !== SCRIPT_VERSION_6 && version !== SCRIPT_VERSION_7) fail(`unknown script version: ${raw}`);
 	return version;
 }
 

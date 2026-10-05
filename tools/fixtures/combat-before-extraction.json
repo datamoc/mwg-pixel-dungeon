@@ -2079,18 +2079,120 @@
       },
       "expected": {
         "hit": true,
+        "damage": 8,
+        "rng": [
+          -359933352,
+          190438867,
+          878468656,
+          2324950187
+        ]
+      }
+    },
+    {
+      "name": "excess-strength",
+      "seed": 0,
+      "magic": true,
+      "attacker": {
+        "x": 0,
+        "y": 0,
+        "hp": 20,
+        "maxHp": 20,
+        "accuracy": 10,
+        "evasion": 5,
+        "damage": [
+          2,
+          8
+        ],
+        "armor": [
+          0,
+          3
+        ],
+        "buffs": {},
+        "str": 17,
+        "strReq": 10
+      },
+      "defender": {
+        "x": 0,
+        "y": 0,
+        "hp": 20,
+        "maxHp": 20,
+        "accuracy": 10,
+        "evasion": 5,
+        "damage": [
+          2,
+          8
+        ],
+        "armor": [
+          0,
+          3
+        ],
+        "buffs": {}
+      },
+      "expected": {
+        "hit": true,
+        "damage": 8,
+        "rng": [
+          -359933352,
+          190438867,
+          878468656,
+          2324950187
+        ]
+      }
+    },
+    {
+      "name": "excess-strength",
+      "seed": 12345,
+      "magic": false,
+      "attacker": {
+        "x": 0,
+        "y": 0,
+        "hp": 20,
+        "maxHp": 20,
+        "accuracy": 10,
+        "evasion": 5,
+        "damage": [
+          2,
+          8
+        ],
+        "armor": [
+          0,
+          3
+        ],
+        "buffs": {},
+        "str": 17,
+        "strReq": 10
+      },
+      "defender": {
+        "x": 0,
+        "y": 0,
+        "hp": 20,
+        "maxHp": 20,
+        "accuracy": 10,
+        "evasion": 5,
+        "damage": [
+          2,
+          8
+        ],
+        "armor": [
+          0,
+          3
+        ],
+        "buffs": {}
+      },
+      "expected": {
+        "hit": true,
         "damage": 11,
         "rng": [
-          2147125285,
-          596526563,
-          1462571029,
-          3070171038
+          -1747764359,
+          1109342029,
+          696649333,
+          2575053561
         ]
       }
     },
     {
       "name": "excess-strength",
-      "seed": 0,
+      "seed": 12345,
       "magic": true,
       "attacker": {
         "x": 0,
@@ -2132,112 +2234,10 @@
         "hit": true,
         "damage": 11,
         "rng": [
-          2147125285,
-          596526563,
-          1462571029,
-          3070171038
-        ]
-      }
-    },
-    {
-      "name": "excess-strength",
-      "seed": 12345,
-      "magic": false,
-      "attacker": {
-        "x": 0,
-        "y": 0,
-        "hp": 20,
-        "maxHp": 20,
-        "accuracy": 10,
-        "evasion": 5,
-        "damage": [
-          2,
-          8
-        ],
-        "armor": [
-          0,
-          3
-        ],
-        "buffs": {},
-        "str": 17,
-        "strReq": 10
-      },
-      "defender": {
-        "x": 0,
-        "y": 0,
-        "hp": 20,
-        "maxHp": 20,
-        "accuracy": 10,
-        "evasion": 5,
-        "damage": [
-          2,
-          8
-        ],
-        "armor": [
-          0,
-          3
-        ],
-        "buffs": {}
-      },
-      "expected": {
-        "hit": true,
-        "damage": 6,
-        "rng": [
-          -924838657,
-          1562067256,
-          -672898422,
-          36204222
-        ]
-      }
-    },
-    {
-      "name": "excess-strength",
-      "seed": 12345,
-      "magic": true,
-      "attacker": {
-        "x": 0,
-        "y": 0,
-        "hp": 20,
-        "maxHp": 20,
-        "accuracy": 10,
-        "evasion": 5,
-        "damage": [
-          2,
-          8
-        ],
-        "armor": [
-          0,
-          3
-        ],
-        "buffs": {},
-        "str": 17,
-        "strReq": 10
-      },
-      "defender": {
-        "x": 0,
-        "y": 0,
-        "hp": 20,
-        "maxHp": 20,
-        "accuracy": 10,
-        "evasion": 5,
-        "damage": [
-          2,
-          8
-        ],
-        "armor": [
-          0,
-          3
-        ],
-        "buffs": {}
-      },
-      "expected": {
-        "hit": true,
-        "damage": 6,
-        "rng": [
-          -924838657,
-          1562067256,
-          -672898422,
-          36204222
+          -1747764359,
+          1109342029,
+          696649333,
+          2575053561
         ]
       }
     },
@@ -2291,12 +2291,12 @@
       },
       "expected": {
         "hit": true,
-        "damage": 16,
+        "damage": 13,
         "rng": [
-          2147125285,
-          596526563,
-          1462571029,
-          3070171038
+          -359933352,
+          190438867,
+          878468656,
+          2324950187
         ]
       }
     },
@@ -2350,12 +2350,12 @@
       },
       "expected": {
         "hit": true,
-        "damage": 16,
+        "damage": 13,
         "rng": [
-          2147125285,
-          596526563,
-          1462571029,
-          3070171038
+          -359933352,
+          190438867,
+          878468656,
+          2324950187
         ]
       }
     },
@@ -2409,12 +2409,12 @@
       },
       "expected": {
         "hit": true,
-        "damage": 16,
+        "damage": 19,
         "rng": [
-          -924838657,
-          1562067256,
-          -672898422,
-          36204222
+          -1747764359,
+          1109342029,
+          696649333,
+          2575053561
         ]
       }
     },
@@ -2468,12 +2468,12 @@
       },
       "expected": {
         "hit": true,
-        "damage": 16,
+        "damage": 19,
         "rng": [
-          -924838657,
-          1562067256,
-          -672898422,
-          36204222
+          -1747764359,
+          1109342029,
+          696649333,
+          2575053561
         ]
       }
     },

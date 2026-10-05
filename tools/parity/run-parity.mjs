@@ -5,6 +5,7 @@
  *
  *   node tools/parity/run-parity.mjs                     both stages
  *   node tools/parity/run-parity.mjs --stage combat      Char.attack() rounds, Java v3.3.8 vs TS (~4 min)
+ *   node tools/parity/run-parity.mjs --stage herogear	Char.attack() with a real equipped weapon + armor and STR bonus/penalty (scripts 6, 7), Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage loot        derived Mob.lootChance() drop chance, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage gear        weapon/armor/missile stats, STRReq, shop value(), Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage levelgen   floor generation RNG draws, checkout oracle + S6 deck backport vs TS
@@ -150,8 +151,8 @@ const tsBundle = (entry, outName) => {
 	return out;
 };
 
-function combatStage() {
-	console.log(`\n== combat: Java ${combatRef} Char.attack() vs this port's resolveAttack (scripts ${scripts}, seeds ${seeds}) ==`);
+function combatStage(stageScripts = scripts, label = 'combat') {
+	console.log(`\n== ${label}: Java ${combatRef} Char.attack() vs this port's resolveAttack (scripts ${stageScripts}, seeds ${seeds}) ==`);
 	const dir = join(work, `spd-${combatRef}`);
 	exportTree(dir, combatRef);
 	installHarness(dir, { combat: true });
@@ -159,7 +160,7 @@ function combatStage() {
 	const out = join(work, 'combat-traces'); mkdirSync(out, { recursive: true });
 	const det = run(process.execPath, [tsRunner, 'check']);
 	gate('TS harness self-checks (determinism, positive and negative controls)', det.status === 0, det.status === 0 ? '' : det.out.slice(-300));
-	for (const script of scripts) for (const seed of seeds) {
+	for (const script of stageScripts) for (const seed of seeds) {
 		const javaOut = join(out, `java-s${script}-${seed}.txt`), tsOut = join(out, `ts-s${script}-${seed}.txt`);
 		rmSync(javaOut, { force: true });
 		const g = gradle(dir, 'runCombatHarness', { COMBAT_SCRIPT: script, COMBAT_SEED: seed, COMBAT_OUT: javaOut });
@@ -457,6 +458,7 @@ function levelgenStage() {
 
 try {
 	if (stage === 'all' || stage === 'combat') combatStage();
+	if (stage === 'all' || stage === 'herogear') combatStage(['6', '7'], 'herogear');
 	if (stage === 'all' || stage === 'mobdata') mobdataStage();
 	if (stage === 'all' || stage === 'loot') lootStage();
 	if (stage === 'all' || stage === 'gear') gearStage();
