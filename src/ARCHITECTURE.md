@@ -34,3 +34,10 @@ adapters/               seams between scene state and renderer-free simulation/f
 When extracting code, leave the scene with a small adapter that supplies state and callbacks.
 Keep state transitions and renderer-free decisions in their owning domain so the dependency
 direction remains discoverable.
+
+## Class-organisation diagram
+
+`docs/class-organisation.html` is an interactive map of the same boundaries (scene layer,
+pure layer, content tables, `mwg` runtime), generated with the archify skill from
+`docs/class-organisation.architecture.json` — node sources are pinned to the revision in the
+spec, so re-render it when the layout drifts from the tree.

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Class Organisation — mwg-pixel-dungeon",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/datamoc/mwg-pixel-dungeon",
+      "revision": "1d340b4543c2209cb9145e833b0005caef980531"
+    }
+  },
+  "components": [
+    { "id": "player", "type": "external", "label": "Player", "sublabel": "pointer + keyboard", "pos": [40, 100], "size": [140, 60] },
+    { "id": "hero-flows", "type": "frontend", "label": "Hero flows", "sublabel": "abilities, spells, throwing", "pos": [240, 100], "size": [170, 64], "sources": [{ "path": "src/scenes/dungeon/hero/armorAbilityUse.ts" }] },
+    { "id": "dungeon-scene", "type": "frontend", "label": "Dungeon scene", "sublabel": "state + turn loop", "pos": [470, 100], "size": [170, 64], "sources": [{ "path": "src/scenes/dungeonScene.ts" }] },
+    { "id": "monster-flows", "type": "frontend", "label": "Monster + boss flows", "sublabel": "AI, regions, bosses", "pos": [700, 100], "size": [170, 64], "sources": [{ "path": "src/scenes/dungeon/monsters/monsterAi.ts" }] },
+    { "id": "turn-rules", "type": "backend", "label": "Turn rules", "sublabel": "heroTurn, hunger, buffs", "pos": [140, 340], "size": [170, 64], "sources": [{ "path": "src/simulation/heroTurn.ts" }] },
+    { "id": "combat-core", "type": "backend", "label": "Combat core", "sublabel": "Combatant + resolution", "pos": [420, 340], "size": [170, 64], "sources": [{ "path": "src/simulation/combatState.ts" }] },
+    { "id": "actor-policies", "type": "backend", "label": "Actor policies", "sublabel": "spawn + NPC plans", "pos": [700, 340], "size": [170, 64], "sources": [{ "path": "src/actors/monsterSpawn.ts" }] },
+    { "id": "content", "type": "database", "label": "Content tables", "sublabel": "monsters.ts + MWL", "pos": [930, 505], "size": [170, 64], "sources": [{ "path": "src/monsters.ts" }] },
+    { "id": "runtime", "type": "external", "label": "mwg runtime", "sublabel": "SimulationRuntime + Scheduler", "pos": [470, 215], "size": [170, 64], "sources": [{ "path": "src/adapters/gameSimulation.ts" }] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Scene layer — owns mutable state", "wraps": ["hero-flows", "dungeon-scene", "monster-flows"] },
+    { "kind": "region", "label": "Pure layer — no renderer", "wraps": ["turn-rules", "combat-core", "actor-policies"] }
+  ],
+  "connections": [
+    { "id": "e-input", "from": "player", "to": "hero-flows", "label": "input", "variant": "emphasis" },
+    { "id": "e-act", "from": "hero-flows", "to": "dungeon-scene", "label": "acts on state", "labelAt": [440, 178] },
+    { "id": "e-ai", "from": "dungeon-scene", "to": "monster-flows", "label": "drives AI turns", "labelAt": [712, 178] },
+    { "id": "e-dispatch", "from": "dungeon-scene", "to": "runtime", "label": "dispatches turns", "fromSide": "bottom", "toSide": "top", "labelAt": [555, 178] },
+    { "id": "e-herofight", "from": "hero-flows", "to": "combat-core", "label": "as Combatant", "fromSide": "bottom", "toSide": "left", "via": [[325, 372]] },
+    { "id": "e-mobfight", "from": "monster-flows", "to": "combat-core", "label": "as Combatant", "labelAt": [645, 338] },
+    { "id": "e-pure", "from": "turn-rules", "to": "hero-flows", "label": "turn math", "variant": "dashed", "fromSide": "top", "toSide": "bottom" },
+    { "id": "e-spawn", "from": "actor-policies", "to": "monster-flows", "label": "spawn plans", "fromSide": "top", "toSide": "bottom" },
+    { "id": "e-rosters", "from": "content", "to": "actor-policies", "label": "rosters", "fromSide": "top", "toSide": "bottom", "via": [[1015, 490], [785, 490]] },
+    { "id": "e-values", "from": "content", "to": "combat-core", "label": "values + formulas", "fromSide": "left", "toSide": "bottom", "via": [[660, 537], [660, 470], [505, 470]] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Where to look", "items": ["Hero logic lives in scenes/dungeon/hero/, not in actors/", "Monster data stays in the flat monsters.ts catalogue", "Both sides fight through simulation/ as a Combatant"] },
+    { "dot": "amber", "title": "Why heroes are not in actors", "items": ["Java nests Hero in Char in Actor; this port does not mirror that tree", "actors/ holds only shared policies: spawning and NPC plans", "The hero is scheduled (hero-turn) but filed under scenes/, which owns state", "Java values and formulas are ported; only the Char hierarchy is not mirrored"] }
+  ]
+}
