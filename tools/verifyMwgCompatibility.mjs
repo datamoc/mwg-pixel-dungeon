@@ -1,5 +1,6 @@
 import { SaveSystem, Settings } from 'mwg';
 import { registerBuiltinPipes } from 'mwg/two-d/pixi-interop';
+import { QualityScaler } from 'mwg/two-d';
 import {
 	Game,
 	ReactionTable,
@@ -171,5 +172,13 @@ const restoredSettings = new Settings({ namespace: 'mwg-compatibility', storage:
 pass('adopted: MWG Settings round-trips action bindings and custom binding slots', restoredSettings.current.bindings.confirm?.[0] === 'KeyQ' && restoredSettings.current.bindings.examine?.[0] === 'KeyX' && restoredSettings.getCustom('keyboardBindingSlots', '') === slots);
 const keyBindingsSource = readFileSync(new URL('../src/ui/keyBindings.ts', import.meta.url), 'utf8');
 pass('adopted: game key-binding preferences use MWG Settings', keyBindingsSource.includes("import { Input, Settings } from 'mwg'") && keyBindingsSource.includes('settings.setBindings(Input.exportBindings())') && keyBindingsSource.includes('settings.setCustom(SLOT_SETTING'));
+
+const mainSource = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+const qualityScaler = new QualityScaler({ ceiling: 2 });
+for (let i = 0; i < 60; i++) qualityScaler.observe(1 / 30);
+const lowerQualityRatio = qualityScaler.ratio;
+for (let i = 0; i < 600; i++) qualityScaler.observe(1 / 60);
+pass('adopted: MWG QualityScaler steps down and recovers at its documented default streaks', lowerQualityRatio === 1.75 && qualityScaler.ratio === 2);
+pass('adopted: Game enables MWG frame-time quality scaling', mainSource.includes('qualityScaling: {}'));
 
 console.log(`${checks.length} MWG compatibility checks passed.`);

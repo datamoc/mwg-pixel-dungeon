@@ -75,6 +75,10 @@ async function main(): Promise<void> {
 		//them, the player's own mute settings untouched. `runState.audio` is built above,
 		//so it is available here; its `suspend`/`resume` are the `AudioSuspendRig` pair.
 		audio: runState.audio,
+		//MWG's frame-time scaler stays under the device-fitted backing resolution and steps
+		//down only after sustained slow frames, recovering more cautiously after sustained
+		//fast frames. Pixel-art sampling stays nearest-neighbour at every resolution.
+		qualityScaling: {},
 		//
 		//`extensions` is mwg's escape hatch for extensions the *game* defines, and the framework's
 		//own contract (`mwg/two-d/Game.d.ts`: "TintedSprite ... registers its own colour-transform
