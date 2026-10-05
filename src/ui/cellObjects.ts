@@ -8,6 +8,7 @@ import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
 import { wandTypeFromSource } from '../items/wands';
 import { plantDesc, plantName } from '../items/plantText';
 import { potionKindKnown } from '../items/potionKnow';
+import { getShopPrice } from '../items/shopPricing';
 import { InfoWindow } from './infoWindow';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
 
@@ -80,7 +81,13 @@ function heapName(scene: DungeonScene, heap: GroundItem): string {
 			id === item.id && instanceId === item.instanceId ? item : target.find(id, instanceId);
 		return Reflect.get(target, key, receiver);
 	} });
-	return itemDisplayName({ ...scene.itemDisplayContext(), bag }, item.id, item.identified ?? false, item.instanceId);
+	const name = itemDisplayName({ ...scene.itemDisplayContext(), bag }, item.id, item.identified ?? false, item.instanceId);
+	//`Item.title()` (tag `v3.3.8`): TXT_TO_STRING_X (`%s x%d`) is appended for a stack above one; the level suffix is
+	//already in `itemDisplayName` for identified gear. `Heap.title()` FOR_SALE (single-item stand) prefixes
+	//`items.heap.for_sale` (`%1$dg: %2$s`) with `Shopkeeper.sellPrice(item)`, priced by the shop's own `getShopPrice`.
+	const titled = item.quantity > 1 ? `${name} x${item.quantity}` : name;
+	if (!heap.forSale) return titled;
+	return t('items.heap.for_sale', { '0': getShopPrice(item.id, scene.depth, item.quantity, item.identified ?? false), '1': titled });
 }
 
 function objectName(scene: DungeonScene, object: CellObject): string {
