@@ -21,7 +21,7 @@ assert.equal(weaponHitDisqualifiesDwarfKingChallenge('goo', 'melee', 'longSword'
 assert.equal(weaponHitDisqualifiesDwarfKingChallenge('tengu', 'shoot', 'spiritBow', false), false);
 
 const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
-const aim = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
+const aim = readFileSync(new URL('../src/scenes/dungeon/hero/spiritBow.ts', import.meta.url), 'utf8'); // the Spirit Bow shot moved out of turnLoopAiming.ts
 const hitGate = resolution.indexOf('if (!attackRoll.hit)');
 const kingCheck = resolution.indexOf('weaponHitDisqualifiesDwarfKingChallenge(defender.kind');
 assert.ok(hitGate >= 0 && kingCheck > hitGate, 'Dwarf King weapon challenge runs only after an attack lands');
