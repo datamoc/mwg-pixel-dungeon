@@ -1475,10 +1475,9 @@ after dispatch, while the existing local save/restore path remains authoritative
       report entry in the MWG repository. This port should only add an adoption checkbox here after a
       released version exists and has been checked against its declarations. **Closed 2026-09-19:**
       the port side of that last sentence is now automated - `tools/verifyMwgCompatibility.mjs`
-      pins adopted-surface declarations plus a negative `tableReferences` probe (23 checks in
+      pins adopted-surface declarations plus a negative `tableReferences` probe (26 checks in
       `test:mwg`), so an adopted-surface regression fails loudly at the gate instead of
-      surfacing as a mistyped cast or a wrong runtime shape; `setAssetMap`/`coneSector`/
-      `ScreenEffects.sequence` stay
+      surfacing as a mistyped cast or a wrong runtime shape; `coneSector`/`ScreenEffects.sequence` stay
       deliberately unasserted (shipped, not adopted). The framework side holds by process: the
       only open upstream items (P1 caller-chosen ids, P2 Types2D values, the gradient-hook
       candidate) are recorded open and unadopted. See `PORT_COVERAGE.md`'s mwg-usage section.
@@ -1506,13 +1505,14 @@ entry in MWG before this port adopts it; P4 is doc-only.
       three pipes by hand.
 - [x] **P5 - Pointer parity for `two-d/ui/ListView`. Shipped in MWG 0.7.9 (item 299).**
       `ListView.tapRow(index)` gives the exact select-and-confirm-in-one-step tap this proposal asked
-      for. `ListView` itself remains unadopted (no text-menu window - dialogue choices, a save-slot
-      list - exists yet to build on it); this port's only per-cell pointer UI is `IconGrid`, which
-      already had its own tap parity.
+      for. **Adopted 2026-10-05:** the key-binding list uses `ListView`; its row pointer handler
+      delegates to `tapRow`, so pointer selection starts capture through the same path as keyboard
+      confirmation.
 - [x] **P6 - Let a game supply the compiled asset map. Shipped in MWG 0.7.9 (item 300).**
       `assets.setAssetMap(map)` hands `resolve`/`has`/`paths`/`isCompiled` a game's own path-to-URI
-      map directly. **Not yet adopted**: this port still hand-rolls its own asset-to-texture plumbing
-      (`images.ts`'s `MWL_ASSET_URLS`); adopting it is a separate, larger migration.
+      map directly. **Adopted 2026-10-05:** `images.ts` registers Vite's imported data-URI map and
+      resolves MWL-selected item atlases with the framework resolver; the manifest check still
+      rejects an asset without a bundled URL.
 - [x] **P7 - Compose, don't only prioritise, in `two-d/render/StatusVisuals`. Shipped in MWG 0.7.9
       (item 301, a breaking change).** `StatusVisuals` now composes every active status's colour
       additively (each channel clipping at 1), never writes the multiply `tint`, and gained

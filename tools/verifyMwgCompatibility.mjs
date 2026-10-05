@@ -20,7 +20,7 @@ import { TargetingController, MultiTurnBeam, coneSector } from 'mwg/roguelike';
 import { EntityRegistry } from 'mwg/core';
 import { contentCatalog, validateCatalog, compileSources } from 'mwg/mwl';
 import { craft } from 'mwg/actors';
-import { resolve as resolveAssetPath } from 'mwg/assets/paths';
+import { has as hasAssetPath, isCompiled as hasCompiledAssets, paths as assetPaths, resolve as resolveAssetPath, setAssetMap } from 'mwg/assets/paths';
 import { readFileSync } from 'node:fs';
 
 const checks = [];
@@ -29,6 +29,14 @@ const pass = (label, condition) => {
 	if (!condition) throw new Error(`FAIL ${label}`);
 	console.log(`PASS ${label}`);
 };
+
+const assetMapProbe = { 'assets/mwg-probe.png': 'data:image/png;base64,AA==' };
+setAssetMap(assetMapProbe);
+pass('MWG setAssetMap resolves a consumer-owned compiled asset map', hasCompiledAssets()
+	&& hasAssetPath('assets/mwg-probe.png')
+	&& assetPaths().includes('assets/mwg-probe.png')
+	&& resolveAssetPath('assets/mwg-probe.png') === assetMapProbe['assets/mwg-probe.png']);
+setAssetMap(undefined);
 
 const statusTarget = { colorAdd: 0 };
 const statusVisuals = new StatusVisuals(statusTarget, { styles: { identity: { color: 0xaa7755, strength: 1 } } });
@@ -94,6 +102,8 @@ pass('adopted: hero motion primitives resolve', typeof AnimatedSprite === 'funct
 pass('adopted: decoration/particle primitives resolve', typeof ParticleEmitter === 'function' && typeof SpriteSheet === 'function');
 pass('adopted: SpriteSheet cuts irregular rects', typeof SpriteSheet.prototype.rect === 'function');
 pass('adopted: ListView ships the tap parity P5 asked for', typeof ListView.prototype.tapRow === 'function');
+const settingsSource = readFileSync(new URL('../src/ui/settingsWindow.ts', import.meta.url), 'utf8');
+pass('adopted: key-binding settings use MWG ListView pointer rows', settingsSource.includes("import { ListView } from 'mwg/two-d/ui'") && settingsSource.includes('new ListView(') && settingsSource.includes('list.onSelect ='));
 pass('adopted: screen shake is pixel-based across zoom', typeof Camera.prototype.shakeScreen === 'function');
 pass('adopted: king-transition state machine primitive resolves', typeof ReactionTable === 'function');
 pass('adopted: scheduler persistence round-trips through restore', typeof Scheduler.restore === 'function');
@@ -101,9 +111,12 @@ pass('adopted: simulation runtime + presentation tie resolve', typeof Simulation
 pass('adopted: cell-aimed targeting + multi-turn beams resolve', typeof TargetingController === 'function' && typeof MultiTurnBeam === 'function');
 pass('available: EntityRegistry supports caller-chosen IDs (not used by the port)', typeof EntityRegistry === 'function' && typeof EntityRegistry.prototype.add === 'function');
 pass('adopted: MWL catalog + atomic crafting resolve', typeof contentCatalog === 'function' && typeof validateCatalog === 'function' && typeof craft === 'function');
+const imageSource = readFileSync(new URL('../src/images.ts', import.meta.url), 'utf8');
+pass('adopted: image loading registers and resolves MWL-selected assets through MWG', imageSource.includes('setAssetMap(MWL_ASSET_URLS)') && imageSource.includes('resolveAssetPath(itemAtlasPath)') && imageSource.includes('hasAssetPath(itemAtlasPath)'));
 const dungeonSceneSource = readFileSync(new URL('../src/scenes/dungeonScene.ts', import.meta.url), 'utf8');
 const damagePresentationSource = readFileSync(new URL('../src/scenes/dungeon/hero/weaponSpellsGear.ts', import.meta.url), 'utf8');
 pass('adopted: Java-timed creature flashes and identity tints route through MWG StatusVisuals', dungeonSceneSource.includes("import { StatusVisuals } from 'mwg/two-d/render'") && dungeonSceneSource.includes('registerCreatureVisuals') && dungeonSceneSource.includes('visuals.update(dt)') && damagePresentationSource.includes('this.flashCreature(creature)'));
+pass('adopted: settings key-binding list selects through the row pointerdown handler', settingsSource.includes('new ListView(') && settingsSource.includes('list.onSelect ='));
 
 // The `tableReferences` adoption is option-level, so no export assertion can pin it:
 // instead, a bogus reference must still report MWL_TABLE_REFERENCE (negative probe -

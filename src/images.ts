@@ -21,6 +21,7 @@ import cityBossUrl from './assets/city_boss.png';
 import prisonQuestUrl from './assets/prison_quest.png';
 import wallBlockingUrl from './assets/wall_blocking.png';
 import { Texture } from 'mwg/two-d/pixi-interop';
+import { has as hasAssetPath, resolve as resolveAssetPath, setAssetMap } from 'mwg/assets/paths';
 
 //vite inlines every one of these as a base64 data: URI (assetsInlineLimit is set to
 //Infinity in vite.config.ts) - so loading one is a local decode, never a network fetch,
@@ -183,7 +184,7 @@ import { MWL_ITEM_ASSET_SOURCES } from './mwlContent';
  * adapter for those references: adding an `image=` value to a `.mwl` resource requires a
  * matching imported URL here, and the manifest check below makes omissions fail loudly.
  */
-const MWL_ASSET_URLS: Readonly<Record<string, string>> = {
+const MWL_ASSET_URLS: Record<string, string> = {
 	'assets/banner_boss_slain.png': bannerBossSlainUrl,
 	'assets/banner_game_over.png': bannerGameOverUrl,
 	'assets/banners.png': bannersUrl,
@@ -306,6 +307,10 @@ const MWL_ASSET_URLS: Readonly<Record<string, string>> = {
 	'assets/yog.png': yogUrl,
 	'assets/yog_fists.png': fistsUrl,
 };
+
+// Vite has already compiled these imports to local data URIs. Give MWG's path resolver the
+// same authored path map so MWL-selected assets use the framework's public resolution API.
+setAssetMap(MWL_ASSET_URLS);
 
 function validateMwlAssetBindings(): void {
 	for (const asset of MWL_ITEM_ASSET_SOURCES.values()) {
@@ -545,7 +550,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 	const itemAtlasPath = MWL_ITEM_ASSET_SOURCES.get('items');
 	const itemAtlasUrl = itemAtlasPath === undefined
 		? itemsUrl
-		: MWL_ASSET_URLS[itemAtlasPath as keyof typeof MWL_ASSET_URLS];
+		: typeof itemAtlasPath === 'string' && hasAssetPath(itemAtlasPath) ? resolveAssetPath(itemAtlasPath) : undefined;
 	if (!itemAtlasUrl) throw new Error(`MWL item asset is not registered: ${itemAtlasPath}`);
 	const [
 		warrior,
