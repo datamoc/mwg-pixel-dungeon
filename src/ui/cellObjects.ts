@@ -3,14 +3,16 @@ import { bestiary } from '../bestiary';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
 import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t, titleCase } from '../i18n';
-import { itemDescription, itemDisplayName, itemStatsLine } from '../items/displayName';
+import { itemDisplayName } from '../items/displayName';
 import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
 import { wandTypeFromSource } from '../items/wands';
 import { plantDesc, plantName } from '../items/plantText';
-import { potionKindKnown } from '../items/potionKnow';
 import { getShopPrice } from '../items/shopPricing';
 import { InfoWindow } from './infoWindow';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
+import { itemInfoBody, itemTitleColor } from './itemInfoText';
+import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
+import type { Texture } from 'mwg/two-d/pixi-interop';
 
 export type CellObject =
 	| { kind: 'hero' }
@@ -138,12 +140,23 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			return;
 		}
 		case 'mob': {
-			if (object.mob.hp <= 0 || !scene.creatures.includes(object.mob)) return;
-			const name = object.mob.kind === undefined ? undefined : MOB_KEYS[object.mob.kind];
+			const mob = object.mob;
+			if (mob.hp <= 0 || !scene.creatures.includes(mob)) return;
+			const name = mob.kind === undefined ? undefined : MOB_KEYS[mob.kind];
 			const desc = name?.replace(/\.name$/, '.desc');
-			// Java WndInfoMob also shows its sprite and health bar/buff icons. Those are not
-			// represented by this text window; the champion paragraph (Mob.info) is.
-			showInfoWindow(scene.gameWindows, title, (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(object.mob));
+			//`WndInfoMob`/`MobTitle` (tag `v3.3.8`): the mob's sprite beside its title-cased name, a 2px `HealthBar` under it
+			//(`level(Char)`: hp, shielding, max(hp+shield, HT)) and the small `BuffIndicator` icons right of the name, then
+			//`Mob.info()`. The sprite is a still of the live sprite's current frame (Java adds the animated CharSprite);
+			//the shield sums the port's per-creature pools (block/divine/rage/king shield) and buff icons are the creature's
+			//buffs that have a `BuffIndicator` icon in this port.
+			const shield = (mob.blockShield ?? 0) + (mob.divineShield ?? 0) + (mob.rageShield ?? 0) + (mob.kingShield ?? 0);
+			const buffIcons = Object.entries(mob.buffs).filter(([, turns]) => Boolean(turns))
+				.map(([id]) => smallBuffTexture(id)).filter((texture): texture is Texture => texture !== undefined);
+			showTitledInfoWindow(scene.gameWindows, {
+				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture,
+				healthBar: { hp: Math.max(0, mob.hp), shield, max: mob.maxHp }, buffIcons,
+				body: (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
+			});
 			return;
 		}
 		case 'heap': {
@@ -156,15 +169,14 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 				const category = item?.id === 'wand' ? t('items.heap.wand')
 					: item?.id.startsWith('ring') ? t('items.heap.ring') : t('items.heap.artifact');
 				body = t(`${container}_desc`, { '0': category });
-			} else if (item && (item.identified || potionKindKnown(scene.itemDisplayContext().potionKindsKnown, item.id))) {
-				body = itemDescription(item.id, item.sourceClass, { warden: scene.subclass() === 'warden', level: item.level, heroMaxHp: scene.hero.maxHp }) ?? '';
-				const stats = itemStatsLine(item.id, { ...item, heroStr: scene.heroStr });
-				if (stats) body += `\n\n${stats}`;
-			}
-			// Java WndInfoItem includes class-specific unknown/stats paragraphs and heap
-			// icon and upgrade/degradation title colors. Unknown payloads stay undescribed
-			// here to avoid leaking identity; those info paragraphs remain to be ported.
-			showInfoWindow(scene.gameWindows, title, body);
+			} else if (item) body = itemInfoBody(scene, item);
+			//`WndInfoItem(Heap)` (tag `v3.3.8`): `IconTitle(heap)` draws the heap's own sprite (a chest/bones picture or the top
+			//item's frame, reused here from the live ground sprite) and `fillFields(Item)` recolours the title UPGRADED/DEGRADED
+			//from a known level; a container heap keeps TITLE_COLOR.
+			showTitledInfoWindow(scene.gameWindows, {
+				title, icon: scene.spriteFor.get(object.heap.id)?.texture,
+				titleColor: container === undefined ? itemTitleColor(item) : undefined, body,
+			});
 			return;
 		}
 		case 'plant':
