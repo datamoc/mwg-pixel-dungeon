@@ -89,7 +89,7 @@ pass('MWG 0.9 exposes the built-in pipe registration facade', typeof registerBui
  * the adopted surface, renderer-free and offline (`npm run mwg:check` stays the
  * networked pin/latest comparison and is deliberately not part of this).
  *
- * Deliberately NOT asserted here, each with its reason in PORT_COVERAGE.md's mwg-usage
+ * Deliberately NOT asserted here, each with its reason in CLOSED.md's MWG usage audit
  * section rather than here: `setAssetMap` (P6, shipped but not adopted), `coneSector`
  * (P13, shipped but the port keeps its own exact ConeAOE translation), and
  * `ScreenEffects.sequence` (P8, resolved as a deliberate non-adoption - the curtain is a
