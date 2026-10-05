@@ -27,6 +27,7 @@ function compile(source, destination) {
 try {
 	writeFileSync(join(out, 'package.json'), '{"type":"commonjs"}');
 	compile(join(root, 'src/generated/mwlContent.ts'), 'generated/mwlContent.js');
+	compile(join(root, 'src/generated/mwlTableTypes.ts'), 'generated/mwlTableTypes.js');
 	compile(join(root, 'src/mwlContent.ts'), 'mwlContent.js');
 	// Compiled under items/, preserving the real src/items/ nesting - ringModifiers.ts's own
 	// `../mwlContent` import needs its true relative depth to resolve to the mwlContent.js above.

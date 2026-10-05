@@ -73,7 +73,7 @@ try {
 	// real adapter and the real generated catalogue instead of a hand-copied stub of them - a stub
 	// is how the old, hand-listed framework set above drifted once already, and how the item-frame
 	// table silently lost a ground kind the moment the game's union grew one.
-	'generated/mwlContent', 'mwlContent', 'items/ringModifiers',
+	'generated/mwlContent', 'generated/mwlTableTypes', 'mwlContent', 'items/ringModifiers',
 	// The five per-domain adapters are thin facades over this shared runtime module.
 	'adapters/gameSimulation', 'adapters/simulationStreams', 'simulation/dm200Vent']) {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);

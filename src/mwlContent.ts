@@ -1,5 +1,6 @@
 import { contentCatalog, type MwlTableDefinition } from 'mwg/mwl';
 import { gameData } from './generated/mwlContent';
+import { itemAssetSourcesRows, itemFramesRows, itemSpecificFramesRows, itemUnitValuesRows, startingWeaponFramesRows } from './generated/mwlTableTypes';
 
 /**
  * MWL source lives in a .mwl content file so designers can edit catalogue data without
@@ -38,15 +39,33 @@ export const MWL_ITEM_SLOTS: ReadonlyMap<string, string> = new Map(
  */
 const MWL_TABLES = new Map(MWL_CONTENT.tables.map((table) => [table.id, table]));
 
+/**
+ * A required cell of a `typedRows` row (`generated/mwlTableTypes.ts`, from mwg 0.25.0 `emitTableTypes`).
+ * `typedRows` omits an absent cell instead of inventing a `NaN`/`'undefined'` the way `Number(row.x)` /
+ * `String(row.x)` did, so a missing value surfaces here with its table and column. The column *names* are
+ * checked by the compiler: renaming or dropping one in the MWL file regenerates the row interface and
+ * breaks every `row.<column>` that read it.
+ */
+function cell<T>(table: string, column: string, value: T | undefined): T {
+	if (value === undefined) throw new Error(`MWL table ${table} has a row with no ${column} cell`);
+	return value;
+}
+
+/** Rejects duplicate keys among typed rows - MWG validates cell shape, not row uniqueness (see `MWL_TABLE_ROWS`). */
+function uniqueRows<R extends object>(table: string, key: keyof R & string, rows: readonly R[]): readonly R[] {
+	if (new Set(rows.map((row) => String(row[key]))).size !== rows.length) throw new Error(`MWL table ${table} contains duplicate ${key}s`);
+	return rows;
+}
+
 /** Shared item-art sources are authored as MWL rows; frame coordinates remain renderer data. */
 export const MWL_ITEM_ASSET_SOURCES = new Map(
-	MWL_TABLES.get('itemAssetSources')?.rows.map((row) => [String(row.slot), String(row.image)]) ?? [],
+	itemAssetSourcesRows(MWL_CONTENT).map((row) => [cell('itemAssetSources', 'slot', row.slot), cell('itemAssetSources', 'image', row.image)]),
 );
 if (!MWL_ITEM_ASSET_SOURCES.has('items')) throw new Error('MWL item assets are missing the items atlas');
 
 /** Item value metadata is authored in MWL; pricing formulas and conditional modifiers stay in TS. */
 export const MWL_ITEM_UNIT_VALUES: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemUnitValues', 'item').map((row) => [String(row.item), Number(row.value)]),
+	uniqueRows('itemUnitValues', 'item', itemUnitValuesRows(MWL_CONTENT)).map((row) => [cell('itemUnitValues', 'item', row.item), cell('itemUnitValues', 'value', row.value)]),
 );
 export interface MwlEquipmentValueRule {
 	readonly basePerTier: number;
@@ -131,13 +150,13 @@ export const MWL_MONSTER_DEPTH_STATS: Readonly<Record<string, MwlMonsterDepthSta
 
 /** Item atlas coordinates are content metadata; renderer-specific texture loading stays in TS. */
 export const MWL_ITEM_FRAMES: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemFrames', 'kind').map((row) => [String(row.kind), Number(row.frame)]),
+	uniqueRows('itemFrames', 'kind', itemFramesRows(MWL_CONTENT)).map((row) => [cell('itemFrames', 'kind', row.kind), cell('itemFrames', 'frame', row.frame)]),
 );
 if (Object.values(MWL_ITEM_FRAMES).some((frame) => !Number.isInteger(frame) || frame < 0)) {
 	throw new Error('MWL item frames must be non-negative integers');
 }
 export const MWL_ITEM_SPECIFIC_FRAMES: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemSpecificFrames', 'item').map((row) => [String(row.item), Number(row.frame)]),
+	uniqueRows('itemSpecificFrames', 'item', itemSpecificFramesRows(MWL_CONTENT)).map((row) => [cell('itemSpecificFrames', 'item', row.item), cell('itemSpecificFrames', 'frame', row.frame)]),
 );
 if (Object.values(MWL_ITEM_SPECIFIC_FRAMES).some((frame) => !Number.isInteger(frame) || frame < 0)) {
 	throw new Error('MWL item-specific frames must be non-negative integers');
@@ -145,7 +164,7 @@ if (Object.values(MWL_ITEM_SPECIFIC_FRAMES).some((frame) => !Number.isInteger(fr
 
 /** Each hero class's starting-weapon bag icon (`ItemSpriteSheet` cells, see the MWL comment). */
 export const MWL_STARTING_WEAPON_FRAMES: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('startingWeaponFrames', 'class').map((row) => [String(row.class), Number(row.frame)]),
+	uniqueRows('startingWeaponFrames', 'class', startingWeaponFramesRows(MWL_CONTENT)).map((row) => [cell('startingWeaponFrames', 'class', row.class), cell('startingWeaponFrames', 'frame', row.frame)]),
 );
 if (Object.values(MWL_STARTING_WEAPON_FRAMES).some((frame) => !Number.isInteger(frame) || frame < 0)) {
 	throw new Error('MWL starting weapon frames must be non-negative integers');
