@@ -491,14 +491,16 @@ export const turnLoopAimingMethods = {
 	 * @returns false for "nothing happened, no turn spent" (no target, no ammo/charge) - true
 	 * once the shot is actually taken
 	 */
-	useSpecial(this: DungeonScene): boolean {
+	useSpecial(this: DungeonScene, asThrow = false): boolean {
 		this.cancelHourglassFreeze();
 		// `MissileWeapon.doThrow()` opens a cell selector before resolving the throw. This port
 		// used to auto-select the nearest visible enemy; MWG's renderer-free TargetingController
 		// now supplies that cursor/range/LOS seam. Confirmation only latches a target and re-enters
 		// this method, so the existing throw path still owns every mutation and turn cost.
-		if (this.armorAbility === 'ratmogrify') return this.useRatmogrify();
-		const special = CLASSES[this.heroClass].special;
+		if (!asThrow && this.armorAbility === 'ratmogrify') return this.useRatmogrify();
+		//`asThrow` (R129): a class whose own special is not a throw (the Huntress's spirit bow, the Mage's staff) still
+		//throws a carried missile through the ordinary throw path, from the item's use/quickslot - the special stays hers.
+		const special = asThrow ? this.thrownMissileSpecial() : CLASSES[this.heroClass].special;
 
 		if (special.kind === 'none') {
 			//The Cleric's special key opens the real HolyTome cast window (`HolyTome.execute()`'s `AC_CAST`, tag `v3.3.8`). It used
@@ -570,7 +572,7 @@ export const turnLoopAimingMethods = {
 				},
 				onConfirm: (cell) => {
 					this.specialTarget = this.creatureAt(cell.x, cell.y);
-					this.useSpecial();
+					this.finishAimedSpecial(this.useSpecial(asThrow), asThrow);
 				},
 			});
 			return false;
@@ -592,7 +594,7 @@ export const turnLoopAimingMethods = {
 				},
 				onConfirm: (cell) => {
 					this.specialTarget = this.creatureAt(cell.x, cell.y);
-					this.useSpecial();
+					this.finishAimedSpecial(this.useSpecial(asThrow), asThrow);
 				},
 			});
 			return false;
@@ -618,7 +620,7 @@ export const turnLoopAimingMethods = {
 		//first and only throws from the window's "Yes". The port's action is synchronous, so the
 		//confirm re-enters this same method with the flag set, rather than duplicating the branch.
 		if (special.kind === 'throw' && !this.missileThrowConfirmed && this.missileThrowNeedsConfirm()) {
-			this.confirmMissileThrow(t(special.labelKey), target);
+			this.confirmMissileThrow(t(special.labelKey), target, asThrow);
 			return false;
 		}
 		if (special.kind === 'throw') this.missileThrowConfirmed = false;
@@ -738,7 +740,8 @@ export const turnLoopAimingMethods = {
 					target.stuckAmmo = (target.stuckAmmo ?? 0) + 1;
 				} else {
 					const dropAt = target; //`Level.drop()` stacks onto an existing heap; a chest/shelf sends it to a neighbour (`spawnGroundItem`)
-					const heap = this.spawnGroundItem('stone', dropAt.x, dropAt.y);
+					//A class with no wielded pile (R129) drops the unit as its own stack so picking it up restores the bag stack.
+					const heap = this.spawnGroundItem('stone', dropAt.x, dropAt.y, this.thrownMissileHeapPayload());
 					if (heap) {
 						heap.missileLevel = this.missileLevel;
 						heap.missileSet = this.ammoSetId;
@@ -1174,6 +1177,7 @@ export const turnLoopAimingMethods = {
 		this.aimOverlay?.clear();
 		this.travelOverlay?.clear();
 		if (this.map) this.map.cursor = 'pointer';
+		this.settleBorrowedMissile(); //a cancelled throw gives the lent stack back (R129)
 	},
 
 	/** Resolves an aim: confirms the controller, and on a legal cell runs the caller's effect. */

@@ -1332,6 +1332,8 @@ export class DungeonScene extends Scene2D {
 	/** Target latched by the thrown-weapon cell picker. The confirmed callback re-enters
 	 * `useSpecial`, keeping ammo, warning, hit, and durability resolution in one path. */
 	specialTarget: Creature | null = null;
+	/** R129: a non-throw class's missile stack is lent to the pile for one throw (`throwBagMissile`); true until it is settled back into the bag. Transient, never persisted. */
+	borrowedMissile = false;
 	/** One-shot Nature's-Power bow-speed divisor, set by `useSpecial`'s bow branch and
 	 * consumed by the `spendTurn` port above. Transient aim state, never persisted. */
 	pendingBowNpDivisor: number | null = null;

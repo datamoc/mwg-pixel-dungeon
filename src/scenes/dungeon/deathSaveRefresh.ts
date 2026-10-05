@@ -154,7 +154,7 @@ export const deathSaveRefreshMethods = {
 		const cells = [{ x: creature.x, y: creature.y }, ...Roguelike.neighbourOffsets(8).map(([dx, dy]) => ({ x: creature.x + dx, y: creature.y + dy }))]
 			.filter((at) => this.level.inside(at.x, at.y) && this.level.passable(at.x, at.y) && !this.groundItemAt(at.x, at.y));
 		for (let i = 0; i < Math.min(creature.stuckAmmo, cells.length); i++) {
-			this.spawnGroundItem('stone', cells[i]!.x, cells[i]!.y);
+			this.spawnGroundItem('stone', cells[i]!.x, cells[i]!.y, this.thrownMissileHeapPayload());
 			const heap = this.groundItemAt(cells[i]!.x, cells[i]!.y);
 			if (heap) {
 				heap.missileLevel = this.missileLevel;

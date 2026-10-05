@@ -3,7 +3,8 @@ import { SPECIALTY_BOMB_IDS } from '../items/itemKinds';
 import { generatorItemOrder } from '../items/generator';
 import { InventoryWindow, type InventoryEntry } from './inventoryWindow';
 import type { InventoryDock } from './inventoryDock';
-import { MWL_CONSUMABLE_DESCRIPTION_KEYS, MWL_EQUIPMENT_DESCRIPTION_KEYS, MWL_ITEM_ACTION_RULES, MWL_ITEM_FRAMES, MWL_ITEM_SPECIFIC_FRAMES, MWL_MISSILE_DESCRIPTION_KEYS } from '../mwlContent';
+import { MWL_CONSUMABLE_DESCRIPTION_KEYS, MWL_EQUIPMENT_DESCRIPTION_KEYS, MWL_ITEM_ACTION_RULES, MWL_ITEM_FRAMES, MWL_ITEM_SPECIFIC_FRAMES, MWL_MISSILE_BY_CLASS, MWL_MISSILE_DESCRIPTION_KEYS } from '../mwlContent';
+import { missileFlightArt } from '../items/missiles';
 import { getArtifact, getAllArtifactIds } from '../items/artifacts';
 import { isClassArmorId } from '../items/catalog';
 import { fruitGlowColor } from '../items/blandfruit';
@@ -72,6 +73,10 @@ export function quickslotItemFrame(id: string, appearanceFrame?: (id: string) =>
 	if (id.startsWith('potion')) frame = appearanceFrame?.(id) ?? MWL_ITEM_FRAMES.potion ?? frame;
 	else if (id.startsWith('scroll')) frame = appearanceFrame?.(id) ?? MWL_ITEM_FRAMES.scroll ?? frame;
 	else if (id.startsWith('ring_')) frame = MWL_ITEM_FRAMES.ring ?? frame;
+	//A carried missile stack shows its own item art (the same frame it flies with): no authored per-id frame exists, so it rendered as the unknown-item "?" (R129 made a bag stack usable from a quickslot).
+	else if (frame === 0 && id.startsWith('missile_')) {
+		for (const definition of MWL_MISSILE_BY_CLASS.values()) if (definition.id === id) frame = missileFlightArt(definition.sourceClass)?.frame ?? frame;
+	}
 	return frame;
 }
 

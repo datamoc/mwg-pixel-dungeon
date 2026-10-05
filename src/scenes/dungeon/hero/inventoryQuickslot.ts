@@ -504,7 +504,7 @@ export const inventoryQuickslotMethods = {
 			useArmband: this.useArmband.bind(this), useSandals: this.useSandals.bind(this),
 			useTalisman: this.useTalisman.bind(this), useSkeletonKey: this.useSkeletonKey.bind(this), useSpellbook: this.useSpellbook.bind(this),
 			useHolyTome: this.useHolyTome.bind(this),
-			wieldMissile: this.wieldMissile.bind(this),
+			useMissileStack: this.useMissileStack.bind(this),
 			useStoneById: this.useStoneById.bind(this), useCandle: this.useCandle.bind(this),
 			useTorch: this.useTorch.bind(this),
 			useAnkh: this.useAnkh.bind(this),
@@ -1482,15 +1482,25 @@ export const inventoryQuickslotMethods = {
 		 */
 		stashWieldedMissile(this: DungeonScene): void {
 			if (this.ammo <= 0) return;
+			this.bag.add(this.wieldedMissilePayload(this.ammo));
+			this.ammo = 0;
+		},
+
+		/**
+		 * The wielded pile as a stack of `quantity` units under its own identity - set, level, wear and class. Shared by the
+		 * write-back to the bag above and by the single units a non-throw class's thrown missile leaves on the floor (R129),
+		 * so a Huntress picks a thrown dart up as the same stack and not as a classless `stone`.
+		 */
+		wieldedMissilePayload(this: DungeonScene, quantity: number): NonNullable<GroundItem['item']> {
 			const definition = MWL_MISSILE_BY_CLASS.get(this.ammoSourceClass);
 			//`sourceClass`/`missileSet` are this port's own minted-payload fields, which `Actors.InventoryItem`
-			//does not declare (only `bagSources` and `toJSON` know about them) - hence the widened local.
-			const stack: (typeof this.bag.items[number] & { sourceClass?: string; missileSet?: string; tippedSeed?: string }) = {
+			//does not declare (only `bagSources` and `toJSON` know about them) - hence the widened type.
+			return {
 				//The *wieldable* id for the class - `missile_<class>`, which is what `useItemById`
-				//dispatches `wieldMissile` on. A pile of unknown class falls back to the plain `stone`
+				//dispatches `useMissileStack` on. A pile of unknown class falls back to the plain `stone`
 				//id, exactly what a scattered heap picked up as a bag item already gets.
 				id: definition?.id ?? 'stone',
-				quantity: this.ammo, stackable: true, identified: true,
+				quantity, stackable: true, identified: true,
 				sourceClass: this.ammoSourceClass || undefined,
 				...(this.ammoTippedSeed !== undefined ? { tippedSeed: this.ammoTippedSeed } : {}),
 				level: this.missileLevel,
@@ -1498,9 +1508,7 @@ export const inventoryQuickslotMethods = {
 				maxDurability: MISSILE_MAX_DURABILITY,
 				missileSet: this.ammoSetId || undefined,
 				instanceId: this.ammoSetId ? missileStackId(this.ammoSetId, this.missileLevel, this.ammoTippedSeed) : undefined,
-			};
-			this.bag.add(stack);
-			this.ammo = 0;
+			} as NonNullable<GroundItem['item']>;
 		},
 
 		/**
@@ -1543,7 +1551,7 @@ export const inventoryQuickslotMethods = {
 			stack.instanceId = missileStackId(stack.missileSet, item.level ?? 0, stack.tippedSeed);
 		},
 
-		wieldMissile(this: DungeonScene, id: string, instanceId?: string): void {
+		wieldMissile(this: DungeonScene, id: string, instanceId?: string, quiet = false): void {
 			const missile = this.bag.find(id, instanceId) as (typeof this.bag.items[number] & { missileSet?: string; sourceClass?: string; tippedSeed?: string }) | undefined;
 			if (!missile) return;
 			//The class the ammo now *is*: Java's `thrownWeapon` switch. Everything class-specific -
@@ -1575,7 +1583,7 @@ export const inventoryQuickslotMethods = {
 			this.ammoSetId = missile.missileSet ?? this.newMissileSetId();
 			this.ammoDurability = missile.durability ?? MISSILE_MAX_DURABILITY;
 			this.bag.remove(id, missile.quantity, instanceId);
-			this.say(t('port.log.pickup', { item: this.itemDisplayName(id, true, instanceId) }), 'positive');
+			if (!quiet) this.say(t('port.log.pickup', { item: this.itemDisplayName(id, true, instanceId) }), 'positive');
 		},
 
 		useBrokenSeal(this: DungeonScene, instanceId?: string): void {
@@ -1992,6 +2000,8 @@ export const inventoryQuickslotMethods = {
 								this.ammo++;
 								this.ammoDurability = Math.max(this.ammoDurability, 0);
 								this.say(t('port.log.boomerangreturn'), 'positive');
+								//A class whose special is not a throw keeps no wielded pile between throws (R129): the returned unit goes back to its bag stack.
+								if (CLASSES[this.heroClass].special.kind !== 'throw') this.stashWieldedMissile();
 							}
 							return;
 						}
