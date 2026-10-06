@@ -1990,7 +1990,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 		'TrapMechanism', 'MimicTooth', 'WondrousResin', 'EyeOfNewt', 'SaltCube', 'VialOfBlood', 'ShardOfOblivion', 'ChaoticCenser',
 		'FerretTuft', 'CrackedSpyglass', 'TrinketCatalyst',
 		'Bomb', 'DoubleBomb', 'CorpseDust', 'CeremonialCandle', 'Embers', 'Ankh', 'Stylus',
-		'BrokenSeal', 'Honeypot', 'ShatteredPot', 'Alchemize', 'Bag', 'SandBag', 'Torch',
+		'BrokenSeal', 'Honeypot', 'ShatteredPot', 'Alchemize', 'Bag', 'SandBag', 'Torch', 'EscapeCrystal',
 	], 'special inventory identities stay authored in MWL');
 	// ringModifiers.ts derives RING_DEFS from rings.mwl's authored add: level/multiply: BASE^level
 	// effects rather than hand-copying their numbers - this pins the resulting formulas to the
