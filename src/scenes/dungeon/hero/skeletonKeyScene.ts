@@ -72,7 +72,7 @@ export const skeletonKeyMethods = {
 				if (!mob || mob.isHero) return null;
 				return { enemy: !mob.isAlly, immovable: mob.kind !== undefined && IMMOVABLE_KINDS.has(mob.kind), large: isLargeCreature(mob.kind, mob.yogFistType) };
 			},
-			trueDistance: (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+			trueDistance: Char.trueDistance,
 			openLock: (cell, kind) => scene.skeletonKeyOpenLock(cell, kind),
 			lockDoor: (cell) => scene.skeletonKeyLockDoor(cell),
 			pushMob: (from, to) => {

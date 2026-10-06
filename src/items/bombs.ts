@@ -2,6 +2,7 @@ import { Roguelike, type Actors } from 'mwg';
 import type { Creature, Step } from '../combat';
 import { t } from '../i18n';
 import { mwlItemEffectValue } from '../mwlContent';
+import { Char } from '../simulation/charState';
 
 export interface BombContext {
 	readonly bag: Actors.Inventory;
@@ -99,7 +100,7 @@ export function throwTenguBomb(context: TenguBombContext): boolean {
 		cells.push(at);
 	}
 	if (cells.length === 0) return false;
-	cells.sort((a, b) => Math.hypot(a.x - context.tengu.x, a.y - context.tengu.y) - Math.hypot(b.x - context.tengu.x, b.y - context.tengu.y));
+	cells.sort((a, b) => Char.trueDistance(a, context.tengu) - Char.trueDistance(b, context.tengu));
 	context.spawnTenguBomb(cells[0]!);
 	context.say(t('port.log.tengubomb'), 'warning');
 	return true;

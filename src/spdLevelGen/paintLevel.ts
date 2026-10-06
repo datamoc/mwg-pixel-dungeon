@@ -8,6 +8,7 @@
  */
 import { Room } from './room';
 import { SpdRandom } from '../spdRng';
+import { Char } from '../simulation/charState';
 
 /**
  * Which Java `Item` subclass each queued `itemsToSpawn` kind stands for, for
@@ -157,7 +158,7 @@ export class PaintLevel {
 	 */
 	trueDistance(a: number, b: number): number {
 		const pa = this.cellToPoint(a), pb = this.cellToPoint(b);
-		return Math.hypot(pa.x - pb.x, pa.y - pb.y);
+		return Char.trueDistance(pa, pb);
 	}
 	setTrap(kind: string, hidden: boolean, active: boolean, cell: number): void {
 		this.traps.set(cell, { kind, hidden, active });

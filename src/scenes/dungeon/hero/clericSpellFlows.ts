@@ -177,7 +177,7 @@ export const clericSpellFlowsMethods = {
 				const x = cell.x + dx, y = cell.y + dy;
 				if (!this.level.inside(x, y) || this.creatureAt(x, y)
 					|| !this.fov.isVisible(x, y) || !this.level.passable(x, y)) continue;
-				const d = Math.hypot(x - ally.x, y - ally.y);
+				const d = Char.trueDistance({ x, y }, ally);
 				if (d < bestDist) { bestDist = d; best = { x, y }; }
 			}
 			landing = best;
@@ -208,7 +208,7 @@ export const clericSpellFlowsMethods = {
 			for (const c of this.creatures) {
 				if (!this.isHostileToAlly(c)) continue;
 				if (Roguelike.chebyshevDistance(landing, c) > 4) continue;
-				const d = Math.hypot(c.x - ally.x, c.y - ally.y);
+				const d = Char.trueDistance(c, ally);
 				if (d > bestDist) { bestDist = d; best = c; }
 			}
 			chTarget = best;

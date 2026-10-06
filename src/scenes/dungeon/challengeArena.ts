@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../dungeonScene';
+import { Char } from '../../simulation/charState';
 
 /**
  * `ScrollOfChallenge.ChallengeArena` (`items/scrolls/exotic/ScrollOfChallenge.java`, tag `v3.3.8`): the cells around the reader,
@@ -20,7 +21,7 @@ export function setupChallengeArena(scene: DungeonScene): void {
 		let count = 0;
 		for (const key of scene.fov.visible) {
 			const x = key % level.width, y = Math.floor(key / level.width);
-			if (Math.hypot(x - hero.x, y - hero.y) <= 8) count++;
+			if (Char.trueDistance({ x, y }, hero) <= 8) count++;
 		}
 		dist = count < 30 ? 1 : count >= 100 ? 3 : 2;
 	}

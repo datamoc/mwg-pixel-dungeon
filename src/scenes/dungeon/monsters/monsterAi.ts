@@ -534,7 +534,7 @@ export const monsterAiMethods = {
 				if (!this.level.inside(cell.x, cell.y) || !this.level.passable(cell.x, cell.y)
 					|| this.creatureAt(cell.x, cell.y) || !necroFov.isVisible(cell.x, cell.y)
 					|| this.smokeBlocksSight(monster.x, monster.y, cell.x, cell.y)) continue;
-				const distance = Math.hypot(cell.x - monster.x, cell.y - monster.y);
+				const distance = Char.trueDistance(cell, monster);
 				if (distance < best) {
 					best = distance;
 					at = cell;
@@ -1080,7 +1080,7 @@ export const monsterAiMethods = {
 			for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 				const at = { x: this.hero.x + dx, y: this.hero.y + dy };
 				if (!this.level.passable(at.x, at.y) || this.isChasmCell(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
-				const d = Math.hypot(necro.x - at.x, necro.y - at.y);
+				const d = Char.trueDistance(necro, at);
 				if (d < nearest) {
 					nearest = d;
 					pick = at;
@@ -1111,11 +1111,11 @@ export const monsterAiMethods = {
 		//Push-aside search: free + passable neighbours of the intended cell maximizing
 		//distance from the necro (farthest first, ties keep the first enumerated).
 		let pushPos: { x: number; y: number } | null = null;
-		let pushBest = Math.hypot(necro.x - target.x, necro.y - target.y);
+		let pushBest = Char.trueDistance(necro, target);
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const at = { x: target.x + dx, y: target.y + dy };
 			if (!this.level.passable(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
-			const d = Math.hypot(necro.x - at.x, necro.y - at.y);
+			const d = Char.trueDistance(necro, at);
 			if (d > pushBest) {
 				pushBest = d;
 				pushPos = at;
@@ -1901,7 +1901,7 @@ export const monsterAiMethods = {
 		for (let attempt = 0; attempt < 100; attempt++) {
 			const at = { x: Random.range(room.left, room.right), y: Random.range(room.top, room.bottom) };
 			if (!this.level.passable(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
-			if (Math.hypot(at.x - this.hero.x, at.y - this.hero.y) <= 3.5) continue;
+			if (Char.trueDistance(at, this.hero) <= 3.5) continue;
 			this.moveTo(tengu, at);
 			break;
 		}

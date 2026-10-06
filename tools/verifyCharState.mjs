@@ -100,6 +100,19 @@ export function verifyCharState(require, check) {
 		const yog = readFileSync(new URL('../src/simulation/yogBoss.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.trueDistance\(context\.hero, context\.yog\)/.test(yog), 'yog shares the Char ruler');
 		assert.ok(/Char\.trueDistance\(\{ x, y \}, context\.yog\)/.test(yog), 'yog sweep shares the Char ruler');
+		const keyscene = readFileSync(new URL('../src/scenes/dungeon/hero/skeletonKeyScene.ts', import.meta.url), 'utf8');
+		assert.ok(/trueDistance: Char\.trueDistance,/.test(keyscene), 'keyscene injects the Char ruler');
+		const bombs = readFileSync(new URL('../src/items/bombs.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(a, context\.tengu\) - Char\.trueDistance\(b, context\.tengu\)/.test(bombs), 'bomb sort shares the Char ruler');
+		const arena = readFileSync(new URL('../src/scenes/dungeon/challengeArena.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(\{ x, y \}, hero\) <= 8/.test(arena), 'arena census shares the Char ruler');
+		const prayer = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(\{ x, y \}, ally\)/.test(prayer), 'prayer scans share the Char ruler');
+		const necro = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(necro, at\)/.test(necro), 'necro scans share the Char ruler');
+		assert.ok(!/Math\.hypot\(necro\.x - at\.x/.test(necro), 'no raw ruler in necro scans');
+		const paint = readFileSync(new URL('../src/spdLevelGen/paintLevel.ts', import.meta.url), 'utf8');
+		assert.ok(/return Char\.trueDistance\(pa, pb\);/.test(paint), 'levelgen shares the Char ruler');
 	});
 
 	check('negative buffs live on Char with no second set', () => {
