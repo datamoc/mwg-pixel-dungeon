@@ -79,7 +79,7 @@ export function releaseBeeFromPot(ctx: HoneypotFlowContext, at: { x: number; y: 
 	//important: the bee hunts around the broken pot, not around its spawn cell.
 	ctx.releaseBee(free, at, occupant && !Char.isNPC(occupant) ? occupant.id : null);
 	//A Thief / CrystalMimic shattering a stolen pot keeps the returned `ShatteredPot` as its own item (`leavePot` false).
-	if (leavePot) ctx.leaveShatteredPot(at, occupant?.isHero === true);
+	if (leavePot) ctx.leaveShatteredPot(at, occupant !== null && Char.isHero(occupant));
 	return free;
 }
 

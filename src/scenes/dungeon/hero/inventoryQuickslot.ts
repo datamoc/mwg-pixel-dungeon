@@ -96,7 +96,7 @@ function applyArtifactProc(scene: DungeonScene, actor: Creature): void {
 		heroClass: scene.heroClass,
 		heroSubclass: scene.subclass() ?? undefined,
 		heroLevel: scene.progression.level,
-		targetIsAlly: actor.isAlly === true,
+		targetIsAlly: Char.isAlly(actor),
 		targetIlluminated: actor.buffs['illuminated'] !== undefined,
 		searingLightRank: scene.talentRank('searing_light'),
 		searingLightCooldown: scene.hero.buffs['searingLightCooldown'] !== undefined,
@@ -1441,7 +1441,7 @@ export const inventoryQuickslotMethods = {
 			//Java skips `AllyBuff` and `LostInventory` instances while detaching -
 			//neither has a port model (see the non-Cleric shed above), so the
 			//detach is the whole negative set, hero and allies alike.
-			const affected = [this.hero, ...this.creatures.filter((c) => !c.isHero && c.isAlly === true && c.hp > 0 && this.fov.isVisible(c.x, c.y))];
+			const affected = [this.hero, ...this.creatures.filter((c) => !Char.isHero(c) && Char.isAlly(c) && c.hp > 0 && this.fov.isVisible(c.x, c.y))];
 			for (const target of affected) {
 				Char.removeNegativeBuffs(target.buffs);
 				if (rank > 1) addBuff(target, 'cleanseImmunity', cleanseImmunityTurns(rank));
@@ -1978,7 +1978,7 @@ export const inventoryQuickslotMethods = {
 						if (index < 0 || this.depth !== pending.depth || this.miningBranchActive !== (pending.branch ?? false)) return;
 						this.boomerangReturns.splice(index, 1);
 						const occupant = this.creatureAt(pending.returnX, pending.returnY);
-						if (occupant?.isHero) {
+						if (occupant !== null && Char.isHero(occupant)) {
 							if (!pending.spawnedForEffect) {
 								//`boomerang.doPickUp(hero)`: straight back into the pile at the durability it left with.
 								this.ammo++;

@@ -505,7 +505,7 @@ export const gnollMineMethods = {
 		runState.audio.cue('rocks', 0.7);
 		if (!landing) return;
 		const hit = this.creatureAt(landing.x, landing.y);
-		this.shakeScreen(hit?.isHero ? 3 : 0.5, hit?.isHero ? 0.7 : 0.5);
+		this.shakeScreen(hit !== null && Char.isHero(hit) ? 3 : 0.5, hit !== null && Char.isHero(hit) ? 0.7 : 0.5);
 		if (hit && hit.kind !== 'gnollGeomancer') {
 			if (this.gnollRockStrike(hit, 'port.mob.gnollgeomancer.rock_kill')) return;
 			if (hit.hp > 0 && next && !knocked.has(hit)) {
