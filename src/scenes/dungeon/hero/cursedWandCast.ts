@@ -804,7 +804,7 @@ export const cursedWandCastMethods = {
 			for (let y = 0; y < this.level.height; y++) for (let x = 0; x < this.level.width; x++) {
 				if (!fov.isVisible(x, y) || !this.level.transparent(x, y)) continue;
 				const victim = this.creatureAt(x, y);
-				if (positiveOnly && (victim?.isHero || victim?.isAlly)) continue;
+				if (positiveOnly && victim != null && !Char.isFoe(victim)) continue;
 				spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'flame');
 				if (victim && victim.hp > 0) {
 					reigniteBuff(victim, 'burning');
@@ -842,7 +842,7 @@ export const cursedWandCastMethods = {
 		for (const coneCell of affectedCells) {
 			if (coneCell.x === user.x && coneCell.y === user.y) continue;
 			const victim = this.creatureAt(coneCell.x, coneCell.y);
-			if (positiveOnly && (victim?.isHero || victim?.isAlly)) continue;
+			if (positiveOnly && victim != null && !Char.isFoe(victim)) continue;
 			if (!victim || victim.hp <= 0) continue;
 			const dmg = Math.max(0, Random.normalRange(5 + this.depth, 10 + this.depth * 2));
 			const dealDamage = (): boolean => {
