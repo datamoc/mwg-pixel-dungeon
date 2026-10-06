@@ -89,7 +89,7 @@ try {
 	assert.match(combatSource, /if \(attacker\.kind === 'crystalGuardian'\) this\.crystalGuardianAttackScore\(attacker, defender\);/, 'the guardian score hook runs in resolveAttackWithGear ahead of the roll, like Java pre-super');
 	const waveBody = /\tlandSpireWave\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?)\n\t\},/.exec(sceneSource);
 	assert.ok(waveBody, 'landSpireWave is a scene seam');
-	assert.match(waveBody[1] ?? '', /if \(ch\.isHero\) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a spike on the hero pays [2] -= 100 in its damage branch');
+	assert.match(waveBody[1] ?? '', /if (Char.isHero(ch)) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a spike on the hero pays [2] -= 100 in its damage branch');
 	assert.match(sceneSource, /deathAge < 1/, 'wisp halo remains through Java one-second TorchHalo putOut fade');
 	assert.match(sceneSource, /visual\.bob = 0/, 'wisp death clip stops sine bob without shifting the corpse');
 	//R056 Bestiary counting: `Mob.die()` counts ENEMY deaths only (tag `v3.3.8`) - the
