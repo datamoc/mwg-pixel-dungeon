@@ -1,6 +1,6 @@
 import { contentCatalog, type MwlTableDefinition } from 'mwg/mwl';
 import { gameData } from './generated/mwlContent';
-import { itemAssetSourcesRows, itemFramesRows, itemSpecificFramesRows, itemUnitValuesRows, startingWeaponFramesRows } from './generated/mwlTableTypes';
+import { consumableDescriptionKeysRows, consumableStatsRows, equipmentDescriptionKeysRows, equipmentStatRulesRows, equipmentValueRulesRows, groundItemNameKeysRows, itemActionKeysRows, itemAssetSourcesRows, itemCategoriesRows, itemEffectValuesRows, itemFramesRows, itemGroundKindAliasesRows, itemInstanceRulesRows, itemLimitsRows, itemNameKeysRows, itemSpecificFramesRows, itemUnitValuesRows, missileDescriptionKeysRows, missileUpgradeRulesRows, ringClassAliasesRows, startingWeaponFramesRows, wandChargeRulesRows, wandDamageRulesRows, wandFireblastRulesRows, wandRangeRulesRows, wandRegrowthRulesRows, wandWardRulesRows, weaponCombatRulesRows } from './generated/mwlTableTypes';
 
 /**
  * MWL source lives in a .mwl content file so designers can edit catalogue data without
@@ -75,9 +75,9 @@ export interface MwlEquipmentValueRule {
 }
 /** Generated-gear price coefficients are content metadata; state-dependent price decisions stay TS. */
 export const MWL_EQUIPMENT_VALUE_RULES: Readonly<Record<string, MwlEquipmentValueRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('equipmentValueRules', 'kind').map((row) => [String(row.kind), {
-		basePerTier: Number(row.basePerTier), positiveAffixMultiplier: Number(row.positiveAffixMultiplier),
-		knownCurseMultiplier: Number(row.knownCurseMultiplier), identifiedLevelBase: Number(row.identifiedLevelBase),
+	uniqueRows('equipmentValueRules', 'kind', equipmentValueRulesRows(MWL_CONTENT)).map((row) => [cell('equipmentValueRules', 'kind', row.kind), {
+		basePerTier: cell('equipmentValueRules', 'basePerTier', row.basePerTier), positiveAffixMultiplier: cell('equipmentValueRules', 'positiveAffixMultiplier', row.positiveAffixMultiplier),
+		knownCurseMultiplier: cell('equipmentValueRules', 'knownCurseMultiplier', row.knownCurseMultiplier), identifiedLevelBase: cell('equipmentValueRules', 'identifiedLevelBase', row.identifiedLevelBase),
 	}]),
 );
 if (Object.values(MWL_ITEM_UNIT_VALUES).some((value) => !Number.isFinite(value) || value < 0)) {
@@ -86,15 +86,15 @@ if (Object.values(MWL_ITEM_UNIT_VALUES).some((value) => !Number.isFinite(value) 
 
 /** Item categories are authored in MWL; executable behavior consumes these sets by category. */
 export const MWL_ITEM_CATEGORIES: ReadonlyMap<string, string> = new Map(
-	MWL_TABLE_ROWS('itemCategories', 'item').map((row) => [String(row.item), String(row.category)]),
+	uniqueRows('itemCategories', 'item', itemCategoriesRows(MWL_CONTENT)).map((row) => [cell('itemCategories', 'item', row.item), cell('itemCategories', 'category', row.category)]),
 );
 /** Runtime-only item ids still have player-facing names authored as MWL key mappings. */
 export const MWL_ITEM_NAME_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemNameKeys', 'item').map((row) => [String(row.item), String(row.nameKey)]),
+	uniqueRows('itemNameKeys', 'item', itemNameKeysRows(MWL_CONTENT)).map((row) => [cell('itemNameKeys', 'item', row.item), cell('itemNameKeys', 'nameKey', row.nameKey)]),
 );
 /** Ground-item names are presentation metadata; the ground-kind selection remains executable. */
 export const MWL_GROUND_ITEM_NAME_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('groundItemNameKeys', 'groundKind').map((row) => [String(row.groundKind), String(row.nameKey)]),
+	uniqueRows('groundItemNameKeys', 'groundKind', groundItemNameKeysRows(MWL_CONTENT)).map((row) => [cell('groundItemNameKeys', 'groundKind', row.groundKind), cell('groundItemNameKeys', 'nameKey', row.nameKey)]),
 );
 export interface MwlItemActionRule {
 	readonly actionKey: string;
@@ -102,24 +102,24 @@ export interface MwlItemActionRule {
 }
 /** Inventory action labels are content/localization metadata; item routing remains in the UI. */
 export const MWL_ITEM_ACTION_RULES: Readonly<Record<string, MwlItemActionRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemActionKeys', 'item').map((row) => [String(row.item), {
-		actionKey: String(row.actionKey), capitalize: row.capitalize === true,
+	uniqueRows('itemActionKeys', 'item', itemActionKeysRows(MWL_CONTENT)).map((row) => [cell('itemActionKeys', 'item', row.item), {
+		actionKey: cell('itemActionKeys', 'actionKey', row.actionKey), capitalize: row.capitalize === true,
 	}]),
 );
 /** Per-instance identity is item metadata; equip/unequip state remains in TypeScript. */
 export const MWL_ITEM_INSTANCE_RULES: Readonly<Record<string, boolean>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemInstanceRules', 'item').map((row) => [String(row.item), row.needsInstance === true]),
+	uniqueRows('itemInstanceRules', 'item', itemInstanceRulesRows(MWL_CONTENT)).map((row) => [cell('itemInstanceRules', 'item', row.item), row.needsInstance === true]),
 );
 export function mwlItemNeedsInstance(item: string): boolean {
 	return MWL_ITEM_INSTANCE_RULES[item] ?? (item.startsWith('ring_') && MWL_ITEM_INSTANCE_RULES.ring === true);
 }
 /** Internal item ids and their ground-item render/interaction family are content aliases. */
 export const MWL_ITEM_GROUND_KIND_ALIASES: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemGroundKindAliases', 'itemId').map((row) => [String(row.itemId), String(row.groundKind)]),
+	uniqueRows('itemGroundKindAliases', 'itemId', itemGroundKindAliasesRows(MWL_CONTENT)).map((row) => [cell('itemGroundKindAliases', 'itemId', row.itemId), cell('itemGroundKindAliases', 'groundKind', row.groundKind)]),
 );
 /** Ring Java-class aliases and compact runtime ids are authored in MWL. */
 export const MWL_RING_CLASS_TO_ID: ReadonlyMap<string, string> = new Map(
-	MWL_TABLE_ROWS('ringClassAliases', 'sourceClass').map((row) => [String(row.sourceClass), String(row.item)]),
+	uniqueRows('ringClassAliases', 'sourceClass', ringClassAliasesRows(MWL_CONTENT)).map((row) => [cell('ringClassAliases', 'sourceClass', row.sourceClass), cell('ringClassAliases', 'item', row.item)]),
 );
 
 export interface MwlMonsterDepthStatRule {
@@ -174,13 +174,13 @@ export interface MwlConsumableStats {
 	readonly heal: number;
 }
 export const MWL_CONSUMABLE_STATS: Readonly<Record<string, MwlConsumableStats>> = Object.fromEntries(
-	MWL_TABLE_ROWS('consumableStats', 'item').map((row) => [String(row.item), {
-		hunger: Number(row.hunger), heal: Number(row.heal),
+	uniqueRows('consumableStats', 'item', consumableStatsRows(MWL_CONTENT)).map((row) => [cell('consumableStats', 'item', row.item), {
+		hunger: cell('consumableStats', 'hunger', row.hunger), heal: cell('consumableStats', 'heal', row.heal),
 	}]),
 );
 /** Small item modifiers are authored in MWL; their application remains executable item logic. */
 export const MWL_ITEM_EFFECT_VALUES: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemEffectValues', 'id').map((row) => [`${String(row.item)}.${String(row.effect)}`, Number(row.value)]),
+	uniqueRows('itemEffectValues', 'id', itemEffectValuesRows(MWL_CONTENT)).map((row) => [`${cell('itemEffectValues', 'item', row.item)}.${cell('itemEffectValues', 'effect', row.effect)}`, cell('itemEffectValues', 'value', row.value)]),
 );
 if (Object.values(MWL_ITEM_EFFECT_VALUES).some((value) => !Number.isFinite(value))) {
 	throw new Error('MWL item effect values must be finite numbers');
@@ -212,13 +212,13 @@ for (const [variant, rule] of Object.entries(MWL_BOMB_RULES)) {
 	if (rule.chainRadius < 0 || rule.affectedRadius < 0 || rule.minBase < 0 || rule.maxBase < 0) throw new Error(`MWL bomb rule is negative: ${variant}`);
 }
 export const MWL_ITEM_LIMITS: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('itemLimits', 'item').map((row) => [String(row.item), Number(row.value)]),
+	uniqueRows('itemLimits', 'item', itemLimitsRows(MWL_CONTENT)).map((row) => [cell('itemLimits', 'item', row.item), cell('itemLimits', 'value', row.value)]),
 );
 export const MWL_CONSUMABLE_DESCRIPTION_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('consumableDescriptionKeys', 'item').map((row) => [String(row.item), String(row.descriptionKey)]),
+	uniqueRows('consumableDescriptionKeys', 'item', consumableDescriptionKeysRows(MWL_CONTENT)).map((row) => [cell('consumableDescriptionKeys', 'item', row.item), cell('consumableDescriptionKeys', 'descriptionKey', row.descriptionKey)]),
 );
 export const MWL_EQUIPMENT_DESCRIPTION_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('equipmentDescriptionKeys', 'item').map((row) => [String(row.item), String(row.descriptionKey)]),
+	uniqueRows('equipmentDescriptionKeys', 'item', equipmentDescriptionKeysRows(MWL_CONTENT)).map((row) => [cell('equipmentDescriptionKeys', 'item', row.item), cell('equipmentDescriptionKeys', 'descriptionKey', row.descriptionKey)]),
 );
 
 export interface MwlConsumableClassAlias {
@@ -239,8 +239,8 @@ export interface MwlEquipmentStatRule {
 }
 
 export const MWL_EQUIPMENT_STAT_RULES: Readonly<Record<string, MwlEquipmentStatRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('equipmentStatRules', 'kind').map((row) => [String(row.kind), {
-		minFormula: String(row.minFormula), maxFormula: String(row.maxFormula),
+	uniqueRows('equipmentStatRules', 'kind', equipmentStatRulesRows(MWL_CONTENT)).map((row) => [cell('equipmentStatRules', 'kind', row.kind), {
+		minFormula: cell('equipmentStatRules', 'minFormula', row.minFormula), maxFormula: cell('equipmentStatRules', 'maxFormula', row.maxFormula),
 	}]),
 );
 
@@ -254,9 +254,9 @@ export interface MwlWeaponCombatRule {
 }
 
 export const MWL_WEAPON_COMBAT_RULES: Readonly<Record<string, MwlWeaponCombatRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('weaponCombatRules', 'weapon').map((row) => [String(row.weapon), {
-		maxFormula: String(row.maxFormula), accuracy: Number(row.accuracy), delay: Number(row.delay),
-		reach: Number(row.reach), defenseFormula: String(row.defenseFormula),
+	uniqueRows('weaponCombatRules', 'weapon', weaponCombatRulesRows(MWL_CONTENT)).map((row) => [cell('weaponCombatRules', 'weapon', row.weapon), {
+		maxFormula: cell('weaponCombatRules', 'maxFormula', row.maxFormula), accuracy: cell('weaponCombatRules', 'accuracy', row.accuracy), delay: cell('weaponCombatRules', 'delay', row.delay),
+		reach: cell('weaponCombatRules', 'reach', row.reach), defenseFormula: cell('weaponCombatRules', 'defenseFormula', row.defenseFormula),
 	}]),
 );
 
@@ -363,7 +363,7 @@ function parseMissileDefinitions(): readonly MwlMissileDefinition[] {
 export const MWL_MISSILE_DEFINITIONS = parseMissileDefinitions();
 export const MWL_MISSILE_BY_CLASS = new Map(MWL_MISSILE_DEFINITIONS.map((definition) => [definition.sourceClass, definition]));
 export const MWL_MISSILE_DESCRIPTION_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('missileDescriptionKeys', 'id').map((row) => [String(row.item), String(row.descriptionKey)]),
+	uniqueRows('missileDescriptionKeys', 'id', missileDescriptionKeysRows(MWL_CONTENT)).map((row) => [cell('missileDescriptionKeys', 'item', row.item), cell('missileDescriptionKeys', 'descriptionKey', row.descriptionKey)]),
 );
 /**
  * `missileDefinitions` (the mechanical table) carries damage/uses but no display name - the name
@@ -379,8 +379,8 @@ export interface MwlMissileUpgradeRule {
 	readonly maxPerLevel: number;
 }
 export const MWL_MISSILE_UPGRADE_RULES: Readonly<Record<string, MwlMissileUpgradeRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('missileUpgradeRules', 'sourceClass').map((row) => [String(row.sourceClass), {
-		minPerLevel: Number(row.minPerLevel), maxPerLevel: Number(row.maxPerLevel),
+	uniqueRows('missileUpgradeRules', 'sourceClass', missileUpgradeRulesRows(MWL_CONTENT)).map((row) => [cell('missileUpgradeRules', 'sourceClass', row.sourceClass), {
+		minPerLevel: cell('missileUpgradeRules', 'minPerLevel', row.minPerLevel), maxPerLevel: cell('missileUpgradeRules', 'maxPerLevel', row.maxPerLevel),
 	}]),
 );
 
@@ -402,7 +402,7 @@ export interface MwlWandRangeRule {
 	readonly perLevel: number;
 }
 export const MWL_WAND_RANGE_RULES: Readonly<Record<string, MwlWandRangeRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('wandRangeRules', 'type').map((row) => [String(row.type), { base: Number(row.base), perLevel: Number(row.perLevel) }]),
+	uniqueRows('wandRangeRules', 'type', wandRangeRulesRows(MWL_CONTENT)).map((row) => [cell('wandRangeRules', 'type', row.type), { base: cell('wandRangeRules', 'base', row.base), perLevel: cell('wandRangeRules', 'perLevel', row.perLevel) }]),
 );
 export interface MwlWandChargeRule {
 	readonly ratio: number;
@@ -410,7 +410,7 @@ export interface MwlWandChargeRule {
 	readonly max: number;
 }
 export const MWL_WAND_CHARGE_RULES: Readonly<Record<string, MwlWandChargeRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('wandChargeRules', 'type').map((row) => [String(row.type), { ratio: Number(row.ratio), min: Number(row.min), max: Number(row.max) }]),
+	uniqueRows('wandChargeRules', 'type', wandChargeRulesRows(MWL_CONTENT)).map((row) => [cell('wandChargeRules', 'type', row.type), { ratio: cell('wandChargeRules', 'ratio', row.ratio), min: cell('wandChargeRules', 'min', row.min), max: cell('wandChargeRules', 'max', row.max) }]),
 );
 export interface MwlWandDamageRule {
 	readonly minBase: number;
@@ -419,9 +419,9 @@ export interface MwlWandDamageRule {
 	readonly maxPerLevel: number;
 }
 export const MWL_WAND_DAMAGE_RULES: Readonly<Record<string, MwlWandDamageRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('wandDamageRules', 'type').map((row) => [String(row.type), {
-		minBase: Number(row.minBase), minPerLevel: Number(row.minPerLevel),
-		maxBase: Number(row.maxBase), maxPerLevel: Number(row.maxPerLevel),
+	uniqueRows('wandDamageRules', 'type', wandDamageRulesRows(MWL_CONTENT)).map((row) => [cell('wandDamageRules', 'type', row.type), {
+		minBase: cell('wandDamageRules', 'minBase', row.minBase), minPerLevel: cell('wandDamageRules', 'minPerLevel', row.minPerLevel),
+		maxBase: cell('wandDamageRules', 'maxBase', row.maxBase), maxPerLevel: cell('wandDamageRules', 'maxPerLevel', row.maxPerLevel),
 	}]),
 );
 export interface MwlWandWardRule {
@@ -431,9 +431,9 @@ export interface MwlWandWardRule {
 	readonly zapLimit: number;
 }
 export const MWL_WAND_WARD_RULES: Readonly<Record<number, MwlWandWardRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('wandWardRules', 'tier').map((row) => [Number(row.tier), {
-		maxHp: Number(row.maxHp), heal: Number(row.heal),
-		selfDamage: Number(row.selfDamage), zapLimit: Number(row.zapLimit),
+	uniqueRows('wandWardRules', 'tier', wandWardRulesRows(MWL_CONTENT)).map((row) => [cell('wandWardRules', 'tier', row.tier), {
+		maxHp: cell('wandWardRules', 'maxHp', row.maxHp), heal: cell('wandWardRules', 'heal', row.heal),
+		selfDamage: cell('wandWardRules', 'selfDamage', row.selfDamage), zapLimit: cell('wandWardRules', 'zapLimit', row.zapLimit),
 	}]),
 );
 export interface MwlWandFireblastRule {
@@ -445,9 +445,9 @@ export interface MwlWandFireblastRule {
 	readonly maxPerLevel: number;
 }
 export const MWL_WAND_FIREBLAST_RULES: Readonly<Record<number, MwlWandFireblastRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('wandFireblastRules', 'charges').map((row) => [Number(row.charges), {
-		degrees: Number(row.degrees), distance: Number(row.distance), fireVolume: Number(row.fireVolume),
-		minLevelFactor: Number(row.minLevelFactor), maxBase: Number(row.maxBase), maxPerLevel: Number(row.maxPerLevel),
+	uniqueRows('wandFireblastRules', 'charges', wandFireblastRulesRows(MWL_CONTENT)).map((row) => [cell('wandFireblastRules', 'charges', row.charges), {
+		degrees: cell('wandFireblastRules', 'degrees', row.degrees), distance: cell('wandFireblastRules', 'distance', row.distance), fireVolume: cell('wandFireblastRules', 'fireVolume', row.fireVolume),
+		minLevelFactor: cell('wandFireblastRules', 'minLevelFactor', row.minLevelFactor), maxBase: cell('wandFireblastRules', 'maxBase', row.maxBase), maxPerLevel: cell('wandFireblastRules', 'maxPerLevel', row.maxPerLevel),
 	}]),
 );
 export interface MwlWandRegrowthRule {
@@ -459,9 +459,9 @@ export interface MwlWandRegrowthRule {
 	readonly lotusMinCharges: number;
 }
 export const MWL_WAND_REGROWTH_RULES: Readonly<Record<number, MwlWandRegrowthRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('wandRegrowthRules', 'charges').map((row) => [Number(row.charges), {
-		degrees: Number(row.degrees), distance: Number(row.distance), rootsPerCharge: Number(row.rootsPerCharge),
-		grassBase: Number(row.grassBase), grassPerLevel: Number(row.grassPerLevel), lotusMinCharges: Number(row.lotusMinCharges),
+	uniqueRows('wandRegrowthRules', 'charges', wandRegrowthRulesRows(MWL_CONTENT)).map((row) => [cell('wandRegrowthRules', 'charges', row.charges), {
+		degrees: cell('wandRegrowthRules', 'degrees', row.degrees), distance: cell('wandRegrowthRules', 'distance', row.distance), rootsPerCharge: cell('wandRegrowthRules', 'rootsPerCharge', row.rootsPerCharge),
+		grassBase: cell('wandRegrowthRules', 'grassBase', row.grassBase), grassPerLevel: cell('wandRegrowthRules', 'grassPerLevel', row.grassPerLevel), lotusMinCharges: cell('wandRegrowthRules', 'lotusMinCharges', row.lotusMinCharges),
 	}]),
 );
 

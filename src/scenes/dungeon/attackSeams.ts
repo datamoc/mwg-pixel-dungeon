@@ -5,7 +5,7 @@
  * so they cover these seams wherever the methods live. */
 import { capeRetaliationApplies, kingCooldownAfterHit } from '../../simulation/deathResolution';
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runPickElement, runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -150,7 +150,7 @@ export const attackSeamMethods = {
 		//why the later kill-store keys off the flag rather than the amount.
 		//`gearAttacker` is the hero or a delegated ShadowAlly/Rose swing (`ShadowAlly.attackProc()` runs the hero's `Weapon.proc`), which also draws the Unstable delegate.
 		const strikeAffix = this.weaponAffix === 'unstable' && gearAttacker
-			? Random.element(UNSTABLE_DELEGATES)!
+			? runPickElement(UNSTABLE_DELEGATES, simulationRandom)!
 			: this.weaponAffix;
 		this.unstableDelegated = this.weaponAffix === 'unstable' && gearAttacker ? strikeAffix : null;
 		//`kineticTrackerHit` arms this swing's kill-storage (used below at the death check) -
