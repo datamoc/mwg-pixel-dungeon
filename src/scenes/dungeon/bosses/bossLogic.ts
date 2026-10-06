@@ -5,6 +5,7 @@ import { simulationRandom } from '../../../adapters/mwgRandom';
 import { takeGooTurn as runGooTurn } from '../../../simulation/gooBoss';
 import { gooPumpWarnCells as computeGooPumpWarnCells } from '../../../simulation/pourAuras';
 import { traceRayToTarget } from '../../../mechanics/rays';
+import { Char } from '../../../simulation/charState';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../../ui/effectBursts';
 import { runVertigoStep } from '../../../adapters/gameSimulation';
 import { planRatKingWave, ratKingP1Summon, type RatKingAddKind, type RatKingWavePlan } from '../../../simulation/ratKingBoss';
@@ -201,7 +202,7 @@ export const bossLogicMethods = {
 		const anchor = Roguelike.neighbourOffsets(8)
 			.map(([dx, dy]) => ({ x: this.hero.x + dx, y: this.hero.y + dy }))
 			.filter((at) => this.level.inside(at.x, at.y) && this.level.passable(at.x, at.y) && !this.creatureAt(at.x, at.y))
-			.sort((a, b) => Math.hypot(a.x - tengu.x, a.y - tengu.y) - Math.hypot(b.x - tengu.x, b.y - tengu.y))[0];
+			.sort((a, b) => Char.trueDistance(a, tengu) - Char.trueDistance(b, tengu))[0];
 		if (!anchor) return false;
 		(tengu.tenguShockers ??= []).push({ x: anchor.x, y: anchor.y, ordinals: Random.int(2) === 1, turns: 0 });
 		return true;
@@ -1016,7 +1017,7 @@ if (monster.hp <= 0) {
 			let best: Creature | null = null;
 			let bestDist = -1;
 			for (const m of list) {
-				const d = Math.hypot(m.x - king.x, m.y - king.y);
+				const d = Char.trueDistance(m, king);
 				if (d > bestDist) { bestDist = d; best = m; }
 			}
 			return best;
@@ -1039,12 +1040,12 @@ if (monster.hp <= 0) {
 			//teleported the servant alone, leaving the King standing still, and took
 			//any free neighbour instead of a strictly-closer one.
 			this.teleportKingAway(king);
-			const heroDist = Math.hypot(this.hero.x - king.x, this.hero.y - king.y);
+			const heroDist = Char.trueDistance(this.hero, king);
 			const spots = Roguelike.neighbourOffsets(8)
 				.map(([dx, dy]) => ({ x: this.hero.x + dx, y: this.hero.y + dy }))
 				.filter((at) => this.level.inside(at.x, at.y) && this.level.passable(at.x, at.y) && !this.creatureAt(at.x, at.y)
-					&& Math.hypot(at.x - king.x, at.y - king.y) < heroDist);
-			spots.sort((a, b) => Math.hypot(a.x - king.x, a.y - king.y) - Math.hypot(b.x - king.x, b.y - king.y));
+					&& Char.trueDistance(at, king) < heroDist);
+			spots.sort((a, b) => Char.trueDistance(a, king) - Char.trueDistance(b, king));
 			if (spots[0]) this.moveTo(target, spots[0]);
 			this.say(t(Random.int(0, 2) === 0 ? 'actors.mobs.dwarfking.teleport_1' : 'actors.mobs.dwarfking.teleport_2'), 'warning');
 			return true;
@@ -1066,11 +1067,11 @@ if (monster.hp <= 0) {
 			return;
 		}
 		let best: { x: number; y: number } | null = null;
-		let bestDist = Math.hypot(king.x - this.hero.x, king.y - this.hero.y);
+		let bestDist = Char.trueDistance(king, this.hero);
 		for (const [ox, oy] of Roguelike.neighbourOffsets(8)) {
 			const at = { x: king.x + ox, y: king.y + oy };
 			if (!this.level.inside(at.x, at.y) || !this.level.passable(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
-			const d = Math.hypot(at.x - this.hero.x, at.y - this.hero.y);
+			const d = Char.trueDistance(at, this.hero);
 			if (d > bestDist) { bestDist = d; best = at; }
 		}
 		if (best) this.moveTo(king, best);

@@ -1987,7 +1987,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		for (const [dx, dy] of neighbours) {
 			const x = this.hero.x + dx, y = this.hero.y + dy;
 			if (!this.level.passable(x, y) || this.isChasmCell(x, y) || this.creatureAt(x, y)) continue;
-			candidates.push({ x, y, distance: Math.hypot(x - closest.x, y - closest.y) });
+			candidates.push({ x, y, distance: Char.trueDistance({ x, y }, closest) });
 		}
 		const at = prismaticSpawnCell(candidates);
 		if (!at) return false;
@@ -2163,7 +2163,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			for (let dx = -1; dx <= 1; dx++) {
 				const c = { x: target.x + dx, y: target.y + dy };
 				if (!this.level.inside(c.x, c.y) || !this.level.passable(c.x, c.y) || this.creatureAt(c.x, c.y)) continue;
-				const dist = (p: { x: number; y: number }) => Math.hypot(p.x - this.hero.x, p.y - this.hero.y);
+				const dist = (p: { x: number; y: number }) => Char.trueDistance(p, this.hero);
 				if (!cell || dist(c) < dist(cell)) cell = c;
 			}
 		}

@@ -113,6 +113,14 @@ export function verifyCharState(require, check) {
 		assert.ok(!/Math\.hypot\(necro\.x - at\.x/.test(necro), 'no raw ruler in necro scans');
 		const paint = readFileSync(new URL('../src/spdLevelGen/paintLevel.ts', import.meta.url), 'utf8');
 		assert.ok(/return Char\.trueDistance\(pa, pb\);/.test(paint), 'levelgen shares the Char ruler');
+		const king = readFileSync(new URL('../src/scenes/dungeon/bosses/bossLogic.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(a, king\) - Char\.trueDistance\(b, king\)/.test(king), 'king scans share the Char ruler');
+		assert.ok(!/Math\.hypot\(a\.x - king\.x/.test(king), 'no raw ruler in king scans');
+		const prism = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.ok(/distance: Char\.trueDistance\(\{ x, y \}, closest\)/.test(prism), 'prismatic scan shares the Char ruler');
+		const chains = readFileSync(new URL('../src/scenes/dungeon/hero/armorAbilityUse.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(candidate, primary\)/.test(chains), 'chain scan shares the Char ruler');
+		assert.ok(/Char\.trueDistance\(\{ x, y \}, this\.hero\)/.test(chains), 'warding tiebreak shares the Char ruler');
 	});
 
 	check('negative buffs live on Char with no second set', () => {

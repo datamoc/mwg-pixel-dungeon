@@ -1332,7 +1332,7 @@ export const armorAbilityUseMethods = {
 				let furthestDistance = -1;
 				for (const candidate of targets) {
 					if (candidate === primary) continue;
-					const distance = Math.hypot(candidate.x - primary.x, candidate.y - primary.y);
+					const distance = Char.trueDistance(candidate, primary);
 					if (distance > furthestDistance) {
 						furthestDistance = distance;
 						furthest = candidate;
@@ -1966,8 +1966,8 @@ export const armorAbilityUseMethods = {
 				const was = best ? Roguelike.chebyshevDistance(best, target) : Number.POSITIVE_INFINITY;
 				if (here > was) continue;
 				if (here === was && best) {
-					const nowTrue = Math.hypot(x - this.hero.x, y - this.hero.y);
-					const bestTrue = Math.hypot(best.x - this.hero.x, best.y - this.hero.y);
+					const nowTrue = Char.trueDistance({ x, y }, this.hero);
+					const bestTrue = Char.trueDistance(best, this.hero);
 					if (nowTrue >= bestTrue) continue;
 				}
 				best = { x, y };
