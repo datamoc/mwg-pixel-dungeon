@@ -34,7 +34,7 @@ export const tippedDartEffectsMethods = {
 				if (steps < 0 || steps > 3) continue;
 				const sameSide = !Char.isFoe(other);
 				const spared = seed === 'starflower' || seed === 'swiftthistle' || seed === 'mageroyal' ? other.isHero === true
-					: seed === 'sungrass' ? !(other.isAlly === true && other.isHero !== true)
+					: seed === 'sungrass' ? Char.isFoe(other) || other.isHero === true
 					: sameSide;
 				if (!spared) this.applyTippedDartEffect(other, seed);
 			}
