@@ -31,6 +31,7 @@ import { attackFlags, attackGate, executeDecision, type AttackFlagInputs, type A
 import { trapHitDamage } from '../simulation/trapDamage';
 import { flashingTrapBleed, grippingTrapBleed } from '../simulation/trapDamage';
 import { dm200VentRoll } from '../simulation/dm200Vent';
+import { aiRoll, type AiRollInputs, type AiRollResult } from '../simulation/aiRolls';
 
 /** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
 interface Cell { x: number; y: number }
@@ -90,6 +91,7 @@ type Command =
 	| { kind: 'fall-landing'; hp: number; maxHp: number; randomId: number }
 	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
 	| { kind: 'dm200-vent-roll'; distance: number; randomId: number }
+	| { kind: 'ai-roll'; inputs: AiRollInputs; randomId: number }
 	| { kind: 'trap-bleed'; trap: 'gripping' | 'flashing'; depth: number; armor: [number, number]; randomId: number }
 	| { kind: 'trap-hit-damage'; min: number; max: number; armor: [number, number]; randomId: number }
 	| { kind: 'hero-mitigation'; inputs: HeroMitigationInputs; randomId: number }
@@ -127,6 +129,7 @@ type Event =
 	| { type: 'fall-landing-result'; landing: FallLanding }
 	| { type: 'dart-trap-damage-result'; damage: number }
 	| { type: 'dm200-vent-roll-result'; vent: boolean }
+	| { type: 'ai-roll-result'; result: AiRollResult }
 	| { type: 'trap-bleed-result'; bleed: number }
 	| { type: 'trap-hit-damage-result'; damage: number }
 	| { type: 'hero-mitigation-result'; result: HeroMitigation }
@@ -296,6 +299,11 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			const random = resolveRandom(command.randomId, context.random);
 			const vent = dm200VentRoll(command.distance, random);
 			return { state: { last: { type: 'dm200-vent-roll-result', vent } }, events: [{ type: 'dm200-vent-roll-result', vent }], status: 'ready', cost: null };
+		}
+		case 'ai-roll': {
+			const random = resolveRandom(command.randomId, context.random);
+			const result = aiRoll(command.inputs, random);
+			return { state: { last: { type: 'ai-roll-result', result } }, events: [{ type: 'ai-roll-result', result }], status: 'ready', cost: null };
 		}
 		case 'dart-trap-damage': {
 			const random = resolveRandom(command.randomId, context.random);
@@ -644,3 +652,14 @@ export function runOnHitDamage(inputs: OnHitDamageInputs): number {
 	return (dispatch({ kind: 'on-hit-damage', inputs: copy }) as { type: 'on-hit-damage-result'; damage: number }).damage;
 }
 
+
+/** Route the small monster/weapon decision draws (`simulation/aiRolls.ts`: the Shaman/Warlock 1-in-2 debuff coin, the Eye beam cooldown, the `Random.element` index pick behind the Unstable delegate and the wander/flee candidates) through the shared runtime - the thirty-eighth command type. Ambient random, journal-replayable. */
+export function runAiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRollResult {
+	return leaseRandom(random, (randomId) => (dispatch({ kind: 'ai-roll', inputs: { ...inputs }, randomId }) as { type: 'ai-roll-result'; result: AiRollResult }).result);
+}
+
+/** `Random.element(items)` through the runtime: one `int(length)` draw, `null` for an empty list (the same stream use as mwg's own `Random.element`). */
+export function runPickElement<T>(items: readonly T[], random: SimulationRandom): T | null {
+	const result = runAiRoll({ roll: 'pickIndex', length: items.length }, random);
+	return result.roll === 'pickIndex' && result.index !== null ? items[result.index]! : null;
+}

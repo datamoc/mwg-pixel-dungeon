@@ -1,6 +1,8 @@
 import type { DungeonScene } from '../../dungeonScene';
 import type { ArmorAbilityDef } from '../../../armorAbilities';
 import { Random, Roguelike } from 'mwg';
+import { runPickElement } from '../../../adapters/gameSimulation';
+import { simulationRandom } from '../../../adapters/mwgRandom';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
 import { t } from '../../../i18n/index';
 import { directedPowerBoost, elementalAnnoyingChance, elementalBaseDamage, elementalBlobAmount, elementalBlockingShield, elementalBloomingBudget, elementalCorruptingChance, elementalCurseChance, elementalFurrowStep, elementalGrimChance, elementalKineticSplash, elementalKnockback, elementalLuckyChance, elementalPowerMulti, elementalProjectingSplash, elementalRootsDuration, elementalSacrificialOther, elementalSacrificialSelf, elementalStrikeCone, elementalVampiricHeal } from '../../../simulation/duelistAbilities';
@@ -253,7 +255,7 @@ export const elementalStrikeAbilityMethods = {
 				//`ench.proc(w, hero, ch, w.damageRoll(hero))`: a fresh random enchantment's
 				//own proc with a fresh weapon roll, through the same delegation channel an
 				//Unstable swing uses (Java skips this when unarmed; the port is never unarmed).
-				const delegated = Random.element(UNSTABLE_DELEGATES)!;
+				const delegated = runPickElement(UNSTABLE_DELEGATES, simulationRandom)!;
 				const previous = this.unstableDelegated;
 				this.unstableDelegated = delegated;
 				this.heroOnHit(this.hero, ch, this.heroWeaponRoll());

@@ -120,6 +120,36 @@ export function verifySimulationStreams(require, check) {
 		assert.ok(!/Random\.int\(Math\.max\(1, Math\.floor\(100 \/ distance\)\)\)/.test(ai));
 	});
 
+	check('ai-roll: debuff coin, Eye beam cooldown and Random.element pick draw exactly what the scene drew (int(0,2), 4+int(0,3), int(0,len)), ambient stream, empty list draws nothing', () => {
+		Random.push(515);
+		const expected = [Random.int(2) === 0, Random.int(2) === 0, 4 + Random.int(3), 4 + Random.int(3)];
+		const items = ['a', 'b', 'c', 'd', 'e'];
+		const picks = [Random.element(items), Random.element(items), Random.element(items)];
+		const expectedNext = Random.int(1000);
+		Random.pop();
+		Random.push(515);
+		const got = [
+			sim.runAiRoll({ roll: 'debuffCoin' }, simulationRandom).hit,
+			sim.runAiRoll({ roll: 'debuffCoin' }, simulationRandom).hit,
+			sim.runAiRoll({ roll: 'eyeBeamCooldown' }, simulationRandom).cooldown,
+			sim.runAiRoll({ roll: 'eyeBeamCooldown' }, simulationRandom).cooldown,
+		];
+		assert.deepEqual(got, expected);
+		assert.deepEqual([sim.runPickElement(items, simulationRandom), sim.runPickElement(items, simulationRandom), sim.runPickElement(items, simulationRandom)], picks);
+		assert.equal(Random.int(1000), expectedNext, 'one draw each, nothing extra');
+		const stateBefore = Random.active().getState();
+		assert.equal(sim.runPickElement([], simulationRandom), null);
+		assert.deepEqual(Random.active().getState(), stateBefore, 'an empty list draws nothing (mwg element)');
+		Random.pop();
+		for (const f of ['monsterAi.ts']) {
+			const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/' + f, import.meta.url), 'utf8');
+			assert.ok(!/Random\.int\(0, 2\) === 0/.test(ai) && !/4 \+ Random\.int\(3\)/.test(ai) && !/Random\.element\(UNSTABLE_DELEGATES|Random\.element\(candidates\) \?\? null/.test(ai), 'monster AI rolls go through the runtime');
+		}
+		for (const f of ['attackSeams.ts', 'hero/armorAbilityUse.ts', 'hero/elementalStrikeAbility.ts']) {
+			assert.ok(!/Random\.element\(UNSTABLE_DELEGATES\)/.test(readFileSync(new URL('../src/scenes/dungeon/' + f, import.meta.url), 'utf8')), f);
+		}
+	});
+
 	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
 		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
 		const a = run(5);
@@ -156,6 +186,8 @@ export function verifySimulationStreams(require, check) {
 			{ kind: 'trap-bleed', trap: 'flashing', depth: 6, armor: [0, 4], randomId: 0 },
 			{ kind: 'proc-roll', inputs: { proc: 'shieldOfLightCut', rank: 2 }, randomId: 0 },
 			{ kind: 'dm200-vent-roll', distance: 9, randomId: 0 },
+			{ kind: 'ai-roll', inputs: { roll: 'pickIndex', length: 7 }, randomId: 0 },
+			{ kind: 'ai-roll', inputs: { roll: 'eyeBeamCooldown' }, randomId: 0 },
 		];
 		for (const command of commands) runtime.dispatch(command);
 		const journal = runtime.snapshot().journal;

@@ -13,7 +13,7 @@ import { missileFlightArt } from '../../../items/missiles';
 import { throwTenguBomb } from '../../../items/bombs';
 import { runAttackResolution } from '../../../adapters/attackSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
-import { runDm200VentRoll } from '../../../adapters/gameSimulation';
+import { runAiRoll, runPickElement, runDm200VentRoll } from '../../../adapters/gameSimulation';
 import { simulationRoguelike } from '../../../adapters/mwgRoguelike';
 import { dustWraithScoresOnAttackNumber, wraithCombatStats } from '../../../simulation/wraith';
 import { stepTenguAbility, tenguAbilityCost } from '../../../simulation/tenguAbility';
@@ -203,7 +203,7 @@ export const monsterAiMethods = {
 		const chance = statueEnchantChance(enchant, level);
 		switch (enchant) {
 			case 'unstable':
-				this.statueEnchantProc(statue, defender, damage, Random.element(UNSTABLE_DELEGATES) ?? 'blazing');
+				this.statueEnchantProc(statue, defender, damage, runPickElement(UNSTABLE_DELEGATES, simulationRandom) ?? 'blazing');
 				return;
 			case 'blazing': {
 				if (!Random.chance(chance)) return;
@@ -860,11 +860,16 @@ export const monsterAiMethods = {
 		if (victim.hp <= 0) this.kill(victim);
 	},
 
+	/** `Shaman.zap()`/`Warlock.zap()`'s `Random.Int(2) == 0` debuff coin, drawn through the runtime (`simulation/aiRolls.ts`). */
+	aiCoin(this: DungeonScene): boolean {
+		return (runAiRoll({ roll: 'debuffCoin' }, simulationRandom) as { hit: boolean }).hit;
+	},
+
 	eyeBeamTurn(this: DungeonScene, monster: Creature): boolean {
 		if ((monster.beamCooldown ?? 0) > 0) monster.beamCooldown = (monster.beamCooldown ?? 0) - 1;
 		if (monster.beamCharged) {
 			monster.beamCharged = false;
-			monster.beamCooldown = 4 + Random.int(3);
+			monster.beamCooldown = (runAiRoll({ roll: 'eyeBeamCooldown' }, simulationRandom) as { cooldown: number }).cooldown;
 			delete monster.buffs['invisibility'];
 			//`Eye.deathGaze()` (`Eye.java`, tag `v3.3.8`): the beam strikes every
 			//char along its line (`beam.subPath(1, beam.dist)`), not just the hero
@@ -967,7 +972,7 @@ export const monsterAiMethods = {
 		//Shaman.zap() (Shaman.java, tag v3.3.8): on a landed magic bolt, the
 		//colour-specific debuff is applied on a 1-in-2 roll. The subtype selects the
 		//matching shared-sheet sprite block and the colour of the bolt above.
-		if (monster.kind === 'shaman' && Random.int(0, 2) === 0) {
+		if (monster.kind === 'shaman' && this.aiCoin()) {
 			if (monster.shamanType === 'red') addBuff(target, 'weakness');
 			else if (monster.shamanType === 'blue') addBuff(target, 'vulnerable');
 			else addBuff(target, 'hex');
@@ -979,7 +984,7 @@ export const monsterAiMethods = {
 		//decrement on any warlock hit, wrong trigger and wrong effect both. The buff only
 		//reduces EFFECTIVE levels (see `degradedLevel`); true levels are untouched, so no
 		//decrement happens here at all. No DEGRADE sound cue exists to play.
-		if (monster.kind === 'warlock' && target.isHero && target.hp > 0 && Random.int(0, 2) === 0) {
+		if (monster.kind === 'warlock' && target.isHero && target.hp > 0 && this.aiCoin()) {
 			addBuff(target, 'degrade');
 			this.syncHeroFromStats();
 			this.say(t('port.log.degrade'), 'negative');
@@ -1018,7 +1023,7 @@ export const monsterAiMethods = {
 				const cell = { x: x + dx, y: y + dy };
 				if (this.level.passable(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y)) candidates.push(cell);
 			}
-			at = Random.element(candidates) ?? null;
+			at = runPickElement(candidates, simulationRandom);
 		}
 		if (!at) return null;
 		const wraith = this.spawnMonster(kind, at);

@@ -5,6 +5,8 @@ import { elementalStrikeAbilityMethods } from './elementalStrikeAbility';
 import { spawnBloodBurst } from '../bloodBurst';
 import { placeCharacterArt } from '../../../ui/characterPlacement';
 import { Random, Roguelike } from 'mwg';
+import { runPickElement } from '../../../adapters/gameSimulation';
+import { simulationRandom } from '../../../adapters/mwgRandom';
 import { AnimatedSprite } from 'mwg/two-d/render';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
 import { capitalize, has, t } from '../../../i18n/index';
@@ -832,7 +834,7 @@ export const armorAbilityUseMethods = {
 				//`damage = hero.attackProc(ch, damage)`: the real attack-proc chain, i.e. this port's
 				//`heroOnHit`, and the Gladiator's combo counter (`Shockwave.java` 130-132).
 				previousDelegation = this.unstableDelegated;
-				if (this.weaponAffix === 'unstable') this.unstableDelegated = Random.element(UNSTABLE_DELEGATES)!;
+				if (this.weaponAffix === 'unstable') this.unstableDelegated = runPickElement(UNSTABLE_DELEGATES, simulationRandom)!;
 				this.heroOnHit(this.hero, caught, damage);
 				//`attackProc` also runs `wep.proc` - every enchantment, not just the post-hit
 				//half `heroOnHit` owns. The five pre-damage branches are dedicated mirrors
