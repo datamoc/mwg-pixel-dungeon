@@ -1,19 +1,19 @@
 import assert from 'node:assert/strict';
 
 /**
- * The facade adapter (`src/adapters/combatSimulation.ts`) re-projects both fighters through
- * `combatState()` before the simulation rolls - an allowlist that keeps scene sprite/skeleton
- * graphs out of the core. Every field `rollDamage` reads must survive that projection, or the
- * facade path silently observes different data than the direct simulation path (ROADMAP R129:
- * `cloverChance`, `damageRollMultiplier`, `prepLevel` on the attacker; `barkskinLevel`,
- * `weaponDefense` on the defender).
+ * The facade adapter (`src/adapters/combatSimulation.ts`) copies both fighters through
+ * `combatState()` before the simulation rolls. Every field the rolls read must survive
+ * that copy, or the facade path silently observes different data than the direct
+ * simulation path (ROADMAP R129: `cloverChance`, `damageRollMultiplier`, `prepLevel`,
+ * `ascensionBuffBlocked` on the attacker; `barkskinLevel`, `weaponDefense` on the
+ * defender - plus every field added later, which the spread carries by construction).
  *
  * Each pin asserts the same scripted-RNG damage through the adapter and through
  * `simulation/combat` directly (lossless), plus a difference against the field-absent
  * baseline (sensitive - a field the seam ignored would pass the equality vacuously).
  */
 export function verifyCombatFunnel(require, check) {
-	const { rollDamage } = require('./simulation/combat');
+	const { rollDamage, rollHit, setAscensionActive } = require('./simulation/combat');
 	const { createCombatAdapter } = require('./adapters/combatSimulation');
 
 	const hero = { id: 'hero-1', x: 1, y: 1, hp: 20, maxHp: 20, accuracy: 10, evasion: 5, damage: [3, 7], armor: [0, 0], buffs: {}, isHero: true };
@@ -53,5 +53,26 @@ export function verifyCombatFunnel(require, check) {
 
 	check('funnel carries the ghost weapon defense', () => {
 		pinField('weaponDefense', hero, { ...foe, weaponDefense: 6 }, maxStub);
+	});
+
+	check('funnel carries the ascension blocklist flag', () => {
+		//`ascensionModFor` reads the flag on the live `rollHit` path: with the
+		//challenge on, a blocked rat rolls unmodified while an unblocked one of
+		//the same kind takes the x10 table hit. The half-draw stub puts the
+		//defender roll at 6, between the blocked 5 and the unblocked 50.
+		const half = { ...minStub, float: (x) => 0.5 * x };
+		const rat = { id: 'rat-2', x: 1, y: 1, hp: 10, maxHp: 10, accuracy: 10, evasion: 5, damage: [1, 2], armor: [0, 0], buffs: {}, isHero: false, kind: 'rat' };
+		const guard = { ...foe, evasion: 12 };
+		setAscensionActive(true);
+		try {
+			const adapter = createCombatAdapter(half);
+			const blocked = adapter.rollHit({ ...rat, ascensionBuffBlocked: true }, guard);
+			assert.equal(blocked, rollHit({ ...rat, ascensionBuffBlocked: true }, guard, half));
+			const plain = adapter.rollHit(rat, guard);
+			assert.equal(plain, rollHit(rat, guard, half));
+			assert.notEqual(blocked, plain, 'the flag changes the roll (pin is sensitive)');
+		} finally {
+			setAscensionActive(false);
+		}
 	});
 }
