@@ -58,6 +58,7 @@ import { REGION_GRASS, REGION_WATER, patchGenerate, type Region } from '../../ge
 import { type Creature, type GroundItem, type Step } from '../../combat';
 import { nextEntityId } from '../../simulation/entityId';
 import { markRingTypesKnown } from '../../simulation/ringKnow';
+import { loreFrameForSource } from '../../journal/pageItems';
 import { markMindFormItemDiscovered } from '../../items/mindFormDiscovery';
 import { markPotionKindsKnown, potionKindKnown, potionKindsKnownFor } from '../../items/potionKnow';
 import { BOSSES, FLYING_KINDS, mobRosterForDepth, type MonsterId } from '../../monsters';
@@ -1594,6 +1595,16 @@ export const npcShopBlacksmithMethods = {
 			},
 			canPlaceKey: (x, y) => this.level.passable(x, y) && !this.creatureAt(x, y)
 				&& !this.groundItemAt(x, y) && !(x === this.hero.x && y === this.hero.y),
+			//`Level.drop()` converts tall/furrowed grass under a dropped heap to ordinary
+			//grass - the same flattening `placeTorch` above applies to journal page heaps.
+			clearDropGrass: (x, y) => {
+				const cell = this.level.index(x, y);
+				if (this.level.get(x, y) === HIGH_GRASS) {
+					this.level.set(x, y, GRASS);
+					if (this.portedPaint?.map[cell] === Terrain.HIGH_GRASS) this.portedPaint.map[cell] = Terrain.GRASS;
+				}
+				this.furrowedGrass.delete(cell);
+			},
 			spawnMimic: (x, y, item) => this.spawnMonster('mimic', { x, y }, false, `${item.id}|${item.sourceClass ?? ''}`),
 			spawnGround: (kind, x, y, item, chest) => this.spawnGroundItem(kind as GroundItemKind, x, y, item, chest),
 			placeUpgradeScroll: () => this.placeQueuedPortedItem('ScrollOfUpgrade', this.level.rooms),
@@ -1678,7 +1689,10 @@ export const npcShopBlacksmithMethods = {
 			: chest === 'remains' ? REMAINS_FRAME
 			: kind === 'bomb' && item?.id === 'doubleBomb' ? ITEM_FRAME[kind] + 1
 			//each trinket wears its own sprite (`ItemSpriteSheet.RAT_SKULL`..), not the family cell
-			: kind === 'trinket' && item ? (MWL_ITEM_SPECIFIC_FRAMES[item.id] ?? ITEM_FRAME[kind]) : ITEM_FRAME[kind];
+			: kind === 'trinket' && item ? (MWL_ITEM_SPECIFIC_FRAMES[item.id] ?? ITEM_FRAME[kind])
+			//each region's lore page wears its own `*_PAGE` cell (`RegionLorePage.java`);
+			//the document rides the payload's `sourceClass` as `DOC:page` (see `src/journal/`).
+			: kind === 'lorepage' ? (loreFrameForSource(item?.sourceClass) ?? ITEM_FRAME[kind]) : ITEM_FRAME[kind];
 		const groundCategory = item && kind === 'potion' && item.id.startsWith('potion') ? 'potion' as const
 			: item && kind === 'scroll' && item.id.startsWith('scroll') ? 'scroll' as const : null;
 		if (groundCategory && item) {
@@ -1790,6 +1804,8 @@ export const npcShopBlacksmithMethods = {
 			bagFitsPickup: (incoming) => this.bagFitsPickup(incoming),
 			identify: (payload) => { Actors.identify(payload); markMindFormItemDiscovered(this, payload); },
 			say: (message, level) => this.say(message, level),
+			translate: (key, args) => t(key, args),
+			interfaceSize: this.interfaceSize,
 			showStatus: (message) => { if (language().code === 'en') this.showStatus(this.hero, message, SPD_STATUS_COLOR.neutral); },
 			collectDewdrop: (force) => this.collectDewdrop(force),
 			collectPetal: () => this.collectRosePetal(),

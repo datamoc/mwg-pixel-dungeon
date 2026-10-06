@@ -276,12 +276,20 @@ export type GroundItemKind =
 	| 'sandBag'
 	| 'torch'
 	| 'trinket'
-	| 'trinketCatalyst';
+	| 'trinketCatalyst'
+	// Journal heaps (`items/journal/*.java`, tag `v3.3.8`): the Guidebook and the three
+	// page families. The page rides the payload's `sourceClass`, so one kind covers a
+	// whole family (lore pages resolve their per-document sprite at heap render).
+	| 'guidebook'
+	| 'guidepage'
+	| 'alchemypage'
+	| 'lorepage';
 
 export const GROUND_ITEM_KINDS: readonly GroundItemKind[] = [
 	'dewdrop', 'petal', 'stone', 'potion', 'scroll', 'meat', 'gold', 'armor', 'weapon', 'wand', 'food', 'seed',
 	'darkGold', 'dwarfToken', 'amulet', 'ring', 'crystalKey', 'ironKey', 'goldenKey', 'wornKey', 'bomb',
 	'corpseDust', 'candle', 'embers', 'ankh', 'stylus', 'brokenSeal', 'honeypot', 'shatteredPot', 'alchemize', 'bag', 'sandBag', 'torch', 'trinket', 'trinketCatalyst',
+	'guidebook', 'guidepage', 'alchemypage', 'lorepage',
 ];
 
 /** `ItemSpriteSheet` frame metadata is authored in MWL; this adapter validates the closed

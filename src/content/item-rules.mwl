@@ -87,6 +87,13 @@
           { tag: "row", sourceClass: "FerretTuft", groundKind: "trinket" },
           { tag: "row", sourceClass: "CrackedSpyglass", groundKind: "trinket" },
           { tag: "row", sourceClass: "TrinketCatalyst", groundKind: "trinketCatalyst" },
+          // Journal paint kinds (`items/journal/*.java`, tag `v3.3.8`): the page rides the
+          // `kind|page` pipe into the payload's sourceClass, so the kind alone maps here.
+          { tag: "row", sourceClass: "guidebook", groundKind: "guidebook" },
+          { tag: "row", sourceClass: "guidepage", groundKind: "guidepage" },
+          { tag: "row", sourceClass: "guidepagesearching", groundKind: "guidepage" },
+          { tag: "row", sourceClass: "alchemypage", groundKind: "alchemypage" },
+          { tag: "row", sourceClass: "lorepage", groundKind: "lorepage" },
           { tag: "row", sourceClass: "Bomb", groundKind: "bomb" },
           { tag: "row", sourceClass: "DoubleBomb", groundKind: "bomb" },
           { tag: "row", sourceClass: "CorpseDust", groundKind: "corpseDust" },
@@ -148,6 +155,11 @@
           //A heap's real name is its item's (`trinket` is only the sprite family); the catalyst has one name.
           { tag: "row", groundKind: "trinket", nameKey: "items.trinkets.trinket$placeholder.name" },
           { tag: "row", groundKind: "trinketCatalyst", nameKey: "items.trinkets.trinketcatalyst.name" },
+          // Journal heaps show their item's SPD name (`items/journal/*.java`, tag `v3.3.8`).
+          { tag: "row", groundKind: "guidebook", nameKey: "items.journal.guidebook.name" },
+          { tag: "row", groundKind: "guidepage", nameKey: "items.journal.guidepage.name" },
+          { tag: "row", groundKind: "alchemypage", nameKey: "items.journal.alchemypage.name" },
+          { tag: "row", groundKind: "lorepage", nameKey: "items.journal.documentpage.name" },
         ],
       },
       {
@@ -403,6 +415,12 @@
           // `ItemSpriteSheet.TORCH = MISC_CONSUMABLE + 3` (tag `v3.3.8`); MISC_CONSUMABLE is 48
           // (ankh 48, stylus 49 per the rows above), so 51 - not 480, which is the bag's frame.
           { tag: "row", kind: "torch", frame: 51 },
+          // Journal heap cells (`ItemSpriteSheet`, tag `v3.3.8`): Guidebook wears
+          // MASTERY, the pages their own `*_PAGE` cells (see `item-info-art.mwl`).
+          { tag: "row", kind: "guidebook", frame: 62 },
+          { tag: "row", kind: "guidepage", frame: 496 },
+          { tag: "row", kind: "alchemypage", frame: 497 },
+          { tag: "row", kind: "lorepage", frame: 498 },
         ],
       },
       {

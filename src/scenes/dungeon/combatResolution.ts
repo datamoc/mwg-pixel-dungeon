@@ -18,6 +18,8 @@ import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } fr
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { noteHeroTarget, trinketLevelOf } from './trinkets';
+import { GUIDE_SURPRISE_ATKS, docPageTitleKey } from '../../journal/document';
+import { flashForDocument, noteSnakeDodge } from '../../journal/pageItems';
 import { newtVisionMultiplier } from '../../simulation/trinkets';
 import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
@@ -29,7 +31,8 @@ import { fieryDamageHalved } from '../../simulation/buffs';
 import { shadowCloneArmorProc, shadowCloneBladeProc, shadowCloneViscosityDamage } from '../../simulation/rogueAbilities';
 import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
-import { capitalize, has, t } from '../../i18n/index';
+import { capitalize, has, language, t } from '../../i18n/index';
+import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { rageEnchantFactor } from '../../simulation/berserkRage';
 import { MONK_MEDITATE_DAMAGE_FACTOR } from '../../simulation/monkEnergy';
 import { assassinReachBonus, farsightMultiplier, shieldBatteryGain } from '../../talentEffects';
@@ -391,6 +394,21 @@ export const combatResolutionMethods: Record<string, any> = {
 			defender.sleeping = false;
 			//`Hero.defenseSkill()`/`defenseVerb()`: a blow that meets the Combo Parry window is parried (and riposted).
 			if (defender === this.hero && this.comboParryTurns > 0) this.comboParried(attacker);
+			//`Snake.defenseVerb()` (`actors/mobs/Snake.java`, tag `v3.3.8`): every dodge
+			//against a snake feeds the shared dodge counter (`src/journal/pageItems.ts`);
+			//the 2nd visible dodge flashes the surprise-attacks guide page while it is
+			//unread, and every 4th flashes again while the first boss badge is locked.
+			//`boss1` is the catalogue id behind `BOSS_SLAIN_1` (Goo's badge).
+			if (defender.kind === 'snake' && noteSnakeDodge(this.fov.isVisible(defender.x, defender.y), this.badges.unlocked('boss1'))) {
+				flashForDocument('adventurersGuide', GUIDE_SURPRISE_ATKS, {
+					say: (key, level, args) => this.say(t(key, args), level),
+					sayText: (text, level) => this.say(text, level),
+					showStatus: (key) => { if (language().code === 'en') this.showStatus(this.hero, t(key), SPD_STATUS_COLOR.neutral); },
+					interfaceSize: this.interfaceSize,
+					journalKeyName: t('windows.wndkeybindings.journal'),
+					pageTitle: (doc, page) => t(docPageTitleKey(doc, page)),
+				});
+			}
 			this.presentAttackMiss(attacker, subject, object);
 			return false;
 		}

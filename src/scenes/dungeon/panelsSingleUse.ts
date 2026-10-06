@@ -1,4 +1,5 @@
 import { idProgressFor } from './passiveId';
+import { restoreDocuments } from '../../journal/document';
 import { masteredItemsFor } from '../../items/mastery';
 import { metamorphedFor } from '../../items/metamorphosis';
 import { heroTalentDefinitions } from './metamorphScroll';
@@ -360,6 +361,9 @@ export const panelsSingleUseMethods = {
 		this.upgradeScrollDrops = s.upgradeScrollDrops ?? 0;
 		this.trinketCatalystDropped = s.trinketCatalystDropped ?? false;
 		this.cookingHpCount = s.cookingHpCount ?? 0;
+		//`Journal.restore` (`Document.restore`): older saves carry no documents and reopen a
+		//fresh journal on load.
+		restoreDocuments(s.documents);
 		this.blacksmithAlternative = s.blacksmithAlternative ?? this.blacksmithAlternative;
 		this.blacksmithQuestType = s.blacksmithQuestType ?? this.blacksmithQuestType;
 		//A save from before the entry prompt existed and already inside the quest keeps its access.

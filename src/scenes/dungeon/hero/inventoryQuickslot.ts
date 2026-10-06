@@ -36,6 +36,9 @@ import { SPD_STATUS_COLOR } from '../../../ui/spdTheme';
 import { enhancedRingsDuration } from '../../../talentEffects';
 import { SpdRandom } from '../../../spdRng';
 import { entranceRoomContext } from '../../../spdLevelGen/rooms/standard/entranceRoom';
+import { consumeJournalFlash, currentJournalTab, markViewedPagesRead } from '../../../journal/pageItems';
+import { GUIDE_INTRO, docPageBodyKey, docPageTitleKey, isPageFound, isPageRead, readPage } from '../../../journal/document';
+import { showInfoWindow } from '../../../ui/portWindows';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { runState } from '../../../runState';
 import { STARVING } from '../../../simulation/hunger';
@@ -390,10 +393,41 @@ export const inventoryQuickslotMethods = {
 			questObjective: (id) => this.quests.currentStage(id)?.description,
 			itemDisplayName: (id, identified) => this.itemDisplayName(id, identified),
 		});
-		this.journalWindow = createJournalWindow(tabs, () => this.closeJournal());
+		//`MenuPane`'s flashing-page branch (`MenuPane.java`, tag `v3.3.8`): tapping the
+		//flashing journal button shows the flashed page as a story window and reads that
+		//page only - except alchemy flashes, which open the journal index like Java.
+		const flash = consumeJournalFlash();
+		if (flash !== null && flash.doc !== 'alchemyGuide') {
+			showInfoWindow(this.gameWindows, t(docPageTitleKey(flash.doc, flash.page)), t(docPageBodyKey(flash.doc, flash.page)));
+			readPage(flash.doc, flash.page);
+			this.syncGuideTutorial();
+			return;
+		}
+		//A plain open (or an alchemy flash) shows the journal index on the remembered tab
+		//(`WndJournal.last_index`, see `src/journal/`). Viewing marks every found page read
+		//at once - the port shows all bodies, so there is no per-page click for Java's
+		//`readPage`-on-view. Newly-read intro/searching pages complete the cross-run tutorial.
+		markViewedPagesRead();
+		this.syncGuideTutorial();
+		this.journalWindow = createJournalWindow(tabs, () => this.closeJournal(), currentJournalTab());
 		this.journalOpen = true;
 		this.stage.addChild(this.journalWindow);
 		this.positionInterface(Game.current.width, Game.current.height);
+	},
+
+	/** Mirrors newly-read intro/searching pages into the cross-run tutorial seal and ends
+	 *  intro mode once the intro page has been read (`GameScene.endIntro()`'s setting half;
+	 *  the toolbar-restore half has no expression - this port has no intro-mode chrome). */
+	syncGuideTutorial(this: DungeonScene): void {
+		if (isPageRead('adventurersGuide', GUIDE_INTRO)) entranceRoomContext.introMode = false;
+		if (isPageRead('adventurersGuide', GUIDE_INTRO) && !entranceRoomContext.guideIntroRead) {
+			entranceRoomContext.guideIntroRead = true;
+			this.guideProgress.save('guide', { introRead: true, searchingFound: entranceRoomContext.guideSearchingFound });
+		}
+		if (isPageFound('adventurersGuide', 'Searching') && !entranceRoomContext.guideSearchingFound) {
+			entranceRoomContext.guideSearchingFound = true;
+			this.guideProgress.save('guide', { introRead: entranceRoomContext.guideIntroRead, searchingFound: true });
+		}
 	},
 
 	closeJournal(this: DungeonScene): void {

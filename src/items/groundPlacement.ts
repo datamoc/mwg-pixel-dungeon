@@ -3,6 +3,8 @@ import { Cat, type GenItem } from './generator';
 import { groundKindForItem } from './itemKinds';
 import type { GroundItem } from '../combat';
 import { trinketCatalystRollNeeded } from '../simulation/trinkets';
+import { markLoreDropLimited } from '../journal/document';
+import { selectGuideDrop, selectLoreDrop } from '../journal/pageDrops';
 
 type ItemPayload = NonNullable<GroundItem['item']>;
 type Room = Roguelike.Rect;
@@ -36,6 +38,8 @@ export interface GroundPlacementContext {
 	spawnMimic(x: number, y: number, item: ItemPayload): void;
 	spawnGround(kind: string, x: number, y: number, item: ItemPayload, chest?: 'normal' | 'locked' | 'skeleton'): void;
 	placeUpgradeScroll(): void;
+	/** `Level.drop()`'s tall-grass flattening under a dropped heap (mirrors `placeTorch`). */
+	clearDropGrass?(x: number, y: number): void;
 }
 
 /**
@@ -154,5 +158,38 @@ export function placeGroundItems(context: GroundPlacementContext): { upgradeScro
 			break;
 		}
 	}
+	//`RegularLevel.build()`'s guide and lore page drops (`RegularLevel.java`, tag `v3.3.8`):
+	//one guide page at 0/25/50/75/100% for floors 1/2/3/4/5+ (Searching excluded, first
+	//missing first) and, once the whole guide is found, one lore page per region per run,
+	//paced by Java's target-floor formula. Java rolls these on a pushed generator so page
+	//drops never disturb the level stream; the chance roll and in-room cell here are
+	//unseeded `Math.random()` for the same reason (only the room pick itself is the
+	//caller's live draw), and grass under a page heap flattens exactly like `Level.drop()`.
+	//Placed last so no later roll in this pass can observe the extra draws. Boss floors
+	//are separate Level classes in Java and drop no pages.
+	if (!context.isBossDepth) {
+		const guide = selectGuideDrop(context.depth, Math.random());
+		if (guide !== null) placeJournalHeap(context, 'guidepage', guide);
+		const lore = selectLoreDrop(context.depth);
+		if (lore !== null) {
+			markLoreDropLimited(lore.doc);
+			placeJournalHeap(context, 'lorepage', `${lore.doc}:${lore.page}`);
+		}
+	}
 	return { upgradeScrollDrops, trinketCatalystDropped: catalystDropped };
+}
+
+/** Drops one journal page heap; the page rides the payload's `sourceClass` (see `src/journal/`). */
+function placeJournalHeap(context: GroundPlacementContext, kind: 'guidepage' | 'lorepage', page: string): void {
+	for (let attempt = 0; attempt < 100; attempt++) {
+		const room = context.randomSpawnRoom();
+		const at = {
+			x: room.left + Math.floor(Math.random() * (room.right - room.left + 1)),
+			y: room.top + Math.floor(Math.random() * (room.bottom - room.top + 1)),
+		};
+		if (!context.canPlaceFloorItem(at.x, at.y)) continue;
+		context.clearDropGrass?.(at.x, at.y);
+		context.spawnGround(kind, at.x, at.y, { id: kind, quantity: 1, identified: true, sourceClass: page });
+		break;
+	}
 }

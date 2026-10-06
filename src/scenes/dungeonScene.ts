@@ -149,7 +149,9 @@ import { foregroundGrassFrame } from '../spdLevelGen/visualWalls';
 import { Feeling } from '../spdLevelGen/regularPainter';
 import { WallDecorationLayer, WaterEmberLayer, WellRippleLayer } from '../ui/wallDecorations';
 import { runState, LANGUAGE_KEY } from '../runState';
-import { recordRun } from '../rankings';
+import { recordRun, rankings } from '../rankings';
+import { GUIDE_DIEING, GUIDE_INTRO, docPageTitleKey, isPageRead, resetDocuments, type JournalDocId } from '../journal/document';
+import { flashForDocument } from '../journal/pageItems';
 import { isChallengeEnabled } from '../challenges';
 import { HUNGRY, STARVING } from '../simulation/hunger';
 import { CLASS_TALENTS, armorTalentDefinitions, subclassTalentDefinitions, TALENT_TIERS, type TalentDefinition } from '../talents';
@@ -1586,6 +1588,14 @@ export class DungeonScene extends Scene2D {
 		const guide = this.guideProgress.load('guide');
 		entranceRoomContext.guideIntroRead = guide?.state.introRead ?? false;
 		entranceRoomContext.guideSearchingFound = guide?.state.searchingFound ?? false;
+		//A fresh install has no cross-run tutorial record and no past runs, so
+		//`SPDSettings.intro()` reads true and the first floor-1 Guidebook always drops
+		//(`EntranceRoom.java`); `HeroSelectScene` ends intro mode as soon as any ranked run
+		//exists, even mid-first-run-quit, so the record check alone is not enough.
+		entranceRoomContext.introMode = guide === null && rankings().length === 0;
+		//A new run reopens a fresh journal (`Journal` lives in the run bundle); a continued
+		//run restores it from the save afterwards in `loadRun`.
+		resetDocuments();
 		//per-run appearance shuffle, seeded so the seed fully determines the mapping -
 		//every kind is drawn now, inside the seed, so later lookups never touch the RNG
 		const seedText = new URLSearchParams(window.location.search).get('seed') ?? runState.customSeed;
@@ -1640,6 +1650,20 @@ export class DungeonScene extends Scene2D {
 			}),
 			'highlight'
 		);
+		//`GameScene`'s two run-start flashes (`GameScene.java`, tag `v3.3.8`): the intro page
+		//in tutorial mode, the dieing page once a past run exists while it is unread. Java
+		//also hides the toolbar/status and prints move hints around the first; this port has
+		//no intro-mode chrome, so only the flashes carry over (see the coverage row).
+		const sceneFlash = { say: (key: string, level: 'positive', args?: Record<string, string | number>) => this.say(t(key, args), level),
+			sayText: (text: string, level: 'positive') => this.say(text, level),
+			showStatus: (key: string) => { if (language().code === 'en') this.showStatus(this.hero, t(key), SPD_STATUS_COLOR.neutral); },
+			interfaceSize: this.interfaceSize,
+			journalKeyName: t('windows.wndkeybindings.journal'),
+			pageTitle: (doc: JournalDocId, page: string) => t(docPageTitleKey(doc, page)) };
+		if (this.depth === 1 && entranceRoomContext.introMode) flashForDocument('adventurersGuide', GUIDE_INTRO, sceneFlash);
+		else if (!entranceRoomContext.introMode && rankings().length > 0 && !isPageRead('adventurersGuide', GUIDE_DIEING)) {
+			flashForDocument('adventurersGuide', GUIDE_DIEING, sceneFlash);
+		}
 		//A keyboard action means the player has taken manual control - cancel any queued
 		//click-to-travel rather than let it silently resume after an unrelated keypress.
 		//The windows are asked first (MWG 0.8.0's public `WindowStack.handleAction`, item 325):

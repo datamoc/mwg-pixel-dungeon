@@ -2,19 +2,20 @@
 import { Room, DoorType } from '../../room';
 import { PaintLevel, Terrain, fillRoom, fillRoomInset } from '../../paintLevel';
 import { SpdRandom } from '../../../spdRng';
+import { deletePage, isPageFound, isPageRead } from '../../../journal/document';
+import { entranceGuidebookDrops, entranceSearchingDrops } from '../../../journal/pageDrops';
 
-/** Module-level stand-in for `Dungeon.depth`/`Document`/`SPDSettings` state this port doesn't
- *  have as real save-file state - callers set this before invoking `paintEntranceRoom`. Verify
- *  scripts/tests rely on the `false` defaults so the guidebook-placement roll still happens for
- *  their own verification purposes; the live game overrides both flags once at scene creation
- *  from `main.ts`'s `guideProgress` (a small cross-run `SaveSystem`, distinct from any one run's
- *  save) and updates them permanently the first time the corresponding door is actually found -
- *  the real completion signal for `SPDSettings.intro()`/the depth-2 searching page, since this
- *  port has no guidebook-reading interaction of its own. See `PORT_COVERAGE.md`'s "Depth-1/2
- *  entrance-room tutorial seal" row: before this was wired up, both flags stayed `false` forever
- *  in the live game too, resealing every single run instead of only a genuinely new player's
- *  first one. */
-export const entranceRoomContext = { depth: 1, guideIntroRead: false, guideSearchingFound: false, branchSeed: 0n as bigint };
+/** Module-level stand-in for the cross-run tutorial seal (`SPDSettings.intro()` plus the
+ *  persisted read flags): `guideIntroRead`/`guideSearchingFound` stay the permanent,
+ *  cross-run completion the door seal (`regularPainter.ts`), the menu gate and the mining
+ *  tutorial read - they flip once, ever. The Guidebook/Searching *drops* below instead
+ *  follow the live per-run `Document` (`isPageRead(INTRO)` re-drops the book every run
+ *  until the page is read that run, exactly like Java), plus `introMode` for a fresh
+ *  install's forced first book (`SPDSettings.intro()` defaults true). Verify
+ *  scripts/tests rely on the `false` defaults so the placement roll still happens for
+ *  their own verification purposes; the live game sets `introMode` from `guideProgress`
+ *  (a small cross-run `SaveSystem`) once at run start. */
+export const entranceRoomContext = { depth: 1, guideIntroRead: false, guideSearchingFound: false, introMode: true, branchSeed: 0n as bigint };
 
 export function paintEntranceRoom(level: PaintLevel, room: Room): void {
 	fillRoom(level, room, Terrain.WALL);
@@ -47,19 +48,24 @@ export function paintEntranceRoom(level: PaintLevel, room: Room): void {
 	// `guideIntroRead: false`, this module's default - a fresh save) is not. This is a real,
 	// source-confirmed property of the original game, not a porting bug - see PORT_COVERAGE.md.
 	SpdRandom.pushGenerator(); // unseeded - see comment above
-	if (entranceRoomContext.depth === 1 && !entranceRoomContext.guideIntroRead) {
+	//`EntranceRoom.placeEarlyGuidePages`: the floor-1 Guidebook drops until its intro page
+	//is read *that run* (`!isPageRead(INTRO) || intro()`), and is deleted from the journal
+	//on the way out so a regenerated floor 1 drops it again - the cross-run door-seal flags
+	//above stay out of this. The page pipes into the payload (`guidepage|Searching`).
+	if (entranceGuidebookDrops(entranceRoomContext.depth, isPageRead('adventurersGuide', 'Intro'), entranceRoomContext.introMode)) {
 		let pos: number;
 		do {
 			pos = level.pointToCell({ x: Math.floor(room.left + 1 + Math.random() * (room.right - 1 - (room.left + 1))), y: Math.floor(room.top + 1 + Math.random() * (room.bottom - 2 - (room.top + 1))) });
 		} while (pos === entrance || level.findMob(entrance) !== undefined);
 		level.drop('guidebook', pos);
+		deletePage('adventurersGuide', 'Intro');
 	}
-	if (entranceRoomContext.depth === 2 && !entranceRoomContext.guideSearchingFound) {
+	if (entranceSearchingDrops(entranceRoomContext.depth, isPageFound('adventurersGuide', 'Searching'))) {
 		let pos: number;
 		do {
 			pos = level.pointToCell({ x: Math.floor(room.left + 1 + Math.random() * (room.right - 1 - (room.left + 1))), y: Math.floor(room.top + 1 + Math.random() * (room.bottom - 2 - (room.top + 1))) });
 		} while (pos === entrance || level.findMob(entrance) !== undefined);
-		level.drop('guidePageSearching', pos);
+		level.drop('guidepage|Searching', pos);
 	}
 	SpdRandom.popGenerator();
 }

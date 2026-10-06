@@ -17,7 +17,10 @@ import { shatterHasEffect } from '../../items/dropThrow';
 import { lotusLeafCells as computeLotusLeafCells } from '../../simulation/pourAuras';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { combinedStatBonusLevel, ringDef, ringEnergyMultiplier, ringMightBonus, RING_DEFS } from '../../items/ringModifiers';
-import { MOB_KEYS, has, t } from '../../i18n/index';
+import { MOB_KEYS, has, language, t } from '../../i18n/index';
+import { GUIDE_FOOD, docPageTitleKey, isPageRead } from '../../journal/document';
+import { flashForDocument } from '../../journal/pageItems';
+import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { SpdJavaRandom, spdScramble, spdSeedForDepth } from '../../spdRng';
 import { isPortedDepth, miningBranchFloor, portedFloor, toGameTerrain } from '../../spdLevelGen/gameBridge';
 import { CITY_BOTTOM_DOOR, CITY_TOP_DOOR, HALLS_EXIT_CELL } from '../../spdLevelGen/bossLevels';
@@ -176,7 +179,21 @@ export const coreSpawnTilesMethods = {
 		},
 		presentHungerEvent: (event) => {
 			switch (event.type) {
-				case 'hungry': this.say(t('port.log.hungry'), 'warning'); break;
+				case 'hungry':
+					this.say(t('port.log.hungry'), 'warning');
+					//`Hunger.act()`'s first-hungry flash (`actors/buffs/Hunger.java`, tag `v3.3.8`):
+					//the food guide page, while it is unread.
+					if (!isPageRead('adventurersGuide', GUIDE_FOOD)) {
+						flashForDocument('adventurersGuide', GUIDE_FOOD, {
+							say: (key, level, args) => this.say(t(key, args), level),
+							sayText: (text, level) => this.say(text, level),
+							showStatus: (key) => { if (language().code === 'en') this.showStatus(this.hero, t(key), SPD_STATUS_COLOR.neutral); },
+							interfaceSize: this.interfaceSize,
+							journalKeyName: t('windows.wndkeybindings.journal'),
+							pageTitle: (doc, page) => t(docPageTitleKey(doc, page)),
+						});
+					}
+					break;
 				case 'starving': this.say(t('port.log.starving'), 'warning'); break;
 				case 'starvation-damage':
 					this.showDamage(this.hero, event.damage);

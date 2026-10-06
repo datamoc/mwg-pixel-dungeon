@@ -9,6 +9,8 @@ export interface DungeonHudState {
 	place: string;
 	depth: number;
 	keys: { iron: number; golden: number; crystal: number; worn: number };
+	/** A journal page flash is pending (`MenuPane`'s flashing journal button). */
+	journalFlash: boolean;
 }
 
 /** `Icons.DEPTH` (`uvRectBySize(32, 80, 6, 7)`), located in this port's repacked `ui_icons.png` (`tools/scratch/icons-match.mjs`). */
@@ -23,9 +25,10 @@ const TEXT_COLOR = 0xcacfc2;
  *
  * Not ported (`PORT_COVERAGE.md`): the level-feeling variants of the depth icon (only the plain
  * `DEPTH` one), the `challengeIcon` counter, the `DangerIndicator`, the `PickedUpItem` fly-in,
- * the journal button's page-flash, and the version overflow strip (the version is short enough not
+ * and the version overflow strip (the version is short enough not
  * to overflow at the pane's width). The key counter draws this port's key item sprites in place of
- * Java's `KeyDisplay` glyphs.
+ * Java's `KeyDisplay` glyphs. The journal button's page-flash is a steady gold highlight while
+ * a page flash is pending (R132) rather than Java's alpha blink.
  */
 export class DungeonHud extends Container {
 	static readonly WIDTH = 31;
@@ -118,6 +121,9 @@ export class DungeonHud extends Container {
 		const carried: [number, number][] = [[55, state.keys.crystal], [56, state.keys.golden], [57, state.keys.iron], [76, state.keys.worn]];
 		const first = carried.find(([, count]) => count > 0);
 		this.journalIcon.visible = !first;
+		//The pending-flash highlight stands in for Java's alpha blink on the journal button
+		//(`MenuPane.flashForPage`): a steady gold tint while a page flash waits to be tapped.
+		this.journalBg.tint = state.journalFlash ? 0xffe28a : 0xffffff;
 		if (!first) return;
 		//`JournalButton.updateKeyDisplay()`: the button darkens a little per carried key, up to six.
 		const total = state.keys.iron + state.keys.golden + state.keys.crystal + state.keys.worn;

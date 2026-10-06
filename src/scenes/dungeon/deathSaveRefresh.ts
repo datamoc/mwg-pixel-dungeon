@@ -1,6 +1,8 @@
 import { idProgressFor } from './passiveId';
 import { dropMimicExtras } from './ebonyMimic';
 import { exoticConsumableChance } from '../../simulation/trinkets';
+import { storeDocuments } from '../../journal/document';
+import { hasJournalFlash } from '../../journal/pageItems';
 import { Char } from '../../simulation/charState';
 import { trinketLevelOf } from './trinkets';
 import { visualGrid } from '../../settings';
@@ -1449,6 +1451,7 @@ export const deathSaveRefreshMethods = {
 				crystal: keyOfDepth('crystalKey'),
 				worn: keyOfDepth('wornKey'),
 			},
+			journalFlash: hasJournalFlash(),
 		});
 		this.refreshInventoryPanel();
 		this.refreshTalentPanel();
@@ -1651,6 +1654,8 @@ export const deathSaveRefreshMethods = {
 			upgradeScrollDrops: this.upgradeScrollDrops,
 			trinketCatalystDropped: this.trinketCatalystDropped,
 			cookingHpCount: this.cookingHpCount,
+			//`Journal.store`: the found pages plus the run-scoped lore-drop limiter.
+			documents: storeDocuments(),
 			blacksmithAlternative: this.blacksmithAlternative,
 			blacksmithQuestType: this.blacksmithQuestType,
 			blacksmithQuestStarted: this.blacksmithQuestStarted,

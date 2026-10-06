@@ -16,6 +16,7 @@ import { type FloorState } from '../floorState';
 import { FLOOR, GRASS, HIGH_GRASS, WATERSKIN_MAX, type GroundItemKind, type TrapKind } from '../../dungeonConstants';
 import { REGION_GRASS, patchGenerate } from '../../genericDungeon';
 import { type BuffId, type Creature, type GroundItem } from '../../combat';
+import { type StoredDocuments } from '../../journal/document';
 import { type MonsterId } from '../../monsters';
 //`Level.Feeling`'s own ordinals, for the handful of rules that branch on the floor's feeling -
 //	rampleHighGrass`'s GRASS-feeling dew halving is the newest of them.
@@ -555,6 +556,9 @@ export interface SaveShape {
 	trinketCatalystDropped?: boolean;
 	/** Java Dungeon.LimitedDrops.COOKING_HP count, persisted for SeedToPotion's healing reroll. */
 	cookingHpCount?: number;
+	/** `journal/Document`'s found pages plus the run-scoped lore-drop limiter (`Journal.store`).
+	 *  Absent on older saves, which restore a fresh journal on load. */
+	documents?: StoredDocuments;
 	bag: { id: string; quantity: number; instanceId?: string; identified?: boolean; level?: number; tier?: number; wealthDropTier?: 1 | 2 | 3 | 4; sourceClass?: string; sandBags?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; curseInfusionBonus?: boolean; ghostWeapon?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; ghostArmor?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; returnDepth?: number; returnBranch?: number; returnPos?: number; returnX?: number; returnY?: number;
 		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; hardened?: boolean; wandCur?: number; wandPartial?: number; wandMax?: number; imbuedElement?: 'fire' | 'frost' | 'shock' | 'chaos' }[];
 	/** MWG actor inventory save; `bag` remains for loading pre-migration slots. */

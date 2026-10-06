@@ -16,11 +16,12 @@ export interface JournalTab {
  * that showing one paragraph at a time keeps the window usable on phone-sized
  * canvases while still exposing the complete translated text.
  */
-export function createJournalWindow(tabs: JournalTab[], onClose: () => void): Window {
+export function createJournalWindow(tabs: JournalTab[], onClose: () => void, initialTab = 0): Window {
 	const width = 280;
 	const height = 238;
 	const window = new Window({ width, height, title: t('port.ui.journalnotes'), anchor: 'center', blocker: true });
-	let tabIndex = 0;
+	//`WndJournal.last_index`: a page pickup points the journal at its tab (see `src/journal/`).
+	let tabIndex = initialTab >= 0 && initialTab < tabs.length ? initialTab : 0;
 	let pageIndex = 0;
 	let paragraphIndex = 0;
 	const tabButtons: Button[] = [];

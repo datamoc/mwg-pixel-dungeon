@@ -288,6 +288,18 @@ export function sourceInventoryItem(id: string, sourceClass: string | undefined,
 	if (concrete === 'CeremonialCandle' || lower === 'ceremonialcandle') return { id: 'candle', quantity: 1, identified: true, sourceClass: 'CeremonialCandle' };
 	//`Embers` (quest type 2 turn-in fetch) - always identified, like `CorpseDust` below.
 	if (concrete === 'Embers' || lower === 'embers') return { id: 'embers', quantity: 1, identified: true, sourceClass: 'Embers' };
+	//Journal heaps (`items/journal/*.java`, tag `v3.3.8`): the page rides the `kind|page`
+	//pipe as `sourceClass` (lore pages encode `DOC:page`), always identified like every
+	//other quest/journal prop here. Keyed on the ground kind - `concrete` is the page,
+	//not the family. The pickup consumes the heap via the Document model instead of
+	//bagging it (see `src/journal/pageItems.ts`).
+	const paintKind = id.split('|', 1)[0]!.toLowerCase();
+	if (paintKind === 'guidebook') return { id: 'guidebook', quantity: 1, identified: true, sourceClass: concrete };
+	if (paintKind === 'guidepage' || paintKind === 'guidepagesearching') {
+		return { id: 'guidepage', quantity: 1, identified: true, sourceClass: sourceClass ?? (paintKind === 'guidepagesearching' ? 'Searching' : undefined) };
+	}
+	if (paintKind === 'alchemypage') return { id: 'alchemypage', quantity: 1, identified: true, sourceClass };
+	if (paintKind === 'lorepage') return { id: 'lorepage', quantity: 1, identified: true, sourceClass };
 	//CorpseDust arrives cursed (`CorpseDust.cursed = true` in its initializer) - the
 	//wraith-spawning curse itself needs a Wraith mob that doesn't exist yet, but the
 	//flag rides the item honestly until then (and blocks nothing: only equipped gear

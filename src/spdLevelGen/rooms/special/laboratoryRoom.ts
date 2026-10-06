@@ -3,21 +3,16 @@
  *  terrain/heap-occupancy state this port tracks). `EnergyCrystal().random()`'s own variant roll
  *  and `prize()`'s `Generator.random()` internals are Generator-subsystem-internal - skipped
  *  now real: `new EnergyCrystal().random()`'s `IntRange(4,6)`, `prize()`'s findPrizeItem
- *  short-circuit plus its `oneOf(POTION, STONE)` draw, and the single alchemy-guide page drop
- *  with its own position-retry loop. (The page *selection* has no RNG in Java - pure
- *  journal-state bookkeeping) - not modeled, since this port has no journal system; costs
- *  nothing either way (see PORT_COVERAGE.md). */
+ *  short-circuit plus its `oneOf(POTION, STONE)` draw, and the alchemy-guide page drops
+ *  with their own position-retry loops. (The page *selection* has no RNG in Java - pure
+ *  journal-state bookkeeping - so the live `Document` count and first-missing order drive
+ *  it directly; see `src/journal/`.) */
 import { Room, DoorType } from '../../room';
 import { PaintLevel, Terrain, fillRoom, fillRoomInset, set } from '../../paintLevel';
 import { SpdRandom } from '../../../spdRng';
 import { Cat, generatedGroundKind, oneOfCategories, randomCategory } from '../../../items/generator';
-
-/**
- * `Document.ALCHEMY_GUIDE`'s page count: 10 (5 "given in sewers" + 5 "given in prison", see
- * `Document.java`'s static initializer). All start NOT_FOUND on a fresh install and only the
- * player reading one flips it, so from level generation's point of view this is a constant.
- */
-const ALCHEMY_GUIDE_PAGES = 10;
+import { isPageFound, pageNames } from '../../../journal/document';
+import { countLabPages } from '../../../journal/pageDrops';
 
 export function paintLaboratoryRoom(level: PaintLevel, room: Room, depth: number): void {
 	fillRoom(level, room, Terrain.WALL);
@@ -69,18 +64,20 @@ export function paintLaboratoryRoom(level: PaintLevel, room: Room, depth: number
 	// **2 from depth 5 on**, and each page drop runs its own position-retry loop (two `IntRange`
 	// draws per attempt). The missing second page was exactly the 2-draw gap that desynced every
 	// Prison Laboratory floor. The page *selection* (`missingPages.remove(0)`) consumes no RNG.
-	const missingPages = ALCHEMY_GUIDE_PAGES;
-	const chapter = 1 + Math.floor(depth / 5);
-	const chapterTarget = missingPages <= 5 ? 2 : 1;
-	if (missingPages > 0 && chapter >= chapterTarget) {
-		const pagesToDrop = Math.min(missingPages, (chapter - chapterTarget) + 1);
-		for (let i = 0; i < pagesToDrop; i++) {
-			let pagePos: number;
-			do {
-				pagePos = level.pointToCell(room.random());
-			} while (level.map[pagePos] !== Terrain.EMPTY_SP || level.findHeap(pagePos) !== undefined);
-			level.drop('alchemyPage', pagePos);
-		}
+	//`Document.ALCHEMY_GUIDE`'s live unfound list (10 on a fresh journal: 5 "given in
+	//sewers" + 5 "given in prison", see `Document.java`'s static initializer). Dropping a
+	//page never marks it found, so mid-run this only shrinks as the player reads pages.
+	//Each drop pipes its first-missing page (`alchemypage|Bombs`) into the payload.
+	const missing = pageNames('alchemyGuide').filter((page) => !isPageFound('alchemyGuide', page));
+	//The chapter/count rule below is `countLabPages` (`src/journal/pageDrops.ts`),
+	//pinned by `test:journal` - the room only runs the position-retry loop per page.
+	const pagesToDrop = countLabPages(depth, missing.length);
+	for (let i = 0; i < pagesToDrop; i++) {
+		let pagePos: number;
+		do {
+			pagePos = level.pointToCell(room.random());
+		} while (level.map[pagePos] !== Terrain.EMPTY_SP || level.findHeap(pagePos) !== undefined);
+		level.drop(`alchemypage|${missing[i]}`, pagePos);
 	}
 
 	entrance.set(DoorType.LOCKED);

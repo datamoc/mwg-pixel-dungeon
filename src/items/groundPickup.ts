@@ -3,6 +3,8 @@ import type { GroundItem } from '../combat';
 import { type BagPickupStack } from './bags';
 import { missileStackFields } from './missiles';
 import { mwlItemEffectValue } from '../mwlContent';
+import { GUIDE_ALCHEMY, GUIDE_IDING, docPageTitleKey, isPageRead } from '../journal/document';
+import { flashForDocument, isJournalGroundKind, pickupGuidebook, pickupJournalPage, resolveJournalPage, type JournalFx } from '../journal/pageItems';
 
 type ItemPayload = NonNullable<GroundItem['item']>;
 type GroundKind = GroundItem['kind'];
@@ -79,6 +81,11 @@ export interface GroundPickupContext {
 	showSupportPrompt?(): void;
 	/** `KeyReplacementTracker.process*LockOpened` for a real key's chest. */
 	realKeyLockOpened?(kind: 'golden' | 'crystal'): void;
+	/** SPD message lookup for journal keys (the scene's `t`); absent in node harnesses,
+	 *  where the raw key stands in - journal heaps never appear in their fixtures. */
+	translate?(key: string, args?: Record<string, string | number>): string;
+	/** `SPDSettings.interfaceSize()`: 0 small, 1 large - the mobile/desktop tutorial. */
+	interfaceSize?: 0 | 1;
 	addSimpleGroundKind(kind: GroundKind): void;
 	messages: {
 		crystalChestLocked: string;
@@ -184,6 +191,18 @@ export function pickupGroundItem(context: GroundPickupContext): void {
 		context.removeGround();
 		return;
 	}
+	//Journal heaps (`items/journal/*.java`, tag `v3.3.8`): the Guidebook and the page
+	//families resolve through the Document model and never enter the bag - Java's
+	//`pickUpJournal` only plays the heap animation. A heap whose family is already
+	//complete (a stale page-less legacy heap) is consumed silently all the same.
+	if (isJournalGroundKind(item.kind)) {
+		const ref = resolveJournalPage(item.kind, item.item?.sourceClass);
+		const fx = journalFx(context);
+		if (ref?.kind === 'guidebook') pickupGuidebook(fx);
+		else if (ref !== null) pickupJournalPage(ref, fx);
+		else { context.playSound(item.kind); context.removeGround(); }
+		return;
+	}
 	// Equipment stacks resolve inside their callbacks (upgrade-in-place vs stash), so those
 	// gate themselves and report back through pickupEquipment; every other stack is known
 	// here and gates before sound and ground removal. A failed collect is silent in Java -
@@ -198,6 +217,11 @@ export function pickupGroundItem(context: GroundPickupContext): void {
 		: item.kind === 'scroll' ? Random.chance(0.25) ? 'scrollUpgrade' : 'scrollIdentify' : item.kind;
 	const incoming = incomingPickupStack(context, item, groundId);
 	if (incoming !== null && !context.bagFitsPickup(incoming)) return;
+	//`TrinketCatalyst.doPickUp()`: a collected catalyst flashes the alchemy guide page
+	//while it is unread - placed past the bag gate so a refused pickup stays silent.
+	if (item.kind === 'trinketCatalyst' && !isPageRead('adventurersGuide', GUIDE_ALCHEMY)) {
+		flashForDocument('adventurersGuide', GUIDE_ALCHEMY, journalFx(context));
+	}
 	context.playSound(item.kind);
 	context.removeGround();
 	if (item.item?.id === 'sandBag') return context.addSand(item.item);
@@ -224,9 +248,32 @@ export function pickupGroundItem(context: GroundPickupContext): void {
 /** Equipment stacks resolve inside their callbacks (upgrade-in-place vs stash), so a
  *  failed gate stays silent with the heap kept; success keeps the old sound + removal. */
 function pickupEquipment(context: GroundPickupContext, kind: GroundKind, pick: () => boolean): void {
+	//`EquipableItem.doPickUp()`: collecting unidentified gear flashes the identifying page
+	//while it is unread. The payload carries the pre-pickup state Java's `isIdentified()`
+	//reads; kind-only heaps (concrete armor/weapon rewards) skip the flash.
+	const unidentified = context.item.item?.identified === false;
 	if (!pick()) return;
 	context.playSound(kind);
 	context.removeGround();
+	if (unidentified && !isPageRead('adventurersGuide', GUIDE_IDING)) {
+		flashForDocument('adventurersGuide', GUIDE_IDING, journalFx(context));
+	}
+}
+
+/** Builds the journal effects from the pickup context (see `src/journal/pageItems.ts`). */
+function journalFx(context: GroundPickupContext): JournalFx {
+	const translate = context.translate ?? ((key: string) => key);
+	return {
+		say: (key, level, args) => context.say(translate(key, args), level),
+		sayText: (text, level) => context.say(text, level),
+		showStatus: (key) => context.showStatus(translate(key)),
+		playItemSound: () => context.playSound(context.item.kind),
+		removeGround: () => context.removeGround(),
+		interfaceSize: context.interfaceSize ?? 1,
+		journalKeyName: translate('windows.wndkeybindings.journal'),
+		guidebookLine: translate('actors.hero.hero.you_now_have', { '0': context.itemName('guidebook', true) }),
+		pageTitle: (doc, page) => translate(docPageTitleKey(doc, page)),
+	};
 }
 
 /** The bag stack an id-known heap will add, or null when the heap touches no bag stack
