@@ -5,6 +5,7 @@ import { TILE, WATER } from '../../../dungeonConstants';
 import { runState } from '../../../runState';
 import { cureHeroBuffs } from '../../../items/potionEffects';
 import { isUndeadOrDemonic } from '../../../monsters';
+import { Char } from '../../../simulation/charState';
 
 /** The thirteen tipped-dart on-hit effects (`items/weapon/missiles/darts/*.java`,
  * tag `v3.3.8`) - moved verbatim from `inventoryQuickslot.ts` as the file-size
@@ -31,7 +32,7 @@ export const tippedDartEffectsMethods = {
 				if (other === mainTarget || other.hp <= 0) continue;
 				const steps = distances[this.level.index(other.x, other.y)] ?? -1;
 				if (steps < 0 || steps > 3) continue;
-				const sameSide = other.isHero === true || other.isAlly === true;
+				const sameSide = !Char.isFoe(other);
 				const spared = seed === 'starflower' || seed === 'swiftthistle' || seed === 'mageroyal' ? other.isHero === true
 					: seed === 'sungrass' ? !(other.isAlly === true && other.isHero !== true)
 					: sameSide;
@@ -157,7 +158,7 @@ export const tippedDartEffectsMethods = {
 				//`seesHero = false` stays: Java resets a hunting/fleeing mob to
 				//wandering with a fresh beckon and a `showLost` mark, and losing the
 				//hero is this port's standing stand-in for that reset.
-				if (target.isAlly === true || target.isHero === true) {
+				if (!Char.isFoe(target)) {
 					for (const id of NEGATIVE_BUFFS) delete target.buffs[id];
 					this.sprite(target);
 					reigniteBuff(target, 'cleanseImmunity', 10);
@@ -173,7 +174,7 @@ export const tippedDartEffectsMethods = {
 				//dealt cripple 3 to everyone and never granted the buff at all.
 				//(`processingChargedShot`'s self-hit refusal has no expression - no
 				//Crossbow charged-shot system exists here.)
-				if (target.isAlly === true || target.isHero === true) addBuff(target, 'adrenalineSurge', 10);
+				if (!Char.isFoe(target)) addBuff(target, 'adrenalineSurge', 10);
 				else addBuff(target, 'cripple', 5);
 				break;
 				default:
