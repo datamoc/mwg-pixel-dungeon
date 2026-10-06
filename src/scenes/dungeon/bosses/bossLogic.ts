@@ -118,7 +118,7 @@ export const bossLogicMethods = {
 		if (!occupant || occupant === tengu || occupant.hp <= 0) return;
 		//Java fouls the hero on the cone cell even when fire-immune (the foul sits
 		//outside the `!isImmune(Fire)` burn guard), so foul before the immunity return.
-		if (occupant.isHero) {
+		if (Char.isHero(occupant)) {
 			//Java pairs the badge foul with `Statistics.bossScores[1] -= 100` when the hero
 			//takes the cone fire (`Tengu.java` FireAbility blob, tag `v3.3.8`).
 			this.foulBossChallenge();
@@ -171,6 +171,10 @@ export const bossLogicMethods = {
 				: [[0, 0], [0, -1], [-1, 0], [1, 0], [0, 1]];
 			for (const [dx, dy] of offsets) {
 				const target = this.creatureAt(shocker.x + dx, shocker.y + dy);
+				//Divergence (deliberate, behavior review pending): Java's `ShockerBlob.evolve()`
+				//zaps every char but Tengu (`ch != null && !(ch instanceof Tengu)`, `Tengu.java`,
+				//tag `v3.3.8`) - NPCs included. The port spares NPCs (same unmodeled NPC
+				//debuff plumbing as the caustic-brew spare).
 				if (!target || target === tengu || target.isNPC || target.hp <= 0) continue;
 				//`Sheep.damage()` is a no-op (tag `v3.3.8`) - see the blob seam.
 				if (target.allyKind === 'sheep') continue;
@@ -181,7 +185,7 @@ export const bossLogicMethods = {
 //`ShockerAbility`'s pulse fouls the bosses challenge when it strikes the
 				//hero, with `Statistics.bossScores[1] -= 100` beside it (`Tengu.java`,
 				//tag `v3.3.8`).
-				if (target.isHero) {
+				if (Char.isHero(target)) {
 					this.foulBossChallenge();
 					addBossScore(this, 1, -100);
 				}
@@ -466,13 +470,13 @@ export const bossLogicMethods = {
 			if (target.hp <= 0 || target.flying || target.kind === 'dm300') continue;
 			if (!this.cavesBossEnergyCells.has(this.level.index(target.x, target.y))) continue;
 			//`CavesBossLevel.PylonEnergy.evolve()` prolongs the tracker onto mob victims.
-			if (!target.isHero) this.markHazardMob(target);
+		if (!Char.isHero(target)) this.markHazardMob(target);
 			const damage = Random.normalRange(6, 12);
 			//`PylonEnergy.evolve()` -> `ch.damage(dmg, this)`: shared dispatch; `deferKill` keeps the
 			//tail `kill` (and its `trap`/`foe` cause split) below, so the hero cannot die twice.
 			const hpBefore = target.hp;
-			this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: target.isHero ? 'trap' : 'foe', skipAura: true, deferKill: true });
-			if (target.isHero) {
+			this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: Char.isHero(target) ? 'trap' : 'foe', skipAura: true, deferKill: true });
+			if (Char.isHero(target)) {
 				//`CavesBossLevel.PylonEnergy.evolve()`: the hero half fouls the bosses
 				//challenge (the field runs off active pylons - Java's `energySourceSprite
 				//instanceof PylonSprite` supercharged window) and scores -200
@@ -482,8 +486,8 @@ export const bossLogicMethods = {
 				this.say(t('port.log.affliction', { damage: hpBefore - target.hp }), 'negative');
 			}
 			if (target.hp <= 0) {
-				this.kill(target, target.isHero ? 'trap' : 'foe');
-				if (target.isHero) return true;
+				this.kill(target, Char.isHero(target) ? 'trap' : 'foe');
+				if (Char.isHero(target)) return true;
 			}
 		}
 		return false;
@@ -707,7 +711,7 @@ export const bossLogicMethods = {
 				const target = this.creatureAt(cell.x, cell.y);
 				if (!target || target.hp <= 0 || target.kind === 'dm300') continue;
 				let dmg = Random.normalRange(challenge ? 10 : 6, challenge ? 20 : 12);
-				if (target.isHero) {
+				if (Char.isHero(target)) {
 					//`FallingRockBuff.affectChar` -> `ch.damage(dmg, this)`: shared dispatch, hero branch
 					//(absorb, HP write, floater, fatal `kill`), `onHeroDeath` printing the real kill line.
 					if (this.applyCharacterDamage(this.hero, dmg, {
@@ -1212,7 +1216,7 @@ if (monster.hp <= 0) {
 		for (const target of affected) {
 			//`YogDzewa.act()`: a hero caught in the beam's path scores -500 the moment
 			//it is caught, before the hit roll (`YogDzewa.java`, tag `v3.3.8`).
-			if (target.isHero) addBossScore(this, 4, -500);
+			if (Char.isHero(target)) addBossScore(this, 4, -500);
 			if (!rollHit(yog, target, true)) continue;
 			//No armor: `YogDzewa`'s beam calls `ch.damage(Random.NormalIntRange(20, 30), new
 			//Eye.DeathGaze())` directly (30-50 under Stronger Bosses), and `Char.damage()`
@@ -1581,7 +1585,7 @@ if (monster.hp <= 0) {
 		//`isLargeCreature` includes the rusted Yog fist subtype. The scroll's own
 		//`teleportPreferringUnseen` room preference remains outside this shared draw.
 		const cells: TeleportCell[] = [];
-		const large = !!exclude && !exclude.isHero && isLargeCreature(exclude.kind, exclude.yogFistType);
+		const large = !!exclude && !Char.isHero(exclude) && isLargeCreature(exclude.kind, exclude.yogFistType);
 		for (let y = 1; y < this.level.height - 1; y++) {
 			for (let x = 1; x < this.level.width - 1; x++) {
 				cells.push({
@@ -1614,16 +1618,16 @@ if (monster.hp <= 0) {
 		if (creature.buffs['roots']) {
 			//`Hero.java` 1770-1772 (`getCloser`): the hero's own rooted refusal shakes; a rooted
 			//*monster* refuses silently in Java too (`Char.move` just returns), so this is hero-only.
-			if (creature.isHero) this.shakeScreen(1, 1);
+			if (Char.isHero(creature)) this.shakeScreen(1, 1);
 			return;
 		}
 		// Java mobs treat CHASM as solid for pathing even though the hero can enter it
 		// and fall. The coarse terrain kind is open for FOV/hero collision, so enforce
 		// the mob-specific rule at the final movement boundary.
-		if (!creature.isHero && !creature.flying && this.isChasmCell(to.x, to.y)) return;
+		if (!Char.isHero(creature) && !creature.flying && this.isChasmCell(to.x, to.y)) return;
 		const moved = creature.x !== to.x || creature.y !== to.y;
 		faceCharacter(this.sprite(creature), creature.x, to.x);
-		if (creature.isHero) runState.audio.cue('step', 0.32);
+		if (Char.isHero(creature)) runState.audio.cue('step', 0.32);
 		creature.x = to.x;
 		creature.y = to.y;
 		//`Level.occupyCell()` (tag v3.3.8): whoever ends a move on a shut `DOOR` cell - hero, mob,
@@ -1686,7 +1690,7 @@ if (monster.hp <= 0) {
 		//came from nowhere). Only skip when the creature's position no longer matches `to`.
 		if (moved && this.triggerMobPlantAt(creature) && (creature.x !== to.x || creature.y !== to.y)) return;
 		if (this.level.get(to.x, to.y) === WATER) this.waterSurface?.ripple(to.x, to.y);
-		if (creature.isHero) {
+		if (Char.isHero(creature)) {
 			const heal = rejuvenatingStepHeal(this.level.get(to.x, to.y), GRASS, this.hero.hp, this.hero.maxHp, this.talentRank('rejuvenating_steps'));
 			if (heal > 0) { this.hero.hp += heal; this.showHeal(this.hero, heal); }
 		}

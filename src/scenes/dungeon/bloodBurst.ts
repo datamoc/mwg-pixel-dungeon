@@ -1,4 +1,5 @@
 import type { Creature } from '../../combat';
+import { Char } from '../../simulation/charState';
 import { bleedsOnHit, bloodBurstCount, bloodColor } from '../../simulation/bloodSplash';
 import { spawnSplash } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
@@ -31,7 +32,7 @@ export function spawnBleedSplash(scene: DungeonScene, creature: Creature): void 
 	const dmg = creature.bleedTick;
 	delete creature.bleedTick;
 	if (!dmg || dmg <= 0 || creature.maxHp <= 0) return;
-	if (!creature.isHero && !scene.fov.isVisible(creature.x, creature.y)) return;
+	if (!Char.isHero(creature) && !scene.fov.isVisible(creature.x, creature.y)) return;
 	const n = Math.min(Math.trunc(10 * dmg / creature.maxHp), 10);
 	if (n <= 0) return;
 	spawnSplash(scene.effectLayer, scene.effectBursts, creature.x + 0.5, creature.y + 0.5, -Math.PI / 2, Math.PI / 6, bloodColor(creature.kind, creature.elementalType), n);
