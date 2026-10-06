@@ -85,7 +85,7 @@ export const clericSpellFlowsMethods = {
 		this.screenFlash = { color: 0xffffff, timeLeft: 0.3, duration: 0.3 };
 		const base = judgementDamageBase(rank, this.ascendedSpellCasts);
 		for (const victim of this.creatures) {
-			if (victim.isHero || victim.isAlly || victim.hp <= 0 || !this.fov.isVisible(victim.x, victim.y)) continue;
+			if (!Char.isFoe(victim) || victim.hp <= 0 || !this.fov.isVisible(victim.x, victim.y)) continue;
 			//Java calls Char.damage() here; preserve Judgement's normal-range roll and
 			//let the shared dispatcher apply Doom, defender overrides, shields and death.
 			const rawDamage = Random.normalRange(base, base * 2);

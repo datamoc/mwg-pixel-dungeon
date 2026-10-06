@@ -107,7 +107,8 @@ export class Char {
 	 * an ally. Neutrals/NPCs read as foes here - none of the sharing rules excludes
 	 * them; the stricter enemy set is `isFoe && !isNPC` (see `isMob`, which folds
 	 * that third flag in, and `elementalStrikeAbility.ts`' own `foeInCone`/`foeIsEnemy`
-	 * split). Family: aggression same-alignment, elemental cone, ratsistance gate
+	 * split). Family: aggression same-alignment, elemental cone, ratsistance gate,
+	 * ooze, warding local, eye beam, terror/judgement hero-side skips (as `!isFoe`)
 	 * (the unstable-spell census adds the NPC flag too, so it reads `isMob`). */
 	static isFoe(state: Readonly<{ isHero?: boolean; isAlly?: boolean }>): boolean {
 		return !state.isHero && !state.isAlly;

@@ -191,6 +191,10 @@ export function verifyCharState(require, check) {
 		assert.ok(!/NEGATIVE_BUFFS/.test(quick), 'no raw set path in inventoryQuickslot');
 		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
 		assert.ok(/const debuffed = Char\.hasAnyNegativeBuff\(monster\.buffs\);/.test(hazards), 'wake check shares the Char query');
+		const scroll = readFileSync(new URL('../src/items/scrollEffects.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(!Char\.isFoe\(creature\) \|\| !fov\.isVisible\(creature\.x, creature\.y\)\) continue;/.test(scroll), 'terror skip shares !isFoe');
+		const prayer = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(!Char\.isFoe\(victim\) \|\| victim\.hp <= 0/.test(prayer), 'judgement skip shares !isFoe');
 		assert.ok(/\.filter\(\(c\) => Char\.isMob\(c\) && c\.kind !== 'crystalSpire'/.test(hazards), 'ally hostiles share isMob');
 		assert.ok(/if \(!Char\.isMob\(mob\)\) continue;/.test(hazards), 'ascension beckon shares isMob');
 		assert.ok(/if \(!Char\.isMob\(c\) \|\| c\.hp <= 0\) continue;/.test(hazards), 'vulnerable targeting shares isMob');

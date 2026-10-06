@@ -160,7 +160,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 		//sight (the monster turn and `fear.ts`).
 		context.flare?.(0xff0000);
 		for (const creature of creatures) {
-			if (creature.isHero || creature.isAlly || !fov.isVisible(creature.x, creature.y)) continue;
+			if (!Char.isFoe(creature) || !fov.isVisible(creature.x, creature.y)) continue;
 			addBuff(creature, buffBlocked(creature, 'dread') ? 'terror' : 'dread');
 		}
 		return true;
