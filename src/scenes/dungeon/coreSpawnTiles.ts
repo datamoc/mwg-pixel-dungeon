@@ -353,7 +353,7 @@ export const coreSpawnTilesMethods = {
 			hp: MWL_HERO_BASE_STATS.hp,
 			maxHp: MWL_HERO_BASE_STATS.maxHp,
 			accuracy: this.heroStats.get('accuracy'),
-			evasion: this.heroStats.get('evasion') + (this.heroClass === 'rogue' ? 3 : 0),
+			evasion: this.heroStats.get('evasion'), //no Rogue bonus: `Hero.java` (v3.3.8) has `defenseSkill = 5 + level` for every class (R130)
 			damage: def.damage,
 			armor: [0, 2],
 			isHero: true,
@@ -396,12 +396,15 @@ export const coreSpawnTilesMethods = {
 		//One shared definition (`simulation/heroSkills.ts`, pinned against the real Java by `--stage gear`) for both places this
 		//method sets `hero.evasion`; before 2026-10-06 the result stayed a float (Java rounds it before `Random.Float(defenseSkill)`),
 		//the stance tripled the armor-adjusted value instead of the base, and the ring branch below dropped the augment term.
-		const armorEvasion = (extraAfterRound = 0): number => heroDefenseSkill({
-			evasion: this.heroStats.get('evasion') * (this.defensiveStanceTurns > 0 ? 3 : 1),
+		//`Talent.LiquidAgilEVATracker` (`Hero.defenseSkill()`): x3 at one point, applied to the base skill after the ring
+		//multiplier and before the stance and the armor (two points return INFINITE_EVASION, set below). R130 2026-10-06:
+		//this used to multiply the finished, armor-adjusted value by 4, which Java never does.
+		const armorEvasion = (): number => heroDefenseSkill({
+			evasion: this.heroStats.get('evasion') * (this.healingEvasionTurns > 0 && this.talentRank('restored_agility') === 1 ? 3 : 1) * (this.defensiveStanceTurns > 0 ? 3 : 1),
 			armorEncumbrance: heroArmorEncumbrance(this),
 			momentumBonus: this.momentumEvasionBonus(),
 			augmentTerm: armorAugmentEvasionTerm(this.armorAugment, this.degradedLevel(this.effectiveArmorLevel())),
-		}) + extraAfterRound;
+		});
 		this.hero.evasion = armorEvasion();
 		//Guard (`Hero.defenseSkill`, tag `v3.3.8`): infinite evasion while the tracker
 		//runs - every incoming attack misses, not just the first. The old one-negated-
@@ -409,7 +412,7 @@ export const coreSpawnTilesMethods = {
 		if (this.guardTurns > 0) this.hero.evasion = 1000000;
 		//`Combo.ParryTracker` (`Hero.defenseSkill`): infinite evasion while the Parry window is up.
 		if (this.comboParryTurns > 0) this.hero.evasion = 1000000;
-		if (this.healingEvasionTurns > 0) this.hero.evasion = this.talentRank('restored_agility') >= 2 ? 1000000 : this.hero.evasion * 4;
+		if (this.healingEvasionTurns > 0 && this.talentRank('restored_agility') >= 2) this.hero.evasion = 1000000;
 		applyTrinketStats(this);
 		//Strongman and dynamic STR were resolved above before Momentum's Evasive Armor bonus.
 		//MeleeWeapon: min = tier+lvl, max = 5*(tier+1)+lvl*(tier+1). Tier affects scaling:
@@ -512,9 +515,9 @@ export const coreSpawnTilesMethods = {
 			if (relevantStats.size > 0) {
 				// Rebuild every cached evasion term after ring modifiers. The previous assignment
 				// dropped Momentum, stance, guard, and healing bonuses whenever a ring affected stats.
-				this.hero.evasion = armorEvasion(this.heroClass === 'rogue' ? 3 : 0);
+				this.hero.evasion = armorEvasion();
 				if (this.guardTurns > 0) this.hero.evasion = 1000000;
-				if (this.healingEvasionTurns > 0) this.hero.evasion = this.talentRank('restored_agility') >= 2 ? 1000000 : this.hero.evasion * 4;
+				if (this.healingEvasionTurns > 0 && this.talentRank('restored_agility') >= 2) this.hero.evasion = 1000000;
 			}
 		}
 		//`Weapon.accuracyFactor(this, target)`: while the cursed weapon's own
@@ -527,7 +530,8 @@ export const coreSpawnTilesMethods = {
 		this.hero.accuracy = this.weaponAffix === 'wayward' && this.hero.buffs['wayward'] !== undefined
 			? Math.max(1, Math.round(this.heroStats.get('accuracy') / 5))
 			: this.heroStats.get('accuracy');
-		if (subclass === 'freerunner' && !this.creatures.some((c) => !c.isHero && !c.isNPC && Roguelike.chebyshevDistance(this.hero, c) <= 1)) { this.hero.evasion += 2; }
+		//No flat Freerunner evasion here (R130): Java's Freerunner evasion is `Momentum.evasionBonus()`, already folded
+		//into `armorEvasion()` through `momentumEvasionBonus()`; `Hero.java` v3.3.8 has no "+2 with nobody adjacent".
 		this.refreshHeroArmorSprite();
 	},
 
