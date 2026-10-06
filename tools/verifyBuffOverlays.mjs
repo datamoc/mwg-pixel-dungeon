@@ -37,7 +37,7 @@ const deathSaveSource = readFileSync(new URL('../src/scenes/dungeon/deathSaveRef
 
 try {
 	writeFileSync(join(output, 'package.json'), '{"type":"commonjs"}');
-	for (const file of ['ui/buffOverlays', 'ui/doomSprite', 'simulation/buffs', 'simulation/mwlBuffDurations', 'simulation/mwlMonsterImmunities', 'settings']) {
+	for (const file of ['ui/buffOverlays', 'ui/doomSprite', 'simulation/buffs', 'simulation/charState', 'simulation/mwlBuffDurations', 'simulation/mwlMonsterImmunities', 'settings']) {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);
 	}
 	const require = createRequire(join(output, 'tests.cjs'));
