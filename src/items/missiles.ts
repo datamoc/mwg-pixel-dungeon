@@ -39,6 +39,7 @@
  * upgrade, and the shop's sell window warns on it (`WndTradeItem.thrown_dust`).
  */
 import { MWL_DEFAULT_MISSILE_BASE_USES, MWL_MISSILE_BY_CLASS, MWL_MISSILE_UPGRADE_RULES } from '../mwlContent';
+import { missileSTRReq } from './strReq';
 
 /** Resolves `MissileWeapon.min()`/`max()` from the authored missile identity and live level. */
 export function missileDamageRange(sourceClass: string, level: number, flatBonus = 0): [number, number] {
@@ -50,6 +51,20 @@ export function missileDamageRange(sourceClass: string, level: number, flatBonus
 		definition.minDamage + upgrade.minPerLevel * level + flatBonus,
 		definition.maxDamage + upgrade.maxPerLevel * level + flatBonus,
 	];
+}
+
+/** `MissileWeapon.STRReq(lvl)` (MissileWeapon.java:128-133, tag `v3.3.8`):
+ * missile classes require one less Strength than an ordinary weapon of the same
+ * tier, with the level reduction supplied by the shared Weapon formula. */
+export function missileStrengthRequirement(sourceClass: string, level: number, mastery = false): number {
+	const definition = MWL_MISSILE_BY_CLASS.get(sourceClass);
+	if (!definition) throw new Error(`MWL missile definition is missing for ${sourceClass}`);
+	return missileSTRReq(definition.tier, level, mastery);
+}
+
+/** Stable `masteryPotionBonus` key for a missile stack whose UI instance id changes with level. */
+export function missileMasteryKey(setId: string): string {
+	return `missile-set:${setId}`;
 }
 
 /** `MissileWeapon.baseUses` (tag `v3.3.8`): durability uses before Java's `1.5^level` scaling.
