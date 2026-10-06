@@ -139,6 +139,8 @@ export function verifyCharState(require, check) {
 		assert.ok(/Char\.isFoe\(attacker\) && attacker\.ratmogrifiedTurns/.test(gear), 'ratsistance gate shares isFoe');
 		assert.ok(/Char\.isMob\(creature\)/.test(gear), 'census triple shares isMob');
 		assert.ok(!/!c\.isHero && !c\.isAlly/.test(cone), 'no raw pair in elementalStrikeAbility');
+		const eye = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(/\(victim\.boss \|\| victim\.miniboss\) && Char\.isFoe\(monster\)/.test(eye), 'eye-beam aggression shares isFoe');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

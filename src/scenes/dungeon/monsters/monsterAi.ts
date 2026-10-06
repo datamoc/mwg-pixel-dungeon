@@ -1,4 +1,5 @@
 import { canBeStolen } from '../../../simulation/thiefSteal';
+import { Char } from '../../../simulation/charState';
 import { releaseBeeFromPot } from '../../../items/honeypot';
 import { potPickedUp } from '../shatteredPot';
 import type { DungeonScene } from '../../dungeonScene';
@@ -668,7 +669,7 @@ export const monsterAiMethods = {
 	 */
 	resolveEyeBeamMobHit(this: DungeonScene, monster: Creature, victim: Creature): void {
 		let dmg = Math.max(0, Random.normalRange(30, 50));
-		if (victim.buffs['aggression'] && (victim.boss || victim.miniboss) && !monster.isHero && !monster.isAlly) {
+		if (victim.buffs['aggression'] && (victim.boss || victim.miniboss) && Char.isFoe(monster)) {
 			dmg *= 0.5;
 			if (victim.kind === 'yog') dmg *= 0.5;
 		}
