@@ -56,7 +56,9 @@ their file's hero/ally sites).
 - `simulation/`: buffs, combat, attackGates, attackTalentBonuses,
   attackWeaponAffixes and a dozen more at 1-2 sites each - the pure-side
   switches the charState core absorbs first (no scene edits needed). Done:
-  aggression gate, stasis gate, mobCount (already shared).
+  aggression gate, stasis gate, mobCount (already shared), combat.ts
+  surprise-accuracy + clover gates via `Char.isHero` (2026-10-06, combat.ts
+  now flag-free outside comment prose).
 - Boss flags concentrate in `actors/monsterSpawn.ts` (6), `scenes/monsterSpawn.ts` (4),
   `deathSaveRefresh.ts` (4), `wealthDrops.ts` (4), `monsters.ts` catalogue (3).
 

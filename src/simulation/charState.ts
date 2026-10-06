@@ -72,6 +72,18 @@ export class Char {
 		}
 	}
 
+	/** The port's hero-side atom: Java spells these branches on the `Hero` type
+	 * (the clover alter lives in `Hero.heroDamageIntRange`, `Hero.java:699-705`,
+	 * tag `v3.3.8`) where this port reads the projected `isHero` flag. Strict
+	 * `=== true` so the optional flag normalizes to a boolean at the class
+	 * boundary instead of leaking `boolean | undefined` into every gate.
+	 * Family: `isFoe`/`isMob` compose this atom with the ally (and NPC) flags;
+	 * single-flag hero gates read it directly so the flag itself can narrow
+	 * away with Combatant. */
+	static isHero(state: Readonly<{ isHero?: boolean }>): boolean {
+		return state.isHero === true;
+	}
+
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
 	 * Forty-two gates share it across items, simulation and the scene pipeline

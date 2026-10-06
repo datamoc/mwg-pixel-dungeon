@@ -201,7 +201,7 @@ export function rollHit(attacker: Readonly<Combatant>, defender: Readonly<Combat
 	if (accFactor !== 1) acu = Math.max(1, Math.round(acu * accFactor));
 	// Invisible attackers and sleepers can surprise an unaware target. The previous
 	// port only represented the latter; Invisibility is now a real timed Char state.
-	if (surprise || defender.sleeping || (attacker.buffs['invisibility'] && !defender.isHero)) acu = INFINITE_ACCURACY;
+	if (surprise || defender.sleeping || (attacker.buffs['invisibility'] && !Char.isHero(defender))) acu = INFINITE_ACCURACY;
 	if (acu >= INFINITE_ACCURACY) return true;
 	//GreatCrab.defenseSkill: INFINITE_EVASION against its seen target's melee - simplified to
 	//range-based (adjacent = melee, blocked; anything further = throwable, lands on evasion 0)
@@ -257,7 +257,7 @@ export function rollDamage(attacker: Readonly<Combatant>, defender: Readonly<Com
 		//`Hero.heroDamageIntRange` (`Hero.java:699-705`): a carried Thirteen-Leaf Clover replaces the roll with its max or min.
 		//Java draws the alter-chance `Float()` on every hero roll even with none; this seam only draws it when a clover is
 		//carried so every existing combat stream (the T55 parity pins) is unchanged without one.
-		const alter = attacker.isHero === true ? (attacker.cloverChance ?? 0) : 0;
+		const alter = Char.isHero(attacker) ? (attacker.cloverChance ?? 0) : 0;
 		let roll = alter > 0 && random.float(1) < alter ? cloverDamageRoll(min, max, random.float(1)) : random.normalRange(min, max);
 		if (attacker.str !== undefined && attacker.strReq !== undefined && attacker.str > attacker.strReq) {
 			roll += random.range(0, attacker.str - attacker.strReq);

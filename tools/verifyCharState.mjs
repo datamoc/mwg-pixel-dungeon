@@ -203,6 +203,17 @@ export function verifyCharState(require, check) {
 		assert.ok(/const sameAlignment = !Char\.isMob\(target\);/.test(armor), 'aura alignment shares isMob');
 	});
 
+	check('Char.isHero gives the hero atom a class home', () => {
+		assert.equal(Char.isHero({}), false);
+		assert.equal(Char.isHero({ isHero: true }), true);
+		assert.equal(Char.isHero({ isHero: false }), false);
+		const combat = readFileSync(new URL('../src/simulation/combat.ts', import.meta.url), 'utf8');
+		assert.ok(/&& !Char\.isHero\(defender\)\)\) acu = INFINITE_ACCURACY/.test(combat), 'surprise accuracy shares isHero');
+		assert.ok(/const alter = Char\.isHero\(attacker\) \? \(attacker\.cloverChance/.test(combat), 'clover alter shares isHero');
+		assert.ok(!/attacker\.isHero === true/.test(combat), 'no strict raw hero read in combat');
+		assert.ok(!/!defender\.isHero/.test(combat), 'no negated raw hero read in combat');
+	});
+
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
 		assert.equal(Char.isMob({}), true);
 		assert.equal(Char.isMob({ isHero: true }), false);
