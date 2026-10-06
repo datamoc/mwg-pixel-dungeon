@@ -15,6 +15,10 @@ their file's hero/ally sites).
   strict): combat.ts surprise-accuracy + clover gates, attackTalentBonuses
   sucker-punch gate (27648-row probe identical), tippedDartEffects
   charged-shot spares + healing pool (2026-10-06).
+- `!Char.isFoe` for the hero-or-ally branch pair: clericSpellFlows prayer
+  extend vs illuminate and hallowed-ground heal vs roots (2026-10-06;
+  `target === this.hero` identity reads inside the branches stay - they gate
+  hero-only bookkeeping, not kind).
 
 - `Char.isMob` (38 gates): the `!isHero && !isAlly && !isNPC` triple, incl.
   respawn counts, targeting filters, proc/conversion gates, censer rules,
@@ -38,7 +42,9 @@ their file's hero/ally sites).
   hits NPCs in all three (Rage: every non-ALLY mob incl. neutrals;
   Retribution: every FOV mob unfiltered; Smite: any non-hero char), so the
   port spares NPCs Java would hit. Behavior review pending like the 6-pack;
-  no behavior change, no predicate to mint.
+  no behavior change, no predicate to mint. Fourth instance 2026-10-06:
+  hallowed-ground roots spares NPCs (`clericSpellFlows.ts`) while Java roots
+  every non-ALLY char - same divergence, same pending review.
 - Audited 2026-10-06, deliberately NOT unified: the doom-damage `isNPC`/lotus
   pair (`simulation/buffs.ts` `doomDamage`) - Java amplifies iff the buff is
   present and `!isImmune(Doom.class)`, the King phase gate matches

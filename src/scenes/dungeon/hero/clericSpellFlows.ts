@@ -376,7 +376,7 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const extend = prayerExtension(rank);
-		if (target === this.hero || target.isAlly) {
+		if (!Char.isFoe(target)) {
 			//Drop any stale mark whose buff has since detached, matching Java's
 			//flag living on the buff instance rather than the target.
 			if (target === this.hero) this.mnemonicExtended = this.mnemonicExtended.filter((id) => this.hero.buffs[id] !== undefined);
@@ -558,7 +558,7 @@ export const clericSpellFlowsMethods = {
 		for (const target of this.creatures) {
 			if (target.hp <= 0) continue;
 			if (Roguelike.chebyshevDistance(target, cell) > radius) continue;
-			if (target === this.hero || target.isAlly) {
+			if (!Char.isFoe(target)) {
 				const missing = target.maxHp - target.hp;
 				if (missing > 0) {
 					const healed = Math.min(missing, HALLOWED_GROUND_HEAL);
