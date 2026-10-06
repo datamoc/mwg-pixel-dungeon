@@ -2,6 +2,7 @@ import type { Roguelike } from 'mwg';
 import { advanceToInput } from 'mwg/simulation';
 import type { HungerEvent, HungerState } from '../simulation/hunger';
 import type { TurnActor, TurnPorts, TurnStop } from '../simulation/turns';
+import { Char } from '../simulation/charState';
 import { runHungerExertion, runHungerStep } from './hungerSimulation';
 import { runMonsterTurn } from './gameSimulation';
 
@@ -10,7 +11,7 @@ export function runUntilHeroInput<A extends TurnActor>(ports: TurnPorts<A>): Tur
 	const result = advanceToInput({
 		scheduler: ports.scheduler,
 		finished: () => ports.isGameOver(),
-		needsInput: (actor) => !!actor.isHero,
+		needsInput: (actor) => Char.isHero(actor),
 		act: (actor) => {
 			return runMonsterTurn({
 				act: () => ports.takeMonsterTurn(actor),
