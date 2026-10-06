@@ -85,7 +85,7 @@ try {
 	const combatSource = readFileSync(fileURLToPath(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url)), 'utf8');
 	assert.match(combatSource, /attacker\.kind === 'crystalWisp'\) this\.triggerCrystalWispPulse\(attacker\)/, 'melee wisp attack triggers its pulse');
 	//R056 mine quest-score seams: the guardian's pre-roll write, its hook, and the spike's hero branch.
-	assert.match(sceneSource, /crystalGuardianAttackScore\(this: DungeonScene, guardian: Creature, defender: Creature\): void \{\s*if \(!defender\.isHero \|\| damagedSpireNear\(guardian, this\.creatures\)\) return;\s*addQuestScore\(this, 2, -100\)/, 'guardian attack on the hero pays [2] -= 100 unless a damaged spire lies within 8');
+	assert.match(sceneSource, /crystalGuardianAttackScore\(this: DungeonScene, guardian: Creature, defender: Creature\): void \{\s*if \(!Char.isHero(defender) \|\| damagedSpireNear\(guardian, this\.creatures\)\) return;\s*addQuestScore\(this, 2, -100\)/, 'guardian attack on the hero pays [2] -= 100 unless a damaged spire lies within 8');
 	assert.match(combatSource, /if \(attacker\.kind === 'crystalGuardian'\) this\.crystalGuardianAttackScore\(attacker, defender\);/, 'the guardian score hook runs in resolveAttackWithGear ahead of the roll, like Java pre-super');
 	const waveBody = /\tlandSpireWave\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?)\n\t\},/.exec(sceneSource);
 	assert.ok(waveBody, 'landSpireWave is a scene seam');

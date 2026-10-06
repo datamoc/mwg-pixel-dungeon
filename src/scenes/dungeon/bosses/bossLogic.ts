@@ -1,6 +1,6 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { faceCharacter } from '../../../ui/characterPlacement';
-import { AnimatedSprite,  Easing, Random, ReactionTable, Roguelike, Tweener, type ReactionRule } from 'mwg';
+import { AnimatedSprite, Blob, Easing, Random, ReactionTable, Roguelike, Tweener, type ReactionRule } from 'mwg';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { takeGooTurn as runGooTurn } from '../../../simulation/gooBoss';
 import { gooPumpWarnCells as computeGooPumpWarnCells } from '../../../simulation/pourAuras';
