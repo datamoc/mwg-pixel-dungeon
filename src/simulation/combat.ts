@@ -297,7 +297,7 @@ export function rollDamage(attacker: Readonly<Combatant>, defender: Readonly<Com
 	//that boss is Yog-Dzewa. Deliberately before the armor subtraction below, where Java applies
 	//it: applying it afterwards would round differently (10 raw against 3 armor is `round(5)-3 = 2`
 	//here, against `(10-3)/2 = 3.5` if it ran later).
-	if (defender.buffs['aggression'] && (defender.boss || defender.miniboss) && Char.isFoe(attacker)) {
+	if (defender.buffs['aggression'] && Char.isBoss(defender) && Char.isFoe(attacker)) {
 		dmg *= 0.5;
 		if (defender.kind === 'yog') dmg *= 0.5;
 	}

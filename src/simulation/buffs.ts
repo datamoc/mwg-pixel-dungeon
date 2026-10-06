@@ -70,7 +70,7 @@ const CORRUPTION_IMMUNE_ALLIES: ReadonlySet<string> = new Set([
  * suite pin the same gate.
  */
 export function corruptionImmune(defender: { boss?: boolean; miniboss?: boolean; kind?: string; allyKind?: string }): boolean {
-	if (defender.boss || defender.miniboss) return true;
+	if (Char.isBoss(defender)) return true;
 	if (defender.kind !== undefined && CORRUPTION_IMMUNE_KINDS.has(defender.kind)) return true;
 	if (defender.allyKind !== undefined && CORRUPTION_IMMUNE_ALLIES.has(defender.allyKind)) return true;
 	return false;

@@ -172,7 +172,7 @@ export function verifyCharState(require, check) {
 		assert.equal(Char.isFoe({ isHero: false, isAlly: false }), true);
 		assert.equal(Char.isFoe({ isHero: false }), true);
 		const combat = readFileSync(new URL('../src/simulation/combat.ts', import.meta.url), 'utf8');
-		assert.ok(/\(defender\.boss \|\| defender\.miniboss\) && Char\.isFoe\(attacker\)/.test(combat), 'aggression shares isFoe');
+		assert.ok(/Char\.isBoss\(defender\) && Char\.isFoe\(attacker\)/.test(combat), 'aggression shares isFoe');
 		const cone = readFileSync(new URL('../src/scenes/dungeon/hero/elementalStrikeAbility.ts', import.meta.url), 'utf8');
 		assert.ok(/foeInCone = \(c: Creature\): boolean => Char\.isFoe\(c\)/.test(cone), 'cone filter shares isFoe');
 		const gear = readFileSync(new URL('../src/scenes/dungeon/hero/weaponSpellsGear.ts', import.meta.url), 'utf8');
@@ -230,6 +230,21 @@ export function verifyCharState(require, check) {
 		const wand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.ok(/if \(Char\.isHero\(victim\)\) reigniteBuff\(this\.hero, 'recharging'\);/.test(wand), 'blast hero grant shares isHero');
 		assert.ok(!/if \(victim\.isHero\)/.test(wand), 'no raw hero read in cursedWandCast');
+	});
+
+	check('Char.isBoss gates bosshood on the two flags', () => {
+		assert.equal(Char.isBoss({}), false);
+		assert.equal(Char.isBoss({ boss: true }), true);
+		assert.equal(Char.isBoss({ miniboss: true }), true);
+		assert.equal(Char.isBoss({ boss: true, miniboss: true }), true);
+		assert.equal(Char.isBoss({ boss: false, miniboss: false }), false);
+		assert.equal(Char.isBoss({ boss: false }), false);
+		const combat = readFileSync(new URL('../src/simulation/combat.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.isBoss\(defender\) && Char\.isFoe\(attacker\)/.test(combat), 'aggression halve shares isBoss');
+		assert.ok(!/defender\.boss \|\| defender\.miniboss/.test(combat), 'no raw boss pair in combat');
+		const buffs = readFileSync(new URL('../src/simulation/buffs.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(Char\.isBoss\(defender\)\) return true;/.test(buffs), 'corruption immunity shares isBoss');
+		assert.ok(!/defender\.boss \|\| defender\.miniboss/.test(buffs), 'no raw boss pair in buffs');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

@@ -84,6 +84,17 @@ export class Char {
 		return state.isHero === true;
 	}
 
+	/** The port's boss-side atom: Java pairs `Char.hasProp(ch, Property.BOSS)`
+	 * with `Property.MINIBOSS` wherever bosshood gates a rule
+	 * (`StoneOfAggression`, tag `v3.3.8`, checks both). Strict, like `isHero`,
+	 * so the optional flags normalize at the class boundary. Family: the
+	 * aggression halve (both paths) and the corruption-immunity gate read it;
+	 * the Dread-immunity set stays wider (STATIC kinds, wards, clones ride
+	 * along), so that rule keeps its own shape. */
+	static isBoss(state: Readonly<{ boss?: boolean; miniboss?: boolean }>): boolean {
+		return state.boss === true || state.miniboss === true;
+	}
+
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
 	 * Forty-two gates share it across items, simulation and the scene pipeline

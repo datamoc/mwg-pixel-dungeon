@@ -21,6 +21,10 @@ their file's hero/ally sites).
   extend vs illuminate and hallowed-ground heal vs roots (2026-10-06;
   `target === this.hero` identity reads inside the branches stay - they gate
   hero-only bookkeeping, not kind).
+- `Char.isBoss` (boss-or-miniboss pair, Java-spelled as the `hasProp(BOSS) ||
+  hasProp(MINIBOSS)` composite in `StoneOfAggression`): the aggression halve
+  and the corruption-immunity gate (2026-10-06; the eye-beam twin in
+  MM-area `monsterAi.ts` keeps its pair until that region frees).
 
 - `Char.isMob` (38 gates): the `!isHero && !isAlly && !isNPC` triple, incl.
   respawn counts, targeting filters, proc/conversion gates, censer rules,
