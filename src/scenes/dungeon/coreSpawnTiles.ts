@@ -1474,7 +1474,9 @@ export const coreSpawnTilesMethods = {
 		else {
 			const questTense = region === 'sewers' ? this.quests.status('sadGhost') === 'active'
 				: region === 'prison' && this.quests.status('wandmaker') === 'active';
-			runState.audio.enterDungeon(region, this.depth in BOSSES, amuletObtained, this.bossUnsealedDepths.has(this.depth), this.depth, questTense);
+			//`*BossLevel.playLevelMusic()`: the boss loop only while sealed (`locked`), silence before the seal, region music after (`bossFloorMusic`). Tengu's floor has no seal flag of its own: a started, unfinished fight is its `locked`.
+			const bossLocked = this.depth === 10 ? this.tenguFightStarted && !this.bossUnsealedDepths.has(10) : this.floorLocked();
+			runState.audio.enterDungeon(region, this.depth in BOSSES, amuletObtained, this.bossUnsealedDepths.has(this.depth), this.depth, questTense, bossLocked);
 		}
 		this.terrainSheet = SpriteSheet.fromTexture(runState.sprites[region], TILE);
 

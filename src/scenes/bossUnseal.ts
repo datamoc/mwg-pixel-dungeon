@@ -108,8 +108,9 @@ export function applyGooDeathUnseal(ctx: BossUnsealContext): void {
  * `CavesBossLevel.unseal()` (tag `v3.3.8`): the walled entrance is restored, the gate's five
  * `CUSTOM_DECO` cells break to `EMPTY`, the pylon energy clears and the arena visuals re-map to
  * the broken frames (`32..36`). `gateIntact` in the visual context reads the live paint, so it is
- * whole until exactly here. Unowned: the `BlastParticle` bursts, the music fade and
- * `Dungeon.observe()` (this port re-observes on every move already).
+ * whole until exactly here. The music fade runs with `markUnsealed` above (`audio.bossUnsealed`,
+ * five seconds to silence, `Music.INSTANCE.fadeOut(5f, () -> end())`). Unowned: the `BlastParticle`
+ * bursts and `Dungeon.observe()` (this port re-observes on every move already).
  */
 export function applyDM300DeathUnseal(ctx: BossUnsealContext): void {
 	ctx.markUnsealed(15);
@@ -131,7 +132,8 @@ export function applyDM300DeathUnseal(ctx: BossUnsealContext): void {
  * `CityBossLevel.unseal()` (tag `v3.3.8`): both arena doors open and, when the Imp quest is
  * complete, the shop spawns in the exit hallway. The keeper is the real `ImpShopkeeper` kind,
  * standing on the shop rect's own pedestal with a depth-20 shelf from the live shop stock.
- * Unowned: the music fade and `Dungeon.observe()` (same standing note as every other unseal).
+ * The music fade runs with `markUnsealed` (`audio.bossUnsealed`, five seconds to silence).
+ * Unowned: `Dungeon.observe()` (same standing note as every other unseal).
  */
 export function applyKingDeathUnseal(ctx: BossUnsealContext): void {
 	ctx.markUnsealed(20);
@@ -147,9 +149,9 @@ export function applyKingDeathUnseal(ctx: BossUnsealContext): void {
 
 /**
  * `HallsBossLevel.unseal()` (tag `v3.3.8`): the entrance is restored, the exit becomes a real
- * `EXIT` tile, and the centre pieces swap to their portal/archway variant. Unowned: the
- * `ShadowParticle` bursts and the `THEME_FINALE` music fade (no one-shot particle hook and no
- * music-swap primitive here - the vault plays its own theme on entry either way).
+ * `EXIT` tile, and the centre pieces swap to their portal/archway variant. The `THEME_FINALE` fade
+ * runs with `markUnsealed` (`audio.bossUnsealed('halls')`, the five-second crossfade Java makes
+ * here). Unowned: the `ShadowParticle` bursts (no one-shot particle hook in this context).
  */
 export function applyYogDeathUnseal(ctx: BossUnsealContext): void {
 	ctx.markUnsealed(25);

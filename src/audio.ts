@@ -1,3 +1,4 @@
+import { bossFloorMusic } from './bossMusic';
 import { Audio } from 'mwg';
 import { isMusicMuted, isSfxMuted, setMusicMuted as persistMusicMuted, setSfxMuted as persistSfxMuted, musicVolume, sfxVolume, setMusicVolume as persistMusicVolume, setSfxVolume as persistSfxVolume, volumeCurve, playMusicInBackground } from './settings';
 
@@ -128,11 +129,44 @@ export class SpdAudio {
 		this.playMusicTracks(['theme_1.ogg', 'theme_2.ogg'], 0);
 	}
 
-	enterDungeon(region: AudioRegion, boss: boolean, amuletObtained = false, bossUnlocked = false, depth = 0, questTense = false): void {
-		if (boss && !bossUnlocked) this.playMusic(`${region}_boss.ogg`, 1);
+	enterDungeon(region: AudioRegion, boss: boolean, amuletObtained = false, bossUnlocked = false, depth = 0, questTense = false, bossLocked = false): void {
+		//Boss floors follow `bossFloorMusic` (`*BossLevel.playLevelMusic()`): boss loop only while sealed, silence before the seal.
+		const bossMusic = boss ? bossFloorMusic(bossUnlocked, bossLocked) : 'region';
+		if (bossMusic === 'boss') this.playMusic(`${region}_boss.ogg`, 1);
+		else if (bossMusic === 'silent') this.endMusic();
 		else if (amuletObtained && region === 'sewers' && depth === 1) this.playMusic('theme_finale.ogg', 1);
 		else if (amuletObtained || questTense) this.playMusic(`${region}_tense.ogg`, 1);
 		else this.playMusicTracks(this.regionTrackQueue(region), 1);
+	}
+
+	/** `Music.INSTANCE.end()` (`Music.java` 230-234: clear the request, then a straight `player.dispose()`,
+	 * no fade): silence that unmuting must not resurrect (same as `vaultMusic`'s Amulet branch). */
+	endMusic(): void {
+		this.lastMusic = null;
+		this.currentTrack = null;
+		if (!this.musicOff) this.music.stop(0);
+	}
+
+	/** A boss seal edge: `SewerBossLevel.seal()`, `PrisonBossLevel` `FIGHT_START`, `CavesBossLevel.seal()`,
+	 * `CityBossLevel.seal()` and `YogDzewa.notice()` each `Music.play(*_BOSS, true)` at that moment. */
+	bossSealed(region: AudioRegion): void {
+		this.playMusic(`${region}_boss.ogg`, 1);
+	}
+
+	/** A boss unseal edge: every `*BossLevel.unseal()` (and Prison's `State.WON` when Tengu dies) fades the
+	 * loop out over five seconds and ends it - `Music.INSTANCE.fadeOut(5f, () -> end())`, e.g.
+	 * `SewerBossLevel.java` 208-213, `CavesBossLevel.java` 367-370, `PrisonBossLevel.java` 553-558.
+	 * `HallsBossLevel.unseal()` is the one exception: its five-second fade lands on `THEME_FINALE`
+	 * (`HallsBossLevel.java` 314-319). MWG's `Music` fades one span either way, so the Halls path is a
+	 * plain five-second `play` and the others a five-second `stop`. */
+	bossUnsealed(region: AudioRegion): void {
+		if (region === 'halls') {
+			this.playMusic('theme_finale.ogg', 5);
+			return;
+		}
+		this.lastMusic = null;
+		this.currentTrack = null;
+		if (!this.musicOff) this.music.stop(5);
 	}
 
 	/** Deliberate timing divergence from SPD v3.3.8: `GameScene.create()` selects a

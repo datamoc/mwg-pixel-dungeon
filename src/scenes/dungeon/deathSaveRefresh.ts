@@ -523,6 +523,10 @@ export const deathSaveRefreshMethods = {
 				addBossScore(this, 0, 1000);
 			}
 			if (creature.kind === 'tengu') {
+				//`PrisonBossLevel` `State.WON` (`PrisonBossLevel.java` 549-558): `Music.INSTANCE.fadeOut(5f, () -> end())`;
+				//the floor is then unsealed for the next entry's `playLevelMusic()` (region queue).
+				this.bossUnsealedDepths.add(10);
+				runState.audio.bossUnsealed('prison');
 				this.awardBadge('boss_tengu');
 				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_tengu');
 				//`Tengu.die()`: `bossScores[1] += 2000` (`Tengu.java`, tag `v3.3.8`).

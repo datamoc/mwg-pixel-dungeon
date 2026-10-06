@@ -6,6 +6,7 @@ import { faceCharacter } from '../../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
 import { ARMOR_TIER_BY_CLASS, WEAPON_TIER_BY_CLASS, armorReductionRange } from '../../../items/catalog';
 import { Cat } from '../../../items/generator';
+import { regionForDepth } from '../../../genericDungeon';
 import { UNSTABLE_DELEGATES, rollStatueEnchant, statueEnchantChance, statueWeaponStats, type StatueEnchant } from '../../../items/statueWeapons';
 import { traceRayToTarget } from '../../../mechanics/rays';
 import { isStatueLoot } from '../shared';
@@ -1756,6 +1757,7 @@ export const monsterAiMethods = {
 			spawn = runPickElement(free, simulationRandom)!;
 		}
 		this.tenguFightStarted = true;
+		runState.audio.bossSealed('prison'); //`PrisonBossLevel` `FIGHT_START`: `Music.play(PRISON_BOSS, true)`
 		//`Statistics.qualifiedForBossChallengeBadge = true` (`PrisonBossLevel` seal).
 		this.qualifiedForBossChallenge = true;
 		//`set(pointToCell(tenguCellDoor), Terrain.LOCKED_DOOR)` + `GameScene.updateMap` - this
@@ -1865,7 +1867,9 @@ export const monsterAiMethods = {
 			paint: this.portedPaint,
 			entrance: this.entranceCell,
 			inside: (x, y) => this.level.inside(x, y),
-			markUnsealed: (depth) => { this.bossUnsealedDepths.add(depth); },
+			//each boss `unseal()` fades the loop out over five seconds and ends it (`Music.INSTANCE.fadeOut(5f, () -> end())`);
+			//`HallsBossLevel.unseal()`'s same-length fade lands on `THEME_FINALE`, which `bossUnsealed` picks up by region.
+			markUnsealed: (depth) => { this.bossUnsealedDepths.add(depth); runState.audio.bossUnsealed(regionForDepth(depth)); },
 			wasUnsealed: (depth) => this.bossUnsealedDepths.has(depth),
 			makeFloor: (x, y) => this.level.set(x, y, FLOOR),
 			restitch: (x, y) => this.restitchTilesAround(x, y),
