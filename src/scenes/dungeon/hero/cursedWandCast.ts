@@ -173,7 +173,7 @@ export const cursedWandCastMethods = {
 			heroClass: this.heroClass,
 			heroSubclass: this.subclass() ?? undefined,
 			heroLevel: this.progression.level,
-			targetIsAlly: target.isAlly === true || target.isHero === true,
+			targetIsAlly: !Char.isFoe(target),
 			targetIlluminated: target.buffs['illuminated'] !== undefined,
 			searingLightRank: this.talentRank('searing_light'),
 			searingLightCooldown: this.hero.buffs['searingLightCooldown'] !== undefined,
@@ -356,7 +356,7 @@ export const cursedWandCastMethods = {
 		const [dx, dy] = Random.element(Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>)!;
 		for (const ch of [...this.creatures]) {
 			if (ch.hp <= 0 || (ch.kind !== undefined && IMMOVABLE_KINDS.has(ch.kind))) continue;
-			if (gravity.positiveOnly && (ch.isHero || ch.isAlly)) continue;
+			if (gravity.positiveOnly && !Char.isFoe(ch)) continue;
 			if (ch.sleeping) ch.sleeping = false;
 			let last: Step | undefined;
 			for (let step = 1, x = ch.x, y = ch.y; step <= 3; step++) {
@@ -393,7 +393,7 @@ export const cursedWandCastMethods = {
 			const lo = rule.minBase + rule.minPerDepth * this.depth;
 			const hi = rule.maxBase + rule.maxPerDepth * this.depth;
 			for (const victim of [...context.creatures]) {
-				if (victim.isNPC || victim.hp <= 0 || (!harmsAllies && (victim.isHero || victim.isAlly)) || !this.level.passable(victim.x, victim.y)
+				if (victim.isNPC || victim.hp <= 0 || (!harmsAllies && !Char.isFoe(victim)) || !this.level.passable(victim.x, victim.y)
 					|| Roguelike.chebyshevDistance(cell, victim) > rule.affectedRadius) continue;
 				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), false, context);
 			}
@@ -646,7 +646,7 @@ export const cursedWandCastMethods = {
 				//The Hero branch is a separate, unconditional grant. In positiveOnly mode the hero
 				//still receives Recharging but is skipped with other ALLY-aligned characters below.
 				if (victim.isHero) reigniteBuff(this.hero, 'recharging');
-				if (victim.hp <= 0 || (positiveOnly && (victim.isHero || victim.isAlly))) continue;
+				if (victim.hp <= 0 || (positiveOnly && !Char.isFoe(victim))) continue;
 				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context);
 				if (victim.hp > 0) reigniteBuff(victim, 'paralysis');
 			}
