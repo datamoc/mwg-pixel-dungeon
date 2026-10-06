@@ -11,6 +11,9 @@
  */
 import { Roguelike } from 'mwg';
 import { mwlItemEffectValue } from '../mwlContent';
+/** Door-lock push scans `Char`'s `PathFinder.NEIGHBOURS8` order (single copy in
+ * `simulation/charState`): ties between equally far cells resolve to the first entry. */
+import { NEIGHBOURS8 } from '../simulation/charState';
 
 export type SkeletonKeyItem = {
 	level?: number;
@@ -98,10 +101,6 @@ export const CIRCLE8: readonly (readonly [number, number])[] = [
 	[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0],
 ];
 
-/** `PathFinder.NEIGHBOURS8`: the order the door-lock push scans in, which decides ties between equally far cells. */
-export const NEIGHBOURS8: readonly (readonly [number, number])[] = [
-	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-];
 
 /** What the targeted cell is, as far as the targeter cares (`Terrain` flags plus the heap type). */
 export type SkeletonKeyTarget =

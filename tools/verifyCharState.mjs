@@ -55,6 +55,16 @@ export function verifyCharState(require, check) {
 		assert.ok(/from '\.\/charState'/.test(shim), 'fear re-exports from charState');
 		assert.ok(!/export function recoverFromFear/.test(shim), 'no second implementation in fear');
 	});
+
+	check('skeletonKey and dm300Boss share the canonical table, with no second literal', () => {
+		const key = readFileSync(new URL('../src/items/skeletonKey.ts', import.meta.url), 'utf8');
+		const boss = readFileSync(new URL('../src/simulation/dm300Boss.ts', import.meta.url), 'utf8');
+		assert.ok(/import \{ NEIGHBOURS8 \} from '\.\.\/simulation\/charState'/.test(key), 'key scans the Char table');
+		assert.ok(!/const NEIGHBOURS8/.test(key), 'no second table in key');
+		assert.ok(/import \{ NEIGHBOURS8 \} from '\.\/charState'/.test(boss), 'boss derives from the Char table');
+		assert.ok(/const NEIGHBOURS8_STEPS: readonly Step\[\] = NEIGHBOURS8\.map/.test(boss), 'boss maps the canonical order to Steps');
+		assert.ok(!/\{ x: -1, y: -1 \}, \{ x: 0, y: -1 \}/.test(boss), 'no second literal in boss');
+	});
 }
 
 // Self-run: `node tools/verifyCharState.mjs` transpiles the scene-free core into a temp tree

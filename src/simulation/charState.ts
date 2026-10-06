@@ -89,8 +89,8 @@ export class Char {
 
 /** The 8-neighbourhood every kind steps on (`PathFinder.NEIGHBOURS8`, tag `v3.3.8`; `Char.move()`
  * re-rolls an adjacent step to `pos + NEIGHBOURS8[Random.Int(8)]`). Moved here verbatim from
- * `vertigo.ts` (identical table); `dm300Boss.ts` keeps its `Step`-flavoured copy alongside its
- * `NEIGHBOURS9` derivation for now, and `skeletonKey.ts` its exported copy. */
+ * `vertigo.ts` (identical table); `dm300Boss.ts` maps it to its `Step` shape beside its
+ * `NEIGHBOURS9` derivation, and `skeletonKey.ts` scans this table for its door-lock push. */
 export const NEIGHBOURS8: readonly (readonly [number, number])[] = [
 	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
 ];
