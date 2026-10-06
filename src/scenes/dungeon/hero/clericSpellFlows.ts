@@ -396,7 +396,9 @@ export const clericSpellFlowsMethods = {
 	 * line, spending nothing, otherwise). An ally (or the hero) has every
 	 * present buff in `MNEMONIC_POSITIVE_BUFFS` extended by `2+points`
 	 * (3/4/5) turns; an enemy instead gains `Illuminated` and has every
-	 * present negative buff extended the same amount. Java's
+	 * present negative buff extended the same amount. With a `LifeLinkSpellBuff`
+	 * ally the extension is duplicated (cast on the hero it also lands on the ally,
+	 * cast on the ally it also lands on the hero). Java's
 	 * `b.mnemonicExtended` flag - one cast per *buff instance*, resetting only
 	 * when that buff itself detaches - has a port model for the hero's own
 	 * buffs only (`this.mnemonicExtended`, the one target the save format
@@ -419,6 +421,20 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const extend = prayerExtension(rank);
+		this.prayerAffect(target, extend);
+		//`ally != null && LifeLinkSpellBuff`: `ch == hero ? affectChar(ally) : ch == ally ? affectChar(hero)`.
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) {
+			if (target === this.hero) this.prayerAffect(linked, extend);
+			else if (target === linked) this.prayerAffect(this.hero, extend);
+		}
+		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
+		this.consumeSatiatedSpells();
+		this.spendTomeForCast(tome, PRAYER_COST, 'mnemonicPrayer');
+	},
+
+	/** `MnemonicPrayer.affectChar(ch, extension)` (tag `v3.3.8`), see `resolvePrayer`. */
+	prayerAffect(this: DungeonScene, target: Creature, extend: number): void {
 		if (target === this.hero || target.isAlly) {
 			//Drop any stale mark whose buff has since detached, matching Java's
 			//flag living on the buff instance rather than the target.
@@ -441,9 +457,6 @@ export const clericSpellFlowsMethods = {
 				if (remaining !== undefined) target.buffs[id] = remaining + extend;
 			}
 		}
-		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
-		this.consumeSatiatedSpells();
-		this.spendTomeForCast(tome, PRAYER_COST, 'mnemonicPrayer');
 	},
 
 	/**
@@ -491,14 +504,11 @@ export const clericSpellFlowsMethods = {
 	},
 
 	/**
-	 * `LayOnHands.onCast()` (tag `v3.3.8`): Paladin plus the lay talent, the
-	 * purse re-check, then an adjacent target (`no_target` line otherwise,
-	 * spending nothing). `affectChar()`'s `10+5*points` (15/20/25) heals the
-	 * missing HP first; any leftover spills into shielding, capped at three
-	 * casts' worth on one holder. The port has no per-mob Barrier pool (the
-	 * Bless full-heal leftover is dropped the same way, stated at
-	 * `resolveBless`), so only the hero's own overflow banks into
-	 * `heroBarrier` - an ally target's leftover is dropped. The cast is free.
+	 * `LayOnHands.onTargetSelected()` (tag `v3.3.8`): Paladin plus the lay talent, the
+	 * purse re-check, then an adjacent target (`no_target` line otherwise, spending
+	 * nothing). With a `LifeLinkSpellBuff` ally the effect is duplicated (cast on the
+	 * hero it also lands on the ally, cast on the ally it also lands on the hero).
+	 * The cast is free.
 	 */
 	resolveLayOnHands(this: DungeonScene, cell: { x: number; y: number }, instanceId?: string): void {
 		const tome = findHolyTome(this.bag, instanceId);
@@ -515,22 +525,49 @@ export const clericSpellFlowsMethods = {
 			this.say(t('port.log.clericnotarget'), 'warning');
 			return;
 		}
-		const heal = layOnHandsHeal(rank);
-		const missing = Math.max(0, target.maxHp - target.hp);
-		const healed = Math.min(missing, heal);
-		if (healed > 0) {
-			target.hp += healed;
-			this.showHeal(target, healed);
-		}
-		const overflow = heal - healed;
-		if (overflow > 0 && target === this.hero) {
-			const cap = LAY_ON_HANDS_SHIELD_CASTS * heal;
-			const shield = Math.min(this.heroBarrier.total + overflow, cap);
-			if (shield > this.heroBarrier.total) this.heroBarrier.add(shield - this.heroBarrier.total);
+		this.layOnHandsAffect(target, rank);
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) {
+			if (target === this.hero) this.layOnHandsAffect(linked, rank);
+			else if (target === linked) this.layOnHandsAffect(this.hero, rank);
 		}
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, LAY_ON_HANDS_COST, 'layOnHands');
+	},
+
+	/**
+	 * `LayOnHands.affectChar(hero, ch)` (tag `v3.3.8`), `totalHeal = 10+5*points`. The hero takes no heal at all - the whole
+	 * amount is Barrier, capped so the pool never passes three casts' worth. Any other character is healed first; a heal that
+	 * overshoots max HP turns the leftover into Barrier under the same cap, and only a cast that fits inside the missing HP
+	 * skips the pool.
+	 */
+	layOnHandsAffect(this: DungeonScene, ch: Creature, rank: number): void {
+		const totalHeal = layOnHandsHeal(rank);
+		const cap = LAY_ON_HANDS_SHIELD_CASTS * totalHeal;
+		if (ch === this.hero) {
+			const barrier = Math.max(0, Math.min(cap - this.barrierOf(ch), totalHeal));
+			this.incBarrierOn(ch, barrier);
+			this.showShield(ch, barrier);
+			return;
+		}
+		if (ch.maxHp - ch.hp < totalHeal) {
+			let barrier = totalHeal - (ch.maxHp - ch.hp);
+			if (ch.hp !== ch.maxHp) {
+				ch.hp = ch.maxHp;
+				this.showHeal(ch, totalHeal - barrier);
+			}
+			if (barrier > 0) {
+				barrier = Math.max(0, Math.min(cap - this.barrierOf(ch), barrier));
+				if (barrier > 0) {
+					this.incBarrierOn(ch, barrier);
+					this.showShield(ch, barrier);
+				}
+			}
+		} else {
+			ch.hp += totalHeal;
+			this.showHeal(ch, totalHeal);
+		}
 	},
 
 	/**
@@ -588,27 +625,52 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const radius = hallowedGroundRadius(rank);
+		const affected: Creature[] = [];
 		for (const target of this.creatures) {
 			if (target.hp <= 0) continue;
 			if (Roguelike.chebyshevDistance(target, cell) > radius) continue;
-			if (target === this.hero || target.isAlly) {
-				const missing = target.maxHp - target.hp;
-				if (missing > 0) {
-					const healed = Math.min(missing, HALLOWED_GROUND_HEAL);
-					target.hp += healed;
-					this.showHeal(target, healed);
-				} else if (target === this.hero && HALLOWED_GROUND_HEAL > this.heroBarrier.total) {
-					this.heroBarrier.add(HALLOWED_GROUND_HEAL - this.heroBarrier.total);
-				}
-			} else if (!target.isNPC) {
-				addBuff(target, 'roots', HALLOWED_GROUND_ROOTS_TURNS);
-			}
+			affected.push(target);
 		}
+		//`ally != null && LifeLinkSpellBuff`: the hero's presence pulls the ally in, the ally's presence pulls the hero in (a pair counts once).
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) {
+			const heroIn = affected.includes(this.hero);
+			const allyIn = affected.includes(linked);
+			if (heroIn && !allyIn) affected.push(linked);
+			else if (!heroIn && allyIn) affected.push(this.hero);
+		}
+		for (const target of affected) this.hallowedAffect(target);
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, HALLOWED_GROUND_COST, 'hallowedGround');
+	},
+
+	/**
+	 * `HallowedGround.affectChar(ch)` (tag `v3.3.8`) for the cast's one-shot burst. An ally (the hero included) at full HP, or the hero at any HP,
+	 * gains `min(15, 30 - shielding)` Barrier; a wounded ally heals 15 with the overshoot past max HP becoming Barrier. A non-ally ground-walker is
+	 * illuminated and rooted for 2 turns (flyers are untouched, and so are NPCs here - the port has no neutral-alignment model).
+	 */
+	hallowedAffect(this: DungeonScene, ch: Creature): void {
+		if (ch === this.hero || ch.isAlly) {
+			if (ch === this.hero || ch.hp === ch.maxHp) {
+				const give = Math.min(HALLOWED_GROUND_HEAL, 2 * HALLOWED_GROUND_HEAL - this.totalShieldingOf(ch));
+				this.incBarrierOn(ch, give);
+				this.showShield(ch, give);
+			} else {
+				const barrier = Math.max(HALLOWED_GROUND_HEAL - (ch.maxHp - ch.hp), 0);
+				ch.hp += HALLOWED_GROUND_HEAL - barrier;
+				this.showHeal(ch, HALLOWED_GROUND_HEAL - barrier);
+				if (barrier > 0) {
+					this.incBarrierOn(ch, barrier);
+					this.showShield(ch, barrier);
+				}
+			}
+		} else if (!ch.isNPC && !ch.flying) {
+			addBuff(ch, 'illuminated');
+			addBuff(ch, 'roots', HALLOWED_GROUND_ROOTS_TURNS);
+		}
 	},
 
 	/**

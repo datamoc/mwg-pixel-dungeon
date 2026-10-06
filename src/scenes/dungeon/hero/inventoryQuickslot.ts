@@ -1183,18 +1183,14 @@ export const inventoryQuickslotMethods = {
 			}
 				addBuff(this.hero, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS);
 				this.hero.shieldOfLightTarget = target.id;
-				if (this.subclass() === 'priest') {
-					//`ShieldOfLight.onTargetSelected()`'s Priest half (tag `v3.3.8`):
-					//the target is illuminated, and the powered ally tracks it too for
-					//one turn less (3f). The port's powered-ally signal is the
-					//`powerOfMany` buff - the same read the BeamingRay cast uses, since
-					//Java's explicit `LifeLinkSpellBuff` gate has no port buff to key on.
-					addBuff(target, 'illuminated');
-					const shieldAlly = this.poweredAlly();
-					if (shieldAlly !== undefined) {
-						addBuff(shieldAlly, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS - 1);
-						shieldAlly.shieldOfLightTarget = target.id;
-					}
+				//`ShieldOfLight.onTargetSelected()` (tag `v3.3.8`): the Priest illuminates the target; the ally half is its own, subclass-free clause -
+				//a `LifeLinkSpellBuff` ally tracks the target too for one turn less (3f). Both used to hang off the Priest branch keyed on any powered
+				//ally (the unlinked one included), which Java never does.
+				if (this.subclass() === 'priest') addBuff(target, 'illuminated');
+				const shieldAlly = this.lifeLinkedAlly();
+				if (shieldAlly !== undefined) {
+					addBuff(shieldAlly, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS - 1);
+					shieldAlly.shieldOfLightTarget = target.id;
 				}
 				if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 				this.consumeSatiatedSpells();
@@ -1349,7 +1345,9 @@ export const inventoryQuickslotMethods = {
 		 * the visibility pass (`refresh()` consults the buff); the explicit refresh is
 		 * Java's `Dungeon.observe()` - the pick range (`4+4*points`) pins only the desc
 		 * text, since the port's reveal channel is range-unbounded (stated at its site).
-		 * The PowerOfMany/LifeLink ally share needs systems that do not exist here yet.
+		 * The LifeLink ally share (`Buff.prolong(ally, DivineSenseTracker, 50)`) is ported; the tracker's only
+		 * effect (`Level.updateVisibility()` also senses mobs near a tracked ally) is vacuous while the reveal
+		 * is range-unbounded (stated above), so the buff lands on the ally without a visible difference.
 		 */
 		resolveDivineSense(this: DungeonScene, instanceId?: string): void {
 			const tome = findHolyTome(this.bag, instanceId);
@@ -1361,6 +1359,8 @@ export const inventoryQuickslotMethods = {
 				return;
 			}
 			addBuff(this.hero, 'divineSense', BUFF_DURATION['divineSense']);
+			const senseAlly = this.lifeLinkedAlly();
+			if (senseAlly !== undefined) addBuff(senseAlly, 'divineSense', Math.max(BUFF_DURATION['divineSense'], senseAlly.buffs['divineSense'] ?? 0));
 			if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 			this.consumeSatiatedSpells();
 			this.spendTomeForCast(tome, DIVINE_SENSE_COST, 'divineSense');
@@ -1368,13 +1368,14 @@ export const inventoryQuickslotMethods = {
 		},
 
 		/**
-		 * `BlessSpell.onTargetSelected()` (tag `v3.3.8`): a missing or unseen target
-		 * refuses with the spell's `no_target` line and spends nothing. Anyone else -
+		 * `BlessSpell.onTargetSelected()`/`affectChar()` (tag `v3.3.8`): a missing or unseen
+		 * target refuses with the spell's `no_target` line and spends nothing. Anyone else -
 		 * ally, enemy or the hero - is blessed: the hero gains `2+4*points` Bless plus a
 		 * max-semantics Barrier of `5+5*points`, anyone else gains `5+5*points` Bless plus
-		 * a full heal whose leftover past max HP becomes Barrier. The port has no per-mob
-		 * Barrier pool, so that leftover is dropped (stated) while the heal itself lands.
-		 * The Priest illuminate and the PowerOfMany shares need systems unported here.
+		 * a full heal whose leftover past max HP becomes Barrier (the creature's generic
+		 * Barrier pool, enemies included). A non-ally target under a Priest is illuminated.
+		 * With a `LifeLinkSpellBuff` ally the blessing is duplicated: cast on the hero it
+		 * also lands on the ally, cast on the ally it also lands on the hero.
 		 */
 		resolveBless(this: DungeonScene, cell: { x: number; y: number }, instanceId?: string): void {
 			const tome = findHolyTome(this.bag, instanceId);
@@ -1391,27 +1392,12 @@ export const inventoryQuickslotMethods = {
 				this.say(t('port.log.clericnotarget'), 'warning');
 				return;
 			}
-			//`BlessSpell.castSpell()`'s own `Flare(6, 32).color(0xFFFF00, true)` fires over
-			//`ch` (the resolved target) in both branches below, self included.
-			this.burstBlessFlare(target);
-			if (target === this.hero) {
-				const self = blessSelfDurations(rank);
-				addBuff(this.hero, 'bless', self.bless);
-				if (self.shield > this.heroBarrier.total) this.heroBarrier.add(self.shield - this.heroBarrier.total);
-				this.say(t('port.log.shield', { amount: self.shield }), 'positive');
-			} else {
-				const other = blessOtherDurations(rank);
-				addBuff(target, 'bless', other.bless);
-				const missing = target.maxHp - target.hp;
-				if (missing < other.heal) {
-					if (target.hp !== target.maxHp) {
-						target.hp = target.maxHp;
-						this.showHeal(target, missing);
-					}
-				} else {
-					target.hp += other.heal;
-					this.showHeal(target, other.heal);
-				}
+			this.blessAffect(target, rank);
+			//`Char ally = PowerOfMany.getPoweredAlly(); if linked: ch == hero ? affectChar(hero, ally) : ally == ch ? affectChar(hero, hero)`.
+			const linked = this.lifeLinkedAlly();
+			if (linked !== undefined) {
+				if (target === this.hero) this.blessAffect(linked, rank);
+				else if (target === linked) this.blessAffect(this.hero, rank);
 			}
 			if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 			this.actionSpentTurn = true;
@@ -1420,18 +1406,51 @@ export const inventoryQuickslotMethods = {
 			this.spendTomeForCast(tome, BLESS_COST, 'bless');
 		},
 
+		/** `BlessSpell.affectChar(hero, ch)` (tag `v3.3.8`). */
+		blessAffect(this: DungeonScene, ch: Creature, rank: number): void {
+			//`BlessSpell.castSpell()`'s own `Flare(6, 32).color(0xFFFF00, true)` fires over `ch` in both branches below, self included.
+			this.burstBlessFlare(ch);
+			if (ch === this.hero) {
+				const self = blessSelfDurations(rank);
+				addBuff(this.hero, 'bless', self.bless);
+				this.setBarrierOn(this.hero, self.shield);
+				this.say(t('port.log.shield', { amount: self.shield }), 'positive');
+			} else {
+				const other = blessOtherDurations(rank);
+				addBuff(ch, 'bless', other.bless);
+				const missing = ch.maxHp - ch.hp;
+				if (missing < other.heal) {
+					const barrier = Math.max(other.heal - missing, 0);
+					if (ch.hp !== ch.maxHp) {
+						ch.hp = ch.maxHp;
+						this.showHeal(ch, other.heal - barrier);
+					}
+					if (barrier > 0) {
+						this.setBarrierOn(ch, barrier);
+						this.showShield(ch, barrier);
+					}
+				} else {
+					ch.hp += other.heal;
+					this.showHeal(ch, other.heal);
+				}
+			}
+			if (!ch.isHero && !ch.isAlly && this.subclass() === 'priest') {
+				addBuff(ch, 'illuminated');
+				addBuff(ch, 'wasIlluminated');
+			}
+		},
+
 		/**
 		 * `Cleanse.onCast()` (tag `v3.3.8`): the hero plus every visible ally mob
 		 * (`heroFOV` + `Alignment.ALLY` - the port's `isAlly` flag, the same read the
-		 * combat half uses) sheds every negative buff, gains the rank's immunity
-		 * (`0/2/4`, prolonged only above rank 1 - "1 less than displayed as spell
-		 * is instant") and the pink `Flare(6, 32)` fires over each of them. The
-		 * hero additionally takes the `10*points` Barrier with the port's usual
-		 * max-semantics (Java's `setShield` keeps the higher too); allies keep no
-		 * Barrier pool here (the Bless full-heal leftover is dropped the same way),
-		 * so their shield share is stated away. The PowerOfMany/LifeLink ally needs
-		 * systems this port has not built. Like Bless the cast spends the turn,
-		 * dispels invisibility and runs the shared `onSpellCast` tail.
+		 * combat half uses) plus the `LifeLinkSpellBuff` ally even out of sight sheds every
+		 * negative buff, gains the rank's immunity (`0/2/4`, prolonged only above rank 1 -
+		 * "1 less than displayed as spell is instant"), takes the `10*points` Barrier
+		 * (max-semantics `setShield`, each character's own pool) and the pink `Flare(6, 32)`
+		 * fires over each of them. Like Bless the cast spends the turn, dispels
+		 * invisibility and runs the shared `onSpellCast` tail. Java skips `AllyBuff` and
+		 * `LostInventory` instances while detaching - neither has a port model (see the
+		 * non-Cleric shed above), so the detach is the whole negative set.
 		 */
 		resolveCleanse(this: DungeonScene, instanceId?: string): void {
 			const tome = findHolyTome(this.bag, instanceId);
@@ -1443,19 +1462,19 @@ export const inventoryQuickslotMethods = {
 				this.say(t('port.log.tomenospell'), 'negative');
 				return;
 			}
-			//Java skips `AllyBuff` and `LostInventory` instances while detaching -
-			//neither has a port model (see the non-Cleric shed above), so the
-			//detach is the whole negative set, hero and allies alike.
 			const affected = [this.hero, ...this.creatures.filter((c) => !c.isHero && c.isAlly === true && c.hp > 0 && this.fov.isVisible(c.x, c.y))];
+			//"hero is always affected, to just check for life linked ally": the linked ally joins even out of sight.
+			const linked = this.lifeLinkedAlly();
+			if (linked !== undefined && !affected.includes(linked)) affected.push(linked);
+			const shield = cleanseShield(rank);
 			for (const target of affected) {
 				for (const id of Object.keys(target.buffs)) {
 					if (NEGATIVE_BUFFS.has(id as BuffId)) delete target.buffs[id as BuffId];
 				}
 				if (rank > 1) addBuff(target, 'cleanseImmunity', cleanseImmunityTurns(rank));
+				this.setBarrierOn(target, shield);
 				this.burstCleanseFlare({ x: target.x, y: target.y });
 			}
-			const shield = cleanseShield(rank);
-			if (shield > this.heroBarrier.total) this.heroBarrier.add(shield - this.heroBarrier.total);
 			this.say(t('port.log.shield', { amount: shield }), 'positive');
 			if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 			this.actionSpentTurn = true;

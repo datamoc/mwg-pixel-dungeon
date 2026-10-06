@@ -20,7 +20,12 @@ export interface CreatureShields {
 	dmBarrier?: number;
 	/** `DivineIntervention.DivineShield`, `shieldUsePriority = 1` (tag `v3.3.8`). */
 	divineShield?: number;
-	/** `PowerOfMany.Barrier`, `shieldUsePriority = 0` (tag `v3.3.8`). */
+	/**
+	 * The creature's generic `Barrier` pool (`shieldUsePriority = 0`, tag `v3.3.8`). The field name is historical: `PowerOfMany.activate()` was its
+	 * first writer (`Buff.affect(ch, Barrier.class).setShield(25)`), but it is the plain `Barrier` buff, so every other source that shields a
+	 * non-hero character - Bless/Cleanse/LayOnHands/HallowedGround, the Satiated-Spells share, the linked ally - writes the same pool through
+	 * `setCreatureBarrier`/`incCreatureBarrier`, and `tickCreatureBarrier` decays it exactly as `Barrier.act()` does.
+	 */
 	powerOfManyBarrier?: number;
 	powerOfManyBarrierPartial?: number;
 	/** `Brute.BruteRage` / `ArmoredBrute.ArmoredRage`, `shieldUsePriority = 0` (tag `v3.3.8`); see `BRUTE_RAGE_ALIVE_HP`. */
@@ -109,4 +114,50 @@ export function tickBruteRage(creature: CreatureShields, amount: number): { deta
 export function shieldedDamagePreview(creature: CreatureShields, damage: number, ascendedActive: boolean): number {
 	const probe: CreatureShields = { ...creature };
 	return absorbCreatureShields(probe, damage, ascendedActive);
+}
+
+/** `Barrier.shielding()` for a non-hero character (the generic pool, see `CreatureShields.powerOfManyBarrier`). */
+export function creatureBarrier(creature: CreatureShields): number {
+	return creature.powerOfManyBarrier ?? 0;
+}
+
+/**
+ * `Buff.affect(ch, Barrier.class).setShield(shield)` (`Barrier.setShield`/`ShieldBuff.setShield`, tag `v3.3.8`): keeps the higher of the running pool and
+ * `shield` (never additive), and resets the fractional decay when the pool now equals `shield`.
+ */
+export function setCreatureBarrier(creature: CreatureShields, shield: number): void {
+	if (creatureBarrier(creature) <= shield) creature.powerOfManyBarrier = shield;
+	if (creatureBarrier(creature) === shield) creature.powerOfManyBarrierPartial = 0;
+	if (creatureBarrier(creature) <= 0) { delete creature.powerOfManyBarrier; delete creature.powerOfManyBarrierPartial; }
+}
+
+/** `Barrier.incShield(amt)` (tag `v3.3.8`): additive, and the fractional decay restarts. */
+export function incCreatureBarrier(creature: CreatureShields, amount: number): void {
+	creature.powerOfManyBarrier = creatureBarrier(creature) + amount;
+	creature.powerOfManyBarrierPartial = 0;
+	if (creatureBarrier(creature) <= 0) { delete creature.powerOfManyBarrier; delete creature.powerOfManyBarrierPartial; }
+}
+
+/**
+ * `Barrier.act()` (tag `v3.3.8`): `min(1, shielding/20) * HoldFast.buffDecayFactor` accrues per actor turn and one shield point is absorbed whenever the fraction
+ * reaches 1; an emptied pool detaches. `HoldFast.buffDecayFactor` is 1 for every non-hero character here (the hero's own pool decays in `spendHeroTurn`).
+ */
+export function tickCreatureBarrier(creature: CreatureShields): void {
+	if (creatureBarrier(creature) <= 0) return;
+	creature.powerOfManyBarrierPartial = (creature.powerOfManyBarrierPartial ?? 0) + Math.min(1, creatureBarrier(creature) / 20);
+	if ((creature.powerOfManyBarrierPartial ?? 0) >= 1) {
+		creature.powerOfManyBarrier = creatureBarrier(creature) - 1;
+		creature.powerOfManyBarrierPartial = 0;
+	}
+	if (creatureBarrier(creature) <= 0) { delete creature.powerOfManyBarrier; delete creature.powerOfManyBarrierPartial; }
+}
+
+/** `Char.shielding()` for a non-hero character: every live `ShieldBuff` pool summed (`DivineShield` reads zero without a live AscendBuff). */
+export function creatureShielding(creature: CreatureShields, ascendedActive: boolean): number {
+	return (creature.blockShield ?? 0)
+		+ (ascendedActive ? (creature.divineShield ?? 0) : 0)
+		+ (creature.kind === 'king' ? (creature.kingShield ?? 0) : 0)
+		+ (creature.kind === 'dm300' ? (creature.dmBarrier ?? 0) : 0)
+		+ creatureBarrier(creature)
+		+ (creature.rageShield ?? 0);
 }

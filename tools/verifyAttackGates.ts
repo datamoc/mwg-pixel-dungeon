@@ -24,7 +24,7 @@ import { bruteRevival, endureBonus, lifeLinkShare, postCurveAbsorbs } from '../s
 import { stoneGlyphReduction } from '../src/simulation/combat';
 import { advanceBuffs } from '../src/simulation/buffs';
 import { lifeLinkDuration, LIFE_LINK_COST, powerOfManyDamageFactor } from '../src/simulation/clericSpells';
-import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP, shieldedDamagePreview, tickBruteRage } from '../src/simulation/allyShields';
+import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP, creatureBarrier, creatureShielding, incCreatureBarrier, setCreatureBarrier, shieldedDamagePreview, tickBruteRage, tickCreatureBarrier } from '../src/simulation/allyShields';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
@@ -220,6 +220,25 @@ check('PowerBuff.act(): a PowerOfMany clock does not count down while the holder
 	return held.powerOfMany === 50 && held.lifeLinkSpellBuff === 4 && held2.powerOfMany === 50 && free.powerOfMany === 49;
 })());
 check('the link is one split shared by every damage route: attack() splits the hero before absorbHeroDamage, the dispatch before its hero chain, both skip a lifeLink-sourced share', /applyLifeLinkSplit\(defender, damage\)\.damage;\s*damage = this\.absorbHeroDamage\(damage, false, true\)/.test(seamsSrc) && /if \(!options\.lifeLink\) damage = this\.applyLifeLinkSplit\(this\.hero, damage\)\.damage;/.test(readFileSync('src/scenes/dungeon/panelsSingleUse.ts', 'utf8')) && /spellLifeLinkPartner\(this: DungeonScene/.test(seamsSrc));
+
+// R001 LifeLinkSpellBuff ally branches (`ClericSpell.onSpellCast`, `BlessSpell`, `Cleanse`, `DivineSense`, `HallowedGround`, `LayOnHands`, `MnemonicPrayer`, `ShieldOfLight`, tag v3.3.8).
+check('the creature Barrier pool is Barrier.java: setShield keeps the higher and resets the fraction when equal, incShield adds and resets, act() accrues min(1, shielding/20) and sheds one point per whole', (() => {
+	const c: { powerOfManyBarrier?: number; powerOfManyBarrierPartial?: number } = {};
+	setCreatureBarrier(c, 5); setCreatureBarrier(c, 3);
+	const kept = creatureBarrier(c) === 5;
+	incCreatureBarrier(c, 5);
+	const added = creatureBarrier(c) === 10;
+	for (let i = 0; i < 2; i++) tickCreatureBarrier(c); //10/20 = 0.5 per turn: one point per two turns
+	const decayed = creatureBarrier(c) === 9;
+	const low: { powerOfManyBarrier?: number; powerOfManyBarrierPartial?: number } = { powerOfManyBarrier: 1 };
+	tickCreatureBarrier(low); //min(1, 1/20) = 0.05: no loss yet
+	return kept && added && decayed && creatureBarrier(low) === 1;
+})());
+check('creatureShielding sums every live pool (Blocking, Divine only while Ascended, King/DM barriers by kind, generic Barrier, rage)', creatureShielding({ blockShield: 2, divineShield: 3, powerOfManyBarrier: 4, rageShield: 5 }, false) === 11 && creatureShielding({ blockShield: 2, divineShield: 3, powerOfManyBarrier: 4, rageShield: 5 }, true) === 14 && creatureShielding({ kind: 'king', kingShield: 7, dmBarrier: 9 }, false) === 7);
+const flowsSrc = readFileSync('src/scenes/dungeon/hero/clericSpellFlows.ts', 'utf8');
+const quickSrc = readFileSync('src/scenes/dungeon/hero/inventoryQuickslot.ts', 'utf8');
+check('every beneficial T3-or-below Cleric spell opens its ally clause on lifeLinkedAlly() (PowerBuff + LifeLinkSpellBuff), never on a bare powered ally', ['resolveBless', 'resolveCleanse', 'resolveDivineSense', 'resolveShieldOfLight'].every((name) => new RegExp(name + '[\\s\\S]*?lifeLinkedAlly\\(\\)').test(quickSrc)) && ['resolveLayOnHands', 'resolvePrayer', 'resolveHallowedGround'].every((name) => new RegExp(name + '[\\s\\S]*?lifeLinkedAlly\\(\\)').test(flowsSrc)) && !/shieldAlly = this\.poweredAlly\(\)/.test(quickSrc) && /const linked = this\.lifeLinkedAlly\(\);\s*if \(linked !== undefined\) this\.setBarrierOn\(linked, amount\)/.test(readFileSync('src/scenes/dungeon/combatResolution.ts', 'utf8')));
+check('Bless/LayOnHands duplicate hero<->ally exactly like Java (hero cast lands on the ally, ally cast lands on the hero), HallowedGround pulls whichever of the pair is missing', /if \(target === this\.hero\) this\.blessAffect\(linked, rank\);\s*else if \(target === linked\) this\.blessAffect\(this\.hero, rank\)/.test(quickSrc) && /if \(target === this\.hero\) this\.layOnHandsAffect\(linked, rank\);\s*else if \(target === linked\) this\.layOnHandsAffect\(this\.hero, rank\)/.test(flowsSrc) && /if \(heroIn && !allyIn\) affected\.push\(linked\);\s*else if \(!heroIn && allyIn\) affected\.push\(this\.hero\)/.test(flowsSrc));
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

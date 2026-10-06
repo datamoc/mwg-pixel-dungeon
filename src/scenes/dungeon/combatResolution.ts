@@ -1397,6 +1397,9 @@ export const combatResolutionMethods: Record<string, any> = {
 		delete this.hero.buffs['satiatedSpells'];
 		const amount = satiatedShieldAmount(this.talentRank('satiated_spells'));
 		if (amount > this.heroBarrier.total) this.heroBarrier.add(amount - this.heroBarrier.total);
+		//`ClericSpell.onSpellCast()` (tag `v3.3.8`): `ally.buff(LifeLinkSpellBuff) != null` -> `Buff.affect(ally, Barrier.class).setShield(amount)`.
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) this.setBarrierOn(linked, amount);
 	},
 
 	/** monster-side on-hit hooks (all pre-existing, now grouped) */

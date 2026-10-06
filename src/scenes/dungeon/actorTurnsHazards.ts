@@ -20,6 +20,7 @@ import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import { charInvisible, charParalysed } from '../../simulation/buffs';
+import { tickCreatureBarrier } from '../../simulation/allyShields';
 import { shadowCloneGlyphSpeed } from './hero/shadowCloneGlyphSpeed';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
@@ -1055,6 +1056,9 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	takeMonsterTurn(this: DungeonScene, monster: Creature): void {
 		this.pendingMonsterTurnCost = null;
 		beginMonsterTurn(monster);
+		//`Barrier.act()` (tag `v3.3.8`) is a buff actor of its own: any non-hero character's generic Barrier decays on that character's turn schedule,
+		//ally, enemy or NPC alike (Bless/LayOnHands leftovers can shield an enemy), so it runs ahead of every dispatch below.
+		tickCreatureBarrier(monster);
 		monster.emote = undefined; //`Mob.act()`: `hideAlert()`/`hideLost()` unless it was just alerted again this turn
 		//The GNOLL mine quest's own `act()` prologue (queued boulder throws, the dormant geomancer) - `gnollMine.ts`.
 		if (monster.kind && GNOLL_MINE_KINDS.has(monster.kind) && this.gnollMinePreTurn(monster)) return;
@@ -1660,20 +1664,6 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//`LightAlly.act()` (`PowerOfMany.java`, tag `v3.3.8`) dies as soon as PowerBuff is gone.
 			this.kill(ally);
 			return;
-		}
-		//`Barrier.act()` accumulates min(1, shielding/20) per actor turn and absorbs one
-		//shield point when the fractional loss reaches 1. HoldFast's decay multiplier is 1 here.
-		if ((ally.powerOfManyBarrier ?? 0) > 0) {
-			ally.powerOfManyBarrierPartial = (ally.powerOfManyBarrierPartial ?? 0)
-				+ Math.min(1, ally.powerOfManyBarrier! / 20);
-			if ((ally.powerOfManyBarrierPartial ?? 0) >= 1) {
-				ally.powerOfManyBarrier = (ally.powerOfManyBarrier ?? 0) - 1;
-				ally.powerOfManyBarrierPartial = 0;
-			}
-			if ((ally.powerOfManyBarrier ?? 0) <= 0) {
-				delete ally.powerOfManyBarrier;
-				delete ally.powerOfManyBarrierPartial;
-			}
 		}
 		//`Buff.act()` for a non-hero char (tag `v3.3.8`): buffs are actors of their own, so an
 		//ally keeps burning/poisoning/bleeding on its own schedule whatever its own `act()`
