@@ -61,7 +61,7 @@ const turnLoop = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts',
 assert.match(turnLoop, /hadHeroDisguise[\s\S]*?delete this\.hero\.heroDisguiseClass[\s\S]*?refreshHeroArmorSprite/);
 assert.match(turnLoop, /fireWandShot\(this\.wandType, zapLevel, target, chargesPerCast, undefined, \(procTarget\) =>[\s\S]*?tryResinExtraCursedZap\(procTarget, target/,
 	'the ordinary Wand callback gates its extra Resin zap on the successful Warlock SoulMark roll');
-assert.match(turnLoop, /if \(targetCreature && targetCreature\.hp > 0 && !targetCreature\.isHero && this\.subclass\(\) === 'warlock'[\s\S]*?warlockBonusTarget = targetCreature[\s\S]*?onWarlockProc\?\.\(warlockBonusTarget\)/,
+assert.match(turnLoop, /if \(targetCreature && targetCreature\.hp > 0 && !Char\.isHero\(targetCreature\) && this\.subclass\(\) === 'warlock'[\s\S]*?warlockBonusTarget = targetCreature[\s\S]*?onWarlockProc\?\.\(warlockBonusTarget\)/,
 	'the ordinary bonus callback runs after the main zap and only for the live target SoulMark proc');
 const armorAbilitySource = readFileSync(new URL('../src/scenes/dungeon/hero/armorAbilityUse.ts', import.meta.url), 'utf8');
 assert.match(armorAbilitySource, /fireMindWand:[\s\S]*?if \(fired\)[\s\S]*?tryResinExtraCursedZap\(procTarget, targetCell/,
@@ -120,7 +120,7 @@ assert.match(scene, /effect === 'burnAndFreeze'[\s\S]*?if \(!positiveOnly\)[\s\S
 	'BurnAndFreeze suppresses only the user-facing status in positive mode');
 assert.match(scene, /while \(positiveOnly && effect === 'randomTeleport' && !targetCanTeleport\)[\s\S]*?targetEligible && \(positiveOnly \|\| Random\.int\(2\) === 0\)/,
 	'positive RandomTeleport requires and always teleports a valid collision target');
-assert.match(scene, /dist >= 0 && dist <= 2 && \(!positiveOnly \|\| \(!creature\.isHero && !creature\.isAlly\)\)/,
+assert.match(scene, /dist >= 0 && dist <= 2 && \(!positiveOnly \|\| Char\.isFoe\(creature\)\)/,
 	'positive SelfOoze spares the Java ALLY alignment');
 assert.match(scene, /targetTakesDamage = positiveOnly \|\| Random\.int\(2\) === 0/,
 	'positive HealthTransfer heals the caster and damages its target');
@@ -128,7 +128,7 @@ assert.match(scene, /!positiveOnly \|\| target\.kind === 'piranha'/,
 	'positive Levitate targets Piranhas and otherwise benefits the caster');
 assert.match(scene, /if \(positiveOnly\) \{\s*this\.hero\.buffs\['challengeArena'\]/,
 	'positive Alarm starts ChallengeArena');
-assert.match(scene, /positiveOnly && \(victim\.isHero \|\| victim\.isAlly\)/,
+assert.match(scene, /victim\.hp <= 0 \|\| \(positiveOnly && !Char\.isFoe\(victim\)\)/,
 	'positive LightningBolt spares the hero and allies from damage and paralysis');
 assert.match(scene, /if \(positiveOnly \|\| user !== this\.hero\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
 	'positive CurseEquipment Hexes the collision target, and so does any non-hero caster (Java: `positiveOnly || !(user instanceof Hero)`), since only the hero\'s own cast may reach the gear-cursing leg');
@@ -136,7 +136,7 @@ assert.match(scene, /const allowed = !positiveOnly && this\.depth > 1/,
 	'positive InterFloorTeleport uses same-floor travel');
 assert.match(scene, /effect === 'summonMonsters'[\s\S]*?if \(positiveOnly\)[\s\S]*?candidates\.slice\(0, 2\)[\s\S]*?spawnMirrorImage\(at\)/,
 	'positive SummonMonsters creates MirrorImages');
-assert.match(scene, /positiveOnly && \(victim\?\.isHero \|\| victim\?\.isAlly\)\) continue/,
+assert.match(scene, /positiveOnly && victim != null && !Char\.isFoe\(victim\)\) continue/,
 	'positive FireBall and ConeOfColors skip allied victims');
 assert.match(scene, /if \(!positiveOnly\) do \{[\s\S]{0,200}?this\.fire\.seed/,
 	'positive ForestFire keeps Regrowth and suppresses only the fire seeds');
@@ -144,10 +144,10 @@ assert.match(scene, /if \(positiveOnly\) \{[\s\S]{0,300}?mimic\.isAlly = true/,
 	'positive Golden Mimic is allied and receives no prize');
 assert.match(scene, /harmsAllies: !positiveOnly/,
 	'positive SuperNova does not harm allies');
-assert.match(scene, /gravity\.positiveOnly && \(ch\.isHero \|\| ch\.isAlly\)/,
+assert.match(scene, /gravity\.positiveOnly && !Char\.isFoe\(ch\)/,
 	'positive GravityChaos skips the hero and allies');
 const pitfall = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
-assert.match(pitfall, /pendingPitfallIgnoreAllies\.push\(ignoreAllies\)[\s\S]*?spareAllies && \(target\.isHero \|\| target\.isAlly\)[\s\S]*?spareAllies \? \[\] : this\.heapItemsAt\(x, y\)/,
+assert.match(pitfall, /pendingPitfallIgnoreAllies\.push\(ignoreAllies\)[\s\S]*?spareAllies && !Char\.isFoe\(target\)[\s\S]*?spareAllies \? \[\] : this\.heapItemsAt\(x, y\)/,
 	'positive DelayedPit skips allied characters and heaps while ordinary pitfall traps retain their drops');
 const metamorphosis = readFileSync(new URL('../src/scenes/dungeon/metamorphScroll.ts', import.meta.url), 'utf8');
 assert.match(metamorphosis, /startMetamorphosis\(scene: DungeonScene, scrollInstanceId: string \| undefined, consume = true, spendTurnAfterPick = true\)/,
