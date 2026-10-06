@@ -38,6 +38,7 @@ import { blacksmithQuestType, resetBlacksmithRunState, type BlacksmithQuestType 
 import { resetImpRunState, takeImpSpawn, type ImpQuestSpawn } from './imp';
 import { generateMiningLevel } from './miningLevel';
 import { generateVaultLevel } from './vaultLevel';
+import type { VaultFlameTrapSpec, VaultMobSpec } from './rooms/quest/vault/vaultTypes';
 /** The mine rooms' quest-actor kinds, beside the `PortedFloor.mobs` entries that carry them. */
 export { MINE_QUEST_ACTOR_KINDS } from './rooms/quest/mineRooms';
 import { entranceRoomContext } from './rooms/standard/entranceRoom';
@@ -229,7 +230,11 @@ export interface PortedFloor {
 		x: number; y: number; kind: string; loot?: string; initialWarmup?: number;
 		/** Mine-room payloads: a sapper's home cell and linked guard, a spawn-time shield. */
 		spawnPos?: { x: number; y: number }; partnerPos?: { x: number; y: number }; shield?: number;
+		/** The vault actor the painter configured (`VaultSentry`/`VaultLaser`/`VaultRat`, R058e). */
+		vault?: VaultMobSpec;
 	}[];
+	/** `VaultLevel.VaultFlameTrap.setupTrap()` calls, in order (R058e). */
+	vaultFlameTraps?: VaultFlameTrapSpec[];
 	/** Room drops emitted by the real Painter, reduced to positions and source item ids. */
 	groundItems: { x: number; y: number; kind: string; note?: string; sourceClass?: string; quantity?: number; level?: number; cursedKnown?: boolean }[];
 	/** Items queued through Java's Level.addItemToSpawn(), placed after room painting. */
@@ -336,7 +341,13 @@ function generateVaultBranch(seed: bigint, depth: number): PortedFloor {
 	SpdRandom.pushGenerator(spdSeedForDepth(seed, depth, 1));
 	try {
 		const { paint, rooms, attempts } = generateVaultLevel(depth);
-		return extract(paint, rooms, null, attempts);
+		const floor = extract(paint, rooms, null, attempts);
+		//The painters record the vault's actors apart from the ordinary mob list; hand them over as spawnable mobs.
+		for (const spec of paint.vaultMobs) {
+			floor.mobs.push({ x: spec.pos % floor.width, y: Math.floor(spec.pos / floor.width), kind: spec.kind, vault: spec });
+		}
+		floor.vaultFlameTraps = paint.vaultFlameTraps.map((trap) => ({ ...trap }));
+		return floor;
 	} finally {
 		SpdRandom.popGenerator();
 	}
@@ -477,6 +488,8 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 
 	const traps: PortedTrap[] = [];
 	for (const [cell, trap] of paint.traps) {
+		//`VaultFlameTrap` is an always-deactivated decoration (`activate()` does nothing): never a live trap.
+		if (trap.kind === 'vaultFlameTrap') continue;
 		traps.push({
 			x: cell % w,
 			y: Math.floor(cell / w),
@@ -492,6 +505,8 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 		note: item.note,
 		sourceClass: item.sourceClass ?? item.kind.split('|')[1],
 		quantity: item.quantity,
+		...(item.level === undefined ? {} : { level: item.level }),
+		...(item.cursedKnown === undefined ? {} : { cursedKnown: item.cursedKnown }),
 	}));
 	const toXY = (cell: number) => ({ x: cell % w, y: Math.floor(cell / w) });
 	const mobs = paint.mobs.map((mob) => ({

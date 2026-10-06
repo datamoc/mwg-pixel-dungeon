@@ -48,7 +48,7 @@ for (const seed of seeds) {
 		assert.equal(floor.exit, null, `${label}: no regular exit`);
 		assert.equal(paint.map.includes(Terrain.EXIT), false, `${label}: no EXIT tile`);
 		assert.equal(paint.map.includes(Terrain.ENTRANCE), false, `${label}: Java never paints ENTRANCE in the vault`);
-		assert.equal(floor.traps.filter((t) => t.spdClass !== 'vaultFlame').length, 0, `${label}: nTraps() is 0`);
+		assert.equal(floor.traps.filter((t) => t.spdClass !== 'vaultFlameTrap').length, 0, `${label}: nTraps() is 0`);
 		assert.equal(floor.branchExits.length, 0, `${label}: no BRANCH_EXIT in the vault`);
 
 		//reachability: flood fill from the entrance through passable cells and any door, secret doors included
@@ -76,7 +76,8 @@ for (const seed of seeds) {
 			assert.ok(!(item.x >= entranceRoom.left && item.x <= entranceRoom.right && item.y >= entranceRoom.top && item.y <= entranceRoom.bottom),
 				`${label}: no loot in the entrance room`);
 			assert.notEqual(item.sourceClass, 'WandOfRegrowth', `${label}: regrowth is skipped`);
-			assert.equal(item.cursedKnown, true, `${label}: loot is marked cursedKnown`);
+			//the room-dropped potions/scrolls are plain Generator drops; only the prize equipment carries the "not true ID" mark
+			if (['weapon', 'armor', 'wand', 'ring'].includes(item.kind)) assert.equal(item.cursedKnown, true, `${label}: loot is marked cursedKnown`);
 		}
 		assert.deepEqual(floor.queuedItems, [], `${label}: createItems() drained the queue`);
 

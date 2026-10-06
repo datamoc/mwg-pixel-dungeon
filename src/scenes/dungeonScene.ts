@@ -314,6 +314,7 @@ import { APPEARANCE_TABLES, AUGMENT_OPTIONS, BLACKSMITH_QUEST, BLACKSMITH_SMITH_
 import { coreSpawnTilesMethods } from './dungeon/coreSpawnTiles';
 import { npcShopBlacksmithMethods } from './dungeon/npcShopBlacksmith';
 import { vaultBranchMethods, type VaultStash } from './dungeon/vaultBranch';
+import { vaultActorMethods, type VaultFlameState } from './dungeon/vaultActors';
 import { environmentFireTrapsMethods } from './dungeon/environmentFireTraps';
 import { pitfallCollapseMethods } from './dungeon/pitfallCollapse';
 import { turnLoopAimingMethods } from './dungeon/turnLoopAiming';
@@ -487,7 +488,7 @@ export class DungeonScene extends Scene2D {
 	manualPlants = new Map<number, string>();
 	furrowedGrass = new Set<number>();
 	/** Java room painters place quest NPCs/special mobs at fixed cells. */
-	portedMobSpawns: { x: number; y: number; kind: string; loot?: string; initialWarmup?: number; spawnPos?: Step; partnerPos?: Step; shield?: number }[] = [];
+	portedMobSpawns: { x: number; y: number; kind: string; loot?: string; initialWarmup?: number; spawnPos?: Step; partnerPos?: Step; shield?: number; vault?: import('../spdLevelGen/rooms/quest/vault/vaultTypes').VaultMobSpec }[] = [];
 	portedMobCells = new Set<number>();
 	portedBranchExitCells = new Set<number>();
 	portedWellWater = new Map<number, 'awareness' | 'health' | 'waterOfAwareness' | 'waterOfHealth'>();
@@ -503,6 +504,8 @@ export class DungeonScene extends Scene2D {
 	get inBranch(): boolean { return this.branch !== null; }
 	/** `EscapeCrystal.storedItems` (ROADMAP R058c): the belongings set aside while in the Imp quest's vault; null outside it. */
 	vaultStash: VaultStash | null = null;
+	/** `VaultFlameTraps` (the vault floor's flame vents); null on every other floor. */
+	vaultFlame: VaultFlameState | null = null;
 	/** True inside the Blacksmith's `MiningLevel` specifically (the mine's own rules: pickaxe, entrance exit, quest mobs). */
 	get miningBranchActive(): boolean { return this.branch?.kind === 'mine'; }
 	/** Compatibility setter for the live-check scripts that flip the old flag: on = the mine at the current depth. */
@@ -1922,6 +1925,9 @@ export class DungeonScene extends Scene2D {
 
 	/** Whole-turn special actors that must run before target acquisition and the shared AI. */
 	readonly monsterTurnHooks: Record<string, (monster: Creature) => void> = {
+		//`VaultSentry.act()`/`VaultLaser.act()`: the vault's immovable NPCs scan and fire on their own cadence (R058e).
+		vaultSentry: (monster) => this.takeVaultSentryTurn(monster),
+		vaultLaser: (monster) => this.takeVaultLaserTurn(monster),
 		golem: (monster) => {
 			//Golem.act() decrements both teleport cooldowns before delegating to its AI,
 			//including adjacent melee turns (Golem.java, tag v3.3.8).
@@ -1962,6 +1968,7 @@ export class DungeonScene extends Scene2D {
 		pylon: (monster) => { this.takePylonTurn(monster); return true; },
 		ripperDemon: (monster) => this.executeRipperLeap(monster),
 		bee: (monster) => { this.takeBeeTurn(monster); return true; },
+		vaultRat: (monster) => this.takeVaultMobTurn(monster),
 	};
 
 	/** Whole-turn passive actors checked after hostile mobs have had the chance to attack an
@@ -2700,5 +2707,5 @@ export class DungeonScene extends Scene2D {
 
 /** The method groups in `./dungeon/` are typed with `this: DungeonScene` and merged onto the prototype here. */
 type Mixed<T> = { [K in keyof T]: OmitThisParameter<T[K]> };
-export interface DungeonScene extends Mixed<typeof coreSpawnTilesMethods>, Mixed<typeof npcShopBlacksmithMethods>, Mixed<typeof vaultBranchMethods>, Mixed<typeof environmentFireTrapsMethods>, Mixed<typeof pitfallCollapseMethods>, Mixed<typeof turnLoopAimingMethods>, Mixed<typeof actorTurnsHazardsMethods>, Mixed<typeof monsterAiMethods>, Mixed<typeof bossLogicMethods>, Mixed<typeof gnollMineMethods>, Mixed<typeof crystalMineMethods>, Mixed<typeof combatResolutionMethods>, Mixed<typeof attackSeamMethods>, Mixed<typeof deathSaveRefreshMethods>, Mixed<typeof panelsSingleUseMethods>, Mixed<typeof inventoryQuickslotMethods>, Mixed<typeof heroQuickslotMethods>, Mixed<typeof clericSpellFlowsMethods>, Mixed<typeof armorAbilityUseMethods>, Mixed<typeof powerOfManyMethods>, Mixed<typeof skeletonKeyMethods>, Mixed<typeof dropThrowMethods>, Mixed<typeof cursedWandCastMethods>, Mixed<typeof tippedDartEffectsMethods>, Mixed<typeof weaponSpellsGearMethods>, Mixed<typeof comboMovesMethods>, Mixed<typeof monkAbilitiesMethods>, Mixed<typeof berserkRageMethods>, Mixed<typeof momentumMethods>, Mixed<typeof bonesHeapMethods>, Mixed<typeof spiritBowMethods> {}
-Object.assign(DungeonScene.prototype, coreSpawnTilesMethods, npcShopBlacksmithMethods, vaultBranchMethods, environmentFireTrapsMethods, pitfallCollapseMethods, turnLoopAimingMethods, actorTurnsHazardsMethods, monsterAiMethods, bossLogicMethods, gnollMineMethods, crystalMineMethods, combatResolutionMethods, attackSeamMethods, deathSaveRefreshMethods, panelsSingleUseMethods, inventoryQuickslotMethods, heroQuickslotMethods, clericSpellFlowsMethods, armorAbilityUseMethods, powerOfManyMethods, skeletonKeyMethods, dropThrowMethods, cursedWandCastMethods, tippedDartEffectsMethods, weaponSpellsGearMethods, comboMovesMethods, monkAbilitiesMethods, berserkRageMethods, momentumMethods, bonesHeapMethods, spiritBowMethods);
+export interface DungeonScene extends Mixed<typeof coreSpawnTilesMethods>, Mixed<typeof npcShopBlacksmithMethods>, Mixed<typeof vaultBranchMethods>, Mixed<typeof vaultActorMethods>, Mixed<typeof environmentFireTrapsMethods>, Mixed<typeof pitfallCollapseMethods>, Mixed<typeof turnLoopAimingMethods>, Mixed<typeof actorTurnsHazardsMethods>, Mixed<typeof monsterAiMethods>, Mixed<typeof bossLogicMethods>, Mixed<typeof gnollMineMethods>, Mixed<typeof crystalMineMethods>, Mixed<typeof combatResolutionMethods>, Mixed<typeof attackSeamMethods>, Mixed<typeof deathSaveRefreshMethods>, Mixed<typeof panelsSingleUseMethods>, Mixed<typeof inventoryQuickslotMethods>, Mixed<typeof heroQuickslotMethods>, Mixed<typeof clericSpellFlowsMethods>, Mixed<typeof armorAbilityUseMethods>, Mixed<typeof powerOfManyMethods>, Mixed<typeof skeletonKeyMethods>, Mixed<typeof dropThrowMethods>, Mixed<typeof cursedWandCastMethods>, Mixed<typeof tippedDartEffectsMethods>, Mixed<typeof weaponSpellsGearMethods>, Mixed<typeof comboMovesMethods>, Mixed<typeof monkAbilitiesMethods>, Mixed<typeof berserkRageMethods>, Mixed<typeof momentumMethods>, Mixed<typeof bonesHeapMethods>, Mixed<typeof spiritBowMethods> {}
+Object.assign(DungeonScene.prototype, coreSpawnTilesMethods, npcShopBlacksmithMethods, vaultBranchMethods, vaultActorMethods, environmentFireTrapsMethods, pitfallCollapseMethods, turnLoopAimingMethods, actorTurnsHazardsMethods, monsterAiMethods, bossLogicMethods, gnollMineMethods, crystalMineMethods, combatResolutionMethods, attackSeamMethods, deathSaveRefreshMethods, panelsSingleUseMethods, inventoryQuickslotMethods, heroQuickslotMethods, clericSpellFlowsMethods, armorAbilityUseMethods, powerOfManyMethods, skeletonKeyMethods, dropThrowMethods, cursedWandCastMethods, tippedDartEffectsMethods, weaponSpellsGearMethods, comboMovesMethods, monkAbilitiesMethods, berserkRageMethods, momentumMethods, bonesHeapMethods, spiritBowMethods);

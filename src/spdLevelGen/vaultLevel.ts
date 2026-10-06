@@ -14,14 +14,14 @@ import { GridBuilder } from './gridBuilder';
 import { PaintLevel, Terrain, isPassableTerrain } from './paintLevel';
 import { layoutAndCreateLevel, placeDoors, paintDoorsForDepth, paintWater, paintGrass, isSolidTerrain } from './regularPainter';
 import { paintStandardRoom } from './rooms/standard/registry';
+import { VaultPaintLevel } from './rooms/quest/vault/vaultTypes';
 import { decorateCityBasis } from './cityDecorate';
 import { SpdRandom } from '../spdRng';
 import { Cat, setGeneratorDepth, randomUsingDefaults, generatedGroundKind, type GenItem } from '../items/generator';
 
 /**
  * `VaultLevel.initRooms()`'s room list, in Java order: `[kind, count]`. `VaultLongRoom` additionally rolls
- * `wide` in its field initializer. Rooms not yet ported (ROADMAP R058f) are omitted from the level until they land;
- * `VAULT_PORTED_KINDS` is the single switch.
+ * `wide` in its field initializer. All 24 rooms are in the list since R058f landed.
  */
 const VAULT_ROOM_PLAN: readonly (readonly [StandardRoomKind | 'vaultFinal', number])[] = [
 	['vaultEntrance', 1],
@@ -34,8 +34,6 @@ const VAULT_ROOM_PLAN: readonly (readonly [StandardRoomKind | 'vaultFinal', numb
 	['vaultFinal', 1],
 ];
 
-/** Which entries of the plan are ported. */
-const VAULT_PORTED_KINDS: ReadonlySet<string> = new Set(['vaultEntrance', 'vaultFinal']);
 
 /** The vault's loot, by the opaque token the level's `itemsToSpawn` queue carries (see `rollVaultLoot`). */
 const vaultTokenItems = new Map<string, GenItem>();
@@ -73,6 +71,21 @@ function newToken(item: GenItem): string {
 }
 
 /**
+ * The rooms' `Item i = level.findPrizeItem(); if (i != null) level.drop(i, cell)` drops a queue token as the heap's
+ * kind (the queue holds opaque tokens, see `rollVaultLoot`); once painting is done, swap each such heap for the
+ * generated item it stands for: its family/class kind, upgrade level and the "not true ID" `cursedKnown` mark.
+ */
+function resolvePrizeHeaps(level: PaintLevel): void {
+	for (const heap of level.groundItems) {
+		const item = vaultTokenItems.get(heap.kind);
+		if (!item) continue;
+		heap.kind = generatedGroundKind(item);
+		heap.level = item.level;
+		heap.cursedKnown = true;
+	}
+}
+
+/**
  * `VaultLevel.build()`: `itemsToSpawn.clear()`, then ten `Generator.randomUsingDefaults(Random.oneOf(WEP_T2,
  * WEP_T2, ARMOR, ARMOR, WAND, RING))` rolls (a `WandOfRegrowth` is skipped - "it can be used to farm HP regen"),
  * uncursed and marked known. The tokens are what `addItemToSpawn` queues.
@@ -93,7 +106,6 @@ function rollVaultLoot(): string[] {
 function initRooms(): Room[] {
 	const rooms: Room[] = [];
 	for (const [kind, count] of VAULT_ROOM_PLAN) {
-		if (!VAULT_PORTED_KINDS.has(kind)) continue;
 		for (let i = 0; i < count; i++) {
 			if (kind === 'vaultFinal') {
 				rooms.push(new Room('special', undefined, 'vaultFinal'));
@@ -167,7 +179,7 @@ function createVaultItems(level: PaintLevel, rooms: Room[], roomEntrance: Room, 
 }
 
 export interface VaultLevelResult {
-	paint: PaintLevel;
+	paint: VaultPaintLevel;
 	rooms: Room[];
 	attempts: number;
 }
@@ -197,13 +209,14 @@ export function generateVaultLevel(depth: number): VaultLevelResult {
 	if (!rooms) throw new Error(`generateVaultLevel: failed to converge after ${MAX_ATTEMPTS} attempts (depth ${depth})`);
 
 	//RegularPainter.paint(): the bounds/shift/setSize prologue, shuffle, doors + room paint, paintDoors.
-	const level = layoutAndCreateLevel(rooms, null, undefined, loot);
+	const level = layoutAndCreateLevel(rooms, null, undefined, loot, (w, h, background, items) => new VaultPaintLevel(w, h, background, items)) as VaultPaintLevel;
 	SpdRandom.shuffle(rooms);
 	for (const r of rooms) {
 		placeDoors(r);
 		paintStandardRoom(level, r, depth);
 	}
 	paintDoorsForDepth(level, rooms, depth, null);
+	resolvePrizeHeaps(level);
 
 	//"use a separate RNG here so that extra painting variance doesn't affect the rest of levelgen"
 	SpdRandom.pushGenerator(SpdRandom.long());

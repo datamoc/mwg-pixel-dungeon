@@ -89,7 +89,10 @@ export type MonsterId =
 	| 'gnollGeomancer'
 	| 'crystalWisp'
 	| 'crystalGuardian'
-	| 'crystalSpire';
+	| 'crystalSpire'
+	| 'vaultSentry'
+	| 'vaultLaser'
+	| 'vaultRat';
 
 // Bestiary.swapMobAlts() variants. They deliberately remain distinct ids even when this
 // checkout has no separate texture sheet for the variant: their Java stats/loot identity and

@@ -1048,7 +1048,7 @@ export const coreSpawnTilesMethods = {
 				leapPrevEnemy: creature.leapPrevEnemy ? { ...creature.leapPrevEnemy } : undefined,
 				pylonActive: creature.pylonActive, pylonTargetNeighbor: creature.pylonTargetNeighbor,
 				rangedCooldown: creature.rangedCooldown, newbornTarget: creature.newbornTarget ? { ...creature.newbornTarget } : undefined,
-				stuckAmmo: creature.stuckAmmo, sentryWarmup: creature.sentryWarmup, divineShield: creature.divineShield,
+				stuckAmmo: creature.stuckAmmo, vault: creature.vault ? structuredClone(creature.vault) : undefined, sentryWarmup: creature.sentryWarmup, divineShield: creature.divineShield,
 				sentryInitialWarmup: creature.sentryInitialWarmup,
 				dmAbilityTurns: creature.dmAbilityTurns, dmAbilityCd: creature.dmAbilityCd, dmLastAbility: creature.dmLastAbility,
 				dmSupercharged: creature.dmSupercharged, dmPylonsActivated: creature.dmPylonsActivated, dmBarrier: creature.dmBarrier,
@@ -1109,6 +1109,7 @@ export const coreSpawnTilesMethods = {
 			blizzard: this.blizzard.toJSON(),
 			stormCloud: this.stormCloud.toJSON(),
 			portedFeatures: this.portedFeatures.toJSON(),
+			vaultFlame: this.vaultFlame ? structuredClone(this.vaultFlame) : undefined,
 			ritualPos: this.ritualPos,
 			ritualCandles: [...this.ritualCandles],
 			eternalFire: this.eternalFire.toJSON(),
@@ -1169,6 +1170,7 @@ export const coreSpawnTilesMethods = {
 		this.fallingRocks = (state.fallingRocks ?? []).map((v) => ({ cells: v.cells.map((c) => ({ ...c })), turns: v.turns }));
 		this.cavesBossEnergyCells = new Set(state.cavesBossEnergyCells ?? []);
 		this.restorePortedFeatures(state.portedFeatures);
+		if (state.vaultFlame) this.vaultFlame = structuredClone(state.vaultFlame);
 		for (const [cell, kind] of this.manualPlants) this.placePortedFeature(cell, kind);
 		this.eternalFire = state.eternalFire ? Blob.fromJSON(state.eternalFire) : new Blob(this.level.width, this.level.height);
 		this.ritualPos = state.ritualPos ?? -1;
@@ -1246,7 +1248,7 @@ export const coreSpawnTilesMethods = {
 				leapPrevEnemy: saved.leapPrevEnemy ? { ...saved.leapPrevEnemy } : undefined,
 				pylonActive: saved.pylonActive, pylonTargetNeighbor: saved.pylonTargetNeighbor,
 				rangedCooldown: saved.rangedCooldown, newbornTarget: saved.newbornTarget ? { ...saved.newbornTarget } : undefined,
-				stuckAmmo: saved.stuckAmmo, sentryWarmup: saved.sentryWarmup, divineShield: saved.divineShield,
+				stuckAmmo: saved.stuckAmmo, vault: saved.vault ? structuredClone(saved.vault) : undefined, sentryWarmup: saved.sentryWarmup, divineShield: saved.divineShield,
 				sentryInitialWarmup: saved.sentryInitialWarmup,
 				dmAbilityTurns: saved.dmAbilityTurns, dmAbilityCd: saved.dmAbilityCd, dmLastAbility: saved.dmLastAbility,
 				dmSupercharged: saved.dmSupercharged ?? false, dmPylonsActivated: saved.dmPylonsActivated ?? 0, dmBarrier: saved.dmBarrier ?? 0,

@@ -2405,19 +2405,23 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.deepEqual(pickBurnAndFreeze(true), { userStatus: 'frost', targetStatus: 'burning' });
 		assert.deepEqual(pickBurnAndFreeze(false), { userStatus: 'burning', targetStatus: 'frost' });
 	});
-	check('the vault branch stays fully absent (VaultSentry + rooms + quest)', () => {
-		//PORT_COVERAGE.md's VaultSentry row: the mob only spawns from the Imp-quest
-		//unported VaultLevel branch (not crystal-key: CrystalKey is the ported crystal-room key), so porting it alone would be
-		//dead code. This pins the absence - no spawn kind, room table, or
-		//quest state may mention it - so a half-port fails loudly.
-		//(`crystalVault`/`crystalChoice` rooms are the ported crystal-key queue,
-		//not this branch, so the ban names the sentry and the quest branch only.)
-		for (const file of ['monsters.mwl', 'dungeon-rosters.mwl', 'room-rules.mwl', 'actor-rules.mwl']) {
-			const text = readFileSync(new URL(`../src/content/${file}`, import.meta.url), 'utf8');
-			assert.ok(!/vaultsentry|quest\/vault|vaultlevel/i.test(text), `${file} mentions the vault branch`);
-		}
+	check('the vault actors are ported (VaultSentry/VaultLaser/VaultRat rows, roster kinds, actor module)', () => {
+		//R058e replaced the old "vault stays absent" pin: the Imp quest's vault branch is live, so the three actor kinds
+		//must be rows of `monsters.mwl`, kinds of `monsters.ts`, and handled by their scene module. The behaviour is
+		//checked by `tools/verifyVaultLevel.ts` (generation) and `tools/browserVault.mjs` (live scans, beams, rat states).
+		const rows = readFileSync(new URL('../src/content/monsters.mwl', import.meta.url), 'utf8');
 		const roster = readFileSync(new URL('../src/monsters.ts', import.meta.url), 'utf8');
-		assert.ok(!/vaultsentry/i.test(roster), 'monsters.ts carries a VaultSentry kind');
+		const actors = readFileSync(new URL('../src/scenes/dungeon/vaultActors.ts', import.meta.url), 'utf8');
+		for (const kind of ['vaultSentry', 'vaultLaser', 'vaultRat']) {
+			assert.ok(rows.includes(`id: "${kind}"`), `monsters.mwl lacks ${kind}`);
+			assert.ok(roster.includes(`'${kind}'`), `monsters.ts lacks ${kind}`);
+		}
+		for (const method of ['takeVaultSentryTurn', 'takeVaultLaserTurn', 'takeVaultMobTurn', 'tickVaultFlameTraps']) {
+			assert.ok(actors.includes(method), `vaultActors.ts lacks ${method}`);
+		}
+		//the vault actors never join the ordinary spawn rosters
+		const rosters = readFileSync(new URL('../src/content/dungeon-rosters.mwl', import.meta.url), 'utf8');
+		assert.ok(!/vault(sentry|laser|rat)/i.test(rosters), 'a vault actor leaked into a depth roster');
 	});
 	verifyRings(require, check);
 	verifyPrismatic(require, check);

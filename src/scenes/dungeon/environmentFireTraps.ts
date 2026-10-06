@@ -1,4 +1,5 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
+import { initVaultActor } from './vaultActors';
 import { runDartTrapDamage, runTrapBleed, runTrapHitDamage } from '../../adapters/gameSimulation';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
@@ -744,6 +745,9 @@ export const environmentFireTrapsMethods = {
 			if (mob.kind === 'statue' || mob.kind === 'armoredStatue') this.level.set(mob.x, mob.y, FLOOR);
 		}
 		this.portedMobCells = new Set(this.portedMobSpawns.map((mob) => this.level.index(mob.x, mob.y)));
+		//`VaultLevel.VaultFlameTrap.setupTrap()`'s blob (R058e): fresh cooldowns on a first visit, `restoreFloor` overrides on a return.
+		this.vaultFlame = null;
+		if (floor.vaultFlameTraps?.length) this.setupVaultFlame(floor.vaultFlameTraps);
 		this.portedBranchExitCells = new Set(floor.branchExits.map((exit) => this.level.index(exit.x, exit.y)));
 		for (const door of floor.doors) {
 			this.doors.place(door.x, door.y, {
@@ -777,6 +781,8 @@ export const environmentFireTrapsMethods = {
 				? { id: 'gold', quantity: Number((remainsGold ?? fixedGold)![1]), stackable: true, identified: true }
 				: sourceInventoryItem(item.kind, item.sourceClass, (kind) => this.newItemInstanceId(kind));
 			if (payload && item.quantity !== undefined) payload.quantity = item.quantity;
+			//The vault's loot carries its rolled upgrade level and the "not true ID" `cursedKnown` mark (R058c-f).
+			if (payload && payload.id !== 'gold') Object.assign(payload, { ...(item.level === undefined ? {} : { level: item.level }), ...(item.cursedKnown ? { cursedKnown: true } : {}) });
 			if (!kind || this.groundItemAt(item.x, item.y)) continue;
 			//Java's Heap placement is guaranteed to target a valid level cell. A compact room
 			//adapter can retain the source cell after terrain reduction, which used to strand
@@ -933,7 +939,12 @@ export const environmentFireTrapsMethods = {
 			//An unknown kind refuses cleanly (`spawnMonster` would crash reading `.frame` - the old section-10
 			//TypeError); the mine's quest actors, placed before their monster rows exist, skip without a warning.
 			if (!MONSTERS[mob.kind as AnyMonsterId]) { if (!MINE_QUEST_ACTOR_KINDS.has(mob.kind)) this.say(t('port.log.unknownmob', { kind: mob.kind }), 'negative'); continue; }
-			this.spawnMonster(mob.kind as AnyMonsterId, { x: mob.x, y: mob.y }, false, mob.loot, false, undefined, false, mob.initialWarmup);
+			const spawned = this.spawnMonster(mob.kind as AnyMonsterId, { x: mob.x, y: mob.y }, false, mob.loot, false, undefined, false, mob.initialWarmup);
+			//The vault's sentries, lasers and rats carry their painter-assigned scan/patrol state (R058e).
+			if (mob.vault) {
+				spawned.vault = initVaultActor(mob.vault);
+				if (mob.vault.kind === 'vaultRat') spawned.sleeping = !mob.vault.wandering;
+			}
 		}
 		this.linkMineQuestActors(this.portedMobSpawns); this.portedMobSpawns = [];
 		this.portedMobCells.clear();

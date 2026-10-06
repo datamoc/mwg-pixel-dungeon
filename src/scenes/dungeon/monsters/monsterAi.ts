@@ -1312,6 +1312,10 @@ export const monsterAiMethods = {
 		const color = highContrast() ? 0xff00ff : colorblind() ? 0xd55e00 : 0xff0000;
 		//The GNOLL mine's boulder trails and rockfall cells (`GnollGeomancer`/`GnollSapper`'s own `TargetedCell`s).
 		for (const at of this.gnollWarningCells()) overlay.rect(at.x * TILE, at.y * TILE, TILE, TILE).fill({ color, alpha: 0.3 });
+		//The vault sentries' `TargetedCell` warnings (red) and `CheckedCell` scan flashes (white), R058e.
+		const vaultCells = this.vaultOverlayCells();
+		for (const at of vaultCells.warning) overlay.rect(at.x * TILE, at.y * TILE, TILE, TILE).fill({ color, alpha: 0.3 });
+		for (const at of vaultCells.checked) overlay.rect(at.x * TILE, at.y * TILE, TILE, TILE).fill({ color: 0xffffff, alpha: 0.35 });
 		if (!pending) return;
 		for (let dy = -1; dy <= 1; dy++) {
 			for (let dx = -1; dx <= 1; dx++) {

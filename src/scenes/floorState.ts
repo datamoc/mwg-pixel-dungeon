@@ -55,6 +55,8 @@ export interface FloorState {
 	sacrificialFireCell?: number;
 	sacrificialFirePrize?: GroundItem['item'];
 	portedFeatures?: { cells: [number, string][] };
+	/** `VaultFlameTraps` cooldowns and volumes (R058e), vault floor only. */
+	vaultFlame?: import('./dungeon/vaultActors').VaultFlameState;
 	groundItems: { seen?: boolean; kind: GroundItemKind; x: number; y: number; item?: GroundItem['item']; chest?: GroundItem['chest']; forSale?: boolean; missileLevel?: number; missileSet?: string; tippedSeed?: string; autoExplored?: boolean; tomb?: boolean; haunted?: boolean; hidden?: boolean }[];
 	fallingRocks?: { cells: { x: number; y: number }[]; turns: number }[];
 	cavesBossEnergyCells?: number[];
@@ -235,6 +237,8 @@ export interface SavedCreature {
 	newbornTarget?: { x: number; y: number } | null;
 	armoredRageTicks?: number;
 	stuckAmmo?: number;
+	/** `VaultSentry`/`VaultLaser`/`VaultMob` state, see `vaultActors.ts`. */
+	vault?: import('./dungeon/vaultActors').VaultActorState;
 	/** `DivineIntervention.DivineShield` pool (see `Creature.divineShield`). */
 	divineShield?: number;
 	ratmogrifiedTurns?: number;

@@ -590,6 +590,8 @@ export const npcShopBlacksmithMethods = {
 	},
 
 	interactWithNPC(this: DungeonScene, npc: Creature): void {
+		//`VaultSentry.interact()`/`VaultLaser.interact()` return true and do nothing.
+		if (npc.npcKind === 'vaultSentry' || npc.npcKind === 'vaultLaser') return;
 		if (npc.npcKind === 'wandmaker') this.interactWithWandmaker();
 		else if (npc.npcKind === 'shopkeeper' || npc.npcKind === 'impShopkeeper') this.interactWithShopkeeper();
 		else if (npc.npcKind === 'blacksmith') this.interactWithBlacksmith();

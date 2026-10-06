@@ -221,7 +221,9 @@ export interface Creature extends Combatant {
 	/** `WandOfLivingEarth.EarthGuardian`'s persistent wand level and hero-derived defense. */
 	earthGuardianWandLevel?: number;
 	earthGuardianDefense?: number;
-	npcKind?: 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper';
+	npcKind?: 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper' | 'vaultSentry' | 'vaultLaser';
+	/** The Imp vault actors' per-creature AI state (`VaultSentry`/`VaultLaser`/`VaultMob` fields); see `vaultActors.ts`. JSON-safe. */
+	vault?: import('./scenes/dungeon/vaultActors').VaultActorState;
 	/** `ImpShopkeeper.seenBefore`: the first-sight greeting yell fires once. Persisted like
 	 *  every other creature flag below (see `captureActiveFloor`). */
 	impShopkeeperGreeted?: boolean;

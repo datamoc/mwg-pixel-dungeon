@@ -25,7 +25,7 @@
           {
             tag: "effect",
             apply_to: "npc",
-            set: "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper",
+            set: "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper,vaultSentry,vaultLaser",
           },
           {
             tag: "effect",
@@ -73,7 +73,7 @@
             // constructors (`actors/mobs/npcs/Shopkeeper.java`, `.../Imp.java`, tag `v3.3.8`), so a
             // push against either should redirect to the hero instead - this set never listed them,
             // even though both spawn as real `creatures` here (`spawnMonster('shopkeeper', ...)`).
-            set: "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper",
+            set: "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper,vaultSentry,vaultLaser",
           },
           {
             tag: "effect",

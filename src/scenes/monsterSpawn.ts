@@ -67,7 +67,8 @@ export function buildMonsterSprite(kind: AnyMonsterId, at: Step, profile: Monste
 	//pose - the revealed frame is restored by `syncMimicVisual`. The crystal
 	//mimic is `MimicSprite.Crystal` (`texOffset()` 32), so its hidden/revealed
 	//frames are 32/35 and its clips are the `crystalmimic` key.
-	const sprite = new AnimatedSprite(kind === 'ward' ? wardTexture(texture, 1) : frame(kind === 'mimic' ? 0 : kind === 'crystalMimic' ? 32 : def.idle));
+	//`WardSprite.linkVisuals(Char)`: a ward uses its tier, any other char (the vault sentries) "defaults to 5".
+	const sprite = new AnimatedSprite(kind === 'ward' ? wardTexture(texture, 1) : kind === 'vaultSentry' || kind === 'vaultLaser' ? wardTexture(texture, 5) : frame(kind === 'mimic' ? 0 : kind === 'crystalMimic' ? 32 : def.idle));
 	placeCharacterArt(sprite);
 	// Java's base variants use MWG's player. Shaman/elemental/fist variants and
 	// DM300 supercharge effects still follow the port's reduced gameplay roster.
@@ -165,7 +166,7 @@ export function buildMonsterCreature(kind: AnyMonsterId, at: Step, profile: Mons
 		isNPC: profile.isNPC,
 		isAlly,
 		allyKind,
-		npcKind: profile.isNPC ? (kind as 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper') : undefined,
+		npcKind: profile.isNPC ? (kind as 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper' | 'vaultSentry' | 'vaultLaser') : undefined,
 		//Mob.java: everything spawns SLEEPING (bosses and NPCs excepted); champions are a
 		//flat 10% roll here (real `rollForChampion` instead scales the roster-wide budget
 		//by depth via `Dungeon.mobsToChampion`, not modeled). All 6 real ChampionEnemy types

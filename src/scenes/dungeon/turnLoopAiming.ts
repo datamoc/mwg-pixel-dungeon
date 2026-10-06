@@ -1609,6 +1609,8 @@ export const turnLoopAimingMethods = {
 				//`Fire.evolve()` is a level actor tick. Multi-turn actions age and spread
 				//the Java fire field once for every turn they consume.
 				for (let tick = 0; tick < cost; tick++) this.spreadFire();
+				//`VaultFlameTraps.act()` is a level actor too (R058e).
+				if (this.vaultFlame) this.tickVaultFlameTraps(cost);
 			},
 			applyBuffDamage: (cost = 1) => {
 				//Buff actors are scheduled on the same actor clock as the hero. A multi-turn

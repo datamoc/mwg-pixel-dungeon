@@ -122,7 +122,7 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 	const title = objectName(scene, object);
 	//`GameScene.examineObject` (tag `v3.3.8`) marks only a plant or trap seen in the Bestiary. Marking an examined enemy too is a
 	//deliberate divergence (Java marks mobs from their own sites, e.g. `Mob.java:848`): a mob you can look at is a mob you have met.
-	if (object.kind === 'mob' && object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);
+	if (object.kind === 'mob' && object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly && !object.mob.vault) bestiary.setSeen(`monster:${object.mob.kind}`);
 	else if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
 	else if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);
 	switch (object.kind) {
@@ -149,7 +149,7 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			const window = showTitledInfoWindow(scene.gameWindows, {
 				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture, animatedIcon: portrait ?? undefined,
 				healthBar: { hp: Math.max(0, mob.hp), shield, max: mob.maxHp }, buffIcons,
-				body: (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
+				body: (mob.kind === 'vaultRat' ? `${t('actors.mobs.rat.desc')}\n\n${t('actors.mobs.vaultrat.desc')}` : desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
 			});
 			if (portrait) {
 				const tick = (dt: number): void => portrait.update(dt);
