@@ -9,6 +9,7 @@
  * tenth extraction, behavior-identical.
  */
 import { Roguelike } from 'mwg';
+import { Char } from '../simulation/charState';
 import type { AnyMonsterId } from '../monsters';
 
 export type ChainsItem = {
@@ -81,7 +82,7 @@ export function confirmChainsFlow(ctx: ChainsFlowContext, target: { x: number; y
 	}
 	const path = ctx.traceTo(target.x, target.y);
 	const enemy = ctx.creatureAt(target.x, target.y);
-	if (enemy && !enemy.isHero) chainEnemyFlow(ctx, chains, path, enemy);
+	if (enemy && !Char.isHero(enemy)) chainEnemyFlow(ctx, chains, path, enemy);
 	else chainLocationFlow(ctx, chains, target);
 }
 

@@ -243,7 +243,7 @@ function beaconClearAnchor(ctx: BeaconFlowContext, x: number, y: number): { x: n
  * refuses the whole cast if no candidate exists. */
 function spellBeaconClearAnchor(ctx: BeaconFlowContext, x: number, y: number): { x: number; y: number } | null {
 	const occupant = ctx.creatureAt(x, y);
-	if (!occupant || occupant.isHero) return { x, y };
+	if (!occupant || Char.isHero(occupant)) return { x, y };
 	const pushHero = ctx.isImmovableKind(occupant.kind);
 	const width = ctx.gridWidth();
 	const large = ctx.isLargeKind(occupant.kind, occupant.yogFistType);

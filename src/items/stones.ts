@@ -1,6 +1,6 @@
 import { Random, Roguelike, type Actors } from 'mwg';
 import { addBuff, BUFF_DURATION, reigniteBuff, type Creature, type Step } from '../combat';
-import { NEIGHBOURS8 } from '../simulation/charState';
+import { Char, NEIGHBOURS8 } from '../simulation/charState';
 import { t } from '../i18n';
 import { mwlItemEffectValue } from '../mwlContent';
 
@@ -248,7 +248,7 @@ export function useStoneOfShock(scene: StoneContext, instanceId?: string): void 
 				//hero, with no exclusion. The old branch dealt the table-default 3
 				//and skipped the hero outright. NPCs stay excluded by this port's
 				//standing area-effect convention (same as every other blast here).
-				if (creature.isNPC || Roguelike.chebyshevDistance(center, creature) > stoneValue('shockBurstRadius')) continue;
+				if (Char.isNPC(creature) || Roguelike.chebyshevDistance(center, creature) > stoneValue('shockBurstRadius')) continue;
 				reigniteBuff(creature, 'paralysis', 1);
 				hits++;
 			}
@@ -281,12 +281,12 @@ export function useStoneOfBlast(scene: StoneContext, instanceId?: string): void 
 			let hits = 0;
 			for (const creature of [...scene.creatures]) {
 				const cell = creature.y * scene.level.width + creature.x;
-				if (creature.isNPC || creature.hp <= 0 || !affected.has(cell)) continue;
+				if (Char.isNPC(creature) || creature.hp <= 0 || !affected.has(cell)) continue;
 				let damage = Math.max(0, Random.normalRange(
 					stoneValue('blastMinBase') + stoneValue('blastMinPerDepth') * scene.depth,
 					stoneValue('blastMaxBase') + stoneValue('blastMaxPerDepth') * scene.depth,
 				));
-				if (creature.isHero) {
+				if (Char.isHero(creature)) {
 					scene.applyCharacterDamage(creature, damage, true);
 				} else {
 					scene.applyCharacterDamage(creature, damage, false);

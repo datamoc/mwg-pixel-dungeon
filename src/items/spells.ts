@@ -12,6 +12,7 @@ import { SpdRandom } from '../spdRng';
 import type { AnyMonsterId } from '../monsters';
 import type { TrapKind } from '../dungeonConstants';
 import { BUFF_DURATION } from '../simulation/buffs';
+import { Char } from '../simulation/charState';
 import { usableForCurseInfusion, usableForMagicalInfusion } from './itemKinds';
 import { getArmorCurses, getCurse, getWeaponCurses } from './itemCurses';
 import { upgradeItem } from './itemWorkflows';
@@ -603,7 +604,7 @@ export function usePhaseShiftFlow(ctx: PhaseShiftContext, instanceId?: string): 
 					ctx.playTeleportOn(creature, from, destination);
 					//`PhaseShift.affectTarget`: a teleported mob is beckoned back to wandering
 					//(`HUNTING -> WANDERING` plus a random destination) before the paralysis lands.
-					if (!creature.isHero) ctx.calmCreature(creature);
+					if (!Char.isHero(creature)) ctx.calmCreature(creature);
 					if (!ctx.isBossOrMiniboss(creature.kind)) ctx.afflictParalysis(creature);
 				}
 			}

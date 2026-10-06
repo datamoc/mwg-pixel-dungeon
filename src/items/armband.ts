@@ -137,7 +137,7 @@ export function confirmArmbandStealFlow(ctx: ArmbandFlowContext, target: { x: nu
 	const level = armband.level ?? 0;
 	//`Mob.surprisedBy()`'s own condition, already established at the combat call site's own
 	//`surprise` local (see `attack()`, a few thousand lines up in the scene module).
-	const surprised = creature.sleeping === true || (!creature.isHero && !creature.seesHero);
+	const surprised = creature.sleeping === true || (!Char.isHero(creature) && !creature.seesHero);
 	let lootMultiplier = mwlItemEffectValue('armband', 'lootMultiplierBase') + mwlItemEffectValue('armband', 'lootMultiplierPerLevel') * level;
 	let debuffDuration = mwlItemEffectValue('armband', 'debuffDurationBase') + Math.floor(level / 2);
 	let exp = mwlItemEffectValue('armband', 'expPerUse');

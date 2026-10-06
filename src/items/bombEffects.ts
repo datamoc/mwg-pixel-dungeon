@@ -5,6 +5,7 @@ import { MWL_BOMB_RULES, mwlItemEffectValue } from '../mwlContent';
 import type { DamageSourceElement } from '../simulation/buffs';
 import { smokeBombSeedPlan } from '../simulation/smoke';
 import { SPECIALTY_BOMB_IDS } from './itemKinds';
+import { Char } from '../simulation/charState';
 
 export interface BombEffectsContext {
 	readonly hero: Creature;
@@ -119,8 +120,8 @@ export function applyBlastDamage(target: Creature, amount: number, pierceArmor: 
 	//`Challenge.SpectatorFreeze` makes `Char.isInvulnerable()` true for every damage
 	//source (tag `v3.3.8`), not only melee attacks. Keep the bomb's damage roll above
 	//this seam, then discard the HP change just as Java's `Char.damage()` does.
-	if (!target.isHero && target.buffs['spectatorFreeze'] !== undefined) return false;
-	if (target.isHero) {
+	if (!Char.isHero(target) && target.buffs['spectatorFreeze'] !== undefined) return false;
+	if (Char.isHero(target)) {
 		const damage = context.absorbHeroDamage(amount);
 		context.hero.hp -= damage;
 		context.showDamage(context.hero, damage);

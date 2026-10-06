@@ -343,7 +343,7 @@ export function confirmTalismanScryFlow(ctx: TalismanFlowContext, cell: { x: num
 		//`CharAwareness` carrying the char's own id, and this port keeps the equivalent as a
 		//countdown consulted by the sprite-visibility gate below.
 		const occupant = ctx.creatureAt(x, y);
-		if (occupant && !occupant.isHero && (Char.isMob(occupant) || occupant.isAlly)) {
+		if (occupant && !Char.isHero(occupant) && (Char.isMob(occupant) || occupant.isAlly)) {
 			ctx.markCreatureAware(occupant, duration);
 			if (!ctx.isCellVisible(x, y)) earnedExp += mwlItemEffectValue('talisman', 'expUnseen');
 			//The Java cone calls `Artifact.artifactProc(ch, visiblyUpgraded(), (int)(3 + dist*1.08f))`

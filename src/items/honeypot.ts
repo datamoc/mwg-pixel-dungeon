@@ -8,6 +8,7 @@
  * twenty-second extraction, behavior-identical.
  */
 import { Roguelike } from 'mwg';
+import { Char } from '../simulation/charState';
 
 /** Whoever stands on the landing cell: the bee's first suspect, unless it is an NPC. */
 export interface PotOccupantView {
@@ -76,7 +77,7 @@ export function releaseBeeFromPot(ctx: HoneypotFlowContext, at: { x: number; y: 
 	//Java's `Honeypot.shatter()` sets `Bee.potPos` to the original `pos`, even when
 	//the bee must spawn on a free cardinal neighbour. Keeping those cells separate is
 	//important: the bee hunts around the broken pot, not around its spawn cell.
-	ctx.releaseBee(free, at, occupant && !occupant.isNPC ? occupant.id : null);
+	ctx.releaseBee(free, at, occupant && !Char.isNPC(occupant) ? occupant.id : null);
 	//A Thief / CrystalMimic shattering a stolen pot keeps the returned `ShatteredPot` as its own item (`leavePot` false).
 	if (leavePot) ctx.leaveShatteredPot(at, occupant?.isHero === true);
 	return free;
