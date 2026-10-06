@@ -1,5 +1,6 @@
 import type { SimulationRandom } from './random';
 import type { Creature, Step } from '../combat';
+import { Char } from './charState';
 
 /** The `CharacterDamageOptions` slice this pure flow sets (`items/bombEffects.ts` carries the
  * shared type); structural, so `simulation/` keeps no items/scene import. The scene bridge
@@ -106,7 +107,7 @@ export function activateGeyserTrap(ctx: GeyserTrapContext, x: number, y: number)
 		//its recipe is Not ported - rows/consumables R082), else a random direction whose
 		//both cells a hero can stand in, else any random direction; `targetpos == -1` (a hero
 		//with no safe pair) skips the douse/push tail entirely, which the null target mirrors.
-		const directions = center.isHero
+		const directions = Char.isHero(center)
 			? ring.filter(([dx, dy]) => ctx.passable(x + dx, y + dy) && ctx.passable(x + dx * 2, y + dy * 2))
 			: ring;
 		const target = ctx.randomElement(directions);

@@ -1,4 +1,5 @@
 import type { Creature, GroundItem, Step } from '../combat';
+import { Char } from './charState';
 import type { AnyMonsterId } from '../monsters';
 import type { LogLevel } from '../ui/gameLog';
 
@@ -160,7 +161,7 @@ export function applyEnvironmentalBlobs(context: EnvironmentalBlobsContext): voi
 		if (target && !context.isBlobImmune?.(target)) {
 			//`StenchGas.evolve()` (tag `v3.3.8`): a still-unparalysed hero breathing the
 			//gas while its rat lives scores `questScores[0] -= 100`.
-			if (target.isHero && target.buffs?.['paralysis'] === undefined
+			if (Char.isHero(target) && target.buffs?.['paralysis'] === undefined
 				&& context.creatures.some((mob) => mob.kind === 'fetidRat' && mob.hp > 0)) context.addQuestScore?.(0, -100);
 			context.addBuff(target, 'paralysis', STENCH_PARALYSIS_DURATION);
 		}
