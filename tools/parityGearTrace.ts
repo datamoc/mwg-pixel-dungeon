@@ -22,6 +22,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { ARMOR_TIER_BY_CLASS, WEAPON_TIER_BY_CLASS, armorReductionRange, weaponCombat } from '../src/items/catalog';
 import { missileDamageRange } from '../src/items/missiles';
+import { BUFF_DURATION, advanceBuffs, type BuffState } from '../src/simulation/buffs';
+import type { SimulationRandom } from '../src/simulation/random';
+import { SpdJavaRandom, spdScramble } from '../src/spdRng';
 import { armorAugmentEvasionTerm, heroAttackDelay, heroDefenseSkill, scaledAttackSkill } from '../src/simulation/heroSkills';
 import { itemValue } from '../src/items/shopPricing';
 import { armorSTRReq, meleeWeaponSTRReq, missileSTRReq } from '../src/items/strReq';
@@ -178,6 +181,28 @@ export function main(argv: string[]): number {
 			const where = `@${augment}/str${n('str')}`;
 			check(kind, cls, lvl, `skill${where}`, n('skill'), scaledAttackSkill(HERO_BASE_ATTACK_SKILL, combat.accuracy, enc));
 			check(kind, cls, lvl, `delay${where}`, n('delay'), heroAttackDelay({ dly: combat.delay, augment, encumbrance: enc }), true);
+		} else if (kind === 'tick') {
+			//`Poison.act()` / `Bleeding.act()` / `Burning.act()` on a non-hero target: per-tick damage until the buff detaches, from the port's
+			//production `advanceBuffs()` over a `Random.java`-formula adapter seeded like `pushGenerator(seed)`.
+			const javaTicks = line.ticks as number[];
+			const seed = line.seed === undefined ? 0n : BigInt(line.seed as number);
+			const rng = new SpdJavaRandom(spdScramble(seed));
+			const random: SimulationRandom = {
+				float: (max) => rng.nextFloat() * max, normalRange: () => { throw new Error('unused'); },
+				range: () => { throw new Error('unused'); }, int: () => { throw new Error('unused'); }, chance: () => { throw new Error('unused'); },
+			};
+			const id = cls === 'Poison' ? 'poison' : cls === 'Bleeding' ? 'bleeding' : 'burning';
+			let buffs: BuffState = { [id]: id === 'burning' ? BUFF_DURATION.burning : n('param') } as BuffState;
+			const depth = id === 'burning' ? n('param') : 1;
+			const portTicks: number[] = [];
+			for (let i = 0; i < 40 && buffs[id] !== undefined; i++) {
+				const result = advanceBuffs(buffs, random, depth);
+				portTicks.push(result.damage);
+				buffs = result.buffs;
+			}
+			const label = `${cls}.${line.param}${line.seed === undefined ? '' : `@seed${line.seed}`}`;
+			check(kind, label, undefined, 'ticks', javaTicks.length, portTicks.length);
+			javaTicks.forEach((dmg, i) => check(kind, label, undefined, `tick${i}`, dmg, portTicks[i] ?? -1));
 		} else if (kind === 'unit') {
 			const id = UNIT_IDS[cls];
 			if (!id) { differences.push(`unit.${cls}: no port id mapping in parityGearTrace.ts`); continue; }
