@@ -1,5 +1,5 @@
 import { Scheduler, SimulationRuntime, type Actor, type SimulationRuntimeRule } from 'mwg/simulation';
-import type { Generator } from 'mwg';
+import { createHandles, type Generator } from 'mwg';
 import { ambientGenerator, leaseRandom, resolveRandom } from './simulationStreams';
 import type { Combatant } from '../simulation/combatState';
 import { resolveAttack, type AttackResolution } from '../simulation/attackResolution';
@@ -142,17 +142,18 @@ type Event =
 
 interface State { last: Event | null; }
 
-// MWG 0.9.0 journals commands with structuredClone. These callbacks are deliberately kept
-// outside the command payload: they are live scene views, not replayable game state.
-let nextHandle = 0;
-const heroTurnEffects = new Map<number, HeroTurnEffects>();
-const monsterTurnEffects = new Map<number, MonsterTurnEffects>();
-const movementWorlds = new Map<number, MovementWorld>();
-const searchWorlds = new Map<number, SearchWorld>();
-const vertigoWorlds = new Map<number, VertigoWorld>();
-const gateChecks = new Map<number, AttackGateChecks>();
-const landingWorlds = new Map<number, ThrowLandingWorld>();
-const shoveWorlds = new Map<number, ShoveWorld>();
+// MWG journals commands with structuredClone. These callbacks are deliberately kept outside the command
+// payload: they are live scene views, not replayable game state. Each is a core `Handles` lease (mwg 0.25.0
+// `createHandles()`): `with()` puts the value, drops it afterwards even if the rule throws, and `get()` throws
+// on an id that is unknown or already dropped (the hand-rolled `Map` + `++nextHandle` this replaced did the same).
+const heroTurnEffects = createHandles<HeroTurnEffects>();
+const monsterTurnEffects = createHandles<MonsterTurnEffects>();
+const movementWorlds = createHandles<MovementWorld>();
+const searchWorlds = createHandles<SearchWorld>();
+const vertigoWorlds = createHandles<VertigoWorld>();
+const gateChecks = createHandles<AttackGateChecks>();
+const landingWorlds = createHandles<ThrowLandingWorld>();
+const shoveWorlds = createHandles<ShoveWorld>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command, context) => {
 	switch (command.kind) {
@@ -163,13 +164,11 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		}
 		case 'hero-turn': {
 			const effects = heroTurnEffects.get(command.effectsId);
-			if (!effects) throw new Error(`hero turn effects ${command.effectsId} are no longer available`);
 			const result = finishHeroTurn(effects, command.turnCost);
 			return { state: { last: { type: 'hero-turn-result', result } }, events: [{ type: 'hero-turn-result', result }], status: 'ready', cost: null };
 		}
 		case 'monster-turn': {
 			const effects = monsterTurnEffects.get(command.effectsId);
-			if (!effects) throw new Error(`monster turn effects ${command.effectsId} are no longer available`);
 			effects.act();
 			effects.afterAct?.();
 			const cost = effects.cost?.() ?? 1;
@@ -191,19 +190,16 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		}
 		case 'movement': {
 			const world = movementWorlds.get(command.worldId);
-			if (!world) throw new Error(`movement world ${command.worldId} is no longer available`);
 			const plan = planMovement(command.position, command.move, world);
 			return { state: { last: { type: 'movement-plan', plan } }, events: [{ type: 'movement-plan', plan }], status: 'ready', cost: null };
 		}
 		case 'search': {
 			const world = searchWorlds.get(command.worldId);
-			if (!world) throw new Error(`search world ${command.worldId} is no longer available`);
 			const outcome = planSearch(command.position, command.radius, world, command.options);
 			return { state: { last: { type: 'search-result', outcome } }, events: [{ type: 'search-result', outcome }], status: 'ready', cost: null };
 		}
 		case 'attack-gate': {
 			const checks = gateChecks.get(command.checksId);
-			if (!checks) throw new Error(`attack gate checks ${command.checksId} are no longer available`);
 			const gate = attackGate(command.defender, checks);
 			return { state: { last: { type: 'attack-gate-result', gate } }, events: [{ type: 'attack-gate-result', gate }], status: 'ready', cost: null };
 		}
@@ -245,7 +241,6 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		}
 		case 'throw-landing': {
 			const world = landingWorlds.get(command.worldId);
-			if (!world) throw new Error(`throw landing world ${command.worldId} is no longer available`);
 			const cell = throwLanding(command.path, world.blocked, world.occupied);
 			return { state: { last: { type: 'throw-landing-result', cell } }, events: [{ type: 'throw-landing-result', cell }], status: 'ready', cost: null };
 		}
@@ -322,7 +317,6 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		}
 		case 'shove-step': {
 			const world = shoveWorlds.get(command.worldId);
-			if (!world) throw new Error(`shove world ${command.worldId} is no longer available`);
 			const cell = shoveStep(command.from, command.dx, command.dy, world.canStep);
 			return { state: { last: { type: 'shove-step-result', cell } }, events: [{ type: 'shove-step-result', cell }], status: 'ready', cost: null };
 		}
@@ -336,7 +330,6 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 		}
 		case 'vertigo-step': {
 			const world = vertigoWorlds.get(command.worldId);
-			if (!world) throw new Error(`vertigo world ${command.worldId} is no longer available`);
 			const cell = vertigoStep(command.from, command.intended, command.roll, world.passable, world.occupied);
 			return { state: { last: { type: 'vertigo-step-result', cell } }, events: [{ type: 'vertigo-step-result', cell }], status: 'ready', cost: null };
 		}
@@ -405,26 +398,14 @@ export function runAttackResolution(attacker: Combatant, defender: Combatant, ra
  * command journal; presentation and persistence remain scene-owned until the full snapshot
  * boundary is introduced. */
 export function runHeroTurn(effects: HeroTurnEffects, turnCost = 1): HeroTurnResult {
-	const effectsId = ++nextHandle;
-	heroTurnEffects.set(effectsId, effects);
-	try {
-		return (dispatch({ kind: 'hero-turn', effectsId, turnCost }) as { type: 'hero-turn-result'; result: HeroTurnResult }).result;
-	} finally {
-		heroTurnEffects.delete(effectsId);
-	}
+	return heroTurnEffects.with(effects, (effectsId) => (dispatch({ kind: 'hero-turn', effectsId, turnCost }) as { type: 'hero-turn-result'; result: HeroTurnResult }).result);
 }
 
 /** Route a scheduled monster action through the shared runtime while keeping live scene hooks
  * outside MWG's cloneable command payload. The returned cost is read immediately after the
  * action, preserving special actors such as Necromancer's variable-cost summon. */
 export function runMonsterTurn(effects: MonsterTurnEffects): number {
-	const effectsId = ++nextHandle;
-	monsterTurnEffects.set(effectsId, effects);
-	try {
-		return (dispatch({ kind: 'monster-turn', effectsId }) as { type: 'monster-turn-result'; cost: number }).cost;
-	} finally {
-		monsterTurnEffects.delete(effectsId);
-	}
+	return monsterTurnEffects.with(effects, (effectsId) => (dispatch({ kind: 'monster-turn', effectsId }) as { type: 'monster-turn-result'; cost: number }).cost);
 }
 
 export function runHungerStep(state: HungerState, step = 1, hungerDelay = 1): { state: HungerState; events: HungerEvent[] } {
@@ -442,23 +423,11 @@ export function runHeroActionPlan(action: string, paralysed: boolean, turnCostMo
 }
 
 export function runMovement(position: { x: number; y: number }, move: { x: number; y: number }, world: MovementWorld): MovementPlan {
-	const worldId = ++nextHandle;
-	movementWorlds.set(worldId, world);
-	try {
-		return (dispatch({ kind: 'movement', position, move, worldId }) as { type: 'movement-plan'; plan: MovementPlan }).plan;
-	} finally {
-		movementWorlds.delete(worldId);
-	}
+	return movementWorlds.with(world, (worldId) => (dispatch({ kind: 'movement', position, move, worldId }) as { type: 'movement-plan'; plan: MovementPlan }).plan);
 }
 
 export function runSearch(position: { x: number; y: number }, radius: number, world: SearchWorld, options?: SearchOptions): SearchOutcome {
-	const worldId = ++nextHandle;
-	searchWorlds.set(worldId, world);
-	try {
-		return (dispatch({ kind: 'search', position, radius, worldId, options }) as { type: 'search-result'; outcome: SearchOutcome }).outcome;
-	} finally {
-		searchWorlds.delete(worldId);
-	}
+	return searchWorlds.with(world, (worldId) => (dispatch({ kind: 'search', position, radius, worldId, options }) as { type: 'search-result'; outcome: SearchOutcome }).outcome);
 }
 
 /** Route `Char.move()`'s Vertigo neighbour re-roll through the shared runtime - one more
@@ -466,25 +435,13 @@ export function runSearch(position: { x: number; y: number }, radius: number, wo
  * level callbacks, so only their numeric handle enters MWG's cloned command journal, the
  * same boundary the movement and search worlds already use. */
 export function runVertigoStep(from: Cell, intended: Cell, roll: number, world: VertigoWorld): Cell | null {
-	const worldId = ++nextHandle;
-	vertigoWorlds.set(worldId, world);
-	try {
-		return (dispatch({ kind: 'vertigo-step', from, intended, roll, worldId }) as { type: 'vertigo-step-result'; cell: Cell | null }).cell;
-	} finally {
-		vertigoWorlds.delete(worldId);
-	}
+	return vertigoWorlds.with(world, (worldId) => (dispatch({ kind: 'vertigo-step', from, intended, roll, worldId }) as { type: 'vertigo-step-result'; cell: Cell | null }).cell);
 }
 
 /** Route the pre-roll attack gates (`simulation/attackGates.ts`) through the shared runtime - the T60 migration's next command type. Only the defender's plain
  * gate fields and a numeric handle for the side-effecting guards enter MWG's cloned command journal. */
 export function runAttackGate(defender: GateDefender, checks: AttackGateChecks): AttackGate {
-	const checksId = ++nextHandle;
-	gateChecks.set(checksId, checks);
-	try {
-		return (dispatch({ kind: 'attack-gate', defender: { kind: defender.kind, buffs: { ...defender.buffs }, pylonActive: defender.pylonActive, dmSupercharged: defender.dmSupercharged }, checksId }) as { type: 'attack-gate-result'; gate: AttackGate }).gate;
-	} finally {
-		gateChecks.delete(checksId);
-	}
+	return gateChecks.with(checks, (checksId) => (dispatch({ kind: 'attack-gate', defender: { kind: defender.kind, buffs: { ...defender.buffs }, pylonActive: defender.pylonActive, dmSupercharged: defender.dmSupercharged }, checksId }) as { type: 'attack-gate-result'; gate: AttackGate }).gate);
 }
 
 /** Route the hero-execute decision (`simulation/attackGates.ts` `executeDecision`) through the shared runtime - the T60 migration's eleventh command type. */
@@ -537,13 +494,7 @@ export function runNaturalRegeneration(inputs: NaturalRegenerationInput): Natura
 
 /** Route where a thrown item lands (`items/dropThrow.ts` `throwLanding`) through the shared runtime - the T60 migration's nineteenth command type. The two level predicates stay behind a numeric handle. */
 export function runThrowLanding(path: readonly Cell[], world: ThrowLandingWorld): Cell {
-	const worldId = ++nextHandle;
-	landingWorlds.set(worldId, world);
-	try {
-		return (dispatch({ kind: 'throw-landing', path: path.map((c) => ({ x: c.x, y: c.y })), worldId }) as { type: 'throw-landing-result'; cell: Cell }).cell;
-	} finally {
-		landingWorlds.delete(worldId);
-	}
+	return landingWorlds.with(world, (worldId) => (dispatch({ kind: 'throw-landing', path: path.map((c) => ({ x: c.x, y: c.y })), worldId }) as { type: 'throw-landing-result'; cell: Cell }).cell);
 }
 
 /** Route applying (`reignite = false`) or keep-max reigniting a buff (`simulation/buffs.ts`) through the shared runtime - the T60 migration's twentieth command type. */
@@ -632,13 +583,7 @@ export function runProcRoll(inputs: ProcRollInputs, random: SimulationRandom): b
 
 /** Route one cell of a straight shove (`simulation/shove.ts` `shoveStep`: Crossbow knockback, Spear/Glaive spike, Repulsion) through the shared runtime - the T60 migration's thirty-second command type. The enterable-cell predicate stays behind a numeric handle. */
 export function runShoveStep(from: Cell, dx: number, dy: number, canStep: (x: number, y: number) => boolean): Cell | null {
-	const worldId = ++nextHandle;
-	shoveWorlds.set(worldId, { canStep });
-	try {
-		return (dispatch({ kind: 'shove-step', from: { x: from.x, y: from.y }, dx, dy, worldId }) as { type: 'shove-step-result'; cell: Cell | null }).cell;
-	} finally {
-		shoveWorlds.delete(worldId);
-	}
+	return shoveWorlds.with({ canStep }, (worldId) => (dispatch({ kind: 'shove-step', from: { x: from.x, y: from.y }, dx, dy, worldId }) as { type: 'shove-step-result'; cell: Cell | null }).cell);
 }
 
 /** Route `Charm.recover()` (`simulation/charmRecover.ts`) through the shared runtime - the T60 migration's thirty-third command type. */
