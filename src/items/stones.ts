@@ -1,5 +1,6 @@
 import { Random, Roguelike, type Actors } from 'mwg';
 import { addBuff, BUFF_DURATION, reigniteBuff, type Creature, type Step } from '../combat';
+import { NEIGHBOURS8 } from '../simulation/charState';
 import { t } from '../i18n';
 import { mwlItemEffectValue } from '../mwlContent';
 
@@ -74,7 +75,7 @@ function blastCells(scene: StoneContext, center: Step, radius: number): Set<numb
 		const currentDistance = distance.get(currentCell)!;
 		cells.add(currentCell);
 		if (currentDistance >= radius) continue;
-		for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) {
+		for (const [dx, dy] of NEIGHBOURS8) {
 			const next = { x: current.x + dx, y: current.y + dy };
 			if (next.x < 0 || next.y < 0 || next.x >= scene.level.width || next.y >= scene.level.height) continue;
 			const nextCell = next.y * scene.level.width + next.x;

@@ -1,6 +1,6 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { Random } from 'mwg';
-import { BUFF_DURATION, NEGATIVE_BUFFS, addBuff, doomDamage, reigniteBuff, resistedBuffDuration, type BuffId, type Creature } from '../../../combat';
+import { BUFF_DURATION, addBuff, doomDamage, reigniteBuff, resistedBuffDuration, type BuffId, type Creature } from '../../../combat';
 import { TILE, WATER } from '../../../dungeonConstants';
 import { runState } from '../../../runState';
 import { cureHeroBuffs } from '../../../items/potionEffects';
@@ -159,7 +159,7 @@ export const tippedDartEffectsMethods = {
 				//wandering with a fresh beckon and a `showLost` mark, and losing the
 				//hero is this port's standing stand-in for that reset.
 				if (!Char.isFoe(target)) {
-					for (const id of NEGATIVE_BUFFS) delete target.buffs[id];
+					Char.removeNegativeBuffs(target.buffs);
 					this.sprite(target);
 					reigniteBuff(target, 'cleanseImmunity', 10);
 				} else {

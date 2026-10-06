@@ -1,5 +1,5 @@
 import { canBeStolen } from '../../../simulation/thiefSteal';
-import { Char } from '../../../simulation/charState';
+import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
 import { releaseBeeFromPot } from '../../../items/honeypot';
 import { potPickedUp } from '../shatteredPot';
 import type { DungeonScene } from '../../dungeonScene';
@@ -523,8 +523,7 @@ export const monsterAiMethods = {
 			const necroFov = new Roguelike.FieldOfView(this.level);
 			necroFov.update(monster.x, monster.y, this.viewRadius());
 			//Java's `PathFinder.NEIGHBOURS8` order: ties break toward the northwest.
-			const order: ReadonlyArray<readonly [number, number]> =
-				[[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+			const order: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 			let at: Step | null = null;
 			//`Level.trueDistance` is Euclidean; the initial `telePos = -1` compares
 			//farther than any real cell, so the first valid candidate always wins.

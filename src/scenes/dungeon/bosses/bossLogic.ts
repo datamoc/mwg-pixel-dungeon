@@ -5,7 +5,7 @@ import { simulationRandom } from '../../../adapters/mwgRandom';
 import { takeGooTurn as runGooTurn } from '../../../simulation/gooBoss';
 import { gooPumpWarnCells as computeGooPumpWarnCells } from '../../../simulation/pourAuras';
 import { traceRayToTarget } from '../../../mechanics/rays';
-import { Char } from '../../../simulation/charState';
+import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../../ui/effectBursts';
 import { runVertigoStep } from '../../../adapters/gameSimulation';
 import { planRatKingWave, ratKingP1Summon, type RatKingAddKind, type RatKingWavePlan } from '../../../simulation/ratKingBoss';
@@ -292,7 +292,7 @@ export const bossLogicMethods = {
 		const entrance = this.entranceCell;
 		if (entrance && this.level.inside(entrance.x, entrance.y)) {
 			const pushOff = (): Step => {
-				const offsets: ReadonlyArray<readonly [number, number]> = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+				const offsets: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 				let at = { x: entrance.x, y: entrance.y };
 				for (let attempt = 0; attempt < 32; attempt++) {
 					const [dx, dy] = offsets[Random.int(8)]!;
@@ -406,7 +406,7 @@ export const bossLogicMethods = {
 		}
 		const occupant = this.creatureAt(at.x, at.y);
 		if (occupant) {
-			const offsets: ReadonlyArray<readonly [number, number]> = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+			const offsets: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 			const free = offsets
 				.map(([dx, dy]) => ({ x: at.x + dx, y: at.y + dy }))
 				.filter((cell) => this.level.inside(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y));

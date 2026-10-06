@@ -2,7 +2,7 @@ import { addBuff, type Creature } from '../../combat';
 import { t } from '../../i18n/index';
 import { MONSTERS, type AnyMonsterId } from '../../monsters';
 import { Char } from '../../simulation/charState';
-import { NEGATIVE_BUFFS, corruptionImmune, type BuffId } from '../../simulation/buffs';
+import { corruptionImmune } from '../../simulation/buffs';
 import { empoweringScrollsCharges } from '../../talentEffects';
 import type { DungeonScene } from '../dungeonScene';
 
@@ -58,7 +58,7 @@ function enthrall(scene: DungeonScene, mob: Creature): void {
 	//`AllyBuff.affectAndLoot`: the kill's experience, `hero.lvl <= enemy.maxLvl ? enemy.EXP : 0`
 	if (def && mob.noExp !== true && scene.progression.level <= def.maxLvl) scene.grantExperience(def.exp);
 	mob.hp = mob.maxHp;
-	for (const buff of NEGATIVE_BUFFS) delete mob.buffs[buff as BuffId];
+	Char.removeNegativeBuffs(mob.buffs);
 	mob.isAlly = true;
 	mob.allyKind = 'mirror';
 	mob.sleeping = false;
