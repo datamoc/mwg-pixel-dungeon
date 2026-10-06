@@ -155,6 +155,7 @@ export function verifyCharState(require, check) {
 		assert.ok(!/NEGATIVE_BUFFS/.test(quick), 'no raw set path in inventoryQuickslot');
 		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
 		assert.ok(/const debuffed = Char\.hasAnyNegativeBuff\(monster\.buffs\);/.test(hazards), 'wake check shares the Char query');
+		assert.ok(/\.filter\(\(c\) => Char\.isMob\(c\) && c\.kind !== 'crystalSpire'/.test(hazards), 'ally hostiles share isMob');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

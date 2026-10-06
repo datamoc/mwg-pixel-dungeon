@@ -2031,7 +2031,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//`CrystalSpire` is `Alignment.NEUTRAL`: Java's allies never pick it as an enemy.
 		//A hidden Mimic is `state = PASSIVE` and disguised as a chest, so no ally targets it
 		//(Java's `mob.state != mob.PASSIVE` clause, which applies to every ally).
-		return this.creatures.filter((c) => !c.isHero && !c.isNPC && !c.isAlly && c.kind !== 'crystalSpire' && c.hp > 0 && allyFov.isVisible(c.x, c.y)
+		return this.creatures.filter((c) => Char.isMob(c) && c.kind !== 'crystalSpire' && c.hp > 0 && allyFov.isVisible(c.x, c.y)
 			&& !(c.kind === 'mimic' && c.mimicRevealed === false)
 			&& (!intelligent || this.isAlertedHostile(c)));
 	},
