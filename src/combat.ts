@@ -319,6 +319,8 @@ export interface Creature extends Combatant {
 	 * (Java keeps HP at 0 and answers "alive" from `rage.shielding() > 0`, which the port's `hp <= 0` death checks cannot ask).
 	 */
 	rageShield?: number;
+	/** `Brute.triggerEnrage()`'s `spend(TICK)`: the enraged Brute's next turn is lost (consumed in `takeMonsterTurn`). Transient: not saved. */
+	rageSpendDebt?: boolean;
 	/** `Guard.chainsUsed`: a Guard may only pull the hero with its chains once, ever. */
 	chainUsed?: boolean;
 	/** `DM200.ventCooldown`: turns until it may seed toxic gas along a line to the hero again. */

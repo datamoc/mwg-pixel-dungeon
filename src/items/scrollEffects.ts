@@ -226,7 +226,9 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 			if (creature.isHero || creature.isNPC || !fov.isVisible(creature.x, creature.y) || creature.magicImmune) continue;
 			const rawDamage = Math.round(creature.maxHp * mwlItemEffectValue('scrollRetribution', 'baseHpFraction')
 				+ creature.hp * power * mwlItemEffectValue('scrollRetribution', 'targetHpScale'));
-			context.applyDamage(creature, rawDamage);
+			//`Char.damage()` halves the blast for a `Property.BOSS` target (`BOSS` resists `ScrollOfRetribution`), the same class resistance Psionic Blast takes above.
+			if (context.applyScrollDamage) context.applyScrollDamage(creature, rawDamage, creature.boss === true);
+			else context.applyDamage(creature, rawDamage);
 			//`ScrollOfRetribution.doRead()` (`ScrollOfRetribution.java`, tag `v3.3.8`)
 			//prolongs `Blindness` (10) on every damaged survivor plus the reader.
 			//Java's Blindness is vision-only (no `act()` override, no stat touch -

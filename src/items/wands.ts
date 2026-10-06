@@ -222,7 +222,8 @@ export function useDisintegrationWand(scene: DisintegrationWandScene, target: St
 		//`kill()`'s prismatic-image fade backstop, which replaces this loop's old
 		//`!victim.isAlly` kill guard that left a lethally zapped ally lingering at 0 HP
 		//(Java lets any lethal `Char.damage()` kill).
-		scene.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'foe' });
+		//`Eye.java` `resistances.add(WandOfDisintegration.class)`: an Eye takes half of the beam it shares its element with (`Char.resist()` x0.5, rounded in `damage()`).
+		scene.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'foe', sourceClassResistHalf: victim.kind === 'eye' });
 		scene.say(scene.message(victim, damage), 'positive');
 	}
 }

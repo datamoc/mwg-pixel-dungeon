@@ -1073,19 +1073,18 @@ export function verifyCombat(require, check) {
 		assert.ok(scene.includes("runOnHitDamage({ rule: 'shockArc', arcDamage: arc.damage,"),
 			'ELECTRIC holders take the Math.round half of the shock arc');
 	});
-	check('Grim execute refuses bosses and halves against statues; Lucky pays consumables-or-gold only', () => {
-		// `Grim.proc()` returns early when the defender `isImmune(Grim.class)` (`Grim.java`,
-		// tag `v3.3.8`), and `Char.Property.BOSS` lists `Grim` in its immunities
-		// (`Char.java:1364`) - bosses never suffer the execute. The execute itself is
-		// `round(HP*resist(Grim.class))` (`Char.damage()`), and `Statue` lists `Grim` in its
-		// resistances (`Statue.java`, inherited by `ArmoredStatue`), halving it.
+	check('Grim execute halves against statues and bosses (BOSS resists Grim); Lucky pays consumables-or-gold only', () => {
+		// `Grim.proc()` returns early only when the defender `isImmune(Grim.class)` (`Grim.java`, tag `v3.3.8`); `Char.Property.BOSS`
+		// lists `Grim` in its RESISTANCES (`Property(resistances, immunities)`, `Char.java:1364`), so a boss takes the execute at half:
+		// `round(HP*resist(Grim.class))` (`Char.damage()`), like `Statue`'s own resistance (`Statue.java`, inherited by `ArmoredStatue`).
 		// `Lucky.genLoot()` is `RingOfWealth.genConsumableDrop(-5)` (`Lucky.java`/
 		// `RingOfWealth.java`): 80% low (half-gold/stone/potion/scroll) + 20% mid, 0% high -
 		// consumables and gold only, never equipment. Keep these source-level pins beside
 		// the pure combat checks because the scene owns the actual HP writes and heap spawns.
 		const scene = readSceneSource();
-		assert.ok(scene.includes("this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune && defender.boss !== true"),
-			'grim execute refuses bosses (BOSS-property immunity)');
+		assert.ok(scene.includes("this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune) {"),
+			'grim execute no longer refuses bosses (BOSS resists, does not resist-immune)');
+		assert.ok(scene.includes("|| defender.boss === true;"), 'a boss halves the execute');
 		assert.ok(scene.includes("Math.round(defender.hp * 0.5)"),
 			'grim execute halves against statues (Grim resistance)');
 		assert.ok(!scene.includes("['potion', 'scroll', 'stone', 'potion', 'armor']"),

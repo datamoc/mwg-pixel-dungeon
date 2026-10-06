@@ -672,7 +672,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * (tag `v3.3.8`) - i.e. after the hit lands, against the defender's surviving HP:
 	 * `(0.5 + .05*buffedWeaponLevel) * Arcana`, scaled by the square of the missing-HP
 	 * fraction, dealing `round(currentHP)` extra (halved for statues, never against
-	 * bosses or MagicImmune defenders - see the immunities/resistances below). Returns
+	 * MagicImmune defenders; a boss is halved like a statue - see the immunities/resistances below). Returns
 	 * the bonus execute damage WITHOUT applying it, so Shockwave can route it back
 	 * through `applyAbilityDamage` for presentation and death bookkeeping after the hit
 	 * lands (Java's deferred `GrimTracker` inside `Char.damage()`).
@@ -681,19 +681,19 @@ export const combatResolutionMethods: Record<string, any> = {
 		//`Grim` is one of `AntiMagic.RESISTS`' listed enchant classes: `Char.damage()` zeroes any
 		//hit whose source class is in that set for a MagicImmune defender (an AntiMagic champion),
 		//so the proc's bonus execute damage must not apply to one either.
-		//`Grim.proc()` returns early when the defender `isImmune(Grim.class)` (`Grim.java`, tag
-		//`v3.3.8`), and `Char.Property.BOSS` lists `Grim` in its immunities (`Char.java:1364`) -
-		//so bosses never suffer the execute (minibosses carry `MINIBOSS`, whose sets are empty,
-		//and stay eligible). The execute itself is `round(HP*resist(Grim.class))`
-		//(`Char.damage()`, tag `v3.3.8`), and `Statue` lists `Grim` in its resistances
-		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
-		//statue takes half the execute, not the full `round(currentHP)`.
+		//`Grim.proc()` returns early only when the defender `isImmune(Grim.class)` (`Grim.java`, tag `v3.3.8`). `Char.Property.BOSS`
+		//lists `Grim` in its RESISTANCES, not its immunities (`Property(resistances, immunities)`, `Char.java:1364-1365`: the
+		//immunities are `AllyBuff` and `Dread`), so a boss is not exempt; the old comment here (and its pin) misread the
+		//constructor's argument order and refused every boss. The execute is `round(HP*resist(Grim.class))` (`Char.damage()`),
+		//halved (`resist()` x0.5 per matching set) for a `Statue` (`Statue.java` `resistances.add(Grim.class)`, inherited by
+		//`ArmoredStatue`) and for a BOSS - so those take `round(HP/2)` instead of `round(HP)` (minibosses carry `MINIBOSS`, whose
+		//resistance set is empty).
 		//`GrimTracker` also needs `HP > 0` (`Char.damage()`): an enraged Brute's `HP` is 0 in Java while its `BruteRage` pool holds (`rageShield`; the port pins
 		//`hp` at 1 there), so it is never eligible. The bonus carries no Doom amp - the in-`damage()` execute is a bare `HP -= extraDmg` (the Shockwave route
 		//re-enters the blast seam and takes that seam's amp, the stated simplification at its call site).
-		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune && defender.boss !== true) {
+		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune) {
 			if (runProcRoll({ proc: 'grim', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier(), hp: defender.hp, maxHp: defender.maxHp }, simulationRandom)) {
-				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue';
+				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue' || defender.boss === true;
 				return resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp);
 			}
 		}
