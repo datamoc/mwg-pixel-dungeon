@@ -1,5 +1,5 @@
 import type { SimulationRandom } from './random';
-import { CIRCLE8 as RIPPER_CIRCLE8, NEIGHBOURS8 as RIPPER_NEIGHBOURS8 } from './charState';
+import { Char, CIRCLE8 as RIPPER_CIRCLE8, NEIGHBOURS8 as RIPPER_NEIGHBOURS8 } from './charState';
 
 export interface LeapStep {
 	x: number;
@@ -38,10 +38,9 @@ export { RIPPER_CIRCLE8 };
  */
 export { RIPPER_NEIGHBOURS8 };
 
-/** `Level.trueDistance()`: plain euclidean distance; only the ordering matters here. */
-export function ripperTrueDistance(a: LeapStep, b: LeapStep): number {
-	return Math.hypot(a.x - b.x, a.y - b.y);
-}
+/** `Level.trueDistance()`: plain euclidean distance, canonical on `Char`; only the
+ * ordering matters here. Kept so the leap scan keeps importing one name. */
+export const ripperTrueDistance: (a: LeapStep, b: LeapStep) => number = Char.trueDistance;
 
 /**
  * The trigger gate: `leapCooldown <= 0 && enemyInFOV && !rooted &&

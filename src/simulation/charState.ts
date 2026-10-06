@@ -112,6 +112,13 @@ export class Char {
 		return !state.isHero && !state.isAlly;
 	}
 
+	/** `Level.trueDistance` (tag `v3.3.8`): plain Euclidean distance between two
+	 * cells. Only orderings ever read it (targeting, knockback rings, aura radii);
+	 * the Chebyshev ruler used elsewhere is the separate `chebyshevDistance`. */
+	static trueDistance(a: Readonly<{ x: number; y: number }>, b: Readonly<{ x: number; y: number }>): number {
+		return Math.hypot(a.x - b.x, a.y - b.y);
+	}
+
 	/** Whether Java files this buff as `buffType.NEGATIVE` (same set as above). */
 	static isNegativeBuff(id: string): boolean {
 		return Char.negativeBuffs.has(id as BuffId);

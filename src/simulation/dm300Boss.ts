@@ -1,7 +1,7 @@
 import type { Step } from './combatState';
 import type { SimulationRandom } from './random';
 import { chebyshevDistance } from './combatState';
-import { NEIGHBOURS8 } from './charState';
+import { Char, NEIGHBOURS8 } from './charState';
 
 /** DM-300's two ability choices, kept separate from the scene's effect application. */
 export type DM300Ability = 'vent' | 'rockfall';
@@ -182,14 +182,13 @@ export const CAVES_BOSS_GATE = { left: 14, top: 13, right: 19, bottom: 14 } as c
 const NEIGHBOURS8_STEPS: readonly Step[] = NEIGHBOURS8.map(([x, y]) => ({ x, y }));
 const NEIGHBOURS9: readonly Step[] = [...NEIGHBOURS8_STEPS.slice(0, 4), { x: 0, y: 0 }, ...NEIGHBOURS8_STEPS.slice(4)];
 
-const trueDistance = (a: Step, b: Step): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Strictly-closest-to-`target` neighbour passing `accept`, starting from the origin itself. */
 function closestNeighbour(from: Step, target: Step, accept: (x: number, y: number) => boolean): Step {
 	let best = from;
 	for (const d of NEIGHBOURS8_STEPS) {
 		const at = { x: from.x + d.x, y: from.y + d.y };
-		if (accept(at.x, at.y) && trueDistance(best, target) > trueDistance(at, target)) best = at;
+		if (accept(at.x, at.y) && Char.trueDistance(best, target) > Char.trueDistance(at, target)) best = at;
 	}
 	return best;
 }

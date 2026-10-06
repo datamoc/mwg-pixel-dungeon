@@ -5,6 +5,8 @@
  * deferred spew.
  */
 
+import { Char } from './charState';
+
 export type CenserGas = 'toxicGas' | 'confusionGas' | 'regrowth' | 'stormCloud' | 'smokeScreen' | 'stenchGas' | 'inferno' | 'blizzard' | 'corrosiveGas';
 
 /** `GAS_CAT_CHANCES[level]`: common / uncommon / rare weights. */
@@ -69,8 +71,8 @@ export function rollCenserGas(level: number, regenOn: boolean, random: CenserRan
 	return pick;
 }
 
-/** `Level.trueDistance`. */
-export const trueDistance = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y);
+/** `Level.trueDistance`, canonical on `Char`; kept so the scene adapter keeps importing one name. */
+export const trueDistance: (a: { x: number; y: number }, b: { x: number; y: number }) => number = Char.trueDistance;
 /** `Level.distance`: Chebyshev. */
 export const cellDistance = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 

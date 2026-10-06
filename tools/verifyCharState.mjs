@@ -63,7 +63,7 @@ export function verifyCharState(require, check) {
 		const boss = readFileSync(new URL('../src/simulation/dm300Boss.ts', import.meta.url), 'utf8');
 		assert.ok(/import \{ CIRCLE8, NEIGHBOURS8 \} from '\.\.\/simulation\/charState'/.test(key), 'key scans the Char tables');
 		assert.ok(!/const NEIGHBOURS8/.test(key), 'no second table in key');
-		assert.ok(/import \{ NEIGHBOURS8 \} from '\.\/charState'/.test(boss), 'boss derives from the Char table');
+		assert.ok(/import \{ Char, NEIGHBOURS8 \} from '\.\/charState'/.test(boss), 'boss derives from the Char table');
 		assert.ok(/const NEIGHBOURS8_STEPS: readonly Step\[\] = NEIGHBOURS8\.map/.test(boss), 'boss maps the canonical order to Steps');
 		assert.ok(!/\{ x: -1, y: -1 \}, \{ x: 0, y: -1 \}/.test(boss), 'no second literal in boss');
 	});
@@ -75,7 +75,7 @@ export function verifyCharState(require, check) {
 		const keyRings = readFileSync(new URL('../src/items/skeletonKey.ts', import.meta.url), 'utf8');
 		assert.ok(/export const CIRCLE8: readonly \(readonly \[number, number\]\)\[\] = \[/.test(core), 'canonical ring lives in charState');
 		assert.ok(/\[-1, -1\], \[0, -1\], \[1, -1\], \[1, 0\], \[1, 1\], \[0, 1\], \[-1, 1\], \[-1, 0\]/.test(core), 'canonical ring runs clockwise from the north-west');
-		assert.ok(/import \{ CIRCLE8 as RIPPER_CIRCLE8, NEIGHBOURS8 as RIPPER_NEIGHBOURS8 \} from '\.\/charState'/.test(ripper), 'ripper imports both tables');
+		assert.ok(/import \{ Char, CIRCLE8 as RIPPER_CIRCLE8, NEIGHBOURS8 as RIPPER_NEIGHBOURS8 \} from '\.\/charState'/.test(ripper), 'ripper imports both tables');
 		assert.ok(/export \{ RIPPER_CIRCLE8 \};/.test(ripper), 'ripper keeps the ring path');
 		assert.ok(/export \{ RIPPER_NEIGHBOURS8 \};/.test(ripper), 'ripper keeps the neighbourhood path');
 		assert.ok(!/RIPPER_(CIRCLE8|NEIGHBOURS8): ReadonlyArray/.test(ripper), 'no second literal in ripper');
@@ -85,6 +85,21 @@ export function verifyCharState(require, check) {
 		assert.ok(/import \{ CIRCLE8, NEIGHBOURS8 \} from '\.\.\/simulation\/charState'/.test(keyRings), 'key imports both tables');
 		assert.ok(/export \{ CIRCLE8 \};/.test(keyRings), 'key keeps the ring path');
 		assert.ok(!/const CIRCLE8:/.test(keyRings), 'no second ring in key');
+	});
+
+	check('Char.trueDistance is the Euclidean ruler with one home', () => {
+		assert.equal(Char.trueDistance({ x: 0, y: 0 }, { x: 3, y: 4 }), 5);
+		assert.equal(Char.trueDistance({ x: 1, y: 1 }, { x: 1, y: 1 }), 0);
+		const censer = readFileSync(new URL('../src/simulation/chaoticCenser.ts', import.meta.url), 'utf8');
+		assert.ok(/export const trueDistance: \(a: \{ x: number; y: number \}, b: \{ x: number; y: number \}\) => number = Char\.trueDistance;/.test(censer), 'censer aliases the Char ruler');
+		assert.ok(!/Math\.hypot\(a\.x - b\.x/.test(censer), 'no second ruler in censer');
+		const ripper = readFileSync(new URL('../src/simulation/ripperLeap.ts', import.meta.url), 'utf8');
+		assert.ok(/export const ripperTrueDistance: \(a: LeapStep, b: LeapStep\) => number = Char\.trueDistance;/.test(ripper), 'ripper aliases the Char ruler');
+		const dm300 = readFileSync(new URL('../src/simulation/dm300Boss.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(best, target\) > Char\.trueDistance\(at, target\)/.test(dm300), 'dm300 shares the Char ruler');
+		const yog = readFileSync(new URL('../src/simulation/yogBoss.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(context\.hero, context\.yog\)/.test(yog), 'yog shares the Char ruler');
+		assert.ok(/Char\.trueDistance\(\{ x, y \}, context\.yog\)/.test(yog), 'yog sweep shares the Char ruler');
 	});
 
 	check('negative buffs live on Char with no second set', () => {

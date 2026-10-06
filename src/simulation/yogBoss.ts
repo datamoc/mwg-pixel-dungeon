@@ -1,5 +1,6 @@
 import type { Step } from './combatState';
 import type { SimulationRandom } from './random';
+import { Char } from './charState';
 
 export interface YogDeathGazeAimContext {
 	width: number;
@@ -38,14 +39,14 @@ export function aimYogDeathGaze(context: YogDeathGazeAimContext): number[] {
 	for (let i = 0; i < beams; i++) {
 		let cell = context.index(context.hero.x, context.hero.y);
 		if (i > 0) {
-			const heroDistance = Math.hypot(context.hero.x - context.yog.x, context.hero.y - context.yog.y);
+			const heroDistance = Char.trueDistance(context.hero, context.yog);
 			//Java's `do/while` retries uncapped; termination is guaranteed because the
 			//neighbour towards Yog is always strictly closer (equal counts as accepted).
 			for (;;) {
 				const [dx, dy] = context.neighbours[context.random.int(0, context.neighbours.length)]!;
 				const x = context.hero.x + dx, y = context.hero.y + dy;
 				if (x < 0 || y < 0 || x >= context.width || y >= context.height) continue;
-				if (Math.hypot(x - context.yog.x, y - context.yog.y) > heroDistance) continue;
+				if (Char.trueDistance({ x, y }, context.yog) > heroDistance) continue;
 				cell = context.index(x, y);
 				break;
 			}
