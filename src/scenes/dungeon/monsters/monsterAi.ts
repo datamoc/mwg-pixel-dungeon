@@ -14,6 +14,8 @@ import { throwTenguBomb } from '../../../items/bombs';
 import { runAttackResolution } from '../../../adapters/attackSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { runAiRoll, runPickElement, runDm200VentRoll } from '../../../adapters/gameSimulation';
+/** `Random.chance(p)` through the runtime (`ai-roll` `chance`): the statue enchantment proc coins. */
+const chanceRoll = (probability: number): boolean => (runAiRoll({ roll: 'chance', probability }, simulationRandom) as { hit: boolean }).hit;
 import { simulationRoguelike } from '../../../adapters/mwgRoguelike';
 import { dustWraithScoresOnAttackNumber, wraithCombatStats } from '../../../simulation/wraith';
 import { stepTenguAbility, tenguAbilityCost } from '../../../simulation/tenguAbility';
@@ -207,7 +209,7 @@ export const monsterAiMethods = {
 				this.statueEnchantProc(statue, defender, damage, runPickElement(UNSTABLE_DELEGATES, simulationRandom) ?? 'blazing');
 				return;
 			case 'blazing': {
-				if (!Random.chance(chance)) return;
+				if (!chanceRoll(chance)) return;
 				let power = Math.max(1, chance);
 				if (defender.buffs['burning'] === undefined) {
 					addBuff(defender, 'burning');
@@ -220,7 +222,7 @@ export const monsterAiMethods = {
 				return;
 			}
 			case 'chilling': {
-				if (!Random.chance(chance)) return;
+				if (!chanceRoll(chance)) return;
 				const power = Math.max(1, chance);
 				const existing = defender.buffs['chill'] ?? 0;
 				const added = Math.min(Math.round(3 * power), Math.round(6 * power) - existing);
@@ -230,13 +232,13 @@ export const monsterAiMethods = {
 				return;
 			}
 			case 'shocking':
-				if (Random.chance(chance)) this.shockingArc(statue, defender, damage, Math.max(1, chance));
+				if (chanceRoll(chance)) this.shockingArc(statue, defender, damage, Math.max(1, chance));
 				return;
 			case 'blooming':
-				if (Random.chance(chance)) this.applyBloomingGrass(statue, defender, level, chance);
+				if (chanceRoll(chance)) this.applyBloomingGrass(statue, defender, level, chance);
 				return;
 			case 'elastic': {
-				if (!Random.chance(chance)) return;
+				if (!chanceRoll(chance)) return;
 				const dx = Math.sign(defender.x - statue.x);
 				const dy = Math.sign(defender.y - statue.y);
 				const distance = Math.round(2 * Math.max(1, chance));
@@ -250,7 +252,7 @@ export const monsterAiMethods = {
 			case 'vampiric': {
 				const missing = statue.maxHp > 0 ? (statue.maxHp - statue.hp) / statue.maxHp : 0;
 				const healChance = 0.05 + 0.25 * missing;
-				if (!Random.chance(healChance) || statue.hp >= statue.maxHp) return;
+				if (!chanceRoll(healChance) || statue.hp >= statue.maxHp) return;
 				const heal = Math.min(Math.round(damage * 0.5 * Math.max(1, healChance)), statue.maxHp - statue.hp);
 				if (heal > 0) { statue.hp += heal; this.showHeal(statue, heal); }
 				return;
@@ -259,11 +261,11 @@ export const monsterAiMethods = {
 				//`GrimTracker`: `maxChance` scaled by the square of the defender's missing-HP fraction, and a
 				//success deals the defender's whole remaining HP.
 				const missing = (defender.maxHp - defender.hp) / defender.maxHp;
-				if (Random.chance(chance * missing * missing)) this.damageFromProc(defender, Math.round(defender.hp));
+				if (chanceRoll(chance * missing * missing)) this.damageFromProc(defender, Math.round(defender.hp));
 				return;
 			}
 			case 'blocking':
-				if (Random.chance(chance)) {
+				if (chanceRoll(chance)) {
 					statue.blockShield = Math.max(statue.blockShield ?? 0, Math.round(Math.max(1, chance) * (2 + level)));
 					statue.blockTurns = 5;
 				}

@@ -194,6 +194,23 @@ export function verifySimulationStreams(require, check) {
 		assert.equal((ai.match(/runPickElement\(/g) ?? []).length >= 7, true, 'the delegate, wraith, bee, newborn, mimic, Tengu spawn and AI-world picks');
 	});
 
+	check('ai-roll chance: a statue enchantment proc coin is one Random.chance(p) draw (result and consumed words), p of 0 and 1 included; statueEnchantProc has no inline Random.chance left', () => {
+		for (const p of [0, 0.05, 0.25, 0.5, 0.9, 1]) for (const seed of [31, 32, 33]) {
+			Random.push(seed);
+			const expected = [Random.chance(p), Random.chance(p), Random.chance(p)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [1, 2, 3].map(() => sim.runAiRoll({ roll: 'chance', probability: p }, simulationRandom).hit);
+			assert.deepEqual(got, expected, `p=${p} seed=${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(!/Random\.chance\(/.test(ai.replace(/`Random\.chance\(p\)`/g, '')), 'monsterAi.ts draws its coins through the runtime');
+		assert.equal((ai.match(/chanceRoll\(/g) ?? []).length, 8, 'the eight enchantment coins');
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {
