@@ -48,6 +48,7 @@ import { ignoresCrystalGuardianBeckon } from '../../simulation/crystalSpire';
 import { beckonSwarmIntelligence } from './swarmIntelligence';
 import { earthGuardianArmorRange } from '../../items/wands';
 import { vialDelayedHeal } from './trinkets';
+import { shadowCloneArmorSpeedMultiplier, shadowCloneGlyphLevel, shadowCloneObfuscationStealth } from '../../simulation/rogueAbilities';
 
 /** `Mob.intelligentAlly` (tag `v3.3.8`) is set by `DirectableAlly` subclasses - the Dried
  * Rose's `GhostHero`, `HawkAlly`, `PowerOfMany.LightAlly`, `ShadowClone.ShadowAlly` - and by
@@ -1084,6 +1085,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		if (monster.isNPC) return;
 		if (monster.isAlly) {
 			this.takeAllyTurn(monster);
+			if (monster.allyKind === 'shadowClone' && monster.hp > 0
+				&& !monster.buffs['paralysis'] && !monster.buffs['frost']) {
+				this.pendingMonsterTurnCost = (this.pendingMonsterTurnCost ?? 1) / this.shadowCloneArmorSpeedMultiplier(monster);
+			}
 			return;
 		}
 		if (monster.ratmogrifiedTurns !== undefined || monster.ratmogrifiedPermanent) {
@@ -1158,7 +1163,16 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 				&& monsterFov.isVisible(c.x, c.y)
 				&& !this.smokeBlocksSight(monster.x, monster.y, c.x, c.y))
 			: undefined;
-		const allyTarget = !monster.seesHero ? visibleAllyTarget : visibleDecoy;
+		let allyTarget = !monster.seesHero ? visibleAllyTarget : visibleDecoy;
+		//`Mob.Wandering.detectionChance()` calls `Char.stealth()` on the newly noticed
+		//enemy. For ShadowAlly that calls `glyphLevel(Obfuscation.class)`, consuming its
+		//CLONED_ARMOR Int(4) query before the detection Float. Existing hunts do not reroll.
+		if (allyTarget?.allyKind === 'shadowClone' && !monster.seesHero && !wasSeen
+			&& monster.lastSeen === undefined && monster.kind !== 'sentry') {
+			const detectionDistance = Roguelike.chebyshevDistance(monster, allyTarget);
+			const detectionRange = detectionDistance / 2 + this.shadowCloneStealth(allyTarget);
+			if (detectionRange >= 1 && Random.float(detectionRange) >= 1) allyTarget = null;
+		}
 		if (allyTarget) {
 			//Java's `enemy` persists on the mob across turns; this port's `lastSeen` trail - the
 			//hero's own hunt memory - carries the ally's cell too, so a mob that loses sight of a
@@ -1861,6 +1875,64 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		}
 	},
 
+	/** `Char.speed()`'s Swiftness/Flow/Bulk leg for ShadowAlly (tag `v3.3.8`). Java queries
+	 * each glyph in order and `ShadowAlly.glyphLevel()` consumes a fresh Int(4) for every
+	 * query, even at CLONED_ARMOR rank 0. The aura superclass share is bounded by two cells;
+	 * LifeLinkSpellBuff is not represented by this port. The speed particles are also omitted,
+	 * but their Float draws are kept where Java emits them so later combat/loot RNG stays aligned. */
+	shadowCloneArmorSpeedMultiplier(this: DungeonScene, clone: Creature): number {
+		const auraShare = this.hero.buffs['auraProtection'] !== undefined
+			&& Roguelike.chebyshevDistance(clone, this.hero) <= 2;
+		const sharedLevel = (glyph: string): number => {
+			const roll = Random.int(0, 4);
+			//Hero.glyphLevel() still returns worn/BodyForm levels during MagicImmune;
+			//Armor.proc() has its own MagicImmune gate, but Char.speed() does not.
+			const bodyGlyph = this.trinityForm === 'body' && this.trinityTurns > 0 && this.trinityBodyGlyph === glyph;
+			const heroLevel = (this.armorGlyphActive() && this.armorGlyph === glyph) || bodyGlyph
+				? (this.armorId != null ? this.armorLevel : 0) : -1;
+			return shadowCloneGlyphLevel(roll, this.talentRank('cloned_armor'), heroLevel, auraShare ? heroLevel : -1);
+		};
+		const distances = this.pathfinder.distanceMap({ x: clone.x, y: clone.y });
+		const hasNearbyEnemy = this.creatures.some((creature) => Char.isMob(creature)
+			&& distances[this.level.index(creature.x, creature.y)]! <= 3);
+		const swiftnessLevel = sharedLevel('swiftness');
+		// `Swiftness.speedBoost()` draws its omitted particle count before Flow's glyphLevel query.
+		if (swiftnessLevel >= 0 && !hasNearbyEnemy) Random.float(1 + swiftnessLevel / 5);
+		const flowLevel = sharedLevel('flow');
+		// `Flow.speedBoost()` likewise draws its particle count before Bulk's glyphLevel query.
+		if (flowLevel >= 0 && this.level.get(clone.x, clone.y) === WATER) Random.float(1 + flowLevel / 2);
+		const bulkLevel = sharedLevel('bulk');
+		return shadowCloneArmorSpeedMultiplier({
+			swiftnessLevel, flowLevel, bulkLevel, hasNearbyEnemy,
+			inWater: this.level.get(clone.x, clone.y) === WATER,
+			inDoor: this.doors.isDoor(clone.x, clone.y),
+			glyphMultiplier: this.armorProcMultiplier(clone),
+		});
+	},
+
+	/** `ShadowAlly.stealth()`'s Obfuscation share; every newly-noticed clone query draws Int(4). */
+	shadowCloneStealth(this: DungeonScene, clone: Creature): number {
+		const auraShare = this.hero.buffs['auraProtection'] !== undefined
+			&& Roguelike.chebyshevDistance(clone, this.hero) <= 2;
+		const roll = Random.int(0, 4);
+		const bodyGlyph = this.trinityForm === 'body' && this.trinityTurns > 0 && this.trinityBodyGlyph === 'obfuscation';
+		const heroLevel = (this.armorGlyphActive() && this.armorGlyph === 'obfuscation') || bodyGlyph
+			? (this.armorId != null ? this.armorLevel : 0) : -1;
+		const level = shadowCloneGlyphLevel(roll, this.talentRank('cloned_armor'), heroLevel, auraShare ? heroLevel : -1);
+		return shadowCloneObfuscationStealth(level, this.armorProcMultiplier(clone));
+	},
+
+	/** Java `Char.isImmune()` always calls `glyphLevel(Brimstone.class)`; each call has ShadowAlly's Int(4). */
+	shadowCloneBrimstoneImmune(this: DungeonScene, clone: Creature): boolean {
+		const roll = Random.int(0, 4);
+		const bodyGlyph = this.trinityForm === 'body' && this.trinityTurns > 0 && this.trinityBodyGlyph === 'brimstone';
+		const heroLevel = (this.armorGlyphActive() && this.armorGlyph === 'brimstone') || bodyGlyph
+			? (this.armorId != null ? this.armorLevel : 0) : -1;
+		const auraShare = this.hero.buffs['auraProtection'] !== undefined
+			&& Roguelike.chebyshevDistance(clone, this.hero) <= 2;
+		return shadowCloneGlyphLevel(roll, this.talentRank('cloned_armor'), heroLevel, auraShare ? heroLevel : -1) >= 0;
+	},
+
 	/** Silent ally teardown for `PrismaticImage.Wandering`'s return-to-guard (no death,
 	 * no loot, no log line - Java `destroy()`s plus a teleport effect; the effect has
 	 * no seam here, stated in PORT_COVERAGE.md). */
@@ -2247,8 +2319,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			}
 			ward.wardTotalZaps = (ward.wardTotalZaps ?? 0) + 1;
 			//`WardSprite.zap()`'s own-sprite burst + RAY sample (see
-			//`simulation/deathBursts.ts`) plus Java `CharSprite.flash()`'s 50ms attacker pulse,
-			//composed with the ward's identity tint by MWG StatusVisuals.
+			//`simulation/deathBursts.ts`) plus the attacker flash - the same
+			//one-frame `colorAdd` pulse `showDamage` triggers on a landed hit
+			//(`CharSprite.flash()`), fired on the ward itself here since Java's
+			//`attacker.sprite.flash()` means the zapping ward, not the target.
 			this.flashCreature(ward);
 			this.playDeathBursts(wardZapBursts(), ward.x, ward.y);
 			//`Beam.DeathRay(s, e)` (`WardSprite.zap()`, tag `v3.3.8`): a 0.5s fading/thinning
