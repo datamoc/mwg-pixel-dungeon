@@ -14,6 +14,7 @@ import { Roguelike } from 'mwg';
 import { WALL } from '../dungeonConstants';
 import { coneCells } from '../mechanics/cone';
 import { mwlItemEffectValue } from '../mwlContent';
+import { Char } from '../simulation/charState';
 
 export type TalismanItem = {
 	level?: number;
@@ -342,12 +343,12 @@ export function confirmTalismanScryFlow(ctx: TalismanFlowContext, cell: { x: num
 		//`CharAwareness` carrying the char's own id, and this port keeps the equivalent as a
 		//countdown consulted by the sprite-visibility gate below.
 		const occupant = ctx.creatureAt(x, y);
-		if (occupant && !occupant.isHero && (occupant.isAlly || !occupant.isNPC)) {
+		if (occupant && !occupant.isHero && (Char.isMob(occupant) || occupant.isAlly)) {
 			ctx.markCreatureAware(occupant, duration);
 			if (!ctx.isCellVisible(x, y)) earnedExp += mwlItemEffectValue('talisman', 'expUnseen');
 			//The Java cone calls `Artifact.artifactProc(ch, visiblyUpgraded(), (int)(3 + dist*1.08f))`
 			//for each eligible target. Both numeric parameters are intentionally unused by that hook.
-			if (!occupant.isAlly && !occupant.isNPC) ctx.artifactProc(occupant, level, talismanProcFigure(distance));
+			if (Char.isMob(occupant)) ctx.artifactProc(occupant, level, talismanProcFigure(distance));
 		}
 		//`HeapAwareness`: the same mark for a heap, keyed by cell. Java awards its 10 only for a
 		//heap it has never seen (`!h.seen`); this port's heaps carry no such flag, so the cell's
