@@ -1,6 +1,7 @@
 import { idProgressFor } from './passiveId';
 import { dropMimicExtras } from './ebonyMimic';
 import { exoticConsumableChance } from '../../simulation/trinkets';
+import { Char } from '../../simulation/charState';
 import { trinketLevelOf } from './trinkets';
 import { visualGrid } from '../../settings';
 import type { DungeonScene } from '../dungeonScene';
@@ -421,7 +422,7 @@ export const deathSaveRefreshMethods = {
 			}
 		}
 		//`Mob.die()` (tag `v3.3.8`): an ENEMY-aligned death marks its class seen and counts one encounter in the Bestiary.
-		if (creature.kind && !creature.isHero && !creature.isNPC && !creature.isAlly) recordEncounter(`monster:${creature.kind}`);
+		if (creature.kind && Char.isMob(creature)) recordEncounter(`monster:${creature.kind}`);
 		//Necromancer.die kills its skeleton with it (SpectralNecromancer shares this unchanged)
 		if ((creature.kind === 'necromancer' || creature.kind === 'spectralNecromancer') && creature.skeleton && creature.skeleton.hp > 0) {
 			this.say(t('port.log.skeletoncollapses'));
@@ -483,7 +484,7 @@ export const deathSaveRefreshMethods = {
 
 		//`Mob.die()`: an enemy dying while marked by `Trap.HazardAssistTracker` counts
 		//toward `Statistics.hazardAssistedKills` and the `ENEMY_HAZARDS` badge (10 assists).
-		if (!creature.isHero && !creature.isAlly && !creature.isNPC && creature.buffs['hazardAssist'] !== undefined) {
+		if (Char.isMob(creature) && creature.buffs['hazardAssist'] !== undefined) {
 			this.awardBadge('hazard_assists');
 		}
 		//`Piranha.die()` (`Piranha.java`, tag `v3.3.8`): every piranha death counts

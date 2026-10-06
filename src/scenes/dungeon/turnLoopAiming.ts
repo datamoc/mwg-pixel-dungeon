@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../dungeonScene';
+import { Char } from '../../simulation/charState';
 import { examineCell } from '../../ui/cellObjects';
 import { Camera, Input, Projectile, Random, Roguelike, TintedSprite, Window, WindowStack } from 'mwg';
 import { dispatchHeroAction } from '../../adapters/heroActions';
@@ -338,7 +339,7 @@ export const turnLoopAimingMethods = {
 				//RockArmor, capped at twice armorToGuardian(). Once the cap is reached,
 				//the Java actor is created and consumes that stored armor. Armor is granted only when shooting an enemy (or the
 				//guardian): an ally or neutral non-mimic target gets `armorToAdd = 0`, so it neither banks armor nor heals the guardian.
-				const armorToAdd = victim.isAlly === true || victim.isHero === true || victim.isNPC === true ? 0 : Math.max(0, raw);
+				const armorToAdd = Char.isMob(victim) ? Math.max(0, raw) : 0;
 				const guardian = this.creatures.find((c) => c.allyKind === 'earthGuardian' && c.hp > 0);
 				//Java's plain branch (`:173`) and summon branch (`:127`) both open with
 				//`ch.sprite.centerEmitter().burst(EarthParticle.BURST, 5 + buffedLvl()/2)`
@@ -351,7 +352,7 @@ export const turnLoopAimingMethods = {
 				}
 				if (guardian) {
 					guardian.hp = Math.min(guardian.maxHp, guardian.hp + armorToAdd);
-					if (!victim.isAlly && !victim.isNPC && !victim.isHero) guardian.earthGuardianAggro = victim;
+					if (Char.isMob(victim)) guardian.earthGuardianAggro = victim;
 					if (armorToAdd > 0) this.showHeal(guardian, armorToAdd);
 					//Plain-branch tail (`WandOfLivingEarth.java:185`): an existing guardian
 					//answers the bolt with its own ATTRACT gather, whatever this roll banked.
@@ -852,7 +853,7 @@ export const turnLoopAimingMethods = {
 				//when the shooter is outside its sight radius. `Mimic.defenseProc()` reveals a
 				//disguised target on any landed hit; an adjacent bow shot must still count as a
 				//shot, never the special melee-bump counterattack.
-				if (!target.isHero && !target.isNPC && !target.isAlly && !target.fleeing) {
+				if (Char.isMob(target) && !target.fleeing) {
 					target.lastSeen = { x: this.hero.x, y: this.hero.y };
 				}
 				if (target.kind === 'mimic' && target.mimicRevealed === false) this.revealMimic(target);
@@ -1719,7 +1720,7 @@ export const turnLoopAimingMethods = {
 					const result = sealTick(this.sealState, {
 						regenOn: this.regenOn(), shielding: this.sealBarrier.total, comboActive: this.hero.buffs['combo'] !== undefined,
 						decayFactor: this.sealBarrier.total > 0 ? this.holdFastDecayFactor() : 1,
-						enemiesVisible: this.creatures.some((c) => !c.isHero && !c.isNPC && !c.isAlly && c.hp > 0 && this.fov.isVisible(c.x, c.y)),
+						enemiesVisible: this.creatures.some((c) => Char.isMob(c) && c.hp > 0 && this.fov.isVisible(c.x, c.y)),
 					});
 					this.sealState = result.state;
 					if (result.dropShield) this.sealBarrier.clear();

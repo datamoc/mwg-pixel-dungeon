@@ -7,6 +7,7 @@ import { Random, Roguelike } from 'mwg';
 import { AnimatedSprite } from 'mwg/two-d/render';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
 import { capitalize, has, t } from '../../../i18n/index';
+import { Char } from '../../../simulation/charState';
 import { SEER_SHOT_COOLDOWN, allyWarpRange, seerShotDuration } from '../../../talentEffects';
 import { runState } from '../../../runState';
 import { armorAbilityDef, armorChargeUse, type ArmorAbilityDef } from '../../../armorAbilities';
@@ -1229,7 +1230,7 @@ export const armorAbilityUseMethods = {
 		if (rank < 3) return;
 		const distances = this.pathfinder.distanceMap({ x: target.x, y: target.y });
 		for (const other of this.creatures) {
-			if (other === target || other.isHero || other.isAlly || other.isNPC || other.hp <= 0) continue;
+			if (other === target || !Char.isMob(other) || other.hp <= 0) continue;
 			const distance = distances[this.level.index(other.x, other.y)] ?? Number.MAX_SAFE_INTEGER;
 			if (distance > 3) continue;
 			if (rank >= 4) addBuff(other, 'terror', 5);
@@ -1937,7 +1938,7 @@ export const armorAbilityUseMethods = {
 			this.say(t('actors.hero.abilities.duelist.challenge.already_dueling'), 'negative');
 			return false;
 		}
-		if (target.isHero || target.isNPC || target.isAlly) {
+		if (!Char.isMob(target)) {
 			this.say(t('actors.hero.abilities.duelist.challenge.ally_target'), 'negative');
 			return false;
 		}
@@ -1990,7 +1991,7 @@ export const armorAbilityUseMethods = {
 		this.armorCharge = Math.max(0, this.armorCharge - cost);
 		if (!target.boss) {
 			for (const other of this.creatures) {
-				if (other === target || other.isHero || other.isNPC || other.isAlly || other.hp <= 0) continue;
+				if (other === target || !Char.isMob(other) || other.hp <= 0) continue;
 				addBuff(other, 'spectatorFreeze');
 			}
 		}
@@ -2095,7 +2096,7 @@ export const armorAbilityUseMethods = {
 		this.armorCharge = Math.max(0, this.armorCharge - cost);
 		if (!shadowStepping) {
 			for (const other of this.creatures) {
-				if (other.isHero || other.isNPC || other.isAlly || other.hp <= 0) continue;
+				if (!Char.isMob(other) || other.hp <= 0) continue;
 				if (Roguelike.chebyshevDistance(other, hero) !== 1) continue;
 				//`Blindness.DURATION / 2f`; Java also flips a HUNTING mob back to WANDERING, which
 				//this port reaches by clearing the sight flag it hunts on.

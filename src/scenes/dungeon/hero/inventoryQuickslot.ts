@@ -1,4 +1,5 @@
 import { startMasteryPick } from '../masteryPotion';
+import { Char } from '../../../simulation/charState';
 import { startDragonsBreath } from '../dragonsBreath';
 import { startDivineInspiration } from '../divinePotion';
 import { heroArmorStrReq, heroWeaponStrReq } from '../strengthGear';
@@ -1750,7 +1751,7 @@ export const inventoryQuickslotMethods = {
 		},
 
 		isHostileToAlly(this: DungeonScene, creature: Creature): boolean {
-			return !creature.isHero && !creature.isAlly && !creature.isNPC && creature.hp > 0;
+			return Char.isMob(creature) && creature.hp > 0;
 		},
 
 		castSummonElemental(this: DungeonScene, instanceId?: string): void {

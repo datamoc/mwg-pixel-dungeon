@@ -9,6 +9,7 @@ import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, r
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
+import { Char } from '../../simulation/charState';
 import type { DungeonScene } from '../dungeonScene';
 import { faceCharacter, placeCharacterArt } from '../../ui/characterPlacement';
 import { AnimatedSprite, Random, Roguelike, SpriteSheet } from 'mwg';
@@ -343,7 +344,7 @@ export const attackSeamMethods = {
 		//port's ally model already provides the permanent controlled actor shape, so keep
 		//the target, fully heal it, clear negative buffs, and mark it as an ally.
 		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
-			&& !defender.isHero && !defender.isNPC && !defender.isAlly && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
+			&& Char.isMob(defender) && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 			defender.hp = defender.maxHp;
 			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
 			this.sprite(defender);
@@ -867,7 +868,7 @@ export const attackSeamMethods = {
 		//so it heads for where the blow came from even when the attacker is outside its field of view
 		//(a thrown dart, a wand bolt from across the room). `lastSeen` is this port's hunt target; a mob
 		//that still sees the hero refreshes it every turn anyway.
-		if (attacker.isHero && !defender.isHero && !defender.isNPC && !defender.isAlly && !defender.fleeing) {
+		if (attacker.isHero && Char.isMob(defender) && !defender.fleeing) {
 			defender.lastSeen = { x: attacker.x, y: attacker.y };
 		}
 		//Char.damage(): incoming damage detaches MagicalSleep before normal damage

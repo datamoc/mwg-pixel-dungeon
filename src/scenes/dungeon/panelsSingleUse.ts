@@ -4,6 +4,7 @@ import { metamorphedFor } from '../../items/metamorphosis';
 import { heroTalentDefinitions } from './metamorphScroll';
 import { divineStateFor } from '../../items/divineInspiration';
 import { recoverFromFear } from '../../simulation/fear';
+import { Char } from '../../simulation/charState';
 import type { DungeonScene } from '../dungeonScene';
 import type { SaveShape } from './shared';
 import { restoreHeroDisguise } from './heroDisguiseSave';
@@ -1166,7 +1167,7 @@ export const panelsSingleUseMethods = {
 			}
 			frontier = next;
 		}
-		return this.creatures.some((c) => !c.isHero && !c.isNPC && !c.isAlly && reachable.has(`${c.x},${c.y}`));
+		return this.creatures.some((c) => Char.isMob(c) && reachable.has(`${c.x},${c.y}`));
 	},
 
 	/**

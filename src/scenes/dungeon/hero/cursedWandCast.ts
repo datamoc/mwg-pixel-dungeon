@@ -1,4 +1,5 @@
 import { setupChallengeArena } from '../challengeArena';
+import { Char } from '../../../simulation/charState';
 import type { DungeonScene } from '../../dungeonScene';
 import { Random, Roguelike } from 'mwg';
 import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, type Creature, type Step } from '../../../combat';
@@ -580,7 +581,7 @@ export const cursedWandCastMethods = {
 			//Alarm.effect(): every hostile mob wakes and heads for the caster's cell - the same
 			//wake-plus-lastSeen shape the port's own 'alarm' utility trap already uses.
 			for (const mob of this.creatures) {
-				if (mob.isHero || mob.isNPC || mob.isAlly || mob.hp <= 0) continue;
+				if (!Char.isMob(mob) || mob.hp <= 0) continue;
 				if (mob.kind !== undefined && IMMOVABLE_KINDS.has(mob.kind)) continue;
 				mob.sleeping = false;
 				if (!mob.fleeing) mob.lastSeen = { x: user.x, y: user.y };
