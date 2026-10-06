@@ -74,7 +74,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//Metabolism and Potential explicitly require a Hero; AntiEntropy, Overgrowth and
 	//Entanglement use the generic Char defender and act at the clone's own cell.
 	const roseArmorGate = defender.allyKind === 'ghost' && defender.roseArmor !== undefined;
-	const glyphDefender = defender.isHero || cloneDefenderGate || roseArmorGate;
+	const glyphDefender = Char.isHero(defender) || cloneDefenderGate || roseArmorGate;
 	//`RottingFist.attackProc` is the only fist subclass with a melee-contact effect:
 	//half of all landed melee hits ooze the victim (`Ooze.DURATION` is the table's own
 	//20). The burning/soiled/rusted/bright/dark contact riders this hook used to carry
@@ -116,7 +116,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//`affectHunger` subtracts its argument, so the hero gets hungrier by 10x the
 	//healing, capped at STARVING and never while starving. What stood here
 	//subtracted (satiated), making the curse heal and feed - a pure benefit.
-	if (defender.isHero && armorGlyph('metabolism') && ctx.hunger < STARVING && ctx.hero.hp < ctx.hero.maxHp && Random.chance((1 / 6) * ctx.armorProcMultiplier(defender))) {
+	if (Char.isHero(defender) && armorGlyph('metabolism') && ctx.hunger < STARVING && ctx.hero.hp < ctx.hero.maxHp && Random.chance((1 / 6) * ctx.armorProcMultiplier(defender))) {
 		const healing = Math.min(Math.floor(STARVING / 100), ctx.hero.maxHp - ctx.hero.hp);
 		if (healing > 0) {
 			ctx.hunger = Math.min(STARVING, ctx.hunger + healing * 10);
@@ -158,7 +158,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//modelled: the random-mob substitution itself (an excluded attacker simply goes
 	//un-duplicated here), and mirror-image duplication, which has no separate actor type -
 	//which is why Java's hero half is skipped.
-	if (glyphDefender && armorGlyph('multiplicity') && !attacker.isHero && !attacker.isNPC
+	if (glyphDefender && armorGlyph('multiplicity') && !Char.isHero(attacker) && !Char.isNPC(attacker)
 		&& !attacker.boss && !attacker.miniboss && Random.chance((1 / 20) * ctx.armorProcMultiplier(defender))) {
 		const adjacent = Roguelike.neighbourOffsets(8)
 			.map(([dx, dy]) => ({ x: defender.x + dx, y: defender.y + dy }))
@@ -182,7 +182,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 			ctx.placePortedFeature(cell, `plant:${seed}`);
 			//`Overgrowth.proc()` activates the weighted SEED result on the actual Char
 			//passed to `Armor.proc()`, including a clone defender.
-			if (defender.isHero) ctx.triggerPortedPlantAt(defender.x, defender.y);
+			if (Char.isHero(defender)) ctx.triggerPortedPlantAt(defender.x, defender.y);
 			else ctx.triggerMobPlantAt(defender);
 		}
 	}
@@ -200,7 +200,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 			ctx.say(t('port.log.batfeeds', { who: capitalize(attacker.name), amount: reg }), 'negative');
 		}
 	}
-	if ((attacker.kind === 'thief' || attacker.kind === 'bandit') && !attacker.stolen && defender.isHero) {
+	if ((attacker.kind === 'thief' || attacker.kind === 'bandit') && !attacker.stolen && Char.isHero(defender)) {
 		ctx.thiefSteal(attacker);
  			if (attacker.kind === 'bandit' && attacker.stolen) {
  				//`Bandit.java` on a successful steal: `prolong(hero, Blindness, DURATION/2)`
@@ -261,14 +261,14 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//ooze above covers the acidic's own hits; nothing covered hitting one back.
 	if (defender.kind === 'acidic' && Roguelike.chebyshevDistance(defender, attacker) === 1) {
 		addBuff(attacker, 'ooze');
-		ctx.say(t(attacker.isHero ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(attacker.name) }), 'negative');
+		ctx.say(t(Char.isHero(attacker) ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(attacker.name) }), 'negative');
 	}
 	//`FetidRat.attackProc()` (tag `v3.3.8`): the 1/3 ooze scores `questScores[0] -= 50`
 	//when it lands on the hero outside water.
 	if (attacker.kind === 'fetidRat' && Random.chance(1 / 3)) {
 		addBuff(defender, 'ooze');
-		if (defender.isHero && ctx.level.get(defender.x, defender.y) !== WATER) ctx.addQuestScore?.(0, -50);
-		ctx.say(t(defender.isHero ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
+		if (Char.isHero(defender) && ctx.level.get(defender.x, defender.y) !== WATER) ctx.addQuestScore?.(0, -50);
+		ctx.say(t(Char.isHero(defender) ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
 	}
 	//`Goo.attackProc()` (`Goo.java`, tag `v3.3.8`): a third of landed hits
 	//afflict Ooze for its full duration - the same `addBuff` the FetidRat
@@ -278,13 +278,13 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	if (attacker.kind === 'goo' && gooAttackOozeProc(Random.int(3))) {
 		addBuff(defender, 'ooze');
 		ctx.gooOozeBurst?.(defender);
-		ctx.say(t(defender.isHero ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
+		ctx.say(t(Char.isHero(defender) ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
 	}
 	//Spinner.attackProc() (Spinner.java, v3.3.8): half of landed bites apply
 	//Poison for Random.IntRange(7, 8) turns and switch the spider into its own FLEEING
 	//state. This is separate from Hunting.shootWeb(), which is the ranged web/root
 	//action above (and stays available while fleeing, as in Java).
-	if (attacker.kind === 'spinner' && defender.isHero && Random.chance(0.5)) {
+	if (attacker.kind === 'spinner' && Char.isHero(defender) && Random.chance(0.5)) {
 		addBuff(defender, 'poison');
 		defender.buffs.poison = Random.range(7, 8);
 		attacker.seesHero = true;
@@ -320,7 +320,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//pool exists - the same precedent the Bless row states), so the feed still caps
 	//at missing HP, stated rather than upgraded silently. Any live `daze` reads as
 	//charmed (the stand-in), even from non-succubus sources - inherent to it.
-	if (attacker.kind === 'succubus' && defender.isHero) {
+	if (attacker.kind === 'succubus' && Char.isHero(defender)) {
 		const alreadyCharmed = defender.buffs['daze'] !== undefined;
 		if (Random.chance(1 / 3)) {
 			addBuff(defender, 'daze');
@@ -361,12 +361,12 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//at `round((5 + 2 * armorLevel) * max(1, chance))`. A CLONED_ARMOR-gated ShadowAlly stores
 	//that pool on its own creature fields; the hero uses the scene pool. This port used to give
 	//the *attacker* a `cripple` lock instead of protecting the glyph wearer.
-	if (glyphDefender && (armorGlyph('entanglement') || ctx.trinityBodyGlyphIs('entanglement')) && !attacker.isHero) {
+	if (glyphDefender && (armorGlyph('entanglement') || ctx.trinityBodyGlyphIs('entanglement')) && !Char.isHero(attacker)) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const procChance = 0.25 * ctx.armorProcMultiplier(defender);
 		if (Random.chance(procChance)) {
 			const pool = Math.round((5 + 2 * level) * Math.max(1, procChance));
-			if (defender.isHero) {
+			if (Char.isHero(defender)) {
 				ctx.earthrootArmor = {
 					level: Math.max(ctx.earthrootArmor?.level ?? 0, pool),
 					pos: ctx.level.index(defender.x, defender.y),
@@ -384,7 +384,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//and `belongings.charge(powerMulti)` adds fractional charge progress, with
 	//`powerMulti = max(1, procChance)`. `Charges.advance()` already accepts fractional
 	//progress and retains it through save/load, so it is the correct generic seam here.
-	if (defender.isHero && (armorGlyph('potential') || ctx.trinityBodyGlyphIs('potential'))) {
+	if (Char.isHero(defender) && (armorGlyph('potential') || ctx.trinityBodyGlyphIs('potential'))) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const procChance = ((level + 1) / (level + 6)) * ctx.armorProcMultiplier(defender);
 		if (Random.float() < procChance) {
@@ -393,7 +393,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 		}
 	}
 	if (attacker.champion === 'blazing') addBuff(defender, 'burning');
-	if (!attacker.isHero && attacker.hp <= attacker.maxHp * 0.5 && !attacker.buffs['fury'] && attacker.kind !== 'necroSkeleton') {
+	if (!Char.isHero(attacker) && attacker.hp <= attacker.maxHp * 0.5 && !attacker.buffs['fury'] && attacker.kind !== 'necroSkeleton') {
 		addBuff(attacker, 'fury');
 		ctx.say(t('port.log.fury', { who: capitalize(attacker.name) }), 'warning');
 	}

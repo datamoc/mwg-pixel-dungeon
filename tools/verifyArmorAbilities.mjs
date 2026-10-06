@@ -719,9 +719,9 @@ export function verifyArmorAbilities(require, check) {
 		assert.match(cloneSeams, /if \(defender\.allyKind === 'shadowClone' \|\| roseArmorGate\) this\.mobOnHit\(attacker, defender, damage, cloneDefenderGate\)/,
 			'the hero-as-attacker path reaches the clone defend-side glyphs too (rose ghost included)');
 		const cloneMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-		assert.match(cloneMobOnHit, /const glyphDefender = defender\.isHero \|\| cloneDefenderGate \|\| roseArmorGate;/,
+		assert.match(cloneMobOnHit, /const glyphDefender = Char\.isHero\(defender\) \|\| cloneDefenderGate \|\| roseArmorGate;/,
 			'generic defend-side glyph sites accept the clone (rose ghost included)');
-		assert.match(cloneMobOnHit, /if \(defender\.isHero && armorGlyph\('metabolism'\)/,
+		assert.match(cloneMobOnHit, /if \(Char\.isHero\(defender\) && armorGlyph\('metabolism'\)/,
 			'hero-scoped glyph sites stay keyed on the hero');
 		assert.match(cloneMobOnHit, /if \(glyphDefender && armorGlyph\('antientropy'\)[\s\S]*?level\.get\(defender\.x, defender\.y\)[\s\S]*?reigniteBuff\(defender, 'burning'/,
 			'generic AntiEntropy effects apply around the clone wearer');

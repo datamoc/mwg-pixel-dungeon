@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { Char } from '../../../simulation/charState';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { AnimatedSprite } from 'mwg/two-d/render';
 import { NEGATIVE_BUFFS, buffBlocked, doomDamage, type BuffId, type Creature, type Step } from '../../../combat';
@@ -451,7 +452,7 @@ export const gnollMineMethods = {
 	 */
 	gnollRockStrike(this: DungeonScene, target: Creature, killKey: string): boolean {
 		const dmg = Random.normalRange(6, 12);
-		if (target.isHero) {
+		if (Char.isHero(target)) {
 			//Java writes the penalty right after its `ch.damage`, ahead of the alive check - so the
 			//killing rock pays it too; the port writes before the damage for the same observable.
 			addQuestScore(this, 2, -100);

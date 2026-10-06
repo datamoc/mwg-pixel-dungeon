@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { Char } from '../../../simulation/charState';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { AnimatedSprite } from 'mwg/two-d/render';
 import { Graphics } from 'mwg/two-d/pixi-interop';
@@ -372,7 +373,7 @@ export const crystalMineMethods = {
 	 * (`recovering`: every `Char` but the hero and the spire). */
 	crystalMineInvulnerable(this: DungeonScene, defender: Creature, attacker?: Creature): boolean {
 		if (defender.kind === 'crystalSpire') return true;
-		return defender.kind === 'crystalGuardian' && defender.guardianRecovering === true && attacker !== undefined && !attacker.isHero;
+		return defender.kind === 'crystalGuardian' && defender.guardianRecovering === true && attacker !== undefined && !Char.isHero(attacker);
 	},
 
 	/**
@@ -449,7 +450,7 @@ export const crystalMineMethods = {
 	 * and only the hero counts as the target.
 	 */
 	crystalGuardianAttackScore(this: DungeonScene, guardian: Creature, defender: Creature): void {
-		if (!defender.isHero || damagedSpireNear(guardian, this.creatures)) return;
+		if (!Char.isHero(defender) || damagedSpireNear(guardian, this.creatures)) return;
 		addQuestScore(this, 2, -100);
 	},
 
@@ -485,7 +486,7 @@ export const crystalMineMethods = {
 			const away = guardian ? this.level.index(this.hero.x, this.hero.y) : spireCell;
 			const free = (c: number): boolean => { const p = xy(c); return !this.crystalSolid(c) && !this.creatureAt(p.x, p.y); };
 			const movePos = guardian || !(ch.kind && IMMOVABLE_KINDS.has(ch.kind)) ? spikeKnockCell(cell, w, away, free) : cell;
-			if (ch.isHero) {
+			if (Char.isHero(ch)) {
 				//`CrystalSpire.act()` (tag v3.3.8) writes `questScores[2] -= 100` in the same
 				//branch that computes the spike's damage, before `ch.damage` - so the killing
 				//spike pays it too; the port writes first for the same observable.
@@ -571,7 +572,7 @@ export const crystalMineMethods = {
 		const beckon = (mob: Creature): void => { mob.sleeping = false; mob.lastSeen = { ...rally }; };
 		const atSpire = (mob: Creature): boolean => mob.lastSeen?.x === rally.x && mob.lastSeen?.y === rally.y;
 		for (const mob of this.creatures) {
-			if (mob.hp <= 0 || mob.isAlly) continue;
+			if (mob.hp <= 0 || Char.isAlly(mob)) continue;
 			if (mob.kind === 'crystalWisp' && !mob.seesHero && !atSpire(mob)) beckon(mob);
 			if (mob.kind !== 'crystalGuardian') continue;
 			//`PathFinder.buildDistanceMap(pos, passable + MINE_CRYSTAL)`: the route through crystals.

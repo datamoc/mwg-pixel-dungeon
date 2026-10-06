@@ -79,7 +79,7 @@ export const deathSaveRefreshMethods = {
 			//before drRoll(); mob direct-damage normally bypasses `defenseProc`, so handle
 			//each target's plant pool here. The hero's common boundary is told to skip its
 			//single-hit Earthroot pass after this Java-specific double application.
-			if (target.isHero && this.earthrootArmor) {
+			if (Char.isHero(target) && this.earthrootArmor) {
 				const moved = this.earthrootArmor.pos !== this.level.index(target.x, target.y);
 				if (moved || raw > 0) {
 					const absorbed = absorbEarthrootArmor(this.earthrootArmor.level, raw, this.earthrootBlocking(), moved);
@@ -87,7 +87,7 @@ export const deathSaveRefreshMethods = {
 					else this.earthrootArmor.level = absorbed.level;
 					if (absorbed.damage !== raw) raw = skeletonBoneEarthrootDamage(raw, raw - absorbed.damage);
 				}
-			} else if (!target.isHero && target.earthrootArmorLevel !== undefined) {
+			} else if (!Char.isHero(target) && target.earthrootArmorLevel !== undefined) {
 				const absorbed = absorbEarthrootArmor(target.earthrootArmorLevel, raw,
 					this.earthrootBlocking(), this.level.index(target.x, target.y) !== target.earthrootArmorPos);
 				if (absorbed.level === null) {
@@ -98,7 +98,7 @@ export const deathSaveRefreshMethods = {
 			}
 			//`Skeleton.die()`'s direct ShieldOfLightTracker branch is separate from the
 			//ordinary attackProc path: two rolls, then one clamp, before Char.damage().
-			if (!target.magicImmune && target.isHero && target.buffs['shieldOfLight'] !== undefined
+			if (!target.magicImmune && Char.isHero(target) && target.buffs['shieldOfLight'] !== undefined
 				&& target.shieldOfLightTarget === skeleton.id) {
 				const [min, max] = shieldOfLightRange(this.talentRank('shield_of_light'));
 				raw = skeletonBoneShieldOfLightDamage(raw, Random.normalRange(min, max), Random.normalRange(min, max));
@@ -109,7 +109,7 @@ export const deathSaveRefreshMethods = {
 			const damage = skeletonBoneExplosionDamage(raw,
 				Random.normalRange(target.armor[0], target.armor[1]),
 				Random.normalRange(target.armor[0], target.armor[1]));
-			if (target.isHero) {
+			if (Char.isHero(target)) {
 				//`Skeleton.die()` -> `Char.damage()`: the shared dispatch hero branch with the Earthroot/HolyWard
 				//folding already done above (`heroAbsorb`); `deferKill` keeps the `heroKilled` tail below.
 				this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', skipAura: true, deferKill: true, heroAbsorb: { skipEarthroot: true, skipHolyWard: true } });
@@ -202,7 +202,7 @@ export const deathSaveRefreshMethods = {
 		//no mob-chasm kill path exists in this port (chasms only move the hero down),
 		//so any future one must tear the actor down directly (`destroyAlly`), exactly
 		//like Java's `cause == Chasm.class` carve-out.
-		if (!creature.isHero && creature.isAlly && creature.allyKind === 'prismatic'
+		if (!Char.isHero(creature) && Char.isAlly(creature) && creature.allyKind === 'prismatic'
 			&& creature.hp <= 0 && creature.prismaticFade === undefined) {
 			creature.hp = 0;
 			creature.prismaticFade = PRISMATIC_FADE_TURNS;
@@ -213,9 +213,9 @@ export const deathSaveRefreshMethods = {
 		if (creature.kind === 'crystalGuardian' && this.crumpleCrystalGuardian(creature)) return;
 		//`CrystalSpire.damage()`: only the pickaxe lowers its HP, so a non-pickaxe lethal seam is undone.
 		if (creature.kind === 'crystalSpire' && this.restoreSpireHp(creature)) return;
-		if (creature.isHero && this.resurrectPending) return;
-	if (creature.isHero && this.reviveWithBlessedAnkh()) return;
-	if (creature.isHero && this.openResurrectWindow()) return;
+		if (Char.isHero(creature) && this.resurrectPending) return;
+	if (Char.isHero(creature) && this.reviveWithBlessedAnkh()) return;
+	if (Char.isHero(creature) && this.openResurrectWindow()) return;
 		runState.audio.cue('death', 0.65);
 		//`BrightFist.damage()`'s death case: the hero's Blindness is prolonged for three times
 		//the base duration (30 turns of the table's `daze`). `DarkFist.damage()`'s death case
@@ -234,16 +234,16 @@ export const deathSaveRefreshMethods = {
 		if (deadSprite instanceof AnimatedSprite && deadSprite.has('die')) {
 			deadSprite.play('die', true);
 			//a monster's corpse is handed to the fade loop; the hero keeps its pose in place
-			if (!creature.isHero) this.dyingMonsters.set(deadSprite, { x: creature.x, y: creature.y, fade: 0, duration: 3, playDieClip: true });
+			if (!Char.isHero(creature)) this.dyingMonsters.set(deadSprite, { x: creature.x, y: creature.y, fade: 0, duration: 3, playDieClip: true });
 		//`WardSprite.die()` (tag `v3.3.8`): no death clip - just `sprite.parent.add(new
 		//AlphaTweener(sprite, 0, 2f))`, a plain 2-second fade of the static gem sprite in
 		//place. Java's own ordinary `MobSprite.die()` (the `duration: 3` branch above) has
 		//no such tween at all; the two are separate, differently-timed effects that only
 		//looked alike from this port's "no fade exists" note before the fade loop above
 		//grew a generic per-corpse duration.
-		} else if (!creature.isHero && creature.allyKind === 'ward') {
+		} else if (!Char.isHero(creature) && creature.allyKind === 'ward') {
 			this.dyingMonsters.set(deadSprite, { x: creature.x, y: creature.y, fade: 0, duration: 2, playDieClip: false });
-		} else if (!creature.isHero) deadSprite.destroy();
+		} else if (!Char.isHero(creature)) deadSprite.destroy();
 		//Java's one-shot death bursts (`DM300Sprite.onComplete(die)`, `PylonSprite.play(die)`,
 		//`GuardSprite.play(die)`, `SuccubusSprite.die()`, `GhostSprite.die()`,
 		//`WardSprite.die()` - see `simulation/deathBursts.ts`): fired for every death through
@@ -257,7 +257,7 @@ export const deathSaveRefreshMethods = {
 		//check further down) - every other creature's sprite is either already destroyed above
 		//or now only reachable through `dyingMonsters`, keyed by the sprite object itself, so
 		//dropping the id mapping here is safe.
-		if (!creature.isHero) this.spriteFor.delete(creature.id);
+		if (!Char.isHero(creature)) this.spriteFor.delete(creature.id);
 		this.charmTargets.delete(creature.id);
 		this.charmIgnoreNextHit.delete(creature.id);
 		this.suckerPunchTargets.delete(creature.id);
@@ -266,7 +266,7 @@ export const deathSaveRefreshMethods = {
 		this.healthBars.get(creature)?.destroy();
 		this.healthBars.delete(creature);
 
-		if (creature.isHero) {
+		if (Char.isHero(creature)) {
 			this.leaveBones();
 			this.say(this.depth in BOSSES ? t('port.log.deathboss') : t('port.log.deathfloor', { depth: this.depth }), 'negative');
 			//death badges (`Badges.java`, tag `v3.3.8`): trap/fire/poison/hunger map
@@ -296,7 +296,7 @@ export const deathSaveRefreshMethods = {
 			this.bannerPanelFollow = true;
 			return;
 		}
-		if ((creature.kind === 'skeleton' || creature.kind === 'necroSkeleton') && !creature.isAlly) {
+		if ((creature.kind === 'skeleton' || creature.kind === 'necroSkeleton') && !Char.isAlly(creature)) {
 			this.skeletonBoneExplosion(creature, cause);
 		}
 		//ChampionEnemy.Blazing.detach() (tag v3.3.8): a grounded blazing champion seeds
@@ -329,7 +329,7 @@ export const deathSaveRefreshMethods = {
 			this.dm300LoseSupercharge();
 			return;
 		}
-		if (creature.isAlly) return;
+		if (Char.isAlly(creature)) return;
 		this.processSacrifice(creature);
 		this.scatterStuckAmmo(creature);
 		if (creature.kind === 'bat' && this.blacksmithAlternative) {
@@ -343,7 +343,7 @@ export const deathSaveRefreshMethods = {
 
 		//Mob.java: `exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0` - a mob outgrown by the hero's
 		//level grants nothing; NPCs never fight and clones past generation 0 grant nothing
-		if (creature.kind && !creature.isNPC) {
+		if (creature.kind && !Char.isNPC(creature)) {
 			//`AscensionChallenge.processEnemyKill()` (tag `v3.3.8`): killing any boosted (i.e.
 			//`ASCENSION_MOD`-listed) kind while the challenge is active lowers its stacks by 1 (0.5
 			//for Ghoul/RipperDemon - "half of 13, rounded up" is a separate `EXP`-only carve-out,
@@ -377,7 +377,7 @@ export const deathSaveRefreshMethods = {
 			//gates both fail unconditionally at -2.
 			if (!isClone && creature.noExp !== true && this.progression.level <= def.maxLvl) this.grantExperience(def.exp);
 			//`Mob.rewardExp()` (tag `v3.3.8`): every enemy kill feeds the Monk's `MonkEnergy.gainEnergy`, whatever the XP.
-			if (!creature.isAlly) this.monkGainEnergy(creature);
+			if (!Char.isAlly(creature)) this.monkGainEnergy(creature);
 			if (this.subclass() === 'warlock' && this.talentRank('soul_eater') > 0) {
 				const heal = this.talentRank('soul_eater');
 				this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + heal);
@@ -621,7 +621,7 @@ export const deathSaveRefreshMethods = {
 	/** `Mob.rollToDropLoot()` (tag `v3.3.8`): the loot, wealth-ring and Soul Eater rolls of one defeated enemy. Split out of `kill()` so a Wand of
 	 * Corruption conversion (`AllyBuff.affectAndLoot`) can pay out the same loot the enemy would have dropped dying; `kill()` still calls it for every death. */
 	rollToDropLoot(this: DungeonScene, creature: Creature, cause: 'foe' | 'trap' | 'fire' | 'poison' | 'hunger' | 'falling' | 'friendlyMagic' = 'foe'): void {
-		if (creature.kind && !creature.isNPC) {
+		if (creature.kind && !Char.isNPC(creature)) {
 			//`Goo.die()` and `DM300.die()` (tag v3.3.8) each roll
 			//`Random.chances({0:0, 1:0, 2:6, 3:3, 4:1})`, then drop that many
 			//identified one-unit quest items on random passable neighbours. The port has no
@@ -924,7 +924,7 @@ export const deathSaveRefreshMethods = {
 				this.say(t('port.log.emberdrop'), 'positive');
 				//`Elemental.die()` (tag `v3.3.8`): `questScores[1] += 2000` on an enemy kill -
 				//assigned here, since the player may keep the embers instead of turning them in.
-				if (!creature.isAlly) addQuestScore(this, 1, 2000);
+				if (!Char.isAlly(creature)) addQuestScore(this, 1, 2000);
 			}
 			//a slain thief returns what it stole, plus the gold it drops fleeing-or-dead.
 			//Bandit extends Thief and shares this unchanged - previously excluded here too by
@@ -1334,14 +1334,14 @@ export const deathSaveRefreshMethods = {
 			//per-char observe flag.
 			//`Talent.SEER_SHOT`: cells under a seer-shot reveal stay creature-visible while
 			//their own timer runs (see `procSeerShot`) - area-limited `mindvision`.
-			this.sprite(creature).visible = creature.isHero === true || this.fov.isVisible(creature.x, creature.y)
-				|| (mindVision && !creature.isNPC && !isStealthyMimic(this, creature)) || this.awareCreatures.has(creature)
+			this.sprite(creature).visible = Char.isHero(creature) || this.fov.isVisible(creature.x, creature.y)
+				|| (mindVision && !Char.isNPC(creature) && !isStealthyMimic(this, creature)) || this.awareCreatures.has(creature)
 				|| this.seerCells.has(this.level.index(creature.x, creature.y))
 				//`DivineSenseTracker` (`Level.updateVisibility()`, tag `v3.3.8`): the same
 				//reveal while the 50-turn tracker runs. Java limits it to `4+4*points`
 				//tiles; this port's `mindvision` channel is already range-unbounded
 				//(stated at its site), so the tracker rides it with no new divergence.
-				|| (!!this.hero.buffs['divineSense'] && !creature.isNPC)
+				|| (!!this.hero.buffs['divineSense'] && !Char.isNPC(creature))
 				//`EyeOfNewt.mindVisionRange()` (`Level.java:1425`): hostile mobs within `2 + level` are sensed through walls.
 				|| eyeOfNewtSenses(this, creature);
 		}
@@ -1537,7 +1537,7 @@ export const deathSaveRefreshMethods = {
 		}
 		for (const creature of this.creatures) {
 			const hurt = creature.hp < creature.maxHp && creature.hp > 0;
-			const show = hurt && !creature.isHero && this.sprite(creature).visible;
+			const show = hurt && !Char.isHero(creature) && this.sprite(creature).visible;
 
 			let bar = this.healthBars.get(creature);
 			if (!show) {
