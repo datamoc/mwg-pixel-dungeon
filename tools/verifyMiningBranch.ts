@@ -71,6 +71,6 @@ assert.match(scene, /completeBlacksmithQuest\(\);\s*this\.leaveMiningBranch\(\);
 const gnoll = readFileSync('src/scenes/dungeon/monsters/gnollMine.ts', 'utf8').replace(/\r\n/g, '\n');
 const rockStrike = /\tgnollRockStrike\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?)\n\t\},/.exec(gnoll);
 assert.ok(rockStrike, 'gnollRockStrike is a scene seam');
-assert.match(rockStrike[1] ?? '', /if \(target\.isHero\) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a boulder or rockfall on the hero pays [2] -= 100');
+assert.match(rockStrike[1] ?? '', /if \(Char\.isHero\(target\)\) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a boulder or rockfall on the hero pays [2] -= 100');
 
 console.log(`Mining branch checks passed (${seeds.length} seeds x 2 quest types).`);
