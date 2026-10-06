@@ -13,6 +13,8 @@ import { markMindFormItemDiscovered } from '../../../items/mindFormDiscovery';
 import { refreshInventoryPanel as refreshInventoryPanelView, type InventoryPanelContext } from '../../../ui/inventoryPanel';
 import { createJournalWindow } from '../../../ui/journalWindow';
 import { createJournalTabs } from '../../../ui/journalContent';
+import { adventurersGuide } from '../../../documents';
+import { showTitledInfoWindow } from '../../../ui/titledInfoWindow';
 import { inventoryDocked } from '../../../ui/interfaceMode';
 import { uiMode } from '../../../settings';
 import { toolkitWarmupPercent } from '../../../simulation/toolkitWarmup';
@@ -377,8 +379,25 @@ export const inventoryQuickslotMethods = {
 		});
 	},
 
+	/**
+	 * `Guidebook`'s hint plus `GameScene.flashForDocument(ADVENTURERS_GUIDE, page)` (tag `v3.3.8`): the green hint line and the
+	 * journal button blinking until it is clicked. Java prints `items.journal.guidebook.hint` (`_desktop` carries the journal
+	 * key name, `_mobile` does not); this port has no key-label lookup so it always prints the `_mobile` text.
+	 */
+	flashForGuidePage(this: DungeonScene, page: string): void {
+		this.say(t('items.journal.guidebook.hint_mobile'), 'positive');
+		this.dungeonHud?.flashForPage(page);
+	},
+
 	openJournal(this: DungeonScene): void {
 		if (this.journalOpen) return;
+		//`MenuPane.JournalButton.onClick()` while a page flashes: `WndStory` for that page (marked READ) instead of the journal.
+		const flashed = this.dungeonHud?.takeFlash() ?? null;
+		if (flashed !== null && adventurersGuide.pageNames().includes(flashed)) {
+			showTitledInfoWindow(this.gameWindows, { title: t(adventurersGuide.pageTitleKey(flashed)), body: t(adventurersGuide.pageBodyKey(flashed)) });
+			adventurersGuide.readPage(flashed);
+			return;
+		}
 		this.inventoryOpen = false;
 		if (this.inventoryPanel) this.inventoryPanel.visible = false;
 		const tabs = createJournalTabs({

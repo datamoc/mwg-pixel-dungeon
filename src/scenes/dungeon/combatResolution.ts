@@ -46,6 +46,10 @@ import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
 import { POWER_OF_MANY_ATTACK_FACTOR, beamingRayBoostFactor, powerOfManyDamageFactor } from '../../simulation/clericSpells';
 import { addQuestScore } from '../../rankings';
+import { adventurersGuide, GUIDE_SURPRISE_ATKS } from '../../documents';
+
+/** `Snake.dodges` (a `private static int` in Java): shared by every snake. */
+let snakeDodges = 0;
 
 /**
  * True only while a *delegated* `ShadowAlly` swing resolves in `attack()`/`heroOnHit`:
@@ -392,6 +396,15 @@ export const combatResolutionMethods: Record<string, any> = {
 			//`Hero.defenseSkill()`/`defenseVerb()`: a blow that meets the Combo Parry window is parried (and riposted).
 			if (defender === this.hero && this.comboParryTurns > 0) this.comboParried(attacker);
 			this.presentAttackMiss(attacker, subject, object);
+			//`Snake.defenseVerb()` (tag `v3.3.8`): runs on every miss against a Snake; a second dodge with the Surprise Attacks page
+			//unread, or a fourth without the Goo badge, prints the guidebook hint and flashes the journal button (counter static).
+			if (defender.kind === 'snake') {
+				snakeDodges++;
+				if ((snakeDodges >= 2 && !adventurersGuide.isPageRead(GUIDE_SURPRISE_ATKS)) || (snakeDodges >= 4 && !this.badges.unlocked('boss1'))) {
+					this.flashForGuidePage(GUIDE_SURPRISE_ATKS);
+					snakeDodges = 0;
+				}
+			}
 			return false;
 		}
 		//`DwarfKing.damage()` (tag `v3.3.8`) checks the source only after a landed hit:

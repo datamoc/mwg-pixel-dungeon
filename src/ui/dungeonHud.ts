@@ -23,7 +23,7 @@ const TEXT_COLOR = 0xcacfc2;
  *
  * Not ported (`PORT_COVERAGE.md`): the level-feeling variants of the depth icon (only the plain
  * `DEPTH` one), the `challengeIcon` counter, the `DangerIndicator`, the `PickedUpItem` fly-in,
- * the journal button's page-flash, and the version overflow strip (the version is short enough not
+ * and the version overflow strip (the version is short enough not
  * to overflow at the pane's width). The key counter draws this port's key item sprites in place of
  * Java's `KeyDisplay` glyphs.
  */
@@ -106,6 +106,33 @@ export class DungeonHud extends Container {
 		button.on('pointerup', release);
 		button.on('pointerupoutside', release);
 		button.on('pointertap', onClick);
+	}
+
+	/** `MenuPane.flashForPage`: the journal button blinks until clicked (`JournalButton.flashingPage`). */
+	private flashingPage: string | null = null;
+	private flashTime = 0;
+
+	flashForPage(page: string): void { this.flashingPage = page; }
+
+	/** Returns and clears the pending flash page (`JournalButton.onClick` consumes `flashingPage`). */
+	takeFlash(): string | null {
+		const page = this.flashingPage;
+		this.flashingPage = null;
+		this.flashTime = 0;
+		this.journalIcon.alpha = 1; this.keys.alpha = 1;
+		this.journalBg.tint = 0xffffff;
+		return page;
+	}
+
+	/** `JournalButton.update()`: `am = |cos(FLASH_RATE * t)|`, `FLASH_RATE = 1.5 * PI` (`StatusPane`), brightness `0.5 + am`. */
+	tickFlash(dt: number): void {
+		if (this.flashingPage === null) return;
+		this.flashTime += dt;
+		const am = Math.abs(Math.cos(Math.PI * 1.5 * this.flashTime));
+		if (this.flashTime >= 1 / 1.5) this.flashTime = 0;
+		this.journalIcon.alpha = am; this.keys.alpha = am;
+		const shade = Math.round(Math.min(1, (0.5 + am) / 1.5) * 255);
+		this.journalBg.tint = (shade << 16) | (shade << 8) | shade;
 	}
 
 	update(state: DungeonHudState): void {

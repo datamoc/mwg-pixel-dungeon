@@ -2552,6 +2552,7 @@ export class DungeonScene extends Scene2D {
 			}
 		}
 		for (const tick of this.infoPortraits) tick(dt);
+		this.dungeonHud?.tickFlash(dt);
 		for (const creature of this.creatures) {
 			const liveSprite = this.sprite(creature);
 			if (!liveSprite.destroyed && liveSprite instanceof AnimatedSprite) {

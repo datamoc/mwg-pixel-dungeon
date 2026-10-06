@@ -4,6 +4,8 @@ import { t } from '../i18n';
 export interface JournalPage {
 	title: string;
 	body: string;
+	/** called when the page is shown (`Document.readPage`) */
+	onRead?: () => void;
 }
 
 export interface JournalTab {
@@ -63,6 +65,7 @@ export function createJournalWindow(tabs: JournalTab[], onClose: () => void): Wi
 		if (!pages.length) return;
 		const page = pages[pageIndex] ?? pages[0]!;
 		const parts = paragraphs();
+		page.onRead?.();
 		title.setText(page.title);
 		body.setText(parts[paragraphIndex] ?? '');
 		progress.setText(`${pageIndex + 1}/${pages.length}  ${paragraphIndex + 1}/${parts.length}`);

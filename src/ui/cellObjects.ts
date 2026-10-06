@@ -10,6 +10,7 @@ import { plantDesc, plantName } from '../items/plantText';
 import { getShopPrice } from '../items/shopPricing';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
 import { itemInfoBody, itemTitleColor } from './itemInfoText';
+import { adventurersGuide, GUIDE_SURPRISE_ATKS } from '../documents';
 import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
 import { buildMobInfoPortrait } from '../scenes/monsterSpawn';
 import { wardTexture } from '../scenes/dungeon/shared';
@@ -151,6 +152,9 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 				healthBar: { hp: Math.max(0, mob.hp), shield, max: mob.maxHp }, buffIcons,
 				body: (mob.kind === 'vaultRat' ? `${t('actors.mobs.rat.desc')}\n\n${t('actors.mobs.vaultrat.desc')}` : desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
 			});
+			//`GameScene.examineObject` (tag `v3.3.8`): examining a Snake while the Surprise Attacks page is unread prints the guidebook
+			//hint and flashes the journal button for that page.
+			if (mob.kind === 'snake' && !adventurersGuide.isPageRead(GUIDE_SURPRISE_ATKS)) scene.flashForGuidePage(GUIDE_SURPRISE_ATKS);
 			if (portrait) {
 				const tick = (dt: number): void => portrait.update(dt);
 				scene.infoPortraits.add(tick);
