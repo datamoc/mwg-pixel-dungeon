@@ -195,7 +195,7 @@ export function useFireblastWand(context: FireblastWandContext): void {
 			context.seedFire(cell.x, cell.y, rule.fireVolume);
 		}
 		const occupant = context.creatureAt(cell.x, cell.y);
-		if (occupant && !occupant.isHero && !occupant.isNPC) affected.push(occupant);
+		if (occupant && !Char.isHero(occupant) && !Char.isNPC(occupant)) affected.push(occupant);
 	}
 	if (cone.cells.length === 0) heldBack.push({ x: hero.x, y: hero.y });
 	const closeness = (a: Step, b: Step): number => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;

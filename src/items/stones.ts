@@ -178,7 +178,7 @@ export function useStoneOfFear(scene: StoneContext, instanceId?: string): void {
 		onConfirm: (target) => {
 			const hit = scene.creatureAt(target.x, target.y);
 			scene.armRecallInscription('StoneOfFear');
-			if (hit && !hit.isHero && !hit.isNPC && hit.hp > 0) {
+			if (hit && !Char.isHero(hit) && !Char.isNPC(hit) && hit.hp > 0) {
 				scene.bag.remove('stoneOfFear', 1, instanceId);
 				addBuff(hit, 'terror');
 				scene.say(t('port.log.stonefear', { target: hit.name }), 'positive');
@@ -194,7 +194,7 @@ export function useStoneOfDeepSleep(scene: StoneContext, instanceId?: string): v
 		onConfirm: (target) => {
 			const hit = scene.creatureAt(target.x, target.y);
 			scene.armRecallInscription('StoneOfDeepSleep');
-			if (hit && !hit.isHero && !hit.isNPC && hit.hp > 0) {
+			if (hit && !Char.isHero(hit) && !Char.isNPC(hit) && hit.hp > 0) {
 				scene.bag.remove('stoneOfDeepSleep', 1, instanceId);
 				hit.sleeping = true;
 				scene.say(t('port.log.stonesleep', { target: hit.name }), 'positive');

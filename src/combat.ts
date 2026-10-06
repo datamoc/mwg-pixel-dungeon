@@ -455,7 +455,7 @@ export interface Creature extends Combatant {
  * including a save-restored one, goes through. */
 export function baseCreature(init: Omit<Creature, 'buffs' | 'id'> & { buffs?: Creature['buffs']; id?: Creature['id'] }): Creature {
 	const { buffs, id, ...rest } = init;
-	return { id: id ?? nextEntityId(rest.isHero ? 'hero' : 'actor'), sleeping: true, champion: null, ...rest, buffs: { ...(buffs ?? {}) } };
+	return { id: id ?? nextEntityId(Char.isHero(rest) ? 'hero' : 'actor'), sleeping: true, champion: null, ...rest, buffs: { ...(buffs ?? {}) } };
 }
 
 /** an item lying on the floor, picked up by stepping onto its cell - see `pickupGroundItemAt` */
@@ -614,7 +614,7 @@ const CHILL_IMMUNITY_BUFFS = new Set<string>(STATUS_IMMUNITIES.chill);
 /** NPC subclasses with explicit no-op `damage`/`add(Buff)` overrides at tag v3.3.8.
  * WandOfWarding.Ward is the exception: it inherits both Char methods despite `npc` membership. */
 export function npcHasNoOpDamageAndBuff(c: Pick<Creature, 'isNPC' | 'kind'>): boolean {
-	return c.isNPC === true && c.kind !== 'ward';
+	return Char.isNPC(c) && c.kind !== 'ward';
 }
 
 /** The immunity gates Java applies before a buff can attach, shared by `addBuff`,
@@ -724,7 +724,7 @@ export function addBuff(c: Creature, id: BuffId, duration?: number): void {
 	//`Mob.add(Amok)` switches the mob directly to HUNTING (tag `v3.3.8`), without going through
 	//`Mob.Sleeping.awaken()`. A visible CrystalGuardian can therefore wake from ScrollOfRage's
 	//Amok after its `beckon()` override correctly did nothing; keep the port's sleeping flag in step.
-	if (event.fresh && id === 'amok' && !c.isHero && !c.isNPC) c.sleeping = false;
+	if (event.fresh && id === 'amok' && !Char.isHero(c) && !Char.isNPC(c)) c.sleeping = false;
 	//`Dread.attachTo()`: "dread overrides terror" - the Terror already on the target is detached.
 	if (id === 'dread') delete c.buffs.terror;
 	if (event.fresh && announceBuff && ANNOUNCED_BUFFS.has(id)) announceBuff(c, id);

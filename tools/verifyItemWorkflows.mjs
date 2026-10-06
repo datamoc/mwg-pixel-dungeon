@@ -64,6 +64,7 @@ compile(join(root, 'src/items/weaponAbilities.ts'), 'items/weaponAbilities.js');
 	compile(join(root, 'src/simulation/mwlMonsterImmunities.ts'), 'simulation/mwlMonsterImmunities.js');
 	compile(join(root, 'src/simulation/mwlBuffDurations.ts'), 'simulation/mwlBuffDurations.js');
 	compile(join(root, 'src/simulation/buffs.ts'), 'simulation/buffs.js');
+	compile(join(root, 'src/simulation/charState.ts'), 'simulation/charState.js');
 compile(join(root, 'src/simulation/combatState.ts'), 'simulation/combatState.js');
 	// The meal chain value-imports `addBuff`/`reigniteBuff` from `../combat`, and the scroll drive
 	// below needs `doomDamage` from it (`wands.js`'s combat import is type-only now, so
@@ -957,7 +958,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	// `inventoryQuickslot`, behavior-identical), so the pins read that file.
 	{
 		const quickslot = readFileSync(join(root, 'src/scenes/dungeon/hero/tippedDartEffects.ts'), 'utf8');
-		assert.match(quickslot, /case 'mageroyal'[\s\S]*?NEGATIVE_BUFFS/);
+		assert.match(quickslot, /case 'mageroyal'[\s\S]*?Char\.removeNegativeBuffs\(target\.buffs\)/);
 		assert.match(quickslot, /reigniteBuff\(target, 'cleanseImmunity', 10\)/);
 		assert.match(quickslot, /addBuff\(target, 'adrenalineSurge', 10\)/);
 		assert.match(quickslot, /addBuff\(target, 'cripple', 5\)/);

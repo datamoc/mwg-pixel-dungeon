@@ -67,7 +67,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 	const { hero, creatures, fov } = context;
 	if (id === 'scrollRage') {
 		for (const creature of creatures) {
-			if (creature.isHero || creature.isNPC) continue;
+			if (Char.isHero(creature) || Char.isNPC(creature)) continue;
 			//`ScrollOfRage.doRead()` calls `mob.beckon(hero.pos)` before Amok. A sleeping
 			//CrystalGuardian ignores the beckon, but visible targets receive Amok, whose `Mob.add()`
 			//switches state directly to HUNTING; its Sleeping.awaken() reach gate is not involved.
@@ -81,7 +81,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 		return true;
 	}
 	if (id === 'scrollLullaby') {
-		for (const creature of creatures) if (!creature.isHero && !creature.isNPC && fov.isVisible(creature.x, creature.y)) addBuff(creature, 'drowsy');
+		for (const creature of creatures) if (!Char.isHero(creature) && !Char.isNPC(creature) && fov.isVisible(creature.x, creature.y)) addBuff(creature, 'drowsy');
 		addBuff(hero, 'drowsy');
 		context.say(t('port.log.lullaby'));
 		return true;
@@ -223,7 +223,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 			//`ScrollOfRetribution` is one of `AntiMagic.RESISTS`' listed source classes -
 			//`Char.damage()` zeroes this blast for a MagicImmune creature the same way it does
 			//for every other RESISTS-listed source.
-			if (creature.isHero || creature.isNPC || !fov.isVisible(creature.x, creature.y) || creature.magicImmune) continue;
+			if (Char.isHero(creature) || Char.isNPC(creature) || !fov.isVisible(creature.x, creature.y) || creature.magicImmune) continue;
 			const rawDamage = Math.round(creature.maxHp * mwlItemEffectValue('scrollRetribution', 'baseHpFraction')
 				+ creature.hp * power * mwlItemEffectValue('scrollRetribution', 'targetHpScale'));
 			context.applyDamage(creature, rawDamage);

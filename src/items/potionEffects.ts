@@ -1,4 +1,5 @@
 import { Roguelike } from 'mwg';
+import { Char } from '../simulation/charState';
 import { isChallengeEnabled } from '../challenges';
 import { BUFF_DURATION, addBuff, buffBlocked, reigniteBuff, type BuffId, type Creature } from '../combat';
 import { brewNeighbourSeedPlan, SHROUDING_FOG_VOLUME } from '../simulation/brews';
@@ -145,7 +146,7 @@ export function applyPotionHealing(context: PotionEffectsContext): void {
 		if (willpower > 0) context.grantHeroShield(Math.round(context.hero.maxHp * (willpower === 1 ? 0.67 : 1)), context.hero.maxHp);
 		if (context.talentRank('restored_agility') > 0) { context.healingEvasionTurns = 1; context.syncHeroFromStats(); }
 		const nature = context.talentRank('restored_nature');
-		if (nature > 0) for (const enemy of context.creatures.filter(c => !c.isHero && !c.isNPC && Roguelike.chebyshevDistance(context.hero, c) <= 1)) addBuff(enemy, 'roots');
+		if (nature > 0) for (const enemy of context.creatures.filter(c => !Char.isHero(c) && !Char.isNPC(c) && Roguelike.chebyshevDistance(context.hero, c) <= 1)) addBuff(enemy, 'roots');
 		context.say(t('port.log.quaffhealing'), 'positive');
 	}
 }
@@ -199,7 +200,7 @@ export function createPotionEffects(scene: PotionEffectsContext): Record<string,
 		},
 		potionMindVision: () => {
 			addBuff(scene.hero, 'mindvision');
-			scene.say(t(scene.creatures.some((c) => !c.isHero && !c.isNPC) ? 'port.log.mindvisionmobs' : 'port.log.mindvisionnone'), 'positive');
+			scene.say(t(scene.creatures.some((c) => !Char.isHero(c) && !Char.isNPC(c)) ? 'port.log.mindvisionmobs' : 'port.log.mindvisionnone'), 'positive');
 		},
 		potionInvis: () => {
 			//`PotionOfInvisibility.apply()` (tag `v3.3.8`) only prolongs `Invisibility`
