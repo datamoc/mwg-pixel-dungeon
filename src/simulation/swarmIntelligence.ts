@@ -20,7 +20,10 @@ export interface SwarmCreature {
  * `Level.distance(pos, mob.pos) <= 8` (Chebyshev) and `state != HUNTING`.
  * This port has no HUNTING/WANDERING state machine, so "not yet HUNTING" is approximated as
  * "not already awake-and-seesHero", and beckoning reuses the `sleeping = false` /
- * `seesHero = true` stand-in ScrollOfRage's beckon uses. A sleeping CrystalGuardian refuses
+ * `seesHero = true` stand-in ScrollOfRage's beckon uses. Skipping the hero and NPCs is
+ * behavior-identical: the hero is never in Java's `level.mobs`, and `NPC.beckon()` is an
+ * empty override (`NPC.java:48`, tag `v3.3.8`), so beckoning an NPC would be a no-op.
+ * A sleeping CrystalGuardian refuses
  * beckoning (its `beckon` override), through the shared `ignoresCrystalGuardianBeckon` gate.
  * The caller checks the `swarm_intelligence` challenge and the noticing mob's ENEMY alignment.
  * Returns the mobs that were beckoned.

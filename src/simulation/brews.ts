@@ -177,6 +177,11 @@ export function shatterBrewFlow(ctx: BrewFlowContext, brewId: string, at: { x: n
 	if (brewId === 'causticBrew') {
 		for (const cell of flood) {
 			const target = ctx.creatureAt(cell.x, cell.y);
+			//Divergence (deliberate, behavior review pending): Java oozes every char
+			//in the splash (`CausticBrew.shatter()`, tag `v3.3.8`, oozes `ch != null`
+			//with no NPC refusal, and `Ooze` carries no `attachTo` override) - NPCs
+			//included. The port spares NPCs because NPC debuff damage/flee plumbing
+			//is unmodeled here.
 			if (target && !target.isNPC) ctx.afflictOoze(target);
 		}
 	} else {

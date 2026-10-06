@@ -35,7 +35,11 @@ export function bloodBurstCount(damage: number, maxHp: number): number {
 	return Math.trunc(Math.min(9 * Math.sqrt(damage / maxHp), 9));
 }
 
-/** Who bleeds at all: not the hero, not a mirror image, not a dead spawner. */
+/** Who bleeds at all: not the hero, not a mirror image, not a dead spawner. Java homes
+ * all three in the sprites, not the damage path (tag `v3.3.8`): `HeroSprite.bloodBurstA`
+ * and `MirrorSprite.bloodBurstA` are no-ops (hero: content-rating comment, `HeroSprite.java:146`;
+ * mirror: `MirrorSprite.java:51`), while `SpawnerSprite.bloodBurstA` fires only while
+ * alive (`SpawnerSprite.java:81-83`). */
 export function bleedsOnHit(defender: { isHero?: boolean; allyKind?: string; kind?: string; hp: number }): boolean {
 	if (defender.isHero || defender.allyKind === 'mirror') return false;
 	return !(defender.kind === 'demonSpawner' && defender.hp <= 0);
