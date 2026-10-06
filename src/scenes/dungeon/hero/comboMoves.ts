@@ -5,6 +5,7 @@ import { t } from '../../../i18n/index';
 import { addBuff, type Creature } from '../../../combat';
 import { showChoiceWindow } from '../../../ui/portWindows';
 import { vertigoResistFactor } from '../../../simulation/buffs';
+import { Char } from '../../../simulation/charState';
 import { sealReduceCooldown } from '../../../simulation/sealShield';
 import { weaponCombat } from '../../../items/catalog';
 import {
@@ -66,7 +67,7 @@ export const comboMovesMethods = {
 
 	/** Whether the hero may strike this creature with a combo move: a visible, hostile, uncharmed foe. */
 	comboValidTarget(this: DungeonScene, candidate: Creature): boolean {
-		return !candidate.isHero && !candidate.isNPC && !candidate.isAlly && candidate.hp > 0
+		return Char.isMob(candidate) && candidate.hp > 0
 			&& this.fov.isVisible(candidate.x, candidate.y)
 			&& !(this.hero.buffs['charm'] !== undefined && this.charmTargets.get(this.hero.id) === candidate.id);
 	},

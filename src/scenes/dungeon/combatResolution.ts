@@ -6,6 +6,7 @@ import type { DungeonScene } from '../dungeonScene';
 import { noteMonsterAttack } from './monsters/monsterSpeed';
 import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
+import { Char } from '../../simulation/charState';
 import { sealActivate, sealMaxShield, sealShouldActivate } from '../../simulation/sealShield';
 import { canBeStolen, randomUnequipped } from '../../simulation/thiefSteal';
 import { swarmSplitCloneHp } from '../../simulation/swarmSplit';
@@ -313,7 +314,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//persistent enemy pointer to drop (target is recomputed from field of view every turn),
 		//so there is nothing to clear.
 		if (defender.allyKind === 'afterImage') {
-			if (!attacker.isHero && !attacker.isAlly && !attacker.isNPC) {
+			if (Char.isMob(attacker)) {
 				addBuff(attacker, 'feintConfusion');
 				const feignedRetreat = this.talentRank('feigned_retreat');
 				if (feignedRetreat > 0) {
@@ -658,7 +659,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 */
 	corruptingEnchantProc(this: DungeonScene, attacker: Creature, defender: Creature, damage: number, gearAttacker: boolean): number {
 		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
-			&& !defender.isHero && !defender.isNPC && !defender.isAlly && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
+			&& Char.isMob(defender) && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 			defender.hp = defender.maxHp;
 			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
 			this.sprite(defender);
@@ -764,7 +765,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//basis). Fires pre-revival, like Java's HP<0 check ahead of `isAlive()`.
 		//`Char.damage()`'s Kinetic gate is `HP < 0` (strict - an exact-zero kill stores
 		//nothing) with `alignment == ENEMY`, so allied kills never bank overkill.
-		if (this.kineticTrackerHit && defender.hp < 0 && !defender.isHero && !defender.isNPC && !defender.isAlly) {
+		if (this.kineticTrackerHit && defender.hp < 0 && Char.isMob(defender)) {
 			const stored = kineticOverkillStore(defender.hp, this.kineticConservedAdded, this.genericProcMultiplier());
 			if (stored > 0) this.kineticStored = stored;
 		}

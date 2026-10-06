@@ -8,6 +8,7 @@ import { exoticRecycleAlternatives } from '../../../items/alchemy';
 import { HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, ownsBag } from '../../../items/bags';
 import { abilityFlatBoost, accrueWeaponCharge, counterAbilityRefund, gainWeaponCharge, preciseAssaultAccuracy, spendWeaponCharge, weaponAbilityChargeCost, weaponAbilityFor, weaponChargeCap } from '../../../items/weaponAbilities';
 import { runAttackResolution } from '../../../adapters/attackSimulation';
+import { Char } from '../../../simulation/charState';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { ringEnergyMultiplier } from '../../../items/ringModifiers';
 import { has, t } from '../../../i18n/index';
@@ -643,7 +644,7 @@ export const weaponSpellsGearMethods = {
 		const evenTheOdds = this.talentRank('even_the_odds');
 		let nearby = 0;
 		for (const other of this.creatures) {
-			if (other.isHero || other.isNPC || other.isAlly || other.hp <= 0) continue;
+			if (!Char.isMob(other) || other.hp <= 0) continue;
 			if (Roguelike.chebyshevDistance(this.hero, other) <= 2) nearby++;
 		}
 		const { perHitBonus, hits } = endureEndingBonus(this.endureBanked, sustained, nearby, evenTheOdds);

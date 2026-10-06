@@ -8,6 +8,7 @@ import { STARVING } from '../simulation/hunger';
 import { gooAttackOozeProc } from '../simulation/gooBoss';
 import { shadowCloneArmorProc } from '../simulation/rogueAbilities';
 import type { Step } from '../simulation/combatState';
+import { Char } from '../simulation/charState';
 
 /**
  * What the monster-side on-hit hooks need from the scene. `mobOnHit` was a 287-line scene method; it moves
@@ -347,7 +348,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//from this shared landed-hit hook after damage has been resolved.
 	if (glyphDefender && !defender.magicImmune
 		&& (armorGlyph('thorns') || ctx.trinityBodyGlyphIs('thorns'))
-		&& !attacker.isHero && !attacker.isAlly && !attacker.isNPC && attacker.hp > 0) {
+		&& Char.isMob(attacker) && attacker.hp > 0) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const procChance = ((level + 2) / (level + 12)) * ctx.armorProcMultiplier(defender);
 		if (Random.chance(procChance)) {
