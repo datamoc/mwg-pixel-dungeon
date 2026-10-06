@@ -69,7 +69,7 @@ export const weaponSpellsGearMethods = {
 		//pipeline rounds once at the end, so a `.5` boundary can differ by 1 - the same
 		//standing simplification every other multiplier here already carries). Permanent
 		//allies are excluded by the `isAlly` gate, matching Java's `!allied` check.
-		if (!attacker.isHero && !attacker.isAlly && attacker.ratmogrifiedTurns !== undefined) {
+		if (Char.isFoe(attacker) && attacker.ratmogrifiedTurns !== undefined) {
 			mult *= ratsistanceFactor(this.talentRank('ratsistance'));
 		}
 		if (attacker === this.hero) {
@@ -823,8 +823,8 @@ export const weaponSpellsGearMethods = {
 	 */
 	useUnstableSpell(this: DungeonScene, instanceId?: string): void {
 		if (!this.bag.find('unstableSpell', instanceId)) return;
-		const visibleEnemies = this.creatures.filter((creature) => !creature.isHero && !creature.isAlly
-			&& !creature.isNPC && creature.hp > 0 && this.fov.isVisible(creature.x, creature.y)).length;
+		const visibleEnemies = this.creatures.filter((creature) => Char.isMob(creature)
+			&& creature.hp > 0 && this.fov.isVisible(creature.x, creature.y)).length;
 		const scrollId = rollUnstableSpellScroll(visibleEnemies);
 		this.bag.remove('unstableSpell', 1, instanceId);
 		this.refresh();

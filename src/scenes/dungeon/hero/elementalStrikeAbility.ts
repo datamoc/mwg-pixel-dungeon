@@ -11,6 +11,7 @@ import { EMBERS, FLOOR, GRASS, HIGH_GRASS } from '../../../dungeonConstants';
 import { addBuff, buffBlocked, setBleeding, type Creature, type Step } from '../../../combat';
 import { BOSS_KINDS, IMMOVABLE_KINDS, isLargeCreature } from '../../../monsters';
 import { isOpenSpace } from '../../../simulation/crystalSpire';
+import { Char } from '../../../simulation/charState';
 
 /** ElementalStrike scene handler extracted behavior-identically to keep the ability table under its file budget. */
 export const elementalStrikeAbilityMethods = {
@@ -55,7 +56,7 @@ export const elementalStrikeAbilityMethods = {
 		//`perCharEffect`'s `affected` is `alignment != ALLY` (neutrals take the hit).
 		//Only the counts (`preAttackEffect`/`perCellEffect` `targetsHit`) are `alignment == ENEMY`,
 		//so the foe set and the enemy set stay separate below.
-		const foeInCone = (c: Creature): boolean => !c.isHero && !c.isAlly
+		const foeInCone = (c: Creature): boolean => Char.isFoe(c)
 			&& c.hp > 0 && coneIndex.has(this.level.index(c.x, c.y));
 		const foeIsEnemy = (c: Creature): boolean => foeInCone(c) && !c.isNPC && c.allyKind !== 'sheep';
 		const targetsHit = this.creatures.filter(foeIsEnemy).length;

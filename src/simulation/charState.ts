@@ -74,10 +74,11 @@ export class Char {
 
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
-	 * Thirty-six gates share it across items, simulation and the scene pipeline
+	 * Thirty-seven gates share it across items, simulation and the scene pipeline
 	 * (respawn counts, targeting filters, proc/conversion gates, adjacency and censer
 	 * rules, death/beckon sweeps, challenge refusals, time-stasis rejection,
-	 * feint/corrupting/kinetic gates, combo victim, endure count, thorns attacker);
+	 * feint/corrupting/kinetic gates, combo victim, endure count, thorns attacker,
+	 * unstable-spell census);
 	 * pairs like the swarm beckon
 	 * (no ally check) are deliberately different rules. Reads the flags so the hot
 	 * scene-pipeline sites can follow without changing shape; the flags themselves
@@ -100,6 +101,16 @@ export class Char {
 	static readonly negativeBuffs: ReadonlySet<BuffId> = new Set<BuffId>(
 		NEGATIVE_BUFF_DATA as unknown as BuffId[],
 	);
+
+	/** The enemy side of the port's `Alignment.ALLY` pair check: not the hero and not
+	 * an ally. Neutrals/NPCs read as foes here - none of the sharing rules excludes
+	 * them; the stricter enemy set is `isFoe && !isNPC` (see `isMob`, which folds
+	 * that third flag in, and `elementalStrikeAbility.ts`' own `foeInCone`/`foeIsEnemy`
+	 * split). Family: aggression same-alignment, elemental cone, ratsistance gate
+	 * (the unstable-spell census adds the NPC flag too, so it reads `isMob`). */
+	static isFoe(state: Readonly<{ isHero?: boolean; isAlly?: boolean }>): boolean {
+		return !state.isHero && !state.isAlly;
+	}
 
 	/** Whether Java files this buff as `buffType.NEGATIVE` (same set as above). */
 	static isNegativeBuff(id: string): boolean {

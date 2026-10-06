@@ -124,6 +124,23 @@ export function verifyCharState(require, check) {
 		assert.ok(!/NEGATIVE_BUFFS/.test(flows), 'no raw set path in clericSpellFlows');
 	});
 
+	check('Char.isFoe gates the enemy side on the two flags', () => {
+		assert.equal(Char.isFoe({}), true);
+		assert.equal(Char.isFoe({ isHero: true }), false);
+		assert.equal(Char.isFoe({ isAlly: true }), false);
+		assert.equal(Char.isFoe({ isHero: true, isAlly: true }), false);
+		assert.equal(Char.isFoe({ isHero: false, isAlly: false }), true);
+		assert.equal(Char.isFoe({ isHero: false }), true);
+		const combat = readFileSync(new URL('../src/simulation/combat.ts', import.meta.url), 'utf8');
+		assert.ok(/\(defender\.boss \|\| defender\.miniboss\) && Char\.isFoe\(attacker\)/.test(combat), 'aggression shares isFoe');
+		const cone = readFileSync(new URL('../src/scenes/dungeon/hero/elementalStrikeAbility.ts', import.meta.url), 'utf8');
+		assert.ok(/foeInCone = \(c: Creature\): boolean => Char\.isFoe\(c\)/.test(cone), 'cone filter shares isFoe');
+		const gear = readFileSync(new URL('../src/scenes/dungeon/hero/weaponSpellsGear.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.isFoe\(attacker\) && attacker\.ratmogrifiedTurns/.test(gear), 'ratsistance gate shares isFoe');
+		assert.ok(/Char\.isMob\(creature\)/.test(gear), 'census triple shares isMob');
+		assert.ok(!/!c\.isHero && !c\.isAlly/.test(cone), 'no raw pair in elementalStrikeAbility');
+	});
+
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
 		assert.equal(Char.isMob({}), true);
 		assert.equal(Char.isMob({ isHero: true }), false);
