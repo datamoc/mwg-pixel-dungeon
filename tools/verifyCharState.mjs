@@ -215,6 +215,11 @@ export function verifyCharState(require, check) {
 		const talents = readFileSync(new URL('../src/simulation/attackTalentBonuses.ts', import.meta.url), 'utf8');
 		assert.ok(/if \(Char\.isHero\(state\) && state\.surprise/.test(talents), 'sucker-punch gate shares isHero');
 		assert.ok(!/if \(state\.isHero &&/.test(talents), 'no raw hero read in attackTalentBonuses');
+		const darts = readFileSync(new URL('../src/scenes/dungeon/hero/tippedDartEffects.ts', import.meta.url), 'utf8');
+		assert.ok(/seed === 'mageroyal' \? Char\.isHero\(other\)/.test(darts), 'charged-shot spare shares isHero');
+		assert.ok(/Char\.isFoe\(other\) \|\| Char\.isHero\(other\)/.test(darts), 'sungrass spare shares isHero');
+		assert.ok(/if \(Char\.isHero\(target\)\) this\.healingLeft/.test(darts), 'healing pool shares isHero');
+		assert.ok(!/\.isHero === true/.test(darts), 'no strict raw hero read in tippedDartEffects');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
@@ -237,7 +242,7 @@ export function verifyCharState(require, check) {
 		assert.ok(!/victim\?\.isHero/.test(wand), 'no optional-chained pair left in wand');
 		const dart = readFileSync(new URL('../src/scenes/dungeon/hero/tippedDartEffects.ts', import.meta.url), 'utf8');
 		assert.ok(/const sameSide = !Char\.isFoe\(other\);/.test(dart), 'charged-shot side shares !isFoe');
-		assert.ok(/Char\.isFoe\(other\) \|\| other\.isHero === true/.test(dart), 'sungrass spare shares isFoe');
+		assert.ok(/Char\.isFoe\(other\) \|\| Char\.isHero\(other\)/.test(dart), 'sungrass spare shares isFoe');
 		assert.ok(/if \(!Char\.isFoe\(target\)\) addBuff\(target, 'adrenalineSurge', 10\);/.test(dart), 'adrenaline split shares !isFoe');
 		assert.ok(/Char\.removeNegativeBuffs\(target\.buffs\);/.test(dart), 'dart cleanse shares the Char remove');
 		const aiming = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');

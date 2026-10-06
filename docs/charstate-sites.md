@@ -11,6 +11,11 @@ their file's hero/ally sites).
 
 ## Migrated since 2026-10-06 (home: `src/simulation/charState.ts`)
 
+- `Char.isHero` (single-flag hero reads, value-identical: the flag was already
+  strict): combat.ts surprise-accuracy + clover gates, attackTalentBonuses
+  sucker-punch gate (27648-row probe identical), tippedDartEffects
+  charged-shot spares + healing pool (2026-10-06).
+
 - `Char.isMob` (38 gates): the `!isHero && !isAlly && !isNPC` triple, incl.
   respawn counts, targeting filters, proc/conversion gates, censer rules,
   death/beckon sweeps, stasis rejection, combo victim, census filters.

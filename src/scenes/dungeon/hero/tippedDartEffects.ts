@@ -33,8 +33,8 @@ export const tippedDartEffectsMethods = {
 				const steps = distances[this.level.index(other.x, other.y)] ?? -1;
 				if (steps < 0 || steps > 3) continue;
 				const sameSide = !Char.isFoe(other);
-				const spared = seed === 'starflower' || seed === 'swiftthistle' || seed === 'mageroyal' ? other.isHero === true
-					: seed === 'sungrass' ? Char.isFoe(other) || other.isHero === true
+				const spared = seed === 'starflower' || seed === 'swiftthistle' || seed === 'mageroyal' ? Char.isHero(other)
+					: seed === 'sungrass' ? Char.isFoe(other) || Char.isHero(other)
 					: sameSide;
 				if (!spared) this.applyTippedDartEffect(other, seed);
 			}
@@ -137,7 +137,7 @@ export const tippedDartEffectsMethods = {
 				cureHeroBuffs(target);
 				{
 					const pool = Math.round(0.5 * target.maxHp + 30);
-					if (target.isHero === true) this.healingLeft = Math.max(this.healingLeft ?? 0, pool);
+					if (Char.isHero(target)) this.healingLeft = Math.max(this.healingLeft ?? 0, pool);
 					else {
 						target.hp = Math.min(target.maxHp, target.hp + pool);
 						this.showHeal(target, pool);
