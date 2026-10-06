@@ -449,7 +449,7 @@ export const actorTurnsHazardsMethods = {
 	beckonAscensionEnemies(this: DungeonScene): void {
 		if (!this.ascensionChallengeActive || this.ascensionStacks < 2 || this.hero.hp <= 0) return;
 		for (const mob of this.creatures) {
-			if (mob.isHero || mob.isNPC || mob.isAlly) continue;
+			if (!Char.isMob(mob)) continue;
 			if (Roguelike.chebyshevDistance(mob, this.hero) <= 8) continue;
 			if (ignoresCrystalGuardianBeckon(mob.kind, mob.sleeping === true)) continue;
 			mob.lastSeen = { x: this.hero.x, y: this.hero.y };
@@ -1972,7 +1972,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		let closest: Creature | undefined;
 		let best = Infinity;
 		for (const c of this.creatures) {
-			if (c.isHero || c.isNPC || c.isAlly || c.hp <= 0) continue;
+			if (!Char.isMob(c) || c.hp <= 0) continue;
 			if (!this.fov.isVisible(c.x, c.y)) continue;
 			if (c.sleeping || c.buffs['invulnerability'] !== undefined) continue;
 			if (!c.seesHero && c.lastSeen === undefined && !c.fleeing) continue;

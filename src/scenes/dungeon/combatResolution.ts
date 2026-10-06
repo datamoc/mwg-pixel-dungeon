@@ -570,7 +570,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * rolls (enchants, kinetic, holy-weapon bonus, projecting reach) use
 	 * `genericProcMultiplier()`. */
 	armorProcMultiplier(this: DungeonScene, defender: Creature): number {
-		const sameAlignment = defender.isHero === true || defender.isAlly === true || defender.isNPC === true;
+		const sameAlignment = !Char.isMob(defender);
 		const withinRange = Roguelike.chebyshevDistance(defender, this.hero) <= 2;
 		//Armor.Glyph.genericProcChanceMultiplier() uses Arcana plus Aura only; Java's
 		//Weapon.Enchantment twin alone adds the Berserk/EnragedCatalyst term.
@@ -1206,7 +1206,7 @@ export const combatResolutionMethods: Record<string, any> = {
 
 	/** Shared `AuraOfProtection.AuraBuff` incoming-damage gate for scene-owned damage seams. */
 	auraProtectedDamage(this: DungeonScene, target: Creature, damage: number): number {
-		const sameAlignment = target.isHero === true || target.isAlly === true || target.isNPC === true;
+		const sameAlignment = !Char.isMob(target);
 		const withinRange = Roguelike.chebyshevDistance(target, this.hero) <= 2;
 		return auraProtectedDamage(damage, this.talentRank('aura_of_protection'),
 			this.hero.buffs['auraProtection'] !== undefined, sameAlignment, withinRange);

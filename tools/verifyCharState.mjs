@@ -192,6 +192,11 @@ export function verifyCharState(require, check) {
 		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
 		assert.ok(/const debuffed = Char\.hasAnyNegativeBuff\(monster\.buffs\);/.test(hazards), 'wake check shares the Char query');
 		assert.ok(/\.filter\(\(c\) => Char\.isMob\(c\) && c\.kind !== 'crystalSpire'/.test(hazards), 'ally hostiles share isMob');
+		assert.ok(/if \(!Char\.isMob\(mob\)\) continue;/.test(hazards), 'ascension beckon shares isMob');
+		assert.ok(/if \(!Char\.isMob\(c\) \|\| c\.hp <= 0\) continue;/.test(hazards), 'vulnerable targeting shares isMob');
+		const armor = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
+		assert.ok(/const sameAlignment = !Char\.isMob\(defender\);/.test(armor), 'armor alignment shares isMob');
+		assert.ok(/const sameAlignment = !Char\.isMob\(target\);/.test(armor), 'aura alignment shares isMob');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

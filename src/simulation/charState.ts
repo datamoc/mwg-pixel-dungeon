@@ -74,11 +74,12 @@ export class Char {
 
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
-	 * Thirty-eight gates share it across items, simulation and the scene pipeline
+	 * Forty-two gates share it across items, simulation and the scene pipeline
 	 * (respawn counts, targeting filters, proc/conversion gates, adjacency and censer
 	 * rules, death/beckon sweeps, challenge refusals, time-stasis rejection,
 	 * feint/corrupting/kinetic gates, combo victim, endure count, thorns attacker,
-	 * unstable-spell census, ally hostiles);
+	 * unstable-spell census, ally hostiles, armor/aura alignment, ascension beckon,
+	 * vulnerable targeting);
 	 * pairs like the swarm beckon
 	 * (no ally check) are deliberately different rules. Reads the flags so the hot
 	 * scene-pipeline sites can follow without changing shape; the flags themselves
