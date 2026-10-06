@@ -48,7 +48,12 @@ globalThis.__spdMwgRoot = await import('mwg');
 	}
 	// `paintLevel`'s only import of `room` is its `Room` type, erased at compile time - the
 	// emitted `require('./room')` still has to resolve, and nothing in this check touches it
-	const require = createRequire(join(output, 'tests.cjs'));
+	// paintLevel now value-imports the Char taxonomy: compile its leaves too
+// (mwlBuffDurations has no imports of its own).
+for (const leaf of ['simulation/mwlBuffDurations', 'simulation/charState']) {
+	compile(new URL('../src/' + leaf + '.ts', import.meta.url), leaf + '.js');
+}
+const require = createRequire(join(output, 'tests.cjs'));
 	const roomShim = join(output, 'spdLevelGen', 'room.js');
 	writeFileSync(roomShim, 'module.exports = {};\n');
 	const { PaintLevel, Terrain } = require('./spdLevelGen/paintLevel');
