@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawNormal } from '../../../adapters/gameSimulation';
 import { Game, Random, Roguelike } from 'mwg';
 import { t } from '../../../i18n/index';
 import { rollHit, type Creature } from '../../../combat';
@@ -55,8 +56,8 @@ export const spiritBowMethods = {
 		//SpiritBow.min()/max(): RingOfSharpshooting's bonus is asymmetric here - +bonus on
 		//the low end, +2*bonus on the high end (MissileWeapon adds the same to both above).
 		const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
-		const base = Random.normalRange(special.damage[0] + sharpshooting, special.damage[1] + 2 * sharpshooting);
-		const dr = Random.normalRange(target.armor[0], target.armor[1]);
+		const base = runDrawNormal(special.damage[0] + sharpshooting, special.damage[1] + 2 * sharpshooting);
+		const dr = runDrawNormal(target.armor[0], target.armor[1]);
 		let rolled = augment === 'speed' || augment === 'damage' ? Math.round(base * bowAugmentDamageFactor(augment)) : Math.round(base);
 		if (sniper) rolled = sniperSpecialDamage(augment, rolled, sniper.bonus, Roguelike.chebyshevDistance(this.hero, target));
 		//Java's `Char.attack()` applies AuraOfProtection before `defenseProc()` and `drRoll()`.

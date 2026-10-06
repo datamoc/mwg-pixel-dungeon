@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawNormal } from '../../../adapters/gameSimulation';
 import { Game, Random, Roguelike } from 'mwg';
 import { addBuff, BUFF_DURATION, doomDamage, type BuffId, type Creature, type Step } from '../../../combat';
 import { IMMOVABLE_KINDS, isUndeadOrDemonic, type MonsterId } from '../../../monsters';
@@ -89,7 +90,7 @@ export const clericSpellFlowsMethods = {
 			if (!Char.isFoe(victim) || victim.hp <= 0 || !this.fov.isVisible(victim.x, victim.y)) continue;
 			//Java calls Char.damage() here; preserve Judgement's normal-range roll and
 			//let the shared dispatcher apply Doom, defender overrides, shields and death.
-			const rawDamage = Random.normalRange(base, base * 2);
+			const rawDamage = runDrawNormal(base, base * 2);
 			this.disqualifyBossChallenge(victim);
 			this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });
 			//`Judgement.onCast()`'s Priest half (`Judgement.java` 77-78, tag `v3.3.8`): every
@@ -383,7 +384,7 @@ export const clericSpellFlowsMethods = {
 		const victim = this.creatureAt(cell.x, cell.y);
 		if (victim) {
 			const [min, max] = holyLanceDamage(rank);
-			this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max));
+			this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : runDrawNormal(min, max));
 		}
 		addBuff(this.hero, 'lanceCooldown', BUFF_DURATION['lanceCooldown']);
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
@@ -486,7 +487,7 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const [min, max] = smiteBonusDamage(this.progression.level);
-		this.applyTargetedSpellHit(target, isUndeadOrDemonic(target.kind) ? max : Random.normalRange(min, max));
+		this.applyTargetedSpellHit(target, isUndeadOrDemonic(target.kind) ? max : runDrawNormal(min, max));
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);

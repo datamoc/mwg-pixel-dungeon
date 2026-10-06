@@ -5,7 +5,7 @@ import { Random, Roguelike } from 'mwg';
 import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, type Creature, type Step } from '../../../combat';
 import { CURSED_PLANT_KINDS, CURSED_RANDOM_GAS, cursedForestFireSeeds, cursedInterfloorDepthWeights, pickBurnAndFreeze, cursedGoldenMimicSpawnCell } from '../../../simulation/cursedWand';
 import type { ConeOfColorsStatus, CursedCommonEffectId, CursedRandomAreaEffect, CursedRareEffectId, CursedUncommonEffectId, CursedVeryRareEffectId } from '../../../simulation/cursedWand';
-import { runCursedCatalogPick, runCursedDisguise, runCursedEffect, runCursedOneIn, runCursedSlot, runCursedTier, runPickElement } from '../../../adapters/gameSimulation';
+import { runCursedCatalogPick, runCursedDisguise, runCursedEffect, runCursedOneIn, runCursedSlot, runCursedTier, runPickElement, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { isChallengeEnabled } from '../../../challenges';
 import { activateGeyserTrap as activateGeyserTrapFlow } from '../../../simulation/geyserTrap';
@@ -193,7 +193,7 @@ export const cursedWandCastMethods = {
 		if (target.hp > 0) {
 			if (zapPlan.applyIlluminated) addBuff(target, 'illuminated');
 			if (zapPlan.armSearingLightCooldown) addBuff(this.hero, 'searingLightCooldown', BUFF_DURATION.searingLightCooldown);
-			if (zapPlan.sunrayChance > 0 && Random.int(20) < zapPlan.sunrayChance) {
+			if (zapPlan.sunrayChance > 0 && runDrawInt(0, 20) < zapPlan.sunrayChance) {
 				addBuff(target, 'blindness', zapPlan.sunrayBlindTurns);
 			}
 		}
@@ -223,7 +223,7 @@ export const cursedWandCastMethods = {
 		if (effect === 'spawnGoldenMimic') {
 			const at = cursedGoldenMimicSpawnCell(cell, !!this.creatureAt(cell.x, cell.y),
 				(x, y) => this.level.inside(x, y) && this.level.passable(x, y),
-				(x, y) => this.creatureAt(x, y) !== null, (bound) => Random.int(bound));
+				(x, y) => this.creatureAt(x, y) !== null, (bound) => runDrawInt(0, bound));
 			if (!at) return;
 			let payload = '';
 			if (!positiveOnly) {
@@ -293,7 +293,7 @@ export const cursedWandCastMethods = {
 		} else if (effect === 'gravityChaos') {
 			//`GravityChaos.effect()`: `Buff.append(GravityChaosTracker)` on the caster with Java's
 			//positiveOnly ally filter. Lasts `NormalIntRange(30, 70)` pushes.
-			this.gravityChaos = { left: Math.round(Random.normalRange(30, 70)), wait: 0, positiveOnly };
+			this.gravityChaos = { left: Math.round(runDrawNormal(30, 70)), wait: 0, positiveOnly };
 			runState.audio.cue('teleport', 0.7);
 			this.say(t('items.wands.cursedwand.gravity'), positiveOnly ? 'positive' : 'warning');
 		} else if (effect === 'sinkHole') {
@@ -373,7 +373,7 @@ export const cursedWandCastMethods = {
 			this.gravityChaos = null;
 			runState.audio.cue('degrade', 0.7);
 			this.say(t('items.wands.cursedwand.gravity_end'), 'warning');
-		} else gravity.wait = Random.int(3);
+		} else gravity.wait = runDrawInt(0, 3);
 	},
 
 	/** `new Bomb.ConjuredBomb().explode(cell)`, shared by `Explosion` and `SuperNova`. */
@@ -397,7 +397,7 @@ export const cursedWandCastMethods = {
 			for (const victim of [...context.creatures]) {
 				if (victim.isNPC || victim.hp <= 0 || (!harmsAllies && !Char.isFoe(victim)) || !this.level.passable(victim.x, victim.y)
 					|| Roguelike.chebyshevDistance(cell, victim) > rule.affectedRadius) continue;
-				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), false, context);
+				applyBlastDamage(victim, Math.max(0, runDrawNormal(lo, hi)), false, context);
 			}
 		}
 	},
@@ -548,7 +548,7 @@ export const cursedWandCastMethods = {
 			//for exactly that reason (the utility-trap path passes the real mark instead).
 			activateGeyserTrapFlow({
 				depth: this.depth, random: Random, neighbourOffsets: Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>,
-				randomElement: <T,>(values: readonly T[]) => Random.element(values), width: this.level.width, height: this.level.height,
+				randomElement: <T,>(values: readonly T[]) => runPickElement(values, simulationRandom), width: this.level.width, height: this.level.height,
 				distanceMap: (origin) => this.pathfinder.distanceMap(origin), passable: (gx, gy) => this.level.passable(gx, gy),
 				setWater: (gx, gy) => this.level.set(gx, gy, WATER), clearFire: (gx, gy) => this.fire.clear(gx, gy),
 				restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy),
@@ -650,7 +650,7 @@ export const cursedWandCastMethods = {
 				//still receives Recharging but is skipped with other ALLY-aligned characters below.
 				if (Char.isHero(victim)) reigniteBuff(this.hero, 'recharging');
 				if (victim.hp <= 0 || (positiveOnly && !Char.isFoe(victim))) continue;
-				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context);
+				applyBlastDamage(victim, Math.max(0, runDrawNormal(lo, hi)), true, context);
 				if (victim.hp > 0) reigniteBuff(victim, 'paralysis', 5); //CursedWand.java 580: Paralysis.DURATION / 2
 			}
 		}
@@ -812,7 +812,7 @@ export const cursedWandCastMethods = {
 				spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'flame');
 				if (victim && victim.hp > 0) {
 					reigniteBuff(victim, 'burning');
-					const damage = Math.max(0, Random.normalRange(5 + this.depth, 10 + 2 * this.depth));
+					const damage = Math.max(0, runDrawNormal(5 + this.depth, 10 + 2 * this.depth));
 					//`Char.damage()` seam: hero shields/magical absorb, or the mob path's Doom, overrides, shields, hooks and death.
 					this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'fire', skipAura: true, magical: true });
 				}
@@ -849,7 +849,7 @@ export const cursedWandCastMethods = {
 			const victim = this.creatureAt(coneCell.x, coneCell.y);
 			if (positiveOnly && victim != null && !Char.isFoe(victim)) continue;
 			if (!victim || victim.hp <= 0) continue;
-			const dmg = Math.max(0, Random.normalRange(5 + this.depth, 10 + this.depth * 2));
+			const dmg = Math.max(0, runDrawNormal(5 + this.depth, 10 + this.depth * 2));
 			const dealDamage = (): boolean => {
 				this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true });
 				return victim.hp > 0;

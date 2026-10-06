@@ -1691,8 +1691,8 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		const clericFlows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
 		assert.ok(clericFlows.includes("this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });")
 			&& clericFlows.includes('const rawDamage = radianceBonusDamage(this.progression.level);')
-			&& clericFlows.includes('Random.normalRange(base, base * 2)')
-			&& clericFlows.includes("this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max));"),
+			&& clericFlows.includes('runDrawNormal(base, base * 2)')
+			&& clericFlows.includes("this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : runDrawNormal(min, max));"),
 			'Judgement, Radiance and HolyLance keep their rolls while delegating damage effects');
 		const cursedWand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.ok(cursedWand.includes('this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: \'foe\', skipAura: true,'),

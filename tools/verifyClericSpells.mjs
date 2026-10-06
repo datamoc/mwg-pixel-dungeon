@@ -348,7 +348,7 @@ export function verifyClericSpells(require, check) {
 	check('Judgement damage passes through Doom scaling like Java Char.damage()', () => {
 		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const body = flows.slice(flows.indexOf('resolveJudgement(this'), flows.indexOf('resolveFlash(this'));
-		assert.match(body, /const rawDamage = Random\.normalRange\(base, base \* 2\);/);
+		assert.match(body, /const rawDamage = runDrawNormal\(base, base \* 2\);/);
 		assert.match(body, /this\.applyCharacterDamage\(victim, rawDamage, \{ pierceArmor: true/);
 	});
 	check('BeamingRay costs 1, ranges 4xrank, boosts 1.3+0.05xrank for 10 turns', () => {

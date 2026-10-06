@@ -190,7 +190,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(source.includes(": id === 'elementalblast' ? this.activateElementalBlast(def, cost)"), 'the ability dispatches without a target cell');
 		assert.ok(source.includes('const wandType = staffImbueFor(this);'), 'the blast reads the imbued class');
 		assert.ok(source.includes('elementalBlastAim(this.hero.x, this.hero.y'), 'the aim ignores the target cell');
-		assert.ok(source.includes('elementalBlastDamage(Random.normalRange(15, 25), multi, factor)'), 'damage rolls the real range through the class factor');
+		assert.ok(source.includes('elementalBlastDamage(runDrawNormal(15, 25), multi, factor)'), 'damage rolls the real range through the class factor');
 		assert.ok(source.includes('elementalBlastUndeadDamage('), 'transfusion smites the undead');
 		assert.ok(source.includes('elementalBlastTransfusionSplit('), 'transfusion heals allies and the charmed');
 		assert.ok(source.includes('elementalBlastReactiveShield(charsHit,'), 'the reactive barrier counts what the blast caught');
@@ -261,9 +261,9 @@ export function verifyArmorAbilities(require, check) {
 		const strike = source.slice(strikeStart, strikeEnd);
 		assert.ok(strike.includes("ench === 'lucky'"), 'the lucky weapon enchant is handled in ElementalStrike');
 		assert.ok(strike.includes("if (Random.float() < 0.8) low(false);"), 'Lucky uses Java\'s 80% low-tier roll');
-		assert.ok(strike.includes('switch (Random.int(6))'), 'Lucky uses Java\'s six-way mid-tier roll');
+		assert.ok(strike.includes('switch (runDrawInt(0, 6))'), 'Lucky uses Java\'s six-way mid-tier roll');
 		assert.ok(strike.includes("kind('bomb')") && strike.includes("kind('honeypot')"), 'Lucky includes bomb and honeypot mid-tier drops');
-		assert.ok(strike.includes("Random.element(['gold', 'stone', 'potion', 'scroll']"), 'Lucky low tier includes Java\'s gold case');
+		assert.ok(strike.includes("runPickElement(['gold', 'stone', 'potion', 'scroll']"), 'Lucky low tier includes Java\'s gold case');
 		assert.ok(strike.includes("this.spawnGroundItem('gold'"), 'Lucky halves or doubles the gold amount');
 
 		const blastStart = source.indexOf('activateElementalBlast(this: DungeonScene');
@@ -303,7 +303,7 @@ export function verifyArmorAbilities(require, check) {
 			'lucky drops on the victim like Dungeon.level.drop');
 		assert.ok(strike.includes('spawnFlare(this.effectLayer, this.effectBursts, ch.x, ch.y, flare);'),
 			'lucky shows the tier flare');
-		assert.ok(strike.includes("this.applyBlastDamage(ch, Random.normalRange(moved, 2 * moved), false, 'foe');"),
+		assert.ok(strike.includes("this.applyBlastDamage(ch, runDrawNormal(moved, 2 * moved), false, 'foe');"),
 			'elastic deals collision damage on a cut-short shove');
 		assert.ok(strike.includes("ch.buffs['paralysis'] = Math.max(ch.buffs['paralysis'] ?? 0, 1 + moved / 2);"),
 			'elastic prolongs paralysis like throwChar');
@@ -381,7 +381,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(source.includes('spendWildMagicShot(state, shotCost)'), 'every shot spends its own partial charge');
 		assert.ok(source.includes('if (spare.entry.cursed) this.castCursedWandEffect(aim, cell, spare.entry);'),
 			'cursed spares now fire through the cursed effect table instead of sitting out');
-		assert.ok(source.includes('if (Random.int(4) >= conserved) this.spendHeroAction(1);'), 'the turn is free only under a conserved roll');
+		assert.ok(source.includes('if (runDrawInt(0, 4) >= conserved) this.spendHeroAction(1);'), 'the turn is free only under a conserved roll');
 	});
 	check('castCursedWandCommonEffect ports all 8 of CursedWand.cursedZap\'s Common effects', () => {
 		//`simulation/cursedWand.ts` documents the remaining cell-press and wand-proc reductions.
@@ -424,10 +424,10 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(source.includes('this.manualPlants.set(plantCellIndex, kind)') && source.includes('this.placePortedFeature(plantCellIndex, kind)'),
 			'RandomPlant reuses the same primitives the hero\'s own plantSeed action uses');
 		assert.ok(source.includes("const rule = MWL_BOMB_RULES.standard;"), 'Explosion resolves through the standard bomb rule, matching ConjuredBomb');
-		assert.ok(source.includes('applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), false, context)'),
+		assert.ok(source.includes('applyBlastDamage(victim, Math.max(0, runDrawNormal(lo, hi)), false, context)'),
 			'Explosion reuses applyBlastDamage rather than re-deriving the boss-hook edge cases');
 		assert.ok(source.includes("effect === 'explosion'"), 'Explosion must be an explicit branch, not the catch-all default');
-		assert.ok(source.includes('applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context)'),
+		assert.ok(source.includes('applyBlastDamage(victim, Math.max(0, runDrawNormal(lo, hi)), true, context)'),
 			'LightningBolt reuses applyBlastDamage with pierceArmor true (Electricity source)');
 		assert.ok(source.includes("if (Char.isHero(victim)) reigniteBuff(this.hero, 'recharging');"), 'LightningBolt grants Recharging to the hero additively');
 		assert.ok(source.includes("if (victim.hp > 0) reigniteBuff(victim, 'paralysis', 5);"), 'LightningBolt paralyzes every non-allied survivor');
@@ -444,7 +444,7 @@ export function verifyArmorAbilities(require, check) {
 			'ConeOfColors casts STOP_SOLID alone, so the ray must not stop at a character (coneRay\'s stopAtTarget: false)');
 		assert.ok(source.includes("if (coneCell.x === user.x && coneCell.y === user.y) continue;"),
 			'ConeOfColors excludes the caster\'s own cell from the affected set, matching Java\'s `if (cell == user.pos) continue;`');
-		assert.ok(source.includes("Random.normalRange(5 + this.depth, 10 + this.depth * 2)"),
+		assert.ok(source.includes("runDrawNormal(5 + this.depth, 10 + this.depth * 2)"),
 			'ConeOfColors damage must be Java\'s NormalIntRange(5 + scalingDepth(), 10 + scalingDepth()*2)');
 		assert.ok(source.includes("victim.buffs['poison'] = Math.max(victim.buffs['poison'] ?? 0, 3 + Math.floor(this.depth / 2))"),
 			'ConeOfColors poison branch must be Java\'s Poison.set(3 + scalingDepth()/2), which is a max-with-current write');

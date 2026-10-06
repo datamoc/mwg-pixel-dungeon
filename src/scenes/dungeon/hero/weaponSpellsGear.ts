@@ -1,4 +1,4 @@
-import { runEndureBonus } from '../../../adapters/gameSimulation';
+import { runEndureBonus, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
 import { heroWeaponStrReq } from '../strengthGear';
 import type { DungeonScene } from '../../dungeonScene';
 import { Game, Random, Roguelike } from 'mwg';
@@ -1060,7 +1060,7 @@ export const weaponSpellsGearMethods = {
 				if (category === 'tippedDart') {
 					const current = (source.tippedSeed ?? '').toLowerCase();
 					const pool = Object.keys(TIPPED_DART_BY_SEED).filter((seed) => seed !== current);
-					const seed = pool[Random.int(0, pool.length)]!;
+					const seed = pool[runDrawInt(0, pool.length)]!;
 					return {
 						id: 'missile_tippeddart', quantity: 1, stackable: true, identified: true, sourceClass: 'TippedDart',
 						tippedSeed: seed, level: 0, durability: MISSILE_MAX_DURABILITY, maxDurability: MISSILE_MAX_DURABILITY,
@@ -1070,7 +1070,7 @@ export const weaponSpellsGearMethods = {
 				if (category === 'exotic') {
 					const pool = exoticRecycleAlternatives(source.id);
 					return {
-						id: pool[Random.int(0, pool.length)]!, quantity: 1, stackable: true, identified: source.identified ?? false,
+						id: pool[runDrawInt(0, pool.length)]!, quantity: 1, stackable: true, identified: source.identified ?? false,
 						instanceId: scene.newItemInstanceId(source.id.startsWith('potion') ? 'potion' : 'scroll'),
 					} as NonNullable<GroundItem['item']>;
 				}
@@ -1208,7 +1208,7 @@ export const weaponSpellsGearMethods = {
 			get cloakStealthTurnsToCost() { return scene.cloakStealthTurnsToCost; }, set cloakStealthTurnsToCost(value) { scene.cloakStealthTurnsToCost = value; },
 			spendActivationTurn: () => { scene.armEnhancedRingsFromArtifact(); scene.actionSpentTurn = true; scene.spendHeroTurn(1); },
 			flushTimeBubblePresses: this.flushTimeBubblePresses.bind(this), say: this.say.bind(this),
-			rollHeroArmorDR: () => Random.normalRange(this.hero.armor[0], this.hero.armor[1]),
+			rollHeroArmorDR: () => runDrawNormal(this.hero.armor[0], this.hero.armor[1]),
 			applyHeroDamage: (amount, onHeroDeath) => this.applyCharacterDamage(this.hero, amount, {
 				pierceArmor: true, cause: 'trap', onHeroDeath,
 			}),

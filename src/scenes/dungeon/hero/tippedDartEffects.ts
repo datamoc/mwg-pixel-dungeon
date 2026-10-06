@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawNormal } from '../../../adapters/gameSimulation';
 import { Random } from 'mwg';
 import { BUFF_DURATION, addBuff,  reigniteBuff, resistedBuffDuration, type BuffId, type Creature } from '../../../combat';
 import { TILE, WATER } from '../../../dungeonConstants';
@@ -108,7 +109,7 @@ export const tippedDartEffectsMethods = {
 				//so the ally/enemy bless halves collapse into one non-undead branch.
 				if (isUndeadOrDemonic(target.kind)) {
 					//`Char.damage()` seam: Doom, defender overrides, shields, hooks and death all run there.
-					this.applyCharacterDamage(target, Random.normalRange(10 + Math.floor(this.depth / 3), 20 + Math.floor(this.depth / 3)), { pierceArmor: true, cause: 'foe', skipAura: true });
+					this.applyCharacterDamage(target, runDrawNormal(10 + Math.floor(this.depth / 3), 20 + Math.floor(this.depth / 3)), { pierceArmor: true, cause: 'foe', skipAura: true });
 				} else addBuff(target, 'bless', BUFF_DURATION.bless);
 				break;
 			case 'stormvine':
@@ -120,7 +121,7 @@ export const tippedDartEffectsMethods = {
 				//LIGHTNING; the arcs reuse the `zapBeam` primitive here, 0.3 s each
 				//(`Lightning`'s own life is not read from Java, a stated approximation).
 				{
-					this.applyCharacterDamage(target, Random.normalRange(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true });
+					this.applyCharacterDamage(target, runDrawNormal(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true });
 					const left = target.x * TILE, top = target.y * TILE;
 					this.zapBeam(left, top + TILE / 2, left + TILE, top + TILE / 2, 0.3, 0xccddff);
 					this.zapBeam(left + TILE / 2, top, left + TILE / 2, top + TILE, 0.3, 0xccddff);

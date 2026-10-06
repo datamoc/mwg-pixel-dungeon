@@ -1001,8 +1001,8 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 		assert.match(quickslot, /addBuff\(target, 'adrenalineSurge', 10\)/);
 		assert.match(quickslot, /addBuff\(target, 'cripple', 5\)/);
 		assert.match(quickslot, /addBuff\(target, 'bless', BUFF_DURATION\.bless\)/);
-		assert.match(quickslot, /Random\.normalRange\(10 \+ Math\.floor\(this\.depth \/ 3\), 20 \+ Math\.floor\(this\.depth \/ 3\)\)/);
-		assert.match(quickslot, /Random\.normalRange\(5 \+ Math\.floor\(this\.depth \/ 4\), 10 \+ Math\.floor\(this\.depth \/ 4\)\)/);
+		assert.match(quickslot, /runDrawNormal\(10 \+ Math\.floor\(this\.depth \/ 3\), 20 \+ Math\.floor\(this\.depth \/ 3\)\)/);
+		assert.match(quickslot, /runDrawNormal\(5 \+ Math\.floor\(this\.depth \/ 4\), 10 \+ Math\.floor\(this\.depth \/ 4\)\)/);
 		assert.match(quickslot, /target\.corrosionTurns = resistedBuffDuration\(target, 'corrosion', 5\)/);
 		assert.match(quickslot, /target\.corrosionDamage = Math\.floor\(this\.depth \/ 3\)/);
 		assert.match(quickslot, /target\.corrosionTurns = resistedBuffDuration\(target, 'corrosion', 10\)/);

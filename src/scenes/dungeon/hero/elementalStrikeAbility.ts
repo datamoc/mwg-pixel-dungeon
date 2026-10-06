@@ -1,7 +1,7 @@
 import type { DungeonScene } from '../../dungeonScene';
 import type { ArmorAbilityDef } from '../../../armorAbilities';
 import { Random, Roguelike } from 'mwg';
-import { runPickElement } from '../../../adapters/gameSimulation';
+import { runPickElement, runDrawInt, runDrawNormal, runDrawChance, runDrawRange } from '../../../adapters/gameSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
 import { t } from '../../../i18n/index';
@@ -115,7 +115,7 @@ export const elementalStrikeAbilityMethods = {
 			//`Random.shuffle(cells)`: Fisher-Yates on the port's own gameplay stream.
 			const shuffled = [...cone.cells];
 			for (let i = shuffled.length - 1; i > 0; i--) {
-				const j = Random.int(0, i + 1);
+				const j = runDrawInt(0, i + 1);
 				[shuffled[i], shuffled[j]] = [shuffled[i]!, shuffled[j]!];
 			}
 			for (const at of shuffled) {
@@ -139,7 +139,7 @@ export const elementalStrikeAbilityMethods = {
 		//Per-char pass over every non-ally caught in the cone.
 		const affected = this.creatures.filter(foeInCone);
 		if (ench === null || ench === undefined) {
-			for (const ch of affected) this.applyAbilityDamage(ch, elementalBaseDamage(powerMulti, Random.normalRange(6, 12)), 'strike');
+			for (const ch of affected) this.applyAbilityDamage(ch, elementalBaseDamage(powerMulti, runDrawNormal(6, 12)), 'strike');
 		} else if (ench === 'kinetic') {
 			if (storedKinetic > 0) {
 				for (const ch of affected) {
@@ -183,7 +183,7 @@ export const elementalStrikeAbilityMethods = {
 					moved++;
 				}
 				if (collided && moved > 0 && ch.hp > 0) {
-					this.applyBlastDamage(ch, Random.normalRange(moved, 2 * moved), false, 'foe');
+					this.applyBlastDamage(ch, runDrawNormal(moved, 2 * moved), false, 'foe');
 					if (ch.hp > 0 && !buffBlocked(ch, 'paralysis')) {
 						ch.buffs['paralysis'] = Math.max(ch.buffs['paralysis'] ?? 0, 1 + moved / 2);
 					}
@@ -193,7 +193,7 @@ export const elementalStrikeAbilityMethods = {
 			for (const ch of affected) {
 				//Java rolls only `alignment == ENEMY`: neutrals take the strike but never loot.
 				if (Char.isNPC(ch) || ch.allyKind === 'sheep' || ch.buffs['luckyTracker'] !== undefined) continue;
-				if (Random.chance(elementalLuckyChance(powerMulti))) {
+				if (runDrawChance(elementalLuckyChance(powerMulti))) {
 					//`Lucky.genLoot()` is `RingOfWealth.genConsumableDrop(-5)` (tag `v3.3.8`):
 					//80% low (half-gold/stone/potion/scroll, equal 25% cases) and 20% mid
 					//(doubled-low/exotic-potion/exotic-scroll/unstable/bomb/honeypot, equal
@@ -209,11 +209,11 @@ export const elementalStrikeAbilityMethods = {
 					const gold = (doubled: boolean) => {
 						const at = cell();
 						if (!at) return;
-						const full = Random.range(30 + this.depth * 10, 60 + this.depth * 20);
+						const full = runDrawRange(30 + this.depth * 10, 60 + this.depth * 20);
 						this.spawnGroundItem('gold', at.x, at.y, { id: 'gold', quantity: Math.max(1, doubled ? full : Math.floor(full / 2)), identified: true });
 					};
 					const low = (doubled: boolean) => {
-						const id = Random.element(['gold', 'stone', 'potion', 'scroll'] as const)!;
+						const id = runPickElement(['gold', 'stone', 'potion', 'scroll'] as const, simulationRandom)!;
 						if (id === 'gold') gold(doubled);
 						else if (doubled) { kind(id); kind(id); }
 						else kind(id);
@@ -225,14 +225,14 @@ export const elementalStrikeAbilityMethods = {
 					if (Random.float() < 0.8) low(false);
 					else {
 						flare = 0x00aaff;
-						switch (Random.int(6)) {
+						switch (runDrawInt(0, 6)) {
 							case 0: low(true); break;
 							case 1: kind('potion'); break;
 							case 2: kind('scroll'); break;
 							case 3: {
 								//`Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` - both are real
 								//usable items here, so the brew drops as potion-kind and the spell as scroll-kind.
-								const brew = Random.int(2) === 0;
+								const brew = runDrawInt(0, 2) === 0;
 								const at = cell();
 								if (at) this.spawnGroundItem(brew ? 'potion' : 'scroll', at.x, at.y, { id: brew ? 'unstableBrew' : 'unstableSpell', quantity: 1, identified: true, instanceId: this.newItemInstanceId(brew ? 'unstableBrew' : 'unstableSpell') });
 								break;
@@ -267,7 +267,7 @@ export const elementalStrikeAbilityMethods = {
 				if (ch === primary || ch.isAlly) continue;
 				if (ch.hp <= 0) continue;
 				const missing = 1 - ch.hp / ch.maxHp;
-				if (Random.chance(elementalCorruptingChance(missing, powerMulti))) {
+				if (runDrawChance(elementalCorruptingChance(missing, powerMulti))) {
 					//`Corruption.corruptionHeal` + `AllyBuff.affectAndLoot`: the port's own
 					//wand-of-corruption conversion is the established observable equivalent.
 					ch.isAlly = true;
@@ -282,15 +282,15 @@ export const elementalStrikeAbilityMethods = {
 			for (const ch of affected) {
 				if (ch === primary) continue;
 				const missing = 1 - ch.hp / ch.maxHp;
-				if (Random.chance(elementalGrimChance(missing, powerMulti))) this.applyAbilityDamage(ch, ch.hp, 'grim');
+				if (runDrawChance(elementalGrimChance(missing, powerMulti))) this.applyAbilityDamage(ch, ch.hp, 'grim');
 			}
 		} else if (ench === 'annoying') {
 			for (const ch of affected) {
-				if (Random.chance(elementalAnnoyingChance(powerMulti))) addBuff(ch, 'amok', 6);
+				if (runDrawChance(elementalAnnoyingChance(powerMulti))) addBuff(ch, 'amok', 6);
 			}
 		} else if (ench === 'displacing') {
 			for (const ch of affected) {
-				if (!Random.chance(elementalCurseChance(powerMulti))) continue;
+				if (!runDrawChance(elementalCurseChance(powerMulti))) continue;
 				const destination = this.randomFreeCell(ch);
 				if (destination === undefined) continue;
 				const from = { x: ch.x, y: ch.y };
@@ -304,26 +304,26 @@ export const elementalStrikeAbilityMethods = {
 			}
 		} else if (ench === 'dazzling') {
 			for (const ch of affected) {
-				if (Random.chance(elementalCurseChance(powerMulti))) addBuff(ch, 'blindness', 6);
+				if (runDrawChance(elementalCurseChance(powerMulti))) addBuff(ch, 'blindness', 6);
 			}
 		} else if (ench === 'explosive') {
-			if (Random.chance(elementalCurseChance(powerMulti))) {
-				const exploding = Random.element(affected) ?? null;
+			if (runDrawChance(elementalCurseChance(powerMulti))) {
+				const exploding = runPickElement(affected, simulationRandom) ?? null;
 				if (exploding !== null) this.detonateConjuredBlast(exploding.x, exploding.y);
 			}
 		} else if (ench === 'sacrificial') {
 			for (const ch of affected) setBleeding(ch, elementalSacrificialOther(powerMulti));
 		} else if (ench === 'wayward') {
 			for (const ch of affected) {
-				if (Random.chance(elementalCurseChance(powerMulti))) addBuff(ch, 'hex', 6);
+				if (runDrawChance(elementalCurseChance(powerMulti))) addBuff(ch, 'hex', 6);
 			}
 		} else if (ench === 'polarized') {
 			for (const ch of affected) {
-				if (Random.chance(elementalCurseChance(powerMulti))) this.applyAbilityDamage(ch, Random.normalRange(24, 36), 'strike');
+				if (runDrawChance(elementalCurseChance(powerMulti))) this.applyAbilityDamage(ch, runDrawNormal(24, 36), 'strike');
 			}
 		} else if (ench === 'friendly') {
 			for (const ch of affected) {
-				if (Random.chance(elementalCurseChance(powerMulti))) {
+				if (runDrawChance(elementalCurseChance(powerMulti))) {
 					addBuff(ch, 'charm', 6);
 					this.charmTargets.set(ch.id, this.hero.id);
 				}
@@ -332,7 +332,7 @@ export const elementalStrikeAbilityMethods = {
 			//Blazing, Chilling, Shocking and Blocking, Vampiric, Lucky-share handled above deal
 			//no per-char damage of their own; any other affix id falls through to the plain
 			//strike rather than fizzling the whole ability.
-			for (const ch of affected) this.applyAbilityDamage(ch, elementalBaseDamage(powerMulti, Random.normalRange(6, 12)), 'strike');
+			for (const ch of affected) this.applyAbilityDamage(ch, elementalBaseDamage(powerMulti, runDrawNormal(6, 12)), 'strike');
 		}
 		delete this.hero.buffs['invisibility'];
 		//`DirectedPowerTracker` (`ElementalStrike.java`, tag `v3.3.8`): the strike's

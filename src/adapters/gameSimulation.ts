@@ -7,6 +7,7 @@ import { advanceHunger, exertHunger, type HungerEvent, type HungerState } from '
 import { planHeroAction, type HeroActionPlan } from '../simulation/heroActions';
 import { planMovement, type MovementPlan, type MovementWorld } from '../simulation/movement';
 import { planSearch, type SearchOptions, type SearchOutcome, type SearchWorld } from '../simulation/search';
+import { simulationRandom } from './mwgRandom';
 import type { SimulationRandom } from '../simulation/random';
 import { finishHeroTurn, type HeroTurnEffects, type HeroTurnResult } from '../simulation/heroTurn';
 import { vertigoStep } from '../simulation/vertigo';
@@ -626,6 +627,26 @@ export function runOnHitDamage(inputs: OnHitDamageInputs): number {
 /** Route the small monster/weapon decision draws (`simulation/aiRolls.ts`: the Shaman/Warlock 1-in-2 debuff coin, the Eye beam cooldown, the `Random.element` index pick behind the Unstable delegate and the wander/flee candidates) through the shared runtime - the thirty-eighth command type. Ambient random, journal-replayable. */
 export function runAiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRollResult {
 	return leaseRandom(random, (randomId) => (dispatch({ kind: 'ai-roll', inputs: { ...inputs }, randomId }) as { type: 'ai-roll-result'; result: AiRollResult }).result);
+}
+
+/** A bare `Random.Int(min, max)` (exclusive max, as mwg draws it) through the runtime (R124). */
+export function runDrawInt(min: number, max: number, random: SimulationRandom = simulationRandom): number {
+	return (runAiRoll({ roll: 'int', min, max }, random) as { roll: 'value'; value: number }).value;
+}
+
+/** A bare `Random.IntRange(min, max)` (inclusive) through the runtime (R124). */
+export function runDrawRange(min: number, max: number, random: SimulationRandom = simulationRandom): number {
+	return (runAiRoll({ roll: 'range', min, max }, random) as { roll: 'value'; value: number }).value;
+}
+
+/** A bare `Random.NormalIntRange(min, max)` through the runtime (R124). */
+export function runDrawNormal(min: number, max: number, random: SimulationRandom = simulationRandom): number {
+	return (runAiRoll({ roll: 'normalRange', min, max }, random) as { roll: 'value'; value: number }).value;
+}
+
+/** A bare `Random.chance(p)` through the runtime (R124). */
+export function runDrawChance(probability: number, random: SimulationRandom = simulationRandom): boolean {
+	return (runAiRoll({ roll: 'chance', probability }, random) as { roll: 'chance'; hit: boolean }).hit;
 }
 
 /** `Random.element(items)` through the runtime: one `int(length)` draw, `null` for an empty list (the same stream use as mwg's own `Random.element`). */

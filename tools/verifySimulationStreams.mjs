@@ -271,6 +271,25 @@ export function verifySimulationStreams(require, check) {
 		assert.ok(src.includes('runCursedTier(') && src.includes("runCursedEffect<CursedRareEffectId>('rare'") && src.includes('runCursedDisguise('));
 	});
 
+	check('draw rolls: bare int / range / normalRange / chance draws through the runtime consume exactly the words of the old inline Random calls, and hero ability files keep no inline draw', () => {
+		for (const seed of [21, 22, 23, 24, 25, 26]) {
+			Random.push(seed);
+			const expected = [Random.int(0, 7), Random.int(4), Random.range(2, 9), Random.normalRange(10, 25), Random.chance(0.3), Random.normalRange(3, 3), Random.int(0, 12) < 4];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [sim.runDrawInt(0, 7), sim.runDrawInt(0, 4), sim.runDrawRange(2, 9), sim.runDrawNormal(10, 25), sim.runDrawChance(0.3), sim.runDrawNormal(3, 3), sim.runDrawInt(0, 12) < 4];
+			assert.deepEqual(got, expected, `seed ${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		const inline = /\bRandom\.(int|range|normalRange|chance|element)\(/;
+		for (const f of ['cursedWandCast', 'armorAbilityUse', 'elementalStrikeAbility', 'comboMoves', 'clericSpellFlows', 'weaponSpellsGear', 'spiritBow', 'tippedDartEffects']) {
+			const lines = readFileSync(new URL(`../src/scenes/dungeon/hero/${f}.ts`, import.meta.url), 'utf8').split(/\r?\n/).filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l));
+			assert.deepEqual(lines.filter((l) => inline.test(l)), [], `${f} draws through the runtime`);
+		}
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {

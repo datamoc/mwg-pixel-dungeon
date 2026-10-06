@@ -5,7 +5,7 @@ import { elementalStrikeAbilityMethods } from './elementalStrikeAbility';
 import { spawnBloodBurst } from '../bloodBurst';
 import { placeCharacterArt } from '../../../ui/characterPlacement';
 import { Random, Roguelike } from 'mwg';
-import { runPickElement } from '../../../adapters/gameSimulation';
+import { runPickElement, runDrawNormal, runDrawInt, runDrawRange, runDrawChance } from '../../../adapters/gameSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { AnimatedSprite } from 'mwg/two-d/render';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
@@ -435,7 +435,7 @@ export const armorAbilityUseMethods = {
 					else if (missileClass === 'Tomahawk') {
 						const procLevel = level + ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 						const [mn, mx] = tomahawkBleedRange(procLevel);
-						const bleed = Random.normalRange(mn, mx);
+						const bleed = runDrawNormal(mn, mx);
 						if (bleed > (target.buffs['bleeding'] ?? 0) && !buffBlocked(target, 'bleeding')) target.buffs['bleeding'] = bleed;
 					}
 				}
@@ -599,7 +599,7 @@ export const armorAbilityUseMethods = {
 	 */
 	trinitySpiritSandals(this: DungeonScene): void {
 		const kinds = ['blindweed', 'fadeleaf', 'firebloom', 'icecap', 'sorrowmoss', 'stormvine'];
-		const sandals = { level: 0, charge: mwlItemEffectValue('sandals', 'chargeCap'), cursed: false, curSeedEffect: kinds[Random.int(0, kinds.length)]!, seeds: [] as string[] };
+		const sandals = { level: 0, charge: mwlItemEffectValue('sandals', 'chargeCap'), cursed: false, curSeedEffect: kinds[runDrawInt(0, kinds.length)]!, seeds: [] as string[] };
 		beginSandalsRootFlow(trinitySyntheticFlow(this.sandalsFlowContext(), 'sandalsOf', sandals), 'trinity-spirit');
 	},
 
@@ -729,8 +729,8 @@ export const armorAbilityUseMethods = {
 		const bodySlam = this.talentRank('body_slam');
 		const impactWave = this.talentRank('impact_wave');
 		const roll: DamageRoll = {
-			normalIntRange: (min, max) => Random.normalRange(min, max),
-			int: (maxExclusive) => Random.int(0, maxExclusive),
+			normalIntRange: (min, max) => runDrawNormal(min, max),
+			int: (maxExclusive) => runDrawInt(0, maxExclusive),
 		};
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>) {
 			const neighbour = this.creatureAt(this.hero.x + dx, this.hero.y + dy);
@@ -738,8 +738,8 @@ export const armorAbilityUseMethods = {
 			if (bodySlam > 0) {
 				const damage = bodySlamDamage(
 					bodySlam,
-					Random.normalRange(this.hero.armor[0], this.hero.armor[1]),
-					Random.normalRange(neighbour.armor[0], neighbour.armor[1]),
+					runDrawNormal(this.hero.armor[0], this.hero.armor[1]),
+					runDrawNormal(neighbour.armor[0], neighbour.armor[1]),
 					roll,
 				);
 				this.applyAbilityDamage(neighbour, damage);
@@ -760,7 +760,7 @@ export const armorAbilityUseMethods = {
 					this.moveTo(neighbour, next);
 				}
 			}
-			if (impactWaveVulnerable(impactWave, Random.int(0, 4)) && neighbour.hp > 0) addBuff(neighbour, 'vulnerable', 5);
+			if (impactWaveVulnerable(impactWave, runDrawInt(0, 4)) && neighbour.hp > 0) addBuff(neighbour, 'vulnerable', 5);
 		}
 		this.shakeScreen(2, 0.5);
 		//`Invisibility.dispel()` (HeroicLeap.java 121), inside the jump callback Java runs after the
@@ -807,8 +807,8 @@ export const armorAbilityUseMethods = {
 		const strikingWave = this.talentRank('striking_wave');
 		const shockForce = this.talentRank('shock_force');
 		const roll: DamageRoll = {
-			normalIntRange: (min, max) => Random.normalRange(min, max),
-			int: (maxExclusive) => Random.int(0, maxExclusive),
+			normalIntRange: (min, max) => runDrawNormal(min, max),
+			int: (maxExclusive) => runDrawInt(0, maxExclusive),
 		};
 		//Java's cone is built from the aimed cell out to `dist` cells, so cells beyond the clamped
 		//distance are already excluded by `coneCells`' own `maxDistance` clamp above.
@@ -825,8 +825,8 @@ export const armorAbilityUseMethods = {
 			//as it does in Java. `this.heroStr` is only the base and would ignore both. (`Creature.str`
 			//is optional because monsters have no strength; on the hero it is always set.)
 			const effectiveStr = this.hero.str ?? this.heroStr;
-			let damage = shockwaveDamage(effectiveStr, shockForce, Random.normalRange(caught.armor[0], caught.armor[1]), roll);
-			const procs = strikingWaveProcs(strikingWave, Random.int(0, 10));
+			let damage = shockwaveDamage(effectiveStr, shockForce, runDrawNormal(caught.armor[0], caught.armor[1]), roll);
+			const procs = strikingWaveProcs(strikingWave, runDrawInt(0, 10));
 			//`Unstable.proc()` draws a fresh delegate per target (`Random.oneOf(randomEnchants)`,
 			//`Unstable.java`, tag `v3.3.8`), serving that target's whole proc. Save/set/restore
 			//around this target's proc-equivalent (heroOnHit, the five mirrors, the Grim
@@ -865,7 +865,7 @@ export const armorAbilityUseMethods = {
 			//`Buff.affect(hero, Combo.class).hit(ch)` for a Gladiator, after the damage (`Shockwave.java` 130-132).
 			if (procs) this.comboHit(caught);
 			if (caught.hp > 0) {
-				if (shockForceParalyses(shockForce, Random.int(0, 4))) addBuff(caught, 'paralysis', 5);
+				if (shockForceParalyses(shockForce, runDrawInt(0, 4))) addBuff(caught, 'paralysis', 5);
 				else addBuff(caught, 'cripple', 5);
 			}
 		}
@@ -886,10 +886,10 @@ export const armorAbilityUseMethods = {
 	 */
 	heroWeaponRoll(this: DungeonScene): number {
 		const [min, max] = liveStats(this.hero).damage;
-		let roll = Random.normalRange(min, max);
+		let roll = runDrawNormal(min, max);
 		const str = this.hero.str ?? 0;
 		const req = this.hero.strReq ?? 0;
-		if (str > req) roll += Random.range(0, str - req);
+		if (str > req) roll += runDrawRange(0, str - req);
 		return roll;
 	},
 
@@ -915,8 +915,8 @@ export const armorAbilityUseMethods = {
 		const blast = new Set(cells.map((at) => this.level.index(at.x, at.y)));
 		for (const creature of [...this.creatures]) {
 			if (creature.isNPC || creature.hp <= 0 || !blast.has(this.level.index(creature.x, creature.y))) continue;
-			let damage = Math.max(0, Random.normalRange(4 + this.depth, 12 + 3 * this.depth)
-				- Random.normalRange(creature.armor[0], creature.armor[1]));
+			let damage = Math.max(0, runDrawNormal(4 + this.depth, 12 + 3 * this.depth)
+				- runDrawNormal(creature.armor[0], creature.armor[1]));
 			//`Char.damage()` seam (armor already subtracted above): hero shields and death, or the mob
 			//path's Aura, Doom, defender overrides, shields, hooks, wake and death.
 			this.applyCharacterDamage(creature, damage, { pierceArmor: true, cause: 'foe' });
@@ -1007,7 +1007,7 @@ export const armorAbilityUseMethods = {
 				this.fov.explored.add(this.level.index(at.x, at.y));
 				if (this.secrets.isSecret(at.x, at.y)) this.secrets.discover(at.x, at.y);
 			}
-			else if (wandType === 'regrowth' && raw === FLOOR && Random.chance(elementalBlastRegrowthChance(multi))) {
+			else if (wandType === 'regrowth' && raw === FLOOR && runDrawChance(elementalBlastRegrowthChance(multi))) {
 				this.level.set(at.x, at.y, HIGH_GRASS);
 				terrainTouched = true;
 			}
@@ -1036,8 +1036,8 @@ export const armorAbilityUseMethods = {
 			if (!isFoe) continue;
 			if (wandType === 'transfusion') {
 				if (mob.kind !== undefined && UNDEAD_KINDS.has(mob.kind)) {
-					let dmg = Math.max(0, elementalBlastUndeadDamage(Random.normalRange(15, 25), multi)
-						- Random.normalRange(mob.armor[0], mob.armor[1]));
+					let dmg = Math.max(0, elementalBlastUndeadDamage(runDrawNormal(15, 25), multi)
+						- runDrawNormal(mob.armor[0], mob.armor[1]));
 					this.applyCharacterDamage(mob, dmg, { pierceArmor: true, cause: 'foe', skipAura: true });
 					if (dmg > 0) charsHit += 1;
 				} else {
@@ -1053,8 +1053,8 @@ export const armorAbilityUseMethods = {
 			if (wandType === 'livingEarth') continue;
 			//The hero and allies never reach this branch (skipped above), so no
 			//`absorbHeroDamage` split is needed - every victim here is a foe.
-			let dmg = Math.max(0, elementalBlastDamage(Random.normalRange(15, 25), multi, factor)
-				- Random.normalRange(mob.armor[0], mob.armor[1]));
+			let dmg = Math.max(0, elementalBlastDamage(runDrawNormal(15, 25), multi, factor)
+				- runDrawNormal(mob.armor[0], mob.armor[1]));
 			this.applyCharacterDamage(mob, dmg, { pierceArmor: true, cause: 'foe', skipAura: true });
 			if (dmg > 0) charsHit += 1;
 			if (mob.hp <= 0) continue;
@@ -1135,7 +1135,7 @@ export const armorAbilityUseMethods = {
 		const conserved = this.talentRank('conserved_magic');
 		const shots = wildMagicShots(
 			spares.map((s) => ({ cur: s.entry.wandCur ?? 0, partial: s.entry.wandPartial ?? 0 })),
-			conserved, this.talentRank('fire_everything'), Random.shuffle, (bound) => Random.int(bound));
+			conserved, this.talentRank('fire_everything'), Random.shuffle, (bound) => runDrawInt(0, bound));
 		if (shots.length === 0) {
 			this.say(t('actors.hero.abilities.mage.wildmagic.no_wands'), 'warning');
 			return false;
@@ -1156,7 +1156,7 @@ export const armorAbilityUseMethods = {
 			//target at all) - only the ordinary zap branch requires a live `aim`.
 			if (spare.entry.cursed) this.castCursedWandEffect(aim, cell, spare.entry);
 			else if (aim) {
-				const zapLevel = wildMagicBoostedLevel(spare.entry.level ?? 0, wildPower, Random.int(2) === 0);
+				const zapLevel = wildMagicBoostedLevel(spare.entry.level ?? 0, wildPower, runDrawInt(0, 2) === 0);
 				if (this.fireWandShot(spare.type, zapLevel, aim, 1)) {
 					//Java's WildMagic callback checks Resin only after the ordinary spare
 					//wand has completed `onZap`; the forced cursed cast is a second effect.
@@ -1170,7 +1170,7 @@ export const armorAbilityUseMethods = {
 		}
 		delete this.hero.buffs['invisibility'];
 		//`afterZap`: a full turn unless `Random.Int(4)` rolls under CONSERVED_MAGIC.
-		if (Random.int(4) >= conserved) this.spendHeroAction(1);
+		if (runDrawInt(0, 4) >= conserved) this.spendHeroAction(1);
 		return true;
 	},
 
@@ -1490,7 +1490,7 @@ export const armorAbilityUseMethods = {
 						//Keep the dispatch's normal death booking, as Java's Char.damage() does.
 						this.applyCharacterDamage(this.hero, selfDamage, { pierceArmor: true, cause: 'foe', magical: true, skipAura: true });
 					}
-					const damage = Random.normalRange(10 * telefrag, 15 * telefrag);
+					const damage = runDrawNormal(10 * telefrag, 15 * telefrag);
 					//`WarpBeacon.returnBeacon()` (tag `v3.3.8`) splashes the occupant's blood
 					//before its hit: `existing.sprite.bloodBurstA(existing.sprite.center(), damage)`.
 					//The self-origin angle is zero, so reuse the shared sprite-colour/FOV/count seam.
@@ -1524,7 +1524,7 @@ export const armorAbilityUseMethods = {
 						return;
 					}
 					this.armorCharge = Math.max(0, this.armorCharge - cost);
-					this.moveTo(occupant, Random.element(candidates) ?? candidates[0]!);
+					this.moveTo(occupant, runPickElement(candidates, simulationRandom) ?? candidates[0]!);
 				} else {
 					this.armorCharge = Math.max(0, this.armorCharge - cost);
 				}
@@ -1748,7 +1748,7 @@ export const armorAbilityUseMethods = {
 			return false;
 		}
 		this.armorCharge = Math.max(0, this.armorCharge - cost);
-		const at = Random.element(spawnPoints)!;
+		const at = runPickElement(spawnPoints, simulationRandom)!;
 		const ally = this.spawnMonster('spiritHawk', at, false, undefined, true, 'spiritHawk');
 		ally.sleeping = false;
 		ally.attacksAutomatically = false;
@@ -1846,7 +1846,7 @@ export const armorAbilityUseMethods = {
 			return false;
 		}
 		this.armorCharge = Math.max(0, this.armorCharge - cost);
-		const at = Random.element(spawnPoints)!;
+		const at = runPickElement(spawnPoints, simulationRandom)!;
 		this.spawnShadowClone(at);
 		//Java's `Invisibility.dispel()` trails the summon (not the direct branch).
 		delete this.hero.buffs['invisibility'];
@@ -2201,8 +2201,8 @@ export const armorAbilityUseMethods = {
 	 */
 	applyNaturesPowerOnHit(this: DungeonScene, target: Creature): void {
 		if (this.naturesPowerTurns <= 0) return;
-		if (Random.int(0, 12) < this.talentRank('natures_wrath')) {
-			const plant = Random.element(HARMFUL_PLANTS);
+		if (runDrawInt(0, 12) < this.talentRank('natures_wrath')) {
+			const plant = runPickElement(HARMFUL_PLANTS, simulationRandom);
 			//Java plants it *under the target* (`plant.pos = defender.pos`), so the creature standing
 			//there is expected, not a conflict - only the terrain has to accept a plant.
 			if (plant && this.level.passable(target.x, target.y) && !this.isChasmCell(target.x, target.y)) {

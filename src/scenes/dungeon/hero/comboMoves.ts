@@ -1,4 +1,5 @@
 import { spawnBloodBurst } from '../bloodBurst';
+import { runDrawNormal } from '../../../adapters/gameSimulation';
 import type { DungeonScene } from '../../dungeonScene';
 import { Random, Roguelike } from 'mwg';
 import { t } from '../../../i18n/index';
@@ -188,7 +189,7 @@ export const comboMovesMethods = {
 		let multiplier = 1;
 		let bonus = 0;
 		if (move === 'clobber') multiplier = 0;
-		else if (move === 'slam') bonus = comboSlamBonus(Random.normalRange(this.hero.armor[0], this.hero.armor[1]), count);
+		else if (move === 'slam') bonus = comboSlamBonus(runDrawNormal(this.hero.armor[0], this.hero.armor[1]), count);
 		else if (move === 'crush') multiplier = comboCrushMultiplier(count);
 		else if (move === 'fury') multiplier = COMBO_FURY_MULTIPLIER;
 		const landed = this.comboSwing(enemy, multiplier, bonus);
@@ -254,8 +255,8 @@ export const comboMovesMethods = {
 			if (other === primary || other === this.hero || other.isNPC || other.isAlly || other.hp <= 0) continue;
 			const distance = distances[this.level.index(other.x, other.y)] ?? -1;
 			if (distance < 0 || distance > 3) continue;
-			const roll = Random.normalRange(this.hero.damage[0], this.hero.damage[1]);
-			const dr = Random.normalRange(other.armor[0], other.armor[1]);
+			const roll = runDrawNormal(this.hero.damage[0], this.hero.damage[1]);
+			const dr = runDrawNormal(other.armor[0], other.armor[1]);
 			const damage = comboCrushSplash(roll, count, dr, other.buffs['vulnerable'] !== undefined);
 			if (damage <= 0) continue;
 			this.applyAbilityDamage(other, damage);
