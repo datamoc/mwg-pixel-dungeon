@@ -473,7 +473,7 @@ export const cursedWandCastMethods = {
 			const distances = this.pathfinder.distanceMap({ x: user.x, y: user.y });
 			for (const creature of this.creatures) {
 				const dist = distances[this.level.index(creature.x, creature.y)] ?? -1;
-				if (dist >= 0 && dist <= 2 && (!positiveOnly || (!creature.isHero && !creature.isAlly))) addBuff(creature, 'ooze');
+				if (dist >= 0 && dist <= 2 && (!positiveOnly || Char.isFoe(creature))) addBuff(creature, 'ooze');
 			}
 		} else if (effect === 'randomAreaEffect') {
 			this.applyCursedWandProc(target ?? this.creatureAt(cell.x, cell.y), cursedProcWandLevel);

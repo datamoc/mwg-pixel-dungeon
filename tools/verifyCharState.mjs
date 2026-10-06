@@ -141,6 +141,10 @@ export function verifyCharState(require, check) {
 		assert.ok(!/!c\.isHero && !c\.isAlly/.test(cone), 'no raw pair in elementalStrikeAbility');
 		const eye = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
 		assert.ok(/\(victim\.boss \|\| victim\.miniboss\) && Char\.isFoe\(monster\)/.test(eye), 'eye-beam aggression shares isFoe');
+		const ooze = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
+		assert.ok(/\(!positiveOnly \|\| Char\.isFoe\(creature\)\)/.test(ooze), 'ooze gate shares isFoe');
+		const ward = readFileSync(new URL('../src/scenes/dungeon/hero/armorAbilityUse.ts', import.meta.url), 'utf8');
+		assert.ok(/const isFoe = Char\.isFoe\(mob\);/.test(ward), 'warding local shares isFoe');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

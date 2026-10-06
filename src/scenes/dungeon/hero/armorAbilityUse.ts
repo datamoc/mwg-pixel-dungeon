@@ -998,7 +998,7 @@ export const armorAbilityUseMethods = {
 		for (const at of [...cone.cells]) {
 			const mob = this.creatureAt(at.x, at.y);
 			if (!mob || mob.hp <= 0) continue;
-			const isFoe = !mob.isHero && !mob.isAlly;
+			const isFoe = Char.isFoe(mob);
 			//Warding feeds its own wards; Transfusion heals allies and the charmed.
 			if (wandType === 'warding' && mob.allyKind === 'ward') {
 				const healed = Math.min(mob.maxHp - mob.hp, Math.round(10 * multi));
