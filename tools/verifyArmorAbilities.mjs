@@ -644,7 +644,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.equal(armorChargeUse(clone, { heroicEnergyRank: 0, cloneSummoned: true }), 0);
 		assert.equal(armorChargeUse(clone, { heroicEnergyRank: 4, cloneSummoned: true }), 0);
 		assert.equal(armorChargeUse(armorAbilityDef('smokebomb'), { heroicEnergyRank: 0, cloneSummoned: true }), 50);
-		const { SHADOW_CLONE_HP, shadowCloneHp, shadowCloneAccuracy, shadowCloneEvasion, shadowCloneBladeShare, shadowCloneArmorShare, shadowCloneCanInteract, shadowCloneBladeProc, shadowCloneArmorProc } = require('./simulation/rogueAbilities');
+		const { SHADOW_CLONE_HP, shadowCloneHp, shadowCloneAccuracy, shadowCloneEvasion, shadowCloneGlyphLevel, shadowCloneArmorSpeedMultiplier, shadowCloneObfuscationStealth, shadowCloneBladeShare, shadowCloneArmorShare, shadowCloneCanInteract, shadowCloneBladeProc, shadowCloneArmorProc, shadowCloneViscosityDamage } = require('./simulation/rogueAbilities');
 		assert.equal(SHADOW_CLONE_HP, 80);
 		//`15 + 5*heroLevel`, plus 10% per PERFECT_COPY point: level 10 rank 0 is 80, rank 2 is 93.
 		assert.equal(shadowCloneHp(10, 0), 80);
@@ -655,6 +655,17 @@ export function verifyArmorAbilities(require, check) {
 		assert.equal(shadowCloneEvasion(1), 5);
 		assert.equal(shadowCloneAccuracy(10), 19);
 		assert.equal(shadowCloneEvasion(10), 14);
+		//`ShadowAlly.glyphLevel()` takes max(aura superclass result, hero glyph level
+		//when Int(4) < CLONED_ARMOR); rank zero still consumes the caller's draw.
+		assert.equal(shadowCloneGlyphLevel(0, 1, 2, -1), 2);
+		assert.equal(shadowCloneGlyphLevel(1, 1, 2, 3), 3, 'aura share survives a failed CLONED_ARMOR roll');
+		assert.equal(shadowCloneGlyphLevel(0, 0, 2, -1), -1, 'rank zero grants no hero gear glyph');
+		assert.equal(shadowCloneObfuscationStealth(-1, 2), 0);
+		assert.equal(shadowCloneObfuscationStealth(3, 1.5), 3);
+		assert.ok(Math.abs(shadowCloneArmorSpeedMultiplier({ swiftnessLevel: 2, flowLevel: 1, bulkLevel: 0,
+			hasNearbyEnemy: false, inWater: true, inDoor: true, glyphMultiplier: 1.5 }) - 3.6) < 1e-12);
+		assert.equal(shadowCloneArmorSpeedMultiplier({ swiftnessLevel: 2, flowLevel: 1, bulkLevel: 0,
+			hasNearbyEnemy: true, inWater: false, inDoor: false, glyphMultiplier: 1.5 }), 1);
 		//`round(0.08 * points * heroMean / delay)`: 8% of a 15-mean at delay 1, rank 2 is 2.
 		assert.equal(shadowCloneBladeShare(0, 15, 1), 0);
 		assert.equal(shadowCloneBladeShare(2, 15, 1), 2);
@@ -689,6 +700,8 @@ export function verifyArmorAbilities(require, check) {
 		assert.equal(shadowCloneArmorProc(0, 0, true), false);
 		assert.equal(shadowCloneArmorProc(0, 4, true), true);
 		assert.equal(shadowCloneArmorProc(0, 2, false), false);
+		assert.deepEqual(shadowCloneViscosityDamage(12, 0, 1), { remaining: 10, deferred: 2 });
+		assert.deepEqual(shadowCloneViscosityDamage(10, 4, 3), { remaining: 0, deferred: 7 });
 		const cloneCombat = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const cloneSeams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		assert.match(cloneCombat, /const cloneGearSwing = attacker !== this\.hero && attacker\.allyKind === 'shadowClone'\s*&& shadowCloneBladeProc\(Random\.int\(4\), this\.talentRank\('shadow_blade'\), this\.weaponId != null\)/,
@@ -701,6 +714,8 @@ export function verifyArmorAbilities(require, check) {
 			'Battlemage/Monk subclass hooks stay hero-only on a delegated swing');
 		assert.match(cloneCombat, /const cloneDefenderGate = roseArmorGate \|\| \(defender\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)\)/,
 			'attack() draws the single defenseProc roll for a landed attack on the clone (rose ghost bypasses)');
+		assert.match(cloneCombat, /defender\.allyKind === 'shadowClone' && cloneDefenderGate[\s\S]*?this\.armorGlyphActive\(defender\) && this\.armorGlyph === 'viscosity'[\s\S]*?shadowCloneViscosityDamage\(damage, level, this\.armorProcMultiplier\(defender\)\)[\s\S]*?defender\.deferredDamage = \(defender\.deferredDamage \?\? 0\) \+ split\.deferred[\s\S]*?damage = split\.remaining/,
+			'landed clone attacks run Java Viscosity after defenseProc, before Char.damage modifiers');
 		assert.match(cloneSeams, /if \(defender\.allyKind === 'shadowClone' \|\| roseArmorGate\) this\.mobOnHit\(attacker, defender, damage, cloneDefenderGate\)/,
 			'the hero-as-attacker path reaches the clone defend-side glyphs too (rose ghost included)');
 		const cloneMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -723,17 +738,26 @@ export function verifyArmorAbilities(require, check) {
 			'CLONED_ARMOR shares BodyForm even when the worn armor has no glyph');
 		assert.match(cloneAdapter, /const arcana = defender\.allyKind === 'ghost' \|\| defender\.allyKind === 'shadowClone'\s*\? 1/,
 			'a clone has no hero-worn Arcana ring; only Java Aura can modify its glyph chance');
-		//`ShadowAlly.defenseProc()`'s AntiMagic/Viscosity shares (B9-a): the shared
-		//dispatch reduces magical hits and defers hits on a CLONED_ARMOR-gated clone
-		//off the hero's armor level, and the ally turn pays the clone's pool out.
+		//`Char.damage()`'s AntiMagic share is source-path-specific; Viscosity belongs
+		//to a landed attack's pre-Char.damage defenseProc seam above.
 		const cloneDispatch = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-		assert.match(cloneDispatch, /const cloneGlyphShare = c\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorGlyph != null\)/,
-			'the dispatch draws the defenseProc roll for clone hits');
-		assert.match(cloneDispatch, /options\.magical === true && cloneGlyphShare && this\.armorGlyphActive\(\) && this\.armorGlyph === 'antimagic'/,
+		assert.match(cloneDispatch, /const cloneAntiMagicShare = options\.magical === true && c\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)/,
+			'the shared Char.damage dispatch only draws a clone glyph-level roll for magical sources');
+		assert.match(cloneDispatch, /cloneAntiMagicShare && this\.armorGlyphActive\(c\) && this\.armorGlyph === 'antimagic'/,
 			'magical hits on the clone lose the hero-armor AntiMagic roll');
-		assert.match(cloneDispatch, /cloneGlyphShare && this\.armorGlyphActive\(\) && this\.armorGlyph === 'viscosity' && damage > 0[\s\S]*?c\.deferredDamage = \(c\.deferredDamage \?\? 0\) \+ deferred/,
-			'clone hits bank into the clone-owned deferred pool');
+		assert.doesNotMatch(cloneDispatch, /cloneAntiMagicShare[\s\S]*?armorGlyph === 'viscosity'/,
+			'Viscosity is not procced by unrelated Char.damage sources');
 		const allyTurns = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(allyTurns, /this\.takeAllyTurn\(monster\);[\s\S]*?pendingMonsterTurnCost = \(this\.pendingMonsterTurnCost \?\? 1\) \/ this\.shadowCloneArmorSpeedMultiplier\(monster\)/,
+			'ShadowClone speed glyphs divide its spent actor time at the scheduler seam');
+		assert.match(allyTurns, /const swiftnessLevel = sharedLevel\('swiftness'\)[\s\S]*?Random\.float\(1 \+ swiftnessLevel \/ 5\)[\s\S]*?const flowLevel = sharedLevel\('flow'\)[\s\S]*?Random\.float\(1 \+ flowLevel \/ 2\)[\s\S]*?const bulkLevel = sharedLevel\('bulk'\)/,
+			'ShadowClone evaluates speed glyphs and their particle-count draws in Java order');
+		assert.match(allyTurns, /shadowCloneStealth\(allyTarget\)[\s\S]*?Random\.float\(detectionRange\)[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\)/,
+			'ShadowClone Obfuscation shares glyphLevel before the first-notice stealth roll');
+		assert.match(allyTurns, /shadowCloneBrimstoneImmune\(this: DungeonScene, clone: Creature\): boolean \{[\s\S]*?Random\.int\(0, 4\)[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\) >= 0/,
+			'ShadowClone Brimstone immunity queries the shared Brimstone glyph and consumes its per-query roll');
+		assert.match(allyTurns, /const bodyGlyph = this\.trinityForm === 'body' && this\.trinityTurns > 0 && this\.trinityBodyGlyph === 'brimstone'[\s\S]*?const heroLevel = \(this\.armorGlyphActive\(\) && this\.armorGlyph === 'brimstone'\) \|\| bodyGlyph/,
+			'ShadowClone glyphLevel keeps Hero.glyphLevel worn and BodyForm values during MagicImmune');
 		assert.match(allyTurns, /if \(this\.tickMonsterDeferredDamage\(ally\)\) return;/,
 			'the ally turn pays a deferred pool out');
 		const scene = readSceneSource();

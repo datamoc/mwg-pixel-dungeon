@@ -26,7 +26,7 @@ import { annoyingProcChance, blazingProcChance, blockingProcChance, bloomingProc
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
 import { fishingSpearPiranhaDamage } from '../../simulation/fishingSpearProc';
 import { fieryDamageHalved } from '../../simulation/buffs';
-import { shadowCloneArmorProc, shadowCloneBladeProc } from '../../simulation/rogueAbilities';
+import { shadowCloneArmorProc, shadowCloneBladeProc, shadowCloneViscosityDamage } from '../../simulation/rogueAbilities';
 import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
 import { capitalize, has, t } from '../../i18n/index';
@@ -465,6 +465,20 @@ export const combatResolutionMethods: Record<string, any> = {
 		const glyphOutcome = this.applyDefenderGlyphProcs(attacker, defender, gearAttacker, cloneDefenderGate, damage);
 		if (glyphOutcome.consumed) return false;
 		damage = glyphOutcome.damage;
+		//`ShadowAlly.defenseProc()` (`ShadowClone.java` 249-257, tag `v3.3.8`): a
+		//CLONED_ARMOR-gated clone runs the *hero's* armor proc, so a shared Viscosity
+		//defers here - on the attack path after `defenseProc`, before `Char.damage()`
+		//modifiers - and never for non-attack sources (bombs and abilities route
+		//through the `Char.damage()` dispatch, which keeps only the AntiMagic share).
+		//The banked pool pays out on the clone's own ally turns (`tickMonsterDeferredDamage`).
+		if (defender.allyKind === 'shadowClone' && cloneDefenderGate
+			&& this.armorGlyphActive(defender) && this.armorGlyph === 'viscosity' && damage > 0) {
+			const level = Math.max(0, this.degradedLevel(this.armorLevel));
+			const split = shadowCloneViscosityDamage(damage, level, this.armorProcMultiplier(defender));
+			defender.deferredDamage = (defender.deferredDamage ?? 0) + split.deferred;
+			if (!defender.deferredDamageDelay) defender.deferredDamageDelay = true;
+			damage = split.remaining;
+		}
 		//Hit cue, Gladiator combo stand-in, rogue surprise, Corrupting conversion and the illuminated consume (with Searing Light): see `openLandedHit`.
 		damage = this.openLandedHit(attacker, defender, gearAttacker, surprise, damage);
 		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging,

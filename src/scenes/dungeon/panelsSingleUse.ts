@@ -1833,29 +1833,17 @@ export const panelsSingleUseMethods = {
 		if (c.buffs['magicalSleep'] !== undefined) delete c.buffs['magicalSleep'];
 		recoverFromFear(c.buffs); //`Char.damage()`: `Terror.recover()` / `Dread.recover()`
 		if (!options.skipDoom) damage = doomDamage(damage, c);
-		//`ShadowAlly.defenseProc()`'s AntiMagic/Viscosity shares (`ShadowClone.java`
-		//249-257, tag `v3.3.8`): a CLONED_ARMOR-gated clone defends with the *hero's*
-		//armor glyph, read off the hero's armor level like every other clone share.
-		//Java's roll-before-armor order is reproduced by drawing inside the gate
-		//helper (see `mobOnHit`'s clone gate note). The hero's own hits use the
-		//shared boundary above; nothing else wears glyph armor, so no other
-		//defender can reach these branches.
-		const cloneGlyphShare = c.allyKind === 'shadowClone'
-			&& shadowCloneArmorProc(Random.int(4), this.talentRank('cloned_armor'), this.armorGlyph != null);
-		if (options.magical === true && cloneGlyphShare && this.armorGlyphActive() && this.armorGlyph === 'antimagic') {
+		//`Char.damage()` / `ShadowAlly.glyphLevel(AntiMagic.class)` (`Char.java` and
+		//`ShadowClone.java`, tag `v3.3.8`): on an AntiMagic-resisted magical source,
+		//the clone can use the hero's glyph and armor level. This port's `magical`
+		//option stands in for Java's exact source-class list; `glyphLevel()` consumes
+		//its own Int(4) draw, separate from the attack-only `defenseProc` gate above.
+		const cloneAntiMagicShare = options.magical === true && c.allyKind === 'shadowClone'
+			&& shadowCloneArmorProc(Random.int(4), this.talentRank('cloned_armor'), this.armorId != null);
+		if (cloneAntiMagicShare && this.armorGlyphActive(c) && this.armorGlyph === 'antimagic') {
 			const level = Math.max(0, this.degradedLevel(this.armorLevel));
-			const multiplier = this.armorProcMultiplier(this.hero);
+			const multiplier = this.armorProcMultiplier(c);
 			damage = Math.max(0, damage - Random.normalRange(Math.round(level * multiplier), Math.round((3 + level * 1.5) * multiplier)));
-		}
-		if (!this.applyingDeferredDamage && cloneGlyphShare && this.armorGlyphActive() && this.armorGlyph === 'viscosity' && damage > 0) {
-			const level = Math.max(0, this.degradedLevel(this.armorLevel));
-			const percent = ((level + 1) / (level + 6)) * this.armorProcMultiplier(this.hero);
-			const deferred = percent > 1 ? Math.round(damage / percent) : Math.ceil(damage * percent);
-			if (deferred > 0) {
-				c.deferredDamage = (c.deferredDamage ?? 0) + deferred;
-				if (!c.deferredDamageDelay) c.deferredDamageDelay = true;
-				damage = percent > 1 ? Math.round(damage / percent) - deferred : damage - deferred;
-			}
 		}
 				//`Char.damage()`'s `damage *= resist(srcClass)` (`Char.java`, tag `v3.3.8`) - ICY/ELECTRIC/FIERY
 				//holders halve their opposing source classes, right after Doom and before the one `Math.round`.
