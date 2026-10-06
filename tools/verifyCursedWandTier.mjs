@@ -26,7 +26,7 @@ assert.deepEqual([-1, 0, 1, 2, 3].map(resinExtraCurseChance), [0, 0.125, 0.25, 0
 	'WondrousResin extra cursed-effect chance follows its Java level formula');
 
 const scene = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
-assert.match(scene, /const positiveRoll = Random\.float\(\);[\s\S]*?const positiveOnly = forcePositive \|\| positiveRoll < resinPositiveCurseChance\(trinketLevelOf\(this, 'trinketWondrousResin'\)\);[\s\S]*?const tier = pickCursedTier/,
+assert.match(scene, /const positiveRoll = Random\.float\(\);[\s\S]*?const positiveOnly = forcePositive \|\| positiveRoll < resinPositiveCurseChance\(trinketLevelOf\(this, 'trinketWondrousResin'\)\);[\s\S]*?const tier = runCursedTier/,
 	'the Resin Float draw happens before Java\'s category and effect draws, including when forcePositive is set');
 assert.match(scene, /tryResinExtraCursedZap[\s\S]*?Random\.float\(\) >= resinExtraCurseChance\(level\)[\s\S]*?castCursedWandEffect\(target, cell, origin, true\)/,
 	'extra Resin callback rolls its chance and forces only its second CursedWand cast positive');
@@ -50,7 +50,7 @@ assert.match(readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts'
 console.log('PASS CursedWand keeps Java 60/30/9/1 weights, dispatches VeryRare, and rolls the carried Resin positiveOnly mode first.');
 assert.match(scene, /effect === 'spawnGoldenMimic'[\s\S]*?Cat\.WAND[\s\S]*?reward\.level \?\? 0\)[\s\S]*?spawnMonster\('mimic'[\s\S]*?revealMimic/);
 assert.match(scene, /effect === 'randomTransmogrify'[\s\S]*?randomUsingDefaults[\s\S]*?this\.bag\.remove\('wand', 1, origin\.instanceId\)[\s\S]*?spawnGroundItem/);
-assert.match(scene, /effect === 'randomTransmogrify' && !positiveOnly && !this\.bag\.find\('wand', origin\.instanceId\)/);
+assert.match(scene, /e === 'randomTransmogrify' && !positiveOnly && !this\.bag\.find\('wand', origin\.instanceId\)/);
 assert.match(scene, /effect === 'heroShapeShift'[\s\S]*?heroDisguiseClass[\s\S]*?refreshHeroArmorSprite/);
 const deathLoot = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
 assert.match(deathLoot, /const \[itemSpec, rewardLevelText\] = bonusPayload\.split\(';level:'/);
@@ -70,7 +70,7 @@ assert.match(armorAbilitySource, /spare\.entry\.cursed\) this\.castCursedWandEff
 	'Wild Magic performs the extra Resin check only after a non-cursed spare wand zap');
 assert.match(scene, /effect === 'randomTransmogrify'[\s\S]*?if \(positiveOnly\)[\s\S]*?startMetamorphosis\(this, undefined, false, false\)/,
 	'positive RandomTransmogrify opens metamorphosis without consuming a scroll or adding a turn');
-assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?while \(disguiseClass === this\.heroClass\)/,
+assert.match(scene, /runCursedDisguise\(classes, this\.heroClass, simulationRandom\)/,
 	'HeroShapeShift rerolls Java’s full HeroClass list when the pick is the active class');
 assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
 	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
@@ -89,13 +89,13 @@ assert.match(chaosEntry[0], /if \(tier === 'common'\)[\s\S]*?else this\.castCurs
 	'it dispatches all four tiers through the same handlers, with an origin id no bag entry can match');
 assert.match(scene, /if \(!cursedProcHasWandOrigin\) return;/,
 	'applyCursedWandProc reproduces tryForWandProc\'s `origin instanceof Wand` guard for a null origin');
-assert.match(scene, /while \(user !== this\.hero && effect === 'randomWand'\)/,
+assert.match(scene, /user !== this\.hero && e === 'randomWand'/,
 	'RandomWand.valid() is `user instanceof Hero`, so a mob caster re-rolls it out of the Common pool');
-assert.match(scene, /\|\| \(user !== this\.hero && effect === 'petrify'\)/,
+assert.match(scene, /\|\| \(user !== this\.hero && e === 'petrify'\)/,
 	'Petrify.valid() is `user == Dungeon.hero`, so a mob caster re-rolls it out of the Rare pool');
-assert.match(scene, /\|\| \(effect === 'randomTransmogrify' && !cursedProcHasWandOrigin\)/,
+assert.match(scene, /\|\| \(e === 'randomTransmogrify' && !cursedProcHasWandOrigin\)/,
 	'RandomTransmogrify.valid() fails on a null origin, so a mob caster re-rolls it out of the VeryRare pool');
-assert.match(scene, /\|\| \(effect === 'heroShapeShift' && user !== this\.hero && !this\.creatureAt\(cell\.x, cell\.y\)\?\.isHero\)/,
+assert.match(scene, /\|\| \(e === 'heroShapeShift' && user !== this\.hero && !this\.creatureAt\(cell\.x, cell\.y\)\?\.isHero\)/,
 	'HeroShapeShift.valid() needs the hero as caster or collision character, so a non-hero, non-hero-target cast re-rolls it');
 assert.match(scene, /const cone = cursedEffectFxSkipped \? null : coneCells\(\{/,
 	'ConeOfColors builds its ConeAOE inside FX(), so Java\'s own chaos-melee case (cone == null) hits only the defender');
@@ -118,11 +118,11 @@ console.log('PASS ChaosElemental runs the real cursed-wand table from both call 
 // branches whose effect is intentionally unchanged between ordinary and positive casts.
 assert.match(scene, /effect === 'burnAndFreeze'[\s\S]*?if \(!positiveOnly\)[\s\S]*?userStatus[\s\S]*?targetStatus/,
 	'BurnAndFreeze suppresses only the user-facing status in positive mode');
-assert.match(scene, /while \(positiveOnly && effect === 'randomTeleport' && !targetCanTeleport\)[\s\S]*?targetEligible && \(positiveOnly \|\| Random\.int\(2\) === 0\)/,
+assert.match(scene, /positiveOnly && e === 'randomTeleport' && !targetCanTeleport[\s\S]*?targetEligible && \(positiveOnly \|\| runCursedOneIn\(2, simulationRandom\)\)/,
 	'positive RandomTeleport requires and always teleports a valid collision target');
 assert.match(scene, /dist >= 0 && dist <= 2 && \(!positiveOnly \|\| Char\.isFoe\(creature\)\)/,
 	'positive SelfOoze spares the Java ALLY alignment');
-assert.match(scene, /targetTakesDamage = positiveOnly \|\| Random\.int\(2\) === 0/,
+assert.match(scene, /targetTakesDamage = positiveOnly \|\| runCursedOneIn\(2, simulationRandom\)/,
 	'positive HealthTransfer heals the caster and damages its target');
 assert.match(scene, /!positiveOnly \|\| target\.kind === 'piranha'/,
 	'positive Levitate targets Piranhas and otherwise benefits the caster');
@@ -255,7 +255,7 @@ assert.match(scene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.inBr
 assert.match(scene, /Java returnPos=-1 selects the destination entrance[\s\S]*?this\.beaconArrival = null/);
 console.log('PASS CursedWand Rare roster dispatches SummonMonsters and preference-picks a curseable gear slot.');
 assert.match(scene, /effect === 'randomAreaEffect'/);
-assert.match(scene, /pickCursedUncommonEffect\(\(bound\) => Random\.int\(bound\), !isPlantBlocked\(\)\)/,
+assert.match(scene, /runCursedEffect<CursedUncommonEffectId>\('uncommon'[\s\S]*?!isPlantBlocked\(\)\)/,
 	'RandomPlant is excluded from the eligible effect pool under No Herbalism');
 assert.match(scene, /this\.fire\.seed\(x, y, 2\)/);
 assert.match(scene, /this\.plantFreeze\.seed\(x, y, 10\)/);

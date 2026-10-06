@@ -387,7 +387,7 @@ export function verifyArmorAbilities(require, check) {
 		//`simulation/cursedWand.ts` documents the remaining cell-press and wand-proc reductions.
 		const source = readSceneSource();
 		for (const marker of [
-			"pickCursedCommonEffect((bound) => Random.int(bound))",
+			"runCursedEffect<CursedCommonEffectId>('common', simulationRandom",
 			"effect === 'burnAndFreeze'",
 			"effect === 'randomTeleport'",
 			"effect === 'randomGas'",
@@ -405,7 +405,7 @@ export function verifyArmorAbilities(require, check) {
 	check('castCursedWandUncommonEffect ports all 8 of CursedWand.cursedZap\'s Uncommon effects', () => {
 		const source = readSceneSource();
 		for (const marker of [
-			"pickCursedUncommonEffect((bound) => Random.int(bound), !isPlantBlocked())",
+			"runCursedEffect<CursedUncommonEffectId>('uncommon', simulationRandom",
 			"effect === 'healthTransfer'",
 			"effect === 'geyser'",
 			"effect === 'summonSheep'",

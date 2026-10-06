@@ -327,3 +327,12 @@ mwg 0.25.0 that is replaced (`adapters/simulationStreams.ts`, `adapters/gameSimu
   `validateSimulationReplay`.
 
 World and effects callbacks stay numeric maps: they are live closures, not data.
+
+## Step 13 - draws that wait on scene reads (R124 bucket 1: cursed wand)
+
+`CursedWand.cursedZap()`'s decision draws are the `cursed-wand-roll` command (`simulation/cursedRolls.ts`, the fortieth
+type): the tier roll, each tier's `randomValidEffect` loop (`do pick while (!valid())`), the coins, the area/cone catalogs,
+the curse slot and the disguise class. The loop has to draw interleaved with the scene's live read of creatures and the
+level, so the read is passed in as a `Handles`-leased `valid(effect)` predicate that never draws; the command's draw
+order is the old inline order. `verifySimulationStreams` compares results and consumed random words with the old inline
+loops over eight seeds. A command with a leased predicate is not journal-replayable (like the movement and trap worlds).

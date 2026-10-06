@@ -79,7 +79,7 @@ try {
 	'generated/mwlContent', 'generated/mwlTableTypes', 'mwlContent', 'items/ringModifiers',
 	// The per-domain adapters are thin facades over this shared runtime module,
 	// with the pure rules the routed commands read (dm200Vent, aiRolls, trapCellEffects).
-	'adapters/gameSimulation', 'adapters/simulationStreams', 'generated/mwlTableTypes', 'playerSettings', 'simulation/dm200Vent', 'simulation/aiRolls', 'simulation/trapCellEffects']) {
+	'adapters/gameSimulation', 'adapters/simulationStreams', 'generated/mwlTableTypes', 'playerSettings', 'simulation/dm200Vent', 'simulation/aiRolls', 'simulation/trapCellEffects', 'simulation/cursedRolls']) {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);
 	}
 	compile(new URL('../src/simulation/highGrass.ts', import.meta.url), 'simulation/highGrass.js');

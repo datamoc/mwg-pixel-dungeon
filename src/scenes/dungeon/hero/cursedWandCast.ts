@@ -3,7 +3,10 @@ import { Char } from '../../../simulation/charState';
 import type { DungeonScene } from '../../dungeonScene';
 import { Random, Roguelike } from 'mwg';
 import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, type Creature, type Step } from '../../../combat';
-import { CURSED_PLANT_KINDS, CURSED_RANDOM_GAS, cursedForestFireSeeds, cursedInterfloorDepthWeights, pickBurnAndFreeze, pickConeOfColorsStatus, pickCursedCommonEffect, pickCursedEquipmentSlot, pickCursedRandomAreaEffect, pickCursedRareEffect, pickCursedTier, pickCursedUncommonEffect, pickCursedVeryRareEffect, cursedGoldenMimicSpawnCell } from '../../../simulation/cursedWand';
+import { CURSED_PLANT_KINDS, CURSED_RANDOM_GAS, cursedForestFireSeeds, cursedInterfloorDepthWeights, pickBurnAndFreeze, cursedGoldenMimicSpawnCell } from '../../../simulation/cursedWand';
+import type { ConeOfColorsStatus, CursedCommonEffectId, CursedRandomAreaEffect, CursedRareEffectId, CursedUncommonEffectId, CursedVeryRareEffectId } from '../../../simulation/cursedWand';
+import { runCursedCatalogPick, runCursedDisguise, runCursedEffect, runCursedOneIn, runCursedSlot, runCursedTier, runPickElement } from '../../../adapters/gameSimulation';
+import { simulationRandom } from '../../../adapters/mwgRandom';
 import { isChallengeEnabled } from '../../../challenges';
 import { activateGeyserTrap as activateGeyserTrapFlow } from '../../../simulation/geyserTrap';
 import { applyBlastDamage } from '../../../items/bombEffects';
@@ -81,7 +84,7 @@ export const cursedWandCastMethods = {
 		const positiveRoll = Random.float();
 		const positiveOnly = forcePositive || positiveRoll < resinPositiveCurseChance(trinketLevelOf(this, 'trinketWondrousResin'));
 		cursedProcWandLevel = origin.level ?? 0;
-		const tier = pickCursedTier((bound) => Random.int(bound));
+		const tier = runCursedTier(simulationRandom);
 		if (tier === 'common') this.castCursedWandCommonEffect(target, cell, positiveOnly);
 		else if (tier === 'uncommon') this.castCursedWandUncommonEffect(target, cell, positiveOnly);
 		else if (tier === 'rare') this.castCursedWandRareEffect(target, cell, positiveOnly);
@@ -115,7 +118,7 @@ export const cursedWandCastMethods = {
 		cursedProcWandLevel = 0;
 		cursedEffectFxSkipped = !fx;
 		try {
-			const tier = pickCursedTier((bound) => Random.int(bound));
+			const tier = runCursedTier(simulationRandom);
 			if (tier === 'common') this.castCursedWandCommonEffect(target, cell);
 			else if (tier === 'uncommon') this.castCursedWandUncommonEffect(target, cell);
 			else if (tier === 'rare') this.castCursedWandRareEffect(target, cell);
@@ -205,18 +208,18 @@ export const cursedWandCastMethods = {
 		//Java's `user` (see the slot at the top of this file) decides the last two gates below.
 		const user = cursedEffectUser ?? this.hero;
 		const sinkHoleAllowed = !(this.depth in BOSSES) && this.depth <= 25 && !this.inBranch;
-		let effect;
-		do effect = pickCursedVeryRareEffect((bound) => Random.int(bound));
-		while ((effect === 'sinkHole' && !sinkHoleAllowed)
-			|| (effect === 'randomTransmogrify' && !positiveOnly && !this.bag.find('wand', origin.instanceId))
+		//The `do pick while (!valid())` loop runs inside the `cursed-wand-roll` command (R124); the live level and
+		//creature reads below are the leased `valid` predicate, which never draws, so the stream order is unchanged.
+		const effect = runCursedEffect<CursedVeryRareEffectId>('veryRare', simulationRandom, (e) => !((e === 'sinkHole' && !sinkHoleAllowed)
+			|| (e === 'randomTransmogrify' && !positiveOnly && !this.bag.find('wand', origin.instanceId))
 			//`RandomTransmogrify.valid()` is `positiveOnly || origin == null || user != Dungeon.hero
 			//|| !belongings.contains(origin)` (`CursedWand.java`, tag `v3.3.8`): ChaosElemental's
 			//`origin == null` fails it outright - the empty dummy id above already can never match a
 			//real bag entry, but the Java conjunct is gated explicitly so the intent is checkable.
-			|| (effect === 'randomTransmogrify' && !cursedProcHasWandOrigin)
+			|| (e === 'randomTransmogrify' && !cursedProcHasWandOrigin)
 			//`HeroShapeShift.valid()` is `user instanceof Hero || Actor.findChar(bolt.collisionPos)
 			//instanceof Hero`: a mob caster only offers it when the hero is the one being zapped.
-			|| (effect === 'heroShapeShift' && user !== this.hero && !this.creatureAt(cell.x, cell.y)?.isHero));
+			|| (e === 'heroShapeShift' && user !== this.hero && !this.creatureAt(cell.x, cell.y)?.isHero)));
 		if (effect === 'spawnGoldenMimic') {
 			const at = cursedGoldenMimicSpawnCell(cell, !!this.creatureAt(cell.x, cell.y),
 				(x, y) => this.level.inside(x, y) && this.level.passable(x, y),
@@ -224,7 +227,7 @@ export const cursedWandCastMethods = {
 			if (!at) return;
 			let payload = '';
 			if (!positiveOnly) {
-				const cat = Random.element([Cat.WEAPON, Cat.ARMOR, Cat.RING, Cat.WAND])!;
+				const cat = runPickElement([Cat.WEAPON, Cat.ARMOR, Cat.RING, Cat.WAND], simulationRandom)!;
 				let reward = randomUsingDefaults(cat);
 				while ((reward.level ?? 0) < 1) reward = randomUsingDefaults(cat);
 				const family = cat === Cat.WEAPON ? 'weapon' : cat === Cat.ARMOR ? 'armor' : cat === Cat.RING ? 'ring' : 'wand';
@@ -252,7 +255,7 @@ export const cursedWandCastMethods = {
 				return;
 			}
 			const categories = [Cat.WEAPON, Cat.ARMOR, Cat.RING, Cat.ARTIFACT] as const;
-			const cat = Random.element(categories)!;
+			const cat = runPickElement(categories, simulationRandom)!;
 			let generated = randomUsingDefaults(cat);
 			while (generated.cursed) generated = randomUsingDefaults(cat);
 			generated.level = Math.max(1, generated.level ?? 0);
@@ -267,9 +270,7 @@ export const cursedWandCastMethods = {
 			//`HeroClass.values()` and rerolls while it matches the real class. Keep that
 			//draw order rather than pre-filtering the six-class list.
 			const classes = ['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric'] as const;
-			let disguiseClass: typeof classes[number];
-			do disguiseClass = Random.element(classes)!;
-			while (disguiseClass === this.heroClass);
+			const disguiseClass = runCursedDisguise(classes, this.heroClass, simulationRandom);
 			this.hero.heroDisguiseClass = disguiseClass;
 			this.hero.buffs['heroDisguise'] = 1000;
 			this.refreshHeroArmorSprite();
@@ -281,7 +282,7 @@ export const cursedWandCastMethods = {
 			if (!positiveOnly) do {
 				const fireCell = this.randomFreeCell(this.hero);
 				if (fireCell) this.fire.seed(fireCell.x, fireCell.y, 10);
-			} while (Random.int(5) !== 0);
+			} while (!runCursedOneIn(5, simulationRandom));
 			runState.audio.cue('teleport', 0.7);
 			this.say(t('items.wands.cursedwand.grass'), 'positive');
 			if (!positiveOnly) this.say(t('items.wands.cursedwand.fire'), 'warning');
@@ -354,7 +355,7 @@ export const cursedWandCastMethods = {
 		const gravity = this.gravityChaos;
 		if (!gravity) return;
 		if (gravity.wait > 0) { gravity.wait--; return; }
-		const [dx, dy] = Random.element(Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>)!;
+		const [dx, dy] = runPickElement(Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>, simulationRandom)!;
 		for (const ch of [...this.creatures]) {
 			if (ch.hp <= 0 || (ch.kind !== undefined && IMMOVABLE_KINDS.has(ch.kind))) continue;
 			if (gravity.positiveOnly && !Char.isFoe(ch)) continue;
@@ -410,18 +411,20 @@ export const cursedWandCastMethods = {
 		//Java's `user` argument (the slot above): the hero on the WildMagic/Resin path, the
 		//ChaosElemental on its own two call sites. Every effect below reads this, not the hero.
 		const user = cursedEffectUser ?? this.hero;
-		let effect;
-		do effect = pickCursedCommonEffect((bound) => Random.int(bound));
-		while (positiveOnly && effect === 'randomTeleport' && !targetCanTeleport);
+		//Both rejection loops below are one `cursed-wand-roll` `effect` command (R124): the first loop's reject set and
+		//the mob-only `randomWand` reject set never overlap (positiveOnly implies a hero caster, see below), so one
+		//leased predicate draws exactly what the two sequential loops drew.
+		const effect = runCursedEffect<CursedCommonEffectId>('common', simulationRandom,
+			(e) => !(positiveOnly && e === 'randomTeleport' && !targetCanTeleport) && !(user !== this.hero && e === 'randomWand'));
+
 		//`RandomWand.valid()` is `user instanceof Hero` (its own comment: some wand FX depend on
 		//their FX logic, "and chaos elementals trigger the effect directly, with no FX first"), so
 		//Java's `randomValidCommonEffect` re-rolls it out for a mob caster. `positiveOnly` can only
 		//be true for a hero caster (Java gates it on `user == Dungeon.hero`), so the hero-only gate
-		//above cannot re-open here: this second rejection loop draws uniformly over the same set
+		//above cannot re-open here: the single merged rejection loop draws uniformly over the same set
 		//Java's single one does.
-		while (user !== this.hero && effect === 'randomWand') effect = pickCursedCommonEffect((bound) => Random.int(bound));
 		if (effect === 'burnAndFreeze') {
-			const { userStatus, targetStatus } = pickBurnAndFreeze(Random.int(2) === 0);
+			const { userStatus, targetStatus } = pickBurnAndFreeze(runCursedOneIn(2, simulationRandom));
 			if (!positiveOnly) {
 				if (userStatus === 'burning') reigniteBuff(user, 'burning');
 				else user.buffs['frost'] = Math.max(user.buffs['frost'] ?? 0, BUFF_DURATION.frost);
@@ -437,7 +440,7 @@ export const cursedWandCastMethods = {
 			//instead - `user`, which on the hero path is the hero (never IMMOVABLE, so that
 			//branch always lands) and on ChaosElemental's path is the elemental itself.
 			const targetEligible = targetCanTeleport;
-			const mover = targetEligible && (positiveOnly || Random.int(2) === 0) ? target : user;
+			const mover = targetEligible && (positiveOnly || runCursedOneIn(2, simulationRandom)) ? target : user;
 			const from = { x: mover.x, y: mover.y };
 			const destination = this.randomFreeCell(mover);
 			if (mover === target) this.applyCursedWandProc(target, cursedProcWandLevel);
@@ -447,7 +450,7 @@ export const cursedWandCastMethods = {
 			}
 		} else if (effect === 'randomGas') {
 			this.applyCursedWandProc(target ?? this.creatureAt(cell.x, cell.y), cursedProcWandLevel);
-			const gas = CURSED_RANDOM_GAS[Random.int(CURSED_RANDOM_GAS.length)]!;
+			const gas = runPickElement(CURSED_RANDOM_GAS, simulationRandom)!;
 			if (gas.id === 'confusionGas') this.confusionGas.seed(cell.x, cell.y, gas.volume);
 			else if (gas.id === 'toxicGas') this.toxicGas.seed(cell.x, cell.y, gas.volume);
 			else this.paralyticGas.seed(cell.x, cell.y, gas.volume);
@@ -463,7 +466,7 @@ export const cursedWandCastMethods = {
 			//Java's own onZap can resolve against empty terrain for some wand types, a stated
 			//reduction shared with WildMagic's normal shots.
 			if (target && target.hp > 0) {
-				const type = WAND_TYPES[Random.int(WAND_TYPES.length)]!;
+				const type = runPickElement(WAND_TYPES, simulationRandom)!;
 				this.fireWandShot(type, this.weaponLevel > 0 ? this.weaponLevel : 0, target, 1);
 			}
 		} else if (effect === 'selfOoze') {
@@ -485,7 +488,7 @@ export const cursedWandCastMethods = {
 			//those two generic seams, but the trap payloads are already represented by the same
 			//Fire, Freezing, and Electricity fields as the ordinary traps, so preserve the area
 			//effect itself. As in those trap handlers, this uses `passable` for Java's `!solid`.
-			const areaEffect = pickCursedRandomAreaEffect((bound) => Random.int(bound));
+			const areaEffect = runCursedCatalogPick<CursedRandomAreaEffect>('area', simulationRandom);
 			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
 				const x = cell.x + dx, y = cell.y + dy;
 				if (!this.level.inside(x, y) || !this.level.passable(x, y)) continue;
@@ -508,11 +511,10 @@ export const cursedWandCastMethods = {
 	castCursedWandUncommonEffect(this: DungeonScene, target: Creature | undefined, cell: Step, positiveOnly = false): void {
 		//Java's `user` (see the slot at the top of this file).
 		const user = cursedEffectUser ?? this.hero;
-		let effect;
-		do effect = pickCursedUncommonEffect((bound) => Random.int(bound), !isPlantBlocked());
-		while ((effect === 'healthTransfer' && (!target || target.hp <= 0))
-			|| (effect === 'randomPlant' && (!this.level.passable(cell.x, cell.y) || this.isChasmCell(cell.x, cell.y)
-				|| this.portedFeatures.kindAt(this.level.index(cell.x, cell.y)) !== undefined)));
+		//The re-roll loop runs inside the `cursed-wand-roll` command (R124); the live reads are its leased `valid` predicate.
+		const effect = runCursedEffect<CursedUncommonEffectId>('uncommon', simulationRandom, (e) => !((e === 'healthTransfer' && (!target || target.hp <= 0))
+			|| (e === 'randomPlant' && (!this.level.passable(cell.x, cell.y) || this.isChasmCell(cell.x, cell.y)
+				|| this.portedFeatures.kindAt(this.level.index(cell.x, cell.y)) !== undefined))), !isPlantBlocked());
 		if (effect === 'healthTransfer') {
 			//HealthTransfer.effect(): a coin flip picks which side heals and which takes
 			//`scalingDepth()*2` raw damage (half the roll heals, matching Java's `damage/2`);
@@ -521,7 +523,7 @@ export const cursedWandCastMethods = {
 			if (!target || target.hp <= 0) return;
 			this.applyCursedWandProc(target, cursedProcWandLevel);
 			const damage = this.depth * 2;
-			const targetTakesDamage = positiveOnly || Random.int(2) === 0;
+			const targetTakesDamage = positiveOnly || runCursedOneIn(2, simulationRandom);
 			const healer = targetTakesDamage ? user : target;
 			const victim = targetTakesDamage ? target : user;
 			healer.hp = Math.min(healer.maxHp, healer.hp + Math.floor(damage / 2));
@@ -605,7 +607,7 @@ export const cursedWandCastMethods = {
 			const plantCellIndex = this.level.index(cell.x, cell.y);
 			if (this.level.passable(cell.x, cell.y) && !this.isChasmCell(cell.x, cell.y)
 				&& this.portedFeatures.kindAt(plantCellIndex) === undefined) {
-				const kind = CURSED_PLANT_KINDS[Random.int(CURSED_PLANT_KINDS.length)]!;
+				const kind = runPickElement(CURSED_PLANT_KINDS, simulationRandom)!;
 				this.manualPlants.set(plantCellIndex, kind);
 				this.placePortedFeature(plantCellIndex, kind);
 			}
@@ -658,15 +660,14 @@ export const cursedWandCastMethods = {
 	castCursedWandRareEffect(this: DungeonScene, target: Creature | undefined, cell: Step, positiveOnly = false): void {
 		//Java's `user` (see the slot at the top of this file).
 		const user = cursedEffectUser ?? this.hero;
-		let effect;
-		do effect = pickCursedRareEffect((bound) => Random.int(bound));
-		while ((effect === 'sheepPolymorph' && (!target || target.hp <= 0 || target.isHero || target.isNPC
+		//The re-roll loop runs inside the `cursed-wand-roll` command (R124); the live reads are its leased `valid` predicate.
+		const effect = runCursedEffect<CursedRareEffectId>('rare', simulationRandom, (e) => !((e === 'sheepPolymorph' && (!target || target.hp <= 0 || target.isHero || target.isNPC
 			|| (target.kind !== undefined && (BOSS_KINDS.has(target.kind) || MINIBOSS_KINDS.has(target.kind)))))
 			//`Petrify.valid()` is `user == Dungeon.hero` (`CursedWand.java`, tag `v3.3.8`): its effect
 			//stasis-locks the caster, and only a hero's own cast ever offers it. Java's
 			//`randomValidRareEffect` re-rolls it out of a mob's pool; one rejection condition folded
 			//into the same loop keeps the same uniform draw over the same valid set.
-			|| (user !== this.hero && effect === 'petrify'));
+			|| (user !== this.hero && e === 'petrify')));
 		if (effect === 'sheepPolymorph') {
 			//SheepPolymorph.valid()/effect(): a live, non-hero target that isn't a boss/miniboss
 			//and isn't a (neutral) NPC is silently destroyed - no death, no loot, the same
@@ -733,16 +734,16 @@ export const cursedWandCastMethods = {
 			const weaponId = this.weaponId.toLowerCase();
 			const weaponEligible = this.weaponId !== '' && !weaponId.includes('staff')
 				&& !(this.heroClass === 'mage' && weaponId === 'startingweapon');
-			const slot = pickCursedEquipmentSlot(weaponEligible, this.weaponAffix != null,
-				this.armorId !== '', this.armorGlyph != null, (bound) => Random.int(bound));
+			const slot = runCursedSlot(weaponEligible, this.weaponAffix != null,
+				this.armorId !== '', this.armorGlyph != null, simulationRandom);
 			if (slot === 'weapon') {
 				this.weaponCursed = true;
 				this.weaponCursedKnown = true;
-				if (this.weaponAffix == null) this.weaponAffix = Random.element(getWeaponCurses())?.id ?? null;
+				if (this.weaponAffix == null) this.weaponAffix = runPickElement(getWeaponCurses(), simulationRandom)?.id ?? null;
 			} else if (slot === 'armor') {
 				this.armorCursed = true;
 				this.armorCursedKnown = true;
-				if (this.armorGlyph == null) this.armorGlyph = Random.element(getArmorCurses())?.id ?? null;
+				if (this.armorGlyph == null) this.armorGlyph = runPickElement(getArmorCurses(), simulationRandom)?.id ?? null;
 			}
 			this.say(t('levels.traps.cursingtrap.curse'));
 			return;
@@ -853,7 +854,7 @@ export const cursedWandCastMethods = {
 				this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true });
 				return victim.hp > 0;
 			};
-			const status = pickConeOfColorsStatus((bound) => Random.int(bound));
+			const status = runCursedCatalogPick<ConeOfColorsStatus>('cone', simulationRandom);
 			if (status === 'burning') {
 				reigniteBuff(victim, 'burning');
 				dealDamage();

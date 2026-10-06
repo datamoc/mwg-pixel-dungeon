@@ -32,6 +32,7 @@ import { trapHitDamage } from '../simulation/trapDamage';
 import { flashingTrapBleed, grippingTrapBleed } from '../simulation/trapDamage';
 import { dm200VentRoll } from '../simulation/dm200Vent';
 import { aiRoll, type AiRollInputs, type AiRollResult } from '../simulation/aiRolls';
+import { cursedRoll, type CursedRollInputs, type CursedRollResult, type CursedValidWorld } from '../simulation/cursedRolls';
 import { trapCellEffects, type TrapCellPlan, type TrapCellWorld } from '../simulation/trapCellEffects';
 import { planTrapTrigger, type TrapTriggerInputs, type TrapTriggerPlan } from '../simulation/trapTrigger';
 
@@ -95,6 +96,7 @@ type Command =
 	| { kind: 'dm200-vent-roll'; distance: number; randomId: number }
 	| { kind: 'ai-roll'; inputs: AiRollInputs; randomId: number }
 	| { kind: 'trap-trigger'; inputs: TrapTriggerInputs }
+	| { kind: 'cursed-wand-roll'; inputs: CursedRollInputs; randomId: number; worldId: number }
 	| { kind: 'trap-cell-effects'; trap: string; depth: number; x: number; y: number; worldId: number }
 	| { kind: 'trap-bleed'; trap: 'gripping' | 'flashing'; depth: number; armor: [number, number]; randomId: number }
 	| { kind: 'trap-hit-damage'; min: number; max: number; armor: [number, number]; randomId: number }
@@ -135,6 +137,7 @@ type Event =
 	| { type: 'dm200-vent-roll-result'; vent: boolean }
 	| { type: 'ai-roll-result'; result: AiRollResult }
 	| { type: 'trap-trigger-result'; plan: TrapTriggerPlan }
+	| { type: 'cursed-wand-roll-result'; result: CursedRollResult }
 	| { type: 'trap-cell-effects-result'; plan: TrapCellPlan | null }
 	| { type: 'trap-bleed-result'; bleed: number }
 	| { type: 'trap-hit-damage-result'; damage: number }
@@ -161,6 +164,7 @@ const gateChecks = createHandles<AttackGateChecks>();
 const landingWorlds = createHandles<ThrowLandingWorld>();
 const shoveWorlds = createHandles<ShoveWorld>();
 const trapWorlds = createHandles<TrapCellWorld>();
+const cursedWorlds = createHandles<CursedValidWorld>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command, context) => {
 	switch (command.kind) {
@@ -310,6 +314,11 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			const random = resolveRandom(command.randomId, context.random);
 			const result = aiRoll(command.inputs, random);
 			return { state: { last: { type: 'ai-roll-result', result } }, events: [{ type: 'ai-roll-result', result }], status: 'ready', cost: null };
+		}
+		case 'cursed-wand-roll': {
+			const random = resolveRandom(command.randomId, context.random);
+			const result = cursedRoll(command.inputs, random, command.worldId === 0 ? null : cursedWorlds.get(command.worldId));
+			return { state: { last: { type: 'cursed-wand-roll-result', result } }, events: [{ type: 'cursed-wand-roll-result', result }], status: 'ready', cost: null };
 		}
 		case 'trap-cell-effects': {
 			const world = trapWorlds.get(command.worldId);
@@ -633,4 +642,43 @@ export function runTrapTrigger(inputs: TrapTriggerInputs): TrapTriggerPlan {
 
 export function runTrapCellEffects(trap: string, depth: number, x: number, y: number, world: TrapCellWorld): TrapCellPlan | null {
 	return trapWorlds.with(world, (worldId) => (dispatch({ kind: 'trap-cell-effects', trap, depth, x, y, worldId }) as { type: 'trap-cell-effects-result'; plan: TrapCellPlan | null }).plan);
+}
+
+/** Route the `CursedWand.cursedZap()` decision draws (`simulation/cursedRolls.ts`: tier, effect catalogs with the live `valid()` re-roll loop, coins, slot, disguise) through the shared runtime - the fortieth command type. The `valid` predicate (the scene's read of creatures and the level) stays behind a `Handles` lease and never draws. */
+export function runCursedRoll(inputs: CursedRollInputs, random: SimulationRandom, valid?: (effect: string) => boolean): CursedRollResult {
+	return leaseRandom(random, (randomId) => {
+		const send = (worldId: number): CursedRollResult => (dispatch({ kind: 'cursed-wand-roll', inputs: { ...inputs }, randomId, worldId }) as { type: 'cursed-wand-roll-result'; result: CursedRollResult }).result;
+		return valid ? cursedWorlds.with({ valid }, send) : send(0);
+	});
+}
+
+/** The cursed-wand tier roll through the runtime. */
+export function runCursedTier(random: SimulationRandom): 'common' | 'uncommon' | 'rare' | 'veryRare' {
+	return (runCursedRoll({ roll: 'tier' }, random) as { roll: 'tier'; tier: 'common' | 'uncommon' | 'rare' | 'veryRare' }).tier;
+}
+
+/** One `randomValidEffect` pick of a tier's catalog through the runtime; `valid` is the live `valid()` test (omit when the tier has none). */
+export function runCursedEffect<T extends string>(tier: 'common' | 'uncommon' | 'rare' | 'veryRare', random: SimulationRandom, valid?: (effect: T) => boolean, randomPlantAllowed = true): T {
+	const r = runCursedRoll({ roll: 'effect', tier, randomPlantAllowed, hasValid: valid !== undefined }, random, valid as ((effect: string) => boolean) | undefined);
+	return (r as { roll: 'pick'; id: string }).id as T;
+}
+
+/** `Random.Int(n) == 0` as a cursed-wand coin through the runtime. */
+export function runCursedOneIn(n: number, random: SimulationRandom): boolean {
+	return (runCursedRoll({ roll: 'oneIn', n }, random) as { roll: 'oneIn'; hit: boolean }).hit;
+}
+
+/** `RandomAreaEffect` / `ConeOfColors` single catalog pick through the runtime. */
+export function runCursedCatalogPick<T extends string>(roll: 'area' | 'cone', random: SimulationRandom): T {
+	return (runCursedRoll({ roll }, random) as { roll: 'pick'; id: string }).id as T;
+}
+
+/** `CurseEquipment`'s preferred-slot pick through the runtime. */
+export function runCursedSlot(weaponEligible: boolean, weaponHasAffix: boolean, armorEligible: boolean, armorHasAffix: boolean, random: SimulationRandom): 'weapon' | 'armor' | undefined {
+	return (runCursedRoll({ roll: 'slot', weaponEligible, weaponHasAffix, armorEligible, armorHasAffix }, random) as { roll: 'slot'; slot: 'weapon' | 'armor' | undefined }).slot;
+}
+
+/** `HeroDisguise.fx()`'s class pick, re-rolled until it differs from the real class, through the runtime. */
+export function runCursedDisguise<T extends string>(classes: readonly T[], current: string, random: SimulationRandom): T {
+	return (runCursedRoll({ roll: 'disguise', classes, current }, random) as { roll: 'disguise'; id: string }).id as T;
 }

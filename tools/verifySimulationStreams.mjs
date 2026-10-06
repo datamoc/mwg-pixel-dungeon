@@ -232,6 +232,45 @@ export function verifySimulationStreams(require, check) {
 		assert.ok(!/succubusBlinkCooldown\(|ripperLeapCooldown\(/.test(ai) && ai.includes("cooldownRoll('succubusBlinkCooldown')") && ai.includes("cooldownRoll('ripperLeapCooldown')"));
 	});
 
+	check('cursed-wand-roll: tier, every tier\'s valid()-gated effect loop, coins, catalogs, slot and disguise pick and consume exactly what the scene\'s inline Random.int(bound) calls did, and the scene no longer draws them inline', () => {
+		const cw = require('./simulation/cursedWand');
+		const bound = (b) => Random.int(b);
+		const classes = ['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric'];
+		// The old inline loops, verbatim: pick while a live predicate rejects. The predicates are stateful so a rejection actually happens.
+		const rejecting = () => { let n = 0; return (e) => (n++ % 3) !== 0 || e === 'x'; };
+		const old = {
+			tier: () => cw.pickCursedTier(bound),
+			common: (v) => { let e; do e = cw.pickCursedCommonEffect(bound); while (!v(e)); return e; },
+			uncommon: (v, plant) => { let e; do e = cw.pickCursedUncommonEffect(bound, plant); while (!v(e)); return e; },
+			rare: (v) => { let e; do e = cw.pickCursedRareEffect(bound); while (!v(e)); return e; },
+			veryRare: (v) => { let e; do e = cw.pickCursedVeryRareEffect(bound); while (!v(e)); return e; },
+		};
+		for (const seed of [11, 12, 13, 14, 15, 16, 17, 18]) {
+			Random.push(seed);
+			const expected = [old.tier(), old.common(rejecting()), old.uncommon(rejecting(), seed % 2 === 0), old.rare(rejecting()), old.veryRare(rejecting()),
+				Random.int(5) === 0, Random.int(2) === 0, cw.pickCursedRandomAreaEffect(bound), cw.pickConeOfColorsStatus(bound),
+				cw.pickCursedEquipmentSlot(true, false, true, true, bound), cw.pickCursedEquipmentSlot(false, true, true, false, bound),
+				(() => { let c; do c = Random.element(classes); while (c === 'mage'); return c; })(),
+				old.common((e) => e !== undefined)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [sim.runCursedTier(simulationRandom), sim.runCursedEffect('common', simulationRandom, rejecting()),
+				sim.runCursedEffect('uncommon', simulationRandom, rejecting(), seed % 2 === 0), sim.runCursedEffect('rare', simulationRandom, rejecting()),
+				sim.runCursedEffect('veryRare', simulationRandom, rejecting()),
+				sim.runCursedOneIn(5, simulationRandom), sim.runCursedOneIn(2, simulationRandom), sim.runCursedCatalogPick('area', simulationRandom),
+				sim.runCursedCatalogPick('cone', simulationRandom),
+				sim.runCursedSlot(true, false, true, true, simulationRandom), sim.runCursedSlot(false, true, true, false, simulationRandom),
+				sim.runCursedDisguise(classes, 'mage', simulationRandom), sim.runCursedEffect('common', simulationRandom)];
+			assert.deepEqual(got, expected, `seed ${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, `seed ${seed}: same number of words consumed`);
+			Random.pop();
+		}
+		const src = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
+		assert.ok(!/pickCursed\w+\(\(bound\)|pickConeOfColorsStatus\(\(bound\)|Random\.element\(classes\)/.test(src), 'no inline cursed-wand pick left');
+		assert.ok(src.includes('runCursedTier(') && src.includes("runCursedEffect<CursedRareEffectId>('rare'") && src.includes('runCursedDisguise('));
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {
