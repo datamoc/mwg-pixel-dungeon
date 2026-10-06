@@ -92,11 +92,17 @@ if (process.argv[2]) {
 // sample (actors/mobs/DwarfKing.java, tag v3.3.8). This port has no SCREAM art, so
 // kingWave fires the 2-mote white stand-in plus the real bundled cue on every
 // announcement; P1/P3 summons have no emitter in Java and get none. The life-link
-// branch likewise plays Java's RAY sample (its HealthRay beam has no backend primitive).
+// branch likewise plays Java's RAY sample, and since 2026-10-06 draws the HealthRay as
+// the shared fading-line overlay (textured HEALTH_RAY, 0.75s, linear fade - the ward-zap
+// precedent; the overlay itself fades the line, so no per-frame handling is needed).
 assert.ok(table.includes('burstKingWaveScream(king)'), 'kingWave bursts on wave announcements');
 assert.ok(table.includes('spawnHitFlash(this.effectLayer, this.effectBursts, king.x, king.y, 2, 0xffffff)'),
   'wave scream is Java\'s 2-mote count as a white flash on the King');
 assert.ok(table.includes("runState.audio.cue('challenge', 0.7)"), 'wave yell plays the CHALLENGE cue');
 assert.ok(table.includes("runState.audio.cue('ray', 0.7)"), 'life-link plays the RAY cue');
+assert.ok(table.includes('this.zapBeams.push({'), 'life-link draws through the beam overlay');
+assert.ok(table.includes('timeLeft: 0.75, duration: 0.75, color: 0x66ff66'), 'life-link beam is Java\'s 0.75s duration');
+assert.ok(table.includes('x1: kingSprite.x + kingSprite.width / 2'), 'life-link beam starts at the King');
+assert.ok(table.includes('x2: subjectSprite.x + subjectSprite.width / 2'), 'life-link beam ends at the new subject');
 
 console.log('king phase seam: all checks pass');

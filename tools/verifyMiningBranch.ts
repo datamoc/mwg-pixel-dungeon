@@ -73,4 +73,28 @@ const rockStrike = /\tgnollRockStrike\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?
 assert.ok(rockStrike, 'gnollRockStrike is a scene seam');
 assert.match(rockStrike[1] ?? '', /if \(Char\.isHero\(target\)\) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a boulder or rockfall on the hero pays [2] -= 100');
 
+
+//Mine-actor persistence (R055/R056): the mine is a stored floor under depth + 100, so a
+//revisit or a save/load restores terrain, ground items and live actors instead of
+//regenerating from the seed. Saved per actor: the gnoll partner links (re-keyed by id),
+//spawn cell, ability cooldown, queued boulder throws and warn cells, geomancer hits /
+//sapper spawns / rock armor, the crystal tint, the guardian recovery flag, spire hits /
+//HP / cooldown / queued spike targets.
+const tiles = readFileSync('src/scenes/dungeon/coreSpawnTiles.ts', 'utf8').replace(/\r\n/g, '\n');
+const refresh = readFileSync('src/scenes/dungeon/deathSaveRefresh.ts', 'utf8').replace(/\r\n/g, '\n');
+const panels = readFileSync('src/scenes/dungeon/panelsSingleUse.ts', 'utf8').replace(/\r\n/g, '\n');
+assert.match(tiles, /floorStateKey\(this: DungeonScene\): number \{\s*return this\.miningBranchActive \? this\.depth \+ 100 : this\.depth;\s*\}/, 'the mine snapshot stores under depth + 100');
+assert.match(tiles, /if \(!savedFloor\) \{\s*this\.populate\(\);\s*this\.spawnPortedMobs\(\);/, 'a saved floor (mine included) never repopulates or respawns quest actors');
+assert.match(tiles, /gnollPartnerIndex: creature\.gnollPartnerId/, 'capture re-keys the gnoll partner link');
+assert.match(tiles, /gnollSpawnCell: creature\.gnollSpawnCell, gnollAbilityCd: creature\.gnollAbilityCd/, 'capture carries the gnoll spawn cell and cooldown');
+assert.match(tiles, /geomancerHits: creature\.geomancerHits/, 'capture carries the geomancer hits');
+assert.match(tiles, /spireHp: creature\.spireHp,/, 'capture carries the spire HP');
+assert.match(tiles, /guardianRecovering: creature\.guardianRecovering,/, 'capture carries the guardian recovery flag');
+assert.match(tiles, /for \(const saved of state\.creatures\) \{/, 'restore rebuilds the live actors from the snapshot');
+assert.match(gnoll, /if \(this\.blacksmithBossBeaten\) \{ this\.destroyAlly\(creature\); continue; \}/, 'a beaten geomancer is removed instead of restored');
+assert.match(refresh, /floors: \[\.\.\.this\.floorStates\],/, 'saveRun persists every floor snapshot');
+assert.match(refresh, /miningBranchActive: this\.miningBranchActive,/, 'saveRun persists the mine flag');
+assert.match(panels, /this\.floorStates = new Map\(s\.floors \?\? \[\]\);/, 'loadRun restores the snapshots');
+assert.match(panels, /this\.miningBranchActive = s\.miningBranchActive \?\? false;/, 'loadRun restores the mine flag');
+
 console.log(`Mining branch checks passed (${seeds.length} seeds x 2 quest types).`);

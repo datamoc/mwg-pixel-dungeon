@@ -30,6 +30,7 @@ import { plantDropCandidates, plantDropCount } from '../../simulation/plantDrops
 import { runHeroPlantEffect, runMobPlantEffect, type HeroPlantContext, type MobPlantContext } from '../../simulation/plantTriggers';
 import { disarmBubblePresses } from '../../simulation/teleport';
 import { findEnemyAlly as findEnemyAllyFlow } from '../../simulation/targeting';
+import { mobDetectionNoticed } from '../../simulation/mobNotice';
 import { nearestFreeCell as nearestFreeCellFlow } from '../../simulation/wandering';
 import { wardZapBursts } from '../../simulation/deathBursts';
 import { addQuestScore, recordRun } from '../../rankings';
@@ -1168,11 +1169,11 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//enemy. For ShadowAlly that calls `glyphLevel(Obfuscation.class)`, consuming its
 		//CLONED_ARMOR Int(4) query before the detection Float. Existing hunts do not reroll.
 		if (allyTarget?.allyKind === 'shadowClone' && !monster.seesHero && !wasSeen
-			&& monster.lastSeen === undefined && monster.kind !== 'sentry') {
-			const detectionDistance = Roguelike.chebyshevDistance(monster, allyTarget);
-			const detectionRange = detectionDistance / 2 + this.shadowCloneStealth(allyTarget);
-			if (detectionRange >= 1 && Random.float(detectionRange) >= 1) allyTarget = null;
-		}
+			&& monster.lastSeen === undefined && monster.kind !== 'sentry'
+			//Shared with the hero acquisition below: `Mob.Wandering.detectionChance()`
+			//(`actors/mobs/Mob.java`, tag `v3.3.8`) is 1 in (distance/2 + stealth).
+			&& !mobDetectionNoticed(Roguelike.chebyshevDistance(monster, allyTarget),
+				this.shadowCloneStealth(allyTarget), (range) => Random.float(range))) allyTarget = null;
 		if (allyTarget) {
 			//Java's `enemy` persists on the mob across turns; this port's `lastSeen` trail - the
 			//hero's own hunt memory - carries the ally's cell too, so a mob that loses sight of a
@@ -1195,17 +1196,19 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//`GnollExile`'s `Passive` state: no acquisition on sight until hit or debuffed (`gnollExilePassive`).
 		if (monster.kind === 'gnollExile' && monster.seesHero && this.gnollExilePassive(monster)) { monster.seesHero = false; return; }
 		//Mob.Wandering.act(): an awake mob that has not yet acquired the hero rolls
-		//`Random.Float(distance(hero)/2f + hero.stealth()) < 1` before entering HUNTING
-		//(Mob.java, tag v3.3.8). The port has no separate WANDERING state, so the persisted
+		//`Random.Float() < detectionChance(hero)` - 1 in (distance(hero)/2 + hero.stealth())
+		//(`actors/mobs/Mob.java`, tag `v3.3.8`) - before entering HUNTING.
+		//The port has no separate WANDERING state, so the persisted
 		//`seesHero` edge is the equivalent just-alerted marker; a failed roll holds the mob
 		//in place for this turn, while an already-aware mob continues its normal hunt.
 		//A mob that is already hunting (`lastSeen` set) re-acquires without a roll - Java
 		//only rolls on the WANDERING-state transition; HUNTING mobs just refresh their target.
 		//A mob that gave up (`lastSeen` cleared) rolls again, like a first acquisition.
 		if (monster.seesHero && !wasSeen && monster.lastSeen === undefined && monster.kind !== 'sentry') {
-			const detectionDistance = Roguelike.chebyshevDistance(monster, this.hero);
-			const detectionRange = detectionDistance / 2 + this.heroStealth();
-			if (detectionRange >= 1 && Random.float(detectionRange) >= 1) {
+			//Shared `Mob.Wandering.detectionChance()` rule (`simulation/mobNotice.ts`); the
+			//single Float draw is unchanged.
+			if (!mobDetectionNoticed(Roguelike.chebyshevDistance(monster, this.hero),
+				this.heroStealth(), (range) => Random.float(range))) {
 				monster.seesHero = false;
 				return;
 			}

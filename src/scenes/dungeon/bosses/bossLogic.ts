@@ -1032,9 +1032,18 @@ if (monster.hp <= 0) {
 				this.kingLinkedAdds.add(target);
 				//Java alternates the two real `lifelink_1`/`lifelink_2` yells on a coin
 				//flip - the invented `port.log.kinglink` line is gone with them.
-				//Java also draws `Beam.HealthRay` between the King and the new subject
-				//with the RAY sample (`DwarfKing.java`, tag `v3.3.8`); the burst backend
-				//has no beam primitive, so only the cue lands (`ray.mp3` is bundled).
+				//Java also draws `Beam.HealthRay` (textured HEALTH_RAY, 0.75s, linear
+				//fade) between the King and the new subject with the RAY sample
+				//(`DwarfKing.java`, tag `v3.3.8`); the burst backend has no beam
+				//primitive, so the shared fading-line overlay carries Java's own duration
+				//with a green stand-in color (the ward-zap/SunRay precedent).
+				const kingSprite = this.sprite(king);
+				const subjectSprite = this.sprite(target);
+				this.zapBeams.push({
+					x1: kingSprite.x + kingSprite.width / 2, y1: kingSprite.y + kingSprite.height / 2,
+					x2: subjectSprite.x + subjectSprite.width / 2, y2: subjectSprite.y + subjectSprite.height / 2,
+					timeLeft: 0.75, duration: 0.75, color: 0x66ff66,
+				});
 				runState.audio.cue('ray', 0.7);
 				this.say(t(Random.int(0, 2) === 0 ? 'actors.mobs.dwarfking.lifelink_1' : 'actors.mobs.dwarfking.lifelink_2'), 'warning');
 				return true;
