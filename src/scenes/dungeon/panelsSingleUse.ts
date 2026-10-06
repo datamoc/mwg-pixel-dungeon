@@ -1004,41 +1004,8 @@ export const panelsSingleUseMethods = {
 		const scroll = new ScrollBox({ width: paneWidth, height: viewportHeight, contentHeight, offset: previousScrollOffset });
 		scroll.position.set(8, 28);
 		this.talentPanel.addChild(scroll);
-		const spendPoint = (def: TalentDefinition, tier: number, refreshAfter = true): boolean => {
-			const rank = this.talentRank(def.id);
-			const tierIndex = tier - 1;
-			if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
-				this.talentPoints[tierIndex]--;
-				this.talentRanks[def.id] = rank + 1;
-				//`Talent.onTalentUpgraded()`'s rank-2 intuition identify (tag `v3.3.8`):
-				//reaching rank 2 identifies whatever's *already* equipped, not just future
-				//equips - real Java fires this the instant the point is spent. Equipped
-				//gear now carries a real identified flag (`weaponIdentified`/
-				//`armorIdentified`/`EquippedRing.identified`, see `items/equipment.ts`),
-				//so this has an observable target where it used to have none. Rank 1's
-				//Thief's Intuition `setKnown()` (type known, level/curse still hidden)
-				//stays unported - this port's binary `identified` ring model has no
-				//separate type-known state to set.
-				this.identifyOnTalentUpgraded(def.id, rank + 1);
-				this.syncHeroFromStats();
-				this.say(t('port.log.talentspent', { stat: t(talentTitleKey(def.id)) }), 'positive');
-				if (refreshAfter) this.refresh();
-				return true;
-			}
-			return false;
-		};
-		const shuffleTier = (tier: number, defs: readonly TalentDefinition[], onlyOne: boolean): void => {
-			if (!this.talentOpen || !this.talentWindow || this.talentWindow.closed) return;
-			const spent = distributeRandomTalentPoints(
-				defs,
-				this.talentPoints[tier - 1] ?? 0,
-				(def) => this.talentRank(def.id),
-				Random.element,
-				(def) => spendPoint(def, tier, false),
-				onlyOne,
-			);
-			if (spent > 0) this.refresh();
-		};
+		const spendPoint = (def: TalentDefinition, tier: number, refreshAfter = true): boolean => this.spendTalentPoint(def, tier, refreshAfter);
+		const shuffleTier = (tier: number, defs: readonly TalentDefinition[], onlyOne: boolean): void => this.shuffleTalentTier(tier, defs, onlyOne, true);
 		let y = 0;
 		unlockedTiers.forEach(({ tier, defs }, index) => {
 			const tierPane = talentTierPane({
@@ -1074,6 +1041,44 @@ export const panelsSingleUseMethods = {
 		this.talentWindow.resize(width, panelHeight + 34);
 		this.talentWindow.place(this.windowViewport().width, this.windowViewport().height);
 		if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
+	},
+
+	spendTalentPoint(this: DungeonScene, def: TalentDefinition, tier: number, refreshAfter = true): boolean {
+		const rank = this.talentRank(def.id);
+		const tierIndex = tier - 1;
+		if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
+			this.talentPoints[tierIndex]--;
+			this.talentRanks[def.id] = rank + 1;
+			//`Talent.onTalentUpgraded()`'s rank-2 intuition identify (tag `v3.3.8`):
+			//reaching rank 2 identifies whatever's *already* equipped, not just future
+			//equips - real Java fires this the instant the point is spent. Equipped
+			//gear now carries a real identified flag (`weaponIdentified`/
+			//`armorIdentified`/`EquippedRing.identified`, see `items/equipment.ts`),
+			//so this has an observable target where it used to have none. Rank 1's
+			//Thief's Intuition `setKnown()` (type known, level/curse still hidden)
+			//stays unported - this port's binary `identified` ring model has no
+			//separate type-known state to set.
+			this.identifyOnTalentUpgraded(def.id, rank + 1);
+			this.syncHeroFromStats();
+			this.say(t('port.log.talentspent', { stat: t(talentTitleKey(def.id)) }), 'positive');
+			if (refreshAfter) this.refresh();
+			return true;
+		}
+		return false;
+	},
+
+	/** `TalentsPane`'s random-shuffle action. `needsPanel` keeps the spend window's guard; the embedded WndHero pane passes false. */
+	shuffleTalentTier(this: DungeonScene, tier: number, defs: readonly TalentDefinition[], onlyOne: boolean, needsPanel: boolean): void {
+		if (needsPanel && (!this.talentOpen || !this.talentWindow || this.talentWindow.closed)) return;
+		const spent = distributeRandomTalentPoints(
+			defs,
+			this.talentPoints[tier - 1] ?? 0,
+			(def) => this.talentRank(def.id),
+			Random.element,
+			(def) => this.spendTalentPoint(def, tier, false),
+			onlyOne,
+		);
+		if (spent > 0) this.refresh();
 	},
 
 	talentRank(this: DungeonScene, id: string): number { return this.talentRanks[id] ?? 0; },

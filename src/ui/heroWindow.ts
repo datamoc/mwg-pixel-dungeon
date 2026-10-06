@@ -8,6 +8,7 @@ import { SPD_LEVEL_CURVE } from '../scenes/dungeon/shared';
 import { scoreStateFor } from '../rankings';
 import { talentDescKey, talentTitleKey } from '../talents';
 import { createHeroInfoWindow } from './heroInfoWindow';
+import { showChoiceWindow } from './portWindows';
 import { SpdButton } from './spdButton';
 import { SpdLabel as Label } from './spdLabel';
 import { createTalentInfoWindow, talentIconSprite, talentTierPane } from './talentPane';
@@ -22,9 +23,8 @@ import { WINDOW_TITLE_COLOR } from './titledInfoWindow';
  * and the seed, as label/value rows (`GAP` 6, values at 55% of the width). The Buffs tab lists every hero buff that has an
  * icon, the large icon beside its title-cased name, a tap opening that buff's `WndInfoBuff`. `lastIdx` keeps the tab across opens.
  *
- * Simplified (`PORT_COVERAGE.md`): the Talents tab is a read-only `TalentsPane` (tier panes, stars and tiles, a tile opening the
- * info window without the upgrade button) with a button into the port's own spend window rather than an embedded upgrading
- * pane; the tabs are text-free icon buttons on the window's first row rather than `WndTabbed` tabs hanging below the frame;
+ * Simplified (`PORT_COVERAGE.md`): the Talents tab is the upgrading `TalentsPane` (tier panes, stars, tiles, shuffle; a tile opens the
+ * info window with its upgrade button) embedded upgrading, like Java's `Mode.UPGRADE`; the tabs are text-free icon buttons on the window's first row rather than `WndTabbed` tabs hanging below the frame;
  * the daily/custom-seed rows are absent (the port has neither); two port rows (Accuracy, Evasion) stay after the seed.
  */
 const WIDTH = 150;
@@ -81,23 +81,36 @@ function statsTab(scene: DungeonScene, openWindow: (window: Window) => void): Co
 	return tab;
 }
 
-function talentsTab(scene: DungeonScene, openWindow: (window: Window) => void, closeHero: () => void): Container {
+function talentsTab(scene: DungeonScene, openWindow: (window: Window) => void, rebuild: () => void): Container {
 	const tab = new Container();
 	let top = 0;
+	//`TalentsPane(Mode.UPGRADE)`: the same upgrading pane as the port's spend window, embedded; a spent point or a shuffle rebuilds the tab.
 	for (const { tier, defs } of scene.unlockedTalentTiers()) {
 		const { pane, height } = talentTierPane({
 			tier, width: WIDTH, open: scene.talentPoints[tier - 1] ?? 0,
 			spent: defs.reduce((sum, def) => sum + scene.talentRank(def.id), 0),
 			tiles: defs.map((def) => ({ id: def.id, title: t(talentTitleKey(def.id)), rank: scene.talentRank(def.id), max: def.maxRank })),
-			onSelect: (id) => openWindow(createTalentInfoWindow({ id, title: t(talentTitleKey(id)), rank: scene.talentRank(id), description: t(talentDescKey(id)) })),
+			onSelect: (id) => {
+				const def = defs.find((candidate) => candidate.id === id);
+				if (!def) return;
+				const rank = scene.talentRank(id);
+				const canUpgrade = rank < def.maxRank && (scene.talentPoints[tier - 1] ?? 0) > 0;
+				openWindow(createTalentInfoWindow({
+					id, title: t(talentTitleKey(id)), rank, description: t(talentDescKey(id)),
+					onUpgrade: canUpgrade ? () => { if (scene.spendTalentPoint(def, tier)) { scene.qualifiedForRandomVictory = false; rebuild(); } } : undefined,
+				}));
+			},
+			qualified: () => scene.qualifiedForRandomVictory && scene.progression.level >= 3,
+			onShuffle: () => showChoiceWindow(scene.gameWindows, t('ui.talentspane.random_title'), t('ui.talentspane.random_sure'), [
+				{ label: t('ui.talentspane.random_yes'), onPick: () => { scene.shuffleTalentTier(tier, defs, false, false); rebuild(); } },
+				{ label: t('ui.talentspane.random_one'), onPick: () => { scene.shuffleTalentTier(tier, defs, true, false); rebuild(); } },
+				{ label: t('ui.talentspane.random_no'), onPick: () => {} },
+			]),
 		});
 		pane.position.set(0, top);
 		tab.addChild(pane);
 		top += height + 8;
 	}
-	const spend = new SpdButton({ width: WIDTH, height: 18, text: t('port.action.talents'), onClick: () => { closeHero(); scene.talentOpen = true; scene.refresh(); } });
-	spend.position.set(0, top);
-	tab.addChild(spend);
 	return tab;
 }
 
@@ -141,7 +154,7 @@ export function showHeroWindow(scene: DungeonScene): void {
 	body.position.set(0, 24);
 	const builders = [
 		() => statsTab(scene, openWindow),
-		() => talentsTab(scene, openWindow, () => window.close()),
+		() => talentsTab(scene, openWindow, () => select(lastIdx)),
 		() => buffsTab(scene, openWindow),
 	];
 	const buttons = icons.map((icon, index) => {

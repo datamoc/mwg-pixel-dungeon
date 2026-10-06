@@ -503,7 +503,7 @@ export interface GroundItem extends Step {
 	/** `Heap.hidden` (`Heap.java:80`): drawn at 15% alpha (`ItemSprite.java:236`) - the Cracked Spyglass's extra loot. */
 	hidden?: boolean;
 	/** Concrete inventory payload; absent only for legacy scripted/cosmetic drops. */
-	item?: { id: string; quantity: number; level?: number; tier?: number; sandBags?: number; charges?: number; warmUpDelay?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; instanceId?: string; sourceClass?: string; depth?: number;
+	item?: { id: string; quantity: number; level?: number; tier?: number; sandBags?: number; charges?: number; warmUpDelay?: number; affix?: string; hardened?: boolean; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; instanceId?: string; sourceClass?: string; depth?: number;
 		/** Ring of Wealth's presentation-only bonus tier, retained through pickup/save for its item-detail tag. */
 		wealthDropTier?: 1 | 2 | 3 | 4;
 		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean;
