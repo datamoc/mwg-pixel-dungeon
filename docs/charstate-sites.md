@@ -14,7 +14,9 @@ their file's hero/ally sites).
 - `Char.isHero` (single-flag hero reads, value-identical: the flag was already
   strict): combat.ts surprise-accuracy + clover gates, attackTalentBonuses
   sucker-punch gate (27648-row probe identical), tippedDartEffects
-  charged-shot spares + healing pool (2026-10-06).
+  charged-shot spares + healing pool, cursedWandCast blast hero grant
+  (2026-10-06; the `?.isHero` null-safe read at VeryRare gating stays - the
+  optional chain is null-safety, not kind logic).
 - `!Char.isFoe` for the hero-or-ally branch pair: clericSpellFlows prayer
   extend vs illuminate and hallowed-ground heal vs roots (2026-10-06;
   `target === this.hero` identity reads inside the branches stay - they gate
@@ -35,7 +37,12 @@ their file's hero/ally sites).
 - Audited, deliberately NOT unified: the `!isHero && !isNPC` 6-pack (lullaby,
   fear/deepsleep stones, fire cone, both imbues) - Java hits `alignment !=
   ALLY` for Fear and all mobs for Lullaby, so the port's ally-in/NPC-out shape
-  is per-rule divergence needing behavior review, not a family.
+  is per-rule divergence needing behavior review, not a family. Seventh
+  shape-instance 2026-10-06, but Java-MATCHING, unlike the divergent six:
+  the sheep-polymorph gates (`cursedWandCast.ts`) mirror
+  `SheepPolymorph.valid()` (`!(ch instanceof Hero)`, no BOSS, no neutral
+  NPC) - the port cannot spell Java's neutral-only NPC exclusion without an
+  alignment concept, so the whole-NPC spare stays as the closest port shape.
 - Audited 2026-10-06, same NPC-spare divergence, not a family: the
   `isHero || isNPC` skips in `items/scrollEffects.ts` rage (line 70) and
   retribution (line 226) and `clericSpellFlows.ts` smite (line 425) - Java

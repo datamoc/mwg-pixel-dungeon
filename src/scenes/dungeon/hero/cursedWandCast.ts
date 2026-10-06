@@ -645,7 +645,7 @@ export const cursedWandCastMethods = {
 			for (const victim of affected) {
 				//The Hero branch is a separate, unconditional grant. In positiveOnly mode the hero
 				//still receives Recharging but is skipped with other ALLY-aligned characters below.
-				if (victim.isHero) reigniteBuff(this.hero, 'recharging');
+				if (Char.isHero(victim)) reigniteBuff(this.hero, 'recharging');
 				if (victim.hp <= 0 || (positiveOnly && !Char.isFoe(victim))) continue;
 				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context);
 				if (victim.hp > 0) reigniteBuff(victim, 'paralysis');
