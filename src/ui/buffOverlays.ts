@@ -98,6 +98,8 @@ const ICON_TEXT_KIND: Partial<Record<BuffId | 'hungry' | 'starving' | 'sealShiel
 	//`LifeLink`/`LifeLinkSpellBuff` are `FlavourBuff`s with no `iconTextDisplay()` override (tag `v3.3.8`).
 	lifeLink: 'flavour',
 	lifeLinkSpellBuff: 'flavour',
+	//`StasisBuff` is a `FlavourBuff` with no `iconTextDisplay()` override (tag `v3.3.8`).
+	stasisBuff: 'flavour',
 	//`ShieldOfLightTracker`, `DivineSenseTracker` and `UsedItemTracker` are all
 	//`FlavourBuff`s with no `iconTextDisplay()` override (tag `v3.3.8`) - the standard
 	//+1 countdown on large icons.

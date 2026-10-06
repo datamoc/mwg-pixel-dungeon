@@ -83,6 +83,8 @@ const BUFF_MESSAGE_KEY: Partial<Record<BuffId, string>> = {
 	//`LifeLink` and `LifeLinkSpellBuff` keep their real bundle strings (present in every locale).
 	lifeLink: 'actors.buffs.lifelink',
 	lifeLinkSpellBuff: 'actors.hero.spells.lifelinkspell$lifelinkspellbuff',
+	//`Stasis.StasisBuff` keeps its real bundle strings (present in every locale); its desc names the stored ally (`{0}`) and the turns left (`{1}`).
+	stasisBuff: 'actors.hero.spells.stasis$stasisbuff',
 	divineSense: 'port.buff.divinesense',
 	recallUsed: 'port.buff.recallused',
 	//The Cleric's `Cleanse` prolongs `PotionOfCleansing.Cleanse` itself, whose
@@ -155,7 +157,7 @@ function hungerInfo(state: 'hungry' | 'starving'): BuffInfo {
  */
 /**
  * @param comboCount only for `combo`: the hit count (`Combo.desc()`'s `{0}`); `turns` is its `{1}`.
- * @param itemName only for `recallUsed`: `UsedItemTracker.desc()` names the tracked
+ * @param itemName only for `recallUsed` (and, as the stored ally's name, `stasisBuff`): `UsedItemTracker.desc()` names the tracked
  * item (`%1$s`), which the scene maps back from its Java class. `undefined` prints
  * `?` - reachable only if the tracker lapsed without detaching.
  */
@@ -218,6 +220,9 @@ export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turn
 	if (id === 'monkEnergy') {
 		//`MonkEnergy.desc()`: `{0}` = the energy (whole part), `{1}` = the cap; the counts arrive as `comboCount` / `maxHp`.
 		return { name: titleCase(t(`${key}.name`)), desc: t(`${key}.desc`, { 0: Math.max(0, Math.trunc(comboCount ?? 0)), 1: Math.max(0, Math.trunc(maxHp ?? 0)) }) };
+	}
+	if (id === 'stasisBuff') {
+		return { name: titleCase(t(`${key}.name`)), desc: t(`${key}.desc`, { 0: titleCase(itemName ?? '?'), 1: Math.max(0, Math.ceil(turns ?? 0)) }) };
 	}
 	if (id === 'recallUsed') {
 		return { name: titleCase(t(`${key}.name`)), desc: t(`${key}.desc`, { 0: itemName ?? '?', 1: Math.max(0, turns ?? 0) }) };

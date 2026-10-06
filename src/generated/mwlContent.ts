@@ -10017,13 +10017,27 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"buff": "stasisBuff",
+								"duration": "60"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\buff-rules.mwl",
+								"line": 629,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"buff": "momentum",
 								"duration": "9999"
 							},
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\buff-rules.mwl",
-								"line": 630,
+								"line": 638,
 								"column": 13
 							},
 							"gettext": []

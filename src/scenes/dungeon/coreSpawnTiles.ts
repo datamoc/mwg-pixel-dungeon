@@ -983,9 +983,12 @@ export const coreSpawnTilesMethods = {
 		for (const creature of this.creatures) {
 			if (!creature.isHero && creature.kind) savedIndex.set(creature, savedIndex.size);
 		}
-		for (const creature of this.creatures) {
+		//The Cleric's Stasis ally is out of the level but travels with the hero: it is appended last (never in `savedIndex`/the turn queue, so every
+		//other creature's index is unchanged) and flagged, and `restoreFloor` re-stores it as `stasisAlly` (or drops it, if the buff is gone).
+		for (const creature of this.stasisAlly ? [...this.creatures, this.stasisAlly] : this.creatures) {
 			if (creature.isHero || !creature.kind) continue;
 			creatures.push({
+				inStasis: creature === this.stasisAlly ? true : undefined,
 				kind: creature.kind,
 				x: creature.x, y: creature.y, hp: creature.hp, maxHp: creature.maxHp,
 				accuracy: creature.accuracy, evasion: creature.evasion,
@@ -1297,6 +1300,15 @@ export const coreSpawnTilesMethods = {
 			if (skeletonIndex !== undefined) restored[i].skeleton = restored[skeletonIndex] ?? null;
 			const partnerIndex = state.creatures[i].gnollPartnerIndex;
 			if (partnerIndex !== undefined && restored[partnerIndex]) restored[i].gnollPartnerId = restored[partnerIndex]!.id;
+		}
+		//A flagged creature is the Cleric's Stasis ally (see `captureActiveFloor`): it was rebuilt like any other, so take it back out of the level. A live
+		//`stasisAlly` (floor travel) or a hero without the `StasisBuff` (it ended since this floor was captured) means the copy is stale: drop it.
+		//(Flagged entries are always last, so removing them from `restored` leaves every other index - the turn queue's keys - untouched.)
+		for (let i = state.creatures.length - 1; i >= 0; i--) {
+			if (!state.creatures[i].inStasis) continue;
+			const copy = restored.splice(i, 1)[0]!;
+			if (this.stasisAlly === undefined && this.hero.buffs['stasisBuff'] !== undefined) this.parkStasisAlly(copy);
+			else this.destroyAlly(copy);
 		}
 		// `DriedRose.storeInBundle()` re-finds its `GhostHero` through `ghostID` after restore.
 		// The floor snapshot's creature index is this port's equivalent actor reference.

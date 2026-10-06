@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
  * type-check plus browser verification instead.
  */
 export function verifyClericSpells(require, check) {
-	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL } = require('./simulation/clericSpells');
+	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, STASIS_COST, stasisCost, stasisDuration, stasisKeepsBuff, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL } = require('./simulation/clericSpells');
 	const { BUFF_DURATION } = require('./simulation/buffs');
 
 	check('the tome cap is min(level+3, 10)', () => {
@@ -314,10 +314,30 @@ export function verifyClericSpells(require, check) {
 		assert.equal(BUFF_DURATION['beamingRayBoost'], 10);
 	});
 
+	check('Stasis (Stasis.java): 2 charges to start, free early-end recast, 30+30xrank turns, only POSITIVE/revivePersists buffs survive', () => {
+		assert.equal(STASIS_COST, 2);
+		assert.equal(stasisCost(false), 2);
+		assert.equal(stasisCost(true), 0);
+		assert.deepEqual([1, 2, 3, 4].map(stasisDuration), [60, 90, 120, 150]);
+		for (const kept of ['powerOfMany', 'lifeLink', 'lifeLinkSpellBuff', 'beamingRayBoost', 'holyWard', 'haste']) assert.equal(stasisKeepsBuff(kept), true, kept);
+		for (const dropped of ['burning', 'poison', 'paralysis', 'charm', 'cripple', 'doom', 'stasisBuff']) assert.equal(stasisKeepsBuff(dropped), false, dropped);
+		assert.equal(BUFF_DURATION['stasisBuff'], 60);
+	});
+
+	check('Stasis parks the powered ally (buff filter, LifeLink detach) and reappears it beside the hero; LifeLink/BeamingRay take the stored ally', () => {
+		const stasis = readFileSync(new URL('../src/scenes/dungeon/hero/stasis.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(stasis, /if \(!stasisKeepsBuff\(id\)\) delete ally\.buffs\[id\];/);
+		assert.match(stasis, /delete this\.hero\.buffs\['lifeLink'\];/);
+		assert.match(stasis, /parked\.buffs\['lifeLink'\]/);
+		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(flows.slice(flows.indexOf('resolveLifeLink(this'), flows.indexOf('resolveBeamingRay(this')), /const ally = powered \?\? this\.stasisAllyOf\(\);/);
+		assert.match(flows.slice(flows.indexOf('resolveBeamingRay(this'), flows.indexOf('resolveRadiance(this')), /this\.releaseStasisAlly\(landing\);/);
+	});
+
 	check('BeamingRay teleports the powered ally onto its mark and boosts it', () => {
 		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const body = flows.slice(flows.indexOf('resolveBeamingRay(this'), flows.indexOf('resolveRadiance(this'));
-		assert.match(body, /const ally = this\.poweredAlly\(\);/);
+		assert.match(body, /const ally = this\.poweredAlly\(\) \?\? stored;/);
 		assert.match(body, /tomeCastGate\(tome\.cursed === true,[\s\S]*?BEAMING_RAY_COST\) !== 'ok'/);
 		assert.match(body, /actors\.hero\.spells\.beamingray\.no_space/);
 		assert.match(body, /actors\.hero\.spells\.beamingray\.out_of_range/);

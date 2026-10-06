@@ -190,6 +190,8 @@ export interface SavedCreature {
 	lightAllyClass?: 'warrior' | 'mage' | 'rogue' | 'huntress' | 'duelist';
 	powerOfManyBarrier?: number;
 	powerOfManyBarrierPartial?: number;
+	/** The Cleric `Stasis` ally (`StasisBuff.stasisAlly`): saved with the floor the hero is on but not part of its level - restore re-stores it, or drops it when the hero's `StasisBuff` is gone. */
+	inStasis?: boolean;
 	prismaticFade?: number;
 	sheepTurns?: number;
 	wardTier?: number;

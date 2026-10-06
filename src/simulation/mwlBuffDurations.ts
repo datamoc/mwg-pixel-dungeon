@@ -90,6 +90,7 @@ export const BUFF_DURATION_DATA = {
   "beamingRayBoost": 10,
   "lifeLink": 10,
   "lifeLinkSpellBuff": 10,
+  "stasisBuff": 60,
   "momentum": 9999
 } as const;
 export const NEGATIVE_BUFF_DATA = [
