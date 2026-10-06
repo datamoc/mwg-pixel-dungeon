@@ -2422,6 +2422,8 @@ export const environmentFireTrapsMethods = {
 				this.applyCharacterDamage(monster, damage, {
 					pierceArmor: true,
 					cause: 'trap',
+					//`Char.Property.BOSS` lists `GrimTrap` in its resistances (`Char.java` 1364): a boss takes half.
+					sourceClassResistHalf: monster.boss === true,
 					onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
 				});
 			}
