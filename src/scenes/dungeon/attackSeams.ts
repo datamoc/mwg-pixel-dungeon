@@ -30,7 +30,7 @@ import { mobOnHit } from '../mobOnHit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
+import { BUFF_DURATION, doomDamage, elementalMeleeSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
 import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP, shieldedDamagePreview } from '../../simulation/allyShields';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
@@ -552,8 +552,9 @@ export const attackSeamMethods = {
 		}
 		if (!defender.isHero) {
 			damage = doomDamage(damage, defender);
-			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`) halves FireElemental melee hits on FIERY targets, right after Doom like the dispatch.
-			damage = fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType,
+			//`Char.damage()`'s `resist(srcClass)` (`Char.java`, tag `v3.3.8`) halves an Elemental's own melee hit on the holder of the matching property - FireElemental on FIERY,
+			//FrostElemental on ICY, ShockElemental on ELECTRIC (`elementalMeleeSourceDamage`) - right after Doom like the dispatch.
+			damage = elementalMeleeSourceDamage(damage, attacker.kind, attacker.elementalType,
 				defender.kind, defender.elementalType, defender.yogFistType);
 		}
 		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging, `DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) applies here, at the

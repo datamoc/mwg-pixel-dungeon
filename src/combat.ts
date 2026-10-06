@@ -7,13 +7,13 @@ import type { MultiTurnBeamSave } from 'mwg/roguelike';
 import type { GroundItemKind } from './dungeonConstants';
 import type { Combatant, Step } from './simulation/combatState';
 import type { BuffId } from './simulation/buffs';
-import { BUFF_DURATION, NEGATIVE_BUFFS, doomDamage, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, heroTimeStasisBlocksNegativeBuff, icyBuffImmune, monsterBuffImmune } from './simulation/buffs';
+import { BUFF_DURATION, NEGATIVE_BUFFS, doomDamage, elementalBacklashApplies, elementalMeleeSourceDamage, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, heroTimeStasisBlocksNegativeBuff, icyBuffImmune, monsterBuffImmune } from './simulation/buffs';
 import { nextEntityId } from './simulation/entityId';
 import { createCombatAdapter } from './adapters/combatSimulation';
 import { simulationRandom } from './adapters/mwgRandom';
 import { STATUS_IMMUNITIES } from './simulation/mwlStatusImmunities';
 export { INFINITE_ACCURACY, INFINITE_EVASION, ASCENSION_MOD, accRollMulti, setAscensionActive, stoneGlyphReduction, grimTrapDamage, explosiveTrapBounds } from './simulation/combat';
-export { BUFF_DURATION, NEGATIVE_BUFFS, absorbShield, doomDamage, electricDamageHalved, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, icyBuffImmune, icyDamageHalved, type BuffId } from './simulation/buffs';
+export { BUFF_DURATION, NEGATIVE_BUFFS, absorbShield, doomDamage, electricDamageHalved, elementalBacklashApplies, elementalMeleeSourceDamage, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, icyBuffImmune, icyDamageHalved, type BuffId } from './simulation/buffs';
 
 const combat = createCombatAdapter(simulationRandom);
 export const rollHit = combat.rollHit;

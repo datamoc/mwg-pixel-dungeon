@@ -164,6 +164,31 @@ export function fieryElementalSourceDamage(
 	return fireSource && fieryDamageHalved(targetKind, targetType, targetFistType) ? Math.round(damage * 0.5) : damage;
 }
 
+/**
+ * `Char.damage()`'s `damage *= resist(srcClass)` for an Elemental's own melee hit (`Char.attack()` passes the attacker as the source, so `srcClass`
+ * is the elemental's class; `Elemental.java`/`Char.java`, tag `v3.3.8`): a FireElemental (and its Newborn heir) is resisted by FIERY holders
+ * (`fieryElementalSourceDamage`), a FrostElemental by ICY holders (only the frost elemental) and a ShockElemental by ELECTRIC holders (the shock
+ * elemental, DM-100, Pylon, BrightFist) - each a static 0.5 with the one `Math.round`. ChaosElemental has no entry in any property set. An
+ * elemental's ranged `zap()` deals no damage of its own (only `rangedProc` buffs), so this is the whole surface of the elementals' own damage
+ * (the ShockElemental's arc rides the `Shocking` class instead, `sourceElement: 'electric'`).
+ */
+export function elementalMeleeSourceDamage(
+	damage: number,
+	sourceKind: string | undefined,
+	sourceType: string | undefined,
+	targetKind: string | undefined,
+	targetType: string | undefined,
+	targetFistType: string | undefined,
+): number {
+	if (sourceKind === 'newbornElemental') return fieryElementalSourceDamage(damage, sourceKind, sourceType, targetKind, targetType, targetFistType);
+	if (sourceKind !== 'elemental') return damage;
+	const type = sourceType ?? 'fire';
+	if (type === 'fire') return fieryElementalSourceDamage(damage, sourceKind, sourceType, targetKind, targetType, targetFistType);
+	if (type === 'frost') return sourceElementResisted(damage, 'ice', targetKind, targetType, targetFistType);
+	if (type === 'shock') return sourceElementResisted(damage, 'electric', targetKind, targetType, targetFistType);
+	return damage;
+}
+
 /** `Char.Property.ELECTRIC`'s damage half (`actors/Char.java`, tag `v3.3.8`):
  * `resist()` halves `WandOfLightning`, `Shocking` (enchant procs and the shock
  * arc), `Electricity`, `ShockingDart` and `ShockElemental`-sourced damage with

@@ -675,7 +675,10 @@ export const monsterAiMethods = {
 		if (victim.isHero) {
 			this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
 			if (victim.hp <= 0) this.kill(victim);
-		} else this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true });
+		} else {
+			//`Eye.java`: `resistances.add(DeathGaze.class)` - an Eye caught in another gaze takes half (`Char.damage()`'s `resist(srcClass)`, one `Math.round`).
+			this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true, sourceClassResistHalf: victim.kind === 'eye' });
+		}
 	},
 
 	/** `RipperDemon.Hunting.act()`'s leap trigger (`RipperDemon.java`, tag `v3.3.8`): off

@@ -621,6 +621,18 @@ export function verifyCombat(require, check) {
 			'FrostElemental source is not FireElemental-resisted');
 		assert.equal(facade.fieryElementalSourceDamage(5, 'elemental', 'fire', 'rat'), 5,
 			'ordinary targets have no FIERY resistance');
+		//`Char.damage()`'s `resist(srcClass)` for an Elemental's own melee hit: Fire on FIERY, Frost on ICY, Shock on ELECTRIC; Chaos has no entry.
+		const meleeHalf = (...args) => facade.elementalMeleeSourceDamage(5, ...args);
+		assert.equal(meleeHalf('elemental', 'frost', 'elemental', 'frost'), 3, 'FrostElemental source is halved on an ICY holder');
+		assert.equal(meleeHalf('elemental', 'frost', 'elemental', 'fire'), 5, 'FrostElemental source is not halved on FIERY');
+		assert.equal(meleeHalf('elemental', 'frost', 'rat'), 5, 'ordinary targets have no ICY resistance');
+		assert.equal(meleeHalf('elemental', 'shock', 'dm100'), 3, 'ShockElemental source is halved on DM-100');
+		assert.equal(meleeHalf('elemental', 'shock', 'pylon'), 3, 'ShockElemental source is halved on a Pylon');
+		assert.equal(meleeHalf('elemental', 'shock', 'yogFist', undefined, 'bright'), 3, 'ShockElemental source is halved on BrightFist');
+		assert.equal(meleeHalf('elemental', 'shock', 'elemental', 'frost'), 5, 'ShockElemental source is not halved on ICY');
+		assert.equal(meleeHalf('elemental', 'chaos', 'elemental', 'shock'), 5, 'ChaosElemental has no source-class entry');
+		assert.equal(meleeHalf('elemental', 'fire', 'elemental', 'fire'), 3, 'FireElemental source stays halved on FIERY');
+		assert.equal(meleeHalf('newbornElemental', undefined, 'elemental', 'fire'), 3, 'NewbornFireElemental stays halved on FIERY');
 		for (const [kind, type, fist, expected] of [
 			['elemental', 'shock', undefined, true], ['elemental', 'fire', undefined, false],
 			['dm100', undefined, undefined, true], ['pylon', undefined, undefined, true],
@@ -638,14 +650,21 @@ export function verifyCombat(require, check) {
 		const trapSource = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
 		assert.ok(trapSource.includes("sourceElement: cause === 'electricity' ? 'electric' : undefined"),
 			'blob Electricity routes through the shared dispatch as electric so every ELECTRIC holder halves, not just shock');
+		assert.ok(trapSource.includes("cause: 'trap', sourceClassResistHalf: target.kind === 'yogFist'"),
+			'BurningFist halves StormCloud (`resistances.add(StormCloud.class)`); BlobImmunity holders skip the cloud entirely');
 		assert.ok(mobOnHitSource.includes("reigniteBuff(defender, 'burning')"),
 			'fire melee reignites Burning to full like Java affect+reignite');
 		const wandSource = readFileSync(new URL('../src/items/wandEffects.ts', import.meta.url), 'utf8');
 		assert.match(wandSource, /fieryResistedDamage\([\s\S]*victim\.kind, victim\.elementalType, victim\.yogFistType/,
 			'Fireblast damage must use FIERY resistance');
 		const resolution = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
-		assert.ok(resolution.includes('fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType'),
-			'FireElemental source resistance must apply on the normal melee damage seam');
+		assert.ok(resolution.includes('elementalMeleeSourceDamage(damage, attacker.kind, attacker.elementalType'),
+			'Fire/Frost/Shock Elemental source resistance must apply on the normal melee damage seam');
+		//`Eye.java`'s `resistances.add(DeathGaze.class)`: both gaze seams (the Eye's own beam and Yog's) halve on an Eye.
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8'), /resolveEyeBeamMobHit[\s\S]*?sourceClassResistHalf: victim\.kind === 'eye'/,
+			'an Eye hit by another Eye DeathGaze takes half');
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/bosses/bossLogic.ts', import.meta.url), 'utf8'), /sourceClassResistHalf: target\.kind === 'eye'/,
+			'an Eye in the Yog DeathGaze takes half');
 		const facadeSource = readFileSync(new URL('../src/combat.ts', import.meta.url), 'utf8');
 		assert.match(facadeSource, /fieryDamageHalved\(c\.kind, c\.elementalType, c\.yogFistType\) && id === 'burning'/,
 			'FIERY holders reject Burning');

@@ -1261,7 +1261,11 @@ export const environmentFireTrapsMethods = {
 			stormCloudBurn: (target) => {
 				const fiery = ((target.kind === 'elemental' || target.kind === 'newbornElemental') && target.elementalType === 'fire')
 					|| (target.kind === 'yogFist' && target.yogFistType === 'burning');
-				if (fiery) this.applyCharacterDamage(target, 1 + Math.floor(this.depth / 5), { pierceArmor: true, cause: 'trap' });
+				//`YogFist.BurningFist` (`YogFist.java` 283, tag `v3.3.8`) carries `resistances.add(StormCloud.class)`: the one FIERY holder that halves the cloud's hit
+				//(`Char.damage()`'s `resist(srcClass)`, one `Math.round`). `BlobImmunity` lists `StormCloud` in its immunities, so a holder skips the hit entirely.
+				if (fiery && target.buffs['blobImmunity'] === undefined) {
+					this.applyCharacterDamage(target, 1 + Math.floor(this.depth / 5), { pierceArmor: true, cause: 'trap', sourceClassResistHalf: target.kind === 'yogFist' });
+				}
 			},
 			clearFireCell: (x, y) => this.fire.clear(x, y),
 			fireAmountAt: (x, y) => this.fire.volumeAt(x, y),
