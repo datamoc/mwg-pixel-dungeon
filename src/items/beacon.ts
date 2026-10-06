@@ -18,6 +18,7 @@ import { Roguelike } from 'mwg';
 import { mwlItemEffectValue } from '../mwlContent';
 import type { AnyMonsterId } from '../monsters';
 import { isOpenSpace } from '../simulation/crystalSpire';
+import { Char } from '../simulation/charState';
 
 /** The beacon fields the flow reads and writes (`LloydsBeacon`'s return-point triple plus the
  *  shared artifact charge pair; `returnBranch` is always 0 here - this port has no branches). */
@@ -131,7 +132,7 @@ export function beaconTeleportBlocked(ctx: BeaconFlowContext): boolean {
 export function beaconAdjacentEnemy(ctx: BeaconFlowContext): boolean {
 	for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 		const creature = ctx.creatureAt(ctx.heroPos.x + dx, ctx.heroPos.y + dy);
-		if (creature && !creature.isHero && !creature.isNPC && !creature.isAlly) return true;
+		if (creature && Char.isMob(creature)) return true;
 	}
 	return false;
 }

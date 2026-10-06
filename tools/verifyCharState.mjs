@@ -84,6 +84,17 @@ export function verifyCharState(require, check) {
 		assert.ok(/export \{ CIRCLE8 \};/.test(keyRings), 'key keeps the ring path');
 		assert.ok(!/const CIRCLE8:/.test(keyRings), 'no second ring in key');
 	});
+
+	check('Char.isMob gates ordinary enemies on the three flags', () => {
+		assert.equal(Char.isMob({}), true);
+		assert.equal(Char.isMob({ isHero: true }), false);
+		assert.equal(Char.isMob({ isAlly: true }), false);
+		assert.equal(Char.isMob({ isNPC: true }), false);
+		assert.equal(Char.isMob({ isHero: true, isAlly: true, isNPC: true }), false);
+		assert.equal(Char.isMob({ isHero: false, isAlly: false, isNPC: false }), true);
+		assert.equal(Char.isMob({ isAlly: true, isNPC: true }), false);
+		assert.equal(Char.isMob({ isHero: false }), true);
+	});
 }
 
 // Self-run: `node tools/verifyCharState.mjs` transpiles the scene-free core into a temp tree

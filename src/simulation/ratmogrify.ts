@@ -9,6 +9,7 @@
  */
 
 import { chebyshevDistance } from './combatState';
+import { Char } from './charState';
 
 /** The per-point base of `Math.pow(0.9f, pointsInTalent(RATSISTANCE))`. */
 export const RATSISTANCE_BASE = 0.9;
@@ -62,7 +63,7 @@ export interface RatmogrifyContext {
 
 export function useRatmogrifyFlow(context: RatmogrifyContext): boolean {
 	const target = context.creatures
-		.filter((c) => !c.isHero && !c.isNPC && !c.isAlly && c.hp > 0 && !c.ratmogrifiedPermanent && c.kind !== 'rat'
+		.filter((c) => Char.isMob(c) && c.hp > 0 && !c.ratmogrifiedPermanent && c.kind !== 'rat'
 			&& !context.isBossKind(c.kind) && context.fov.isVisible(c.x, c.y))
 		.sort((a, b) => chebyshevDistance(a, context.hero) - chebyshevDistance(b, context.hero))[0];
 	//`Ratmogrify.chargeUse()` is the real 50, so the ability is not free - this used to cost no

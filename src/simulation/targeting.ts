@@ -1,5 +1,6 @@
 import type { Creature, Step } from '../combat';
 import type { SimulationRoguelike } from './roguelike';
+import { Char } from './charState';
 
 /**
  * `Mob.chooseEnemy()`'s ranged target priority: the nearest of the hero and the
@@ -120,7 +121,7 @@ export function beeTarget(
 	const pot = bee.potPos;
 	if (!target && pot) {
 		target = creatures
-			.filter((c) => !c.isHero && !c.isNPC && !c.isAlly && c.hp > 0
+			.filter((c) => Char.isMob(c) && c.hp > 0
 				&& roguelike.chebyshevDistance(c, pot) <= 3 && !isInvulnerableTarget(c))
 			.sort((a, b) => roguelike.chebyshevDistance(bee, a) - roguelike.chebyshevDistance(bee, b))[0] ?? null;
 		if (!target && hero.hp > 0 && roguelike.chebyshevDistance(hero, pot) <= 3 && !isInvulnerableTarget(hero)) target = hero;

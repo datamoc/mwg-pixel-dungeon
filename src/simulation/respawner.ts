@@ -3,6 +3,8 @@
  * floor counts, how long until the next wandering mob, and how many it tolerates. The scene (`scenes/dungeon/respawner.ts`) owns the clock,
  * the creature list and the placement.
  */
+import { Char } from './charState';
+
 export const TIME_TO_RESPAWN = 50;
 
 /** `Mob.spawningWeight()`: 1 unless overridden - 0 for the rows below, 0.5 for the Ghoul (`actors/mobs/*.java`). */
@@ -21,7 +23,7 @@ export function spawningWeight(kind: string | undefined): number {
 export function mobCount(mobs: ReadonlyArray<{ kind?: string; isHero?: boolean; isAlly?: boolean; isNPC?: boolean; miniboss?: boolean; hp: number }>): number {
 	let count = 0;
 	for (const mob of mobs) {
-		if (mob.isHero || mob.isAlly || mob.isNPC || mob.miniboss === true || mob.hp <= 0) continue;
+		if (!Char.isMob(mob) || mob.miniboss === true || mob.hp <= 0) continue;
 		count += spawningWeight(mob.kind);
 	}
 	return Math.round(count);

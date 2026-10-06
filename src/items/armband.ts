@@ -11,6 +11,7 @@ import { Random } from 'mwg';
 import type { GroundItem } from '../combat';
 import type { GroundItemKind } from '../dungeonConstants';
 import { mwlItemEffectValue } from '../mwlContent';
+import { Char } from '../simulation/charState';
 
 export type ArmbandItem = {
 	level?: number;
@@ -78,7 +79,7 @@ export function useArmbandFlow(ctx: ArmbandFlowContext, instanceId?: string): vo
 /** A steal target is a live enemy: not the hero, no NPCs, no allies. */
 export function armbandStealTarget(ctx: ArmbandFlowContext, cell: { x: number; y: number }): ArmbandVictim | null {
 	const creature = ctx.creatureAt(cell.x, cell.y);
-	if (!creature || creature.isHero || creature.isNPC || creature.isAlly) return null;
+	if (!creature || !Char.isMob(creature)) return null;
 	return creature;
 }
 

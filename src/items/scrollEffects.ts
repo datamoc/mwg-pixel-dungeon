@@ -4,6 +4,7 @@ import { BUFF_DURATION, addBuff, buffBlocked, type BuffId, type Creature, type S
 import { t } from '../i18n/index';
 import { mwlItemEffectValue } from '../mwlContent';
 import { prismaticGuardMaxHp } from '../simulation/prismatic';
+import { Char } from '../simulation/charState';
 import { ignoresCrystalGuardianBeckon } from '../simulation/crystalSpire';
 import { empoweringScrollsCharges, sharedUpgradeArmor, twinUpgradeArmor } from '../talentEffects';
 import { getCurse } from './itemCurses';
@@ -124,7 +125,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 		//branch above already had its `!isAlly` guard, terror was missing it, so a
 		//read scattered the hero's own mirror images and allies. Found by the 16th
 		//monster-analysis matrix (scrolls).
-		for (const creature of creatures) if (!creature.isHero && !creature.isNPC && !creature.isAlly && fov.isVisible(creature.x, creature.y)) {
+		for (const creature of creatures) if (Char.isMob(creature) && fov.isVisible(creature.x, creature.y)) {
 			addBuff(creature, 'terror');
 			affected.push(creature);
 		}
@@ -204,7 +205,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 		//`ScrollOfChallenge.doRead()`: every mob is beckoned to the reader (the Rage branch's wake-and-alert, minus Amok), then the
 		//`ChallengeArena` buff starts: 100 turns of no hunger and 33% less damage while the reader stays inside the arena.
 		for (const creature of creatures) {
-			if (creature.isHero || creature.isNPC || creature.isAlly) continue;
+			if (!Char.isMob(creature)) continue;
 			if (!ignoresCrystalGuardianBeckon(creature.kind, creature.sleeping === true)) {
 				creature.sleeping = false;
 				creature.seesHero = true;

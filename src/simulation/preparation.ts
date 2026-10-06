@@ -1,5 +1,6 @@
 import type { Creature, Step } from '../combat';
 import { chebyshevDistance } from './combatState';
+import { Char } from './charState';
 
 /**
  * `Preparation` (`actors/buffs/Preparation.java`, tag `v3.3.8`) - the Assassin's stealth state, and
@@ -200,7 +201,7 @@ export function usePreparationBlink(context: PreparationBlinkContext): void {
  * charmer is the narrower deviation. */
 export function blinkTarget(context: PreparationBlinkContext, cell: Step): Creature | null {
 	const creature = context.creatureAt(cell.x, cell.y);
-	if (!creature || creature.isHero || creature.isNPC || creature.isAlly) return null;
+	if (!creature || !Char.isMob(creature)) return null;
 	if (!context.fov.isVisible(cell.x, cell.y)) return null;
 	return creature;
 }
