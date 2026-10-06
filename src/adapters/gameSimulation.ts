@@ -1,4 +1,5 @@
-import { Generator } from 'mwg';
+import { createHandles } from 'mwg/core';
+import { Random } from 'mwg';
 import { Scheduler, SimulationRuntime, type Actor, type SimulationRuntimeRule } from 'mwg/simulation';
 import type { Combatant } from '../simulation/combatState';
 import { resolveAttack, type AttackResolution } from '../simulation/attackResolution';
@@ -28,11 +29,11 @@ import { modifyAttackDamage, type AttackModifierState } from '../simulation/atta
 import { resolveAttackTalentBonuses, type AttackTalentResolution, type AttackTalentState } from '../simulation/attackTalentBonuses';
 import { attackFlags, attackGate, executeDecision, type AttackFlagInputs, type AttackFlags, type AttackGate, type ExecuteDecision, type ExecuteInputs, type GateDefender } from '../simulation/attackGates';
 
-/** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
+/** `VertigoCell`'s shape: plain board coordinates carried in runtime commands. */
 interface Cell { x: number; y: number }
 
 /** Live level predicates for the `vertigo-step` command - scene callbacks stay outside the
- * cloned payload, the same boundary every other world handle here uses. */
+ * command payload, the same boundary every other world handle here uses. */
 interface VertigoWorld {
 	passable: (cell: Cell) => boolean;
 	occupied: (cell: Cell) => boolean;
@@ -131,18 +132,17 @@ type Event =
 
 interface State { last: Event | null; }
 
-// MWG 0.9.0 journals commands with structuredClone. These callbacks are deliberately kept
-// outside the command payload: they are live scene views, not replayable game state.
-let nextHandle = 0;
-const randomSources = new Map<number, SimulationRandom>();
-const heroTurnEffects = new Map<number, HeroTurnEffects>();
-const monsterTurnEffects = new Map<number, MonsterTurnEffects>();
-const movementWorlds = new Map<number, MovementWorld>();
-const searchWorlds = new Map<number, SearchWorld>();
-const vertigoWorlds = new Map<number, VertigoWorld>();
-const gateChecks = new Map<number, AttackGateChecks>();
-const landingWorlds = new Map<number, ThrowLandingWorld>();
-const shoveWorlds = new Map<number, ShoveWorld>();
+// Commands carry numeric lease ids in place of live scene values; MWG 0.25's Handles scopes each value to one
+// synchronous dispatch and releases it even when the rule throws.
+const randomSources = createHandles<SimulationRandom>();
+const heroTurnEffects = createHandles<HeroTurnEffects>();
+const monsterTurnEffects = createHandles<MonsterTurnEffects>();
+const movementWorlds = createHandles<MovementWorld>();
+const searchWorlds = createHandles<SearchWorld>();
+const vertigoWorlds = createHandles<VertigoWorld>();
+const gateChecks = createHandles<AttackGateChecks>();
+const landingWorlds = createHandles<ThrowLandingWorld>();
+const shoveWorlds = createHandles<ShoveWorld>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command) => {
 	switch (command.kind) {
@@ -329,55 +329,36 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 };
 
 const runtime = new SimulationRuntime<State, Command, Event, SpdActor>({
-	state: { last: null }, scheduler: new Scheduler<SpdActor>(), random: new Generator(0), rule,
+	state: { last: null }, scheduler: new Scheduler<SpdActor>(), random: Random.active(), journal: null, rule,
 	actorId: (actor) => actor.id,
 });
 
 function dispatch(command: Command): Event {
-	try {
-		return runtime.dispatch(command).events[0]!;
-	} finally {
-		// These commands are currently synchronous adapters, not the durable run journal. Clear
-		// the cloned command after presentation so live callback handles cannot accumulate.
-		runtime.journal.truncate(0);
-	}
+	return runtime.dispatch(command).events[0]!;
 }
 
 export function runAttackResolution(attacker: Combatant, defender: Combatant, random: SimulationRandom, magic = false, surprise = false, accFactor = 1, damageMultiplier = 1): AttackResolution {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'attack', attacker, defender, randomId, magic, surprise, accFactor, damageMultiplier }) as { type: 'attack-resolution'; resolution: AttackResolution }).resolution;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the extracted hero-turn sequence through the same runtime as the other decisions.
- * The effects object is a live scene binding, so only its numeric handle enters MWG's cloned
- * command journal; presentation and persistence remain scene-owned until the full snapshot
- * boundary is introduced. */
+ * The effects object is a live scene binding, so the command carries only its numeric handle;
+ * presentation and persistence remain scene-owned until the full snapshot boundary is introduced. */
 export function runHeroTurn(effects: HeroTurnEffects, turnCost = 1): HeroTurnResult {
-	const effectsId = ++nextHandle;
-	heroTurnEffects.set(effectsId, effects);
-	try {
+	return heroTurnEffects.with(effects, (effectsId) => {
 		return (dispatch({ kind: 'hero-turn', effectsId, turnCost }) as { type: 'hero-turn-result'; result: HeroTurnResult }).result;
-	} finally {
-		heroTurnEffects.delete(effectsId);
-	}
+	});
 }
 
 /** Route a scheduled monster action through the shared runtime while keeping live scene hooks
- * outside MWG's cloneable command payload. The returned cost is read immediately after the
+ * outside the command payload. The returned cost is read immediately after the
  * action, preserving special actors such as Necromancer's variable-cost summon. */
 export function runMonsterTurn(effects: MonsterTurnEffects): number {
-	const effectsId = ++nextHandle;
-	monsterTurnEffects.set(effectsId, effects);
-	try {
+	return monsterTurnEffects.with(effects, (effectsId) => {
 		return (dispatch({ kind: 'monster-turn', effectsId }) as { type: 'monster-turn-result'; cost: number }).cost;
-	} finally {
-		monsterTurnEffects.delete(effectsId);
-	}
+	});
 }
 
 export function runHungerStep(state: HungerState, step = 1, hungerDelay = 1): { state: HungerState; events: HungerEvent[] } {
@@ -395,49 +376,33 @@ export function runHeroActionPlan(action: string, paralysed: boolean, turnCostMo
 }
 
 export function runMovement(position: { x: number; y: number }, move: { x: number; y: number }, world: MovementWorld): MovementPlan {
-	const worldId = ++nextHandle;
-	movementWorlds.set(worldId, world);
-	try {
+	return movementWorlds.with(world, (worldId) => {
 		return (dispatch({ kind: 'movement', position, move, worldId }) as { type: 'movement-plan'; plan: MovementPlan }).plan;
-	} finally {
-		movementWorlds.delete(worldId);
-	}
+	});
 }
 
 export function runSearch(position: { x: number; y: number }, radius: number, world: SearchWorld, options?: SearchOptions): SearchOutcome {
-	const worldId = ++nextHandle;
-	searchWorlds.set(worldId, world);
-	try {
+	return searchWorlds.with(world, (worldId) => {
 		return (dispatch({ kind: 'search', position, radius, worldId, options }) as { type: 'search-result'; outcome: SearchOutcome }).outcome;
-	} finally {
-		searchWorlds.delete(worldId);
-	}
+	});
 }
 
 /** Route `Char.move()`'s Vertigo neighbour re-roll through the shared runtime - one more
  * command type on the T60 dispatch migration. The passable/occupied predicates are live
- * level callbacks, so only their numeric handle enters MWG's cloned command journal, the
+ * level callbacks, so the command carries only their numeric handle, the
  * same boundary the movement and search worlds already use. */
 export function runVertigoStep(from: Cell, intended: Cell, roll: number, world: VertigoWorld): Cell | null {
-	const worldId = ++nextHandle;
-	vertigoWorlds.set(worldId, world);
-	try {
+	return vertigoWorlds.with(world, (worldId) => {
 		return (dispatch({ kind: 'vertigo-step', from, intended, roll, worldId }) as { type: 'vertigo-step-result'; cell: Cell | null }).cell;
-	} finally {
-		vertigoWorlds.delete(worldId);
-	}
+	});
 }
 
 /** Route the pre-roll attack gates (`simulation/attackGates.ts`) through the shared runtime - the T60 migration's next command type. Only the defender's plain
- * gate fields and a numeric handle for the side-effecting guards enter MWG's cloned command journal. */
+ * gate fields and a numeric handle for the side-effecting guards enter the command. */
 export function runAttackGate(defender: GateDefender, checks: AttackGateChecks): AttackGate {
-	const checksId = ++nextHandle;
-	gateChecks.set(checksId, checks);
-	try {
+	return gateChecks.with(checks, (checksId) => {
 		return (dispatch({ kind: 'attack-gate', defender: { kind: defender.kind, buffs: { ...defender.buffs }, pylonActive: defender.pylonActive, dmSupercharged: defender.dmSupercharged }, checksId }) as { type: 'attack-gate-result'; gate: AttackGate }).gate;
-	} finally {
-		gateChecks.delete(checksId);
-	}
+	});
 }
 
 /** Route the hero-execute decision (`simulation/attackGates.ts` `executeDecision`) through the shared runtime - the T60 migration's eleventh command type. */
@@ -452,13 +417,9 @@ export function runAttackFlags(inputs: AttackFlagInputs): AttackFlags {
 
 /** Route the hero's ordered talent damage bonuses (`simulation/attackTalentBonuses.ts`) through the shared runtime - the T60 migration's thirteenth command type. The random source stays behind a numeric handle. */
 export function runTalentBonuses(damage: number, state: AttackTalentState, random: SimulationRandom): AttackTalentResolution {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'talent-bonuses', damage, state: { ...state }, randomId }) as { type: 'talent-bonuses-result'; resolution: AttackTalentResolution }).resolution;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the pre-armor damage chain (`simulation/attackModifiers.ts`: charm/spectator zeroing, weapon augment, Weapon Recharging, Ring of Force) through the shared runtime - the T60 migration's fourteenth command type. */
@@ -468,35 +429,23 @@ export function runDamageModifiers(damage: number, state: AttackModifierState): 
 
 /** Route the Polarized / Sacrificial / Displacing proc rolls (`simulation/attackWeaponAffixes.ts`) through the shared runtime - the T60 migration's fifteenth command type. The random source stays behind a numeric handle. */
 export function runWeaponAffixes(damage: number, state: WeaponAffixState, random: SimulationRandom): WeaponAffixResolution {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'weapon-affixes', damage, state: { ...state }, randomId }) as { type: 'weapon-affixes-result'; resolution: WeaponAffixResolution }).resolution;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the defender-glyph decisions (`simulation/attackGlyphs.ts`: Stone's cut, Displacement's roll) through the shared runtime - the T60 migration's sixteenth command type. The random source stays behind a numeric handle. */
 export function runGlyphDecision(inputs: DefenderGlyphInputs, random: SimulationRandom): DefenderGlyphDecision {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'glyph-decision', inputs: { ...inputs }, randomId }) as { type: 'glyph-decision-result'; decision: DefenderGlyphDecision }).decision;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the Skeleton-ward and ShieldOfLight cuts (`simulation/attackDefenseCuts.ts`) through the shared runtime - the T60 migration's seventeenth command type. The random source stays behind a numeric handle. */
 export function runDefenseCuts(inputs: DefenseCutInputs, random: SimulationRandom): number {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'defense-cuts', inputs: { ...inputs }, randomId }) as { type: 'defense-cuts-result'; damage: number }).damage;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route one natural-regeneration tick (`simulation/regeneration.ts` `naturalRegenerationTurn`: the heal and the `LockedFloor` clock) through the shared runtime - the T60 migration's eighteenth command type. */
@@ -506,13 +455,9 @@ export function runNaturalRegeneration(inputs: NaturalRegenerationInput): Natura
 
 /** Route where a thrown item lands (`items/dropThrow.ts` `throwLanding`) through the shared runtime - the T60 migration's nineteenth command type. The two level predicates stay behind a numeric handle. */
 export function runThrowLanding(path: readonly Cell[], world: ThrowLandingWorld): Cell {
-	const worldId = ++nextHandle;
-	landingWorlds.set(worldId, world);
-	try {
+	return landingWorlds.with(world, (worldId) => {
 		return (dispatch({ kind: 'throw-landing', path: path.map((c) => ({ x: c.x, y: c.y })), worldId }) as { type: 'throw-landing-result'; cell: Cell }).cell;
-	} finally {
-		landingWorlds.delete(worldId);
-	}
+	});
 }
 
 /** Route applying (`reignite = false`) or keep-max reigniting a buff (`simulation/buffs.ts`) through the shared runtime - the T60 migration's twentieth command type. */
@@ -523,14 +468,10 @@ export function runBuffApply(buffs: BuffState, id: BuffId, duration: number | un
 
 /** Route one buff clock tick (`simulation/buffs.ts` `advanceBuffs`: DoT rolls, expiry) through the shared runtime - the twenty-first command type. The random source stays behind a numeric handle; `Bleeding.act()`'s own tick comes back as `bleedTick` instead of through a callback. */
 export function runBuffTick(buffs: BuffState, random: SimulationRandom, scalingDepth: number, poisonResistant: boolean): { buffs: BuffState; damage: number; bleedTick: number | null } {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		const r = dispatch({ kind: 'buff-tick', buffs: { ...buffs }, scalingDepth, poisonResistant, randomId }) as { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
 		return { buffs: r.buffs, damage: r.damage, bleedTick: r.bleedTick };
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the boss soak pools (`simulation/attackSoaks.ts` `soakPools`: DKBarrier, statue block, DM-300 barrier) through the shared runtime - the T60 migration's twenty-second command type. */
@@ -560,68 +501,44 @@ export function runPostCurveAbsorbs(inputs: PostCurveInputs): PostCurveResult {
 
 /** Route Repulsion's proc roll and push power (`simulation/attackGlyphs.ts` `repulsionDecision`) through the shared runtime - the T60 migration's twenty-seventh command type. The random source stays behind a numeric handle. */
 export function runRepulsionDecision(level: number, procMultiplier: number, random: SimulationRandom): RepulsionDecision {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'repulsion-decision', level, procMultiplier, randomId }) as { type: 'repulsion-decision-result'; decision: RepulsionDecision }).decision;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the chasm landing's damage and bleed (`simulation/chasmJump.ts` `heroFallLanding`) through the shared runtime - the T60 migration's twenty-eighth command type. The random source stays behind a numeric handle. */
 export function runFallLanding(hp: number, maxHp: number, random: SimulationRandom): FallLanding {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'fall-landing', hp, maxHp, randomId }) as { type: 'fall-landing-result'; landing: FallLanding }).landing;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the poison/worn dart trap's hit damage (`simulation/trapDamage.ts` `dartTrapDamage`) through the shared runtime - the T60 migration's twenty-ninth command type. The random source stays behind a numeric handle. */
 export function runDartTrapDamage(armor: readonly [number, number], random: SimulationRandom): number {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'dart-trap-damage', armor: [armor[0], armor[1]], randomId }) as { type: 'dart-trap-damage-result'; damage: number }).damage;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route the hero's Tenacity-to-Viscosity scaling chain (`simulation/heroMitigation.ts`) through the shared runtime - the T60 migration's thirtieth command type. The random source stays behind a numeric handle. */
 export function runHeroMitigation(inputs: HeroMitigationInputs, random: SimulationRandom): HeroMitigation {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'hero-mitigation', inputs: { ...inputs, doomTarget: { ...inputs.doomTarget, buffs: { ...inputs.doomTarget.buffs } }, antiMagic: inputs.antiMagic ? { ...inputs.antiMagic } : null }, randomId }) as { type: 'hero-mitigation-result'; result: HeroMitigation }).result;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route a single-draw `attack()` proc roll (`simulation/attackProcRolls.ts`: Friendly, Corrupting, Grim, Lethal Momentum) through the shared runtime - the T60 migration's thirty-first command type. The random source stays behind a numeric handle. */
 export function runProcRoll(inputs: ProcRollInputs, random: SimulationRandom): boolean {
-	const randomId = ++nextHandle;
-	randomSources.set(randomId, random);
-	try {
+	return randomSources.with(random, (randomId) => {
 		return (dispatch({ kind: 'proc-roll', inputs: { ...inputs }, randomId }) as { type: 'proc-roll-result'; proc: boolean }).proc;
-	} finally {
-		randomSources.delete(randomId);
-	}
+	});
 }
 
 /** Route one cell of a straight shove (`simulation/shove.ts` `shoveStep`: Crossbow knockback, Spear/Glaive spike, Repulsion) through the shared runtime - the T60 migration's thirty-second command type. The enterable-cell predicate stays behind a numeric handle. */
 export function runShoveStep(from: Cell, dx: number, dy: number, canStep: (x: number, y: number) => boolean): Cell | null {
-	const worldId = ++nextHandle;
-	shoveWorlds.set(worldId, { canStep });
-	try {
+	return shoveWorlds.with({ canStep }, (worldId) => {
 		return (dispatch({ kind: 'shove-step', from: { x: from.x, y: from.y }, dx, dy, worldId }) as { type: 'shove-step-result'; cell: Cell | null }).cell;
-	} finally {
-		shoveWorlds.delete(worldId);
-	}
+	});
 }
 
 /** Route `Charm.recover()` (`simulation/charmRecover.ts`) through the shared runtime - the T60 migration's thirty-third command type. */
@@ -634,4 +551,3 @@ export function runOnHitDamage(inputs: OnHitDamageInputs): number {
 	const copy = inputs.rule === 'mirrorHoly' ? { ...inputs, target: { ...inputs.target, buffs: { ...inputs.target.buffs } } } : { ...inputs, target: { ...inputs.target } };
 	return (dispatch({ kind: 'on-hit-damage', inputs: copy }) as { type: 'on-hit-damage-result'; damage: number }).damage;
 }
-
