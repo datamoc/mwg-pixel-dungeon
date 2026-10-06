@@ -2,7 +2,7 @@ import type { DungeonScene } from '../dungeonScene';
 import { examineCell } from '../../ui/cellObjects';
 import { Camera, Input, Projectile, Random, Roguelike, TintedSprite, Window, WindowStack } from 'mwg';
 import { dispatchHeroAction } from '../../adapters/heroActions';
-import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, type MissileFlightArt } from '../../items/missiles';
+import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, crossbowDartRange, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, type MissileFlightArt } from '../../items/missiles';
 import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, isBagId, ownsBag } from '../../items/bags';
 import { MOVES } from '../../simulation/heroActions';
 import { bowAugmentDelayFactor } from '../../simulation/sniperMark';
@@ -678,10 +678,11 @@ export const turnLoopAimingMethods = {
 			//with an armed shot deals +4+bow level on both ends (tipped darts are
 			//excluded - `!(this instanceof TippedDart)` - and the bow level is the
 			//crossbow's own). Tipped-ness here is the seed the pile was tipped with.
-			if (this.chargedShotArmed && this.weaponMeleeKey() === 'crossbow' && this.ammoTippedSeed === undefined) {
-				const chargedBonus = 4 + this.degradedLevel(this.weaponLevel);
-				thrownDamage[0] += chargedBonus;
-				thrownDamage[1] += chargedBonus;
+			//R125 2026-10-06: `Dart.min()`/`max()` themselves switch to the Crossbow's `dartMin`/`dartMax` while one is wielded -
+			//before this, only the charged-shot bonus was applied on top of the plain dart range (see `crossbowDartRange`).
+			if ((thrownSourceClass === 'Dart' || thrownSourceClass === 'TippedDart') && this.weaponMeleeKey() === 'crossbow') {
+				[thrownDamage[0], thrownDamage[1]] = crossbowDartRange(this.degradedLevel(this.weaponLevel), thrownLevel + sharpshooting,
+					this.chargedShotArmed === true && this.ammoTippedSeed === undefined);
 			}
 			//rolls to hit exactly like a melee swing (SPD's MissileWeapon shares Weapon's
 			//accuracy machinery) - only the damage range and the range itself differ.

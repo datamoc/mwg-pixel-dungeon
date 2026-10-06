@@ -54,6 +54,17 @@ export function missileDamageRange(sourceClass: string, level: number): [number,
 	];
 }
 
+/**
+ * `Dart.min()`/`max()` while a `Crossbow` is wielded (v3.3.8, `Dart.updateCrossbow()` + `Crossbow.dartMin/dartMax`): the dart's
+ * damage is `4 + bowLvl + lvl` to `12 + 3*bowLvl + 2*lvl` instead of the plain `1 + lvl` to `2 + 2*lvl`, where `lvl` is the dart's
+ * level (already including the Sharpshooting bonus) and `bowLvl` the crossbow's `buffedLvl()`. An armed `Crossbow.ChargedShot` adds
+ * `4 + bowLvl` to both ends of an untipped dart (`!(this instanceof TippedDart)`).
+ */
+export function crossbowDartRange(bowLevel: number, dartLevel: number, chargedUntipped: boolean): [number, number] {
+	const charged = chargedUntipped ? 4 + bowLevel : 0;
+	return [4 + bowLevel + dartLevel + charged, 12 + 3 * bowLevel + 2 * dartLevel + charged];
+}
+
 /** `MissileWeapon.baseUses` (tag `v3.3.8`): durability uses before Java's `1.5^level` scaling.
  * Sourced from the authored table (`missiles.mwl`), where Java's own field defaults to 8 and each
  * class overrides it - so the wielded class, not the hero class, is what decides this. */

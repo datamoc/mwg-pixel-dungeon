@@ -120,6 +120,17 @@ export function staffCurseChargePool(pool: Actors.Charges): Actors.Charges {
 	return Actors.Charges.fromJSON({ max, regenRate: 1 }, { current: Math.min(saved.current + 1, max), progress: saved.progress });
 }
 
+/**
+ * `WandOfRegrowth.chargeLimit(heroLvl, wndLvl)` (v3.3.8): the charges the wand can spend before it stops producing plants -
+ * unlimited from wand level 10. Java writes `1f + (wndLvl/(50 - 5*wndLvl))` with an INTEGER division (0 below level 9, 1 at 9);
+ * the comment above it lists the intended fractional per-level figures (3.1/4.2/5.5/...), so this port does the intended
+ * float division (fidelity policy: no Java bug reproduced; stated in the R125 `degradation` coverage row).
+ */
+export function regrowthChargeLimit(heroLevel: number, wandLevel: number): number {
+	if (wandLevel >= 10) return Number.MAX_SAFE_INTEGER;
+	return Math.round(20 + heroLevel * (2 + wandLevel) * (1 + wandLevel / (50 - 5 * wandLevel)));
+}
+
 /** `Wand.chargesPerCast()`; only Regrowth and Fireblast scale cost with current charges. */
 export function wandChargesPerCast(type: WandType, currentCharges: number): number {
 	const rule = MWL_WAND_CHARGE_RULES[type] ?? MWL_WAND_CHARGE_RULES.default;
