@@ -213,6 +213,66 @@ export function verifyCharState(require, check) {
 		assert.equal(Char.isMob({ isAlly: true, isNPC: true }), false);
 		assert.equal(Char.isMob({ isHero: false }), true);
 	});
+
+	check('R128w-ah rules share the Char gates, tables and ruler', () => {
+		const wand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
+		assert.ok(/targetIsAlly: !Char\.isFoe\(target\),/.test(wand), 'wand flag shares !isFoe');
+		assert.ok(/if \(gravity\.positiveOnly && !Char\.isFoe\(ch\)\) continue;/.test(wand), 'gravity skip shares !isFoe');
+		assert.ok(/\(!harmsAllies && !Char\.isFoe\(victim\)\)/.test(wand), 'harmsAllies gate shares !isFoe');
+		assert.ok((wand.match(/positiveOnly && victim != null && !Char\.isFoe\(victim\)/g) || []).length === 2, 'nullable skips share null-safe !isFoe');
+		assert.ok(!/victim\?\.isHero/.test(wand), 'no optional-chained pair left in wand');
+		const dart = readFileSync(new URL('../src/scenes/dungeon/hero/tippedDartEffects.ts', import.meta.url), 'utf8');
+		assert.ok(/const sameSide = !Char\.isFoe\(other\);/.test(dart), 'charged-shot side shares !isFoe');
+		assert.ok(/Char\.isFoe\(other\) \|\| other\.isHero === true/.test(dart), 'sungrass spare shares isFoe');
+		assert.ok(/if \(!Char\.isFoe\(target\)\) addBuff\(target, 'adrenalineSurge', 10\);/.test(dart), 'adrenaline split shares !isFoe');
+		assert.ok(/Char\.removeNegativeBuffs\(target\.buffs\);/.test(dart), 'dart cleanse shares the Char remove');
+		const aiming = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
+		assert.ok(/targetIsAlly: !Char\.isFoe\(victim\),/.test(aiming), 'aiming flag shares !isFoe');
+		assert.ok(/if \(!Char\.isFoe\(hit\) && !Char\.isFoe\(attacker\)\) continue;/.test(aiming), 'chain skip shares !isFoe');
+		const duel = readFileSync(new URL('../src/scenes/dungeon/hero/armorAbilityUse.ts', import.meta.url), 'utf8');
+		assert.ok(/const selfSide = !Char\.isFoe\(self\);/.test(duel), 'duel side shares !isFoe');
+		assert.ok(/\(!Char\.isFoe\(other\)\) === selfSide/.test(duel), 'duel mirror shares !isFoe');
+		const pitfall = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
+		assert.ok(/!\(spareAllies && !Char\.isFoe\(target\)\)/.test(pitfall), 'pitfall spare shares !isFoe');
+		const census = readFileSync(new URL('../src/scenes/dungeon/levelExplorePercent.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(!Char\.isFoe\(creature\) \|\| creature\.hp <= 0\) continue;/.test(census), 'explore census shares !isFoe');
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(/victim\.hp > 0 && !Char\.isFoe\(victim\)\) \{/.test(ai), 'ripper pounce shares !isFoe');
+		assert.ok(/const order: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/.test(ai), 'necro order shares the Char table');
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.ok((traps.match(/if \(!Char\.isMob\(mob\) \|\| mob\.hp <= 0\) continue;/g) || []).length === 2, 'alarm+guardian share isMob');
+		assert.ok(/const ring8: ReadonlyArray<readonly \[number, number\]> = CIRCLE8;/.test(traps), 'teleport ring shares CIRCLE8');
+		const hazards2 = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.ok(/const around: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/.test(hazards2), 'crystal sweep shares the Char table');
+		assert.ok(/const neighbours: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/.test(hazards2), 'beacon sweep shares the Char table');
+		const stones = readFileSync(new URL('../src/items/stones.ts', import.meta.url), 'utf8');
+		assert.ok(/for \(const \[dx, dy\] of NEIGHBOURS8\) \{/.test(stones), 'blink flood shares the Char table');
+		const king = readFileSync(new URL('../src/scenes/dungeon/bosses/bossLogic.ts', import.meta.url), 'utf8');
+		assert.ok((king.match(/const offsets: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/g) || []).length === 2, 'entrance offsets share the Char table');
+		const siren = readFileSync(new URL('../src/scenes/dungeon/sirensSong.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.removeNegativeBuffs\(mob\.buffs\);/.test(siren), 'enthrall cleanse shares the Char remove');
+		const talisman = readFileSync(new URL('../src/items/talisman.ts', import.meta.url), 'utf8');
+		assert.ok(/\(Char\.isMob\(occupant\) \|\| occupant\.isAlly\)/.test(talisman), 'scry awareness shares isMob');
+		assert.ok(/if \(Char\.isMob\(occupant\)\) ctx\.artifactProc/.test(talisman), 'scry proc shares isMob');
+		const bone = readFileSync(new URL('../src/simulation/skeletonExplosion.ts', import.meta.url), 'utf8');
+		assert.ok(/export const SKELETON_BONE_NEIGHBOURS = NEIGHBOURS8;/.test(bone), 'bone ring aliases the Char table');
+		const blink = readFileSync(new URL('../src/simulation/succubusBlink.ts', import.meta.url), 'utf8');
+		assert.ok(/SUCCUBUS_NEIGHBOURS8: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/.test(blink), 'blink ring aliases the Char table');
+		const rockfall = readFileSync(new URL('../src/simulation/dm300Boss.ts', import.meta.url), 'utf8');
+		assert.ok(/const offsets: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/.test(rockfall), 'rockfall shares the Char table');
+		const yog = readFileSync(new URL('../src/simulation/yogBoss.ts', import.meta.url), 'utf8');
+		assert.ok(/YOG_SPAWN_SWEEP: ReadonlyArray<readonly \[number, number\]> = NEIGHBOURS8;/.test(yog), 'spawn sweep shares the Char table');
+		const tengu = readFileSync(new URL('../src/simulation/tenguBeam.ts', import.meta.url), 'utf8');
+		assert.ok(/const circle: ReadonlyArray<readonly \[number, number\]> = CIRCLE8;/.test(tengu), 'cone ring shares CIRCLE8');
+		const pour = readFileSync(new URL('../src/simulation/pourAuras.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(\{ x: dx, y: dy \}, \{ x: 0, y: 0 \}\)/.test(pour), 'lotus range shares the Char ruler');
+		const vault = readFileSync(new URL('../src/spdLevelGen/rooms/special/crystalVaultRoom.ts', import.meta.url), 'utf8');
+		assert.ok(/SpdRandom\.int\(CIRCLE8\.length\)/.test(vault), 'vault ring shares CIRCLE8');
+		const bestiary = readFileSync(new URL('../src/ui/cellObjects.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.isMob\(object\.mob\)/.test(bestiary), 'bestiary gate shares isMob');
+		const halls = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.trueDistance\(ch, \{ x, y \}\)/.test(halls), 'disintegration range shares the Char ruler');
+	});
 }
 
 // Self-run: `node tools/verifyCharState.mjs` transpiles the scene-free core into a temp tree
