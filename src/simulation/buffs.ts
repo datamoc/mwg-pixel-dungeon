@@ -23,7 +23,7 @@ import { Char } from './charState';
  * `thrownUseTracker` is the matching `ShardOfOblivion.ThrownUseTracker` flag (same tag): the scene
  * writes the same 50-turn `DURATION` on every unidentified landed throw.
  */
-export type BuffId = 'bless' | 'hex' | 'daze' | 'vertigo' | 'combo' | 'monkEnergy' | 'chill' | 'frost' | 'drowsy' | 'magicalSleep' | 'fury' | 'berserk' | 'momentum' | 'weakness' | 'vulnerable' | 'doom' | 'burning' | 'poison' | 'bleeding' | 'cripple' | 'paralysis' | 'roots' | 'levitation' | 'featherFall' | 'invisibility' | 'timeStasis' | 'cloak' | 'focus' | 'recharging' | 'scrollEmpower' | 'artifactRecharge' | 'wellFed' | 'frostImbue' | 'fireImbue' | 'toxicImbue' | 'blobImmunity' | 'adrenalineSurge' | 'mindvision' | 'terror' | 'amok' | 'aggression' | 'awareness' | 'haste' | 'stamina' | 'magicalSight' | 'foresight' | 'magicImmune' | 'challengeArena' | 'dread' | 'degrade' | 'ooze' | 'charm' | 'lethalHasteCooldown' | 'wayward' | 'blindness' | 'feintConfusion' | 'counterAbility' | 'light' | 'invulnerability' | 'hazardAssist' | 'spectatorFreeze' | 'duelParticipant' | 'eliminationMatch' | 'luckyTracker' | 'soulmark' | 'prismaticGuard' | 'illuminated' | 'wasIlluminated' | 'holyWeapon' | 'holyWard' | 'powerOfMany' | 'satiatedSpells' | 'shieldOfLight' | 'divineSense' | 'recallUsed' | 'sunrayUsed' | 'sunrayRecent' | 'cleanseImmunity' | 'lanceCooldown' | 'heroDisguise' | 'auraProtection' | 'smiteTracker' | 'guidingPriestCooldown' | 'searingLightCooldown' | 'lightWallActive' | 'lockedFloor' | 'rejuvenatingStepsCooldown' | 'rejuvenatingStepsFurrow' | 'burningActed' | 'oozeActed' | 'beamingRayBoost' | 'wandUseTracker' | 'thrownUseTracker';
+export type BuffId = 'bless' | 'hex' | 'daze' | 'vertigo' | 'combo' | 'monkEnergy' | 'chill' | 'frost' | 'drowsy' | 'magicalSleep' | 'fury' | 'berserk' | 'momentum' | 'weakness' | 'vulnerable' | 'doom' | 'burning' | 'poison' | 'bleeding' | 'cripple' | 'paralysis' | 'roots' | 'levitation' | 'featherFall' | 'invisibility' | 'timeStasis' | 'hourglassStasis' | 'cloak' | 'focus' | 'recharging' | 'scrollEmpower' | 'physicalEmpower' | 'artifactRecharge' | 'wellFed' | 'frostImbue' | 'fireImbue' | 'toxicImbue' | 'blobImmunity' | 'adrenalineSurge' | 'mindvision' | 'terror' | 'amok' | 'aggression' | 'awareness' | 'haste' | 'stamina' | 'magicalSight' | 'foresight' | 'magicImmune' | 'challengeArena' | 'dread' | 'degrade' | 'ooze' | 'charm' | 'lethalHasteCooldown' | 'wayward' | 'blindness' | 'feintConfusion' | 'counterAbility' | 'light' | 'invulnerability' | 'hazardAssist' | 'spectatorFreeze' | 'duelParticipant' | 'eliminationMatch' | 'luckyTracker' | 'soulmark' | 'prismaticGuard' | 'illuminated' | 'wasIlluminated' | 'holyWeapon' | 'holyWard' | 'powerOfMany' | 'satiatedSpells' | 'shieldOfLight' | 'divineSense' | 'recallUsed' | 'sunrayUsed' | 'sunrayRecent' | 'cleanseImmunity' | 'lanceCooldown' | 'heroDisguise' | 'auraProtection' | 'smiteTracker' | 'guidingPriestCooldown' | 'searingLightCooldown' | 'lightWallActive' | 'lockedFloor' | 'rejuvenatingStepsCooldown' | 'rejuvenatingStepsFurrow' | 'burningActed' | 'oozeActed' | 'beamingRayBoost' | 'wandUseTracker' | 'thrownUseTracker';
 /** The duration catalogue is authored in MWL and emitted as an isolated simulation module. */
 export const BUFF_DURATION: Record<BuffId, number> = (() => {
 	const values = { ...BUFF_DURATION_DATA } as Record<string, number>;
@@ -215,8 +215,9 @@ export const NEGATIVE_BUFFS: ReadonlySet<BuffId> = Char.negativeBuffs;
 
 /** `Hero.add(Buff)` rejects every negative-type buff during either TimeStasis source
  * (`Hero.java:2080-84`, tag `v3.3.8`). The kind gate is `Char.isMob`, the kind list
- * `Char.negativeBuffs` (shared with the monster wake rule); the scene currently
- * represents Petrify's TimeStasis on the hero. */
+ * `Char.negativeBuffs` (shared with the monster wake rule); the scene represents
+ * Petrify's `TimeStasis` and the Hourglass's own nested `timeStasis` class (R123) as
+ * the `timeStasis`/`hourglassStasis` hero timers - either one attached blocks. */
 export function heroTimeStasisBlocksNegativeBuff(
 	isHero: boolean | undefined,
 	hasTimeStasis: boolean,

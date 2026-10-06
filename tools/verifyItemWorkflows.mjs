@@ -2413,7 +2413,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		{
 			bless: 30, hex: 30, daze: 5, blindness: 10, monkEnergy: 9999, combo: 5, vertigo: 10, chill: 10, frost: 10, drowsy: 5, magicalSleep: 0, fury: 9999,
 			berserk: 9999, doom: 9999, weakness: 20, vulnerable: 20, burning: 8, poison: 6, bleeding: 0, cripple: 10,
-			paralysis: 3, roots: 3, levitation: 20, featherFall: 50, invisibility: 20, cloak: 9999, timeStasis: 100,
+			paralysis: 3, roots: 3, levitation: 20, featherFall: 50, invisibility: 20, cloak: 9999, timeStasis: 100, hourglassStasis: 10,
 			focus: 9999, recharging: 30, artifactRecharge: 30, wellFed: 450, frostImbue: 15, fireImbue: 15, toxicImbue: 15, blobImmunity: 10, adrenalineSurge: 200, mindvision: 20,
 			terror: 20, amok: 5, aggression: 20, awareness: 2, haste: 20, stamina: 100, magicalSight: 50, foresight: 400, magicImmune: 20, challengeArena: 100, dread: 20, degrade: 30, ooze: 20,
 		wayward: 10, soulmark: 10, charm: 10, lethalHasteCooldown: 100, light: 250, invulnerability: 3,

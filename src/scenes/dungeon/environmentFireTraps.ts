@@ -1,5 +1,5 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
-import { runDartTrapDamage } from '../../adapters/gameSimulation';
+import { runDartTrapDamage, runTrapTrigger } from '../../adapters/gameSimulation';
 import { grippingTrapBleed, trapHitDamage } from '../../simulation/trapDamage';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
@@ -1544,24 +1544,32 @@ export const environmentFireTrapsMethods = {
 	},
 
 	triggerTrapAt(this: DungeonScene, x: number, y: number): void {
-		// Char.flying is Levitation in SPD. It prevents pressure/ground traps from
-		// activating; none of the small set of traps modelled by this port are magical
-		// airborne effects, so they are all safely bypassed here.
-		if (this.hero.buffs['levitation']) return;
-		//Java's `Level.pressCell` only fires a registered trap (`traps.get(cell)`,
-		//tag `v3.3.8`) - stepping on a trapless cell does nothing. Without this
-		//guard the `?? 'poisonDart'` fallback below fired a phantom poison dart on
-		//EVERY hero step (found by the T52 bot dying to trapless darts, 2026-09-26).
-		if (!this.trapKinds.has(this.level.index(x, y))) return;
-		if (this.spentTrapCells.has(this.level.index(x, y))) return;
-		//Java hard press fires a revealed trap too (Trap.trigger() runs regardless of
-		//reveal state, tag `v3.3.8`) - only the reveal itself needs the secret check.
-		if (this.secrets.isSecret(x, y)) this.secrets.discover(x, y);
-		const kind = this.trapKinds.get(this.level.index(x, y)) ?? 'poisonDart';
-		//Trap.trigger() marks disarmedByActivation before activate() (Trap.java, tag v3.3.8).
-		//Set this first so a teleport trap landing on another active trap cannot recursively
-		//re-trigger the same cell before its activation returns.
-		if (kind !== 'gateway') this.spentTrapCells.add(this.level.index(x, y));
+		//`Level.pressCell` only fires a registered trap (`traps.get(cell)`, tag `v3.3.8`) -
+		//stepping on a trapless cell does nothing (without the registered guard the
+		//`?? 'poisonDart'` fallback below fired a phantom poison dart on EVERY hero step,
+		//found by the T52 bot dying to trapless darts, 2026-09-26). Char.flying is
+		//Levitation in SPD: it prevents pressure/ground traps from activating, and none
+		//of the traps modelled by this port are magical airborne effects, so levitation
+		//bypasses them all. The whole gate runs as the pure `trap-trigger` rule (R124);
+		//the cue, reveal, spent mark and Bestiary count below stay scene-side effects.
+		const cell = this.level.index(x, y);
+		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
+		const plan = runTrapTrigger({
+			levitating: this.hero.buffs['levitation'] !== undefined,
+			registered: this.trapKinds.has(cell),
+			spent: this.spentTrapCells.has(cell),
+			secret: this.secrets.isSecret(x, y),
+			kind,
+		});
+		if (!plan.fire) return;
+		//Java hard press fires a revealed trap too (`Trap.trigger()` runs regardless of
+		//reveal state) - only the reveal itself needs the secret check.
+		if (plan.revealSecret) this.secrets.discover(x, y);
+		//`Trap.trigger()` marks disarmedByActivation before `activate()` - set first so a
+		//teleport trap landing on another active trap cannot recursively re-trigger the
+		//same cell before its activation returns. The gateway trap never marks (its cell
+		//stays live for the return trip).
+		if (plan.markSpent) this.spentTrapCells.add(cell);
 		this.featuresMap?.setLayerData('features', this.featureFrames());
 		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
 		//before `activate()`; none of the three trigger seams did.

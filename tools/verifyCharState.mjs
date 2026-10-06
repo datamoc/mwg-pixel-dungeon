@@ -128,7 +128,7 @@ export function verifyCharState(require, check) {
 			assert.equal(Char.isNegativeBuff(id), true, `${id} is negative`);
 			assert.ok(Char.negativeBuffs.has(id), `${id} in the canonical set`);
 		}
-		for (const id of ['bless', 'timeStasis', 'invisibility', 'wellFed', 'haste']) {
+		for (const id of ['bless', 'timeStasis', 'hourglassStasis', 'invisibility', 'wellFed', 'haste']) {
 			assert.equal(Char.isNegativeBuff(id), false, `${id} is not negative`);
 		}
 		const buffs = readFileSync(new URL('../src/simulation/buffs.ts', import.meta.url), 'utf8');

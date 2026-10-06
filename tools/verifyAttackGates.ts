@@ -8,6 +8,7 @@ import { defenderGlyphDecision, repulsionDecision } from '../src/simulation/atta
 import { defenseCuts } from '../src/simulation/attackDefenseCuts';
 import { heroFallLanding } from '../src/simulation/chasmJump';
 import { dartTrapDamage } from '../src/simulation/trapDamage';
+import { planTrapTrigger } from '../src/simulation/trapTrigger';
 import { heroMitigation } from '../src/simulation/heroMitigation';
 import { procChance, procRoll } from '../src/simulation/attackProcRolls';
 import { shoveStep } from '../src/simulation/shove';
@@ -174,6 +175,29 @@ check('flashingTrapBleed: 4 + depth/2 minus half the armor roll, floored at zero
 check('Trap.trigger() TRAP cue: all three trigger seams (hero, mob, unattended) play it when the trap cell is in the hero FOV', (() => { const src = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8'); return (src.match(/this\.fov\.isVisible\([^)]*\)\) runState\.audio\.cue\('trap', 0\.7\)/g) ?? []).length === 3; })());
 
 check('Metamorphosed ShieldOfLight: a non-Cleric hero cuts 1 damage from its current target on a Random.Int(6) < 1 + rank roll', (() => { const src = readFileSync('src/scenes/dungeon/attackSeams.ts', 'utf8'); return src.includes("this.talentRank('shield_of_light') > 0 && this.censerTarget === attacker") && src.includes("Random.int(0, 6) < 1 + this.talentRank('shield_of_light')"); })());
+
+check('planTrapTrigger: levitation, trapless and spent presses never fire; secrets reveal only on a firing press; only the gateway skips the spent mark', (() => {
+	const live = { levitating: false, registered: true, spent: false, secret: false, kind: 'poisonDart' };
+	const full = planTrapTrigger(live);
+	const air = planTrapTrigger({ ...live, levitating: true });
+	const bare = planTrapTrigger({ ...live, registered: false });
+	const used = planTrapTrigger({ ...live, spent: true });
+	const hid = planTrapTrigger({ ...live, secret: true });
+	const gate = planTrapTrigger({ ...live, kind: 'gateway' });
+	return full.fire && full.markSpent && !full.revealSecret
+		&& !air.fire && !bare.fire && !used.fire
+		&& hid.fire && hid.revealSecret && hid.markSpent
+		&& gate.fire && !gate.markSpent;
+})());
+check('the pressCell trigger gate is dispatched through the shared runtime and the seam keeps no inline guard', (() => {
+	const s = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8');
+	const a = readFileSync('src/adapters/gameSimulation.ts', 'utf8');
+	const body = /triggerTrapAt\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?)\n\t\},/.exec(s)?.[1] ?? '';
+	return /runTrapTrigger\(\{/.test(body) && /kind: 'trap-trigger'/.test(a)
+		&& !/if \(this\.hero\.buffs\['levitation'\]\) return;/.test(body)
+		&& !/if \(!this\.trapKinds\.has\(/.test(body)
+		&& !/if \(this\.spentTrapCells\.has\(/.test(body);
+})());
 
 if (failed > 0) { console.log(`verifyAttackGates: ${failed} FAILED`); process.exit(1); }
 console.log('verifyAttackGates: OK');

@@ -93,6 +93,15 @@ export function armorAbilitiesFor(classId: ClassId): string[] {
 }
 
 /** Whether an ability is implemented well enough to be offered. */
+/** Every authored ability for one class in the same order, ported or not: the hero-info
+ * abilities tab (`WndHeroInfo.ArmorAbilityInfoTab`, R041) lists Java's full set as
+ * read-only info, like Java, while offering stays on the ported subset above. */
+export function allArmorAbilitiesFor(classId: ClassId): string[] {
+	return [...DEFINITIONS.values()]
+		.filter((def) => def.classId === classId)
+		.map((def) => def.id);
+}
+
 export function armorAbilityIsPorted(id: string): boolean {
 	return PORTED_ARMOR_ABILITIES.has(id);
 }

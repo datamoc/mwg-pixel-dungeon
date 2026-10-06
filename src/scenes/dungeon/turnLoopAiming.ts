@@ -1545,7 +1545,7 @@ export const turnLoopAimingMethods = {
 			//run the one actor tick that the existing scene model assigns to that action.
 			//`TimeStasis` suppresses Hunger.act() while the petrified Hero is frozen; its
 			//dedicated timer also participates in the hero action lock in dungeonScene.ts.
-			advanceHunger: (cost = 1) => { if (this.hero.buffs['timeStasis'] === undefined) for (let tick = 0; tick < cost; tick++) this.hungerStep(); },
+			advanceHunger: (cost = 1) => { if (this.hero.buffs['timeStasis'] === undefined && this.hero.buffs['hourglassStasis'] === undefined) for (let tick = 0; tick < cost; tick++) this.hungerStep(); },
 			tickRegeneration: () => this.tickNaturalRegeneration(turnCost),
 			// Recharging's Java Charger contribution is an additional recharge tick while the
 			// 30-second flavour buff is active; Charges.advance() is this port's tick primitive.

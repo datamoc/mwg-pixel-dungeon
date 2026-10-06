@@ -105,6 +105,14 @@
             duration: 100,
           },
           {
+            //`TimekeepersHourglass.timeStasis` (`TimekeepersHourglass.java`, tag v3.3.8) has no fixed
+            //duration: entry spends `5*min(charge, 2)` buff turns, set explicitly at apply time.
+            //This default is that spend's ceiling (5*2), used only when no duration is passed.
+            tag: "row",
+            buff: "hourglassStasis",
+            duration: 10,
+          },
+          {
             tag: "row",
             buff: "fury",
             duration: 9999,

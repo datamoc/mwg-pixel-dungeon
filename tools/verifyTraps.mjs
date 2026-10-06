@@ -47,17 +47,20 @@ export function verifyTraps(require, check) {
 		const source = readSceneSource();
 		const start = source.indexOf('triggerTrapAt(this: DungeonScene, x: number, y: number)');
 		assert.ok(start >= 0, 'triggerTrapAt is defined');
-		const body = source.slice(start, start + 1200);
-		const guard = body.indexOf('if (!this.trapKinds.has(this.level.index(x, y))) return;');
-		const fallback = body.indexOf('const kind = this.trapKinds.get(this.level.index(x, y))');
-		assert.ok(guard >= 0, 'triggerTrapAt returns early for cells with no registered trap');
-		assert.ok(fallback >= 0, 'the kind lookup still exists for genuinely registered traps');
-		assert.ok(guard < fallback, 'the trapless-cell guard runs before the kind fallback');
+		const body = source.slice(start, start + 4000);
+		//The registered/spent guards moved into the pure `trap-trigger` rule (R124):
+		//the seam dispatches them and returns before the kind dispatch.
+		assert.ok(body.indexOf('runTrapTrigger({') >= 0, 'triggerTrapAt dispatches the trigger gate');
+		assert.ok(body.indexOf('registered: this.trapKinds.has(cell)') >= 0, 'registration rides the dispatched inputs');
+		assert.ok(body.indexOf('if (!plan.fire) return;') >= 0, 'a non-firing plan returns before the kind dispatch');
+		assert.ok(body.indexOf('runTrapTrigger({') < body.indexOf('recordEncounter(`trap:${kind}`)'), 'the gate runs before the kind dispatch');
 	});
 	check('fired traps stay spent', () => {
 		const source = readSceneSource();
-		assert.match(source, /if \(this\.spentTrapCells\.has\(this\.level\.index\(x, y\)\)\) return;/,
-			'spent cells never re-fire');
+		assert.match(source, /spent: this\.spentTrapCells\.has\(cell\)/,
+			'spent cells reach the dispatched gate and never re-fire');
+		assert.match(source, /if \(plan\.markSpent\) this\.spentTrapCells\.add\(cell\)/,
+			'the spent mark follows the dispatched plan');
 		assert.match(source, /if \(heap && !heap\.forSale && heap\.chest === undefined && heap\.item\)[\s\S]*?const destination = this\.randomFreeCell\(\);[\s\S]*?if \(destination\) \{[\s\S]*?removeGroundItem\(heap\)[\s\S]*?spawnGroundItem\(heap\.kind, destination\.x, destination\.y, heap\.item\)[\s\S]*?cue\('teleport'/,
 			'TeleportationTrap moves only plain heaps and presents Java\'s heap relocation');
 	});
@@ -104,5 +107,19 @@ check("DisarmingTrap drops the hero's non-cursed weapon 10-20 steps away (R127)"
 			'Java disarm line');
 		assert.match(traps, /runState\.audio\.cue\('teleport', 0\.7\);[\s\S]*?spawnTrapSpecks\(scene\.effectLayer, scene\.effectBursts, x, y, 'light'\)/,
 			'TELEPORT cue plus light motes at the trap');
+	});
+	check("mob trap direct damage keeps Java's per-source armor and gates (R071)", () => {
+		//Audited 2026-10-06 against `PoisonDartTrap.java`, `GrimTrap.java` and
+		//`Bomb.explode()` (tag `v3.3.8`): every direct-damage mob branch already
+		//routes through the target's own armor/gates, so there is no missing
+		//`resist()` half here - Java's FIERY/ICY/ELECTRIC lists cover wand and
+		//elemental source classes, not trap sources. These pins lock the parity.
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.match(traps, /const damage = runDartTrapDamage\(monster\.armor, simulationRandom\);[\s\S]*?reigniteBuff\(monster, 'poison', poisonAmount\)/,
+			'the dart caller rolls drRoll itself and the poison rides the shared immunity gate (INORGANIC refuses)');
+		assert.match(traps, /if \(!monster\.magicImmune\) \{[\s\S]*?sourceClassResistHalf: monster\.boss === true,/,
+			'Grim keeps the AntiMagic zero and the BOSS half at the call site');
+		assert.match(traps, /cause: kind === 'explosive' \? 'fire' : 'trap',/,
+			'the explosive centre cell dispatches in the fire bucket, armor-subtracted like Bomb.explode');
 	});
 }

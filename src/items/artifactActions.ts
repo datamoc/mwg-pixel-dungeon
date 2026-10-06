@@ -9,6 +9,8 @@ import { cloakChargeCap } from './cloak';
 export interface ArtifactActionContext {
 	readonly bag: Actors.Inventory;
 	readonly hero: { buffs: Record<string, number>; hp: number; maxHp: number; magicImmune?: boolean };
+	/** The hero's current hunger level (`Hunger`); read for the stasis not-starving gate. */
+	readonly hunger: number;
 	timeBubbleTurns: number;
 	hourglassFreeze: boolean;
 	hourglassTurnsToCost: number;
@@ -42,6 +44,14 @@ export interface ArtifactActionContext {
 	castScrollEffect?(id: string): boolean;
 	/** `UnstableSpellbook`'s `WndOptions` between the drawn scroll and its exotic counterpart. */
 	chooseSpellbookScroll?(regularId: string, exoticId: string, onPick: (exotic: boolean) => void): void;
+	/** `TimekeepersHourglass.execute()`'s `WndOptions` between stasis and freeze. Absent in
+	 * headless contexts, which keep the previous direct-freeze behavior. */
+	chooseHourglassMode?(onPick: (stasis: boolean) => void): void;
+	/** `Hunger.satisfy(amount)`: reduces hero hunger, floored at zero. The caller applies
+	 * Java's not-starving gate. */
+	satisfyHunger?(amount: number): void;
+	/** `GameScene.flash(0x80FFFFFF)`: the screen-wide white flash both hourglass modes fire. */
+	flashWhite?(): void;
 	/** `hero.shielding()`: the barrier pool `ChaliceOfBlood`'s death-chance estimate adds to HP. */
 	heroShielding?(): number;
 	/** `ChaliceOfBlood`'s `WndOptions` (`prick_warn`/`yes`/`no`): shows the damage range and death chance, calls `onYes` on confirm. */
@@ -49,12 +59,23 @@ export interface ArtifactActionContext {
 }
 
 /** `TimekeepersHourglass.timeFreeze`: freeze automatic actors while hero actions are free. */
+/** `TimekeepersHourglass.execute()` (`TimekeepersHourglass.java`, tag `v3.3.8`): the
+ * ACTIVATE action offers stasis or freeze (`WndOptions`) when no buff is active and the
+ * hourglass holds a charge; an active freeze detaches with the `deactivate` line, and
+ * activating inside stasis does nothing. Stasis spends up to 2 charges for 5 buff turns
+ * each (the nested `timeStasis` class, distinct from the CursedWand `TimeStasis`): it
+ * dispels invisibility, satisfies hunger for the spent turns unless starving, and holds
+ * the hero invisible and paralysed on its own `hourglassStasis` timer - so a Petrify
+ * `timeStasis` running alongside keeps whichever expiry is later (R123). Both modes fire
+ * the white screen flash and the TELEPORT sample. Without the scene choice hook (headless
+ * contexts) activation keeps the previous direct-freeze behavior. */
 export function useHourglass(scene: ArtifactActionContext, instanceId?: string): void {
 	const hourglass = scene.bag.find('hourglass', instanceId) as (typeof scene.bag.items[number] & { charges?: number }) | undefined;
 	if (!hourglass || hourglass.cursed) {
 		scene.say(t('port.log.cursedhourglass'), 'negative');
 		return;
 	}
+	if (scene.hero.buffs['hourglassStasis'] !== undefined) return;
 	if (scene.timeBubbleTurns > 0) {
 		scene.flushTimeBubblePresses();
 		scene.hourglassFreeze = false;
@@ -68,6 +89,20 @@ export function useHourglass(scene: ArtifactActionContext, instanceId?: string):
 		scene.say(t('port.log.hourglassnocharge'), 'negative');
 		return;
 	}
+	if (scene.chooseHourglassMode) {
+		scene.chooseHourglassMode((stasis) => {
+			if (stasis) enterHourglassStasis(scene, hourglass, charge);
+			else startHourglassFreeze(scene, hourglass, charge);
+		});
+		return;
+	}
+	startHourglassFreeze(scene, hourglass, charge);
+}
+
+/** The freeze half of `useHourglass`: unchanged behavior, now shared by the choice and
+ * headless paths. Both Java branches fire `GameScene.flash(0x80FFFFFF)` and the TELEPORT
+ * sample alongside their log lines. */
+function startHourglassFreeze(scene: ArtifactActionContext, hourglass: { charges?: number }, charge: number): void {
 	hourglass.charges = charge - 1;
 	scene.hourglassFreeze = true;
 	scene.hourglassTurnsToCost = mwlItemEffectValue('hourglass', 'turnsToCost');
@@ -75,6 +110,25 @@ export function useHourglass(scene: ArtifactActionContext, instanceId?: string):
 	//pre-spend charge here preserves that exact `2 * charge` duration.
 	scene.timeBubbleTurns = charge * mwlItemEffectValue('hourglass', 'turnsPerCharge');
 	scene.say(t('port.log.timefreezes'), 'positive');
+	scene.flashWhite?.();
+	scene.playSound?.('teleport');
+}
+
+/** The stasis half of `useHourglass`: `timeStasis.attachTo()` with the port's
+ * one-timer-per-status model - the `hourglassStasis` duration is its own counter while
+ * paralysis/invisibility keep the later of the two sources' expiries. */
+function enterHourglassStasis(scene: ArtifactActionContext, hourglass: { charges?: number }, charge: number): void {
+	const usedCharge = Math.min(charge, 2);
+	hourglass.charges = charge - usedCharge;
+	const stasisTurns = 5 * usedCharge;
+	delete scene.hero.buffs['invisibility'];
+	if (scene.hunger < STARVING) scene.satisfyHunger?.(stasisTurns);
+	scene.hero.buffs['hourglassStasis'] = stasisTurns;
+	scene.hero.buffs['paralysis'] = Math.max(scene.hero.buffs['paralysis'] ?? 0, stasisTurns);
+	scene.hero.buffs['invisibility'] = Math.max(scene.hero.buffs['invisibility'] ?? 0, stasisTurns);
+	scene.say(t('items.artifacts.timekeepershourglass.onstasis'), 'positive');
+	scene.flashWhite?.();
+	scene.playSound?.('teleport');
 }
 
 /** `CloakOfShadows.execute()/cloakStealth`: toggle invisibility and consume charges over time. */

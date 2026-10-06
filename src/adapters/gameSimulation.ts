@@ -21,6 +21,7 @@ import { onHitDamage, type OnHitDamageInputs } from '../simulation/onHitDamage';
 import { procRoll, type ProcRollInputs } from '../simulation/attackProcRolls';
 import { heroMitigation, type HeroMitigation, type HeroMitigationInputs } from '../simulation/heroMitigation';
 import { dartTrapDamage } from '../simulation/trapDamage';
+import { planTrapTrigger, type TrapTriggerInputs, type TrapTriggerPlan } from '../simulation/trapTrigger';
 import { heroFallLanding, type FallLanding } from '../simulation/chasmJump';
 import { repulsionDecision, type RepulsionDecision } from '../simulation/attackGlyphs';
 import { defenderGlyphDecision, type DefenderGlyphDecision, type DefenderGlyphInputs } from '../simulation/attackGlyphs';
@@ -93,7 +94,8 @@ type Command =
 	| { kind: 'charm-recover'; turns: number }
 	| { kind: 'on-hit-damage'; inputs: OnHitDamageInputs }
 	| { kind: 'buff-apply'; buffs: BuffState; id: BuffId; duration: number | undefined; reignite: boolean }
-	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number };
+	| { kind: 'buff-tick'; buffs: BuffState; scalingDepth: number; poisonResistant: boolean; randomId: number }
+	| { kind: 'trap-trigger'; inputs: TrapTriggerInputs };
 
 type Event =
 	| { type: 'attack-resolution'; resolution: AttackResolution }
@@ -128,7 +130,8 @@ type Event =
 	| { type: 'charm-recover-result'; left: number | null }
 	| { type: 'on-hit-damage-result'; damage: number }
 	| { type: 'buff-apply-result'; buffs: BuffState; event: BuffAppliedEvent }
-	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null };
+	| { type: 'buff-tick-result'; buffs: BuffState; damage: number; bleedTick: number | null }
+	| { type: 'trap-trigger-result'; plan: TrapTriggerPlan };
 
 interface State { last: Event | null; }
 
@@ -286,6 +289,10 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			if (!random) throw new Error(`fall landing random source ${command.randomId} is no longer available`);
 			const landing = heroFallLanding(command.hp, command.maxHp, random);
 			return { state: { last: { type: 'fall-landing-result', landing } }, events: [{ type: 'fall-landing-result', landing }], status: 'ready', cost: null };
+		}
+		case 'trap-trigger': {
+			const plan = planTrapTrigger(command.inputs);
+			return { state: { last: { type: 'trap-trigger-result', plan } }, events: [{ type: 'trap-trigger-result', plan }], status: 'ready', cost: null };
 		}
 		case 'dart-trap-damage': {
 			const random = randomSources.get(command.randomId);
@@ -550,4 +557,8 @@ export function runCharmRecover(turns: number): number | null {
 export function runOnHitDamage(inputs: OnHitDamageInputs): number {
 	const copy = inputs.rule === 'mirrorHoly' ? { ...inputs, target: { ...inputs.target, buffs: { ...inputs.target.buffs } } } : { ...inputs, target: { ...inputs.target } };
 	return (dispatch({ kind: 'on-hit-damage', inputs: copy }) as { type: 'on-hit-damage-result'; damage: number }).damage;
+}
+/** Route the `Level.pressCell` trigger gate (`simulation/trapTrigger.ts` `planTrapTrigger`) through the shared runtime - the T60 migration's thirty-fifth command type. No random source: the gate is a pure boolean decision. */
+export function runTrapTrigger(inputs: TrapTriggerInputs): TrapTriggerPlan {
+	return (dispatch({ kind: 'trap-trigger', inputs: { ...inputs } }) as { type: 'trap-trigger-result'; plan: TrapTriggerPlan }).plan;
 }

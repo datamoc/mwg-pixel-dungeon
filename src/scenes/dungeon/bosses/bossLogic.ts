@@ -1,12 +1,12 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { faceCharacter } from '../../../ui/characterPlacement';
-import { AnimatedSprite, Blob, Easing, Random, ReactionTable, Roguelike, Tweener, type ReactionRule } from 'mwg';
+import { AnimatedSprite,  Easing, Random, ReactionTable, Roguelike, Tweener, type ReactionRule } from 'mwg';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { takeGooTurn as runGooTurn } from '../../../simulation/gooBoss';
 import { gooPumpWarnCells as computeGooPumpWarnCells } from '../../../simulation/pourAuras';
 import { traceRayToTarget } from '../../../mechanics/rays';
 import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
-import { spawnShadowBurst, spawnTrapSpecks } from '../../../ui/effectBursts';
+import { spawnHitFlash, spawnShadowBurst, spawnTrapSpecks } from '../../../ui/effectBursts';
 import { runVertigoStep } from '../../../adapters/gameSimulation';
 import { planRatKingWave, ratKingP1Summon, type RatKingAddKind, type RatKingWavePlan } from '../../../simulation/ratKingBoss';
 import { chooseDM300Ability, dm300TunnelMove, dm300VentPath, planDM300Knockback, planDM300Rockfall, planDM300Tunnel } from '../../../simulation/dm300Boss';
@@ -1032,6 +1032,10 @@ if (monster.hp <= 0) {
 				this.kingLinkedAdds.add(target);
 				//Java alternates the two real `lifelink_1`/`lifelink_2` yells on a coin
 				//flip - the invented `port.log.kinglink` line is gone with them.
+				//Java also draws `Beam.HealthRay` between the King and the new subject
+				//with the RAY sample (`DwarfKing.java`, tag `v3.3.8`); the burst backend
+				//has no beam primitive, so only the cue lands (`ray.mp3` is bundled).
+				runState.audio.cue('ray', 0.7);
 				this.say(t(Random.int(0, 2) === 0 ? 'actors.mobs.dwarfking.lifelink_1' : 'actors.mobs.dwarfking.lifelink_2'), 'warning');
 				return true;
 			}
@@ -1089,9 +1093,24 @@ if (monster.hp <= 0) {
 	 * the adds actually die. Wave yells are real, placed exactly where Java
 	 * yells them. */
 	kingWave(this: DungeonScene, king: Creature, plan: RatKingWavePlan): void {
-		if (plan.announcement) this.say(t(`actors.mobs.dwarfking.${plan.announcement}`), 'warning');
+		if (plan.announcement) {
+			this.say(t(`actors.mobs.dwarfking.${plan.announcement}`), 'warning');
+			this.burstKingWaveScream(king);
+		}
 		king.kingSummonsMade = plan.nextSummonsMade;
 		for (const kind of plan.adds) this.summonKingAdd(king, kind, true, plan.arrivalDelay);
+	},
+
+	/** Each P2 wave yell (`wave_1`/`wave_2`/`wave_3` in `DwarfKing.act()`, tag `v3.3.8`)
+	 * also starts `sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2)`
+	 * on the King with the CHALLENGE sample. This port has no SCREAM art, so the
+	 * stand-in is Java's own 2-mote count as a white upward `spawnHitFlash` on the
+	 * King's cell - the same white-pixel-backend reduction the Yog shadow bursts
+	 * already carry. The CHALLENGE cue is real (`challenge.mp3` is bundled). P1/P3
+	 * summons have no emitter in Java and get none. */
+	burstKingWaveScream(this: DungeonScene, king: Creature): void {
+		spawnHitFlash(this.effectLayer, this.effectBursts, king.x, king.y, 2, 0xffffff);
+		runState.audio.cue('challenge', 0.7);
 	},
 
 	/**

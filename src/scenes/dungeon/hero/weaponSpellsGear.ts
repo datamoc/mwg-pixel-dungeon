@@ -1229,6 +1229,15 @@ export const weaponSpellsGearMethods = {
 				t('items.artifacts.chaliceofblood.yes'), t('items.artifacts.chaliceofblood.no'), onYes),
 			chooseSpellbookScroll: (regularId, exoticId, onPick) => showChoiceWindow(this.gameWindows, t('items.artifacts.unstablespellbook.prompt'), t('items.artifacts.unstablespellbook.read_empowered'),
 				[{ label: this.itemDisplayName(regularId, true), onPick: () => onPick(false) }, { label: this.itemDisplayName(exoticId, true), onPick: () => onPick(true) }]),
+			//`TimekeepersHourglass.execute()`'s stasis/freeze `WndOptions` (R123); the option
+			//labels and prompt are the real item strings.
+			chooseHourglassMode: (onPick) => showChoiceWindow(this.gameWindows, this.itemDisplayName('hourglass', true), t('items.artifacts.timekeepershourglass.prompt'),
+				[{ label: t('items.artifacts.timekeepershourglass.stasis'), onPick: () => onPick(true) }, { label: t('items.artifacts.timekeepershourglass.freeze'), onPick: () => onPick(false) }]),
+			//`Hunger.satisfy(amount)` for the stasis entry feed (the not-starving gate lives
+			//with the caller); `GameScene.flash(0x80FFFFFF)` for both hourglass modes.
+			get hunger() { return scene.hunger; },
+			satisfyHunger: (amount) => { scene.hunger = Math.max(0, scene.hunger - amount); },
+			flashWhite: () => { scene.screenFlash = { color: 0xffffff, timeLeft: 0.3, duration: 0.3 }; },
 			//`AlchemistsToolkit.execute(AC_BREW)` (R076): `AlchemyScene.assignToolkit(this)` then the
 			//alchemy scene - a toolkit session, so the banked charge counts and pays (`viaToolkit`).
 			openAlchemyPot: () => {

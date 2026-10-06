@@ -106,6 +106,24 @@ export function verifyParticles(require, check) {
 		//The ring pour is leaves at the ring's own 0.5 beat.
 		assert.equal(lotusLeafPourSpec().rate, 2);
 	});
+	check('talent upgrade bursts STAR and cues LEVELUP, shuffle pulses while badge-qualified (R067)', () => {
+		//`TalentButton.upgradeTalent()` emits 12 `Speck.STAR` at the newly filled
+		//segment midpoint and cues LEVELUP 0.7/1.2 (`TalentButton.java`, tag
+		//`v3.3.8`); `TalentsPane.java:220-226` pulses the shuffle icon
+		//(`alpha = |cos(1.5 * PI * t) / 2|`) while the run still qualifies for
+		//the random-victory badge (`Statistics.qualifiedForRandomVictoryBadge`
+		//at hero level 3+).
+		const panels = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
+		assert.match(panels, /burstTalentStars\(this\.talentWindow!, this\.effectBursts, runState\.sprites\.effectSpecksSpd338, local\.x, local\.y\);/,
+			'the STAR burst fires at the filled segment midpoint');
+		assert.match(panels, /runState\.audio\.cue\('levelup', 0\.7, 1\.2\);/,
+			'the upgrade cues LEVELUP at Java volume and pitch');
+		assert.match(panels, /qualified: \(\) => this\.qualifiedForRandomVictory && this\.progression\.level >= 3,/,
+			'the shuffle pulse keys on the real badge qualification at level 3+');
+		const pane = readFileSync(new URL('../src/ui/talentPane.ts', import.meta.url), 'utf8');
+		assert.match(pane, /icon\.alpha = spec\.qualified\?\.\(\) \? Math\.abs\(Math\.cos\(1\.5 \* Math\.PI \* performance\.now\(\) \/ 1000\) \/ 2\) : 1;/,
+			'the shuffle icon pulses on Java alpha cadence while qualified, static otherwise');
+	});
 	check('necro summoning cells pour rattle at the zap beat (R059)', () => {
 		//`Necromancer.Hunting.act()` / `sprite.zap(summoningPos)` (tag `v3.3.8`):
 		//while `necroSummoning` holds, the stored cell pours `Speck.RATTLE` at

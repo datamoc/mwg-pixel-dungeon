@@ -14,6 +14,7 @@ export const BUFF_DURATION_DATA = {
   "drowsy": 5,
   "magicalSleep": 0,
   "timeStasis": 100,
+  "hourglassStasis": 10,
   "fury": 9999,
   "berserk": 9999,
   "weakness": 20,

@@ -687,8 +687,9 @@ export function buffBlocked(c: Creature, id: BuffId): boolean {
 	if (c.buffs['cleanseImmunity'] !== undefined && NEGATIVE_BUFFS.has(id)) return true;
 	//`Hero.add()` (`Hero.java:2080-84`, tag `v3.3.8`) rejects every NEGATIVE buff while
 	//either TimekeepersHourglass.timeStasis or `TimeStasis` is attached. This port models
-	//Petrify's `TimeStasis` as one hero timer and uses the same authored negative-buff set.
-	if (heroTimeStasisBlocksNegativeBuff(Char.isHero(c), c.buffs['timeStasis'] !== undefined, id)) return true;
+	//Petrify's `TimeStasis` and the Hourglass's own `timeStasis` as the `timeStasis` and
+	//`hourglassStasis` hero timers and uses the same authored negative-buff set.
+	if (heroTimeStasisBlocksNegativeBuff(Char.isHero(c), c.buffs['timeStasis'] !== undefined || c.buffs['hourglassStasis'] !== undefined, id)) return true;
 	//`Char.isImmune()`'s mob half (`resistance-rules.mwl`'s `monsterStatusImmunities` table):
 	//per-kind refusals (INORGANIC/STATIC/ACIDIC/FIERY properties plus the instance lists)
 	//that travel with the kind through every caller above, since all of them funnel here.

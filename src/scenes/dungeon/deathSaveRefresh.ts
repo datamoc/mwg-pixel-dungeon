@@ -320,12 +320,19 @@ export const deathSaveRefreshMethods = {
 		//its own death effects (quest boss beaten, crystals shattered) run in `crystalSpireDied`.
 		if (creature.kind === 'crystalSpire') {
 			this.crystalSpireDied(creature);
+			//No Bestiary encounter: the spire is NEUTRAL (`CrystalSpire.java`, tag
+			//`v3.3.8`) and `Mob.die()` counts ENEMY deaths only - the shared gate
+			//below never runs for spires, which is exactly Java's outcome.
 			return;
 		}
 		if (creature.kind === 'pylon') {
 			//Pylon.die() delegates to CavesBossLevel.eliminatePylon(), which calls
 			//DM300.loseSupercharge() even when the pylon is the final one.
 			this.dm300LoseSupercharge();
+			//`Mob.die()` counts the Bestiary encounter only for ENEMY alignment (tag
+			//`v3.3.8`): an activated pylon is ENEMY (`Pylon.java`), an inactive one
+			//still NEUTRAL and uncounted - the shared gate below never runs for pylons.
+			if (creature.pylonActive) recordEncounter(`monster:${creature.kind}`);
 			return;
 		}
 		if (creature.isAlly) return;

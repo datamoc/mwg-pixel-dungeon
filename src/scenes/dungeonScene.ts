@@ -199,7 +199,7 @@ export class DungeonScene extends Scene2D {
 	simulation = this.buildSimulation();
 
 	readonly heroActions: HeroActionPorts = {
-		isParalysed: () => !!this.hero.buffs['paralysis'] || !!this.hero.buffs['frost'] || !!this.hero.buffs['timeStasis'],
+		isParalysed: () => !!this.hero.buffs['paralysis'] || !!this.hero.buffs['frost'] || !!this.hero.buffs['timeStasis'] || !!this.hero.buffs['hourglassStasis'],
 		beginTurn: () => { this.awaitingInput = false; this.settleEndure(); },
 		spendTurn: (turnCost?: number) => {
 			//A Nature's-Powered bow shot stashes its own speed divisor (see `useSpecial`'s

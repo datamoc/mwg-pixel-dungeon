@@ -87,4 +87,16 @@ if (process.argv[2]) {
 	console.log('Java v3.3.8 DwarfKing damage trace: phase thresholds/clamps, P2->P3 transition and P3 low-HP edge match');
 }
 
+// P2 wave yells carry Java's SCREAM emitter: every DwarfKing.act() wave_1/2/3 branch
+// starts centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2) with the CHALLENGE
+// sample (actors/mobs/DwarfKing.java, tag v3.3.8). This port has no SCREAM art, so
+// kingWave fires the 2-mote white stand-in plus the real bundled cue on every
+// announcement; P1/P3 summons have no emitter in Java and get none. The life-link
+// branch likewise plays Java's RAY sample (its HealthRay beam has no backend primitive).
+assert.ok(table.includes('burstKingWaveScream(king)'), 'kingWave bursts on wave announcements');
+assert.ok(table.includes('spawnHitFlash(this.effectLayer, this.effectBursts, king.x, king.y, 2, 0xffffff)'),
+  'wave scream is Java\'s 2-mote count as a white flash on the King');
+assert.ok(table.includes("runState.audio.cue('challenge', 0.7)"), 'wave yell plays the CHALLENGE cue');
+assert.ok(table.includes("runState.audio.cue('ray', 0.7)"), 'life-link plays the RAY cue');
+
 console.log('king phase seam: all checks pass');

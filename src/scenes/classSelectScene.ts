@@ -67,7 +67,7 @@ export class ClassSelectScene extends Scene2D {
 		info.cursor = 'pointer';
 		info.hitArea = new Rectangle(-3, -3, 20, 21);
 		info.visible = false;
-		info.on('pointertap', () => { if (this.selected) this.windows.push(createHeroInfoWindow(this.selected, (window) => this.windows.push(window))); });
+		info.on('pointertap', () => { if (this.selected) this.windows.push(createHeroInfoWindow(this.selected, (window) => this.windows.push(window), { subclasses: this.badges.unlocked('boss2'), abilities: this.badges.unlocked('boss4') })); });
 		root.addChild(heading, name, description, info);
 		const start = new Button({ width: 80, height: 21, text: capitalize(t('scenes.heroselectscene.start')),
 			icon: titleIcon(runState.sprites.uiIcons, 'enter', 1), onClick: () => {
