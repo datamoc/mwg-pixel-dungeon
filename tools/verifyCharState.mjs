@@ -114,6 +114,16 @@ export function verifyCharState(require, check) {
 		assert.ok(!/for \(const buff of NEGATIVE_BUFFS\)/.test(seams), 'no raw set loop in attackSeams');
 	});
 
+	check('Char.extendNegativeBuffs re-extends only active negatives', () => {
+		const buffs = { poison: 3, bless: 5 };
+		Char.extendNegativeBuffs(buffs, 2);
+		assert.deepEqual(buffs, { poison: 5, bless: 5 });
+		Char.extendNegativeBuffs({}, 2);
+		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.extendNegativeBuffs\(target\.buffs, extend\);/.test(flows), 'prayer enemy branch shares the Char extend');
+		assert.ok(!/NEGATIVE_BUFFS/.test(flows), 'no raw set path in clericSpellFlows');
+	});
+
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
 		assert.equal(Char.isMob({}), true);
 		assert.equal(Char.isMob({ isHero: true }), false);

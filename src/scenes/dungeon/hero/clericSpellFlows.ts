@@ -1,6 +1,6 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { Random, Roguelike } from 'mwg';
-import { addBuff, BUFF_DURATION, doomDamage, NEGATIVE_BUFFS, type BuffId, type Creature, type Step } from '../../../combat';
+import { addBuff, BUFF_DURATION, doomDamage, type BuffId, type Creature, type Step } from '../../../combat';
 import { IMMOVABLE_KINDS, isUndeadOrDemonic, type MonsterId } from '../../../monsters';
 import { isChallengeEnabled } from '../../../challenges';
 import { t } from '../../../i18n/index';
@@ -393,10 +393,7 @@ export const clericSpellFlowsMethods = {
 		} else {
 			addBuff(target, 'illuminated');
 			addBuff(target, 'wasIlluminated');
-			for (const id of NEGATIVE_BUFFS) {
-				const remaining = target.buffs[id];
-				if (remaining !== undefined) target.buffs[id] = remaining + extend;
-			}
+			Char.extendNegativeBuffs(target.buffs, extend);
 		}
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.consumeSatiatedSpells();

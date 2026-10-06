@@ -112,6 +112,16 @@ export class Char {
 		for (const id of Char.negativeBuffs) delete buffs[id];
 	}
 
+	/** Extend every *active* negative-type buff by the given turns, leaving
+	 * absent ones absent - Mnemonic Prayer's enemy branch re-extends the
+	 * target's running debuffs instead of granting new ones. */
+	static extendNegativeBuffs(buffs: Record<string, number | undefined>, turns: number): void {
+		for (const id of Char.negativeBuffs) {
+			const remaining = buffs[id];
+			if (remaining !== undefined) buffs[id] = remaining + turns;
+		}
+	}
+
 	constructor(readonly state: CharState) {}
 
 	get alive(): boolean {
