@@ -1,4 +1,6 @@
 import type { SimulationRandom } from './random';
+import { ripperLeapCooldown } from './ripperLeap';
+import { succubusBlinkCooldown } from './succubusBlink';
 
 /**
  * The small draws of the monster/weapon decision code that were still scene-bodied (R124), as one pure rule each, called at the exact spot the scene drew them so the random-stream order is unchanged:
@@ -6,6 +8,7 @@ import type { SimulationRandom } from './random';
  * - `eyeBeamCooldown`: `Eye.deathGaze()` (`Eye.java` line 166) sets `beamCooldown = Random.IntRange(4, 6)`, i.e. `4 + Random.Int(3)`, one draw over 0..2.
  * - `pickIndex`: `Random.element(list)` as mwg draws it (`items[int(length)]`, `null` for an empty list), used by the Unstable delegate pick (`Unstable.proc()`, `Random.oneOf`) and the wander/flee candidate picks.
  * - `chance`: `Random.Float() < p` as mwg's `Random.chance(p)` draws it - the proc coin of a statue's weapon enchantment (`Statue.java`'s `Weapon.Enchantment.proc` calls, tag `v3.3.8`; the per-enchant probability is `statueEnchantChance`, computed by the caller).
+ * - `succubusBlinkCooldown` / `ripperLeapCooldown`: the cooldown resets of `Succubus.blink()` (`Random.IntRange(4, 6)`) and `Ripper.leap()` (`Random.NormalIntRange(2, 4)`, tag `v3.3.8`), delegating to the existing pure rules so there is one source of truth for the bounds.
  * - `tengu-ability`: one iteration of `Tengu.useAbility()`'s pick loop (`Tengu.java`, `v3.3.8`): the first two casts are scripted (bomb, then shocker), later ones draw `Random.Int(2) * 2` (stronger bosses) or `Random.Int(3)`, and a pick equal to the previous ability is thrown away unless `Random.Int(10) == 0`. The throws themselves stay in the scene.
  */
 export type AiRollInputs =
@@ -13,6 +16,8 @@ export type AiRollInputs =
 	| { roll: 'eyeBeamCooldown' }
 	| { roll: 'pickIndex'; length: number }
 	| { roll: 'chance'; probability: number }
+	| { roll: 'succubusBlinkCooldown' }
+	| { roll: 'ripperLeapCooldown' }
 	| { roll: 'tenguAbility'; used: number; last: number; stronger: boolean };
 
 export type AiRollResult =
@@ -20,6 +25,7 @@ export type AiRollResult =
 	| { roll: 'eyeBeamCooldown'; cooldown: number }
 	| { roll: 'pickIndex'; index: number | null }
 	| { roll: 'chance'; hit: boolean }
+	| { roll: 'cooldown'; cooldown: number }
 	| { roll: 'tenguAbility'; ability: number; rerolled: boolean };
 
 export function aiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRollResult {
@@ -28,6 +34,8 @@ export function aiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRollRe
 		case 'eyeBeamCooldown': return { roll: 'eyeBeamCooldown', cooldown: 4 + random.int(0, 3) };
 		case 'pickIndex': return { roll: 'pickIndex', index: inputs.length > 0 ? random.int(0, inputs.length) : null };
 		case 'chance': return { roll: 'chance', hit: random.chance(inputs.probability) };
+		case 'succubusBlinkCooldown': return { roll: 'cooldown', cooldown: succubusBlinkCooldown(random) };
+		case 'ripperLeapCooldown': return { roll: 'cooldown', cooldown: ripperLeapCooldown(random) };
 		case 'tenguAbility': {
 			let ability: number;
 			if (inputs.used === 0) ability = 0;

@@ -16,6 +16,8 @@ import { simulationRandom } from '../../../adapters/mwgRandom';
 import { runAiRoll, runPickElement, runDm200VentRoll } from '../../../adapters/gameSimulation';
 /** `Random.chance(p)` through the runtime (`ai-roll` `chance`): the statue enchantment proc coins. */
 const chanceRoll = (probability: number): boolean => (runAiRoll({ roll: 'chance', probability }, simulationRandom) as { hit: boolean }).hit;
+/** The succubus blink / ripper leap cooldown resets through the runtime (`ai-roll`, `simulation/aiRolls.ts`). */
+const cooldownRoll = (roll: 'succubusBlinkCooldown' | 'ripperLeapCooldown'): number => (runAiRoll({ roll }, simulationRandom) as { cooldown: number }).cooldown;
 import { simulationRoguelike } from '../../../adapters/mwgRoguelike';
 import { dustWraithScoresOnAttackNumber, wraithCombatStats } from '../../../simulation/wraith';
 import { stepTenguAbility, tenguAbilityCost } from '../../../simulation/tenguAbility';
@@ -34,8 +36,8 @@ import { mobOnHit } from '../../mobOnHit';
 import { type BossUnsealContext } from '../../bossUnseal';
 import { aggressionTarget as aggressionTargetFlow, amokTarget as amokTargetFlow, beeTarget as beeTargetFlow, pursueTarget as pursueTargetFlow, selectRangedTarget } from '../../../simulation/targeting';
 import { CIRCLE8_OFFSETS, fleeStep as fleeStepFlow, isPatrolTargetValid as isPatrolTargetValidFlow, wanderBlocked as wanderBlockedFlow, type FleeStepContext, type SummonCellContext, type WanderingContext } from '../../../simulation/wandering';
-import { canRipperLeap, chooseRipperBounceEnd, predictRipperLeapTarget, ripperLeapCooldown } from '../../../simulation/ripperLeap';
-import { chooseSuccubusBlinkCell, shouldSuccubusBlink, succubusBlinkCooldown } from '../../../simulation/succubusBlink';
+import { canRipperLeap, chooseRipperBounceEnd, predictRipperLeapTarget } from '../../../simulation/ripperLeap';
+import { chooseSuccubusBlinkCell, shouldSuccubusBlink } from '../../../simulation/succubusBlink';
 import { DOOR, DOOR_CLOSED, FLOOR, GAME_KIND_CODES, SOLID, TILE, WALL, WATER } from '../../../dungeonConstants';
 import { NEGATIVE_BUFFS, addBuff, isTerrified, applyElementalBacklash, buffBlocked, doomDamage, icyBuffImmune, reigniteBuff, resistedBuffDuration, rollDamage, rollHit, setBleeding, type BuffId, type Creature, type GroundItem, type Step } from '../../../combat';
 import { applyChillFreeze } from '../../../simulation/buffs';
@@ -731,7 +733,7 @@ export const monsterAiMethods = {
 		const landing = chooseSuccubusBlinkCell(ray, (cell) =>
 			this.level.passable(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y), simulationRandom,
 			(cell) => this.creatureAt(cell.x, cell.y) !== null, monster);
-		monster.blinkCooldown = succubusBlinkCooldown(simulationRandom);
+		monster.blinkCooldown = cooldownRoll('succubusBlinkCooldown');
 		if (!landing) return true;
 		const from = { x: monster.x, y: monster.y };
 		this.moveTo(monster, landing);
@@ -790,7 +792,7 @@ export const monsterAiMethods = {
 		if (monster.buffs['paralysis'] !== undefined || monster.buffs['frost'] !== undefined
 			|| monster.buffs['feintConfusion'] !== undefined || monster.sleeping === true
 			|| isTerrified(monster) || monster.fleeing) return false;
-		monster.leapCooldown = ripperLeapCooldown(simulationRandom);
+		monster.leapCooldown = cooldownRoll('ripperLeapCooldown');
 		if (monster.buffs['roots'] !== undefined) {
 			monster.leapTarget = null;
 			return true;

@@ -211,6 +211,27 @@ export function verifySimulationStreams(require, check) {
 		assert.equal((ai.match(/chanceRoll\(/g) ?? []).length, 8, 'the eight enchantment coins');
 	});
 
+	check('ai-roll cooldowns: the succubus blink reset is Random.IntRange(4, 6) and the ripper leap reset Random.NormalIntRange(2, 4), draw for draw on the ambient stream; the call sites no longer reach the pure functions directly', () => {
+		for (const seed of [41, 42, 43, 44, 45]) {
+			Random.push(seed);
+			const expected = [Random.range(4, 6), Random.normalRange(2, 4), Random.range(4, 6)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [
+				sim.runAiRoll({ roll: 'succubusBlinkCooldown' }, simulationRandom).cooldown,
+				sim.runAiRoll({ roll: 'ripperLeapCooldown' }, simulationRandom).cooldown,
+				sim.runAiRoll({ roll: 'succubusBlinkCooldown' }, simulationRandom).cooldown,
+			];
+			assert.deepEqual(got, expected, `seed ${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			assert.ok(got.slice(0, 1).every((c) => c >= 4 && c <= 6) && got[1] >= 2 && got[1] <= 4);
+			Random.pop();
+		}
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(!/succubusBlinkCooldown\(|ripperLeapCooldown\(/.test(ai) && ai.includes("cooldownRoll('succubusBlinkCooldown')") && ai.includes("cooldownRoll('ripperLeapCooldown')"));
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {
