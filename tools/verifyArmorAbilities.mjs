@@ -430,7 +430,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(source.includes('applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context)'),
 			'LightningBolt reuses applyBlastDamage with pierceArmor true (Electricity source)');
 		assert.ok(source.includes("if (victim.isHero) reigniteBuff(this.hero, 'recharging');"), 'LightningBolt grants Recharging to the hero additively');
-		assert.ok(source.includes("if (victim.hp > 0) reigniteBuff(victim, 'paralysis');"), 'LightningBolt paralyzes every non-allied survivor');
+		assert.ok(source.includes("if (victim.hp > 0) reigniteBuff(victim, 'paralysis', 5);"), 'LightningBolt paralyzes every non-allied survivor');
 	});
 	check('castCursedWandEffect dispatches all tiers, and castCursedWandRareEffect ports six Rare effects', () => {
 		const source = readSceneSource();

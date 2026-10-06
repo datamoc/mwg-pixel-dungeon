@@ -22,7 +22,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { ARMOR_TIER_BY_CLASS, WEAPON_TIER_BY_CLASS, armorReductionRange, weaponCombat } from '../src/items/catalog';
 import { missileDamageRange } from '../src/items/missiles';
-import { BUFF_DURATION, advanceBuffs, type BuffState } from '../src/simulation/buffs';
+import { BUFF_DURATION, advanceBuffs, corrosionTick, oozeTickDamage, type BuffState } from '../src/simulation/buffs';
 import type { SimulationRandom } from '../src/simulation/random';
 import { SpdJavaRandom, spdScramble } from '../src/spdRng';
 import { armorAugmentEvasionTerm, heroAttackDelay, heroDefenseSkill, scaledAttackSkill } from '../src/simulation/heroSkills';
@@ -38,6 +38,9 @@ interface JavaLine {
 	error?: string;
 	[field: string]: unknown;
 }
+
+/** Java buff class -> port buff id where it is not simply the lower-camel class name. */
+const DURATION_PORT_ID: Readonly<Record<string, string>> = { MindVision: 'mindvision', SoulMark: 'soulmark' };
 
 /** Java consumable class (relative to `items`) -> port item id. */
 const UNIT_IDS: Readonly<Record<string, string>> = {
@@ -186,6 +189,21 @@ export function main(argv: string[]): number {
 			//production `advanceBuffs()` over a `Random.java`-formula adapter seeded like `pushGenerator(seed)`.
 			const javaTicks = line.ticks as number[];
 			const seed = line.seed === undefined ? 0n : BigInt(line.seed as number);
+			if (cls === 'Ooze' || cls === 'Corrosion') {
+				//`Ooze.act()` / `Corrosion.act()`: the port's shared closed-form helpers (`simulation/buffs.ts`), the same ones the scene calls.
+				const oozeRng = new SpdJavaRandom(spdScramble(seed));
+				const portTicks: number[] = [];
+				if (cls === 'Ooze') {
+					for (let left = BUFF_DURATION.ooze; left > 0; left--) portTicks.push(oozeTickDamage(n('param'), () => oozeRng.nextInt(2) === 0));
+				} else {
+					let damage = n('start');
+					for (let left = 12; left > 0; left--) { const t = corrosionTick(damage, n('param')); portTicks.push(t.dealt); damage = t.next; }
+				}
+				const label = `${cls}.${line.param}${line.seed === undefined ? `@start${line.start}` : `@seed${line.seed}`}`;
+				check(kind, label, undefined, 'ticks', javaTicks.length, portTicks.length);
+				javaTicks.forEach((dmg, i) => check(kind, label, undefined, `tick${i}`, dmg, portTicks[i] ?? -1));
+				continue;
+			}
 			const rng = new SpdJavaRandom(spdScramble(seed));
 			const random: SimulationRandom = {
 				float: (max) => rng.nextFloat() * max, normalRange: () => { throw new Error('unused'); },
@@ -203,6 +221,14 @@ export function main(argv: string[]): number {
 			const label = `${cls}.${line.param}${line.seed === undefined ? '' : `@seed${line.seed}`}`;
 			check(kind, label, undefined, 'ticks', javaTicks.length, portTicks.length);
 			javaTicks.forEach((dmg, i) => check(kind, label, undefined, `tick${i}`, dmg, portTicks[i] ?? -1));
+		} else if (kind === 'duration') {
+			//The `DURATION` constant each real buff class declares (`null`: the class has none, Java takes it from the call site) against
+			//the port's default-grant table `BUFF_DURATION`. A port id that is absent is informational, not a difference.
+			if (line.value === null) continue;
+			const id = DURATION_PORT_ID[cls] ?? cls.charAt(0).toLowerCase() + cls.slice(1);
+			const portValue = (BUFF_DURATION as Record<string, number | undefined>)[id];
+			if (portValue === undefined) { rows.push(`skip\tduration.${cls}\tjava=${n('value')}\t(no port buff id ${id})`); continue; }
+			check(kind, cls, undefined, 'value', n('value'), portValue);
 		} else if (kind === 'unit') {
 			const id = UNIT_IDS[cls];
 			if (!id) { differences.push(`unit.${cls}: no port id mapping in parityGearTrace.ts`); continue; }

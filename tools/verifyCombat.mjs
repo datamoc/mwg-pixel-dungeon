@@ -1010,8 +1010,8 @@ export function verifyCombat(require, check) {
 		const bright = fist('bright');
 		facade.addBuff(bright, 'frost');
 		assert.equal(bright.buffs.frost, facade.BUFF_DURATION.frost, 'bright accepts frost');
-		// the zap riders' durations are the table's own: Roots 3, Ooze 20, half-Blindness 5
-		assert.equal(facade.BUFF_DURATION.roots, 3, 'soiled zap roots for 3');
+		// the zap riders: Ooze 20 and Daze 5 are the table's own; the soiled zap passes Roots 3 explicitly (YogFist.java 352), the table default is Roots.DURATION = 5
+		assert.equal(facade.BUFF_DURATION.roots, 5, 'Roots.DURATION is the table default (the soiled zap passes its own 3)');
 		assert.equal(facade.BUFF_DURATION.ooze, 20, 'rotting contact oozes for 20');
 		assert.equal(facade.BUFF_DURATION.daze, 5, 'bright zap dazes for 5');
 		// structural pins on the scene half, which this harness cannot execute: the

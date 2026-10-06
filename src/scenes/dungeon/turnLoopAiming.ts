@@ -69,7 +69,7 @@ function orientMissileSprite(sprite: TintedSprite, fx: number, fy: number, tx: n
 	return -spin;
 }
 import { BUFF_DURATION, addBuff, buffBlocked, rollHit, tickBuffs, type Creature, type Step } from '../../combat';
-import { NEGATIVE_BUFFS, corruptionImmune, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
+import { NEGATIVE_BUFFS, corruptionImmune, oozeTickDamage, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
 import { sealTick } from '../../simulation/sealShield';
 import { noteHeroTarget, refreshTrinketState, saltHungerDelayDivisor, saltRegenDelayDivisor, vialMaxHealPerTurnOf, wellFedTicksThisTurn } from './trinkets';
 import { spawnBleedSplash } from './bloodBurst';
@@ -77,6 +77,8 @@ import { corruptingPower, corruptionResistance, resolveCorruptionZap } from '../
 import { MONSTERS, BOSSES, isUndeadOrDemonic, type AnyMonsterId } from '../../monsters';
 import { addQuestScore } from '../../rankings';
 import { crabDodgesMelee } from '../../simulation/combat';
+/** The port's own rolling hold while `MagicalSleep` is up: Java's `MagicalSleep` sets `target.paralysed` directly (no `Paralysis` buff), so this 3-turn refresh stands in for it and is NOT `Paralysis.DURATION` (10, the table default since R013 2026-10-06). */
+const MAGICAL_SLEEP_HOLD_TURNS = 3;
 
 /** Whether the hero was paralysed/vertigoed at a queued travel's first step, keyed by that travel's target object (`Hero.interrupt()` on gaining either). */
 const travelStartRestricted = new WeakMap<object, boolean>();
@@ -2000,7 +2002,7 @@ export const turnLoopAimingMethods = {
 					//"too healthy" path and is not put to sleep.
 					if (!this.hero.magicImmune) {
 						this.hero.buffs['magicalSleep'] = 1;
-						if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = Math.max(this.hero.buffs['paralysis'] ?? 0, BUFF_DURATION.paralysis);
+						if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = Math.max(this.hero.buffs['paralysis'] ?? 0, MAGICAL_SLEEP_HOLD_TURNS);
 					}
 				}
 				if (hadAdrenaline !== (this.hero.buffs['adrenalineSurge'] !== undefined)) this.syncHeroFromStats();
@@ -2047,7 +2049,7 @@ export const turnLoopAimingMethods = {
 					if (this.hero.hp >= this.hero.maxHp) {
 						delete this.hero.buffs['magicalSleep'];
 						delete this.hero.buffs['paralysis'];
-					} else if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = BUFF_DURATION.paralysis;
+					} else if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = MAGICAL_SLEEP_HOLD_TURNS;
 				}
 				//Ooze.act(): depth-scaled direct damage (`1+depth/5` past depth 5, 1 at
 				//depth 5, a coin-flip 1 in the Sewers), in RESISTS like Burning/Poison, with
@@ -2055,8 +2057,7 @@ export const turnLoopAimingMethods = {
 				if (this.hero.buffs['ooze'] !== undefined) {
 					//`Ooze.act()` sets its acted bit before rolling damage (`Ooze.java`, tag `v3.3.8`).
 					this.hero.buffs['oozeActed'] = 1;
-					const rawOoze = this.depth > 5 ? 1 + Math.floor(this.depth / 5)
-						: this.depth === 5 ? 1 : Random.chance(0.5) ? 1 : 0;
+					const rawOoze = oozeTickDamage(this.depth, () => Random.int(2) === 0);
 					const oozeDot = Math.floor(rawOoze * ringElementsMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()));
 					if (oozeDot > 0) {
 						const died = this.applyCharacterDamage(this.hero, oozeDot, { pierceArmor: true, cause: 'poison', magical: false });

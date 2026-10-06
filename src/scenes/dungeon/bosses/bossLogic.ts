@@ -715,7 +715,7 @@ export const bossLogicMethods = {
 					})) {
 						heroDied = true;
 					} else if (challenge && !buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = 5;
-					else addBuff(this.hero, 'paralysis');
+					else addBuff(this.hero, 'paralysis', 3); //DM300.java 697: 3 turns (5 under STRONGER_BOSSES); the table default is now Paralysis.DURATION = 10
 				} else {
 					//No armor: `FallingRockBuff.affectChar` calls `ch.damage(...)` directly, and
 					//`Char.damage()` subtracts no DR (that is an `attack()`-only step - see
@@ -733,7 +733,7 @@ export const bossLogicMethods = {
 					if (target.hp <= 0) this.kill(target);
 					//Same duration through the shared gate, so STATIC kinds (demonSpawner/rotHeart/
 					//pylon/yog) refuse the challenge-mode paralysis like Java's isImmune.
-					else addBuff(target, 'paralysis', challenge ? 5 : undefined);
+					else addBuff(target, 'paralysis', challenge ? 5 : 3);
 				}
 			}
 		}
