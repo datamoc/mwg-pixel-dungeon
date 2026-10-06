@@ -11,6 +11,8 @@
  * boundary are untouched, and nothing here changes behavior - both procs below moved verbatim.
  */
 import type { Step } from './combatState';
+import type { BuffId } from './buffs';
+import { NEGATIVE_BUFF_DATA } from './mwlBuffDurations';
 
 /** Every kind of actor the taxonomy covers. Bosses and NPCs ride the same `Char` mechanics in Java. */
 export type CharKind = 'hero' | 'mob' | 'boss' | 'npc';
@@ -72,15 +74,36 @@ export class Char {
 
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
-	 * Thirty-five gates share it across items, simulation and the scene pipeline
+	 * Thirty-six gates share it across items, simulation and the scene pipeline
 	 * (respawn counts, targeting filters, proc/conversion gates, adjacency and censer
-	 * rules, death/beckon sweeps, challenge refusals, feint/corrupting/kinetic gates,
-	 * combo victim, endure count, thorns attacker); pairs like the swarm beckon
+	 * rules, death/beckon sweeps, challenge refusals, time-stasis rejection,
+	 * feint/corrupting/kinetic gates, combo victim, endure count, thorns attacker);
+	 * pairs like the swarm beckon
 	 * (no ally check) are deliberately different rules. Reads the flags so the hot
 	 * scene-pipeline sites can follow without changing shape; the flags themselves
 	 * go away with Combatant narrowing. */
 	static isMob(state: Readonly<{ isHero?: boolean; isAlly?: boolean; isNPC?: boolean }>): boolean {
 		return !state.isHero && !state.isAlly && !state.isNPC;
+	}
+
+	/** The negative-buff kind list, canonical home: every buff Java files as
+	 * `buffType.NEGATIVE` (checked against each buff's own Java class at tag `v3.3.8`:
+	 * `Poison`/`Burning`/`Cripple`/`Weakness`/`Vulnerable`/`Doom`/`Paralysis`/`Roots`/
+	 * `Terror`/`Ooze`/`Charm`/`Degrade`/`Daze`/`Hex` all set `type = buffType.NEGATIVE`).
+	 * Drives `Mob.Sleeping.act()`'s "debuffs cause mobs to wake as well" check and
+	 * `Hero.add(Buff)`'s TimeStasis rejection. `focus`/`cloak`/`lethalHasteCooldown`
+	 * are this port's own invented stand-ins with no real monster-facing negative
+	 * equivalent, so they're excluded; `frostImbue`/`fireImbue` are real Java buffs
+	 * (`FrostImbue.java`/`FireImbue.java`) but hero-side-only positives, excluded for
+	 * the same reason. Authored in MWL (`NEGATIVE_BUFF_DATA`); `buffs.ts` keeps the
+	 * historical `NEGATIVE_BUFFS` path as an alias. */
+	static readonly negativeBuffs: ReadonlySet<BuffId> = new Set<BuffId>(
+		NEGATIVE_BUFF_DATA as unknown as BuffId[],
+	);
+
+	/** Whether Java files this buff as `buffType.NEGATIVE` (same set as above). */
+	static isNegativeBuff(id: string): boolean {
+		return Char.negativeBuffs.has(id as BuffId);
 	}
 
 	constructor(readonly state: CharState) {}

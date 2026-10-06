@@ -10,6 +10,8 @@ import ts from 'typescript';
  * procs that apply to every kind in the `Char` class - statics for stateless callers,
  * instance methods for per-kind code holding a state. The 8-neighbourhood every kind steps
  * on stays a module table; `fear.ts` keeps the historical import path as aliases.
+ * The negative-buff kind list is canonical on `Char` too; `buffs.ts` keeps the
+ * historical `NEGATIVE_BUFFS` path as an alias.
  */
 export function verifyCharState(require, check) {
 	const { NEIGHBOURS8, Char } = require('./charState');
@@ -85,6 +87,20 @@ export function verifyCharState(require, check) {
 		assert.ok(!/const CIRCLE8:/.test(keyRings), 'no second ring in key');
 	});
 
+	check('negative buffs live on Char with no second set', () => {
+		for (const id of ['poison', 'burning', 'bleeding', 'terror', 'dread', 'hex', 'doom', 'chill']) {
+			assert.equal(Char.isNegativeBuff(id), true, `${id} is negative`);
+			assert.ok(Char.negativeBuffs.has(id), `${id} in the canonical set`);
+		}
+		for (const id of ['bless', 'timeStasis', 'invisibility', 'wellFed', 'haste']) {
+			assert.equal(Char.isNegativeBuff(id), false, `${id} is not negative`);
+		}
+		const buffs = readFileSync(new URL('../src/simulation/buffs.ts', import.meta.url), 'utf8');
+		assert.ok(/export const NEGATIVE_BUFFS: ReadonlySet<BuffId> = Char\.negativeBuffs;/.test(buffs), 'buffs aliases the Char set');
+		assert.ok(!/new Set<BuffId>\(NEGATIVE_BUFF_DATA/.test(buffs), 'no second construction in buffs');
+		assert.ok(/!Char\.isMob\(\{ isHero \}\) && hasTimeStasis && Char\.isNegativeBuff\(id\)/.test(buffs), 'stasis gate shares both Char predicates');
+	});
+
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
 		assert.equal(Char.isMob({}), true);
 		assert.equal(Char.isMob({ isHero: true }), false);
@@ -105,6 +121,11 @@ export function verifyCharState(require, check) {
 	const target = join(out, 'charState.js');
 	mkdirSync(dirname(target), { recursive: true });
 	writeFileSync(target, ts.transpileModule(readFileSync(new URL('../src/simulation/charState.ts', import.meta.url), 'utf8'), {
+		compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, rewriteRelativeImportExtensions: true },
+	}).outputText);
+	// Char.negativeBuffs is built from the MWL data module (leaf: no imports), so the
+	// temp tree needs it beside charState for require('./mwlBuffDurations') to resolve.
+	writeFileSync(join(out, 'mwlBuffDurations.js'), ts.transpileModule(readFileSync(new URL('../src/simulation/mwlBuffDurations.ts', import.meta.url), 'utf8'), {
 		compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, rewriteRelativeImportExtensions: true },
 	}).outputText);
 	writeFileSync(join(out, 'harness.cjs'), 'module.exports = {};');

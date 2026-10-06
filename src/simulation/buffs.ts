@@ -1,6 +1,7 @@
 import type { SimulationRandom } from './random';
-import { BUFF_DURATION_DATA, NEGATIVE_BUFF_DATA } from './mwlBuffDurations';
+import { BUFF_DURATION_DATA } from './mwlBuffDurations';
 import { MONSTER_IMMUNITY_DATA } from './mwlMonsterImmunities';
+import { Char } from './charState';
 
 /**
  * Buffs this port models, with Char.java's own hit/damage multipliers (Bless/Hex/Daze scale
@@ -199,18 +200,10 @@ export function sourceElementResisted(
 	return halved ? Math.round(damage * 0.5) : damage;
 }
 
-/** `Buff.buffType.NEGATIVE` for every buff this port grants to a *monster* (checked against
- * each buff's own Java class at tag `v3.3.8`: `Poison`/`Burning`/`Cripple`/`Weakness`/
- * `Vulnerable`/`Doom`/`Paralysis`/`Roots`/`Terror`/`Ooze`/`Charm`/`Degrade`/`Daze`/`Hex` all set
- * `type = buffType.NEGATIVE`). Used by `Mob.Sleeping.act()`'s "debuffs cause mobs to wake as
- * well" unconditional wake check - a sleeping monster with any of these active wakes
- * immediately, no detection roll needed (e.g. standing in fire/gas already ignites/poisons a
- * sleeping monster elsewhere in this port; it just didn't wake it up before this check
- * existed). `focus`/`cloak`/`lethalHasteCooldown` are this port's own invented
- * stand-ins with no real monster-facing negative equivalent, so they're excluded;
- * `frostImbue`/`fireImbue` are real Java buffs (`FrostImbue.java`/`FireImbue.java`) but
- * hero-side-only positives, excluded for the same reason. */
-export const NEGATIVE_BUFFS: ReadonlySet<BuffId> = new Set<BuffId>(NEGATIVE_BUFF_DATA as unknown as BuffId[]);
+/** Historical path to the negative-buff kind list, now canonical on `Char`
+ * (`Char.negativeBuffs`, with the per-buff Java provenance); kept so the combat barrel
+ * and the wake/cleanse gates keep importing one name. Identical set, same order. */
+export const NEGATIVE_BUFFS: ReadonlySet<BuffId> = Char.negativeBuffs;
 
 /** `Hero.add(Buff)` rejects every negative-type buff during either TimeStasis source
  * (`Hero.java:2080-84`, tag `v3.3.8`). The set is the authored Java buff-type list shared with
@@ -220,7 +213,7 @@ export function heroTimeStasisBlocksNegativeBuff(
 	hasTimeStasis: boolean,
 	id: BuffId,
 ): boolean {
-	return isHero === true && hasTimeStasis && NEGATIVE_BUFFS.has(id);
+	return !Char.isMob({ isHero }) && hasTimeStasis && Char.isNegativeBuff(id);
 }
 
 export type BuffState = Partial<Record<BuffId, number>>;
