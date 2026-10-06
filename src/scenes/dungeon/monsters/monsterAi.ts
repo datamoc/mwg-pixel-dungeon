@@ -133,7 +133,8 @@ export const monsterAiMethods = {
 				.map(([dx, dy]) => ({ x: bee.x + dx, y: bee.y + dy }))
 				.filter((cell) => this.level.inside(cell.x, cell.y) && this.level.passable(cell.x, cell.y)
 					&& !this.creatureAt(cell.x, cell.y));
-			if (steps.length > 0) this.moveTo(bee, steps[Random.int(steps.length)]!);
+			const stepTo = runPickElement(steps, simulationRandom);
+			if (stepTo) this.moveTo(bee, stepTo);
 			return;
 		}
 		if (Roguelike.chebyshevDistance(bee, target) === 1) {
@@ -387,7 +388,7 @@ export const monsterAiMethods = {
 			creatures: this.creatures,
 			hero: this.hero,
 			blockExtraInto: (blocked) => this.eternalFireBlockedInto(blocked),
-			pickElement: (candidates) => Random.element(candidates) ?? undefined,
+			pickElement: (candidates) => runPickElement(candidates, simulationRandom) ?? undefined,
 		};
 	},
 
@@ -1285,7 +1286,7 @@ export const monsterAiMethods = {
 			monster.rangedCooldown = 1;
 			return false;
 		}
-		monster.newbornTarget = Random.element(candidates)!;
+		monster.newbornTarget = runPickElement(candidates, simulationRandom)!;
 		this.say(t('port.log.newborncharging'), 'negative');
 		this.refreshTargetedCellsOverlay();
 		//Java's charge spends `GameMath.gate(attackDelay(), ceil(hero.cooldown()), 3*attackDelay())`.
@@ -1483,7 +1484,7 @@ export const monsterAiMethods = {
 		// Belongings.randomUnequipped() samples the whole backpack, then retries invalid
 		// unique/upgraded entries at most ten times. Keep that draw shape in the live bridge.
 		for (let tries = 0; tries <= 10; tries++) {
-			const candidate = Random.element(this.bag.items);
+			const candidate = runPickElement(this.bag.items, simulationRandom);
 			if (!candidate) break;
 			if (candidate.id !== 'gold' && candidate.id !== 'energyCrystal' && canBeStolen(candidate)) {
 				picked = candidate;
@@ -1745,7 +1746,7 @@ export const monsterAiMethods = {
 				.map(([dx, dy]) => ({ x: spawn.x + dx, y: spawn.y + dy }))
 				.filter((cell) => !this.creatureAt(cell.x, cell.y));
 			if (free.length === 0) return;
-			spawn = Random.element(free)!;
+			spawn = runPickElement(free, simulationRandom)!;
 		}
 		this.tenguFightStarted = true;
 		//`Statistics.qualifiedForBossChallengeBadge = true` (`PrisonBossLevel` seal).

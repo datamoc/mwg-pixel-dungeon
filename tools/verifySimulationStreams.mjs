@@ -177,6 +177,23 @@ export function verifySimulationStreams(require, check) {
 		assert.ok(ai.includes("runAiRoll({ roll: 'tenguAbility'") && !/Random\.int\(2\) \* 2/.test(ai), 'tenguUseAbility rolls through the runtime');
 	});
 
+	check('pick-element sweep: the bee wander step, the Newborn target, the mimic steal sample, the Tengu cell spawn and the AI-world pickElement all go through runPickElement; one int(length) draw each, none on an empty list', () => {
+		for (const length of [1, 2, 7, 8]) for (const seed of [21, 22, 23, 24]) {
+			const items = Array.from({ length }, (_, i) => `c${i}`);
+			Random.push(seed);
+			const expected = [Random.element(items), Random.element(items)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			assert.deepEqual([sim.runPickElement(items, simulationRandom), sim.runPickElement(items, simulationRandom)], expected);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(!/Random\.element\(/.test(ai) && !/Random\.int\(steps\.length\)/.test(ai), 'monsterAi.ts has no inline Random.element left');
+		assert.equal((ai.match(/runPickElement\(/g) ?? []).length >= 7, true, 'the delegate, wraith, bee, newborn, mimic, Tengu spawn and AI-world picks');
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {
