@@ -34,6 +34,37 @@ export function shadowCloneEvasion(heroLevel: number): number {
 }
 
 /**
+ * `ShadowAlly.glyphLevel()` (`ShadowClone.java`, tag `v3.3.8`): every query first
+ * rolls `Random.Int(4)` for CLONED_ARMOR, then takes the maximum of the superclass
+ * aura share and the hero's glyph level when the roll passes.
+ */
+export function shadowCloneGlyphLevel(roll: number, clonedArmorPoints: number, heroGlyphLevel: number, auraGlyphLevel: number): number {
+	return Math.max(auraGlyphLevel, roll < clonedArmorPoints ? heroGlyphLevel : -1);
+}
+
+/** `Char.stealth()` + `Obfuscation.stealthBoost()` (`Char.java`/`Obfuscation.java`, tag `v3.3.8`). */
+export function shadowCloneObfuscationStealth(glyphLevel: number, glyphMultiplier: number): number {
+	return glyphLevel < 0 ? 0 : (1 + glyphLevel / 3) * glyphMultiplier;
+}
+
+/** `Char.speed()`'s armor glyph factors in Java order: Swiftness, Flow, then Bulk. */
+export function shadowCloneArmorSpeedMultiplier(input: {
+	swiftnessLevel: number;
+	flowLevel: number;
+	bulkLevel: number;
+	hasNearbyEnemy: boolean;
+	inWater: boolean;
+	inDoor: boolean;
+	glyphMultiplier: number;
+}): number {
+	let speed = 1;
+	if (input.swiftnessLevel >= 0 && !input.hasNearbyEnemy) speed *= (1.2 + 0.04 * input.swiftnessLevel) * input.glyphMultiplier;
+	if (input.flowLevel >= 0 && input.inWater) speed *= (2 + 0.5 * input.flowLevel) * input.glyphMultiplier;
+	if (input.bulkLevel >= 0 && input.inDoor) speed *= (1 / 3) * input.glyphMultiplier;
+	return speed;
+}
+
+/**
  * `ShadowAlly.damageRoll()`: `NormalIntRange(10, 20)` plus
  * `round(0.08 * SHADOW_BLADE * heroDamageRoll / attackDelay)` when positive.
  * Java draws the hero's damage roll live per swing; the scene passes the mean
@@ -92,4 +123,13 @@ export function shadowCloneBladeProc(roll: number, bladePoints: number, heroHasW
  */
 export function shadowCloneArmorProc(roll: number, armorPoints: number, heroHasArmor: boolean): boolean {
 	return roll < armorPoints && heroHasArmor;
+}
+
+/** `ViscosityTracker.deferDamage()` (`Viscosity.java`, tag `v3.3.8`):
+ * a CLONED_ARMOR proc defers a fraction of the post-defenseProc hit. */
+export function shadowCloneViscosityDamage(damage: number, armorLevel: number, multiplier: number): { remaining: number; deferred: number } {
+	const percent = ((armorLevel + 1) / (armorLevel + 6)) * multiplier;
+	const scaled = percent > 1 ? Math.round(damage / percent) : damage;
+	const deferred = percent > 1 ? scaled : Math.ceil(damage * percent);
+	return { remaining: scaled - deferred, deferred };
 }
