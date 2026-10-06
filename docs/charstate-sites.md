@@ -27,6 +27,17 @@ their file's hero/ally sites).
   fear/deepsleep stones, fire cone, both imbues) - Java hits `alignment !=
   ALLY` for Fear and all mobs for Lullaby, so the port's ally-in/NPC-out shape
   is per-rule divergence needing behavior review, not a family.
+- Audited 2026-10-06, deliberately NOT unified: the doom-damage `isNPC`/lotus
+  pair (`simulation/buffs.ts` `doomDamage`) - Java amplifies iff the buff is
+  present and `!isImmune(Doom.class)`, the King phase gate matches
+  `DwarfKing.isImmune()` exactly, but `NPC.java` has no `isImmune` override
+  and `Lotus extends NPC`, so neither immunity exists in Java; the pair guards
+  states the attach funnel already rejects (`buffBlocked`, no direct doom
+  writes, `hasDoom` hero-only), and `verifyCombat.mjs` pins them. Per-rule.
+- Not kind reads at all: `ExecuteInputs.isHeroMelee`/`targetIsAlly`/
+  `bossOrMiniboss` (`simulation/attackGates.ts`) are a journal-cloneable
+  combat-context snapshot (plain numbers for MWG's journal), precomputed by
+  the caller - no creature flags to absorb.
 
 ## Hot clusters (migrate first, when their regions are free)
 

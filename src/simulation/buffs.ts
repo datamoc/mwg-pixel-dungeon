@@ -90,7 +90,15 @@ export function vertigoResistFactor(kind: string | undefined): number {
 /** `Doom` damage amplification (`Char.damage()`, `DwarfKing.isImmune()`,
  * `WandOfRegrowth.Lotus`, tag `v3.3.8`). Doom persists until death. A phase 2/3 Dwarf King
  * may still carry it but is dynamically immune to its multiplier; Lotus rejects every buff.
- * Callers that model incoming HP damage use this shared rule so exceptions do not drift. */
+ * Callers that model incoming HP damage use this shared rule so exceptions do not drift.
+ * Audited 2026-10-06 (stays per-rule, not a Char predicate): Java amplifies iff the
+ * buff is present and `!isImmune(Doom.class)` (`Char.damage()`); the King phase gate
+ * matches `DwarfKing.isImmune()` exactly, but `NPC.java` carries no `isImmune` override
+ * and `Lotus extends NPC` - neither immunity exists in Java. The `isNPC`/lotus guards
+ * are port-side defense for states the attach funnel already rejects (`buffBlocked`:
+ * the NPC `add()` refusals and `Lotus.add()`'s, both Java-checked; no direct doom
+ * writes exist and `hasDoom` is hero-starvation-only), so they never fire live; they
+ * stay because `verifyCombat.mjs` pins them, not because Java has them. */
 export function doomDamage(damage: number, target: {
 	buffs?: Readonly<BuffState>;
 	hasDoom?: boolean;
