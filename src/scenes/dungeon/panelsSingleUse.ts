@@ -87,7 +87,8 @@ import { WATER } from '../../dungeonConstants';
 import { BUFF_DURATION, addBuff, doomDamage, npcHasNoOpDamageAndBuff, setAnnounceBuff, setAttachBacklash, setBuffDurationModifier, type BuffId, type Creature, type GroundItem, type Step } from '../../combat';
 import { BOSSES } from '../../monsters';
 import { APPEARANCE_TABLES, AUGMENT_OPTIONS, BLACKSMITH_QUEST, IMP_QUEST, SAD_GHOST_QUEST, SPD_LEVEL_CURVE, SUBCLASS_OPTIONS, SUBCLASS_TRACK, WANDMAKER_QUEST } from './shared';
-import { armorSpeedCostFactor, weaponDelayFactor } from './strengthGear';
+import { armorSpeedCostFactor, heroWeaponEncumbrance } from './strengthGear';
+import { heroAttackDelay } from '../../simulation/heroSkills';
 import { addBossScore, scoreStateFor } from '../../rankings';
 
 /**
@@ -1004,41 +1005,8 @@ export const panelsSingleUseMethods = {
 		const scroll = new ScrollBox({ width: paneWidth, height: viewportHeight, contentHeight, offset: previousScrollOffset });
 		scroll.position.set(8, 28);
 		this.talentPanel.addChild(scroll);
-		const spendPoint = (def: TalentDefinition, tier: number, refreshAfter = true): boolean => {
-			const rank = this.talentRank(def.id);
-			const tierIndex = tier - 1;
-			if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
-				this.talentPoints[tierIndex]--;
-				this.talentRanks[def.id] = rank + 1;
-				//`Talent.onTalentUpgraded()`'s rank-2 intuition identify (tag `v3.3.8`):
-				//reaching rank 2 identifies whatever's *already* equipped, not just future
-				//equips - real Java fires this the instant the point is spent. Equipped
-				//gear now carries a real identified flag (`weaponIdentified`/
-				//`armorIdentified`/`EquippedRing.identified`, see `items/equipment.ts`),
-				//so this has an observable target where it used to have none. Rank 1's
-				//Thief's Intuition `setKnown()` (type known, level/curse still hidden)
-				//stays unported - this port's binary `identified` ring model has no
-				//separate type-known state to set.
-				this.identifyOnTalentUpgraded(def.id, rank + 1);
-				this.syncHeroFromStats();
-				this.say(t('port.log.talentspent', { stat: t(talentTitleKey(def.id)) }), 'positive');
-				if (refreshAfter) this.refresh();
-				return true;
-			}
-			return false;
-		};
-		const shuffleTier = (tier: number, defs: readonly TalentDefinition[], onlyOne: boolean): void => {
-			if (!this.talentOpen || !this.talentWindow || this.talentWindow.closed) return;
-			const spent = distributeRandomTalentPoints(
-				defs,
-				this.talentPoints[tier - 1] ?? 0,
-				(def) => this.talentRank(def.id),
-				Random.element,
-				(def) => spendPoint(def, tier, false),
-				onlyOne,
-			);
-			if (spent > 0) this.refresh();
-		};
+		const spendPoint = (def: TalentDefinition, tier: number, refreshAfter = true): boolean => this.spendTalentPoint(def, tier, refreshAfter);
+		const shuffleTier = (tier: number, defs: readonly TalentDefinition[], onlyOne: boolean): void => this.shuffleTalentTier(tier, defs, onlyOne, true);
 		let y = 0;
 		unlockedTiers.forEach(({ tier, defs }, index) => {
 			const tierPane = talentTierPane({
@@ -1074,6 +1042,44 @@ export const panelsSingleUseMethods = {
 		this.talentWindow.resize(width, panelHeight + 34);
 		this.talentWindow.place(this.windowViewport().width, this.windowViewport().height);
 		if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
+	},
+
+	spendTalentPoint(this: DungeonScene, def: TalentDefinition, tier: number, refreshAfter = true): boolean {
+		const rank = this.talentRank(def.id);
+		const tierIndex = tier - 1;
+		if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
+			this.talentPoints[tierIndex]--;
+			this.talentRanks[def.id] = rank + 1;
+			//`Talent.onTalentUpgraded()`'s rank-2 intuition identify (tag `v3.3.8`):
+			//reaching rank 2 identifies whatever's *already* equipped, not just future
+			//equips - real Java fires this the instant the point is spent. Equipped
+			//gear now carries a real identified flag (`weaponIdentified`/
+			//`armorIdentified`/`EquippedRing.identified`, see `items/equipment.ts`),
+			//so this has an observable target where it used to have none. Rank 1's
+			//Thief's Intuition `setKnown()` (type known, level/curse still hidden)
+			//stays unported - this port's binary `identified` ring model has no
+			//separate type-known state to set.
+			this.identifyOnTalentUpgraded(def.id, rank + 1);
+			this.syncHeroFromStats();
+			this.say(t('port.log.talentspent', { stat: t(talentTitleKey(def.id)) }), 'positive');
+			if (refreshAfter) this.refresh();
+			return true;
+		}
+		return false;
+	},
+
+	/** `TalentsPane`'s random-shuffle action. `needsPanel` keeps the spend window's guard; the embedded WndHero pane passes false. */
+	shuffleTalentTier(this: DungeonScene, tier: number, defs: readonly TalentDefinition[], onlyOne: boolean, needsPanel: boolean): void {
+		if (needsPanel && (!this.talentOpen || !this.talentWindow || this.talentWindow.closed)) return;
+		const spent = distributeRandomTalentPoints(
+			defs,
+			this.talentPoints[tier - 1] ?? 0,
+			(def) => this.talentRank(def.id),
+			Random.element,
+			(def) => this.spendTalentPoint(def, tier, false),
+			onlyOne,
+		);
+		if (spent > 0) this.refresh();
 	},
 
 	talentRank(this: DungeonScene, id: string): number { return this.talentRanks[id] ?? 0; },
@@ -1228,13 +1234,18 @@ export const panelsSingleUseMethods = {
 	 * both fixed here, alongside `attack()`'s damage-factor numbers (0.7/1.5, not a bare 1.2).
 	 */
 	getAttackTurnCostMod(this: DungeonScene): number {
-		const augmentDelayFactor = this.weaponAugment === 'speed' ? 2 / 3 : this.weaponAugment === 'damage' ? 5 / 3 : 1;
-		//`Scimitar` sword dance: +60% attack speed while up (`ability_desc`).
-		const danceFactor = this.swordDanceTurns > 0 ? 1 / 1.6 : 1;
-		//`Hero.attackDelay()`: `weapon.delayFactor` - the class's `DLY` (gloves/sai/gauntlet 0.5, scimitar 0.8, spear/glaive 1.5).
-		//`Weapon.baseDelay()`: `delay *= 1.2^encumbrance` while the hero is under the weapon's STRReq.
-		const weaponDelay = weaponCombat(this.weaponMeleeKey(), this.weaponTier, 0).delay * weaponDelayFactor(this);
-		return (this.getActionTurnCostMod() / ringFurorMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())) * augmentDelayFactor * danceFactor * weaponDelay;
+		//`Hero.attackDelay()` = `weapon.delayFactor(hero)` = `baseDelay() * (1 / speedMultiplier())`: the class's `DLY` (gloves/sai/gauntlet
+		//0.5, scimitar 0.8, spear/glaive 1.5), `Augment.delayFactor` (SPEED 2/3, DAMAGE 5/3), `* 1.2^encumbrance` while under the weapon's
+		//STRReq, and the speed multiplier `RingOfFuror + 0.6 (Scimitar sword dance)`. One shared definition (`simulation/heroSkills.ts`,
+		//pinned against the real Java by `--stage gear`); the blanket `getActionTurnCostMod()` stays the port's stand-in for `Char.speed()`.
+		//Before 2026-10-06 sword dance divided by a flat 1.6 (right only without Furor: Java adds the 0.6 to the Furor multiplier).
+		const weaponDelay = heroAttackDelay({
+			dly: weaponCombat(this.weaponMeleeKey(), this.weaponTier, 0).delay,
+			augment: this.weaponAugment, encumbrance: heroWeaponEncumbrance(this),
+			furor: ringFurorMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()),
+			swordDance: this.swordDanceTurns > 0,
+		});
+		return this.getActionTurnCostMod() * weaponDelay;
 	},
 
 	chooseSubclass(this: DungeonScene, option: string, randomly = false): void {

@@ -177,6 +177,132 @@ public class GearHarness {
 			} catch (Throwable t) { out.append(err("armor", cls, t)); }
 		}
 
+		//Hero formulas with real gear (ROADMAP R013): `Hero.defenseSkill()` (armor strength divisor, augment term, final
+		//`Math.round`, `max(1, ...)`), `Hero.attackSkill()` and `Hero.attackDelay()` (weapon `delayFactor`: DLY, augment, 1.2^enc).
+		//No RNG, no buffs, no rings: the hero is the harness Warrior with `STR` set.
+		int[] strs = {7, 9, 10, 12, 14, 16};
+		com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Augment[] armorAugments =
+			com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Augment.values();
+		for (String cls : ARMOR) {
+			try {
+				for (int lvl : new int[]{0, 1, 3, 5}) {
+					for (com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Augment aug : armorAugments) {
+						for (int str : strs) {
+							com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor a =
+								(com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor) make("armor.", cls);
+							a.level(lvl);
+							a.levelKnown = true;
+							a.augment = aug;
+							hero.belongings.armor = a;
+							hero.STR = str;
+							out.append("{\"kind\":\"herodef\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+								.append(",\"augment\":\"").append(aug.name()).append("\",\"str\":").append(str)
+								.append(",\"strreq\":").append(a.STRReq())
+								.append(",\"defense\":").append(hero.defenseSkill(hero)).append("}\n");
+						}
+					}
+				}
+			} catch (Throwable t) { out.append(err("herodef", cls, t)); }
+		}
+		hero.belongings.armor = null;
+		com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment[] weaponAugments =
+			com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment.values();
+		for (String cls : MELEE) {
+			try {
+				for (int lvl : new int[]{0, 3}) {
+					for (com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment aug : weaponAugments) {
+						for (int str : new int[]{6, 10, 13, 16}) {
+							com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon w =
+								(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon) make("weapon.melee.", cls);
+							w.level(lvl);
+							w.levelKnown = true;
+							w.augment = aug;
+							hero.belongings.weapon = w;
+							hero.STR = str;
+							out.append("{\"kind\":\"herowep\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+								.append(",\"augment\":\"").append(aug.name()).append("\",\"str\":").append(str)
+								.append(",\"strreq\":").append(w.STRReq())
+								.append(",\"skill\":").append(hero.attackSkill(hero))
+								.append(",\"delay\":").append(hero.attackDelay()).append("}\n");
+						}
+					}
+				}
+			} catch (Throwable t) { out.append(err("herowep", cls, t)); }
+		}
+		hero.belongings.weapon = null;
+
+		//Status-effect ticks (ROADMAP R013): the real `Poison.act()`, `Bleeding.act()` and `Burning.act()` driven on a Crab with a huge HP
+		//pool and an invisible bare `CharSprite` (Bleeding reads `target.sprite.visible`; `visible = false` skips its blood splash). Each
+		//line is the per-tick damage until the buff detaches (at most 40 ticks); Bleeding and Burning draw from a seeded generator
+		//pushed the way `Random.pushGenerator(seed)` does, Poison is closed-form. Burning uses `Dungeon.scalingDepth()`.
+		com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab crab = new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab();
+		crab.HP = crab.HT = 1000000;
+		crab.pos = 1;
+		crab.sprite = new com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite();
+		crab.sprite.visible = false;
+		//`Poison.attachTo()` bursts a particle emitter when the target has a sprite, so Poison runs without one.
+		com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite dummySprite = crab.sprite;
+		crab.sprite = null;
+		try {
+			for (int dur : new int[]{1, 2, 3, 4, 5, 6, 10, 20, 35}) {
+				for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : crab.buffs()) b.detach();
+				crab.HP = crab.HT;
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison poison =
+					com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(crab, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class);
+				poison.set(dur);
+				StringBuilder ticks = new StringBuilder();
+				for (int i = 0; i < 40 && crab.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison.class) != null; i++) {
+					int before = crab.HP;
+					poison.act();
+					ticks.append(i == 0 ? "" : ",").append(before - crab.HP);
+				}
+				out.append("{\"kind\":\"tick\",\"cls\":\"Poison\",\"param\":").append(dur).append(",\"ticks\":[").append(ticks).append("]}\n");
+			}
+		} catch (Throwable t) { out.append(err("tick", "Poison", t)); }
+		crab.sprite = dummySprite;
+		for (long seed : new long[]{1L, 42L, 123456789L}) {
+			try {
+				for (float bleedLevel : new float[]{1f, 2f, 3f, 5f, 8f, 13f}) {
+					for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : crab.buffs()) b.detach();
+					crab.HP = crab.HT;
+					com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding bleed =
+						com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(crab, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class);
+					bleed.set(bleedLevel);
+					com.watabou.utils.Random.pushGenerator(seed);
+					StringBuilder ticks = new StringBuilder();
+					for (int i = 0; i < 40 && crab.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class) != null; i++) {
+						int before = crab.HP;
+						bleed.act();
+						ticks.append(i == 0 ? "" : ",").append(before - crab.HP);
+					}
+					com.watabou.utils.Random.popGenerator();
+					out.append("{\"kind\":\"tick\",\"cls\":\"Bleeding\",\"seed\":").append(seed).append(",\"param\":").append((int) bleedLevel)
+						.append(",\"ticks\":[").append(ticks).append("]}\n");
+				}
+			} catch (Throwable t) { out.append(err("tick", "Bleeding", t)); }
+			try {
+				for (int depth : new int[]{1, 4, 5, 9, 13, 17, 21, 25}) {
+					Dungeon.depth = depth;
+					for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : crab.buffs()) b.detach();
+					crab.HP = crab.HT;
+					com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning burn =
+						com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(crab, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class);
+					burn.reignite(crab);
+					com.watabou.utils.Random.pushGenerator(seed);
+					StringBuilder ticks = new StringBuilder();
+					for (int i = 0; i < 40 && crab.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class) != null; i++) {
+						int before = crab.HP;
+						burn.act();
+						ticks.append(i == 0 ? "" : ",").append(before - crab.HP);
+					}
+					com.watabou.utils.Random.popGenerator();
+					out.append("{\"kind\":\"tick\",\"cls\":\"Burning\",\"seed\":").append(seed).append(",\"param\":").append(Dungeon.scalingDepth())
+						.append(",\"ticks\":[").append(ticks).append("]}\n");
+				}
+				Dungeon.depth = 1;
+			} catch (Throwable t) { out.append(err("tick", "Burning", t)); }
+		}
+
 		for (String cls : MISSILE) {
 			try {
 				for (int lvl = 0; lvl <= 3; lvl++) {

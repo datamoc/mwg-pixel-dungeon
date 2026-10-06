@@ -613,7 +613,7 @@ export const attackSeamMethods = {
 	 * `Brute.isAlive()` + `triggerEnrage()` / `ArmoredBrute.triggerEnrage()` (tag `v3.3.8`) as the one shared decision: a Brute at `HP <= 0` that has not raged yet
 	 * attaches `BruteRage` (`HT/2 + 4` shield) / `ArmoredRage` (`HT/2 + 1`), says so, and lives on. `hp` is pinned at `BRUTE_RAGE_ALIVE_HP` for as long as the pool
 	 * holds (see `Creature.rageShield`). Called by `resolveAttackDeath` for the melee/thrown tail and by `kill()` for every other lethal seam, so a bomb, a trap or a
-	 * wand no longer kills a fresh Brute outright. Java also `spend(TICK)`s the Brute on enrage; the port's mob turn has no per-actor spend seam (stated in the row).
+	 * wand no longer kills a fresh Brute outright. Java also `spend(TICK)`s the Brute on enrage: `rageSpendDebt` makes its next mob turn a lost one.
 	 */
 	enrageBrute(this: DungeonScene, defender: Creature): boolean {
 		const revival = runBruteRevival({ kind: defender.kind, maxHp: defender.maxHp, hp: defender.hp, hasRaged: defender.hasRaged === true });
@@ -623,6 +623,8 @@ export const attackSeamMethods = {
 		//`ShieldBuff.setShield()`: only ever raises the pool.
 		defender.rageShield = Math.max(defender.rageShield ?? 0, revival.shield);
 		defender.hp = BRUTE_RAGE_ALIVE_HP;
+		//`triggerEnrage()`'s `spend( TICK )`: the Brute pays one tick, i.e. skips its next turn (`takeMonsterTurn` consumes the flag).
+		defender.rageSpendDebt = true;
 		if (revival.armoredRageTicks !== null) defender.armoredRageTicks = revival.armoredRageTicks;
 		this.say(t('port.log.bruterage'), 'negative');
 		return true;
@@ -984,13 +986,9 @@ export const attackSeamMethods = {
 		//`Grim` is one of `AntiMagic.RESISTS`' listed enchant classes: `Char.damage()` zeroes any
 		//hit whose source class is in that set for a MagicImmune defender (an AntiMagic champion),
 		//so the proc's bonus execute damage must not apply to one either.
-		//`Grim.proc()` returns early when the defender `isImmune(Grim.class)` (`Grim.java`, tag
-		//`v3.3.8`), and `Char.Property.BOSS` lists `Grim` in its immunities (`Char.java:1364`) -
-		//so bosses never suffer the execute (minibosses carry `MINIBOSS`, whose sets are empty,
-		//and stay eligible). The execute itself is `round(HP*resist(Grim.class))`
-		//(`Char.damage()`, tag `v3.3.8`), and `Statue` lists `Grim` in its resistances
-		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
-		//statue takes half the execute, not the full `round(currentHP)`.
+		//`Grim.proc()` returns early only when the defender `isImmune(Grim.class)`; `Char.Property.BOSS` lists `Grim` in its RESISTANCES
+		//(`Property(resistances, immunities)`, `Char.java:1364`), so the execute is `round(HP*resist(Grim.class))` = half for a boss and
+		//for a `Statue` (`Statue.java`, inherited by `ArmoredStatue`); see `grimExecuteBonus` for the gates and the correction note.
 		//`Char.damage()` applies the execute as a bare `HP -= extraDmg` inside the same call (no Doom amp, no second shield pass), hence a direct write here and
 		//not another `applyCharacterDamage`; the gates and the roll live in `grimExecuteBonus`, shared with the Shockwave path.
 		const extra = this.grimExecuteBonus(defender, gearAttacker);

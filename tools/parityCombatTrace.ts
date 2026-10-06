@@ -39,6 +39,7 @@ import { join } from 'node:path';
 import { armorReductionRange, weaponCombat } from '../src/items/catalog';
 import { accuracyDivisor, armorSTRReq, canSurpriseAttack, drPenalty, encumbrance, meleeWeaponSTRReq } from '../src/items/strReq';
 import { resolveAttack } from '../src/simulation/attackResolution';
+import { heroDefenseSkill } from '../src/simulation/heroSkills';
 import type { Combatant } from '../src/simulation/combatState';
 import type { SimulationRandom } from '../src/simulation/random';
 import { SpdJavaRandom, setTraceDrawLog, spdScramble } from '../src/spdRng';
@@ -163,7 +164,8 @@ function gearedHero(version: number): { fighter: Combatant; accFactor: number; c
 		canSurprise: canSurpriseAttack({ thrown: false, unarmed: false, flail: false, heroStr: g.str, weaponTier: g.weaponTier, weaponLevel: g.weaponLevel }),
 		fighter: {
 			...heroNatural,
-			evasion: heroNatural.evasion / accuracyDivisor(armorEnc),
+			//`Hero.defenseSkill()` rounds the armor-divided evasion (`Math.max(1, Math.round(...))`) before `Random.Float(defenseSkill)`.
+				evasion: heroDefenseSkill({ evasion: heroNatural.evasion, armorEncumbrance: armorEnc }),
 			damage: [rule.min, rule.max],
 			armor: armorReductionRange(g.armorTier, g.armorLevel),
 			armorStrPenalty: drPenalty(armorEnc),

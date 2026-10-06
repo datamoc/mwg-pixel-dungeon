@@ -22,6 +22,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { ARMOR_TIER_BY_CLASS, WEAPON_TIER_BY_CLASS, armorReductionRange, weaponCombat } from '../src/items/catalog';
 import { missileDamageRange } from '../src/items/missiles';
+import { BUFF_DURATION, advanceBuffs, type BuffState } from '../src/simulation/buffs';
+import type { SimulationRandom } from '../src/simulation/random';
+import { SpdJavaRandom, spdScramble } from '../src/spdRng';
+import { armorAugmentEvasionTerm, heroAttackDelay, heroDefenseSkill, scaledAttackSkill } from '../src/simulation/heroSkills';
 import { itemValue } from '../src/items/shopPricing';
 import { armorSTRReq, meleeWeaponSTRReq, missileSTRReq } from '../src/items/strReq';
 import { MWL_MISSILE_BY_CLASS } from '../src/mwlContent';
@@ -74,6 +78,9 @@ const UNIT_IDS: Readonly<Record<string, string>> = {
 };
 
 const FLOAT_TOL = 1e-6;
+/** `Hero.attackSkill` / `Hero.defenseSkill` field defaults (a fresh level-1 hero, `Hero.java`). */
+const HERO_BASE_ATTACK_SKILL = 10;
+const HERO_BASE_DEFENSE_SKILL = 5;
 
 function readKnown(path: string | null): Record<string, string> {
 	if (!path || !existsSync(path)) return {};
@@ -154,6 +161,48 @@ export function main(argv: string[]): number {
 			check(kind, cls, lvl, 'max', n('max'), max);
 			check(kind, cls, lvl, 'str', n('str'), missileSTRReq(n('tier'), lvl!));
 			check(kind, cls, lvl, 'value', n('value'), itemValue(def.id, 1, true, { level: lvl }));
+		} else if (kind === 'herodef') {
+			//`Hero.defenseSkill()` with a real armor worn: base `defenseSkill` 5, `Armor.evasionFactor()` (strength divisor, augment term), `Math.round`.
+			const tier = ARMOR_TIER_BY_CLASS[cls.toLowerCase()];
+			if (tier === undefined) { differences.push(`herodef.${cls}: no port armor id (ARMOR_TIER_BY_CLASS)`); continue; }
+			const augment = String(line.augment).toLowerCase() as 'evasion' | 'defense' | 'none';
+			const req = armorSTRReq(tier, lvl!);
+			check(kind, cls, lvl, `strreq@${augment}`, n('strreq'), req);
+			check(kind, cls, lvl, `defense@${augment}/str${n('str')}`, n('defense'),
+				heroDefenseSkill({ evasion: HERO_BASE_DEFENSE_SKILL, armorEncumbrance: req - n('str'), augmentTerm: armorAugmentEvasionTerm(augment, lvl!) }));
+		} else if (kind === 'herowep') {
+			//`Hero.attackSkill()` (base 10, `Weapon.accuracyFactor()`) and `Hero.attackDelay()` (`Weapon.delayFactor()`: DLY, augment, 1.2^enc).
+			const key = cls.toLowerCase();
+			const tier = WEAPON_TIER_BY_CLASS[key];
+			if (tier === undefined) { differences.push(`herowep.${cls}: no port weapon id (WEAPON_TIER_BY_CLASS)`); continue; }
+			const augment = String(line.augment).toLowerCase() as 'speed' | 'damage' | 'none';
+			const combat = weaponCombat(key, tier, lvl!);
+			const enc = meleeWeaponSTRReq(key, tier, lvl!) - n('str');
+			const where = `@${augment}/str${n('str')}`;
+			check(kind, cls, lvl, `skill${where}`, n('skill'), scaledAttackSkill(HERO_BASE_ATTACK_SKILL, combat.accuracy, enc));
+			check(kind, cls, lvl, `delay${where}`, n('delay'), heroAttackDelay({ dly: combat.delay, augment, encumbrance: enc }), true);
+		} else if (kind === 'tick') {
+			//`Poison.act()` / `Bleeding.act()` / `Burning.act()` on a non-hero target: per-tick damage until the buff detaches, from the port's
+			//production `advanceBuffs()` over a `Random.java`-formula adapter seeded like `pushGenerator(seed)`.
+			const javaTicks = line.ticks as number[];
+			const seed = line.seed === undefined ? 0n : BigInt(line.seed as number);
+			const rng = new SpdJavaRandom(spdScramble(seed));
+			const random: SimulationRandom = {
+				float: (max) => rng.nextFloat() * max, normalRange: () => { throw new Error('unused'); },
+				range: () => { throw new Error('unused'); }, int: () => { throw new Error('unused'); }, chance: () => { throw new Error('unused'); },
+			};
+			const id = cls === 'Poison' ? 'poison' : cls === 'Bleeding' ? 'bleeding' : 'burning';
+			let buffs: BuffState = { [id]: id === 'burning' ? BUFF_DURATION.burning : n('param') } as BuffState;
+			const depth = id === 'burning' ? n('param') : 1;
+			const portTicks: number[] = [];
+			for (let i = 0; i < 40 && buffs[id] !== undefined; i++) {
+				const result = advanceBuffs(buffs, random, depth);
+				portTicks.push(result.damage);
+				buffs = result.buffs;
+			}
+			const label = `${cls}.${line.param}${line.seed === undefined ? '' : `@seed${line.seed}`}`;
+			check(kind, label, undefined, 'ticks', javaTicks.length, portTicks.length);
+			javaTicks.forEach((dmg, i) => check(kind, label, undefined, `tick${i}`, dmg, portTicks[i] ?? -1));
 		} else if (kind === 'unit') {
 			const id = UNIT_IDS[cls];
 			if (!id) { differences.push(`unit.${cls}: no port id mapping in parityGearTrace.ts`); continue; }

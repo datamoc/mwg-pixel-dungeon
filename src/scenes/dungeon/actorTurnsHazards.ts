@@ -1380,6 +1380,8 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//`delayChar`; the shared tick-then-skip here is the same observable. Same pre-tick
 		//capture as the paralysis/frost/feintConfusion gate above.
 		if (monsterWasFrozenSpectator) return;
+		//`Brute.triggerEnrage()`'s `spend( TICK )`: the turn right after the enrage is lost (its buffs above already ticked).
+		if (monster.rageSpendDebt) { delete monster.rageSpendDebt; return; }
 		if (monster.buffs['amok']) {
 			this.takeAmokTurn(monster);
 			return;

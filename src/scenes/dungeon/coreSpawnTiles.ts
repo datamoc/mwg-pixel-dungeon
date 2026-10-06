@@ -67,7 +67,7 @@ import { applyTrinketStats, markHeapHidden, trinketLevelOf, withLevelGenTrinkets
 import { ratSkullMultiplier } from '../../simulation/trinkets';
 import { BRUTE_RAGE_ALIVE_HP } from '../../simulation/allyShields';
 import { armorDrPenalty, heroArmorEncumbrance, heroWeaponStrReq } from './strengthGear';
-import { evasionDivisor } from '../../items/strReq';
+import { armorAugmentEvasionTerm, heroDefenseSkill } from '../../simulation/heroSkills';
 
 /** DungeonScene methods, moved verbatim from `dungeonScene.ts` (group `coreSpawnTiles`). Each takes the scene as 	his`;
  * `dungeonScene.ts` merges them back onto the class prototype. */
@@ -391,20 +391,18 @@ export const coreSpawnTilesMethods = {
 		this.hero.str = this.heroStr + ringMightBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 		if (this.hero.buffs['adrenalineSurge']) this.hero.str += 1;
 		this.hero.str += Math.floor(this.heroStr * (0.03 + 0.05 * this.talentRank('strongman')));
-		//`Armor.evasionFactor()`: an under-strength armor divides the hero's evasion by `1.5^encumbrance` before the Momentum
-		//bonus and the other additive terms (`items/strReq.ts`). Armor evasion, the one place the port has no armor-evasion
-		//model, is this single divisor.
-		const armorEvasionDivisor = evasionDivisor(heroArmorEncumbrance(this));
-		this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus();
-		//`Armor.evasionFactor()` ends with `+ augment.evasionFactor(buffedLvl())` (tag `v3.3.8`), after the Strength divisor and the Momentum
-		//bonus: EVASION adds `round((2 + lvl) * 2)`, DEFENSE subtracts the same.
-		{
-			const augmentLevel = this.degradedLevel(this.effectiveArmorLevel());
-			if (this.armorAugment === 'evasion') this.hero.evasion += Math.round((2 + augmentLevel) * 2);
-			else if (this.armorAugment === 'defense') this.hero.evasion -= Math.round((2 + augmentLevel) * 2);
-		}
-		//`Quarterstaff` defensive stance: triples evasion while up (`ability_desc`).
-		if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
+		//`Hero.defenseSkill()` (tag `v3.3.8`): `defenseSkill * RingOfEvasion` -> Quarterstaff stance x3 -> `Armor.evasionFactor()`
+		//(`/1.5^armorEnc`, `+ Momentum.evasionBonus`, `+ Armor.Augment.evasionFactor(buffedLvl())`) -> `Math.max(1, Math.round(evasion))`.
+		//One shared definition (`simulation/heroSkills.ts`, pinned against the real Java by `--stage gear`) for both places this
+		//method sets `hero.evasion`; before 2026-10-06 the result stayed a float (Java rounds it before `Random.Float(defenseSkill)`),
+		//the stance tripled the armor-adjusted value instead of the base, and the ring branch below dropped the augment term.
+		const armorEvasion = (extraAfterRound = 0): number => heroDefenseSkill({
+			evasion: this.heroStats.get('evasion') * (this.defensiveStanceTurns > 0 ? 3 : 1),
+			armorEncumbrance: heroArmorEncumbrance(this),
+			momentumBonus: this.momentumEvasionBonus(),
+			augmentTerm: armorAugmentEvasionTerm(this.armorAugment, this.degradedLevel(this.effectiveArmorLevel())),
+		}) + extraAfterRound;
+		this.hero.evasion = armorEvasion();
 		//Guard (`Hero.defenseSkill`, tag `v3.3.8`): infinite evasion while the tracker
 		//runs - every incoming attack misses, not just the first. The old one-negated-
 		//hit model in `takeHeroDamage` is gone with it.
@@ -514,9 +512,7 @@ export const coreSpawnTilesMethods = {
 			if (relevantStats.size > 0) {
 				// Rebuild every cached evasion term after ring modifiers. The previous assignment
 				// dropped Momentum, stance, guard, and healing bonuses whenever a ring affected stats.
-				this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus()
-					+ (this.heroClass === 'rogue' ? 3 : 0);
-				if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
+				this.hero.evasion = armorEvasion(this.heroClass === 'rogue' ? 3 : 0);
 				if (this.guardTurns > 0) this.hero.evasion = 1000000;
 				if (this.healingEvasionTurns > 0) this.hero.evasion = this.talentRank('restored_agility') >= 2 ? 1000000 : this.hero.evasion * 4;
 			}
