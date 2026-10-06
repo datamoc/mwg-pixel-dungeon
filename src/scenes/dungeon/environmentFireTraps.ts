@@ -62,11 +62,12 @@ import { applyChillFreeze } from '../../simulation/buffs';
 import { BLOB_IMMUNE_KINDS, BOSSES, FLYING_KINDS, IMMATERIAL_KINDS, IMMOVABLE_KINDS, INORGANIC_KINDS, MONSTERS, UNDEAD_KINDS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { ETERNAL_FIRE_BURN, wardTexture, type BonesShape } from './shared';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
+import { trapNameKey } from '../../ui/cellObjects';
 import { nonSolidDistanceMap } from '../../simulation/trapAreas';
 import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
-import { activateCityHallsTrap } from './cityHallsTraps';
+import { activateCityHallsTrap, playGrimTrapVfx } from './cityHallsTraps';
 import { recordEncounter } from '../../bestiary';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
@@ -1583,8 +1584,12 @@ export const environmentFireTrapsMethods = {
 		});
 		if (!plan.fire) return;
 		//Java hard press fires a revealed trap too (`Trap.trigger()` runs regardless of
-		//reveal state) - only the reveal itself needs the secret check.
-		if (plan.revealSecret) this.secrets.discover(x, y);
+		//reveal state) - only the reveal itself needs the secret check. `Level.pressCell()`'s
+		//SECRET_TRAP + `hard` branch prints `GLog.i(hidden_trap, trap.name())` (tag `v3.3.8`).
+		if (plan.revealSecret) {
+			this.secrets.discover(x, y);
+			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(kind)) }));
+		}
 		//`Trap.trigger()` marks disarmedByActivation before `activate()` - set first so a
 		//teleport trap landing on another active trap cannot recursively re-trigger the
 		//same cell before its activation returns. The gateway trap never marks (its cell
@@ -1671,6 +1676,7 @@ export const environmentFireTrapsMethods = {
 			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
 			damage = grimBefore - this.hero.hp;
 			this.say(t('port.log.trap.grim', { damage }), 'negative');
+			playGrimTrapVfx(this, x, y, this.hero);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		} else if (kind === 'shockingTrap') {
@@ -2365,7 +2371,18 @@ export const environmentFireTrapsMethods = {
 		//and the gas/fire seeds with the trap unspent, which Java never does.
 		if (monster.isHero || monster.isNPC || monster.hp <= 0) return;
 		const cell = this.level.index(monster.x, monster.y);
-		if (!this.trapKinds.has(cell) || this.secrets.isSecret(monster.x, monster.y) || this.spentTrapCells.has(cell)) return;
+		if (!this.trapKinds.has(cell) || this.spentTrapCells.has(cell)) return;
+		//`Level.occupyCell()` calls `pressCell(pos, ch instanceof Hero || ch instanceof Sheep)` (tag
+		//`v3.3.8`): every other character makes a soft press that ignores a `SECRET_TRAP`, but a
+		//`Sheep` (flock-trap summon, Wand of Ratmogrify-style stand-ins) hard-presses like the hero -
+		//it reveals and fires a hidden trap (R071 `Char` subtype callback), printing the `hidden_trap`
+		//log line (`Level.pressCell()`'s SECRET_TRAP + `hard` branch, `GLog.i`; ported for the hero
+		//seam above and here). Java prints it whoever is the hard presser, FOV-ungated.
+		if (this.secrets.isSecret(monster.x, monster.y)) {
+			if (monster.allyKind !== 'sheep') return;
+			this.secrets.discover(monster.x, monster.y);
+			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(this.trapKinds.get(cell)!)) }));
+		}
 		const kind = this.trapKinds.get(cell)!;
 		if (kind === 'tenguDart' && monster.kind === 'tengu') {
 			//`TenguDartTrap.canTarget()` (`TenguDartTrap.java`, v3.3.8) excludes Tengu.
@@ -2379,6 +2396,10 @@ export const environmentFireTrapsMethods = {
 		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
 		//before `activate()`; none of the three trigger seams did.
 		if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
+		//`Trap.trigger()`'s `disarm()` + `discover(pos)` swap the tile to its spent/revealed art; the
+		//hero seam redraws the features layer, so a mob-sprung trap needs the same redraw or it
+		//keeps its armed (or hidden) sprite until some unrelated refresh (R071 sprite-side half).
+		this.featuresMap?.setLayerData('features', this.featureFrames());
 		recordEncounter(`trap:${kind}`);
 		if (kind === 'toxic') this.toxicGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
 		else if (kind === 'confusionGas') this.confusionGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
@@ -2446,6 +2467,7 @@ export const environmentFireTrapsMethods = {
 					sourceClassResistHalf: monster.boss === true,
 					onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
 				});
+				playGrimTrapVfx(this, monster.x, monster.y, monster);
 			}
 		} else if (kind === 'shockingTrap') {
 			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {

@@ -1,6 +1,6 @@
 import { Random, Roguelike } from 'mwg';
 import { reigniteBuff, setBleeding, type Creature } from '../../combat';
-import { WATER } from '../../dungeonConstants';
+import { TILE, WATER } from '../../dungeonConstants';
 import { getArmorCurses, getWeaponCurses } from '../../items/itemCurses';
 import { isMissileStack, isUpgradableItem } from '../../items/itemKinds';
 import { MWL_ITEM_SLOTS } from '../../mwlContent';
@@ -10,10 +10,37 @@ import { runState } from '../../runState';
 import { t } from '../../i18n/index';
 import { Char } from '../../simulation/charState';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
-import { spawnTrapSpecks } from '../../ui/effectBursts';
+import { spawnShadowBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { STARTING_WEAPON_CLASS } from './shared';
+
+/**
+ * `GrimTrap.activate()`'s visual half (`levels/traps/GrimTrap.java`, tag `v3.3.8`): when the trap
+ * or its target is in the hero's FOV Java sends a `MagicMissile.SHADOW` bolt from the trap to the
+ * target and, on arrival, plays CURSED for the hero or BURNING for anyone else with a ten-mote
+ * `ShadowParticle.UP` burst on the target; with no target at all it bursts ten motes on the trap
+ * cell and plays BURNING regardless of FOV. Simplified: the damage lands instantly (Java defers it
+ * into a `VFX_PRIO` actor until the bolt arrives), so the bolt and burst are cosmetic and trail
+ * the hit; the trap always fires from the stepper's own cell here (Java's closest-char retarget
+ * within `max(6, viewDistance) + 0.5` stays unported), so the bolt is zero-length when the stepper
+ * itself is the target and only the burst and cue play. The shadow burst is the port's purple-mote
+ * kind (the particle atlas is absent).
+ */
+export function playGrimTrapVfx(scene: DungeonScene, x: number, y: number, target: { x: number; y: number; isHero?: boolean } | null): void {
+	if (!target) {
+		spawnShadowBurst(scene.effectLayer, scene.effectBursts, x, y, 10);
+		runState.audio.cue('burning', 0.7);
+		return;
+	}
+	if (!scene.fov.isVisible(x, y) && !scene.fov.isVisible(target.x, target.y)) return;
+	const burst = (): void => {
+		spawnShadowBurst(scene.effectLayer, scene.effectBursts, target.x, target.y, 10);
+		runState.audio.cue(target.isHero ? 'cursed' : 'burning', 0.7);
+	};
+	if (target.x === x && target.y === y) burst();
+	else scene.spawnBoltFromCell({ x, y }, { x: target.x, y: target.y }, 0x663366, burst);
+}
 
 /**
  * `WeakeningTrap`/`FlashingTrap`/`BlazingTrap`/`DisintegrationTrap.activate()` (`levels/traps/*.java`, tag
@@ -83,8 +110,9 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		//trap can shoot (within `max(6, viewDistance) + 0.5`, an invisible one counted at that range;
 		//ties go to the hero), takes `NormalIntRange(30, 50) + scalingDepth()` and, when a Mob, the
 		//hazard-assist mark. Simplified: Java first calls `heap.explode()` on the trap's own heap and
-		//draws a `Beam.DeathRay` - neither exists here, so the heap is left alone and the ray is a
-		//single `ray` cue. `viewDistance` is the default 8 (no Darkness-challenge shrink).
+		//draws a `Beam.DeathRay` - the heap half stays unported (no heap-blast primitive) and the ray is
+		//a plain 0.5 s fading line (`DeathRay`'s own duration) in an approximate pale red tint (the
+		//textured beam art is absent). `viewDistance` is the default 8 (no Darkness-challenge shrink).
 		const range = Math.max(6, 8) + 0.5;
 		let target = scene.creatureAt(x, y);
 		if (!target || target.hp <= 0) {
@@ -104,7 +132,16 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		}
 		if (target) {
 			if (!target.isHero) scene.markHazardMob(target);
-			if (scene.fov.isVisible(x, y) || scene.fov.isVisible(target.x, target.y)) runState.audio.cue('ray', 0.7);
+			if (scene.fov.isVisible(x, y) || scene.fov.isVisible(target.x, target.y)) {
+				//`Sample RAY` plus `Beam.DeathRay(tileCenter(pos), target.sprite.center())` (`DisintegrationTrap.java`
+				//87-89, tag `v3.3.8`) on the shared `zapBeams` primitive.
+				runState.audio.cue('ray', 0.7);
+				scene.zapBeams.push({
+					x1: (x + 0.5) * TILE, y1: (y + 0.5) * TILE,
+					x2: (target.x + 0.5) * TILE, y2: (target.y + 0.5) * TILE,
+					timeLeft: 0.5, duration: 0.5, color: 0xffaaaa,
+				});
+			}
 			const steppedOn = target.isHero && scene.hero.x === x && scene.hero.y === y;
 			scene.applyCharacterDamage(target, simulationRandom.normalRange(30, 50) + scene.depth, {
 				pierceArmor: true, cause: 'trap', magical: true, skipAura: true, deferKill: steppedOn,
