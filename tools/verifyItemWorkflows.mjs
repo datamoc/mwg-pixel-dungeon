@@ -1957,7 +1957,9 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.weaponReward, 'armor');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.doubleBomb, 'bomb');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.brokenSeal, 'brokenSeal');
-	// The six `RemainsItem` ids (ROADMAP R031) alias one-to-one and carry their own name keys.
+	// The six `RemainsItem` ids alias one-to-one and carry their own name keys (see the
+	// RemainsItem-use row in coverage/rows-items-consumables-and-crafting.md; R031 is the
+	// unrelated Warrior seal-transfer item).
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.sealShard, 'sealShard');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.tornPage, 'tornPage');
 	assert.equal(MWL_ITEM_NAME_KEYS.bowFragment, 'items.remains.bowfragment.name');

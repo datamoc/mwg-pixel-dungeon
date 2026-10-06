@@ -254,6 +254,14 @@
           },
           {
             tag: "row",
+            id: "boss_slain_remains",
+            counter: "boss_slain_remains",
+            target: 1,
+            description: "Defeat a boss while holding the signature item of a hero who died to that boss",
+            icon: 33,
+          },
+          {
+            tag: "row",
             id: "champion_1",
             counter: "champion_1",
             target: 1,

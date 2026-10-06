@@ -27,6 +27,9 @@ export function badgeDescriptionKey(id: string): string {
 	if (id.startsWith('champion_')) return `badges$badge.${id}.desc`;
 	//`DEATH_FROM_FRIENDLY_MAGIC` likewise has real SPD text under its Java enum name.
 	if (id === 'death_friendly_magic') return 'badges$badge.death_from_friendly_magic.desc';
+	//`BOSS_SLAIN_REMAINS` (`Badges.BOSS_SLAIN_REMAINS`, tag `v3.3.8`, silver badge 33) is real
+	//SPD content with real translated text (`misc.properties`' `badges$badge.boss_slain_remains.desc`).
+	if (id === 'boss_slain_remains') return 'badges$badge.boss_slain_remains.desc';
 	if (id === 'victory_random') return 'badges$badge.victory_random.desc';
 	return `port.badges.${id}.description`;
 }

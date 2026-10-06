@@ -61,6 +61,15 @@
           { tag: "row", item: "shatteredPot", nameKey: "items.honeypot$shatteredpot.name" },
           { tag: "row", item: "bag", nameKey: "items.bags.bag.name" },
           { tag: "row", item: "sandBag", nameKey: "items.artifacts.timekeepershourglass$sandbag.name" },
+          // The six class-remains items (`items/remains/RemainsItem.java` subclasses, tag
+          // `v3.3.8`), named by the real `items.remains.<subclass>.name` keys, in the
+          // `RemainsItem.get(HeroClass)` order (Warrior -> Cleric).
+          { tag: "row", item: "sealShard", nameKey: "items.remains.sealshard.name" },
+          { tag: "row", item: "brokenStaff", nameKey: "items.remains.brokenstaff.name" },
+          { tag: "row", item: "cloakScrap", nameKey: "items.remains.cloakscrap.name" },
+          { tag: "row", item: "bowFragment", nameKey: "items.remains.bowfragment.name" },
+          { tag: "row", item: "brokenHilt", nameKey: "items.remains.brokenhilt.name" },
+          { tag: "row", item: "tornPage", nameKey: "items.remains.tornpage.name" },
       ],
     },
     {
@@ -108,6 +117,14 @@
           { tag: "row", sourceClass: "Bag", groundKind: "bag" },
           { tag: "row", sourceClass: "SandBag", groundKind: "sandBag" },
           { tag: "row", sourceClass: "Torch", groundKind: "torch" },
+          // The class remains (`items/remains/*.java`, tag `v3.3.8`): each subclass gets its
+          // own ground kind so its heap draws the real v3.3.8 sprite (see `itemFrames`).
+          { tag: "row", sourceClass: "SealShard", groundKind: "sealShard" },
+          { tag: "row", sourceClass: "BrokenStaff", groundKind: "brokenStaff" },
+          { tag: "row", sourceClass: "CloakScrap", groundKind: "cloakScrap" },
+          { tag: "row", sourceClass: "BowFragment", groundKind: "bowFragment" },
+          { tag: "row", sourceClass: "BrokenHilt", groundKind: "brokenHilt" },
+          { tag: "row", sourceClass: "TornPage", groundKind: "tornPage" },
         ],
       },
       {
@@ -160,6 +177,13 @@
           { tag: "row", groundKind: "guidepage", nameKey: "items.journal.guidepage.name" },
           { tag: "row", groundKind: "alchemypage", nameKey: "items.journal.alchemypage.name" },
           { tag: "row", groundKind: "lorepage", nameKey: "items.journal.documentpage.name" },
+          // The remains heaps show their own item's name (`items.remains.<subclass>.name`).
+          { tag: "row", groundKind: "sealShard", nameKey: "items.remains.sealshard.name" },
+          { tag: "row", groundKind: "brokenStaff", nameKey: "items.remains.brokenstaff.name" },
+          { tag: "row", groundKind: "cloakScrap", nameKey: "items.remains.cloakscrap.name" },
+          { tag: "row", groundKind: "bowFragment", nameKey: "items.remains.bowfragment.name" },
+          { tag: "row", groundKind: "brokenHilt", nameKey: "items.remains.brokenhilt.name" },
+          { tag: "row", groundKind: "tornPage", nameKey: "items.remains.tornpage.name" },
         ],
       },
       {
@@ -218,6 +242,14 @@
           { tag: "row", item: "armorReward", actionKey: "items.equipableitem.ac_equip", capitalize: true },
           { tag: "row", item: "weaponReward", actionKey: "items.equipableitem.ac_equip", capitalize: true },
           { tag: "row", item: "wand", actionKey: "items.equipableitem.ac_equip", capitalize: true },
+          // Every `RemainsItem` shares one action label: Java's `RemainsItem.AC_USE`, whose
+          // English value `items.remains.remainsitem.ac_use` is already uppercase ("USE").
+          { tag: "row", item: "sealShard", actionKey: "items.remains.remainsitem.ac_use", capitalize: false },
+          { tag: "row", item: "brokenStaff", actionKey: "items.remains.remainsitem.ac_use", capitalize: false },
+          { tag: "row", item: "cloakScrap", actionKey: "items.remains.remainsitem.ac_use", capitalize: false },
+          { tag: "row", item: "bowFragment", actionKey: "items.remains.remainsitem.ac_use", capitalize: false },
+          { tag: "row", item: "brokenHilt", actionKey: "items.remains.remainsitem.ac_use", capitalize: false },
+          { tag: "row", item: "tornPage", actionKey: "items.remains.remainsitem.ac_use", capitalize: false },
         ],
       },
       {
@@ -345,6 +377,14 @@
           { tag: "row", itemId: "bag", groundKind: "bag" },
           { tag: "row", itemId: "sandBag", groundKind: "sandBag" },
           { tag: "row", itemId: "torch", groundKind: "torch" },
+          // Carried remains render on the ground with their own sprite when thrown/dropped
+          // (`groundKindForItem` reads this table first).
+          { tag: "row", itemId: "sealShard", groundKind: "sealShard" },
+          { tag: "row", itemId: "brokenStaff", groundKind: "brokenStaff" },
+          { tag: "row", itemId: "cloakScrap", groundKind: "cloakScrap" },
+          { tag: "row", itemId: "bowFragment", groundKind: "bowFragment" },
+          { tag: "row", itemId: "brokenHilt", groundKind: "brokenHilt" },
+          { tag: "row", itemId: "tornPage", groundKind: "tornPage" },
         ],
       },
       {
@@ -415,6 +455,16 @@
           // `ItemSpriteSheet.TORCH = MISC_CONSUMABLE + 3` (tag `v3.3.8`); MISC_CONSUMABLE is 48
           // (ankh 48, stylus 49 per the rows above), so 51 - not 480, which is the bag's frame.
           { tag: "row", kind: "torch", frame: 51 },
+          // The six remains cells: `ItemSpriteSheet.SEAL_SHARD..TORN_PAGE` =
+          // `MISC_CONSUMABLE + 16..21` (MISC_CONSUMABLE = xy(1,4) = 48 -> cells 64..69),
+          // pasted byte-exact from `items-v3.3.8.png` into this port's sheet (see `images.ts`
+          // history and the matching `itemSpecificFrames` rows below).
+          { tag: "row", kind: "sealShard", frame: 64 },
+          { tag: "row", kind: "brokenStaff", frame: 65 },
+          { tag: "row", kind: "cloakScrap", frame: 66 },
+          { tag: "row", kind: "bowFragment", frame: 67 },
+          { tag: "row", kind: "brokenHilt", frame: 68 },
+          { tag: "row", kind: "tornPage", frame: 69 },
           // Journal heap cells (`ItemSpriteSheet`, tag `v3.3.8`): Guidebook wears
           // MASTERY, the pages their own `*_PAGE` cells (see `item-info-art.mwl`).
           { tag: "row", kind: "guidebook", frame: 62 },
@@ -592,6 +642,13 @@
           { tag: "row", item: "featherFall", frame: 415 },
           { tag: "row", item: "corpseDust", frame: 465 },
           { tag: "row", item: "torch", frame: 51 },
+          // The remains bag sprites are the same cells as their ground kind (64..69).
+          { tag: "row", item: "sealShard", frame: 64 },
+          { tag: "row", item: "brokenStaff", frame: 65 },
+          { tag: "row", item: "cloakScrap", frame: 66 },
+          { tag: "row", item: "bowFragment", frame: 67 },
+          { tag: "row", item: "brokenHilt", frame: 68 },
+          { tag: "row", item: "tornPage", frame: 69 },
         ],
       },
       {

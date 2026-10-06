@@ -135,6 +135,10 @@ export interface HighGrassApplyContext {
 	readonly chargeNaturalism: () => void;
 	/** `null` unless the worn glyph is camouflage, else the computed meld duration. */
 	readonly camouflageDuration: number | null;
+	/** Actor-specific `glyphLevel(Camouflage)` query, evaluated after all grass loot rolls. */
+	readonly resolveCamouflageDuration?: () => number | null;
+	/** The log stand-in is player-facing; non-hero actors only receive the buff. */
+	readonly announceCamouflage?: boolean;
 	readonly afterTerrainChange: (x: number, y: number) => void;
 	readonly depth: number;
 	get natureBerriesDropped(): number;
@@ -178,21 +182,13 @@ export function applyHighGrassTrample(context: HighGrassApplyContext, x: number,
 	context.furrowedGrass.delete(cell);
 
 	context.level.set(x, y, context.grassTerrain);
-	//Camouflage.activate(): trampling high grass while wearing the glyph prolongs
-	//Invisibility for round((3 + lvl/2) x arcana) - keep-max, matching Buff.prolong().
-	//Java also plays its MELD sound when the cell is in FOV; there is no per-effect
-	//audio seam here, so the log line below stands in for that feedback.
-	if (context.camouflageDuration !== null) {
-		context.hero.buffs['invisibility'] = Math.max(context.hero.buffs['invisibility'] ?? 0, context.camouflageDuration);
-		context.say('port.log.camouflage', 'positive');
-	}
 	//`Talent.NATURES_AID` lived here as a trample grant since the initial commit; its
 	//real Java home is `Plant.trigger()` (`plants/Plant.java`:68-70, tag `v3.3.8`), so
 	//`naturesAidBarkskin` in `simulation/plantTriggers.ts` now fires it from both
 	//plant-trigger halves with Java's fixed level 2 (not this seam's old 0-2 roll).
 	context.afterTerrainChange(x, y);
 
-	if (!trample.rollDrops) return;
+	if (trample.rollDrops) {
 	//The berry roll comes *first*, which is where Java draws it - rolling seed then dew then
 	//berry moved the whole stream for a Huntress carrying that talent.
 	const bountyRank = context.talentRank('natures_bounty');
@@ -211,15 +207,28 @@ export function applyHighGrassTrample(context: HighGrassApplyContext, x: number,
 	//The two loot rolls, at the naturalism-scaled odds `trampleHighGrass` computed: 1/25
 	//for a seed and 1/6 for a dewdrop with no footwear carried, rising to 1/9 and 1/4 at the
 	//artifact's +3, and `drops === null` (a cursed pair) suppressing both outright.
-	const drops = trample.drops;
-	if (!drops) return;
-	const seedDropped = context.rollChance(drops.seedChance);
-	//`PetrifiedSeed.stoneInsteadOfSeedChance()`: Java's third draw on a seed hit, made here only with the trinket (chance > 0).
-	if (seedDropped) {
-		if (drops.stoneChance > 0 && context.drawStoneClass && context.rollChance(drops.stoneChance)) context.spawnDrop('stone', x, y, context.drawStoneClass());
-		else context.spawnDrop('seed', x, y, context.drawSeedClass());
+		const drops = trample.drops;
+		if (drops) {
+			const seedDropped = context.rollChance(drops.seedChance);
+			//`PetrifiedSeed.stoneInsteadOfSeedChance()`: Java's third draw on a seed hit, made here only with the trinket (chance > 0).
+			if (seedDropped) {
+				if (drops.stoneChance > 0 && context.drawStoneClass && context.rollChance(drops.stoneChance)) context.spawnDrop('stone', x, y, context.drawStoneClass());
+				else context.spawnDrop('seed', x, y, context.drawSeedClass());
+			}
+			if (context.rollChance(drops.dewChance)) context.spawnDrop('dewdrop', x, y);
+		}
 	}
-	if (context.rollChance(drops.dewChance)) context.spawnDrop('dewdrop', x, y);
+	// Java calls glyphLevel only after all drop rolls. ShadowAlly's override consumes
+	// its CLONED_ARMOR roll here, so evaluating it earlier shifts the shared RNG stream.
+	if (state === 'high') {
+		const camouflageDuration = context.resolveCamouflageDuration
+			? context.resolveCamouflageDuration()
+			: context.camouflageDuration;
+		if (camouflageDuration != null) {
+			context.hero.buffs['invisibility'] = Math.max(context.hero.buffs['invisibility'] ?? 0, camouflageDuration);
+			if (context.announceCamouflage !== false) context.say('port.log.camouflage', 'positive');
+		}
+	}
 	//HighGrass.trample()'s real Nature's Bounty: NOT a dew-chance boost (that guess was
 	//simply wrong, found auditing it against the real source) - it drops a depth-paced
 	//Berry food item, capped at 2+2*rank total for the whole run (Talent.NatureBerriesDropped,
