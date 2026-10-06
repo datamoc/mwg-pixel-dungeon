@@ -85,11 +85,11 @@ try {
 	const combatSource = readFileSync(fileURLToPath(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url)), 'utf8');
 	assert.match(combatSource, /attacker\.kind === 'crystalWisp'\) this\.triggerCrystalWispPulse\(attacker\)/, 'melee wisp attack triggers its pulse');
 	//R056 mine quest-score seams: the guardian's pre-roll write, its hook, and the spike's hero branch.
-	assert.match(sceneSource, /crystalGuardianAttackScore\(this: DungeonScene, guardian: Creature, defender: Creature\): void \{\s*if \(!Char.isHero(defender) \|\| damagedSpireNear\(guardian, this\.creatures\)\) return;\s*addQuestScore\(this, 2, -100\)/, 'guardian attack on the hero pays [2] -= 100 unless a damaged spire lies within 8');
+	assert.match(sceneSource, /crystalGuardianAttackScore\(this: DungeonScene, guardian: Creature, defender: Creature\): void \{\s*if \(!Char\.isHero\(defender\) \|\| damagedSpireNear\(guardian, this\.creatures\)\) return;\s*addQuestScore\(this, 2, -100\)/, 'guardian attack on the hero pays [2] -= 100 unless a damaged spire lies within 8');
 	assert.match(combatSource, /if \(attacker\.kind === 'crystalGuardian'\) this\.crystalGuardianAttackScore\(attacker, defender\);/, 'the guardian score hook runs in resolveAttackWithGear ahead of the roll, like Java pre-super');
 	const waveBody = /\tlandSpireWave\(this: DungeonScene[^)]*\)[^{]*\{([\s\S]*?)\n\t\},/.exec(sceneSource);
 	assert.ok(waveBody, 'landSpireWave is a scene seam');
-	assert.match(waveBody[1] ?? '', /if (Char.isHero(ch)) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a spike on the hero pays [2] -= 100 in its damage branch');
+	assert.match(waveBody[1] ?? '', /if \(Char\.isHero\(ch\)\) \{\s*(?:\/\/[^\n]*\n\s*)*addQuestScore\(this, 2, -100\)/, 'a spike on the hero pays [2] -= 100 in its damage branch');
 	assert.match(sceneSource, /deathAge < 1/, 'wisp halo remains through Java one-second TorchHalo putOut fade');
 	assert.match(sceneSource, /visual\.bob = 0/, 'wisp death clip stops sine bob without shifting the corpse');
 	//R056 Bestiary counting: `Mob.die()` counts ENEMY deaths only (tag `v3.3.8`) - the
