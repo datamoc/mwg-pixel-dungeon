@@ -43,6 +43,7 @@ const GEN = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/G
 const WEP = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/Weapon.java';
 const ARM = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/armor/Armor.java';
 const MIS = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/missiles/MissileWeapon.java';
+const RND = 'SPD-classes/src/main/java/com/watabou/utils/Random.java';
 
 /** Deck tables, parsed from the port's own MWL (never hardcoded from Java). */
 function getTables() {
@@ -71,21 +72,25 @@ function getTables() {
 }
 
 const edits = [];
-function edit(file, anchor, replacement, { count = 1, mode = 'after', label = '' } = {}) {
-	edits.push({ file, anchor, replacement, count, mode, label: label || anchor.slice(0, 60) });
+function edit(file, anchor, replacement, { count = 1, mode = 'after', label = '', group = '' } = {}) {
+	edits.push({ file, anchor, replacement, count, mode, group, label: label || anchor.slice(0, 60) });
 }
 
 const MIS_MARKER = 'v3.3.8 missile draw sequence (oracle backport)';
+const RND_MARKER = 'v3.3.8 chances backport';
+const EXO_MARKER = 'v3.3.8 exotic-swap draw backport';
 
 function applyAll() {
 	const genPath = join(dir, root(GEN));
 	const genDone = readFileSync(genPath, 'utf8').includes('defaultProbs2 = null');
 	const misDone = readFileSync(join(dir, root(MIS)), 'utf8').includes(MIS_MARKER);
-	if (genDone && misDone) {
+	const rndDone = readFileSync(join(dir, root(RND)), 'utf8').includes(RND_MARKER);
+	const exoDone = readFileSync(genPath, 'utf8').includes(EXO_MARKER);
+	if (genDone && misDone && rndDone && exoDone) {
 		console.log('already patched, skipping');
 		return getTables();
 	}
-	for (const e of edits) e.skip = e.file === MIS ? misDone : genDone;
+	for (const e of edits) e.skip = e.group === 'exo' ? exoDone : e.file === MIS ? misDone : e.file === RND ? rndDone : genDone;
 	const T = getTables();
 	const trinketClasses = `new Class<?>[]{ ${new Array(T.trinketN).fill('Item.class').join(', ')} }`;
 	const files = {};
@@ -178,6 +183,16 @@ function buildEdits() {
 		'\n\t\tRandom.popGenerator();', { label: 'armor pop' });
 	// ---- MissileWeapon.java: full v3.3.8 body (the oracle-era stack roll shares nothing) ----
 	edit(MIS, '\tpublic Item random() {\n\t\tif (!stackable) return this;\n\t\t\n\t\t//2: 66.67% (2/3)\n\t\t//3: 26.67% (4/15)\n\t\t//4: 6.67%  (1/15)\n\t\tquantity = 2;\n\t\tif (Random.Int(3) == 0) {\n\t\t\tquantity++;\n\t\t\tif (Random.Int(5) == 0) {\n\t\t\t\tquantity++;\n\t\t\t}\n\t\t}\n\t\treturn this;\n\t}\n', '\tpublic Item random() {\n\t\t//+0: 75% (3/4)\n\t\t//+1: 20% (4/20)\n\t\t//+2: 5%  (1/20)\n\t\tint n = 0;\n\t\tif (Random.Int(4) == 0) {\n\t\t\tn++;\n\t\t\tif (Random.Int(5) == 0) {\n\t\t\t\tn++;\n\t\t\t}\n\t\t}\n\t\tlevel(n);\n\n\t\t//v3.3.8 missile draw sequence (oracle backport): level rolls stay on the caller\n\t\t//stream, effect rolls on a Long-seeded substream, flat bare-hero thresholds\n\t\t//(the oracle tree has no ParchmentScrap; no harness hero carries one either).\n\t\tRandom.pushGenerator(Random.Long());\n\n\t\t//30% chance to be cursed\n\t\t//10% chance to be enchanted\n\t\tfloat effectRoll = Random.Float();\n\t\tif (effectRoll < 0.3f) {\n\t\t\tenchant(Enchantment.randomCurse());\n\t\t\tcursed = true;\n\t\t} else if (effectRoll >= 0.9f){\n\t\t\tenchant();\n\t\t}\n\n\t\tRandom.popGenerator();\n\n\t\treturn this;\n\t}\n', { mode: 'replace', label: 'missile v3.3.8 body' });
+	// ---- Generator.random(Category): v3.3.8's exotic-swap Float, drawn for every potion/scroll even at chance 0 ----
+	edit(GEN, '\t\t\t\treturn ((Item) Reflection.newInstance(cat.classes[i])).random();',
+		'\t\t\t\t//v3.3.8 exotic-swap draw backport (oracle): all 12 potions and all 12 scrolls are in regToExo, so each draws one Float on the caller stream\n' +
+		'\t\t\t\tif (cat == Category.POTION || cat == Category.SCROLL) Random.Float();\n' +
+		'\t\t\t\treturn ((Item) Reflection.newInstance(cat.classes[i])).random();', { mode: 'replace', group: 'exo', label: 'exotic swap draw' });
+	// ---- Random.java: v3.3.8's chances(float[]) ----
+	edit(RND, '\t\tfloat value = Float( sum );\n\t\tsum = 0;',
+		'\t\t//v3.3.8 chances backport (oracle): a non-positive total returns -1 before any draw, negatives count as 0\n' +
+		'\t\tif (sum <= 0) return -1;\n', { mode: 'before', label: 'chances early return' });
+	edit(RND, '\t\t\tsum += chances[i];\n', '\t\t\tsum += Math.max(0, chances[i]);\n', { count: 2, mode: 'replace', label: 'chances negative clamp' });
 }
 
 function run() {

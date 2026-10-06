@@ -1,0 +1,3 @@
+{
+	"WEP_T1@*": "WEP_T1 deck: v3.3.8 has six classes {WornShortsword, MagesStaff, Dagger, Gloves, Rapier, Cudgel} weighted {2,0,2,2,2,2}; the port's deck stops at Rapier because a lootable Cudgel is not ported (ROADMAP R160) - tier-1 melee never comes from levelgen (floorSetTierProbs gives T1 weight 0), only from explicit random(WEP_T1) callers"
+}

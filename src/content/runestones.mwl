@@ -11,7 +11,7 @@
           {
             tag: "effect",
             apply_to: "default_probs",
-            set: "0,5,5,5,5,5,5,5,5,5,5,0",
+            set: "0,2,2,2,2,2,2,2,2,2,2,0",
           },
           {
             tag: "effect",
