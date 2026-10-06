@@ -206,8 +206,9 @@ export function sourceElementResisted(
 export const NEGATIVE_BUFFS: ReadonlySet<BuffId> = Char.negativeBuffs;
 
 /** `Hero.add(Buff)` rejects every negative-type buff during either TimeStasis source
- * (`Hero.java:2080-84`, tag `v3.3.8`). The set is the authored Java buff-type list shared with
- * the monster wake rule; the scene currently represents Petrify's TimeStasis on the hero. */
+ * (`Hero.java:2080-84`, tag `v3.3.8`). The kind gate is `Char.isMob`, the kind list
+ * `Char.negativeBuffs` (shared with the monster wake rule); the scene currently
+ * represents Petrify's TimeStasis on the hero. */
 export function heroTimeStasisBlocksNegativeBuff(
 	isHero: boolean | undefined,
 	hasTimeStasis: boolean,
