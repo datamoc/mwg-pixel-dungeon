@@ -118,9 +118,26 @@ export class Char {
 	}
 
 	/** Remove every negative-type buff (same set as above) - the Corrupting
-	 * conversion's "clear negative buffs" step beside the full heal and ally mark. */
-	static removeNegativeBuffs(buffs: Record<string, number | undefined>): void {
-		for (const id of Char.negativeBuffs) delete buffs[id];
+	 * conversion's "clear negative buffs" step beside the full heal and ally mark.
+	 * Returns whether anything detached (the Cleanse flare fires only then). */
+	static removeNegativeBuffs(buffs: Record<string, number | undefined>): boolean {
+		let removed = false;
+		for (const id of Char.negativeBuffs) {
+			if (buffs[id] !== undefined) {
+				delete buffs[id];
+				removed = true;
+			}
+		}
+		return removed;
+	}
+
+	/** Whether any negative-type buff is active (same set as above) - the
+	 * `Mob.Sleeping` debuff wake check. */
+	static hasAnyNegativeBuff(buffs: Record<string, number | undefined>): boolean {
+		for (const id of Char.negativeBuffs) {
+			if (buffs[id] !== undefined) return true;
+		}
+		return false;
 	}
 
 	/** Extend every *active* negative-type buff by the given turns, leaving

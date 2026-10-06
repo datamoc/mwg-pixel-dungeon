@@ -39,7 +39,8 @@ import { Cat, randomUsingDefaults } from '../../items/generator';
 import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
-import { NEGATIVE_BUFFS, addBuff, isTerrified, bruteRageDrain, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
+import { addBuff, isTerrified, bruteRageDrain, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type Creature, type Step } from '../../combat';
+import { Char } from '../../simulation/charState';
 import { spawnBleedSplash } from './bloodBurst';
 import { observeWornGear } from './passiveId';
 import { BOSSES, IMMOVABLE_KINDS } from '../../monsters';
@@ -1433,7 +1434,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//it just never woke the monster up before this check existed - checked against each
 			//buff's own Java class (`NEGATIVE_BUFFS`, tag `v3.3.8`) for which ones actually
 			//carry `buffType.NEGATIVE`.
-			const debuffed = Object.keys(monster.buffs).some((id) => NEGATIVE_BUFFS.has(id as BuffId));
+			const debuffed = Char.hasAnyNegativeBuff(monster.buffs);
 			if (!debuffed) {
 				//Mob.Sleeping.act(): waking is a per-turn `detectionChance` roll, `1/(distance +
 				//stealth)` - here always the hero at stealth 0 (only Obfuscation raises it,

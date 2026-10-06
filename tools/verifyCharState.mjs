@@ -103,9 +103,13 @@ export function verifyCharState(require, check) {
 
 	check('Char.removeNegativeBuffs clears only the negative set', () => {
 		const buffs = { poison: 3, doom: 1, bless: 5, timeStasis: 2 };
-		Char.removeNegativeBuffs(buffs);
+		assert.equal(Char.removeNegativeBuffs(buffs), true);
 		assert.deepEqual(buffs, { bless: 5, timeStasis: 2 });
-		Char.removeNegativeBuffs({});
+		assert.equal(Char.removeNegativeBuffs({}), false);
+		assert.equal(Char.removeNegativeBuffs({ bless: 1 }), false);
+		assert.equal(Char.hasAnyNegativeBuff({ poison: 3, bless: 5 }), true);
+		assert.equal(Char.hasAnyNegativeBuff({ bless: 5 }), false);
+		assert.equal(Char.hasAnyNegativeBuff({}), false);
 		const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.removeNegativeBuffs\(defender\.buffs\);/.test(resolution), 'corrupting conversion shares the Char cleanse');
 		assert.ok(!/for \(const buff of NEGATIVE_BUFFS\)/.test(resolution), 'no raw set loop in combatResolution');
@@ -145,6 +149,12 @@ export function verifyCharState(require, check) {
 		assert.ok(/\(!positiveOnly \|\| Char\.isFoe\(creature\)\)/.test(ooze), 'ooze gate shares isFoe');
 		const ward = readFileSync(new URL('../src/scenes/dungeon/hero/armorAbilityUse.ts', import.meta.url), 'utf8');
 		assert.ok(/const isFoe = Char\.isFoe\(mob\);/.test(ward), 'warding local shares isFoe');
+		const quick = readFileSync(new URL('../src/scenes/dungeon/hero/inventoryQuickslot.ts', import.meta.url), 'utf8');
+		assert.ok(/const removed = Char\.removeNegativeBuffs\(this\.hero\.buffs\);/.test(quick), 'cleanse talent shares the Char remove');
+		assert.ok(/Char\.removeNegativeBuffs\(target\.buffs\);/.test(quick), 'potion cleanses share the Char remove');
+		assert.ok(!/NEGATIVE_BUFFS/.test(quick), 'no raw set path in inventoryQuickslot');
+		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.ok(/const debuffed = Char\.hasAnyNegativeBuff\(monster\.buffs\);/.test(hazards), 'wake check shares the Char query');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

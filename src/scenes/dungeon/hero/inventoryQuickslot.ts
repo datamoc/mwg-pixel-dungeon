@@ -73,7 +73,7 @@ import { artifactRechargeAmount, artifactRechargeEffect, bankArtifactCharge, cha
 import { getAllArtifactIds } from '../../../items/artifacts';
 import { openClassArmorTransfer as openInventoryClassArmorTransfer } from '../../../items/equipment';
 import { DOOR, DOOR_CLOSED, FLOOR, GRASS, HIGH_GRASS, SOLID, TILE, WALL, WATER } from '../../../dungeonConstants';
-import { BUFF_DURATION, NEGATIVE_BUFFS, addBuff, buffBlocked, doomDamage, reigniteBuff, type BuffId, type Creature, type GroundItem, type Step } from '../../../combat';
+import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, type BuffId, type Creature, type GroundItem, type Step } from '../../../combat';
 import { BOSSES, IMMOVABLE_KINDS, LIMITED_DROP_DECAY, MOB_LOOT, MONSTERS, isLargeCreature, isUndeadOrDemonic, type MonsterId } from '../../../monsters';
 import { APPEARANCE_TABLES, SPD_LEVEL_CURVE, effectMarkSheet } from '../shared';
 import { addQuestScore } from '../../../rankings';
@@ -432,13 +432,7 @@ export const inventoryQuickslotMethods = {
 			//has no port model so its exclusion is vacuous, and the pink flare fires
 			//only when something actually detached.
 			if (cleanseRank > 0 && Random.int(10) < cleanseRank) {
-				let removed = false;
-				for (const id of Object.keys(this.hero.buffs)) {
-					if (NEGATIVE_BUFFS.has(id as BuffId)) {
-						delete this.hero.buffs[id as BuffId];
-						removed = true;
-					}
-				}
+				const removed = Char.removeNegativeBuffs(this.hero.buffs);
 				if (removed) this.burstCleanseFlare({ x: this.hero.x, y: this.hero.y });
 			}
 		}
@@ -1449,9 +1443,7 @@ export const inventoryQuickslotMethods = {
 			//detach is the whole negative set, hero and allies alike.
 			const affected = [this.hero, ...this.creatures.filter((c) => !c.isHero && c.isAlly === true && c.hp > 0 && this.fov.isVisible(c.x, c.y))];
 			for (const target of affected) {
-				for (const id of Object.keys(target.buffs)) {
-					if (NEGATIVE_BUFFS.has(id as BuffId)) delete target.buffs[id as BuffId];
-				}
+				Char.removeNegativeBuffs(target.buffs);
 				if (rank > 1) addBuff(target, 'cleanseImmunity', cleanseImmunityTurns(rank));
 				this.burstCleanseFlare({ x: target.x, y: target.y });
 			}
@@ -2118,9 +2110,7 @@ export const inventoryQuickslotMethods = {
 	 * (`AllyBuff`/`LostInventory` have no port model), a `Hunger` goes through `satisfy(STARVING)`, then `Cleanse`
 	 * (immunity to new negative buffs) is prolonged for `duration` and the pink flare shows. */
 	cleanseCharacter(this: DungeonScene, target: Creature, duration: number): void {
-		for (const id of Object.keys(target.buffs)) {
-			if (NEGATIVE_BUFFS.has(id as BuffId)) delete target.buffs[id as BuffId];
-		}
+		Char.removeNegativeBuffs(target.buffs);
 		if (target.isHero) this.hunger = Math.max(0, this.hunger - STARVING);
 		reigniteBuff(target, 'cleanseImmunity', duration);
 		this.burstCleanseFlare({ x: target.x, y: target.y });
