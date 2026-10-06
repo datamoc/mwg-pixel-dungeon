@@ -110,7 +110,7 @@ export const weaponSpellsGearMethods = {
 		let roll: ReturnType<typeof runAttackResolution>;
 		try { roll = runAttackResolution(attacker, defender, simulationRandom, false, force, acc, mult); }
 		finally { if (originalRoseAccuracy !== undefined) attacker.accuracy = originalRoseAccuracy; }
-		if (roll.hit && attacker.isHero) {
+		if (roll.hit && Char.isHero(attacker)) {
 			//Combo strike's window counts melee AND thrown hits (`ability_desc`: "melee or
 			//thrown weapons" - the throw path reaches this same choke point on a hero copy,
 			//which is why this keys on `isHero` rather than the hero reference). Landed hits
@@ -313,8 +313,8 @@ export const weaponSpellsGearMethods = {
 				//Aim reach is Java's `canAttack`: adjacent for reach-1 weapons, 2 for
 				//spear/glaive spike, 3 for the whip's lash (its RCH).
 				const range = def.kind === 'spike' ? 2 : def.kind === 'lash' ? 3 : 1;
-				const validTarget = (candidate: Creature): boolean => !candidate.isHero && !candidate.isNPC
-					&& !candidate.isAlly && candidate.hp > 0 && this.fov.isVisible(candidate.x, candidate.y)
+				const validTarget = (candidate: Creature): boolean => Char.isMob(candidate)
+					&& candidate.hp > 0 && this.fov.isVisible(candidate.x, candidate.y)
 					&& Roguelike.canTarget(this.level, this.hero, candidate, { range })
 					//Lunge is a gap-closer: Java refuses below distance 2 and while rooted
 					//(`ability_target_range` + shake). The aim simply offers no such cell.

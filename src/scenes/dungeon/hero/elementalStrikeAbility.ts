@@ -58,7 +58,7 @@ export const elementalStrikeAbilityMethods = {
 		//so the foe set and the enemy set stay separate below.
 		const foeInCone = (c: Creature): boolean => Char.isFoe(c)
 			&& c.hp > 0 && coneIndex.has(this.level.index(c.x, c.y));
-		const foeIsEnemy = (c: Creature): boolean => foeInCone(c) && !c.isNPC && c.allyKind !== 'sheep';
+		const foeIsEnemy = (c: Creature): boolean => foeInCone(c) && !Char.isNPC(c) && c.allyKind !== 'sheep';
 		const targetsHit = this.creatures.filter(foeIsEnemy).length;
 		//Pre-attack pass: the DirectedPower boost stages onto the primary swing (Java's
 		//one-shot tracker consumed by `Weapon.procDamage` amounts to exactly this), the
@@ -190,7 +190,7 @@ export const elementalStrikeAbilityMethods = {
 		} else if (ench === 'lucky') {
 			for (const ch of affected) {
 				//Java rolls only `alignment == ENEMY`: neutrals take the strike but never loot.
-				if (ch.isNPC || ch.allyKind === 'sheep' || ch.buffs['luckyTracker'] !== undefined) continue;
+				if (Char.isNPC(ch) || ch.allyKind === 'sheep' || ch.buffs['luckyTracker'] !== undefined) continue;
 				if (Random.chance(elementalLuckyChance(powerMulti))) {
 					//`Lucky.genLoot()` is `RingOfWealth.genConsumableDrop(-5)` (tag `v3.3.8`):
 					//80% low (half-gold/stone/potion/scroll, equal 25% cases) and 20% mid
@@ -298,7 +298,7 @@ export const elementalStrikeAbilityMethods = {
 				//hunting is seesHero, so a teleported hunter loses the hero. NPCs keep theirs
 				//(quest following reads the same flag); a mob that never saw her is untouched,
 				//like the HUNTING-only gate.
-				if (!ch.isNPC) ch.seesHero = false;
+				if (!Char.isNPC(ch)) ch.seesHero = false;
 			}
 		} else if (ench === 'dazzling') {
 			for (const ch of affected) {

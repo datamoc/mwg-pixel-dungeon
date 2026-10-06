@@ -69,7 +69,7 @@ export const skeletonKeyMethods = {
 			},
 			mobAt: (x, y) => {
 				const mob = scene.creatureAt(x, y);
-				if (!mob || mob.isHero) return null;
+				if (!mob || Char.isHero(mob)) return null;
 				return { enemy: !mob.isAlly, immovable: mob.kind !== undefined && IMMOVABLE_KINDS.has(mob.kind), large: isLargeCreature(mob.kind, mob.yogFistType) };
 			},
 			trueDistance: Char.trueDistance,
@@ -77,7 +77,7 @@ export const skeletonKeyMethods = {
 			lockDoor: (cell) => scene.skeletonKeyLockDoor(cell),
 			pushMob: (from, to) => {
 				const mob = scene.creatureAt(from.x, from.y);
-				if (mob && !mob.isHero) scene.moveTo(mob, to);
+				if (mob && !Char.isHero(mob)) scene.moveTo(mob, to);
 			},
 			placeWall: (cell, knockback) => scene.skeletonKeyPlaceWall(cell, knockback),
 			noteLockOpened: (kind) => scene.skeletonKeyNoteLockOpened(kind),

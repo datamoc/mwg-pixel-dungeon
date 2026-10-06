@@ -567,7 +567,7 @@ export const clericSpellFlowsMethods = {
 				} else if (target === this.hero && HALLOWED_GROUND_HEAL > this.heroBarrier.total) {
 					this.heroBarrier.add(HALLOWED_GROUND_HEAL - this.heroBarrier.total);
 				}
-			} else if (!target.isNPC) {
+			} else if (!Char.isNPC(target)) {
 				addBuff(target, 'roots', HALLOWED_GROUND_ROOTS_TURNS);
 			}
 		}

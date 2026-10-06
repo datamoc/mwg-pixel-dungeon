@@ -53,7 +53,7 @@ export function verifyRings(require, check) {
 		assert.match(source, /resistedBuffDuration\(c, id, duration \?\? BUFF_DURATION\[id\]\)/,
 			'addBuff and reigniteBuff resolve default duration then apply the resistance hook');
 		const panels = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
-		assert.match(panels, /setBuffDurationModifier\(\(creature, effect, duration\) => creature\.isHero/,
+		assert.match(panels, /setBuffDurationModifier\(\(creature, effect, duration\) => Char\.isHero\(creature\)/,
 			'the live scene applies equipped ring resistance to hero buff durations');
 		const modifiers = readFileSync(new URL('../src/items/ringModifiers.ts', import.meta.url), 'utf8');
 		assert.match(modifiers, /RingOfElements\.RESISTS/,

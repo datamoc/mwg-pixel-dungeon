@@ -10,6 +10,7 @@ import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { groundKindForItem } from '../../../items/itemKinds';
 import { showChoiceWindow } from '../../../ui/portWindows';
 import { AREA_SHATTER_POTION_IDS, shatterPotionAt } from '../../../items/potionEffects';
+import { Char } from '../../../simulation/charState';
 import { CAN_CHOOSE_THROW_FRUIT_POTION_IDS, FRUIT_NAME_KEYS, VOLATILE_FRUIT_POTION_IDS, findFruitStack, fruitDescBody, removeFruitUnits } from '../../../items/blandfruit';
 import { runThrowLanding } from '../../../adapters/gameSimulation';
 import { canDropBagItem, canThrowBagItem, potionThrowsByDefault, shatterHasEffect, snuffBombFuseOnFreeze, throwNeedsConfirm, MUST_THROW_POTIONS } from '../../../items/dropThrow';
@@ -116,7 +117,7 @@ export const dropThrowMethods = {
 		runState.audio.cue('shatter', 0.7);
 		const ch = this.creatureAt(at.x, at.y);
 		if (!ch) return;
-		if (ch.isHero) {
+		if (Char.isHero(ch)) {
 			this.potionEffects.potionHealing();
 		} else {
 			cureHeroBuffs(ch);
