@@ -1,5 +1,6 @@
 /** Plain data at the hunger boundary; independent of sprites, saves, and framework state. */
 import { doomDamage } from './buffs';
+import { Char } from './charState';
 
 export interface HungerState {
 	hunger: number;
@@ -65,18 +66,20 @@ export function advanceHunger(previous: Readonly<HungerState>, step = STEP, hung
 			const rawDamage = Math.trunc(state.partialDamage);
 			state.partialDamage -= rawDamage;
 			const damage = doomDamage(rawDamage, { hasDoom: state.doom });
-			state.hp -= damage;
+			const outcome = Char.damage(state, damage);
+			state.hp = outcome.hp;
 			events.push({ type: 'starvation-damage', damage });
-			if (state.hp <= 0) events.push({ type: 'starvation-death' });
+			if (outcome.died) events.push({ type: 'starvation-death' });
 		}
 	} else {
 		const newLevel = state.hunger + step / hungerDelay;
 		if (newLevel >= STARVING) {
 			events.push({ type: 'starving' });
 			const damage = doomDamage(1, { hasDoom: state.doom });
-			state.hp -= damage;
+			const outcome = Char.damage(state, damage);
+			state.hp = outcome.hp;
 			events.push({ type: 'starvation-damage', damage });
-			if (state.hp <= 0) events.push({ type: 'starvation-death' });
+			if (outcome.died) events.push({ type: 'starvation-death' });
 		} else if (newLevel >= HUNGRY && state.hunger < HUNGRY) {
 			events.push({ type: 'hungry' });
 		}
@@ -108,9 +111,10 @@ export function exertHunger(previous: Readonly<HungerState>, amount: number): Hu
 			const rawDamage = Math.trunc(state.partialDamage);
 			state.partialDamage -= rawDamage;
 			const damage = doomDamage(rawDamage, { hasDoom: state.doom });
-			state.hp -= damage;
+			const outcome = Char.damage(state, damage);
+			state.hp = outcome.hp;
 			events.push({ type: 'starvation-damage', damage });
-			if (state.hp <= 0) events.push({ type: 'starvation-death' });
+			if (outcome.died) events.push({ type: 'starvation-death' });
 		}
 	} else {
 		//Java's `affectHunger` clamps at zero when the level would go negative.
@@ -121,9 +125,10 @@ export function exertHunger(previous: Readonly<HungerState>, amount: number): Hu
 	} else if (state.hunger >= STARVING && previous.hunger < STARVING) {
 		events.push({ type: 'starving' });
 		const damage = doomDamage(1, { hasDoom: state.doom });
-		state.hp -= damage;
+		const outcome = Char.damage(state, damage);
+		state.hp = outcome.hp;
 		events.push({ type: 'starvation-damage', damage });
-		if (state.hp <= 0) events.push({ type: 'starvation-death' });
+		if (outcome.died) events.push({ type: 'starvation-death' });
 	}
 	return { state, events };
 }
