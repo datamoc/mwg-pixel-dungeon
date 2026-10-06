@@ -12,17 +12,22 @@
  * Checks (all offline, `typescript` only - no network, no renderer):
  *   1. coverage   every unused export's declaring module matches an audit entry;
  *   2. staleness  every audit entry still covers at least one unused export;
- *   3. duplicates no repo file defines a local function/const/class with the same name
- *                  as an MWG export it never imports (the hand-rolled-copy detector);
- *   4. counters   adopted/classified totals are printed so a reader can see the split.
+ *   3. duplicates no repo file defines a local function/const/class/interface/type with
+ *                  the same name as an MWG export it never imports (the hand-rolled-copy
+ *                  detector, covering structures and classes as well as functions);
+ *   4. philosophy the framework's own "MWG - Best Practices.md" invariants that are
+ *                  checkable from source (renderer-free simulation, no `three-d`, the
+ *                  pixi-interop escape-hatch budget);
+ *   5. counters   adopted/classified totals per declaration kind are printed so a reader
+ *                  can see the split between functions, classes and structures.
  *
- * Usage: `node tools/audit-mwg-api.mjs` (exit 0 = every function decided).
+ * Usage: `node tools/audit-mwg-api.mjs` (exit 0 = every export decided).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { classification, collisions } from './mwg-api-audit.mjs';
+import { classification, collisions, interopBudget } from './mwg-api-audit.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mwgRoot = join(repoRoot, 'node_modules', '@datamoc', 'mw_games');
@@ -37,6 +42,18 @@ const program = ts.createProgram(
 	{ moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.ES2022, skipLibCheck: true, noEmit: true },
 );
 const checker = program.getTypeChecker();
+
+/** name -> kind, for the per-kind counters; first declaration seen wins. */
+const kinds = new Map();
+const kindOf = (sym) => {
+	const f = sym.getFlags();
+	if (f & ts.SymbolFlags.Class) return 'classes';
+	if (f & ts.SymbolFlags.Interface) return 'interfaces';
+	if (f & ts.SymbolFlags.TypeAlias) return 'types';
+	if (f & ts.SymbolFlags.Enum) return 'enums';
+	if (f & ts.SymbolFlags.Function) return 'functions';
+	return 'values';
+};
 
 /** subpath -> Map<exportName, declaring file relative to dist/ with / separators> */
 const exportsBySubpath = new Map();
@@ -56,6 +73,7 @@ for (const s of subpaths) {
 			}
 			const decl = target.declarations?.[0] ?? target.valueDeclaration;
 			const home = decl ? decl.getSourceFile().fileName : '';
+			if (!kinds.has(e.getName())) kinds.set(e.getName(), kindOf(target));
 			// TypeScript reports file names with `/` on every platform; audit entries are
 			// written relative to the package's `dist/`.
 			const root = `${mwgRoot.replace(/\\/g, '/')}/dist/`;
@@ -85,11 +103,18 @@ function repoSources() {
 	return out;
 }
 
+/** The audit's own files: they describe the API, they do not use it. */
+const DECISION_FILES = new Set(['tools/audit-mwg-api.mjs', 'tools/mwg-api-audit.mjs']);
+
 const files = repoSources();
 const sources = new Map();
 for (const f of files) {
+	const rel = f.slice(repoRoot.length + 1).replace(/\\/g, '/');
+	// Their reason strings name exports freely; counting that as adoption would let a
+	// prose edit move an export from "classified" to "adopted" with no code touching it.
+	if (DECISION_FILES.has(rel)) continue;
 	sources.set(
-		f.slice(repoRoot.length + 1).replace(/\\/g, '/'),
+		rel,
 		readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''),
 	);
 }
@@ -180,8 +205,12 @@ function isFunctionValue(code, equalsEnd) {
 const DEFINITION = [
 	// function name(...) {} / async function name(...) {}
 	[/\b(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/g, false],
-	// class name
-	[/\b(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/g, false],
+	// class name / abstract class name
+	[/\b(?:export\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)/g, false],
+	// interface name - a structure, and the most-copied kind of MWG's API
+	[/\b(?:export\s+)?interface\s+([A-Za-z_$][\w$]*)/g, false],
+	// type name = ...
+	[/\b(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*=/g, false],
 	// const name = (...) => ... (verified by isFunctionValue)
 	[/\b(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*/g, true],
 	// const NAME = 1; - a copied constant, worth deciding about as much as a copied function
@@ -216,8 +245,79 @@ for (const c of collisions) {
 	if (!defined.has(c.name)) failures.push(`stale collision entry: "${c.name}" is no longer defined locally anywhere`);
 }
 
+// 4. Philosophy invariants, from the framework's own `MWG - Best Practices.md` and
+//    `MWG - Deep Code and Architecture Review.md`. Prose in a shipped markdown file is
+//    honoured only until the next refactor, so the principles checkable from source are
+//    enforced here instead. (`tools/verifyCombat.mjs`'s "simulation imports remain
+//    confined" check is the stricter AST sibling of the first rule - it demands every
+//    non-type import be relative, in the top-level directory only; this one is recursive
+//    and runs in `test:mwg`, so a slipped subdirectory still trips the audit.)
+
+/** Does an import clause (`{ A, type B }`, `type { C }`, `X`) erase to nothing? */
+const isTypeOnlyClause = (clause) => {
+	if (clause.startsWith('type ')) return true;
+	const braces = clause.match(/\{([^}]*)\}/s);
+	const specifiers = braces ? braces[1].split(',').map((p) => p.trim()).filter(Boolean) : [];
+	// `import { type A, type B }` is erased at transpile; one bare value specifier is not.
+	return specifiers.length > 0 && specifiers.every((s) => /^type\s/.test(s));
+};
+
+// The classifier is the whole rule, so it self-tests first: a regex edit that stopped
+// flagging value imports would otherwise silently disarm the check, and a gate that can
+// no longer fail is not a gate. (`tools/scratch/philosophy-check-selftest.mjs` was the
+// authoring harness for these cases; kept inline so `test:mwg` alone proves the logic.)
+const CLASSIFIER_CASES = [
+	["import { Scheduler } from 'mwg/simulation';", false, 'value import'],
+	["import type { Step } from 'mwg/roguelike';", true, 'import type'],
+	["import { type A, type B } from 'mwg/roguelike';", true, 'all-type braces'],
+	["import { type A, B } from 'mwg/roguelike';", false, 'mixed braces'],
+	["import X from 'mwg/core';", false, 'default value import'],
+	["import * as R from 'mwg';", false, 'namespace value import'],
+];
+for (const [sample, wantTypeOnly, label] of CLASSIFIER_CASES) {
+	const clause = sample.match(/^import\s+([^;]*?)\s+from\s+'/s)?.[1]?.trim();
+	if (clause === undefined || isTypeOnlyClause(clause) !== wantTypeOnly) {
+		failures.push(`philosophy check self-test: classifier misjudged ${label} (${sample})`);
+	}
+}
+
+// "Keep game logic renderer-free": `src/simulation/**` may import MWG *types*, never
+// values - `verifySimulation`/`verifySubclassPassives` transpile those files into a bare
+// CommonJS temp tree that shims only a handful of runtime entries, and a type-only import
+// is erased before the harness ever sees it.
+for (const [path, text] of sources) {
+	if (!path.startsWith('src/simulation/')) continue;
+	for (const m of text.matchAll(/\bimport\s+([^;]*?)\s+from\s+'(mwg[^']*)'/gs)) {
+		if (isTypeOnlyClause(m[1].trim())) continue;
+		failures.push(`philosophy (renderer-free logic): ${path} imports a value from '${m[2]}' - simulation may import MWG types only`);
+	}
+}
+// "Only pull in the renderer you actually use": `three-d` is kept off the root barrel so a
+// 2D project never pays for Babylon, and this port must not pull it in either.
+for (const [path, text] of sources) {
+	if (/from\s+'mwg\/(?:three-d|3d)'/.test(text)) {
+		failures.push(`philosophy (one renderer): ${path} imports mwg/three-d - this port is 2D-only`);
+	}
+}
+// "Reach for the typed facade first, the escape hatch second": `two-d/pixi-interop` is
+// that escape hatch, budgeted here the way `tools/check-file-budget.mjs` budgets files.
+// The count may fall (adopt the facade); growing it needs a reason next to the number in
+// `tools/mwg-api-audit.mjs`, in the same commit.
+const interopFiles = [...sources].filter(([, t]) => /\bimport\b[^;]*?\bfrom\s+'mwg\/two-d\/pixi-interop'/.test(t));
+if (interopFiles.length > interopBudget) {
+	failures.push(`philosophy (facade first): ${interopFiles.length} files import mwg/two-d/pixi-interop, over the budget of ${interopBudget} - reach for Sprite2D/Shape2D/Text2D/TiledSprite first, or raise interopBudget with a reason`);
+}
+
+const kindCounts = new Map();
+for (const [, k] of kinds) kindCounts.set(k, (kindCounts.get(k) ?? 0) + 1);
+const kindsLine = ['interfaces', 'types', 'classes', 'functions', 'values', 'enums']
+	.filter((k) => kindCounts.has(k))
+	.map((k) => `${kindCounts.get(k)} ${k}`)
+	.join(' / ');
+
 const out = [
 	`MWG API audit: ${totalExports} exports across ${subpaths.length} subpaths`,
+	`  ${kinds.size} unique names: ${kindsLine}`,
 	`  adopted (named by src/ or tools/): ${adopted}`,
 	`  classified (decided, not adopted): ${classified}`,
 	`  audit entries:                    ${classification.length}`,
@@ -229,5 +329,5 @@ if (failures.length) {
 	console.log(out.join('\n'));
 	process.exit(1);
 }
-out.push('PASS - every MWG function is either adopted or carries an explicit reason.');
+out.push('PASS - every MWG export (function, class or structure) is either adopted or carries an explicit reason.');
 console.log(out.join('\n'));

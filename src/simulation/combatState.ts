@@ -1,7 +1,13 @@
 import type { BuffState } from './buffs';
 import type { EntityId } from './entityId';
 
-export interface Step { x: number; y: number; }
+/** A cell coordinate. This is MWG's own `roguelike/Pathfinder.Step`, re-exported so the
+ * seven call sites keep importing one module instead of restating `{ x, y }` - it is a
+ * type-only import, so the temp-tree harnesses that transpile `src/simulation/*` erase
+ * it before any module resolution happens (unlike the `chebyshevDistance` *value* below,
+ * which has to stay local for that reason). */
+import type { Step } from 'mwg/roguelike';
+export type { Step };
 
 /** Chebyshev steps between two cells - the same `max(|dx|, |dy|)` math as
  * `mwg/roguelike`'s `chebyshevDistance`, kept local because simulation modules

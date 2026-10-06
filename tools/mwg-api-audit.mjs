@@ -468,6 +468,22 @@ export const classification = [
 ];
 
 /**
+ * Budget for the framework's "reach for the typed facade first, the escape hatch second":
+ * how many files may import `mwg/two-d/pixi-interop` (the escape hatch) at once. The
+ * number may go down when a file moves onto `Sprite2D`/`Shape2D`/`Text2D`/`TiledSprite`;
+ * it may only go up with a reason written here, in the commit that raises it.
+ *
+ * 2026-10-06: 38 files (37 in `src/`, plus `tools/verifyMwgCompatibility.mjs`, which
+ * bundles scene code to exercise the rendering APIs). SPD's rendering is pixel-exact (per-channel tint through
+ * `ColorTransform`, `Graphics` path fills for window frames, `Texture` blitting for the
+ * tilemap atlas) and those paths are verified visually against the real game, so
+ * converting them is a rendering-regression project rather than a rename - each file has
+ * to be looked at in a browser after the swap, per the same document's "verify visually"
+ * rule. The budget stops the count from creeping meanwhile.
+ */
+export const interopBudget = 38;
+
+/**
  * Local definitions that share a name with an MWG export this file never imports.
  *
  * The audit's duplicate detector flags every such name, because a same-named local
@@ -537,5 +553,45 @@ export const collisions = [
 		where: 'tools/verify*.mjs (7 fixtures)',
 		reason:
 			'esbuild\'s `compile(source, destination)` helper that turns a TypeScript verifier into runnable JavaScript under node. MWG\'s `mwl/compiler.compile` compiles MWL content sources - a different language entirely.',
+	},
+	// Structures (interfaces / type aliases) and classes are audited alongside functions:
+	// `tools/audit-mwg-api.mjs` scans local `interface`/`type`/`class` declarations too,
+	// because a framework type copied into a port is just as much a duplicated framework
+	// capability as a copied function is.
+	{
+		name: 'Direction',
+		where: 'src/spdLevelGen/room.ts',
+		reason:
+			'The four wall sides of a levelgen `Room` (`typeof ALL | LEFT | TOP | RIGHT | BOTTOM`), the port\'s translation of Java\'s `Room` wall vocabulary. MWG\'s `Direction` is i18n text direction (`ltr`/`rtl`) that `mwg/ui` lays widgets out against - a locale concept, not a wall.',
+	},
+	{
+		name: 'LogLevel',
+		where: 'src/ui/gameLog.ts',
+		reason:
+			'An alias of MWG\'s adopted `MessageLevel` naming SPD\'s in-game message severity (info/positive/warning/negative - the colours of `GameLog` in Java). MWG\'s `core/Log.LogLevel` is `\'debug\'|\'info\'|\'warn\'|\'error\'` for the console logger: different sink, different levels, no overlap in use.',
+	},
+	{
+		name: 'Rect',
+		where: 'src/spdLevelGen/rooms/connection/paint.ts',
+		reason:
+			'An edge rect `{ left, top, right, bottom }` (how the connection painter talks about borders). MWG\'s `two-d/render` `Rect` is `{ x, y, width, height }` - a different shape, so adopting it would mean rewriting every `left`/`right` use in the painter for no gain.',
+	},
+	{
+		name: 'Stats',
+		where: 'tools/parity/mobDataParity.ts',
+		reason:
+			'Java\'s `Mob` stat row, typed to the field set the parity tool compares (`hp, accuracy, evasion, damage[2], armor[2], exp, maxLvl` - tuples because SPD stores ranges as two ints). MWG\'s `StatBlock.Stats` is `Record<string, number>`: looser, and blind to the very tuple/shape mismatches the parity tool exists to catch.',
+	},
+	{
+		name: 'Creature',
+		where: 'src/combat.ts',
+		reason:
+			'The port\'s SPD `Char`: an `interface` carrying a combat actor\'s name, summon provenance, attack mode and Java\'s `Char.isImmune()` results. MWG\'s `battle/Species.Creature` is a *class* (`new Creature({ species, level })`) - one individual of the framework\'s generic species/StatBlock/progression battle system, which this port does not use at all (zero `mwg/battle` imports). SPD\'s combat vocabulary has no species layer, so there is nothing to adopt.',
+	},
+	{
+		name: 'World',
+		where: 'tools/verifySkeletonKey.ts',
+		reason:
+			'A six-field fixture (`hero`, `terrain`, `solid`, `mobs`, `locked`, `log`) the skeleton-key verifier builds to test the puzzle in isolation - plain data, deliberately no framework in sight, which is what lets that test run headless. MWG\'s `World<M>` is the framework\'s map/entity class with factories and spawning.',
 	},
 ];
