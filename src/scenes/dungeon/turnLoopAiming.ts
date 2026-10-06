@@ -313,7 +313,7 @@ export const turnLoopAimingMethods = {
 					heroClass: this.heroClass,
 					heroSubclass: this.subclass() ?? undefined,
 					heroLevel: this.progression.level,
-					targetIsAlly: victim.isAlly === true || victim.isHero === true,
+					targetIsAlly: !Char.isFoe(victim),
 					targetIlluminated: victim.buffs['illuminated'] !== undefined,
 					searingLightRank: this.talentRank('searing_light'),
 					searingLightCooldown: this.hero.buffs['searingLightCooldown'] !== undefined,
@@ -1402,7 +1402,7 @@ export const turnLoopAimingMethods = {
 			//catches the wielder's allies geometrically but Java spares them, so the
 			//hero's own allies (hawk, clone, log, mirror, corrupted) are skipped here.
 			//Neutrals (NPCs) are still zapped, exactly as Java's `!=` does to them.
-			if ((hit.isHero || hit.isAlly) && (attacker.isHero || attacker.isAlly)) continue;
+			if (!Char.isFoe(hit) && !Char.isFoe(attacker)) continue;
 			//`Char.Property.ELECTRIC` (`Char.java`, tag `v3.3.8`): the arc's source class
 			//is `Shocking`, so every holder takes the `Math.round` half of the chain hit.
 			//(the shared dispatch's `sourceElement: 'electric'` now carries the `resist(srcClass)` halving)

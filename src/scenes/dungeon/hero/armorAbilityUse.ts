@@ -2024,9 +2024,9 @@ export const armorAbilityUseMethods = {
 			if (self.isHero && self.duelTakenDmg !== undefined) this.detachDuel(self);
 			return;
 		}
-		const selfSide = self.isHero || self.isAlly;
+		const selfSide = !Char.isFoe(self);
 		const other = [this.hero, ...this.creatures].find((c) => c !== self && c.hp > 0 && c.buffs['duelParticipant'] !== undefined);
-		if (!other || (other.isHero || other.isAlly) === selfSide || Roguelike.chebyshevDistance(self, other) > 5) {
+		if (!other || (!Char.isFoe(other)) === selfSide || Roguelike.chebyshevDistance(self, other) > 5) {
 			this.detachDuel(self);
 		}
 	},
