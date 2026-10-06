@@ -13,7 +13,7 @@ import { Roguelike } from 'mwg';
 import { mwlItemEffectValue } from '../mwlContent';
 /** Door-lock push scans `Char`'s `PathFinder.NEIGHBOURS8` order (single copy in
  * `simulation/charState`): ties between equally far cells resolve to the first entry. */
-import { NEIGHBOURS8 } from '../simulation/charState';
+import { CIRCLE8, NEIGHBOURS8 } from '../simulation/charState';
 
 export type SkeletonKeyItem = {
 	level?: number;
@@ -96,11 +96,9 @@ export function skeletonKeyAddCharge(item: SkeletonKeyItem, amount: number, magi
 	item.charge = charge;
 }
 
-/** `PathFinder.CIRCLE8`: the eight neighbours in clockwise order from the north-west; even indices are diagonals. */
-export const CIRCLE8: readonly (readonly [number, number])[] = [
-	[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0],
-];
-
+/** `PathFinder.CIRCLE8` (single copy in `simulation/charState`): the eight neighbours in
+ * clockwise order from the north-west; even indices are diagonals. */
+export { CIRCLE8 };
 
 /** What the targeted cell is, as far as the targeter cares (`Terrain` flags plus the heap type). */
 export type SkeletonKeyTarget =

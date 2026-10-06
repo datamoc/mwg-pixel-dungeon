@@ -95,6 +95,15 @@ export const NEIGHBOURS8: readonly (readonly [number, number])[] = [
 	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
 ];
 
+/** The ring every kind is knocked around on (`PathFinder.CIRCLE8`, `watabou.utils.PathFinder`,
+ * tag `v3.3.8`): the eight neighbours clockwise from the north-west, even indices diagonal.
+ * Moved here verbatim from the three identical copies: `items/skeletonKey` (knockback ring),
+ * `simulation/ripperLeap` (landing prediction, diametric `(i + 4) % 8`) and
+ * `simulation/wandering` (pylon shock rotation cursor). */
+export const CIRCLE8: readonly (readonly [number, number])[] = [
+	[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0],
+];
+
 /**
  * `Terror.recover()` / `Dread.recover()` (`actors/buffs/Terror.java`, `Dread.java`, tag `v3.3.8`), called from `Char.damage()` for every
  * damaging hit: each lowers the fear's remaining time by 5 and ends it at 0. (`Terror.ignoreNextHit`, which `Succubus` and the

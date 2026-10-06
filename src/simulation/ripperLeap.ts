@@ -1,4 +1,5 @@
 import type { SimulationRandom } from './random';
+import { CIRCLE8 as RIPPER_CIRCLE8, NEIGHBOURS8 as RIPPER_NEIGHBOURS8 } from './charState';
 
 export interface LeapStep {
 	x: number;
@@ -28,18 +29,14 @@ export function ripperLeapCooldown(random: SimulationRandom): number {
  * +width, +width-1, -1`): index `(i+4)%8` is the cell opposite index `i` across the
  * enemy, which is what the landing prediction below relies on.
  */
-export const RIPPER_CIRCLE8: ReadonlyArray<readonly [number, number]> = [
-	[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0],
-];
+export { RIPPER_CIRCLE8 };
 
 /**
  * `PathFinder.NEIGHBOURS8` as (dx, dy) pairs, in Java's own iteration order: the bounce
  * search below keeps the first strictly-nearest cell, so ties resolve in this order on
  * both sides.
  */
-export const RIPPER_NEIGHBOURS8: ReadonlyArray<readonly [number, number]> = [
-	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-];
+export { RIPPER_NEIGHBOURS8 };
 
 /** `Level.trueDistance()`: plain euclidean distance; only the ordering matters here. */
 export function ripperTrueDistance(a: LeapStep, b: LeapStep): number {

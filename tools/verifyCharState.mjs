@@ -59,11 +59,30 @@ export function verifyCharState(require, check) {
 	check('skeletonKey and dm300Boss share the canonical table, with no second literal', () => {
 		const key = readFileSync(new URL('../src/items/skeletonKey.ts', import.meta.url), 'utf8');
 		const boss = readFileSync(new URL('../src/simulation/dm300Boss.ts', import.meta.url), 'utf8');
-		assert.ok(/import \{ NEIGHBOURS8 \} from '\.\.\/simulation\/charState'/.test(key), 'key scans the Char table');
+		assert.ok(/import \{ CIRCLE8, NEIGHBOURS8 \} from '\.\.\/simulation\/charState'/.test(key), 'key scans the Char tables');
 		assert.ok(!/const NEIGHBOURS8/.test(key), 'no second table in key');
 		assert.ok(/import \{ NEIGHBOURS8 \} from '\.\/charState'/.test(boss), 'boss derives from the Char table');
 		assert.ok(/const NEIGHBOURS8_STEPS: readonly Step\[\] = NEIGHBOURS8\.map/.test(boss), 'boss maps the canonical order to Steps');
 		assert.ok(!/\{ x: -1, y: -1 \}, \{ x: 0, y: -1 \}/.test(boss), 'no second literal in boss');
+	});
+
+	check('ripperLeap, wandering and skeletonKey share the canonical CIRCLE8, with no second literal', () => {
+		const core = readFileSync(new URL('../src/simulation/charState.ts', import.meta.url), 'utf8');
+		const ripper = readFileSync(new URL('../src/simulation/ripperLeap.ts', import.meta.url), 'utf8');
+		const wander = readFileSync(new URL('../src/simulation/wandering.ts', import.meta.url), 'utf8');
+		const keyRings = readFileSync(new URL('../src/items/skeletonKey.ts', import.meta.url), 'utf8');
+		assert.ok(/export const CIRCLE8: readonly \(readonly \[number, number\]\)\[\] = \[/.test(core), 'canonical ring lives in charState');
+		assert.ok(/\[-1, -1\], \[0, -1\], \[1, -1\], \[1, 0\], \[1, 1\], \[0, 1\], \[-1, 1\], \[-1, 0\]/.test(core), 'canonical ring runs clockwise from the north-west');
+		assert.ok(/import \{ CIRCLE8 as RIPPER_CIRCLE8, NEIGHBOURS8 as RIPPER_NEIGHBOURS8 \} from '\.\/charState'/.test(ripper), 'ripper imports both tables');
+		assert.ok(/export \{ RIPPER_CIRCLE8 \};/.test(ripper), 'ripper keeps the ring path');
+		assert.ok(/export \{ RIPPER_NEIGHBOURS8 \};/.test(ripper), 'ripper keeps the neighbourhood path');
+		assert.ok(!/RIPPER_(CIRCLE8|NEIGHBOURS8): ReadonlyArray/.test(ripper), 'no second literal in ripper');
+		assert.ok(/import \{ CIRCLE8 as CIRCLE8_OFFSETS \} from '\.\/charState'/.test(wander), 'wandering imports the ring');
+		assert.ok(/export \{ CIRCLE8_OFFSETS \};/.test(wander), 'wandering keeps the offsets path');
+		assert.ok(!/CIRCLE8_OFFSETS: ReadonlyArray/.test(wander), 'no second literal in wandering');
+		assert.ok(/import \{ CIRCLE8, NEIGHBOURS8 \} from '\.\.\/simulation\/charState'/.test(keyRings), 'key imports both tables');
+		assert.ok(/export \{ CIRCLE8 \};/.test(keyRings), 'key keeps the ring path');
+		assert.ok(!/const CIRCLE8:/.test(keyRings), 'no second ring in key');
 	});
 }
 

@@ -61,7 +61,7 @@ try {
 		assert.match(completion[1], /addQuestScore\(this, 2, this\.blacksmithFavor\)/);
 	});
 	for (const file of ['actors/npcs', 'simulation/movement', 'simulation/heroTurn', 'simulation/hunger', 'simulation/turns', 'simulation/mobLoot', 'adapters/sceneSimulation',
-		'adapters/hungerSimulation', 'simulation/random', 'simulation/combatState', 'simulation/momentum', 'simulation/subclassPassives', 'simulation/mwlBuffDurations', 'simulation/mwlStatusImmunities', 'simulation/mwlMonsterImmunities', 'simulation/mwlMonsterStateStats', 'simulation/buffs', 'simulation/combat', 'simulation/entityId', 'talentEffects',
+		'adapters/hungerSimulation', 'simulation/random', 'simulation/charState', 'simulation/combatState', 'simulation/momentum', 'simulation/subclassPassives', 'simulation/mwlBuffDurations', 'simulation/mwlStatusImmunities', 'simulation/mwlMonsterImmunities', 'simulation/mwlMonsterStateStats', 'simulation/buffs', 'simulation/combat', 'simulation/entityId', 'talentEffects',
 		'adapters/combatSimulation', 'adapters/mwgRandom', 'combat', 'simulation/heroActions', 'adapters/heroActionSimulation', 'adapters/heroActions',
 	'simulation/search', 'adapters/searchSimulation', 'adapters/movementSimulation', 'simulation/attackResolution', 'adapters/attackSimulation', 'simulation/warriorAbilities', 'simulation/huntressAbilities', 'simulation/duelistAbilities', 'simulation/mageAbilities', 'simulation/rogueAbilities', 'simulation/ratmogrify', 'simulation/fishingSpearProc', 'talents', 'armorAbilities', 'simulation/tenguAbility', 'simulation/tenguBeam', 'simulation/gooBoss', 'simulation/ratKingBoss', 'simulation/dm300Boss', 'simulation/trinkets', 'simulation/gnollGeomancer', 'simulation/yogBoss', 'simulation/defenderDamageCurves', 'simulation/preparation', 'simulation/disintegration', 'items/wands', 'items/missiles', 'mechanics/cone', 'dungeonConstants',
 	'simulation/javaBlob', 'simulation/prismaticWandLight', 'simulation/swarmIntelligence', 'simulation/crystalSpire', 'simulation/fireSpread', 'simulation/environmentalBlobs', 'simulation/wraith', 'simulation/plantPools', 'simulation/plantDrops', 'simulation/plantTriggers', 'simulation/teleport', 'simulation/trapAreas', 'simulation/tenguDart', 'simulation/teleportAppear', 'simulation/timeBubble', 'simulation/targeting', 'simulation/ripperLeap', 'simulation/succubusBlink', 'simulation/prismatic', 'simulation/mirrorImage', 'simulation/sentryTurn', 'simulation/brews', 'simulation/aquaHealing', 'simulation/levelPopulation', 'simulation/smoke', 'simulation/deathBursts', 'simulation/pourAuras', 'simulation/skeletonExplosion', 'simulation/vertigo', 'simulation/attackGates', 'simulation/attackTalentBonuses', 'simulation/attackModifiers', 'simulation/attackWeaponAffixes', 'simulation/attackGlyphs', 'simulation/attackDefenseCuts', 'simulation/regeneration', 'simulation/throwLanding', 'simulation/attackSoaks', 'simulation/onHitDamage', 'simulation/charmRecover', 'simulation/shove', 'simulation/attackProcRolls', 'simulation/heroMitigation', 'simulation/trapDamage', 'simulation/ringKnow', 'simulation/actorCollision', 'simulation/wandering', 'simulation/zoomStep', 'simulation/chasmJump', 'simulation/spareWands', 'simulation/clericSpells', 'simulation/shockArc', 'simulation/geyserTrap', 'simulation/cursedWand', 'ui/buffOverlays', 'settings',
@@ -74,7 +74,7 @@ try {
 	// table silently lost a ground kind the moment the game's union grew one.
 	'generated/mwlContent', 'mwlContent', 'items/ringModifiers',
 	// The five per-domain adapters are thin facades over this shared runtime module.
-	'adapters/gameSimulation']) {
+		'adapters/gameSimulation', 'generated/mwlTableTypes', 'playerSettings']) {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);
 	}
 	compile(new URL('../src/simulation/highGrass.ts', import.meta.url), 'simulation/highGrass.js');
@@ -98,6 +98,7 @@ try {
 	shim('random.js', join(dist, 'core', 'Random.js'));
 	shim(join('node_modules', 'mwg', 'roguelike', 'Scheduler.js'), join(dist, 'roguelike', 'Scheduler.js'));
 	shim(join('node_modules', 'mwg', 'core', 'Random.js'), join(dist, 'core', 'Random.js'));
+	shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.js'));
 	shim(join('node_modules', 'mwg', 'simulation', 'index.js'), join(dist, 'simulation', 'index.js'));
 	// `src/mwlContent.ts` reads the generated catalogue through the framework's own
 	// `contentCatalog`, so the harness needs that one entry point too - shimmed from the installed
@@ -107,7 +108,7 @@ try {
 	// pulled in; the real namespace module is re-exported under the barrel's own names.
 	mkdirSync(join(output, 'node_modules', 'mwg'), { recursive: true });
 	writeFileSync(join(output, 'node_modules', 'mwg', 'index.js'),
-		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
+		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); const core = require(${JSON.stringify(join(dist, 'core', 'index.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.Input = core.Input; exports.Settings = core.Settings; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
 	const require = createRequire(join(output, 'tests.cjs'));
 	const { advanceHunger, advanceWellFed, exertHunger } = require('./simulation/hunger');
 	const { interactWithImp } = require('./actors/npcs');
@@ -1267,7 +1268,8 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.equal(talents.sharedUpgradeArmor('sniper', 1, 1), 1);
 		assert.equal(talents.sharedUpgradeArmor('sniper', 1, 3), 0);
 		assert.equal(talents.twinUpgradeArmor('champion', 1, 1), 1);
-		assert.equal(talents.soulSiphonCharge('warlock', 2), 2);
+		//Soul Siphon is HP restoration from `Mob.defenseProc()` damage, never a wand-charge refund;
+		//its Java-shaped resolver is pinned in subclassPassives, while the old fake charge helper is gone (R036).
 		assert.equal(talents.projectileMomentumDamageMultiplier('freerunner', 2, true), Math.fround(1.3));
 		assert.equal(talents.projectileMomentumDamageMultiplier('freerunner', 2, false), 1);
 		assert.equal(talents.projectileMomentumDamageMultiplier('sniper', 2, true), 1);
@@ -1653,9 +1655,12 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 			'the monster Ooze actor tick uses the same shared damage tail');
 		assert.ok(panels.includes('damage = absorbCreatureShields(c, damage, this.ascendedTurns > 0);'),
 			'the shared non-hero path applies Java priority-ordered ShieldBuff pools before HP');
-		assert.ok(scene.includes("this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });")
-			&& scene.includes('const rawDamage = radianceBonusDamage(this.progression.level);')
-			&& scene.includes('const rawDamage = isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max);'),
+		const clericFlows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
+		assert.ok(clericFlows.includes("this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });")
+			&& clericFlows.includes('const rawDamage = radianceBonusDamage(this.progression.level);')
+			&& clericFlows.includes('Random.normalRange(base, base * 2)')
+			&& clericFlows.includes('this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max));')
+			&& clericFlows.includes('this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: \'foe\', skipAura: true });'),
 			'Judgement, Radiance and HolyLance keep their rolls while delegating damage effects');
 		const cursedWand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.ok(cursedWand.includes('this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: \'foe\', skipAura: true,'),
