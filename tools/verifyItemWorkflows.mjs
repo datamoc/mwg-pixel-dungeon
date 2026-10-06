@@ -1920,7 +1920,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.weaponReward, 'armor');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.doubleBomb, 'bomb');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.brokenSeal, 'brokenSeal');
-	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 51, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst)');
+	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 52, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst; +1 for the vault EscapeCrystal)');
 	assert.equal(MWL_ITEM_NAME_KEYS.weaponReward, 'port.name.questweapon');
 	assert.equal(MWL_ITEM_NAME_KEYS.sandBag, 'items.artifacts.timekeepershourglass$sandbag.name');
 	assert.equal(MWL_GROUND_ITEM_NAME_KEYS.bomb, 'items.bombs.bomb.name');
