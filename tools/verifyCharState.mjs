@@ -220,6 +220,9 @@ export function verifyCharState(require, check) {
 		assert.ok(/Char\.isFoe\(other\) \|\| Char\.isHero\(other\)/.test(darts), 'sungrass spare shares isHero');
 		assert.ok(/if \(Char\.isHero\(target\)\) this\.healingLeft/.test(darts), 'healing pool shares isHero');
 		assert.ok(!/\.isHero === true/.test(darts), 'no strict raw hero read in tippedDartEffects');
+		const scrolls = readFileSync(new URL('../src/items/scrollEffects.ts', import.meta.url), 'utf8');
+		assert.ok(/\.filter\(\(c\) => !Char\.isHero\(c\) && fov\.isVisible\(c\.x, c\.y\)\)/.test(scrolls), 'psionic targets share isHero');
+		assert.ok(!/!c\.isHero && fov/.test(scrolls), 'no raw hero filter in scrollEffects');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {

@@ -32,6 +32,13 @@ their file's hero/ally sites).
   fear/deepsleep stones, fire cone, both imbues) - Java hits `alignment !=
   ALLY` for Fear and all mobs for Lullaby, so the port's ally-in/NPC-out shape
   is per-rule divergence needing behavior review, not a family.
+- Audited 2026-10-06, same NPC-spare divergence, not a family: the
+  `isHero || isNPC` skips in `items/scrollEffects.ts` rage (line 70) and
+  retribution (line 226) and `clericSpellFlows.ts` smite (line 425) - Java
+  hits NPCs in all three (Rage: every non-ALLY mob incl. neutrals;
+  Retribution: every FOV mob unfiltered; Smite: any non-hero char), so the
+  port spares NPCs Java would hit. Behavior review pending like the 6-pack;
+  no behavior change, no predicate to mint.
 - Audited 2026-10-06, deliberately NOT unified: the doom-damage `isNPC`/lotus
   pair (`simulation/buffs.ts` `doomDamage`) - Java amplifies iff the buff is
   present and `!isImmune(Doom.class)`, the King phase gate matches

@@ -173,7 +173,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 		//Aura-reducible - and, if alive, Blindness plus Weakness for five times its duration.
 		context.screenFlash?.(0xffffff);
 		context.say(t('items.scrolls.scrollofretribution.blast'));
-		const targets = creatures.filter((c) => !c.isHero && fov.isVisible(c.x, c.y));
+		const targets = creatures.filter((c) => !Char.isHero(c) && fov.isVisible(c.x, c.y));
 		const prolong = (creature: Creature, buff: BuffId, duration: number): void => {
 			if (buffBlocked(creature, buff)) return;
 			creature.buffs[buff] = Math.max(creature.buffs[buff] ?? 0, duration);
