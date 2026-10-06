@@ -5,21 +5,34 @@ import type { SimulationRandom } from './random';
  * - `debuffCoin`: `Shaman.zap()` / `Warlock.zap()` (`v3.3.8`) apply their debuff (Weakness/Vulnerable/Hex, Degrade) when `Random.Int(2) == 0` after a landed bolt (an integer draw, `int(0, 2)`).
  * - `eyeBeamCooldown`: `Eye.deathGaze()` (`Eye.java` line 166) sets `beamCooldown = Random.IntRange(4, 6)`, i.e. `4 + Random.Int(3)`, one draw over 0..2.
  * - `pickIndex`: `Random.element(list)` as mwg draws it (`items[int(length)]`, `null` for an empty list), used by the Unstable delegate pick (`Unstable.proc()`, `Random.oneOf`) and the wander/flee candidate picks.
+ * - `tengu-ability`: one iteration of `Tengu.useAbility()`'s pick loop (`Tengu.java`, `v3.3.8`): the first two casts are scripted (bomb, then shocker), later ones draw `Random.Int(2) * 2` (stronger bosses) or `Random.Int(3)`, and a pick equal to the previous ability is thrown away unless `Random.Int(10) == 0`. The throws themselves stay in the scene.
  */
 export type AiRollInputs =
 	| { roll: 'debuffCoin' }
 	| { roll: 'eyeBeamCooldown' }
-	| { roll: 'pickIndex'; length: number };
+	| { roll: 'pickIndex'; length: number }
+	| { roll: 'tenguAbility'; used: number; last: number; stronger: boolean };
 
 export type AiRollResult =
 	| { roll: 'debuffCoin'; hit: boolean }
 	| { roll: 'eyeBeamCooldown'; cooldown: number }
-	| { roll: 'pickIndex'; index: number | null };
+	| { roll: 'pickIndex'; index: number | null }
+	| { roll: 'tenguAbility'; ability: number; rerolled: boolean };
 
 export function aiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRollResult {
 	switch (inputs.roll) {
 		case 'debuffCoin': return { roll: 'debuffCoin', hit: random.int(0, 2) === 0 };
 		case 'eyeBeamCooldown': return { roll: 'eyeBeamCooldown', cooldown: 4 + random.int(0, 3) };
 		case 'pickIndex': return { roll: 'pickIndex', index: inputs.length > 0 ? random.int(0, inputs.length) : null };
+		case 'tenguAbility': {
+			let ability: number;
+			if (inputs.used === 0) ability = 0;
+			else if (inputs.used === 1) ability = 2;
+			else if (inputs.stronger) ability = random.int(0, 2) * 2;
+			else ability = random.int(0, 3);
+			// The repeat check draws only when the pick matches the last ability, exactly as `&&` short-circuits in Java.
+			const rerolled = ability === inputs.last && random.int(0, 10) !== 0;
+			return { roll: 'tenguAbility', ability, rerolled };
+		}
 	}
 }

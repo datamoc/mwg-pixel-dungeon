@@ -1625,11 +1625,9 @@ export const monsterAiMethods = {
 		let abilityUsed = false;
 		let abilityToUse = -1;
 		for (let guard = 0; guard < 100 && !abilityUsed; guard++) {
-			if (used === 0) abilityToUse = 0;
-			else if (used === 1) abilityToUse = 2;
-			else if (stronger) abilityToUse = Random.int(2) * 2;
-			else abilityToUse = Random.int(3);
-			if (abilityToUse === last && Random.int(10) !== 0) continue;
+			const pick = runAiRoll({ roll: 'tenguAbility', used, last, stronger }, simulationRandom) as { ability: number; rerolled: boolean };
+			abilityToUse = pick.ability;
+			if (pick.rerolled) continue;
 			if (abilityToUse === 0) {
 				abilityUsed = this.tenguThrowBomb(tengu);
 				if (used === 0 && !abilityUsed) {
