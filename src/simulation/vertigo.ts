@@ -6,6 +6,7 @@
  * Only adjacent steps are affected (`travelling && adjacent(step, pos)`); teleports are not.
  */
 import { chebyshevDistance } from './combatState';
+import { NEIGHBOURS8 } from './charState';
 
 export type VertigoCell = { x: number; y: number };
 
@@ -35,10 +36,6 @@ export function canDefaultPlaceSwap(state: PlaceSwapRestrictions): boolean {
 	return !(state.heroParalysed || state.allyParalysed || state.heroRooted || state.allyRooted
 		|| state.heroVertigo || state.allyVertigo);
 }
-
-const NEIGHBOURS8: readonly (readonly [number, number])[] = [
-	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-];
 
 /**
  * @param roll a uniform integer in 0..7 (`Random.Int(8)`)
