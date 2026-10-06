@@ -384,12 +384,32 @@ export const environmentFireTrapsMethods = {
 		if (monster.isHero || monster.isNPC || monster.flying || monster.hp <= 0) return;
 		const heroCtx = this.highGrassContext();
 		applyHighGrassTrample({ ...heroCtx,
-			hero: { buffs: {} },
+			hero: { buffs: monster.buffs },
 			heroClass: 'mob',
 			talentRank: () => 0,
 			naturalismLevel: 0,
 			chargeNaturalism: () => {},
 			camouflageDuration: null,
+			resolveCamouflageDuration: () => {
+				if (monster.allyKind !== 'shadowClone') return null;
+				// `ShadowAlly.glyphLevel(Camouflage)` (ShadowClone.java, tag v3.3.8)
+				// always draws Int(4), then takes max(super.glyphLevel, hero.glyphLevel)
+				// when CLONED_ARMOR passes. `super` shares through AuraOfProtection
+				// within two cells; the glyph multiplier is Arcana plus that aura term.
+				// Simplified: Java also shares when the clone has LifeLinkSpellBuff, even
+				// outside aura range; this port does not model that buff on allies.
+				const gearShare = Random.int(0, 4) < this.talentRank('cloned_armor');
+				const auraShare = this.hero.buffs['auraProtection'] !== undefined
+					&& Roguelike.chebyshevDistance(monster, this.hero) <= 2;
+				if (!gearShare && !auraShare) return null;
+				// `hero.glyphLevel()` resolves the worn glyph with the hero as owner;
+				// HolyWard therefore suppresses it here exactly as it does on the hero.
+				const hasCamouflage = (this.armorGlyphActive() && this.armorGlyph === 'camouflage')
+					|| this.trinityBodyGlyphIs('camouflage');
+				if (!hasCamouflage) return null;
+				return Math.round((3 + this.armorLevel / 2) * this.armorProcMultiplier(monster));
+			},
+			announceCamouflage: false,
 			get natureBerriesDropped() { return 0; },
 			set natureBerriesDropped(_dropped: number) {},
 		}, monster.x, monster.y);
