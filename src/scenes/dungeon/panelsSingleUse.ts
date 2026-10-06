@@ -606,7 +606,7 @@ export const panelsSingleUseMethods = {
 		//This port keeps buff durations as turns-left values on each creature, so apply the ring's
 		//factor at the shared attach boundary for represented resisted classes; only the
 		//hero can wear a ring here, while mob-specific duration resistances remain unmodelled.
-		setBuffDurationModifier((creature, effect, duration) => creature.isHero
+		setBuffDurationModifier((creature, effect, duration) => Char.isHero(creature)
 			? duration * ringElementsBuffDurationMultiplier(effect, this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())
 			: duration);
 		//`Elemental.add()` calls `Char.damage(NormalIntRange(HT/2, HT*3/5), buff)` for
@@ -1782,7 +1782,7 @@ export const panelsSingleUseMethods = {
 	 */
 	applyCharacterDamage(this: DungeonScene, c: Creature, rawDamage: number, options: CharacterDamageOptions): boolean {
 		let damage = rawDamage;
-		if (c.isHero) {
+		if (Char.isHero(c)) {
 				//`Char.damage()` detaches `MagicalSleep` on any damage (tag `v3.3.8`); the attack tail carries the same line.
 			if (this.hero.buffs['magicalSleep'] !== undefined) delete this.hero.buffs['magicalSleep'];
 		damage = this.absorbHeroDamage(damage, options.magical === true, false, options.heroAbsorb);

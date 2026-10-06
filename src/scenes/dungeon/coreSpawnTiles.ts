@@ -1,4 +1,5 @@
 import { passiveIdGainExperience } from './passiveId';
+import { Char } from '../../simulation/charState';
 import type { DungeonScene } from '../dungeonScene';
 import { fallenItemStore } from './fallenItems';
 import { monsterSpeedFactor } from './monsters/monsterSpeed';
@@ -984,10 +985,10 @@ export const coreSpawnTilesMethods = {
 		const creatures: SavedCreature[] = [];
 		const savedIndex = new Map<Creature, number>();
 		for (const creature of this.creatures) {
-			if (!creature.isHero && creature.kind) savedIndex.set(creature, savedIndex.size);
+			if (!Char.isHero(creature) && creature.kind) savedIndex.set(creature, savedIndex.size);
 		}
 		for (const creature of this.creatures) {
-			if (creature.isHero || !creature.kind) continue;
+			if (Char.isHero(creature) || !creature.kind) continue;
 			creatures.push({
 				kind: creature.kind,
 				x: creature.x, y: creature.y, hp: creature.hp, maxHp: creature.maxHp,
@@ -1298,7 +1299,7 @@ export const coreSpawnTilesMethods = {
 		}
 		// `DriedRose.storeInBundle()` re-finds its `GhostHero` through `ghostID` after restore.
 		// The floor snapshot's creature index is this port's equivalent actor reference.
-		const roseGhost = restored.find((creature) => creature.isAlly && creature.allyKind === 'ghost') ?? null;
+		const roseGhost = restored.find((creature) => Char.isAlly(creature) && creature.allyKind === 'ghost') ?? null;
 		this.roseGhost = roseGhost;
 		const rose = this.roseItem();
 		if (rose && roseGhost) applyRoseGhostEquipment(roseGhost, rose, this.progression.level);
@@ -1434,7 +1435,7 @@ export const coreSpawnTilesMethods = {
 		this.tenguBeams.clear();
 		this.characterEffects?.clear();
 		for (const sprite of this.itemLayer.removeChildren()) sprite.destroy();
-		this.creatures = this.creatures.filter((c) => c.isHero);
+		this.creatures = this.creatures.filter((c) => Char.isHero(c));
 		// The old floor owns the ghost in its snapshot; only restoreFloor may rebind this live pointer.
 		this.roseGhost = null;
 		this.groundItems = [];

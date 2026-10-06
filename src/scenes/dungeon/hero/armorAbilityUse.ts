@@ -1945,7 +1945,7 @@ export const armorAbilityUseMethods = {
 		const blocked = new Set<number>();
 		for (const c of this.creatures) {
 			//Java seeds this blocked target; MWG's distanceMap rejects a blocked origin, so leave it unblocked here.
-			if (c !== target && !c.isHero && c.hp > 0) blocked.add(c.y * this.level.width + c.x);
+			if (c !== target && !Char.isHero(c) && c.hp > 0) blocked.add(c.y * this.level.width + c.x);
 		}
 		const reachMap = this.pathfinder.distanceMap({ x: target.x, y: target.y }, { blocked });
 		const gapPoints = this.talentRank('close_the_gap');
@@ -2021,7 +2021,7 @@ export const armorAbilityUseMethods = {
 			//hero's damage ledger marks a duel that still needs its detach cascade
 			//(which is what arms `ELIMINATION_MATCH` on a timed-out duel, exactly as
 			//Java's `left--` detach does).
-			if (self.isHero && self.duelTakenDmg !== undefined) this.detachDuel(self);
+			if (Char.isHero(self) && self.duelTakenDmg !== undefined) this.detachDuel(self);
 			return;
 		}
 		const selfSide = !Char.isFoe(self);
@@ -2040,7 +2040,7 @@ export const armorAbilityUseMethods = {
 	 * that is everything) and zeroes the damage ledger.
 	 */
 	detachDuel(this: DungeonScene, trigger: Creature): void {
-		if (!trigger.isHero) {
+		if (!Char.isHero(trigger)) {
 			const points = this.talentRank('invigorating_victory');
 			if ((trigger.hp <= 0 || trigger.isAlly) && points > 0 && this.hero.hp > 0) {
 				const heal = invigoratingVictoryHeal(this.hero.duelTakenDmg ?? 0, points, this.hero.maxHp - this.hero.hp);

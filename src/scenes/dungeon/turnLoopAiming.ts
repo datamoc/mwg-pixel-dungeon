@@ -151,7 +151,7 @@ export const turnLoopAimingMethods = {
 			if (targetCreature) this.useTransfusionWand(targetCreature, conjuredLevel);
 		} else {
 		const zapTargets = wandType === 'blastWave'
-			? this.creatures.filter((c) => !c.isNPC && c.hp > 0 && Roguelike.chebyshevDistance(c, target) <= 1)
+			? this.creatures.filter((c) => !Char.isNPC(c) && c.hp > 0 && Roguelike.chebyshevDistance(c, target) <= 1)
 			: wandType === 'lightning'
 			? targetCreature ? this.lightningTargets(targetCreature) : []
 			: wandType === 'corrosion'
@@ -188,7 +188,7 @@ export const turnLoopAimingMethods = {
 			//WandOfLightning.onZap() skips characters sharing the caster's alignment,
 			//except for the caster itself, which takes half damage. The target is an
 			//enemy in this port, so an allied chain participant is a same-alignment skip.
-			if (wandType === 'lightning' && victim !== this.hero && victim.isAlly) continue;
+			if (wandType === 'lightning' && victim !== this.hero && Char.isAlly(victim)) continue;
 			const raw = wandType === 'corrosion' || wandType === 'corruption'
 				? 0
 				: wandType === 'blastWave'
@@ -286,7 +286,7 @@ export const turnLoopAimingMethods = {
 				});
 				//`WandOfLightning.onZap()` (tag `v3.3.8`): the burst shakes
 				//(`2, 0.3f`) for every affected char that is the hero.
-				if (victim.isHero && wandType === 'lightning') this.shakeScreen(2, 0.3);
+				if (Char.isHero(victim) && wandType === 'lightning') this.shakeScreen(2, 0.3);
 			}
 			//`Wand.onZap()`'s shared talent tail (tag `v3.3.8`), the same three
 			//branches `Artifact.artifactProc()` runs: a Priest detonates an
@@ -468,7 +468,7 @@ export const turnLoopAimingMethods = {
 		//`Wand.wandProc()` runs once for the cast target after `onZap()` regardless of
 		//which Wand subclass handled the shot. The former generic victim-loop placement
 		//missed Fireblast, Regrowth and Transfusion's own dispatch paths.
-		if (targetCreature && targetCreature.hp > 0 && !targetCreature.isHero && this.subclass() === 'warlock'
+		if (targetCreature && targetCreature.hp > 0 && !Char.isHero(targetCreature) && this.subclass() === 'warlock'
 			&& Random.float() > soulMarkProcThreshold(zapLevel, chargesPerCast)) {
 			addBuff(targetCreature, 'soulmark', soulMarkDuration(zapLevel));
 			warlockBonusTarget = targetCreature;
@@ -586,8 +586,8 @@ export const turnLoopAimingMethods = {
 				initial: nearest,
 				validate: (cell) => {
 					const candidate = this.creatureAt(cell.x, cell.y);
-					return !!candidate && candidate.hp > 0 && !candidate.isHero && !candidate.isNPC
-						&& !candidate.isAlly && this.fov.isVisible(candidate.x, candidate.y);
+					return !!candidate && candidate.hp > 0 && Char.isMob(candidate)
+						&& this.fov.isVisible(candidate.x, candidate.y);
 				},
 				onConfirm: (cell) => {
 					this.specialTarget = this.creatureAt(cell.x, cell.y);
@@ -724,7 +724,7 @@ export const turnLoopAimingMethods = {
 				//stick/drop split below must not run for it.
 				if (this.ammoSourceClass === 'HeavyBoomerang') {
 					this.scheduleBoomerangReturn(target.x, target.y, carried);
-				} else if (hit && target.hp > 0 && !NON_STICKY_MISSILES.has(this.ammoSourceClass) && !target.isAlly && !target.allyKind) {
+				} else if (hit && target.hp > 0 && !NON_STICKY_MISSILES.has(this.ammoSourceClass) && !Char.isAlly(target) && !target.allyKind) {
 					//`MissileWeapon.rangedHit()`: stick to a living, non-allied target unless the class is `sticky = false`
 					//(`NON_STICKY_MISSILES`). Java has no Warrior exception - the port's old `heroClass !== 'warrior'` gate was invented (R100).
 					target.stuckAmmo = (target.stuckAmmo ?? 0) + 1;
@@ -1354,11 +1354,11 @@ export const turnLoopAimingMethods = {
 			const radius = this.level.get(from.x, from.y) === WATER ? 2 : 1;
 			const distances = this.pathfinder.distanceMap({ x: from.x, y: from.y });
 			for (const candidate of this.creatures) {
-				if (candidate.isNPC || candidate.hp <= 0 || affected.includes(candidate)) continue;
+				if (Char.isNPC(candidate) || candidate.hp <= 0 || affected.includes(candidate)) continue;
 				const steps = distances[this.level.index(candidate.x, candidate.y)] ?? -1;
 				//Java's lightning arc does not zap the caster through a distance-2
 				//water chain; adjacent self-conductivity is still allowed.
-				if (candidate.isHero && steps > 1) continue;
+				if (Char.isHero(candidate) && steps > 1) continue;
 				if (steps < 0 || steps > radius) continue;
 				affected.push(candidate);
 				queue.push(candidate);
@@ -1440,7 +1440,7 @@ export const turnLoopAimingMethods = {
 			}
 		}
 		for (const c of [...this.creatures]) {
-			if (c.isNPC || c.hp <= 0) continue;
+			if (Char.isNPC(c) || c.hp <= 0) continue;
 			if (!this.level.passable(c.x, c.y) || Roguelike.chebyshevDistance(at, c) > 1) continue;
 			this.applyBlastDamage(c, Math.max(0, Random.normalRange(4 + this.depth, 12 + 3 * this.depth)), false);
 		}

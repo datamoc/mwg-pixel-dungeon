@@ -828,7 +828,7 @@ export const inventoryQuickslotMethods = {
 					scene.manualPlants.set(index, kind);
 					scene.placePortedFeature(index, kind);
 					const occupant = scene.creatureAt(cell.x, cell.y);
-					if (occupant && !occupant.isHero) scene.triggerMobPlantAt(occupant);
+					if (occupant && !Char.isHero(occupant)) scene.triggerMobPlantAt(occupant);
 					else if (occupant) scene.triggerPortedPlantAt(cell.x, cell.y); else scene.triggerEmptyPlantAt(cell.x, cell.y);
 				},
 				dispelInvisibility: () => { delete scene.hero.buffs['invisibility']; },
@@ -967,7 +967,7 @@ export const inventoryQuickslotMethods = {
 				//exactly like the armor-ability aim does.
 				beginSpellAim: (onConfirm, range = mwlItemEffectValue('tome', 'guidingLightRange')) => {
 					const targets = scene.creatures
-						.filter((c) => !c.isHero && c.hp > 0 && scene.fov.isVisible(c.x, c.y)
+						.filter((c) => !Char.isHero(c) && c.hp > 0 && scene.fov.isVisible(c.x, c.y)
 							&& Roguelike.canTarget(scene.level, scene.hero, c, { range }))
 						.sort((a, b) => Roguelike.chebyshevDistance(scene.hero, a) - Roguelike.chebyshevDistance(scene.hero, b));
 					//Empty cells confirm too (`Dungeon.level.pressCell()`), so unlike the
@@ -1706,7 +1706,7 @@ export const inventoryQuickslotMethods = {
 		},
 
 		roseGhostAlive(this: DungeonScene): boolean {
-			return this.roseGhost !== null && this.roseGhost.hp > 0 && !this.roseGhost.isHero;
+			return this.roseGhost !== null && this.roseGhost.hp > 0 && !Char.isHero(this.roseGhost);
 		},
 
 		addToSpellbook(this: DungeonScene, instanceId?: string): void {
@@ -2111,7 +2111,7 @@ export const inventoryQuickslotMethods = {
 	 * (immunity to new negative buffs) is prolonged for `duration` and the pink flare shows. */
 	cleanseCharacter(this: DungeonScene, target: Creature, duration: number): void {
 		Char.removeNegativeBuffs(target.buffs);
-		if (target.isHero) this.hunger = Math.max(0, this.hunger - STARVING);
+		if (Char.isHero(target)) this.hunger = Math.max(0, this.hunger - STARVING);
 		reigniteBuff(target, 'cleanseImmunity', duration);
 		this.burstCleanseFlare({ x: target.x, y: target.y });
 	},

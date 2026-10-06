@@ -20,7 +20,7 @@ export function verifyShakes(require, check) {
 			//Relocated by the `fireWandShot` extraction: the zap body (including this
 			//shake) now takes its wand class as a parameter rather than reading the
 			//wielded scalar, so `WildMagic` can fire spare wands through the same code.
-			['WandOfLightning on the hero (2, 0.3f)', "if (victim.isHero && wandType === 'lightning') this.shakeScreen(2, 0.3);"],
+			['WandOfLightning on the hero (2, 0.3f)', "if (Char.isHero(victim) && wandType === 'lightning') this.shakeScreen(2, 0.3);"],
 		];
 		for (const [java, fragment] of sites) assert.ok(source.includes(fragment), `${java} must stay wired`);
 		//Relocated by the plant-trigger extraction (file-size refactor): the hero half's

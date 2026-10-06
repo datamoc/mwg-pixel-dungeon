@@ -285,7 +285,7 @@ export function verifyArmorAbilities(require, check) {
 		const strike = source.slice(strikeStart, strikeEnd);
 		assert.ok(strike.includes('const foeInCone = (c: Creature): boolean => Char.isFoe(c)'),
 			'the damage set is alignment != ALLY, neutrals included');
-		assert.ok(strike.includes("const foeIsEnemy = (c: Creature): boolean => foeInCone(c) && !c.isNPC && c.allyKind !== 'sheep';"),
+		assert.ok(strike.includes("const foeIsEnemy = (c: Creature): boolean => foeInCone(c) && !Char.isNPC(c) && c.allyKind !== 'sheep';"),
 			'the counts are alignment == ENEMY');
 		assert.ok(strike.includes('this.creatures.filter(foeIsEnemy).length'),
 			'targetsHit counts enemies only');
@@ -295,9 +295,9 @@ export function verifyArmorAbilities(require, check) {
 			'the ad-hoc fire-clear is gone with the Freezing blob');
 		assert.ok(strike.includes('else this.plantFreeze.seed(at.x, at.y, volume);'),
 			'chilling seeds the Freezing blob like blazing and shocking');
-		assert.ok(strike.includes('if (!ch.isNPC) ch.seesHero = false;'),
+		assert.ok(strike.includes('if (!Char.isNPC(ch)) ch.seesHero = false;'),
 			'displacing calms hunters through seesHero');
-		assert.ok(strike.includes("if (ch.isNPC || ch.allyKind === 'sheep'"),
+		assert.ok(strike.includes("if (Char.isNPC(ch) || ch.allyKind === 'sheep'"),
 			'lucky rolls for enemies only');
 		assert.ok(strike.includes('const cell = () => ({ x: ch.x, y: ch.y });'),
 			'lucky drops on the victim like Dungeon.level.drop');
