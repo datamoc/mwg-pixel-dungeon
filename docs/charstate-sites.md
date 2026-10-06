@@ -1,42 +1,62 @@
 # CharState migration sites (ROADMAP R128)
 
 Where the kind-flags live that the shared actor taxonomy must absorb. Method:
-`git grep -c` over tracked `src/**/*.ts`, measured 2026-10-06; counts are matching
-lines per file (roughly one branch site each). The worktree moves daily -
-regenerate before cutting a slice: `git grep -c 'isHero\|isAlly' -- 'src/**/*.ts'`.
+per-file `git grep -c` over tracked `src/**/*.ts`, measured 2026-10-07 (was
+2026-10-06); counts are matching lines per file (roughly one branch site each).
+The worktree moves daily - regenerate before cutting a slice.
 
-Totals: `isHero` in ~60 files, `isAlly` in 48 files, `isBoss`/`miniboss` in ~24
-files (all low single-digit counts - migrate with their file's hero/ally sites).
+Totals: `isHero` in 54 files (was ~60), `isAlly` in 44 files (was 48),
+`isBoss`/`miniboss` in ~24 files (all low single-digit counts - migrate with
+their file's hero/ally sites).
+
+## Migrated since 2026-10-06 (home: `src/simulation/charState.ts`)
+
+- `Char.isMob` (38 gates): the `!isHero && !isAlly && !isNPC` triple, incl.
+  respawn counts, targeting filters, proc/conversion gates, censer rules,
+  death/beckon sweeps, stasis rejection, combo victim, census filters.
+- `Char.isFoe` (7 gates): the `!isHero && !isAlly` enemy-side pair (aggression
+  both paths, elemental cone, ratsistance, ooze, warding local, eye beam).
+  The port's own `foeInCone`/`foeIsEnemy` split backs the foe-vs-enemy divide.
+- Negative-buff taxonomy (5 ops on one canonical set): `negativeBuffs`,
+  `isNegativeBuff`, `removeNegativeBuffs` (returns detached flag),
+  `extendNegativeBuffs`, `hasAnyNegativeBuff`; `buffs.ts` keeps the
+  `NEGATIVE_BUFFS` alias. All wake/cleanse/extend/stasis sites share them.
+- Spatial tables: `NEIGHBOURS8`, `CIRCLE8` canonical (key, dm300, ripper,
+  wandering share them).
+- Audited, deliberately NOT unified: the `!isHero && !isNPC` 6-pack (lullaby,
+  fear/deepsleep stones, fire cone, both imbues) - Java hits `alignment !=
+  ALLY` for Fear and all mobs for Lullaby, so the port's ally-in/NPC-out shape
+  is per-rule divergence needing behavior review, not a family.
 
 ## Hot clusters (migrate first, when their regions are free)
 
-| file | isHero | isAlly | region note (2026-10-06) |
+| file | isHero | isAlly | region note (2026-10-07) |
 |---|---|---|---|
-| scenes/dungeon/attackSeams.ts | 28 | 6 | peer R001-badges WIP, untracked |
+| scenes/dungeon/attackSeams.ts | 27 | 4 | peer R001-badges WIP, untracked |
 | scenes/dungeon/environmentFireTraps.ts | 27 | 2 | - |
-| scenes/dungeon/combatResolution.ts | 25 | 9 | MM-held |
-| scenes/dungeon/turnLoopAiming.ts | 18 | 18 | - |
-| scenes/dungeon/monsters/monsterAi.ts | 17 | 3 | MM area |
-| scenes/dungeon/deathSaveRefresh.ts | 17 | 9 | - |
-| scenes/mobOnHit.ts | 16 | 1 | - |
-| scenes/dungeon/bosses/bossLogic.ts | 14 | 0 | - |
-| scenes/dungeon/hero/cursedWandCast.ts | 12 | 10 | - |
-| scenes/dungeon/actorTurnsHazards.ts | 11 | 17 | MM-touched |
-| scenes/dungeon/hero/armorAbilityUse.ts | 11 | 16 | - |
-| scenes/dungeon/hero/inventoryQuickslot.ts | 10 | 8 | - |
+| scenes/dungeon/combatResolution.ts | 22 | 6 | MM-held |
+| scenes/dungeon/turnLoopAiming.ts | 14 | 14 | - |
+| scenes/dungeon/actorTurnsHazards.ts | 10 | 16 | MM-touched |
+| scenes/dungeon/deathSaveRefresh.ts | 15 | 7 | - |
+| scenes/dungeon/hero/cursedWandCast.ts | 10 | 8 | - |
+| scenes/dungeon/monsters/monsterAi.ts | 16 | 2 | MM area |
+| scenes/dungeon/hero/armorAbilityUse.ts | 6 | 11 | - |
 | scenes/dungeon/coreSpawnTiles.ts | 6 | 10 | - |
+| scenes/dungeon/hero/inventoryQuickslot.ts | 9 | 7 | - |
+| scenes/mobOnHit.ts | 15 | 0 | - |
+| scenes/dungeon/bosses/bossLogic.ts | 14 | 0 | - |
+| scenes/dungeon/hero/tippedDartEffects.ts | 6 | 5 | - |
+| items/scrollEffects.ts | 5 | 4 | - |
+| scenes/dungeon/hero/clericSpellFlows.ts | 3 | 4 | - |
 
 ## Long tail (single digits each, migrate with their rule)
 
-- `items/`: scrollEffects (7/6), weaponSpellsGear (7/5), tippedDartEffects (6/5),
-  armband/beacon/stones/talisman/wandEffects (2-3 each), the rest 1-2.
-- `hero/` flows: clericSpellFlows (5/6), skeletonKeyScene, comboMoves,
-  elementalStrikeAbility, powerOfMany, monkAbilities, dropThrowScene (1-3 each).
-- Traps/panels/mines: panelsSingleUse (4/1), pitfallCollapse, sirensSong,
-  trinkets, gnollMine, crystalMine, shatteredPot, levelExplorePercent (1-4 each).
+- `items/`: weaponSpellsGear (done: foe gates, census), stones/talisman/wandEffects
+  (2-3 each, pair shapes), the rest 1-2.
 - `simulation/`: buffs, combat, attackGates, attackTalentBonuses,
-  attackWeaponAffixes and a dozen more at 1-2 sites each - these are the
-  pure-side switches the charState core absorbs first (no scene edits needed).
+  attackWeaponAffixes and a dozen more at 1-2 sites each - the pure-side
+  switches the charState core absorbs first (no scene edits needed). Done:
+  aggression gate, stasis gate, mobCount (already shared).
 - Boss flags concentrate in `actors/monsterSpawn.ts` (6), `scenes/monsterSpawn.ts` (4),
   `deathSaveRefresh.ts` (4), `wealthDrops.ts` (4), `monsters.ts` catalogue (3).
 
@@ -45,6 +65,9 @@ files (all low single-digit counts - migrate with their file's hero/ally sites).
 - Rule-by-rule with pins before and after (per the R128 item); no flag is removed
   without a behavior pin on the migrated rule.
 - Respect live regions: check coord claims and worktree heat before each slice;
-  MM-held and peer-WIP files go last.
+  MM-held and peer-WIP files go last. Slices through live drift must prove
+  HEAD+mine blobs (no peer bytes in the commit).
+- Audit Java (`v3.3.8` tag) before minting a predicate for a shape with no
+  port-side name; a non-uniform family stays per-rule (see the 6-pack above).
 - Done looks like: the table above regenerates empty, `Combatant` carries no
   kind flags, and every migrated rule cites `charState.ts` as its home.
