@@ -1,6 +1,7 @@
 import type { ClassId } from './classes';
-import { readTableMap, tableKey } from 'mwg/mwl';
-import { MWL_TABLE_ROWS, MWL_TRAIT_NODES } from './mwlContent';
+import { tableKey } from 'mwg/mwl';
+import { cell, MWL_CONTENT, MWL_TRAIT_NODES, uniqueRows, typedTableMap } from './mwlContent';
+import { armorAbilitiesRows, talentClassEntriesRows, talentSubclassEntriesRows } from './generated/mwlTableTypes';
 
 export interface TalentDefinition {
 	id: string;
@@ -9,19 +10,19 @@ export interface TalentDefinition {
 	maxRank: 2 | 3 | 4;
 }
 
-const talentsOf = (row: Readonly<Record<string, unknown>>): string[] =>
-	(Array.isArray(row.talents) ? row.talents.map(String) : []).filter((id) => id.length > 0);
+const talentsOf = (row: { readonly talents?: readonly string[] }): string[] =>
+	(row.talents ?? []).filter((id) => id.length > 0);
 
 const CLASS_TALENT_ENTRIES = (() => {
 	const entries = new Map<string, string[]>();
-	for (const row of MWL_TABLE_ROWS('talentClassEntries')) {
-		const key = `${String(row.class)}|${Number(row.tier)}`;
+	for (const row of talentClassEntriesRows(MWL_CONTENT)) {
+		const key = `${cell('talentClassEntries', 'class', row.class)}|${cell('talentClassEntries', 'tier', row.tier)}`;
 		if (entries.has(key)) throw new Error(`MWL talent rule has duplicate class entry ${key}`);
 		entries.set(key, talentsOf(row));
 	}
 	return entries;
 })();
-const SUBCLASS_TALENT_ENTRIES = new Map(MWL_TABLE_ROWS('talentSubclassEntries', 'subclass').map((row) => [String(row.subclass), talentsOf(row)]));
+const SUBCLASS_TALENT_ENTRIES = new Map(uniqueRows('talentSubclassEntries', 'subclass', talentSubclassEntriesRows(MWL_CONTENT)).map((row) => [cell('talentSubclassEntries', 'subclass', row.subclass), talentsOf(row)]));
 
 const TALENT_TREE_NODE = MWL_TRAIT_NODES.find((candidate) => candidate.attributes.id === 'talentTrees')!;
 const TIER_THRESHOLD_TEXT = TALENT_TREE_NODE.children.find((child) => child.tag === 'effect' && child.attributes.apply_to === 'tier_thresholds')?.attributes.set;
@@ -111,9 +112,9 @@ export function subclassTalentDefinitions(subclass: string, classId: ClassId): T
  * DivineIntervention/Judgement/Flash tome spells. Trinity and PowerOfMany are offered with
  * the partial slices their `PORT_COVERAGE.md` rows state, rather than silently absent.
  */
-const ARMOR_ABILITY_ROWS = MWL_TABLE_ROWS('armorAbilities', 'id');
-const ARMOR_ABILITY_TALENT_ENTRIES = readTableMap(ARMOR_ABILITY_ROWS, {
-	key: (row) => String(row.id),
+const ARMOR_ABILITY_ROWS = uniqueRows('armorAbilities', 'id', armorAbilitiesRows(MWL_CONTENT));
+const ARMOR_ABILITY_TALENT_ENTRIES = typedTableMap(ARMOR_ABILITY_ROWS, {
+	key: (row) => cell('armorAbilities', 'id', row.id),
 	value: (row) => talentsOf(row),
 });
 
@@ -122,7 +123,7 @@ const ARMOR_ABILITY_TALENT_ENTRIES = readTableMap(ARMOR_ABILITY_ROWS, {
 export const ARMOR_ABILITIES: Record<ClassId, string[]> = Object.fromEntries(
 	(['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric'] as ClassId[]).map(classId => [
 		classId,
-		ARMOR_ABILITY_ROWS.filter((row) => String(row.class) === classId).map((row) => String(row.id)),
+		ARMOR_ABILITY_ROWS.filter((row) => row.class === classId).map((row) => cell('armorAbilities', 'id', row.id)),
 	]),
 ) as Record<ClassId, string[]>;
 

@@ -1,6 +1,6 @@
-import { contentCatalog, type MwlTableDefinition } from 'mwg/mwl';
+import { contentCatalog, readTableMap, type MwlTableDefinition } from 'mwg/mwl';
 import { gameData } from './generated/mwlContent';
-import { consumableDescriptionKeysRows, consumableStatsRows, equipmentDescriptionKeysRows, equipmentStatRulesRows, equipmentValueRulesRows, groundItemNameKeysRows, itemActionKeysRows, itemAssetSourcesRows, itemCategoriesRows, itemEffectValuesRows, itemFramesRows, itemGroundKindAliasesRows, itemInstanceRulesRows, itemLimitsRows, itemNameKeysRows, itemSpecificFramesRows, itemUnitValuesRows, missileDescriptionKeysRows, missileUpgradeRulesRows, ringClassAliasesRows, startingWeaponFramesRows, wandChargeRulesRows, wandDamageRulesRows, wandFireblastRulesRows, wandRangeRulesRows, wandRegrowthRulesRows, wandWardRulesRows, weaponCombatRulesRows } from './generated/mwlTableTypes';
+import { armorGlyphsRows, bombRulesRows, consumableClassAliasesRows, consumableDescriptionKeysRows, consumableStatsRows, curseDefinitionsRows, equipmentDescriptionKeysRows, equipmentStatRulesRows, equipmentValueRulesRows, groundItemNameKeysRows, heroBaseStatsRows, heroLevelGrowthRows, itemActionKeysRows, itemAssetSourcesRows, itemCategoriesRows, itemEffectValuesRows, itemFramesRows, itemGroundKindAliasesRows, itemInstanceRulesRows, itemLimitsRows, itemNameKeysRows, itemSpecificFramesRows, itemUnitValuesRows, missileDefinitionsRows, missileDescriptionKeysRows, missileUpgradeRulesRows, monsterDepthStatsRows, questDefinitionsRows, ringClassAliasesRows, scenarioChaptersRows, scenarioQuestsRows, specialItemGroundKindsRows, specialItemInventoryRulesRows, startingWeaponFramesRows, unstableEnchantsRows, wandChargeRulesRows, wandDamageRulesRows, wandDefinitionsRows, wandFireblastRulesRows, wandRangeRulesRows, wandRegrowthRulesRows, wandWardRulesRows, weaponCombatRulesRows, weaponEnchantsRows } from './generated/mwlTableTypes';
 
 /**
  * MWL source lives in a .mwl content file so designers can edit catalogue data without
@@ -8,7 +8,7 @@ import { consumableDescriptionKeysRows, consumableStatsRows, equipmentDescriptio
  * the game imports only the generated data, while SPD-specific formulas and hooks remain in
  * this repository.
  */
-const MWL_CONTENT = contentCatalog(gameData);
+export const MWL_CONTENT = contentCatalog(gameData);
 
 export const MWL_RING_ITEMS = MWL_CONTENT.items;
 export const MWL_MONSTERS = MWL_CONTENT.monsters;
@@ -46,15 +46,25 @@ const MWL_TABLES = new Map(MWL_CONTENT.tables.map((table) => [table.id, table]))
  * checked by the compiler: renaming or dropping one in the MWL file regenerates the row interface and
  * breaks every `row.<column>` that read it.
  */
-function cell<T>(table: string, column: string, value: T | undefined): T {
+export function cell<T>(table: string, column: string, value: T | undefined): T {
 	if (value === undefined) throw new Error(`MWL table ${table} has a row with no ${column} cell`);
 	return value;
 }
 
 /** Rejects duplicate keys among typed rows - MWG validates cell shape, not row uniqueness (see `MWL_TABLE_ROWS`). */
-function uniqueRows<R extends object>(table: string, key: keyof R & string, rows: readonly R[]): readonly R[] {
+export function uniqueRows<R extends object>(table: string, key: keyof R & string, rows: readonly R[]): readonly R[] {
 	if (new Set(rows.map((row) => String(row[key]))).size !== rows.length) throw new Error(`MWL table ${table} contains duplicate ${key}s`);
 	return rows;
+}
+
+/** `readTableMap` over `typedRows` rows: generated row interfaces carry no index signature, so they do not satisfy
+ * `readTableMap`'s `Record<string, unknown>` bound until intersected with it (a type-only widening, no copy). */
+export function typedTableMap<Row extends object, Value>(rows: readonly Row[], options: {
+	readonly key: (row: Row) => string | number;
+	readonly value: (row: Row) => Value;
+	readonly duplicate?: 'error' | 'last';
+}): Map<string, Value> {
+	return readTableMap(rows as readonly (Row & Record<string, unknown>)[], options);
 }
 
 /** Shared item-art sources are authored as MWL rows; frame coordinates remain renderer data. */
@@ -134,18 +144,15 @@ export interface MwlMonsterDepthStatRule {
 
 /** Depth-scaled monster formulas are authored alongside the base actor catalogue. */
 export const MWL_MONSTER_DEPTH_STATS: Readonly<Record<string, MwlMonsterDepthStatRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('monsterDepthStats', 'monster').map((row) => {
-		const number = (key: string): number | undefined => row[key] === undefined ? undefined : Number(row[key]);
-		return [String(row.monster), {
-			hpBase: number('hp_base'), hpPerDepth: number('hp_per_depth'),
-			accuracyBase: number('accuracy_base'), accuracyPerDepth: number('accuracy_per_depth'),
-			evasionBase: number('evasion_base'), evasionPerDepth: number('evasion_per_depth'), evasionDivisor: number('evasion_divisor'),
-			damageMinBase: number('damage_min_base'), damageMinPerDepth: number('damage_min_per_depth'), damageMinDivisor: number('damage_min_divisor'), damageMinFloor: number('damage_min_floor'),
-			damageMaxBase: number('damage_max_base'), damageMaxPerDepth: number('damage_max_per_depth'), damageMaxDivisor: number('damage_max_divisor'), damageMaxFloor: number('damage_max_floor'),
-			armorMinBase: number('armor_min_base'), armorMinPerDepth: number('armor_min_per_depth'), armorMinDivisor: number('armor_min_divisor'),
-			armorMaxBase: number('armor_max_base'), armorMaxPerDepth: number('armor_max_per_depth'), armorMaxDivisor: number('armor_max_divisor'),
-		}];
-	}),
+	uniqueRows('monsterDepthStats', 'monster', monsterDepthStatsRows(MWL_CONTENT)).map((row) => [cell('monsterDepthStats', 'monster', row.monster), {
+		hpBase: row.hp_base, hpPerDepth: row.hp_per_depth,
+		accuracyBase: row.accuracy_base, accuracyPerDepth: row.accuracy_per_depth,
+		evasionBase: row.evasion_base, evasionPerDepth: row.evasion_per_depth, evasionDivisor: row.evasion_divisor,
+		damageMinBase: row.damage_min_base, damageMinPerDepth: row.damage_min_per_depth, damageMinDivisor: row.damage_min_divisor, damageMinFloor: row.damage_min_floor,
+		damageMaxBase: row.damage_max_base, damageMaxPerDepth: row.damage_max_per_depth, damageMaxDivisor: row.damage_max_divisor, damageMaxFloor: row.damage_max_floor,
+		armorMinBase: row.armor_min_base, armorMinPerDepth: row.armor_min_per_depth, armorMinDivisor: row.armor_min_divisor,
+		armorMaxBase: row.armor_max_base, armorMaxPerDepth: row.armor_max_per_depth, armorMaxDivisor: row.armor_max_divisor,
+	}]),
 );
 
 /** Item atlas coordinates are content metadata; renderer-specific texture loading stays in TS. */
@@ -201,10 +208,11 @@ export interface MwlBombRule {
 	readonly maxPerDepth: number;
 }
 export const MWL_BOMB_RULES: Readonly<Record<string, MwlBombRule>> = Object.fromEntries(
-	MWL_TABLE_ROWS('bombRules', 'variant').map((row) => [String(row.variant), {
-		chainRadius: Number(row.chainRadius), affectedRadius: Number(row.affectedRadius),
-		baseBlast: Boolean(row.baseBlast), piercesArmor: Boolean(row.piercesArmor),
-		minBase: Number(row.minBase), minPerDepth: Number(row.minPerDepth), maxBase: Number(row.maxBase), maxPerDepth: Number(row.maxPerDepth),
+	uniqueRows('bombRules', 'variant', bombRulesRows(MWL_CONTENT)).map((row) => [cell('bombRules', 'variant', row.variant), {
+		chainRadius: cell('bombRules', 'chainRadius', row.chainRadius), affectedRadius: cell('bombRules', 'affectedRadius', row.affectedRadius),
+		baseBlast: row.baseBlast === true, piercesArmor: row.piercesArmor === true,
+		minBase: cell('bombRules', 'minBase', row.minBase), minPerDepth: cell('bombRules', 'minPerDepth', row.minPerDepth),
+		maxBase: cell('bombRules', 'maxBase', row.maxBase), maxPerDepth: cell('bombRules', 'maxPerDepth', row.maxPerDepth),
 	}]),
 );
 for (const [variant, rule] of Object.entries(MWL_BOMB_RULES)) {
@@ -226,10 +234,10 @@ export interface MwlConsumableClassAlias {
 	readonly item: string;
 	readonly category: 'potion' | 'scroll' | 'seed' | 'stone';
 }
-export const MWL_CONSUMABLE_CLASS_ALIASES: readonly MwlConsumableClassAlias[] = MWL_TABLE_ROWS('consumableClassAliases', 'sourceClass').map((row) => {
-	const category = String(row.category);
+export const MWL_CONSUMABLE_CLASS_ALIASES: readonly MwlConsumableClassAlias[] = uniqueRows('consumableClassAliases', 'sourceClass', consumableClassAliasesRows(MWL_CONTENT)).map((row) => {
+	const category = cell('consumableClassAliases', 'category', row.category);
 	if (category !== 'potion' && category !== 'scroll' && category !== 'seed' && category !== 'stone') throw new Error(`Invalid consumable alias category: ${category}`);
-	return { sourceClass: String(row.sourceClass), item: String(row.item), category };
+	return { sourceClass: cell('consumableClassAliases', 'sourceClass', row.sourceClass), item: cell('consumableClassAliases', 'item', row.item), category };
 });
 export const MWL_CONSUMABLE_CLASS_TO_ID = new Map(MWL_CONSUMABLE_CLASS_ALIASES.map((alias) => [alias.sourceClass, alias.item]));
 
@@ -282,7 +290,8 @@ export function MWL_TABLE(id: string): MwlTableDefinition {
 	return table;
 }
 
-/** Reads a table's rows and rejects duplicate keys - MWG validates cell shape, not row uniqueness.
+/** Untyped table reader, kept only for the `tools/verify*.mjs` bundles (no `src/` module calls it any more: all read
+ * through the generated `typedRows` accessors + `cell`/`uniqueRows`). Reads a table's rows and rejects duplicate keys - MWG validates cell shape, not row uniqueness.
  * `key` is the column that must be unique; it is skipped when the table does not declare it (e.g.
  * `bossTransitions`, keyed by depth and with no `id` column). */
 export function MWL_TABLE_ROWS(id: string, key = 'id'): readonly Readonly<Record<string, unknown>>[] {
@@ -319,7 +328,7 @@ export const MWL_DEFAULT_MELEE_COMBAT: MwlDefaultMeleeCombat = {
 	defense: traitEffectNumber('defaultMeleeCombat', 'defense'),
 };
 export const MWL_SPECIAL_ITEM_GROUND_KINDS: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('specialItemGroundKinds', 'sourceClass').map((row) => [String(row.sourceClass).toLowerCase(), String(row.groundKind)]),
+	uniqueRows('specialItemGroundKinds', 'sourceClass', specialItemGroundKindsRows(MWL_CONTENT)).map((row) => [cell('specialItemGroundKinds', 'sourceClass', row.sourceClass).toLowerCase(), cell('specialItemGroundKinds', 'groundKind', row.groundKind)]),
 );
 export interface MwlSpecialItemInventoryRule {
 	readonly sourceClass: string;
@@ -327,11 +336,11 @@ export interface MwlSpecialItemInventoryRule {
 	readonly identified: boolean;
 	readonly cursed: boolean;
 }
-export const MWL_SPECIAL_ITEM_INVENTORY_RULES: readonly MwlSpecialItemInventoryRule[] = MWL_TABLE_ROWS('specialItemInventoryRules', 'sourceClass').map((row) => ({
-	sourceClass: String(row.sourceClass),
-	itemId: String(row.itemId),
-	identified: Boolean(row.identified),
-	cursed: Boolean(row.cursed),
+export const MWL_SPECIAL_ITEM_INVENTORY_RULES: readonly MwlSpecialItemInventoryRule[] = uniqueRows('specialItemInventoryRules', 'sourceClass', specialItemInventoryRulesRows(MWL_CONTENT)).map((row) => ({
+	sourceClass: cell('specialItemInventoryRules', 'sourceClass', row.sourceClass),
+	itemId: cell('specialItemInventoryRules', 'itemId', row.itemId),
+	identified: row.identified === true,
+	cursed: row.cursed === true,
 }));
 export const MWL_SPECIAL_ITEM_INVENTORY_BY_CLASS: ReadonlyMap<string, MwlSpecialItemInventoryRule> = new Map(
 	MWL_SPECIAL_ITEM_INVENTORY_RULES.map((rule) => [rule.sourceClass.toLowerCase(), rule]),
@@ -350,13 +359,13 @@ export interface MwlMissileDefinition {
 /** Missile classes are content data too; the combat adapter decides how much of this
  * payload is currently used by the compact thrown-ammo model. */
 function parseMissileDefinitions(): readonly MwlMissileDefinition[] {
-	return MWL_TABLE_ROWS('missileDefinitions').map((row) => ({
-		id: String(row.id),
-		sourceClass: String(row.sourceClass),
-		tier: Number(row.tier),
-		minDamage: Number(row.minDamage),
-		maxDamage: Number(row.maxDamage),
-		baseUses: Number(row.baseUses),
+	return uniqueRows('missileDefinitions', 'id', missileDefinitionsRows(MWL_CONTENT)).map((row) => ({
+		id: cell('missileDefinitions', 'id', row.id),
+		sourceClass: cell('missileDefinitions', 'sourceClass', row.sourceClass),
+		tier: cell('missileDefinitions', 'tier', row.tier),
+		minDamage: cell('missileDefinitions', 'minDamage', row.minDamage),
+		maxDamage: cell('missileDefinitions', 'maxDamage', row.maxDamage),
+		baseUses: cell('missileDefinitions', 'baseUses', row.baseUses),
 	}));
 }
 
@@ -394,8 +403,9 @@ export interface MwlWandDefinition {
 	readonly name: string;
 }
 
-export const MWL_WAND_DEFINITIONS: readonly MwlWandDefinition[] = MWL_TABLE_ROWS('wandDefinitions', 'id').map((row) => ({
-	id: String(row.id), sourceClass: String(row.sourceClass), type: String(row.type), name: String(row.name),
+export const MWL_WAND_DEFINITIONS: readonly MwlWandDefinition[] = uniqueRows('wandDefinitions', 'id', wandDefinitionsRows(MWL_CONTENT)).map((row) => ({
+	id: cell('wandDefinitions', 'id', row.id), sourceClass: cell('wandDefinitions', 'sourceClass', row.sourceClass),
+	type: cell('wandDefinitions', 'type', row.type), name: cell('wandDefinitions', 'name', row.name),
 }));
 export interface MwlWandRangeRule {
 	readonly base: number;
@@ -473,11 +483,11 @@ export interface MwlScenarioChapter {
 }
 
 function parseScenarioChapters(): readonly MwlScenarioChapter[] {
-	const chapters = MWL_TABLE_ROWS('scenarioChapters').map((row) => ({
-		id: String(row.id),
-		firstDepth: Number(row.firstDepth),
-		bossDepth: Number(row.bossDepth),
-		bossKind: String(row.bossKind),
+	const chapters = uniqueRows('scenarioChapters', 'id', scenarioChaptersRows(MWL_CONTENT)).map((row) => ({
+		id: cell('scenarioChapters', 'id', row.id),
+		firstDepth: cell('scenarioChapters', 'firstDepth', row.firstDepth),
+		bossDepth: cell('scenarioChapters', 'bossDepth', row.bossDepth),
+		bossKind: cell('scenarioChapters', 'bossKind', row.bossKind),
 	}));
 	// A cross-row invariant MWG does not check: chapters must be ordered and non-overlapping.
 	if (chapters.some((chapter, index) => index > 0 && chapter.firstDepth <= chapters[index - 1]!.bossDepth)) {
@@ -495,10 +505,10 @@ export interface MwlScenarioQuest {
 }
 
 function parseScenarioQuests(): readonly MwlScenarioQuest[] {
-	return MWL_TABLE_ROWS('scenarioQuests').map((row) => ({
-		id: String(row.id),
-		depths: (Array.isArray(row.depths) ? row.depths : []).map((depth) => Number(depth)),
-		rollBase: Number(row.rollBase),
+	return uniqueRows('scenarioQuests', 'id', scenarioQuestsRows(MWL_CONTENT)).map((row) => ({
+		id: cell('scenarioQuests', 'id', row.id),
+		depths: (row.depths ?? []).map((depth) => Number(depth)),
+		rollBase: cell('scenarioQuests', 'rollBase', row.rollBase),
 	}));
 }
 
@@ -511,10 +521,10 @@ export interface MwlQuestDefinition {
 }
 
 function parseQuestDefinitions(): readonly MwlQuestDefinition[] {
-	return MWL_TABLE_ROWS('questDefinitions').map((row) => ({
-		id: String(row.quest),
-		conditionSwitch: String(row.conditionSwitch),
-		description: String(row.description),
+	return uniqueRows('questDefinitions', 'id', questDefinitionsRows(MWL_CONTENT)).map((row) => ({
+		id: cell('questDefinitions', 'quest', row.quest),
+		conditionSwitch: cell('questDefinitions', 'conditionSwitch', row.conditionSwitch),
+		description: cell('questDefinitions', 'description', row.description),
 	}));
 }
 
@@ -550,12 +560,12 @@ export interface MwlCurseDefinition {
 }
 
 function parseCurseDefinitions(): readonly MwlCurseDefinition[] {
-	return MWL_TABLE_ROWS('curseDefinitions').map((row) => ({
-		id: String(row.curse),
-		type: String(row.type) as 'weapon' | 'armor',
+	return uniqueRows('curseDefinitions', 'id', curseDefinitionsRows(MWL_CONTENT)).map((row) => ({
+		id: cell('curseDefinitions', 'curse', row.curse),
+		type: cell('curseDefinitions', 'type', row.type) as 'weapon' | 'armor',
 		locks: row.locks === true,
-		nameKey: String(row.nameKey),
-		descriptionKey: String(row.descriptionKey),
+		nameKey: cell('curseDefinitions', 'nameKey', row.nameKey),
+		descriptionKey: cell('curseDefinitions', 'descriptionKey', row.descriptionKey),
 	}));
 }
 
@@ -584,23 +594,23 @@ export interface MwlAffixDefinition {
  * `Glyph` subclass; this port authors the shared routing metadata and interprets the id itself
  * when the trigger fires, so the proc bodies stay in `main.ts`.
  */
-function affixRows(tableId: string): readonly MwlAffixDefinition[] {
-	return MWL_TABLE_ROWS(tableId).map((row) => {
-		const trigger = String(row.trigger);
+function affixRows(tableId: string, rows: readonly { id?: string; trigger?: string; weight?: number; curse?: boolean; description?: string }[]): readonly MwlAffixDefinition[] {
+	return uniqueRows(tableId, 'id', rows).map((row) => {
+		const trigger = cell(tableId, 'trigger', row.trigger);
 		if (!isMwlAffixTrigger(trigger)) throw new Error(`MWL ${tableId} row has an invalid trigger: ${String(row.id)}`);
-		return { id: String(row.id), trigger, weight: Number(row.weight), curse: row.curse === true, description: String(row.description) };
+		return { id: cell(tableId, 'id', row.id), trigger, weight: cell(tableId, 'weight', row.weight), curse: row.curse === true, description: cell(tableId, 'description', row.description) };
 	});
 }
 
-export const MWL_WEAPON_ENCHANTS = affixRows('weaponEnchants');
-export const MWL_ARMOR_GLYPHS = affixRows('armorGlyphs');
+export const MWL_WEAPON_ENCHANTS = affixRows('weaponEnchants', weaponEnchantsRows(MWL_CONTENT));
+export const MWL_ARMOR_GLYPHS = affixRows('armorGlyphs', armorGlyphsRows(MWL_CONTENT));
 
 /** `Unstable.randomEnchants`: the enchantments `Unstable` may delegate a swing to. Read from the
  * table-unique rows' `enchant` column (keyed, so a twice-listed delegate fails the build), still
  * validated against the weapon-enchant domain table. */
 export const MWL_UNSTABLE_DELEGATES: readonly string[] = (() => {
 	const known = new Set(MWL_WEAPON_ENCHANTS.map((definition) => definition.id));
-	const ids = MWL_TABLE_ROWS('unstableEnchants', 'enchant').map((row) => String(row.enchant));
+	const ids = uniqueRows('unstableEnchants', 'enchant', unstableEnchantsRows(MWL_CONTENT)).map((row) => cell('unstableEnchants', 'enchant', row.enchant));
 	for (const id of ids) {
 		if (!known.has(id)) throw new Error(`MWL Unstable delegate references unknown enchantment: ${id}`);
 	}
@@ -661,24 +671,24 @@ export interface MwlHeroBaseStats {
 	readonly baseGold: number;
 }
 export const MWL_HERO_BASE_STATS: MwlHeroBaseStats = (() => {
-	const row = MWL_TABLE_ROWS('heroBaseStats', 'id').find((candidate) => String(candidate.id) === 'spdHero');
+	const row = uniqueRows('heroBaseStats', 'id', heroBaseStatsRows(MWL_CONTENT)).find((candidate) => candidate.id === 'spdHero');
 	if (!row) throw new Error('MWL hero base stats are missing');
 	return {
-		hp: Number(row.hp), maxHp: Number(row.max_hp), strength: Number(row.strength),
-		attackSkill: Number(row.attack_skill), defenseSkill: Number(row.defense_skill),
-		baseEvasion: Number(row.base_evasion), baseGold: Number(row.base_gold),
+		hp: cell('heroBaseStats', 'hp', row.hp), maxHp: cell('heroBaseStats', 'max_hp', row.max_hp), strength: cell('heroBaseStats', 'strength', row.strength),
+		attackSkill: cell('heroBaseStats', 'attack_skill', row.attack_skill), defenseSkill: cell('heroBaseStats', 'defense_skill', row.defense_skill),
+		baseEvasion: cell('heroBaseStats', 'base_evasion', row.base_evasion), baseGold: cell('heroBaseStats', 'base_gold', row.base_gold),
 	};
 })();
 
 /** Hero.java's level-up increments, kept separate from the starting row because the executable
  * level-up transition applies them once per gained level. */
 export const MWL_HERO_LEVEL_GROWTH = (() => {
-	const row = MWL_TABLE_ROWS('heroLevelGrowth', 'id').find((candidate) => String(candidate.id) === 'spdHeroLevelGrowth');
+	const row = uniqueRows('heroLevelGrowth', 'id', heroLevelGrowthRows(MWL_CONTENT)).find((candidate) => candidate.id === 'spdHeroLevelGrowth');
 	if (!row) throw new Error('MWL hero level growth is missing');
 	return {
-		hpPerLevel: Number(row.hp_per_level),
-		attackSkillPerLevel: Number(row.attack_skill_per_level),
-		defenseSkillPerLevel: Number(row.defense_skill_per_level),
+		hpPerLevel: cell('heroLevelGrowth', 'hp_per_level', row.hp_per_level),
+		attackSkillPerLevel: cell('heroLevelGrowth', 'attack_skill_per_level', row.attack_skill_per_level),
+		defenseSkillPerLevel: cell('heroLevelGrowth', 'defense_skill_per_level', row.defense_skill_per_level),
 	};
 })();
 

@@ -34,7 +34,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { portedFloor, primeRunState, resetPortedRun } from '../src/spdLevelGen/gameBridge';
 import { setTraceDrawLog, setTraceStackWindow, traceStacks, SpdRandom } from '../src/spdRng';
-import { MWL_TABLE_ROWS } from '../src/mwlContent';
+import { cell, MWL_CONTENT, uniqueRows } from '../src/mwlContent';
+import { connectionRoomChanceRowsRows } from '../src/generated/mwlTableTypes';
 import { createConnectionRoom } from '../src/spdLevelGen/connectionRoom';
 
 interface JavaBlock {
@@ -128,15 +129,14 @@ const ROLLS_PER_DEPTH = 300;
 
 function checkConnectionRooms(): string[] {
 	const failures: string[] = [];
-	const toNums = (v: unknown): number[] => Array.isArray(v) ? v.map(Number) : String(v).split(',').map(Number);
-	const rows = MWL_TABLE_ROWS('connectionRoomChanceRows', 'depth');
+		const rows = uniqueRows('connectionRoomChanceRows', 'depth', connectionRoomChanceRowsRows(MWL_CONTENT));
 	if (rows.length !== Object.keys(CONNECTION_ANCHORS).length) {
 		failures.push(`connectionRoomChanceRows has ${rows.length} rows, expected ${Object.keys(CONNECTION_ANCHORS).length}`);
 	}
 	for (const row of rows) {
-		const depth = Number(row.depth);
+		const depth = cell('connectionRoomChanceRows', 'depth', row.depth);
 		const want = CONNECTION_ANCHORS[depth];
-		const got = toNums(row.chances);
+		const got = (row.chances ?? []).map(Number);
 		if (!want || got.length !== want.length || !got.every((w, i) => w === want[i])) {
 			failures.push(`depth ${depth}: chances ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 		}

@@ -150,6 +150,88 @@ export function verifySimulationStreams(require, check) {
 		}
 	});
 
+	check('ai-roll tenguAbility: one pick-loop iteration of Tengu.useAbility draws exactly the scene\'s old Random.int(2)*2 / int(3) pick plus the int(10) repeat check only on a repeat; scripted first two casts draw nothing', () => {
+		const old = (used, last, stronger) => {
+			let a;
+			if (used === 0) a = 0; else if (used === 1) a = 2; else if (stronger) a = Random.int(2) * 2; else a = Random.int(3);
+			return { ability: a, rerolled: a === last && Random.int(10) !== 0 };
+		};
+		for (const stronger of [false, true]) for (const used of [0, 1, 2, 5]) for (const last of [-1, 0, 1, 2]) for (const seed of [11, 12, 13, 14, 15, 16]) {
+			Random.push(seed);
+			const expected = old(used, last, stronger);
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = sim.runAiRoll({ roll: 'tenguAbility', used, last, stronger }, simulationRandom);
+			assert.deepEqual({ ability: got.ability, rerolled: got.rerolled }, expected, `used=${used} last=${last} stronger=${stronger} seed=${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		Random.push(3);
+		const before = Random.active().getState();
+		sim.runAiRoll({ roll: 'tenguAbility', used: 0, last: -1, stronger: false }, simulationRandom);
+		sim.runAiRoll({ roll: 'tenguAbility', used: 1, last: -1, stronger: true }, simulationRandom);
+		assert.deepEqual(Random.active().getState(), before, 'the scripted first two casts draw nothing');
+		Random.pop();
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(ai.includes("runAiRoll({ roll: 'tenguAbility'") && !/Random\.int\(2\) \* 2/.test(ai), 'tenguUseAbility rolls through the runtime');
+	});
+
+	check('pick-element sweep: the bee wander step, the Newborn target, the mimic steal sample, the Tengu cell spawn and the AI-world pickElement all go through runPickElement; one int(length) draw each, none on an empty list', () => {
+		for (const length of [1, 2, 7, 8]) for (const seed of [21, 22, 23, 24]) {
+			const items = Array.from({ length }, (_, i) => `c${i}`);
+			Random.push(seed);
+			const expected = [Random.element(items), Random.element(items)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			assert.deepEqual([sim.runPickElement(items, simulationRandom), sim.runPickElement(items, simulationRandom)], expected);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(!/Random\.element\(/.test(ai) && !/Random\.int\(steps\.length\)/.test(ai), 'monsterAi.ts has no inline Random.element left');
+		assert.equal((ai.match(/runPickElement\(/g) ?? []).length >= 7, true, 'the delegate, wraith, bee, newborn, mimic, Tengu spawn and AI-world picks');
+	});
+
+	check('ai-roll chance: a statue enchantment proc coin is one Random.chance(p) draw (result and consumed words), p of 0 and 1 included; statueEnchantProc has no inline Random.chance left', () => {
+		for (const p of [0, 0.05, 0.25, 0.5, 0.9, 1]) for (const seed of [31, 32, 33]) {
+			Random.push(seed);
+			const expected = [Random.chance(p), Random.chance(p), Random.chance(p)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [1, 2, 3].map(() => sim.runAiRoll({ roll: 'chance', probability: p }, simulationRandom).hit);
+			assert.deepEqual(got, expected, `p=${p} seed=${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(!/Random\.chance\(/.test(ai.replace(/`Random\.chance\(p\)`/g, '')), 'monsterAi.ts draws its coins through the runtime');
+		assert.equal((ai.match(/chanceRoll\(/g) ?? []).length, 8, 'the eight enchantment coins');
+	});
+
+	check('ai-roll cooldowns: the succubus blink reset is Random.IntRange(4, 6) and the ripper leap reset Random.NormalIntRange(2, 4), draw for draw on the ambient stream; the call sites no longer reach the pure functions directly', () => {
+		for (const seed of [41, 42, 43, 44, 45]) {
+			Random.push(seed);
+			const expected = [Random.range(4, 6), Random.normalRange(2, 4), Random.range(4, 6)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [
+				sim.runAiRoll({ roll: 'succubusBlinkCooldown' }, simulationRandom).cooldown,
+				sim.runAiRoll({ roll: 'ripperLeapCooldown' }, simulationRandom).cooldown,
+				sim.runAiRoll({ roll: 'succubusBlinkCooldown' }, simulationRandom).cooldown,
+			];
+			assert.deepEqual(got, expected, `seed ${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			assert.ok(got.slice(0, 1).every((c) => c >= 4 && c <= 6) && got[1] >= 2 && got[1] <= 4);
+			Random.pop();
+		}
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.ok(!/succubusBlinkCooldown\(|ripperLeapCooldown\(/.test(ai) && ai.includes("cooldownRoll('succubusBlinkCooldown')") && ai.includes("cooldownRoll('ripperLeapCooldown')"));
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {
