@@ -141,7 +141,7 @@ export function verifyArmorAbilities(require, check) {
 		//at source level: the factor folds into the attack multiplier exactly when the
 		//attacker is a transformed non-ally, reading the hero's own talent rank.
 		const source = readSceneSource();
-		assert.match(source, /Char\.isFoe(attacker) && attacker\.ratmogrifiedTurns !== undefined/,
+		assert.match(source, /Char\.isFoe\(attacker\) && attacker\.ratmogrifiedTurns !== undefined/,
 			'permanent allies must keep full damage, like Java\'s allied rats');
 		assert.match(source, /mult \*= ratsistanceFactor\(this\.talentRank\('ratsistance'\)\)/,
 			'the transformed attacker\'s multiplier must read RATSISTANCE');
