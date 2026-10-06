@@ -16,6 +16,13 @@ writeFileSync(join(output, 'package.json'), '{"type":"commonjs"}');
 writeFileSync(join(output, 'yogBoss.cjs'), ts.transpileModule(readFileSync(source, 'utf8'), {
 	compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
 }).outputText);
+// The seam now value-imports the Char taxonomy, so the temp closure
+// needs its leaves as .js siblings (extensionless require).
+for (const leaf of ['mwlBuffDurations', 'charState']) {
+	writeFileSync(join(output, leaf + '.js'), ts.transpileModule(readFileSync(new URL('../src/simulation/' + leaf + '.ts', import.meta.url), 'utf8'), {
+	compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+	}).outputText);
+}
 const { yogPhaseStep, yogPhaseThreshold, yogPhase4Floor, yogPhaseAdvance, yogDamageResolution, fistHalfHpCrossed, yogFinalPhase } = createRequire(import.meta.url)(join(output, 'yogBoss.cjs'));
 
 // Phase line `HT - 300*phase` as 0.3 of the live max (identical at Java's fixed 1000 HT).
