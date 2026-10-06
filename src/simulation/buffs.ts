@@ -441,3 +441,22 @@ export function tickMonsterTurnEnd(monster: TurnEndMonsterView, attachFocus: (mo
 		}
 	}
 }
+
+/**
+ * `Ooze.act()`'s damage for one tick (tag `v3.3.8`): `1 + scalingDepth/5` below the Goo floor's depth 5 threshold (integer division),
+ * exactly 1 at depth 5, and in the Sewers a coin flip for 1 (`Random.Int(2) == 0`). `coinFlip` is that draw; it is read only at depth < 5.
+ * Shared by the scene and the Java parity stage (`tools/parityGearTrace.ts`, kind `tick`, ROADMAP R013).
+ */
+export function oozeTickDamage(scalingDepth: number, coinFlip: () => boolean): number {
+	if (scalingDepth > 5) return 1 + Math.floor(scalingDepth / 5);
+	if (scalingDepth === 5) return 1;
+	return coinFlip() ? 1 : 0;
+}
+
+/**
+ * `Corrosion.act()`'s tick (tag `v3.3.8`): deals `(int)damage`, then raises the stored damage by 1 while it is under `scalingDepth/2 + 2`
+ * (integer division), by 0.5 afterwards. Returns the damage dealt (the caller floors at 1 as the port always did) and the next stored value.
+ */
+export function corrosionTick(damage: number, scalingDepth: number): { dealt: number; next: number } {
+	return { dealt: Math.floor(damage), next: damage < Math.floor(scalingDepth / 2) + 2 ? damage + 1 : damage + 0.5 };
+}

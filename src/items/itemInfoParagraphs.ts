@@ -1,6 +1,6 @@
 import { capitalize, has, t } from '../i18n';
 import { getCurse } from './itemCurses';
-import { wandDamageRange, type WandType } from './wands';
+import { regrowthChargeLimit, wandDamageRange, type WandType } from './wands';
 
 /**
  * The `Item.info()` paragraphs (tag `v3.3.8`) that sit below the description for gear, wands, rings and artifacts:
@@ -61,14 +61,20 @@ export function artifactCurseParagraph(item: { cursed?: boolean; cursedKnown?: b
 	return '';
 }
 
-export interface WandView { type: WandType; level: number; known: boolean; heroMaxHp: number }
+export interface WandView {
+	type: WandType; level: number; known: boolean; heroMaxHp: number;
+	/** Regrowth's `degradation` sentence: the hero's level and this wand's `totChrgUsed`. Left out, the sentence is omitted. */
+	heroLevel?: number; chargesUsed?: number;
+}
 
 /**
  * `Wand.statsDesc()` per class (v3.3.8): the damage wands print `min()`/`max()` at the wand's level (level 0 while it is
  * unidentified), Fireblast adds the charges a cast consumes, Corrosion/Warding their level-scaled number, Transfusion its self
  * damage, heal and shield. A wand the hero is not holding has `curCharges` at its initial two, so `chargesPerCast()` reads 1 -
- * the port keeps no per-wand charge count for a carried wand. Regrowth's `degradation` sentence needs the per-wand
- * `totChrgUsed`, which the port tracks only for the wielded one, and is left out.
+ * the port keeps no per-wand charge count for a carried wand. Regrowth's `degradation` sentence (identified wands only) is
+ * `chargeLimit(heroLvl, level()) - totChrgUsed`, floored at 0, appended when under 10000: a carried wand has never been zapped
+ * here (zapping first wields it, which moves it out of the bag), so its `totChrgUsed` is the caller's `chargesUsed` (0), and
+ * the wielded staff's wand passes the scene's running total.
  */
 export function wandStatsDesc(view: WandView): string {
 	const level = view.known ? Math.max(0, view.level) : 0;
@@ -78,7 +84,12 @@ export function wandStatsDesc(view: WandView): string {
 		case 'fireblast': { const charges = 1; return t(key, { '0': charges, '1': (1 + level) * charges, '2': 2 + 2 * level }); }
 		case 'corrosion': return t(key, { '0': 2 + level });
 		case 'warding': return t(key, { '0': 2 + level });
-		case 'regrowth': return t(key, { '0': 1 });
+		case 'regrowth': {
+			const base = t(key, { '0': 1 });
+			if (!view.known || view.heroLevel === undefined) return base;
+			const left = regrowthChargeLimit(view.heroLevel, view.level) - (view.chargesUsed ?? 0);
+			return left < 10000 ? `${base} ${t('items.wands.wandofregrowth.degradation', { '0': Math.max(left, 0) })}` : base;
+		}
 		case 'corruption': return t(key);
 		case 'transfusion': {
 			const self = Math.round(view.heroMaxHp * 0.05);

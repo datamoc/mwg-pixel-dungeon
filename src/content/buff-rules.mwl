@@ -151,13 +151,15 @@
           },
           {
             tag: "row",
+            // `Paralysis.DURATION` = 10 (R013 `duration` parity rows, 2026-10-06): the gas, flash bang, rockfall and Phase Shift sites all pass it. Sites with another Java number pass it explicitly (DM300 3/5, CursedWand 5, stench gas 2).
             buff: "paralysis",
-            duration: 3,
+            duration: 10,
           },
           {
             tag: "row",
+            // `Roots.DURATION` = 5 (web, ElementalBlast base); Snap Freeze and Mystery Meat pass 2x it. Other sites pass their own (YogFist 3, Liquid Nature 1/2).
             buff: "roots",
-            duration: 3,
+            duration: 5,
           },
         {
             tag: "row",

@@ -2,7 +2,7 @@ import { Actors } from 'mwg';
 import { ITEM_KEYS, RING_KEYS, WAND_KEYS, has, t } from '../i18n';
 import { wandTypeFromSource, type WandType } from './wands';
 import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, armorAugmentedRange, isClassArmorId, weaponCombat, type ArmorAugmentKind } from './catalog';
-import { tippedDartNameKey, missileDamageRange } from './missiles';
+import { tippedDartNameKey, missileDamageRange, crossbowDartRange } from './missiles';
 import { getCurse } from './itemCurses';
 import { appearanceKindOf, potionRegularCounterpart } from './alchemy';
 import { isTrinketId } from '../simulation/trinkets';
@@ -87,7 +87,9 @@ ${t('port.skeletonkey.desc_worn')}`;
  * `item.info()`, and `Wand.info()` is desc + class text - charges live in `status()`,
  * the quickslot line, which has no equivalent here). See `PORT_COVERAGE.md`'s shop row.
  */
-export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number; armorAugment?: ArmorAugmentKind; noArmor?: boolean; weaponAugment?: 'speed' | 'damage' | 'none' | null } = {}): string | undefined {
+export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number; armorAugment?: ArmorAugmentKind; noArmor?: boolean; weaponAugment?: 'speed' | 'damage' | 'none' | null;
+	/** A wielded Crossbow (or a second-slot one): `Dart.info()` prices its damage with `Crossbow.dartMin/dartMax` - R125. `level` is the bow's `buffedLvl()`, already 0 for an unidentified bow (Java builds a temporary `new Crossbow()` for the text). */
+	crossbow?: { level: number; charged: boolean } } = {}): string | undefined {
 	const level = opts.level ?? 0;
 	const heavySuffix = (req: number, heavyKey: string, excessKey?: string): string => {
 		if (opts.heroStr === undefined) return '';
@@ -121,7 +123,10 @@ export function itemStatsLine(id: string, opts: { tier?: number; level?: number;
 	const missileClass = opts.sourceClass ? MWL_MISSILE_BY_CLASS.get(opts.sourceClass) : undefined;
 	if (missileClass || id.startsWith('missile_')) {
 		try {
-			const [min, max] = missileDamageRange(opts.sourceClass ?? 'ThrowingStone', level);
+			const isDart = opts.sourceClass === 'Dart' || opts.sourceClass === 'TippedDart';
+			const [min, max] = opts.crossbow && isDart
+				? crossbowDartRange(opts.crossbow.level, level, opts.crossbow.charged && opts.sourceClass === 'Dart')
+				: missileDamageRange(opts.sourceClass ?? 'ThrowingStone', level);
 			//Vintage note: this catalogue is v2.1.4-derived, where `MissileWeapon.info()`
 			//uses the single `stats` key (the known/unknown split postdates it).
 			const tier = opts.tier ?? 1;

@@ -303,6 +303,68 @@ public class GearHarness {
 			} catch (Throwable t) { out.append(err("tick", "Burning", t)); }
 		}
 
+		//More status ticks (ROADMAP R013): `Ooze.act()` (depth-scaled damage, a coin flip in the Sewers: seeded) and `Corrosion.act()` (damage
+		//ramps by 1 until `scalingDepth/2 + 2`, then by 0.5; closed-form). Same Crab target, per-tick HP loss until the buff detaches.
+		try {
+			for (long seed : new long[]{1L, 42L, 123456789L}) {
+				for (int depth : new int[]{1, 2, 4, 5, 6, 9, 14, 25}) {
+					Dungeon.depth = depth;
+					for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : crab.buffs()) b.detach();
+					crab.HP = crab.HT;
+					com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze ooze =
+						com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(crab, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze.class);
+					ooze.set(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze.DURATION);
+					com.watabou.utils.Random.pushGenerator(seed);
+					StringBuilder ticks = new StringBuilder();
+					for (int i = 0; i < 40 && crab.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze.class) != null; i++) {
+						int before = crab.HP;
+						ooze.act();
+						ticks.append(i == 0 ? "" : ",").append(before - crab.HP);
+					}
+					com.watabou.utils.Random.popGenerator();
+					out.append("{\"kind\":\"tick\",\"cls\":\"Ooze\",\"seed\":").append(seed).append(",\"param\":").append(Dungeon.scalingDepth())
+						.append(",\"ticks\":[").append(ticks).append("]}\n");
+				}
+			}
+			for (int depth : new int[]{1, 4, 5, 9, 14, 25}) {
+				for (int startDamage : new int[]{1, 3}) {
+					Dungeon.depth = depth;
+					for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : crab.buffs()) b.detach();
+					crab.HP = crab.HT;
+					com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion corrosion =
+						com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(crab, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion.class);
+					corrosion.set(12f, startDamage);
+					StringBuilder ticks = new StringBuilder();
+					for (int i = 0; i < 40 && crab.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion.class) != null; i++) {
+						int before = crab.HP;
+						corrosion.act();
+						ticks.append(i == 0 ? "" : ",").append(before - crab.HP);
+					}
+					out.append("{\"kind\":\"tick\",\"cls\":\"Corrosion\",\"param\":").append(Dungeon.scalingDepth()).append(",\"start\":").append(startDamage)
+						.append(",\"ticks\":[").append(ticks).append("]}\n");
+				}
+			}
+			Dungeon.depth = 1;
+		} catch (Throwable t) { out.append(err("tick", "OozeCorrosion", t)); }
+
+		//Buff durations (ROADMAP R013): the `DURATION` constant each real buff class declares - the number `Buff.prolong()`/`Buff.affect()`
+		//callers pass by default - so `parityGearTrace.ts` can diff it against the port's `BUFF_DURATION` table. A class with no
+		//`DURATION` field reports `null` (Java then takes the duration from the call site, which this fixture does not see).
+		for (String name : new String[]{"AdrenalineSurge", "Amok", "ArtifactRecharge", "Awareness", "Barkskin", "Bless", "Blindness", "BlobImmunity",
+				"Charm", "Chill", "Cripple", "Daze", "Degrade", "Dread", "Drowsy", "FireImbue", "Foresight", "Frost", "FrostImbue", "Haste",
+				"Hex", "Invisibility", "Invulnerability", "Levitation", "Light", "MagicImmune", "MagicalSight", "MagicalSleep", "MindVision",
+				"Ooze", "Paralysis", "Poison", "Recharging", "Roots", "Slow", "SoulMark", "Stamina", "Terror", "TimeStasis", "ToxicImbue",
+				"Vertigo", "Vulnerable", "Weakness", "WellFed", "Burning", "Corrosion", "Bleeding"}) {
+			try {
+				Class<?> c = Class.forName("com.shatteredpixel.shatteredpixeldungeon.actors.buffs." + name);
+				Field f = c.getDeclaredField("DURATION");
+				f.setAccessible(true);
+				out.append("{\"kind\":\"duration\",\"cls\":\"").append(name).append("\",\"value\":").append(f.get(null)).append("}\n");
+			} catch (NoSuchFieldException nf) {
+				out.append("{\"kind\":\"duration\",\"cls\":\"").append(name).append("\",\"value\":null}\n");
+			} catch (Throwable t) { out.append(err("duration", name, t)); }
+		}
+
 		for (String cls : MISSILE) {
 			try {
 				for (int lvl = 0; lvl <= 3; lvl++) {

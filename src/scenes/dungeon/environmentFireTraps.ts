@@ -34,6 +34,7 @@ import { mwlTrapTable } from '../../spdLevelGen/mwlDungeonRules';
 import { runState } from '../../runState';
 import { applyPlantChallengeTerrain } from './plantChallenge';
 import { isChallengeEnabled } from '../../challenges';
+import { regrowthChargeLimit } from '../../items/wands';
 import { useFireblastWand as useFireblastWandEffect, useRegrowthWand as useRegrowthWandEffect, useTransfusionWand as useTransfusionWandEffect, useWardingWand as useWardingWandEffect } from '../../items/wandEffects';
 import { coneCells } from '../../mechanics/cone';
 import { traceRayToTarget } from '../../mechanics/rays';
@@ -590,9 +591,7 @@ export const environmentFireTrapsMethods = {
 	},
 	/** `WandOfRegrowth.chargeLimit()`: Java's level/hero-level degradation threshold. */
 	regrowthChargeLimit(this: DungeonScene): number {
-		if (this.weaponLevel >= 10) return Number.MAX_SAFE_INTEGER;
-		const level = this.weaponLevel;
-		return Math.round(20 + this.progression.level * (2 + level) * (1 + level / (50 - 5 * level)));
+		return regrowthChargeLimit(this.progression.level, this.weaponLevel);
 	},
 	/**
 	 * A real door (`DungeonTileSheet.FLAT_DOOR`) at every point a room's own generator carved

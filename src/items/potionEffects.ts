@@ -145,7 +145,7 @@ export function applyPotionHealing(context: PotionEffectsContext): void {
 		if (willpower > 0) context.grantHeroShield(Math.round(context.hero.maxHp * (willpower === 1 ? 0.67 : 1)), context.hero.maxHp);
 		if (context.talentRank('restored_agility') > 0) { context.healingEvasionTurns = 1; context.syncHeroFromStats(); }
 		const nature = context.talentRank('restored_nature');
-		if (nature > 0) for (const enemy of context.creatures.filter(c => !c.isHero && !c.isNPC && Roguelike.chebyshevDistance(context.hero, c) <= 1)) addBuff(enemy, 'roots');
+		if (nature > 0) for (const enemy of context.creatures.filter(c => !c.isHero && !c.isNPC && Roguelike.chebyshevDistance(context.hero, c) <= 1)) addBuff(enemy, 'roots', nature); //Talent.onPotionUsed: Roots for factor * pointsInTalent(LIQUID_NATURE) turns, not the table default
 		context.say(t('port.log.quaffhealing'), 'positive');
 	}
 }

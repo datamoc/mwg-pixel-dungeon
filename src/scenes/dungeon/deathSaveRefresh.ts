@@ -1080,7 +1080,7 @@ export const deathSaveRefreshMethods = {
 				//tall) - including on a miss, which is why the miss branch above spreads
 				//grass instead of logging. `Invisibility.dispel(this)` needs no model:
 				//this port's monsters never turn invisible.
-				addBuff(target, 'roots');
+				addBuff(target, 'roots', 3); //YogFist.java 352: Roots 3f (the table default is Roots.DURATION = 5)
 				this.spreadFistGrass(target, () => Random.int(5) === 0);
 				break;
 			case 'rotting': this.toxicGas.seed(target.x, target.y, 100); break;

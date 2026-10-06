@@ -95,7 +95,7 @@ export function itemInfoTail(scene: DungeonScene, item: HeapItem): string {
 	if (id === 'wand') {
 		const type = wandTypeFromSource(item.sourceClass);
 		if (!type) return '';
-		return wandInfoTail({ type, level: item.level ?? 0, known: item.identified === true, heroMaxHp: scene.hero.maxHp }, item, scene.subclass() === 'battlemage');
+		return wandInfoTail({ type, level: item.level ?? 0, known: item.identified === true, heroMaxHp: scene.hero.maxHp, heroLevel: scene.progression.level, chargesUsed: 0 }, item, scene.subclass() === 'battlemage');
 	}
 	if (getArtifact(id) || id === 'holyTome') return artifactCurseParagraph(item);
 	return itemStatsBlock(scene, item);
@@ -113,7 +113,8 @@ export function itemStatsBlock(scene: DungeonScene, item: HeapItem, opts: {
 } = {}): string {
 	const id = item.id;
 	if (item.identified) {
-		const stats = itemStatsLine(id, { ...item, heroStr: scene.heroStr, weaponAugment: opts.weaponAugment, armorAugment: opts.armorAugment, noArmor: isChallengeEnabled('no_armor') });
+		const stats = itemStatsLine(id, { ...item, heroStr: scene.heroStr, weaponAugment: opts.weaponAugment, armorAugment: opts.armorAugment, noArmor: isChallengeEnabled('no_armor'),
+			crossbow: scene.weaponMeleeKey() === 'crossbow' ? { level: scene.weaponIdentified ? scene.degradedLevel(scene.weaponLevel) : 0, charged: scene.chargedShotArmed === true } : undefined });
 		return stats ? `\n\n${stats}` : '';
 	}
 	let body = '';

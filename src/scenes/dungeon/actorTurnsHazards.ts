@@ -19,8 +19,8 @@ import { capitalize, has, t } from '../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
-import { charInvisible, charParalysed } from '../../simulation/buffs';
 import { tickCreatureBarrier } from '../../simulation/allyShields';
+import { charInvisible, charParalysed, corrosionTick } from '../../simulation/buffs';
 import { shadowCloneGlyphSpeed } from './hero/shadowCloneGlyphSpeed';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
@@ -104,10 +104,7 @@ export const actorTurnsHazardsMethods = {
 		this.applyCharacterDamage(target, damage, {
 			pierceArmor: true, cause: 'poison', skipAura: true, deferKill: true,
 		});
-		const cap = Math.floor(this.depth / 2) + 2;
-		target.corrosionDamage = (target.corrosionDamage ?? 1) < cap
-			? (target.corrosionDamage ?? 1) + 1
-			: (target.corrosionDamage ?? 1) + 0.5;
+		target.corrosionDamage = corrosionTick(target.corrosionDamage ?? 1, this.depth).next;
 		target.corrosionTurns = turns - 1;
 		if (target.corrosionTurns <= 0) {
 			delete target.corrosionTurns;

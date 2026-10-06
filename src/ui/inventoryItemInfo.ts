@@ -49,7 +49,7 @@ export function inventoryItemInfo(scene: DungeonScene, id: string, instanceId: s
 		body += itemStatsBlock(scene, item, { weaponAugment: scene.weaponAugment }) + gearAffixParagraph('weapon', view) + gearCurseParagraph('weapon', view, true);
 		if (scene.heroClass === 'mage' && (sourceClass ?? '').toLowerCase() === 'magesstaff') {
 			const cursedStaff = scene.weaponCursed || (scene.weaponAffix !== null && getCurse(scene.weaponAffix) !== undefined);
-			body += magesStaffInfoTail({ type: scene.wandType, level: scene.weaponLevel, known: true, heroMaxHp: scene.hero.maxHp },
+			body += magesStaffInfoTail({ type: scene.wandType, level: scene.weaponLevel, known: true, heroMaxHp: scene.hero.maxHp, heroLevel: scene.progression.level, chargesUsed: scene.regrowthTotalChargesUsed },
 				t(WAND_KEYS[scene.wandType] ?? WAND_KEYS.magicMissile!), cursedStaff, scene.subclass() === 'battlemage');
 		}
 	} else {

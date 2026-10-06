@@ -629,9 +629,9 @@ export const cursedWandCastMethods = {
 			//from damage/paralysis but retains the hero's Recharging grant), so every eligible character takes
 			//armor-piercing `NormalIntRange(5 + depth/4, 10 + depth/4)` Electricity damage
 			//(`applyBlastDamage`'s `pierceArmor` covers the same boss-hook/shield edge cases
-			//Explosion already reuses) plus Paralysis at this port's own reduced duration
-			//(matching the FlashBangBomb payload's identical `reigniteBuff(target, 'paralysis')`
-			//call with no explicit override, the same documented global simplification).
+			//Explosion already reuses) plus Paralysis for `Paralysis.DURATION / 2` = 5 (`CursedWand.java` 580). Before R013's
+			//`duration` parity rows (2026-10-06) the table default was a reduced 3 shared with the FlashBangBomb payload; that default is now
+			//Java's real 10, so this site passes its own 5.
 			const context = this.bombEffectsContext();
 			const affected: Creature[] = [];
 			for (const center of [{ x: user.x, y: user.y }, cell]) {
@@ -648,7 +648,7 @@ export const cursedWandCastMethods = {
 				if (victim.isHero) reigniteBuff(this.hero, 'recharging');
 				if (victim.hp <= 0 || (positiveOnly && (victim.isHero || victim.isAlly))) continue;
 				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context);
-				if (victim.hp > 0) reigniteBuff(victim, 'paralysis');
+				if (victim.hp > 0) reigniteBuff(victim, 'paralysis', 5); //CursedWand.java 580: Paralysis.DURATION / 2
 			}
 		}
 	},

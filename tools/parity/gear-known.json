@@ -1,3 +1,7 @@
 {
-	"melee.MagesStaff.value": "Java MagesStaff.value() is 0 (the hero's starting staff is never sold); the port prices every melee weapon id through the generated-gear rule (20 * tier * (level + 1)). The generated-gear shop and the Blacksmith reward pools never mint a MagesStaff, so the number is not reachable in play."
+	"melee.MagesStaff.value": "Java MagesStaff.value() is 0 (the hero's starting staff is never sold); the port prices every melee weapon id through the generated-gear rule (20 * tier * (level + 1)). The generated-gear shop and the Blacksmith reward pools never mint a MagesStaff, so the number is not reachable in play.",
+	"duration.FrostImbue.value": "Port default is the Warden frostbloom grant: Java `FrostImbue.DURATION` is 50 and `Frostbloom.activate()` grants 0.3f of it (15). The class DURATION itself is never applied whole by any Java site, so the table holds the grant.",
+	"duration.FireImbue.value": "Port default is the Warden firebloom grant: Java `FireImbue.DURATION` is 50 and the plant grants 0.3f of it (15).",
+	"duration.ToxicImbue.value": "Port default is the Sorrowmoss grant: Java `ToxicImbue.DURATION` is 50 and the plant grants 0.3f of it (15).",
+	"duration.BlobImmunity.value": "Port default is the Warden Mageroyal grant: Java `BlobImmunity.DURATION` is 20 and the plant grants half of it (10)."
 }
