@@ -5,6 +5,7 @@ import { rollUpgradeAffixLoss, upgradeEquippedSlot, type UpgradeGearContext } fr
 import { upgradeItem } from '../../items/itemWorkflows';
 import { sealLevelAfterArmorUpgrade } from '../../items/brokenSeal';
 import { isClassArmorId } from '../../items/catalog';
+import { refreshRingMight } from '../../items/equipment';
 import type { DungeonScene } from '../dungeonScene';
 
 /**
@@ -56,9 +57,10 @@ export function startUpgradeScrollPick(scene: DungeonScene): boolean {
 		rows.push({ id: scene.armorId, instanceId: scene.armorInstanceId, identified: true, quantity: 1, slot: 'armor' });
 		worn.add(key(scene.armorId, scene.armorInstanceId));
 	}
-	if (scene.equippedRing) {
-		rows.push({ id: scene.equippedRing.id, instanceId: scene.equippedRing.instanceId, identified: scene.equippedRing.identified, quantity: 1, slot: 'ring' });
-		worn.add(key(scene.equippedRing.id, scene.equippedRing.instanceId));
+	//Both worn rings (`Belongings.ring`/`misc`) are offered, like every equipped item in Java's picker.
+	for (const wornRing of scene.wornRings()) {
+		rows.push({ id: wornRing.id, instanceId: wornRing.instanceId, identified: wornRing.identified, quantity: 1, slot: 'ring' });
+		worn.add(key(wornRing.id, wornRing.instanceId));
 	}
 	if (scene.ammo > 0) {
 		const wielded = scene.wieldedMissilePayload(scene.ammo) as { id: string; instanceId?: string };
@@ -83,9 +85,11 @@ export function startUpgradeScrollPick(scene: DungeonScene): boolean {
 			case 'armor': upgradeEquippedSlot(upgradeContext, 'armor'); return;
 			case 'ammo': upgradeEquippedSlot(upgradeContext, 'missile'); return;
 			case 'ring': {
-				const ring = scene.equippedRing;
+				const ring = scene.wornRings().find((candidate) => key(candidate.id, candidate.instanceId) === key(row.id, row.instanceId));
 				if (!ring) return;
 				upgradeRingOrWand(scene, ring, true);
+				//A Might ring's level is part of `Hero.updateHT()`'s multiplier.
+				refreshRingMight(scene);
 				finish();
 				return;
 			}

@@ -502,7 +502,7 @@ export const armorAbilityUseMethods = {
 	 * addition, not a Java-cited rule).
 	 */
 	commitTrinitySpiritRing(this: DungeonScene, ringId: string, baseCost: number): void {
-		if (this.equippedRing?.id === ringId) {
+		if (this.wearsRing(ringId)) {
 			this.say('Trinity cannot duplicate the equipped ring.', 'warning');
 			return;
 		}

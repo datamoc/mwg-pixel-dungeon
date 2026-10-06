@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run mwl:compile && tsc --noEmit && vite build && node tools/emit.mjs",
-    "verify": "npm run check && npm run test:simulation && npm run test:items && npm run test:pins && npm run test:wandid && npm run test:missileid && npm run test:observe && npm run test:summon && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:curseinfusion && npm run test:score && npm run test:beacon && npm run test:mining && npm run test:imp && npm run test:vaultrooms && npm run test:vault && npm run test:visual && npm run build && npm run test:combo && npm run test:monk && npm run test:berserk && npm run test:bonesheap",
+    "verify": "npm run check && npm run test:simulation && npm run test:items && npm run test:ringslots && npm run test:pins && npm run test:wandid && npm run test:missileid && npm run test:observe && npm run test:summon && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:curseinfusion && npm run test:score && npm run test:beacon && npm run test:mining && npm run test:imp && npm run test:vaultrooms && npm run test:vault && npm run test:visual && npm run build && npm run test:combo && npm run test:monk && npm run test:berserk && npm run test:bonesheap",
     "browser:test": "node tools/browserTest.mjs",
     "check": "npm run mwl:compile && tsc --noEmit && npm run i18n:verify && node tools/check-file-budget.mjs && node tools/audit-undefined.mjs",
     "mwl:compile": "node tools/compile-mwl.mjs",
@@ -27,6 +27,7 @@
     "test:trinkets": "esbuild tools/verifyTrinkets.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinkets.mjs && node tools/scratch/verifyTrinkets.mjs && npm run test:level-creation-queue",
     "test:blood": "esbuild ./tools/verifyBloodSplash.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBloodSplash.mjs && node tools/scratch/verifyBloodSplash.mjs",
     "test:dm300-phase": "esbuild ./tools/verifyDM300Phase.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyDM300Phase.mjs && node tools/scratch/verifyDM300Phase.mjs",
+    "test:ringslots": "esbuild tools/verifyRingSlots.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyRingSlots.mjs && node tools/scratch/verifyRingSlots.mjs",
     "test:items": "node tools/verifyItemWorkflows.mjs && node tools/verifyPotionKnowledge.mjs",
     "test:wandid": "esbuild tools/verifyWandId.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyWandId.mjs && node tools/scratch/verifyWandId.mjs",
     "test:missileid": "esbuild tools/verifyMissileId.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyMissileId.mjs && node tools/scratch/verifyMissileId.mjs",

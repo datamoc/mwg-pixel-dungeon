@@ -148,20 +148,40 @@ export function ringOfForceTier(str: number): number {
 const forceMin = (level: number, tier: number): number => { if (level <= 0) tier = 1; return Math.max(0, Math.round(tier + level)); };
 const forceMax = (level: number, tier: number): number => { if (level <= 0) tier = 1; return Math.max(0, Math.round(5 * (tier + 1) + level * (tier + 1))); };
 
-export interface RingView { suffix: string; level: number; cursed: boolean; identified: boolean }
+export interface RingView {
+	suffix: string; level: number; cursed: boolean; identified: boolean;
+	/** `Talent.ENHANCED_RINGS`' +1 `buffedLvl()` while it runs; `soloBuffedBonus()` reads it, `soloBonus()` does not. */
+	buffedBoost?: number;
+	/**
+	 * The OTHER worn ring of this ring's class, set only when this ring is itself worn: `Ring.combinedBonus()`/`combinedBuffedBonus()`
+	 * add the two slots' solo bonuses, and `statsInfo()` prints `combined_stats` when that differs from this ring's own (R131).
+	 */
+	partner?: { level: number; cursed: boolean } | null;
+}
 
 /**
  * `Ring.statsInfo()` of a ring whose type is known (v3.3.8): the identified `stats` sentence from the ring's solo bonus, or the
  * `typical_stats` one. Might and Sharpshooting also print the bonus level; Force prints its unarmed `min`-`max` damage at the hero's
- * strength and the damage added with a weapon. `combined_stats` (a worn ring combining with another) is not produced.
+ * strength and the damage added with a weapon. A worn ring with a same-class partner in the other slot appends `combined_stats`
+ * (`soloBuffedBonus() != combinedBuffedBonus(hero)`). The Might line's combined strength is `getBonus()` = the summed solo bonuses
+ * (Java's MagicImmune zero and spirit-form fallback are not reflected in this window text).
  */
 export function ringStatsInfo(view: RingView, heroStr: number): string {
 	const base = `items.rings.ringof${view.suffix}`;
+	const boost = view.buffedBoost ?? 0;
 	const solo = ringSoloBonus(view.level, view.cursed);
+	const soloBuffed = ringSoloBonus(view.level + boost, view.cursed);
+	const partnerSolo = view.partner ? ringSoloBonus(view.partner.level, view.partner.cursed) : 0;
+	const partnerBuffed = view.partner ? ringSoloBonus(view.partner.level + boost, view.partner.cursed) : 0;
+	const combined = solo + partnerSolo;
+	const combinedBuffed = soloBuffed + partnerBuffed;
+	const showCombined = view.identified && view.partner != null && soloBuffed !== combinedBuffed;
 	if (view.suffix === 'force') {
 		const tier = ringOfForceTier(heroStr);
-		return view.identified ? t(`${base}.stats`, { '0': forceMin(solo, tier), '1': forceMax(solo, tier), '2': solo })
-			: t(`${base}.typical_stats`, { '0': forceMin(1, tier), '1': forceMax(1, tier), '2': 1 });
+		if (!view.identified) return t(`${base}.typical_stats`, { '0': forceMin(1, tier), '1': forceMax(1, tier), '2': 1 });
+		let info = t(`${base}.stats`, { '0': forceMin(soloBuffed, tier), '1': forceMax(soloBuffed, tier), '2': soloBuffed });
+		if (showCombined) info += `\n\n${t(`${base}.combined_stats`, { '0': forceMin(combinedBuffed, tier), '1': forceMax(combinedBuffed, tier), '2': combinedBuffed })}`;
+		return info;
 	}
 	const spec = RING_STATS[view.suffix];
 	if (!spec) return '';
@@ -172,8 +192,21 @@ export function ringStatsInfo(view: RingView, heroStr: number): string {
 		return view.suffix === 'might' || view.suffix === 'sharpshooting'
 			? t(`${base}.typical_stats`, { '0': 1, '1': decimal(spec.typical) }) : t(`${base}.typical_stats`, { '0': decimal(spec.typical) });
 	}
-	return view.suffix === 'might' || view.suffix === 'sharpshooting'
-		? t(`${base}.stats`, { '0': solo, '1': percent(solo) }) : t(`${base}.stats`, { '0': percent(solo) });
+	//Per ring: what `stats` / `combined_stats` print (Java mixes the buffed and unbuffed bonus per ring - Might: `soloBonus()` and the
+	//buffed percent; Sharpshooting: the buffed level and the UNbuffed durability percent).
+	let stats: string;
+	let combinedStats: string;
+	if (view.suffix === 'might') {
+		stats = t(`${base}.stats`, { '0': solo, '1': percent(soloBuffed) });
+		combinedStats = t(`${base}.combined_stats`, { '0': combined, '1': percent(combinedBuffed) });
+	} else if (view.suffix === 'sharpshooting') {
+		stats = t(`${base}.stats`, { '0': soloBuffed, '1': percent(solo) });
+		combinedStats = t(`${base}.combined_stats`, { '0': combinedBuffed, '1': percent(combined) });
+	} else {
+		stats = t(`${base}.stats`, { '0': percent(soloBuffed) });
+		combinedStats = t(`${base}.combined_stats`, { '0': percent(combinedBuffed) });
+	}
+	return showCombined ? `${stats}\n\n${combinedStats}` : stats;
 }
 
 /** `RingOfForce.info()`'s Duelist paragraph (`ability_desc` / `typical_ability_desc`): the brawler's-stance damage, shown for an

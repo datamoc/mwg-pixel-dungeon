@@ -70,7 +70,10 @@ export function ringInfoBody(scene: DungeonScene, item: HeapItem, worn: boolean)
 	else if (item.cursed && item.cursedKnown) ring += `\n\n${t('items.rings.ring.curse_known')}`;
 	else if (!item.identified && item.cursedKnown) ring += `\n\n${t('items.rings.ring.not_cursed')}`;
 	if (typeKnown) {
-		const view = { suffix: id.slice('ring_'.length), level: item.level ?? 0, cursed: item.cursed === true, identified: item.identified === true };
+		//`isEquipped(hero) && soloBuffedBonus() != combinedBuffedBonus(hero)`: a worn ring sees the other worn ring of its class.
+		const other = worn ? scene.wornRings().find((candidate) => candidate.id === id && candidate.instanceId !== item.instanceId) : undefined;
+		const view = { suffix: id.slice('ring_'.length), level: item.level ?? 0, cursed: item.cursed === true, identified: item.identified === true,
+			buffedBoost: scene.enhancedRingsTurns > 0 ? 1 : 0, partner: other ? { level: other.level, cursed: other.cursed === true } : null };
 		const stats = ringStatsInfo(view, scene.heroStr);
 		if (stats) ring += `\n\n${stats}`;
 		if (view.suffix === 'force') ring += ringOfForceAbilityParagraph(view, scene.heroStr, scene.heroClass, worn);

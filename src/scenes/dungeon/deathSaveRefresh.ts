@@ -1791,6 +1791,7 @@ export const deathSaveRefreshMethods = {
 			challengeIds: runChallengeIds(),
 			questStages: this.quests.toJSON().stageIndex,
 			equippedRing: this.equippedRing,
+			equippedRing2: this.equippedRing2,
 			ringTypesKnown: [...ringTypesKnownFor(this)],
 			mindFormDiscoveredTypes: [...mindFormDiscoveriesFor(this)],
 			potionKindsKnown: [...potionKindsKnownFor(this)],

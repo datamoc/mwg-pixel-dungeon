@@ -347,6 +347,7 @@ export const inventoryQuickslotMethods = {
 			].filter((part): part is string => part !== undefined && part !== '').join('\n\n') || undefined,
 			weaponFrame,
 			equippedRing: this.equippedRing,
+			equippedRing2: this.equippedRing2,
 			gold: this.heroStats.base('gold'),
 			wide: this.interfaceSize === 1,
 			itemDisplayName: (id, identified, instanceId) => this.itemDisplayName(id, identified, instanceId),
