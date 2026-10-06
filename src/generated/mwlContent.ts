@@ -46,7 +46,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "npc",
-								"set": "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper"
+								"set": "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper,vaultSentry,vaultLaser"
 							},
 							"children": [],
 							"location": {
@@ -116,7 +116,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "immovable",
-								"set": "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper"
+								"set": "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper,vaultSentry,vaultLaser"
 							},
 							"children": [],
 							"location": {
@@ -6415,13 +6415,41 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"monster": "vaultSentry",
+								"sprite": "wards"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 161,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "vaultLaser",
+								"sprite": "wards"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 162,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"monster": "earthGuardian",
 								"sprite": "guardian"
 							},
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 161,
+								"line": 163,
 								"column": 13
 							},
 							"gettext": []
@@ -6435,7 +6463,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 162,
+								"line": 164,
 								"column": 13
 							},
 							"gettext": []
@@ -6449,7 +6477,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 163,
+								"line": 165,
 								"column": 13
 							},
 							"gettext": []
@@ -6463,7 +6491,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 164,
+								"line": 166,
 								"column": 13
 							},
 							"gettext": []
@@ -6477,7 +6505,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 165,
+								"line": 167,
 								"column": 13
 							},
 							"gettext": []
@@ -6491,7 +6519,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 166,
+								"line": 168,
 								"column": 13
 							},
 							"gettext": []
@@ -6505,7 +6533,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 167,
+								"line": 169,
 								"column": 13
 							},
 							"gettext": []
@@ -6519,7 +6547,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 168,
+								"line": 170,
 								"column": 13
 							},
 							"gettext": []
@@ -6533,7 +6561,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 169,
+								"line": 171,
 								"column": 13
 							},
 							"gettext": []
@@ -6547,7 +6575,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 170,
+								"line": 172,
 								"column": 13
 							},
 							"gettext": []
@@ -6561,7 +6589,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 171,
+								"line": 173,
 								"column": 13
 							},
 							"gettext": []
@@ -6575,7 +6603,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 172,
+								"line": 174,
 								"column": 13
 							},
 							"gettext": []
@@ -6589,7 +6617,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 173,
+								"line": 175,
 								"column": 13
 							},
 							"gettext": []
@@ -6603,7 +6631,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 174,
+								"line": 176,
 								"column": 13
 							},
 							"gettext": []
@@ -6617,7 +6645,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 175,
+								"line": 177,
 								"column": 13
 							},
 							"gettext": []
@@ -6631,7 +6659,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 176,
+								"line": 178,
 								"column": 13
 							},
 							"gettext": []
@@ -6645,7 +6673,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 177,
+								"line": 179,
 								"column": 13
 							},
 							"gettext": []
@@ -6659,7 +6687,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 178,
+								"line": 180,
 								"column": 13
 							},
 							"gettext": []
@@ -6673,7 +6701,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 179,
+								"line": 181,
 								"column": 13
 							},
 							"gettext": []
@@ -6687,7 +6715,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 180,
+								"line": 182,
 								"column": 13
 							},
 							"gettext": []
@@ -6701,7 +6729,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 181,
+								"line": 183,
 								"column": 13
 							},
 							"gettext": []
@@ -6715,7 +6743,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 182,
+								"line": 184,
 								"column": 13
 							},
 							"gettext": []
@@ -6729,7 +6757,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 183,
+								"line": 185,
 								"column": 13
 							},
 							"gettext": []
@@ -6760,7 +6788,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 191,
+								"line": 193,
 								"column": 13
 							},
 							"gettext": []
@@ -6776,7 +6804,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 192,
+								"line": 194,
 								"column": 13
 							},
 							"gettext": []
@@ -6792,7 +6820,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 193,
+								"line": 195,
 								"column": 13
 							},
 							"gettext": []
@@ -6808,7 +6836,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 194,
+								"line": 196,
 								"column": 13
 							},
 							"gettext": []
@@ -6824,7 +6852,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 195,
+								"line": 197,
 								"column": 13
 							},
 							"gettext": []
@@ -6840,7 +6868,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 196,
+								"line": 198,
 								"column": 13
 							},
 							"gettext": []
@@ -6856,7 +6884,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 197,
+								"line": 199,
 								"column": 13
 							},
 							"gettext": []
@@ -6872,7 +6900,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 198,
+								"line": 200,
 								"column": 13
 							},
 							"gettext": []
@@ -6888,7 +6916,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 199,
+								"line": 201,
 								"column": 13
 							},
 							"gettext": []
@@ -6904,7 +6932,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 200,
+								"line": 202,
 								"column": 13
 							},
 							"gettext": []
@@ -6920,38 +6948,6 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 201,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"monster": "sheep",
-								"frame_width": "16",
-								"frame_height": "15",
-								"idle": "0"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 202,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"monster": "ninjaLog",
-								"frame_width": "11",
-								"frame_height": "12",
-								"idle": "0"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
 								"line": 203,
 								"column": 13
 							},
@@ -6960,8 +6956,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"monster": "spiritHawk",
-								"frame_width": "15",
+								"monster": "vaultSentry",
+								"frame_width": "12",
 								"frame_height": "15",
 								"idle": "0"
 							},
@@ -6976,7 +6972,7 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"monster": "earthGuardian",
+								"monster": "vaultLaser",
 								"frame_width": "12",
 								"frame_height": "15",
 								"idle": "0"
@@ -6992,6 +6988,86 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"monster": "vaultRat",
+								"frame_width": "16",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 206,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "sheep",
+								"frame_width": "16",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 207,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "ninjaLog",
+								"frame_width": "11",
+								"frame_height": "12",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 208,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "spiritHawk",
+								"frame_width": "15",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 209,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "earthGuardian",
+								"frame_width": "12",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
+								"line": 210,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"monster": "thief",
 								"frame_width": "12",
 								"frame_height": "13",
@@ -7000,7 +7076,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 206,
+								"line": 211,
 								"column": 13
 							},
 							"gettext": []
@@ -7016,7 +7092,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 207,
+								"line": 212,
 								"column": 13
 							},
 							"gettext": []
@@ -7032,7 +7108,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 208,
+								"line": 213,
 								"column": 13
 							},
 							"gettext": []
@@ -7048,7 +7124,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 209,
+								"line": 214,
 								"column": 13
 							},
 							"gettext": []
@@ -7064,7 +7140,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 210,
+								"line": 215,
 								"column": 13
 							},
 							"gettext": []
@@ -7080,7 +7156,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 211,
+								"line": 216,
 								"column": 13
 							},
 							"gettext": []
@@ -7096,7 +7172,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 212,
+								"line": 217,
 								"column": 13
 							},
 							"gettext": []
@@ -7112,7 +7188,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 214,
+								"line": 219,
 								"column": 13
 							},
 							"gettext": []
@@ -7128,7 +7204,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 215,
+								"line": 220,
 								"column": 13
 							},
 							"gettext": []
@@ -7144,7 +7220,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 217,
+								"line": 222,
 								"column": 13
 							},
 							"gettext": []
@@ -7160,7 +7236,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 218,
+								"line": 223,
 								"column": 13
 							},
 							"gettext": []
@@ -7176,7 +7252,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 219,
+								"line": 224,
 								"column": 13
 							},
 							"gettext": []
@@ -7192,7 +7268,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 220,
+								"line": 225,
 								"column": 13
 							},
 							"gettext": []
@@ -7208,7 +7284,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 221,
+								"line": 226,
 								"column": 13
 							},
 							"gettext": []
@@ -7224,7 +7300,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 222,
+								"line": 227,
 								"column": 13
 							},
 							"gettext": []
@@ -7240,7 +7316,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 223,
+								"line": 228,
 								"column": 13
 							},
 							"gettext": []
@@ -7256,7 +7332,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 224,
+								"line": 229,
 								"column": 13
 							},
 							"gettext": []
@@ -7272,7 +7348,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 225,
+								"line": 230,
 								"column": 13
 							},
 							"gettext": []
@@ -7288,7 +7364,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 226,
+								"line": 231,
 								"column": 13
 							},
 							"gettext": []
@@ -7304,7 +7380,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 227,
+								"line": 232,
 								"column": 13
 							},
 							"gettext": []
@@ -7320,7 +7396,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 228,
+								"line": 233,
 								"column": 13
 							},
 							"gettext": []
@@ -7336,7 +7412,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 229,
+								"line": 234,
 								"column": 13
 							},
 							"gettext": []
@@ -7352,7 +7428,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 230,
+								"line": 235,
 								"column": 13
 							},
 							"gettext": []
@@ -7368,7 +7444,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 231,
+								"line": 236,
 								"column": 13
 							},
 							"gettext": []
@@ -7384,7 +7460,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 232,
+								"line": 237,
 								"column": 13
 							},
 							"gettext": []
@@ -7400,7 +7476,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 233,
+								"line": 238,
 								"column": 13
 							},
 							"gettext": []
@@ -7416,7 +7492,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 234,
+								"line": 239,
 								"column": 13
 							},
 							"gettext": []
@@ -7432,7 +7508,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 235,
+								"line": 240,
 								"column": 13
 							},
 							"gettext": []
@@ -7448,7 +7524,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 236,
+								"line": 241,
 								"column": 13
 							},
 							"gettext": []
@@ -7464,7 +7540,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 237,
+								"line": 242,
 								"column": 13
 							},
 							"gettext": []
@@ -7480,7 +7556,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 238,
+								"line": 243,
 								"column": 13
 							},
 							"gettext": []
@@ -7496,7 +7572,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 239,
+								"line": 244,
 								"column": 13
 							},
 							"gettext": []
@@ -7512,7 +7588,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 240,
+								"line": 245,
 								"column": 13
 							},
 							"gettext": []
@@ -7528,7 +7604,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 241,
+								"line": 246,
 								"column": 13
 							},
 							"gettext": []
@@ -7544,7 +7620,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 242,
+								"line": 247,
 								"column": 13
 							},
 							"gettext": []
@@ -7560,7 +7636,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 243,
+								"line": 248,
 								"column": 13
 							},
 							"gettext": []
@@ -7576,7 +7652,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 244,
+								"line": 249,
 								"column": 13
 							},
 							"gettext": []
@@ -7592,7 +7668,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 245,
+								"line": 250,
 								"column": 13
 							},
 							"gettext": []
@@ -7608,7 +7684,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 246,
+								"line": 251,
 								"column": 13
 							},
 							"gettext": []
@@ -7624,7 +7700,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 247,
+								"line": 252,
 								"column": 13
 							},
 							"gettext": []
@@ -7640,7 +7716,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 248,
+								"line": 253,
 								"column": 13
 							},
 							"gettext": []
@@ -7656,7 +7732,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 249,
+								"line": 254,
 								"column": 13
 							},
 							"gettext": []
@@ -7672,7 +7748,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 250,
+								"line": 255,
 								"column": 13
 							},
 							"gettext": []
@@ -7688,7 +7764,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 252,
+								"line": 257,
 								"column": 13
 							},
 							"gettext": []
@@ -7704,7 +7780,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 253,
+								"line": 258,
 								"column": 13
 							},
 							"gettext": []
@@ -7720,7 +7796,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 254,
+								"line": 259,
 								"column": 13
 							},
 							"gettext": []
@@ -7736,7 +7812,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 255,
+								"line": 260,
 								"column": 13
 							},
 							"gettext": []
@@ -7752,7 +7828,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 257,
+								"line": 262,
 								"column": 13
 							},
 							"gettext": []
@@ -7768,7 +7844,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 258,
+								"line": 263,
 								"column": 13
 							},
 							"gettext": []
@@ -7784,7 +7860,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 260,
+								"line": 265,
 								"column": 13
 							},
 							"gettext": []
@@ -7800,7 +7876,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 261,
+								"line": 266,
 								"column": 13
 							},
 							"gettext": []
@@ -7816,7 +7892,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 262,
+								"line": 267,
 								"column": 13
 							},
 							"gettext": []
@@ -7832,7 +7908,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 263,
+								"line": 268,
 								"column": 13
 							},
 							"gettext": []
@@ -7848,7 +7924,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 264,
+								"line": 269,
 								"column": 13
 							},
 							"gettext": []
@@ -7864,7 +7940,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 265,
+								"line": 270,
 								"column": 13
 							},
 							"gettext": []
@@ -7880,7 +7956,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 266,
+								"line": 271,
 								"column": 13
 							},
 							"gettext": []
@@ -7896,7 +7972,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 267,
+								"line": 272,
 								"column": 13
 							},
 							"gettext": []
@@ -7912,7 +7988,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 268,
+								"line": 273,
 								"column": 13
 							},
 							"gettext": []
@@ -7928,7 +8004,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 271,
+								"line": 276,
 								"column": 13
 							},
 							"gettext": []
@@ -7944,7 +8020,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 272,
+								"line": 277,
 								"column": 13
 							},
 							"gettext": []
@@ -7960,7 +8036,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 273,
+								"line": 278,
 								"column": 13
 							},
 							"gettext": []
@@ -7976,7 +8052,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 276,
+								"line": 281,
 								"column": 13
 							},
 							"gettext": []
@@ -7992,7 +8068,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 277,
+								"line": 282,
 								"column": 13
 							},
 							"gettext": []
@@ -8008,7 +8084,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-								"line": 278,
+								"line": 283,
 								"column": 13
 							},
 							"gettext": []
@@ -8016,7 +8092,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\asset-references.mwl",
-						"line": 187,
+						"line": 189,
 						"column": 9
 					},
 					"gettext": []
@@ -34905,6 +34981,78 @@ export const gameData = {
 			"location": {
 				"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\monsters.mwl",
 				"line": 1239,
+				"column": 5
+			},
+			"gettext": []
+		},
+		{
+			"tag": "monster",
+			"attributes": {
+				"id": "vaultSentry",
+				"name": "actors.mobs.npcs.vaultsentry.name",
+				"hp": "1000",
+				"accuracy": "0",
+				"evasion": "999999",
+				"damage_min": "0",
+				"damage_max": "0",
+				"armor_min": "0",
+				"armor_max": "0",
+				"experience": "0",
+				"max_level": "0",
+				"image": "assets/wards.png"
+			},
+			"children": [],
+			"location": {
+				"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\monsters.mwl",
+				"line": 1257,
+				"column": 5
+			},
+			"gettext": []
+		},
+		{
+			"tag": "monster",
+			"attributes": {
+				"id": "vaultLaser",
+				"name": "actors.mobs.npcs.vaultlaser.name",
+				"hp": "1000",
+				"accuracy": "0",
+				"evasion": "999999",
+				"damage_min": "0",
+				"damage_max": "0",
+				"armor_min": "0",
+				"armor_max": "0",
+				"experience": "0",
+				"max_level": "0",
+				"image": "assets/wards.png"
+			},
+			"children": [],
+			"location": {
+				"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\monsters.mwl",
+				"line": 1272,
+				"column": 5
+			},
+			"gettext": []
+		},
+		{
+			"tag": "monster",
+			"attributes": {
+				"id": "vaultRat",
+				"name": "actors.mobs.rat.name",
+				"hp": "8",
+				"accuracy": "8",
+				"evasion": "2",
+				"damage_min": "0",
+				"damage_max": "0",
+				"armor_min": "0",
+				"armor_max": "1",
+				"experience": "1",
+				"max_level": "-2",
+				"image": "assets/rat.png"
+			},
+			"children": [],
+			"location": {
+				"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\monsters.mwl",
+				"line": 1287,
 				"column": 5
 			},
 			"gettext": []
