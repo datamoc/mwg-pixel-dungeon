@@ -15,6 +15,7 @@ import { InfoWindow } from '../../ui/infoWindow';
 import { buffInfo } from '../../ui/buffInfo';
 import { recallTrackedPortId } from '../../items/scrollEffects';
 import { getCurse } from '../../items/itemCurses';
+import { missileFlightArt } from '../../items/missiles';
 import { showBuffInfoWindow } from '../../ui/buffInfoWindow';
 import { potDropped } from './shatteredPot';
 import { sealIconVisible, type SealIconState } from '../../simulation/sealShield';
@@ -69,12 +70,14 @@ import { showChallengesWindow, showChoiceWindow } from '../../ui/portWindows';
 import { rollUnstableBrewDrink, rollUnstableBrewShatter, useBrewFlow, type BrewFlowContext } from '../../simulation/brews';
 import { useHoneypotFlow, type HoneypotFlowContext } from '../../items/honeypot';
 import { useAnkhFlow, type AnkhContext } from '../../items/selfUse';
+import { isRemainsId, keepBiggerPhysicalEmpower, REMAINS_IDS, useRemainsFlow, type RemainsContext } from '../../items/remainsUse';
 import { Banner } from '../../ui/banner';
 import { showDefeatPanel as showDefeatPanelUi, showVictoryPanel as showVictoryPanelUi } from '../../ui/endPanels';
 import { createItemPickerWindow } from '../../ui/itemPicker';
 import { itemFrameFor } from '../../ui/itemFrame';
 import { itemDescription } from '../../items/displayName';
 import { createTalentInfoWindow, talentTierPane } from '../../ui/talentPane';
+import { burstTalentStars } from '../../ui/talentUpgradeEffects';
 import { distributeRandomTalentPoints } from '../../simulation/talentShuffle';
 import { ScrollBox } from 'mwg/two-d/ui';
 import { appearanceItemFrame } from '../../items/appearanceFrames';
@@ -92,10 +95,11 @@ import { addBossScore, scoreStateFor } from '../../rankings';
 
 /**
  * Java's `RemainsItem` subclasses (`items/remains/`, tag `v3.3.8`) whose presence in
- * `belongings` earns `HAPPY_END_REMAINS` at the surface win. None is modeled in this port's
- * item vocabulary yet, so the surface-win gate below is live but unfillable until they are.
+ * `belongings` earns `HAPPY_END_REMAINS` at the surface win - modeled in this port as
+ * `items/remainsUse.ts`'s six signature items, so the surface-win gate below is live and
+ * fillable.
  */
-const PORTED_REMAINS_IDS: readonly string[] = ['bowFragment', 'brokenHilt', 'brokenStaff', 'cloakScrap', 'sealShard', 'tornPage'];
+const PORTED_REMAINS_IDS: readonly string[] = REMAINS_IDS;
 
 /**
  * `WndEnergizeItem.energize()`'s identify tail (`windows/WndEnergizeItem.java:168`, tag `v3.3.8`), shared by the
@@ -242,6 +246,9 @@ export const panelsSingleUseMethods = {
 			movedLastTurn: false,
 		};
 		this.rageState = { mode: 'normal', power: 0, powerLossBuffer: 0, levelRecovery: 0, turnRecovery: 0, zeroHp: false, ...(s.rageState ?? {}) };
+		//`SnipersMark.restoreFromBundle` (`SnipersMark.java`, tag `v3.3.8`): object, bonus, turns.
+		this.sniperMark = s.sniperMark ? { ...s.sniperMark } : null;
+		this.spiritBowAugment = s.spiritBowAugment ?? 'none';
 		this.rageBarrier = s.rageBarrierState ? Actors.Barrier.fromJSON(s.rageBarrierState) : new Actors.Barrier();
 		this.weaponLevel = s.weaponLevel;
 		this.weaponTier = s.weaponTier ?? 1;
@@ -377,6 +384,7 @@ export const panelsSingleUseMethods = {
 		this.bossUnsealedDepths = new Set(s.bossUnsealedDepths ?? []);
 		this.tenguFightStarted = s.tenguFightStarted ?? false;
 		this.qualifiedForBossChallenge = (s as { qualifiedForBossChallenge?: boolean }).qualifiedForBossChallenge ?? false;
+		this.qualifiedForBossRemains = (s as { qualifiedForBossRemains?: boolean }).qualifiedForBossRemains ?? false;
 		this.resurrectPending = (s as { resurrectPending?: boolean }).resurrectPending ?? false;
 		this.interfaceSize = ((s as { interfaceSize?: number }).interfaceSize === 1 ? 1 : 0);
 		this.quickslots = ((s as { quickslots?: ({ id: string; instanceId?: string } | null)[] }).quickslots ?? [null, null, null, null, null, null]).slice(0, 6);
@@ -720,9 +728,8 @@ export const panelsSingleUseMethods = {
 		//before `Dungeon.win` - this panel is that branch's port-side counterpart (its only
 		//caller is `beginAscendOneFloor`'s depth-1 win), so the three ascent badges are awarded
 		//here with Java's own gates (`Badges.java:1138`, tag `v3.3.8`): `HAPPY_END` unconditionally;
-		//`HAPPY_END_REMAINS` while a `RemainsItem` is carried - none of Java's six remains ids
-		//(`BowFragment`/`BrokenHilt`/`BrokenStaff`/`CloakScrap`/`SealShard`/`TornPage`) exists in
-		//this port's item model yet, so the gate is live code that cannot fill until they do;
+		//`HAPPY_END_REMAINS` while a `RemainsItem` is carried (the six signature items now
+		//modeled by `items/remainsUse.ts`, so the gate below fills as in Java);
 		//`PACIFIST_ASCENT` while the challenge is active and no boosted kill ever lowered its
 		//stacks (`AscensionChallenge.qualifiedForPacifist`). Ordering vs `recordRun` (called just
 		//before this panel) is immaterial here: the port's run record carries depth/level/gold
@@ -766,6 +773,7 @@ export const panelsSingleUseMethods = {
 		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
 		const turns = buff === 'hungry' || buff === 'starving' ? undefined
 			: buff === 'scrollEmpower' ? this.inscribedPowerZaps
+			: buff === 'physicalEmpower' ? this.physicalBonusAttacks
 			: buff === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0)
 			: this.hero.buffs[buff as BuffId];
 		const berserk = buff === 'berserk' ? {
@@ -789,7 +797,8 @@ export const panelsSingleUseMethods = {
 		const info = buffInfo(buff as BuffId | 'hungry' | 'starving' | 'sealShield', turns,
 			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : buff === 'monkEnergy' ? this.monkEnergyCap() : undefined,
 			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
-			buff === 'combo' ? this.hero.combo : buff === 'monkEnergy' ? this.monk.energy : undefined);
+			buff === 'combo' ? this.hero.combo : buff === 'monkEnergy' ? this.monk.energy : undefined,
+			buff === 'physicalEmpower' ? this.physicalBonusDamage : undefined);
 		if (!info) return;
 		const window = showBuffInfoWindow(info);
 		this.buffInfoOpen = window;
@@ -953,10 +962,17 @@ export const panelsSingleUseMethods = {
 			return unlocked ? [{ tier, defs: heroTalentDefinitions(this, tier) }] : [];
 		});
 		const paneWidth = width - 16;
+		//`TalentsPane.setupStars()` (v3.3.8) includes future threshold points and
+		//Hero.bonusTalentPoints(), represented here by the Divine Inspiration tier state.
+		const starCapacity = (tier: number): { capacity: number; regularCapacity: number } => {
+			const regularCapacity = TALENT_TIERS[tier + 1] - TALENT_TIERS[tier];
+			return { regularCapacity, capacity: regularCapacity + (divineStateFor(this).boosted.includes(tier) ? 2 : 0) };
+		};
 		const rowGap = 8;
 		const paneHeights = unlockedTiers.map(({ tier, defs }) => talentTierPane({
 			tier, tiles: [], width: paneWidth, open: this.talentPoints[tier - 1] ?? 0,
 			spent: defs.reduce((sum, def) => sum + this.talentRank(def.id), 0), onSelect: () => {},
+			...starCapacity(tier),
 		}).height);
 		const contentHeight = paneHeights.reduce((sum, height) => sum + height, 0) + rowGap * Math.max(0, unlockedTiers.length - 1);
 		const viewportHeight = Math.min(160, contentHeight);
@@ -968,10 +984,22 @@ export const panelsSingleUseMethods = {
 		const scroll = new ScrollBox({ width: paneWidth, height: viewportHeight, contentHeight, offset: previousScrollOffset });
 		scroll.position.set(8, 28);
 		this.talentPanel.addChild(scroll);
+		const talentButtons = new Map<string, Container>();
 		const spendPoint = (def: TalentDefinition, tier: number, refreshAfter = true): boolean => {
 			const rank = this.talentRank(def.id);
 			const tierIndex = tier - 1;
 			if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
+				const button = talentButtons.get(def.id);
+				if (button) {
+					//`TalentButton.upgradeTalent()` emits at the midpoint between old/new fill
+					//widths, then cues LEVELUP at 0.7 volume / 1.2 pitch (tag v3.3.8).
+					//The window owns the burst; its content pane is rebuilt, but closing the
+					//window still destroys the burst like Java's parent-owned emitter.
+					const global = button.toGlobal({ x: 2 + ((rank + 0.5) / def.maxRank) * 16, y: 21.5 });
+					const local = this.talentWindow!.toLocal(global);
+					burstTalentStars(this.talentWindow!, this.effectBursts, runState.sprites.effectSpecksSpd338, local.x, local.y);
+				}
+				runState.audio.cue('levelup', 0.7, 1.2);
 				this.talentPoints[tierIndex]--;
 				this.talentRanks[def.id] = rank + 1;
 				//`Talent.onTalentUpgraded()`'s rank-2 intuition identify (tag `v3.3.8`):
@@ -1005,12 +1033,13 @@ export const panelsSingleUseMethods = {
 		};
 		let y = 0;
 		unlockedTiers.forEach(({ tier, defs }, index) => {
-			const tierPane = talentTierPane({
+			const renderedTier = talentTierPane({
 				tier,
 				tiles: defs.map((def) => ({ id: def.id, title: t(talentTitleKey(def.id)), rank: this.talentRank(def.id), max: def.maxRank })),
 				width: paneWidth,
 				open: this.talentPoints[tier - 1] ?? 0,
 				spent: defs.reduce((sum, def) => sum + this.talentRank(def.id), 0),
+				...starCapacity(tier),
 				onSelect: (id) => {
 					const def = defs.find((candidate) => candidate.id === id);
 					if (!def) return;
@@ -1026,7 +1055,9 @@ export const panelsSingleUseMethods = {
 						{ label: t('ui.talentspane.random_one'), onPick: () => shuffleTier(tier, defs, true) },
 						{ label: t('ui.talentspane.random_no'), onPick: () => {} },
 					]),
-			}).pane;
+			});
+			for (const [id, button] of renderedTier.buttons) talentButtons.set(id, button);
+			const tierPane = renderedTier.pane;
 			tierPane.position.set(0, y);
 			scroll.content.addChild(tierPane);
 			y += tierPane.height;
@@ -1290,6 +1321,11 @@ export const panelsSingleUseMethods = {
 		const category = id.startsWith('potion') ? 'potion' as const : id.startsWith('scroll') ? 'scroll' as const : null;
 		let appearance: number | undefined;
 		if (category) { try { appearance = appearanceItemFrame(category, this.appearances.appearanceOf(category, appearanceKindOf(id))); } catch { appearance = undefined; } }
+		const missile = this.bag.items.find((item) => item.id === id && (item as typeof item & { sourceClass?: string }).sourceClass) as (typeof this.bag.items[number] & { sourceClass?: string; tippedSeed?: string }) | undefined;
+		const activeClass = this.ammoSourceClass && id === `missile_${this.ammoSourceClass.toLowerCase()}` ? this.ammoSourceClass : undefined;
+		const tippedSeed = missile ? missile.tippedSeed : activeClass ? this.ammoTippedSeed : undefined;
+		const missileFrame = missileFlightArt(missile?.sourceClass ?? activeClass ?? '', tippedSeed)?.frame;
+		if (missileFrame !== undefined) return missileFrame;
 		return itemFrameFor(id, appearance);
 	},
 
@@ -1361,11 +1397,6 @@ export const panelsSingleUseMethods = {
 		const scene = this;
 		const slotWindow = createAlchemyWindowHost((window) => scene.gameWindows.push(window), () => scene.windowViewport().width);
 		const context: AlchemySlotsContext = {
-			//`AlchemyScene.showIdentify` + `createEnergy` (tag v3.3.8): the scrap identifies
-			//the pick (run-wide for potions, via the shared tail above) and plays the LIGHTNING
-			//cue Java plays on every energize.
-			markIdentified: (target) => identifyEnergized(scene, target),
-			playSound: (cue) => runState.audio.cue(cue),
 			bag: scene.bag,
 			get alchemyEnergy() { return scene.alchemyEnergy; },
 			set alchemyEnergy(value: number) { scene.alchemyEnergy = value; },
@@ -1382,6 +1413,11 @@ export const panelsSingleUseMethods = {
 			showAlchemyWindow: slotWindow.show,
 			closeAlchemyWindow: slotWindow.close,
 			itemFrame: (id) => scene.bagItemFrame(id),
+			//`AlchemyScene.showIdentify` + `createEnergy` (tag v3.3.8): the scrap identifies
+			//the pick (run-wide for potions, via the shared tail above) and plays the LIGHTNING
+			//cue Java plays on every energize.
+			markIdentified: (target) => identifyEnergized(scene, target),
+			playSound: (cue) => runState.audio.cue(cue),
 		};
 		return context;
 	},
@@ -1527,23 +1563,22 @@ export const panelsSingleUseMethods = {
 
 	/** `StoneOfAugmentation.usableOnItem()`/`onItemSelected()`: real Java lets the player pick
 	 * any enchantable weapon or armor to augment; this port auto-targets the hero's own equipped
-	 * weapon (armor augment - `Armor.Augment.EVASION`/`DEFENSE`, an unrelated stat trade-off, not
-	 * a turn-cost/damage thing - is not modeled at all, the same auto-target-rather-than-a-picker
-	 * convention `ScrollOfIdentify`/`ScrollOfRemoveCurse` already use). Consumes the stone and
+	 * gear (the same auto-target-rather-than-a-picker convention `ScrollOfIdentify`/
+	 * `ScrollOfRemoveCurse` already use) and the choice panel offers all five `AUGMENT_OPTIONS`
+	 * (weapon SPEED/DAMAGE plus armor EVASION/DEFENSE plus NONE). Consumes the stone and
 	 * opens the same choice panel the level-up armor-ability/subclass windows use.
 	 */
 	useStoneOfAugmentation(this: DungeonScene, instanceId?: string): void {
 		useItemStoneOfAugmentation(this.stoneContext(), instanceId);
 	},
 
-	/** `StoneOfAugmentation.apply(Weapon, augment)`: sets the real `Weapon.Augment` this port
-	 * already fully models (`weaponAugment`, read by `getActionTurnCostMod`/the damage-modifier
-	 * chain). Real Java's stone also grants a genuine `ScrollOfUpgrade.upgrade()` bonus alongside
-	 * the augment choice; this port's own upgrade path is tier-based rather than a plain +1 level
-	 * (`upgradeGear`'s weaponTier/weaponLevel split), with no equivalent free-standing "+1 level"
-	 * primitive to reuse without also advancing the tier state machine unexpectedly - so only the
-	 * augment choice itself is reproduced here, stated as a deliberate, narrower simplification
-	 * rather than silently dropped. */
+	/** `StoneOfAugmentation.apply()` (`StoneOfAugmentation.java`, tag `v3.3.8`): sets the
+	 * weapon or armor augment, then calls `ScrollOfUpgrade.upgrade(hero)` - which in
+	 * v3.3.8 is presentation-only (`ScrollOfUpgrade.java:149-151`: three `Speck.UP`
+	 * motes on the hero, no level change), not a free item upgrade. Both halves are
+	 * ported: `weaponAugment` feeds the turn-cost/damage chain, `armorAugment` feeds
+	 * `evasionFactor`/`DRMax`/`DRMin` (`coreSpawnTiles.ts`), and the choice plays the
+	 * UP burst below. `none` clears both items' augments, like Java's NONE. */
 	chooseAugment(this: DungeonScene, option: (typeof AUGMENT_OPTIONS)[number]): void {
 		if (!this.augmentChoiceOpen) return;
 		this.augmentChoiceOpen = false;
@@ -1551,6 +1586,15 @@ export const panelsSingleUseMethods = {
 		if (option === 'evasion' || option === 'defense') this.armorAugment = option;
 		else if (option === 'none') { this.weaponAugment = 'none'; this.armorAugment = 'none'; }
 		else this.weaponAugment = option;
+		//Java spends a second stone on the bow itself (`StoneOfAugmentation.apply()` targets
+		//the picked item); the port's stone auto-targets the equipped weapon, so a Huntress's
+		//weapon choice mirrors onto her bow's own augment (`SpiritBow.augment`) - an armor
+		//choice leaves the bow alone, like Java. Stated in the R051 row.
+		if (this.heroClass === 'huntress' && this.bag.find('spiritBow')
+			&& (option === 'speed' || option === 'damage' || option === 'none')) {
+			this.spiritBowAugment = option;
+		}
+		spawnTrapSpecks(this.effectLayer, this.effectBursts, this.hero.x, this.hero.y, 'up');
 		this.syncHeroFromStats();
 		this.say(t('port.log.augmentchosen', { augment: t(option === 'evasion' || option === 'defense' ? `items.stones.stoneofaugmentation$wndaugment.${option}` : `port.ui.augment.${option}`) }), 'highlight');
 		this.refresh();
@@ -2250,6 +2294,64 @@ export const panelsSingleUseMethods = {
 			spendTurn: () => { scene.actionSpentTurn = true; scene.spendHeroTurn(1); },
 			say: scene.say.bind(scene),
 			t,
+		};
+	},
+
+	/** `RemainsItem.execute(AC_USE)` (RemainsItem.java, tag `v3.3.8`): the USE action on one
+	 * of the six signature items a previous run's bones left behind. */
+	useRemains(this: DungeonScene, id: string, instanceId?: string): void {
+		if (isRemainsId(id)) useRemainsFlow(this.remainsContext(), id, instanceId);
+	},
+
+	/**
+	 * The remains-use flow lives in `items/remainsUse.ts` behind `RemainsContext`.
+	 */
+	remainsContext(this: DungeonScene): RemainsContext {
+		const scene = this;
+		//The wand half is the same `Belongings.charge(1f)` binding WildEnergy's spell builds.
+		const wild = this.wildEnergyContext();
+		return {
+			heroMaxHp: this.hero.maxHp,
+			heroLevel: this.progression.level,
+			//`Barrier.incShield(round(HT/5))` (SealShard): Java's barrier has no cross-buff
+			//cap, so the port's own anti-overflow default (999) applies rather than the
+			//max-HP cap dew and potions pass - that cap is their heal-to-HT clamp, not a rule
+			//of `Barrier`.
+			grantShield: (amount) => { this.grantHeroShield(amount); },
+			chargeWands: wild.chargeWands,
+			//`ArtifactRecharge.chargeArtifacts(hero, 4f)` (CloakScrap).
+			chargeArtifacts: (amount) => { this.applyArtifactRecharge(amount); },
+			heal: (amount) => {
+				const before = scene.hero.hp;
+				scene.hero.hp = Math.min(before + amount, scene.hero.maxHp);
+				if (scene.hero.hp > before) scene.showHeal(scene.hero, scene.hero.hp - before);
+			},
+			//`PhysicalEmpower.set(dmg, hits)` (BrokenHilt) - keep-bigger, shared with the meal.
+			empowerPhysical: (damage, attacks) => {
+				const next = keepBiggerPhysicalEmpower(scene.physicalBonusDamage, scene.physicalBonusAttacks, damage, attacks);
+				scene.physicalBonusDamage = next.damage;
+				scene.physicalBonusAttacks = next.attacks;
+			},
+			grass: {
+				get width() { return scene.level.width; },
+				get height() { return scene.level.height; },
+				heroCell: () => ({ x: scene.hero.x, y: scene.hero.y }),
+				terrainAt: (x, y) => scene.level.get(x, y),
+				//`Level.set` + `GameScene.updateMap`: one tile write, re-stitched in place.
+				setTerrain: (x, y, terrain) => { scene.level.set(x, y, terrain); scene.restitchTilesAround(x, y); },
+				furrowedAt: (x, y) => scene.furrowedGrass.has(scene.level.index(x, y)),
+				unfurrow: (x, y) => { scene.furrowedGrass.delete(scene.level.index(x, y)); },
+				//`Dungeon.level.plants.get(cell) == null` reads this port's two live plant maps.
+				hasPlant: (x, y) => {
+					const cell = scene.level.index(x, y);
+					return scene.manualPlants.has(cell) || scene.portedFeatures.kindAt(cell)?.startsWith('plant:') === true;
+				},
+				//`Dungeon.observe()` after the terrain writes.
+				observe: () => { scene.fov.update(scene.hero.x, scene.hero.y, scene.viewRadius()); },
+			},
+			cue: (name) => { runState.audio.cue(name); },
+			consume: (itemId, iid) => { scene.bag.remove(itemId, 1, iid); },
+			spendTurn: () => { scene.actionSpentTurn = true; scene.spendHeroTurn(1); },
 		};
 	},
 };

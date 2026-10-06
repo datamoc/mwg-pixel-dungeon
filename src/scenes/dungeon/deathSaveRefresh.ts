@@ -9,18 +9,17 @@ import { visualGrid } from '../../settings';
 import type { DungeonScene } from '../dungeonScene';
 import type { SaveShape } from './shared';
 import { heroDisguiseSaveState } from './heroDisguiseSave';
-import { fallenItemStore } from './fallenItems';
-import { FogOfWar } from '../../ui/fogOfWar';
-import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
+import { fallenItemStore } from './fallenItems';import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
 import { effectiveInterfaceSize } from '../../ui/interfaceMode';
-import { Actors, AnimatedSprite, Bar, Game, Random, Roguelike, SaveSystem, theme } from 'mwg';
+import { Actors, AnimatedSprite, Bar, Game, Random, Roguelike,  theme } from 'mwg';
 import { groundKindForItem, portItemKind, sourceInventoryItem } from '../../items/itemKinds';
+import { REMAINS_IDS } from '../../items/remainsUse';
+import { applyMealEatenEffects } from '../../items/consumables';
 import { potDropped } from './shatteredPot';
 import { ringWealthBonus, ringWealthMultiplier } from '../../items/ringModifiers';
-import { GROUND_ITEM_KEYS, MOB_KEYS, REGION_KEYS, capitalize, has, t } from '../../i18n/index';
-import { lethalHasteDuration, soulSiphonCharge } from '../../talentEffects';
-import { SpdRandom } from '../../spdRng';
-import { runState } from '../../runState';
+import { GROUND_ITEM_KEYS, MOB_KEYS, REGION_KEYS, capitalize,  t } from '../../i18n/index';
+import { lethalHasteDuration } from '../../talentEffects';
+import { recordEncounter } from '../../bestiary';import { runState } from '../../runState';
 import { addBossScore, addQuestScore, noteGoldCollected, recordRun, scoreStateFor } from '../../rankings';
 import { isChallengeEnabled, isItemBlocked, runChallengeIds } from '../../challenges';
 import { PRISMATIC_FADE_TURNS } from '../../simulation/prismatic';
@@ -30,7 +29,6 @@ import { eyeLootOutcome, gnollTricksterMissileQuantity, mobLootChance } from '..
 import { SKELETON_BONE_NEIGHBOURS, skeletonBoneEarthrootDamage, skeletonBoneExplosionDamage, skeletonBoneShieldOfLightDamage } from '../../simulation/skeletonExplosion';
 import { CLASS_AMMO } from '../../classes';
 import { applyDM300DeathUnseal, applyGooDeathUnseal, applyKingDeathUnseal, applyYogDeathUnseal } from '../bossUnseal';
-import { processSacrifice } from '../../simulation/environmentalBlobs';
 import { buildYogMinionDeck, chooseYogSpawnCell, yogBossChallengeQualified, yogFinalPhase } from '../../simulation/yogBoss';
 import { deathBurstsFor } from '../../simulation/deathBursts';
 import { colorblind, highContrast } from '../../settings';
@@ -42,16 +40,15 @@ import { metamorphedFor } from '../../items/metamorphosis';
 import { divineStateFor } from '../../items/divineInspiration';
 import { staffImbueFor } from '../../items/wands';
 import { Banner } from '../../ui/banner';
-import { bruteLootArmor, randomArmor, randomMissile, randomUsingDefaults, randomUsingDefaultsAnyCategory, Cat, type GenItem } from '../../items/generator';
+import { bruteLootArmor, randomArmor, randomMissile, randomUsingDefaults, randomUsingDefaultsAnyCategory, Cat } from '../../items/generator';
 import { generatedInventoryItem } from '../../items/generatedItems';
 import { initialiseWealthTrackers, planWealthDrops, wealthDropFlareColor, wealthEquipBonus, type WealthDropTier, type WealthTrackers } from '../../items/wealthDrops';
 import { spawnFlare, spawnSplash, spawnTrapSpecks } from '../../ui/effectBursts';
 import { bloodColor } from '../../simulation/bloodSplash';
-import { recordEncounter } from '../../bestiary';
-import { wandmakerQuestType, wandmakerQuestWands } from '../../spdLevelGen/wandmaker';
+import {  wandmakerQuestWands } from '../../spdLevelGen/wandmaker';
 import { FLOOR, SOLID, TILE, WALL, WATER, WATERSKIN_MAX } from '../../dungeonConstants';
 import { regionForDepth } from '../../genericDungeon';
-import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, rollHit, type BuffId, type Creature, type GroundItem } from '../../combat';
+import { BUFF_DURATION, addBuff, buffBlocked,  reigniteBuff, rollHit, type BuffId, type Creature, type GroundItem } from '../../combat';
 import { BOSSES, BOSS_KINDS, LIMITED_DROP_DECAY, MINIBOSS_KINDS, MOB_LOOT, MONSTERS, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { ASCENSION_MOD } from '../../simulation/combat';
 import { SPD_LEVEL_CURVE, isStatueLoot } from './shared';
@@ -81,7 +78,7 @@ export const deathSaveRefreshMethods = {
 			//before drRoll(); mob direct-damage normally bypasses `defenseProc`, so handle
 			//each target's plant pool here. The hero's common boundary is told to skip its
 			//single-hit Earthroot pass after this Java-specific double application.
-			if (Char.isHero(target) && this.earthrootArmor) {
+			if (target.isHero && this.earthrootArmor) {
 				const moved = this.earthrootArmor.pos !== this.level.index(target.x, target.y);
 				if (moved || raw > 0) {
 					const absorbed = absorbEarthrootArmor(this.earthrootArmor.level, raw, this.earthrootBlocking(), moved);
@@ -89,7 +86,7 @@ export const deathSaveRefreshMethods = {
 					else this.earthrootArmor.level = absorbed.level;
 					if (absorbed.damage !== raw) raw = skeletonBoneEarthrootDamage(raw, raw - absorbed.damage);
 				}
-			} else if (!Char.isHero(target) && target.earthrootArmorLevel !== undefined) {
+			} else if (!target.isHero && target.earthrootArmorLevel !== undefined) {
 				const absorbed = absorbEarthrootArmor(target.earthrootArmorLevel, raw,
 					this.earthrootBlocking(), this.level.index(target.x, target.y) !== target.earthrootArmorPos);
 				if (absorbed.level === null) {
@@ -100,7 +97,7 @@ export const deathSaveRefreshMethods = {
 			}
 			//`Skeleton.die()`'s direct ShieldOfLightTracker branch is separate from the
 			//ordinary attackProc path: two rolls, then one clamp, before Char.damage().
-			if (!target.magicImmune && Char.isHero(target) && target.buffs['shieldOfLight'] !== undefined
+			if (!target.magicImmune && target.isHero && target.buffs['shieldOfLight'] !== undefined
 				&& target.shieldOfLightTarget === skeleton.id) {
 				const [min, max] = shieldOfLightRange(this.talentRank('shield_of_light'));
 				raw = skeletonBoneShieldOfLightDamage(raw, Random.normalRange(min, max), Random.normalRange(min, max));
@@ -111,7 +108,7 @@ export const deathSaveRefreshMethods = {
 			const damage = skeletonBoneExplosionDamage(raw,
 				Random.normalRange(target.armor[0], target.armor[1]),
 				Random.normalRange(target.armor[0], target.armor[1]));
-			if (Char.isHero(target)) {
+			if (target.isHero) {
 				//`Skeleton.die()` -> `Char.damage()`: the shared dispatch hero branch with the Earthroot/HolyWard
 				//folding already done above (`heroAbsorb`); `deferKill` keeps the `heroKilled` tail below.
 				this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', skipAura: true, deferKill: true, heroAbsorb: { skipEarthroot: true, skipHolyWard: true } });
@@ -204,7 +201,7 @@ export const deathSaveRefreshMethods = {
 		//no mob-chasm kill path exists in this port (chasms only move the hero down),
 		//so any future one must tear the actor down directly (`destroyAlly`), exactly
 		//like Java's `cause == Chasm.class` carve-out.
-		if (!Char.isHero(creature) && Char.isAlly(creature) && creature.allyKind === 'prismatic'
+		if (!creature.isHero && creature.isAlly && creature.allyKind === 'prismatic'
 			&& creature.hp <= 0 && creature.prismaticFade === undefined) {
 			creature.hp = 0;
 			creature.prismaticFade = PRISMATIC_FADE_TURNS;
@@ -215,9 +212,9 @@ export const deathSaveRefreshMethods = {
 		if (creature.kind === 'crystalGuardian' && this.crumpleCrystalGuardian(creature)) return;
 		//`CrystalSpire.damage()`: only the pickaxe lowers its HP, so a non-pickaxe lethal seam is undone.
 		if (creature.kind === 'crystalSpire' && this.restoreSpireHp(creature)) return;
-		if (Char.isHero(creature) && this.resurrectPending) return;
-	if (Char.isHero(creature) && this.reviveWithBlessedAnkh()) return;
-	if (Char.isHero(creature) && this.openResurrectWindow()) return;
+		if (creature.isHero && this.resurrectPending) return;
+	if (creature.isHero && this.reviveWithBlessedAnkh()) return;
+	if (creature.isHero && this.openResurrectWindow()) return;
 		runState.audio.cue('death', 0.65);
 		//`BrightFist.damage()`'s death case: the hero's Blindness is prolonged for three times
 		//the base duration (30 turns of the table's `daze`). `DarkFist.damage()`'s death case
@@ -236,16 +233,16 @@ export const deathSaveRefreshMethods = {
 		if (deadSprite instanceof AnimatedSprite && deadSprite.has('die')) {
 			deadSprite.play('die', true);
 			//a monster's corpse is handed to the fade loop; the hero keeps its pose in place
-			if (!Char.isHero(creature)) this.dyingMonsters.set(deadSprite, { x: creature.x, y: creature.y, fade: 0, duration: 3, playDieClip: true });
+			if (!creature.isHero) this.dyingMonsters.set(deadSprite, { x: creature.x, y: creature.y, fade: 0, duration: 3, playDieClip: true });
 		//`WardSprite.die()` (tag `v3.3.8`): no death clip - just `sprite.parent.add(new
 		//AlphaTweener(sprite, 0, 2f))`, a plain 2-second fade of the static gem sprite in
 		//place. Java's own ordinary `MobSprite.die()` (the `duration: 3` branch above) has
 		//no such tween at all; the two are separate, differently-timed effects that only
 		//looked alike from this port's "no fade exists" note before the fade loop above
 		//grew a generic per-corpse duration.
-		} else if (!Char.isHero(creature) && creature.allyKind === 'ward') {
+		} else if (!creature.isHero && creature.allyKind === 'ward') {
 			this.dyingMonsters.set(deadSprite, { x: creature.x, y: creature.y, fade: 0, duration: 2, playDieClip: false });
-		} else if (!Char.isHero(creature)) deadSprite.destroy();
+		} else if (!creature.isHero) deadSprite.destroy();
 		//Java's one-shot death bursts (`DM300Sprite.onComplete(die)`, `PylonSprite.play(die)`,
 		//`GuardSprite.play(die)`, `SuccubusSprite.die()`, `GhostSprite.die()`,
 		//`WardSprite.die()` - see `simulation/deathBursts.ts`): fired for every death through
@@ -259,7 +256,7 @@ export const deathSaveRefreshMethods = {
 		//check further down) - every other creature's sprite is either already destroyed above
 		//or now only reachable through `dyingMonsters`, keyed by the sprite object itself, so
 		//dropping the id mapping here is safe.
-		if (!Char.isHero(creature)) this.spriteFor.delete(creature.id);
+		if (!creature.isHero) this.spriteFor.delete(creature.id);
 		this.charmTargets.delete(creature.id);
 		this.charmIgnoreNextHit.delete(creature.id);
 		this.suckerPunchTargets.delete(creature.id);
@@ -268,7 +265,7 @@ export const deathSaveRefreshMethods = {
 		this.healthBars.get(creature)?.destroy();
 		this.healthBars.delete(creature);
 
-		if (Char.isHero(creature)) {
+		if (creature.isHero) {
 			this.leaveBones();
 			this.say(this.depth in BOSSES ? t('port.log.deathboss') : t('port.log.deathfloor', { depth: this.depth }), 'negative');
 			//death badges (`Badges.java`, tag `v3.3.8`): trap/fire/poison/hunger map
@@ -298,7 +295,7 @@ export const deathSaveRefreshMethods = {
 			this.bannerPanelFollow = true;
 			return;
 		}
-		if ((creature.kind === 'skeleton' || creature.kind === 'necroSkeleton') && !Char.isAlly(creature)) {
+		if ((creature.kind === 'skeleton' || creature.kind === 'necroSkeleton') && !creature.isAlly) {
 			this.skeletonBoneExplosion(creature, cause);
 		}
 		//ChampionEnemy.Blazing.detach() (tag v3.3.8): a grounded blazing champion seeds
@@ -331,7 +328,7 @@ export const deathSaveRefreshMethods = {
 			this.dm300LoseSupercharge();
 			return;
 		}
-		if (Char.isAlly(creature)) return;
+		if (creature.isAlly) return;
 		this.processSacrifice(creature);
 		this.scatterStuckAmmo(creature);
 		if (creature.kind === 'bat' && this.blacksmithAlternative) {
@@ -345,7 +342,7 @@ export const deathSaveRefreshMethods = {
 
 		//Mob.java: `exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0` - a mob outgrown by the hero's
 		//level grants nothing; NPCs never fight and clones past generation 0 grant nothing
-		if (creature.kind && !Char.isNPC(creature)) {
+		if (creature.kind && !creature.isNPC) {
 			//`AscensionChallenge.processEnemyKill()` (tag `v3.3.8`): killing any boosted (i.e.
 			//`ASCENSION_MOD`-listed) kind while the challenge is active lowers its stacks by 1 (0.5
 			//for Ghoul/RipperDemon - "half of 13, rounded up" is a separate `EXP`-only carve-out,
@@ -365,13 +362,10 @@ export const deathSaveRefreshMethods = {
 			//*any* kill - invented when this port had no Preparation subsystem to arm the tracker
 			//from, and wrong in kind: real Java's talent grants no gold at all, and applies only
 			//while Preparation is up.
-			//Necromancer's Minions' old stand-in is gone outright: real Java only rolls
-			//(`0.4*points/3`, the formula `necromancerMinionChance` still encodes for reference)
-			//on a SOUL-MARKED victim's death, raising a Corrupted Wraith ally - and this port
-			//has no SoulMark application or Wraith kind; ally combat now exists, but the required
-			//to fight in. What stood here instead (a hostile necro skeleton on EVERY warlock
-			//kill, marked or not) had the trigger, the minion, and the allegiance all wrong,
-			//actively punishing the talent - removal plus this note, not a quieter stub.
+			//`Mob.die()` (tag `v3.3.8`) snapshots SoulMark, then rolls
+			//`0.4*NECROMANCERS_MINIONS/3` after death to spawn a Corrupted Wraith ally.
+			//SoulMark and Wraith now exist here, but this kill hook is not ported yet (R036);
+			//do not substitute an unconditional hostile skeleton on every Warlock kill.
 			const def = MONSTERS[creature.kind];
 			const isClone = creature.kind === 'swarm' && (creature.generation ?? 0) > 0;
 			//`noExp` is a `maxLvl = -2` summon (the King's servants): neither XP nor
@@ -379,13 +373,12 @@ export const deathSaveRefreshMethods = {
 			//gates both fail unconditionally at -2.
 			if (!isClone && creature.noExp !== true && this.progression.level <= def.maxLvl) this.grantExperience(def.exp);
 			//`Mob.rewardExp()` (tag `v3.3.8`): every enemy kill feeds the Monk's `MonkEnergy.gainEnergy`, whatever the XP.
-			if (!Char.isAlly(creature)) this.monkGainEnergy(creature);
-			if (this.subclass() === 'warlock' && this.talentRank('soul_eater') > 0) {
-				const heal = this.talentRank('soul_eater');
-				this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + heal);
-				this.showHeal(this.hero, heal);
-			}
-			this.wandCharges.refund(soulSiphonCharge(this.subclass(), this.talentRank('soul_siphon')));
+			if (!creature.isAlly) this.monkGainEnergy(creature);
+			//`Mob.rollToDropLoot()` (tag `v3.3.8`) only invokes Soul Eater's meal talents
+			//after its level gate, on a SoulMarked death and a successful `Random.Int(10)`.
+			//Soul Siphon restores HP from `Mob.defenseProc()` damage, not wand charges on kills.
+			//These kill-wide flat effects had no matching Java trigger and have been removed;
+			//the marked-death effects remain open under R036.
 			//(`SECONDARY_CHARGE` - the Champion T3 in this port's newer-tree talent table,
 			//replacing v3.3.8's `VARIED_CHARGE` at the same slot - has no effect here: its
 			//real mechanic scales the *second weapon's* charge meter (`secondChargeCap()`,
@@ -401,28 +394,31 @@ export const deathSaveRefreshMethods = {
 		//now real for bat/necromancer/guard (`LIMITED_DROP_DECAY`, below) - see `PORT_COVERAGE.md`
 		//for the remaining kinds whose base chance/category still diverges from Java outright.
 		this.rollToDropLoot(creature, cause);
-		//`Mob.die()` (tag `v3.3.8`): a SoulMarked mob that is not itself a Wraith rolls
-		//`0.4 * NECROMANCERS_MINIONS / 3` and, on success, raises a Wraith on its cell with the
-		//`Corruption` buff (a permanent ally) plus a FOV-gated shadow burst and the CURSED cue. Java snapshots
-		//the mark before `super.die()`; the buffs are still intact here. The port has no `Corruption` buff, so
-		//the established wand-of-corruption stand-in applies (`isAlly` + controlled-ally scheduling, buffs
-		//cleared); the roll is drawn at every rank like Java's `&&` chain after the mark test.
-		if (creature.buffs['soulmark'] !== undefined && creature.kind !== 'wraith' && creature.kind !== 'dustWraith'
-			&& Random.float() < 0.4 * this.talentRank('necromancers_minions') / 3) {
-			const wraith = this.spawnWraithAt('wraith', creature.x, creature.y);
-			if (wraith) {
-				wraith.isAlly = true;
-				wraith.allyKind = 'mirror';
-				wraith.buffs = {};
-				wraith.corruptionBuild = 0; //Java gives the Wraith the `Corruption` buff, so it bleeds `HT/100` per turn like a wand conversion
-				wraith.sleeping = false;
-				wraith.seesHero = false;
-				if (this.fov.isVisible(wraith.x, wraith.y)) {
-					spawnTrapSpecks(this.effectLayer, this.effectBursts, wraith.x, wraith.y, 'ooze');
-					runState.audio.cue('cursed', 0.7);
+		if (creature.kind && !creature.isNPC) {
+			//`Mob.die()` (tag `v3.3.8`): a SoulMarked mob that is not itself a Wraith rolls
+			//`0.4 * NECROMANCERS_MINIONS / 3` and, on success, raises a Wraith on its cell with the
+			//`Corruption` buff (a permanent ally) plus a FOV-gated shadow burst and the CURSED cue. Java snapshots
+			//the mark before `super.die()`; the buffs are still intact here. The port has no `Corruption` buff, so
+			//the established wand-of-corruption stand-in applies (`isAlly` + controlled-ally scheduling, buffs
+			//cleared); the roll is drawn at every rank like Java's `&&` chain after the mark test.
+			if (creature.buffs['soulmark'] !== undefined && creature.kind !== 'wraith' && creature.kind !== 'dustWraith'
+				&& Random.float() < 0.4 * this.talentRank('necromancers_minions') / 3) {
+				const wraith = this.spawnWraithAt('wraith', creature.x, creature.y);
+				if (wraith) {
+					wraith.isAlly = true;
+					wraith.allyKind = 'mirror';
+					wraith.buffs = {};
+					wraith.corruptionBuild = 0; //Java gives the Wraith the `Corruption` buff, so it bleeds `HT/100` per turn like a wand conversion
+					wraith.sleeping = false;
+					wraith.seesHero = false;
+					if (this.fov.isVisible(wraith.x, wraith.y)) {
+						spawnTrapSpecks(this.effectLayer, this.effectBursts, wraith.x, wraith.y, 'ooze');
+						runState.audio.cue('cursed', 0.7);
+					}
 				}
 			}
 		}
+
 		//`Mob.die()` (tag `v3.3.8`): an ENEMY-aligned death marks its class seen and counts one encounter in the Bestiary.
 		if (creature.kind && Char.isMob(creature)) recordEncounter(`monster:${creature.kind}`);
 		//Necromancer.die kills its skeleton with it (SpectralNecromancer shares this unchanged)
@@ -565,6 +561,11 @@ export const deathSaveRefreshMethods = {
 				//13th monster-analysis matrix (bosses).
 				for (const minion of this.creatures.filter((c) => c.kind !== undefined && ['yogFist', 'larva', 'ripperDemon', 'eye', 'scorpio'].includes(c.kind))) this.kill(minion);
 			}
+			//`Badges.validateBossKilled`'s tail (Badges.java, tag `v3.3.8`): BOSS_SLAIN_REMAINS
+			//when the run qualified at bones-loot time (`Statistics.qualifiedForBossRemainsBadge`,
+			//set by `placePendingBones` when the previous hero's remains landed on this boss
+			//level) and any of the six RemainsItems is still carried.
+			if (this.qualifiedForBossRemains && REMAINS_IDS.some((id) => this.bag.find(id) !== undefined)) this.awardBadge('boss_slain_remains');
 			if (creature.kind === 'tengu') {
 				//`Tengu.die()` drops a `TengusMask` at his cell (wear it to choose a subclass). Granted
 				//to the bag instead of the floor, like the Dwarf King's crown: a heap on the arena floor
@@ -622,8 +623,8 @@ export const deathSaveRefreshMethods = {
 
 	/** `Mob.rollToDropLoot()` (tag `v3.3.8`): the loot, wealth-ring and Soul Eater rolls of one defeated enemy. Split out of `kill()` so a Wand of
 	 * Corruption conversion (`AllyBuff.affectAndLoot`) can pay out the same loot the enemy would have dropped dying; `kill()` still calls it for every death. */
-	rollToDropLoot(this: DungeonScene, creature: Creature, cause: 'foe' | 'trap' | 'fire' | 'poison' | 'hunger' | 'falling' | 'friendlyMagic' = 'foe'): void {
-		if (creature.kind && !Char.isNPC(creature)) {
+	rollToDropLoot(this: DungeonScene, creature: Creature, _cause: 'foe' | 'trap' | 'fire' | 'poison' | 'hunger' | 'falling' | 'friendlyMagic' = 'foe'): void {
+		if (creature.kind && !creature.isNPC) {
 			//`Goo.die()` and `DM300.die()` (tag v3.3.8) each roll
 			//`Random.chances({0:0, 1:0, 2:6, 3:3, 4:1})`, then drop that many
 			//identified one-unit quest items on random passable neighbours. The port has no
@@ -926,7 +927,7 @@ export const deathSaveRefreshMethods = {
 				this.say(t('port.log.emberdrop'), 'positive');
 				//`Elemental.die()` (tag `v3.3.8`): `questScores[1] += 2000` on an enemy kill -
 				//assigned here, since the player may keep the embers instead of turning them in.
-				if (!Char.isAlly(creature)) addQuestScore(this, 1, 2000);
+				if (!creature.isAlly) addQuestScore(this, 1, 2000);
 			}
 			//a slain thief returns what it stole, plus the gold it drops fleeing-or-dead.
 			//Bandit extends Thief and shares this unchanged - previously excluded here too by
@@ -971,8 +972,14 @@ export const deathSaveRefreshMethods = {
 						&& !this.groundItemAt(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y));
 				if (at) this.spawnGroundItem('food', at.x, at.y, { id: 'gooBlob', quantity: 1, identified: true, sourceClass: 'GooBlob' });
 			}
+			//`Mob.rollToDropLoot()` (tag `v3.3.8`) invokes `Talent.onFoodEaten(hero, 0, null)`
+			//after the loot and wealth rolls when a SoulMarked mob passes its level gate and
+			//`Random.Int(10) < SOUL_EATER rank`. Keep the draw even at rank 0, as Java does.
+			if (creature.buffs['soulmark'] !== undefined
+				&& Random.int(0, 10) < this.talentRank('soul_eater')) {
+				applyMealEatenEffects(this.consumableContext(), 0);
+			}
 		}
-
 	},
 
 	/** `RingOfWealth.tryForBonusDrop()` (tag v3.3.8): decrement the persistent missed-drop
@@ -1226,6 +1233,9 @@ export const deathSaveRefreshMethods = {
 			branch: this.miningBranchActive ? 1 : 0,
 			kind,
 			item,
+			//`Bones.leave()` saves `HERO_CLASS` beside the item (Bones.java, tag `v3.3.8`),
+			//which `Bones.get()` reads back to add the class's `RemainsItem`.
+			heroClass: this.heroClass,
 		});
 	},
 
@@ -1336,14 +1346,14 @@ export const deathSaveRefreshMethods = {
 			//per-char observe flag.
 			//`Talent.SEER_SHOT`: cells under a seer-shot reveal stay creature-visible while
 			//their own timer runs (see `procSeerShot`) - area-limited `mindvision`.
-			this.sprite(creature).visible = Char.isHero(creature) || this.fov.isVisible(creature.x, creature.y)
-				|| (mindVision && !Char.isNPC(creature) && !isStealthyMimic(this, creature)) || this.awareCreatures.has(creature)
+			this.sprite(creature).visible = creature.isHero === true || this.fov.isVisible(creature.x, creature.y)
+				|| (mindVision && !creature.isNPC && !isStealthyMimic(this, creature)) || this.awareCreatures.has(creature)
 				|| this.seerCells.has(this.level.index(creature.x, creature.y))
 				//`DivineSenseTracker` (`Level.updateVisibility()`, tag `v3.3.8`): the same
 				//reveal while the 50-turn tracker runs. Java limits it to `4+4*points`
 				//tiles; this port's `mindvision` channel is already range-unbounded
 				//(stated at its site), so the tracker rides it with no new divergence.
-				|| (!!this.hero.buffs['divineSense'] && !Char.isNPC(creature))
+				|| (!!this.hero.buffs['divineSense'] && !creature.isNPC)
 				//`EyeOfNewt.mindVisionRange()` (`Level.java:1425`): hostile mobs within `2 + level` are sensed through walls.
 				|| eyeOfNewtSenses(this, creature);
 		}
@@ -1398,6 +1408,9 @@ export const deathSaveRefreshMethods = {
 			//what Java's `iconTextDisplay()`/`desc()` show (`(int)HP`, `{0}/{1}`).
 			buffs: [...Object.entries(this.hero.buffs).map(([id, turns]) => ({ id: id as BuffId, turns: id === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0) : turns })),
 				...(this.inscribedPowerZaps > 0 ? [{ id: 'scrollEmpower' as BuffId, turns: this.inscribedPowerZaps }] : []),
+				//`PhysicalEmpower` lives as the scene's own two bonus fields; while hits
+				//remain, show the same identity Java's buff icon does (`icon()`/`left`).
+				...(this.physicalBonusAttacks > 0 ? [{ id: 'physicalEmpower' as BuffId, turns: this.physicalBonusAttacks }] : []),
 				//`ArtifactRecharge` is a scene-owned timer here; expose the same buff identity the HUD uses in Java.
 				...(this.artifactRechargeTurns > 0 ? [{ id: 'artifactRecharge' as BuffId, turns: this.artifactRechargeTurns }] : []),
 				//`LockedFloor` has no `iconTextDisplay()` override: icon only.
@@ -1465,6 +1478,9 @@ export const deathSaveRefreshMethods = {
 		//The armor-ability button carries the charge percent in its label, so it reports a change
 		//on every percent of regen rather than only when it appears or goes.
 		if (this.actionBar.setArmorAbility(this.armorAbilityLabel())) {
+			this.positionInterface(Game.current.width, Game.current.height);
+		}
+		if (this.actionBar.setSniperMark(this.sniperMarkLabel())) {
 			this.positionInterface(Game.current.width, Game.current.height);
 		}
 		if (this.actionBar.setBerserkAvailable(this.subclass() === 'berserker'
@@ -1540,7 +1556,7 @@ export const deathSaveRefreshMethods = {
 		}
 		for (const creature of this.creatures) {
 			const hurt = creature.hp < creature.maxHp && creature.hp > 0;
-			const show = hurt && !Char.isHero(creature) && this.sprite(creature).visible;
+			const show = hurt && !creature.isHero && this.sprite(creature).visible;
 
 			let bar = this.healthBars.get(creature);
 			if (!show) {
@@ -1668,6 +1684,7 @@ export const deathSaveRefreshMethods = {
 			bossUnsealedDepths: [...this.bossUnsealedDepths],
 			tenguFightStarted: this.tenguFightStarted,
 			qualifiedForBossChallenge: this.qualifiedForBossChallenge,
+			qualifiedForBossRemains: this.qualifiedForBossRemains,
 			resurrectPending: this.resurrectPending,
 			interfaceSize: this.interfaceSize,
 			quickslots: this.quickslots.map((slot) => slot ? { ...slot } : null),
@@ -1861,6 +1878,8 @@ export const deathSaveRefreshMethods = {
 				freerunCooldown: this.momentumState.freerunCooldown,
 			},
 			rageState: { ...this.rageState },
+			sniperMark: this.sniperMark ? { ...this.sniperMark } : null,
+			spiritBowAugment: this.spiritBowAugment,
 			rageBarrierState: this.rageBarrier.toJSON(),
 			alchemyEnergy: this.alchemyEnergy,
 			weaponAffix: this.weaponAffix,

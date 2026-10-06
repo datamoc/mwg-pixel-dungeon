@@ -24,7 +24,8 @@ export function verifySubclassPassives(require, check) {
 		BERSERK_LEVEL_RECOVERY_START, COMBO_HIT_WINDOW, comboKillWindow,
 		COMBO_MOVE_THRESHOLDS, warlockMarkThreshold,
 		soulMarkHeal, soulEaterOnEatChance, sniperMarkDuration, sniperMarkBonus,
-		SNIPER_MARK_BASE_DURATION, momentumDecay, MOMENTUM_MAX_STACKS,
+		SNIPER_MARK_BASE_DURATION, sniperSpecialDamage, sniperSpecialDelay,
+		momentumDecay, MOMENTUM_MAX_STACKS,
 		freerunTurns, freerunCooldown,
 		projectileMomentumAccuracy, monkEnergyBaseGain, monkEnergyCap,
 		unencumberedEnergyMultiplier, BATTLEMAGE_STAFF_PARTIAL_CHARGE,
@@ -113,6 +114,40 @@ export function verifySubclassPassives(require, check) {
 		assert.equal(soulEaterOnEatChance(3), 0.3);
 	});
 
+	check('soul-marked hits feed hunger and heal through presentLandedHit (R036-a)', () => {
+		//`Mob.defenseProc()`'s SoulMark branch (`Mob.java:745-763`, tag `v3.3.8`):
+		//`restoration = min(damage, HP + shielding())`, scaled by `0.4*SOUL_SIPHON/3`
+		//for a non-hero attacker; hunger takes `restoration*SOUL_EATER/3` and the hero
+		//heals `ceil(restoration*0.4)` capped at HT with the healing floater.
+		const seams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
+		assert.match(seams, /defender\.buffs\['soulmark'\] !== undefined && !.*isHero.*&& damage > 0/,
+			'the mark gate keys on a landed hit on a marked non-hero defender');
+		assert.match(seams, /soulMarkHeal\(damage, defender\.hp \+ damage, 0,/,
+			'pre-blow restoration is reconstructed as hp + damage (damage already applied, shields drained)');
+		assert.match(seams, /this\.hunger = Math\.max\(0, this\.hunger - mark\.satiety\)/,
+			'the Soul Eater satiety share feeds hunger');
+		assert.match(seams, /if \(mark\.heal > 0 && this\.hero\.hp < this\.hero\.maxHp\) \{[\s\S]*?this\.hero\.hp \+= healed;[\s\S]*?this\.showHeal\(this\.hero, healed\);/,
+			'the heal caps at max HP and shows the healing floater');
+	});
+
+	check("soul-marked deaths raise a Corrupted Wraith ally (R036-b)", () => {
+		//`Mob.die()` (`Mob.java:911-927`, tag `v3.3.8`): the mark is snapshotted
+		//before `super.die()`; a non-Wraith victim rolls `0.4*NECROMANCERS_MINIONS/3`
+		//and on success raises a Wraith with `Corruption` plus the FOV-gated
+		//`ShadowParticle.CURSE` burst and the CURSED cue.
+		const deaths = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
+		assert.match(deaths, /creature\.buffs\['soulmark'\] !== undefined && creature\.kind !== 'wraith' && creature\.kind !== 'dustWraith'[\s\S]*?Random\.float\(\) < 0\.4 \* this\.talentRank\('necromancers_minions'\) \/ 3/,
+			'the marked-death gate excludes Wraiths and rolls 0.4*NECROMANCERS_MINIONS/3');
+		assert.match(deaths, /const wraith = this\.spawnWraithAt\('wraith', creature\.x, creature\.y\)/,
+			'the ally rises on the victim cell');
+		assert.match(deaths, /wraith\.isAlly = true;[\s\S]*?wraith\.buffs = \{\};[\s\S]*?wraith\.sleeping = false;/,
+			'Java Corruption buff rides the wand-conversion ally stand-in, awake with cleared buffs');
+		assert.match(deaths, /spawnTrapSpecks\(this\.effectLayer, this\.effectBursts, wraith\.x, wraith\.y, 'ooze'\)/,
+			'the dark burst stands in for ShadowParticle.CURSE (no shadow film in the backend)');
+		assert.match(deaths, /runState\.audio\.cue\('cursed', 0\.7\)/,
+			'the CURSED cue plays for a visible rise');
+	});
+
 	check("sniper mark lasts 4 + min(2 x ranks, weapon level), bonus a sixth of it", () => {
 		assert.equal(SNIPER_MARK_BASE_DURATION, 4);
 		assert.equal(sniperMarkDuration(0, 5), 4);
@@ -122,6 +157,45 @@ export function verifySubclassPassives(require, check) {
 		assert.ok(Math.abs(sniperMarkBonus(2, 5) - 4 / 6) < 1e-9);
 		//Rank 1 caps the bonus at 2 even for a +9 weapon.
 		assert.equal(sniperMarkDuration(1, 9), 6);
+	});
+
+	check('sniper specials scale (1 + bonus), then 0.667/0.5/distance up to 3x (R051)', () => {
+		//`SpiritBow.damageRoll()`'s `sniperSpecial` branch (`SpiritBow.java:222-243`,
+		//tag `v3.3.8`): `round(damage * (1 + bonus))`, then NONE `round(x * 0.667)`,
+		//SPEED `round(x * 0.5)` (a 3-arrow flurry), DAMAGE `round(x * min(3, 1.2 *
+		//1.125^distance))` on the full path length, with delays 0/1/2.
+		assert.equal(sniperSpecialDamage(10, 0, 'none', 5), 7);
+		assert.equal(sniperSpecialDamage(10, 0, 'speed', 5), 5);
+		assert.equal(sniperSpecialDamage(10, 2 / 3, 'none', 5), 11);
+		assert.equal(sniperSpecialDamage(10, 0, 'damage', 0), 12);
+		assert.equal(sniperSpecialDamage(10, 0, 'damage', 9), 30);
+		assert.equal(sniperSpecialDelay('none'), 0);
+		assert.equal(sniperSpecialDelay('speed'), 1);
+		assert.equal(sniperSpecialDelay('damage'), 2);
+	});
+
+	check("sniper mark applies on pile-thrown hits and fires augment specials (R051)", () => {
+		//`Hero.attackProc()`'s SNIPER case (`Hero.java:1504-1528`) plus the mark's own
+		//clock and `SnipersMark.doAction()` (`SnipersMark.java:110-141`, tag `v3.3.8`).
+		const aiming = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
+		assert.match(aiming, /if \(hit\) this\.applySniperMark\(target, thrownLevel, carried\);/,
+			'a landed pile-thrown hit prolongs the mark with the pile level');
+		assert.match(aiming, /this\.sniperMarkTurn\(\);/,
+			'the mark ticks in the hero buff phase');
+		const mark = readFileSync(new URL('../src/scenes/dungeon/hero/sniperMark.ts', import.meta.url), 'utf8');
+		assert.match(mark, /if \(this\.subclass\(\) !== 'sniper' \|\| !carried\) return;/,
+			'only the Sniper marks, and only with a real pile (no improvised stones)');
+		assert.match(mark, /bonus: sniperMarkBonus\(rank, thrownLevel\),[\s\S]*?turns: sniperMarkDuration\(rank, thrownLevel\),/,
+			'the pile level - not the hero level - scales duration and bonus');
+		assert.match(mark, /const shots = mode === 'speed' \? 3 : 1;/,
+			'the volley fires three arrows');
+		assert.match(mark, /sniperSpecialDamage\(base, bonus, mode, pathDistance\)/,
+			'the special rides the augment damage curve, not the ordinary curve');
+		assert.match(mark, /rollHit\(this\.hero, target, false, false, bowAccFactor\)/,
+			'the DAMAGE special forces the hit through the Infinity gate');
+		const bar = readFileSync(new URL('../src/ui/toolbar.ts', import.meta.url), 'utf8');
+		assert.match(bar, /setSniperMark\(label: string \| null\): boolean/,
+			'the action-indicator button shows the augment action name while live');
 	});
 
 	check('momentum decays by thirds, freerun spends 2 turns per stack', () => {

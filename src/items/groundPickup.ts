@@ -207,6 +207,19 @@ export function pickupGroundItem(context: GroundPickupContext): void {
 	// gate themselves and report back through pickupEquipment; every other stack is known
 	// here and gates before sound and ground removal. A failed collect is silent in Java -
 	// no sound, the heap stays, no turn is spent.
+	//`DisarmingTrap` hero half (`DisarmingTrap.java:125-131`, tag `v3.3.8`): Java drops the
+	//wielded weapon itself and the hero picks that same item back up. The port's ordinary
+	//`weapon` heaps resolve through the +1-level `pickupWeapon` stand-in, so the marked
+	//disarmed drop bypasses it and collects to the bag untouched - re-wielded through the
+	//ordinary bag `equipWeapon` tap, which restores the payload's own level/tier/affix.
+	if (item.kind === 'weapon' && item.item?.id === 'weaponReward'
+		&& (item.item as typeof item.item & { disarmedWeapon?: boolean }).disarmedWeapon === true) {
+		const incoming = incomingPickupStack(context, item, 'weaponReward');
+		if (incoming !== null && !context.bagFitsPickup(incoming)) return;
+		context.playSound(item.kind);
+		context.removeGround();
+		return pickupPayload(context, item.item);
+	}
 	if (item.kind === 'armor') return pickupEquipment(context, item.kind, () => context.pickupArmor());
 	if (item.kind === 'weapon') return pickupEquipment(context, item.kind, () => context.pickupWeapon());
 	if (item.kind === 'wand') return pickupEquipment(context, item.kind, () => context.pickupWand());

@@ -149,6 +149,32 @@ export function sniperMarkBonus(sharedUpgradesRank: number, weaponLevel: number)
 /** `SnipersMark.DURATION` without the talent. */
 export const SNIPER_MARK_BASE_DURATION = 4;
 
+/** The Sniper's bow-augment modes for a `SnipersMark` special (`SpiritBow.java`, tag `v3.3.8`). */
+export type SniperBowMode = 'none' | 'speed' | 'damage';
+
+/**
+ * `SpiritBow.damageRoll()`'s `sniperSpecial` branch (`SpiritBow.java:222-243`, tag
+ * `v3.3.8`): `round(damage * (1 + bonus))`, then NONE `round(x * 0.667)`, SPEED
+ * `round(x * 0.5)` (fired as a 3-arrow flurry by the caller), DAMAGE
+ * `round(x * min(3, 1.2 * 1.125^distance))` with `distance` the full path length
+ * (the ordinary shot's curve uses `distance - 1`). Float32 arithmetic like Java.
+ */
+export function sniperSpecialDamage(damage: number, bonus: number, mode: SniperBowMode, distance: number): number {
+	const boosted = Math.fround(damage * Math.fround(1 + bonus));
+	if (mode === 'damage') {
+		return Math.round(Math.fround(boosted * Math.fround(Math.min(3, Math.fround(1.2 * Math.pow(1.125, distance))))));
+	}
+	if (mode === 'speed') return Math.round(Math.fround(boosted * 0.5));
+	return Math.round(Math.fround(boosted * 0.667));
+}
+
+/** `SpiritBow.baseDelay()`'s `sniperSpecial` branch (`SpiritBow.java:247-258`, tag `v3.3.8`): 0/1/2 turns. */
+export function sniperSpecialDelay(mode: SniperBowMode): number {
+	if (mode === 'damage') return 2;
+	if (mode === 'speed') return 1;
+	return 0;
+}
+
 /**
  * `Momentum.act()`'s idle branch:
  * `stacks = gate(0, stacks - 1, round(stacks x 0.667))`.

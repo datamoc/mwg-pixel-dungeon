@@ -1,10 +1,11 @@
 import type { DungeonScene } from '../dungeonScene';
 import { Char } from '../../simulation/charState';
 import { examineCell } from '../../ui/cellObjects';
-import { Camera, Input, Projectile, Random, Roguelike, TintedSprite, Window, WindowStack } from 'mwg';
+import {   Projectile, Random, Roguelike, TintedSprite, } from 'mwg';
 import { dispatchHeroAction } from '../../adapters/heroActions';
-import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, type MissileFlightArt } from '../../items/missiles';
-import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, isBagId, ownsBag } from '../../items/bags';
+import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, missileMasteryKey, missileStrengthRequirement, type MissileFlightArt } from '../../items/missiles';
+import { isMastered } from '../../items/mastery';
+import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, isBagId } from '../../items/bags';
 import { MOVES } from '../../simulation/heroActions';
 import { dustSpawnerCap, dustSpawnerStep } from '../../simulation/wraith';
 import { runHeroTurn } from '../../adapters/gameSimulation';
@@ -12,14 +13,14 @@ import { usePreparationBlink, type PreparationBlinkContext } from '../../simulat
 import { confirmDisintegrationWand, useDisintegrationWand, wandChargesPerCast, wandDamageRange, wandTargetRange, type DisintegrationWandScene, type WandType } from '../../items/wands';
 import { ringElementsMultiplier, ringEnergyMultiplier, ringSharpshootingBonus } from '../../items/ringModifiers';
 import { weaponHitDisqualifiesDwarfKingChallenge } from '../../simulation/bossChallenge';
-import { has, t } from '../../i18n/index';
-import { onZoomChanged, screenShake, setZoomOffset, zoomForOffset, zoomOffset } from '../../settings';
+import {  t } from '../../i18n/index';
+import {  screenShake, setZoomOffset, zoomForOffset, zoomOffset } from '../../settings';
 import { EMPOWERING_SCROLLS_BONUS, arcaneVisionDuration, canImproviseProjectile, ironStomachReduction, lightReadingWandMult, preservationChance, soulMarkDuration, soulMarkProcThreshold } from '../../talentEffects';
 import { directTomeCharge, findHolyTome } from '../../items/holyTome';
 import { talismanArtifactProcPlan } from '../../items/talisman';
 import { tomeChargeCap, tomeTickRate } from '../../simulation/clericSpells';
 import { advanceToolkitWarmup } from '../../simulation/toolkitWarmup';
-import { advanceWellFed, HUNGRY, STARVING } from '../../simulation/hunger';
+import { advanceWellFed,  STARVING } from '../../simulation/hunger';
 import { passiveIdOnThrownUse, passiveIdOnWandUse } from './passiveId';
 import { addLockedFloorTime, lockedFloorBossTime, regenOn, removeLockedFloorTime } from '../../simulation/regeneration';
 import { runNaturalRegeneration } from '../../adapters/gameSimulation';
@@ -34,9 +35,8 @@ import { absorbEarthrootArmor, tickSungrassHealth } from '../../simulation/plant
 import { tickAquaHealing } from '../../simulation/aquaHealing';
 import { rechargeSpareWand } from '../../simulation/spareWands';
 import { spendTimeBubbleTurn } from '../../simulation/timeBubble';
-import { getCurse } from '../../items/itemCurses';
 import { MWL_MISSILE_BY_CLASS, MWL_TURN_CLOCK, mwlItemEffectValue } from '../../mwlContent';
-import { applyCapeOfThornsProc, spellbookChargeCap } from '../../items/artifactActions';
+import {  spellbookChargeCap } from '../../items/artifactActions';
 import { applyTalismanPerTurnCharge } from '../../items/talisman';
 import { cloakChargeCap, cloakGainExp, cloakTurnsToCharge } from '../../items/cloak';
 import { applyRoseRecharge } from '../../items/rose';
@@ -674,7 +674,12 @@ export const turnLoopAimingMethods = {
 				this.talentRank('point_blank'),
 			) * this.projectileMomentumAccFactor();
 			const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: thrownDamage,
-				damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, thrownAccFactor);
+				strReq: missileStrengthRequirement(thrownSourceClass, thrownLevel, isMastered(this, carried
+					? (this.ammoSetId ? missileMasteryKey(this.ammoSetId) : undefined)
+					: (improvisedStack as typeof improvisedStack & { missileSet?: string } | undefined)?.missileSet
+						? missileMasteryKey((improvisedStack as typeof improvisedStack & { missileSet: string }).missileSet)
+						: improvisedStack?.instanceId)),
+				damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, thrownAccFactor, 1, thrownSourceClass);
 			//`Crossbow.ChargedShot`: the forced hit above is the "always hits" half; the dart
 			//also applies on-hit effects to enemies in a 5x5 area around the target (tipped
 			//darts last longer than that area's ordinary coverage - see `TippedDart`).
@@ -693,6 +698,9 @@ export const turnLoopAimingMethods = {
 			if (hit) this.applyNaturesPowerOnHit(target);
 			//`Weapon.proc()` runs on a hit, before the durability bookkeeping below.
 			if (hit) this.applyMissileClassProc(target);
+			//`Hero.attackProc()`'s SNIPER case (`Hero.java:1504-1528`, tag `v3.3.8`): a
+			//landed pile-thrown hit marks a living non-self victim (R051).
+			if (hit) this.applySniperMark(target, thrownLevel, carried);
 			//`MissileWeapon.proc()`'s ID half (tag `v3.3.8`): a landed throw spends a use from its class's counters - a miss never runs
 			//`proc` (`rangedMiss` just drops the missile), so this sits on the hit branch, keyed on the thrown class.
 			if (hit) passiveIdOnThrownUse(this, thrownSourceClass);
@@ -795,9 +803,7 @@ export const turnLoopAimingMethods = {
 		} else {
 			//SpiritBow.damageRoll scales the base by distance (min(3, 1.2 * 1.125^(distance-1)))
 			//before armor; `MissileWeapon.accuracyFactor()` covers the bow too (`SpiritBow`
-			//inherits it: adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`, and the sniperSpecial
-			//+ DAMAGE-augment infinite clause has no bow-augment system here so the plain factor
-			//always applies). Point Blank is accuracy-only in Java: the `1 + 0.2*rank` damage
+			//inherits it: adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`). Point Blank is accuracy-only in Java: the `1 + 0.2*rank` damage
 			//bonus this branch used to add at close range never existed (one Java site: `adjacentAccFactor`).
 			//`SpiritBow.speedMultiplier()` while Nature's Power is up (tag `v3.3.8`): the bow
 			//gains `(8 + GROWING_POWER)/24` speed additively, stashed as this shot's turn-cost
@@ -2139,6 +2145,7 @@ export const turnLoopAimingMethods = {
 				//into the end of the hero's own buff phase, alongside the other actor-time adapters.
 				this.rageTurn();
 				this.momentumTurn();
+				this.sniperMarkTurn();
 				}
 				return false;
 			},

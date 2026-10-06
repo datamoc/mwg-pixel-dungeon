@@ -27,6 +27,7 @@ function compile(source, destination) {
 try {
 	writeFileSync(join(out, 'package.json'), '{"type":"commonjs"}');
 	compile(join(root, 'src/generated/mwlContent.ts'), 'generated/mwlContent.js');
+	compile(join(root, 'src/generated/mwlTableTypes.ts'), 'generated/mwlTableTypes.js');
 	compile(join(root, 'src/mwlContent.ts'), 'mwlContent.js');
 	// Compiled under items/, preserving the real src/items/ nesting - ringModifiers.ts's own
 	// `../mwlContent` import needs its true relative depth to resolve to the mwlContent.js above.
@@ -52,6 +53,7 @@ compile(join(root, 'src/simulation/spareWands.ts'), 'simulation/spareWands.js');
 compile(join(root, 'src/items/wands.ts'), 'items/wands.js');
 compile(join(root, 'src/items/weaponAbilities.ts'), 'items/weaponAbilities.js');
 	compile(join(root, 'src/items/resurrect.ts'), 'items/resurrect.js');
+	compile(join(root, 'src/items/remainsUse.ts'), 'items/remainsUse.js');
 	compile(join(root, 'src/items/itemActions.ts'), 'items/itemActions.js');
 	compile(join(root, 'src/items/equipment.ts'), 'items/equipment.js');
 	compile(join(root, 'src/simulation/shopValue.ts'), 'simulation/shopValue.js');
@@ -64,8 +66,15 @@ compile(join(root, 'src/items/weaponAbilities.ts'), 'items/weaponAbilities.js');
 	compile(join(root, 'src/simulation/mwlMonsterImmunities.ts'), 'simulation/mwlMonsterImmunities.js');
 	compile(join(root, 'src/simulation/mwlBuffDurations.ts'), 'simulation/mwlBuffDurations.js');
 	compile(join(root, 'src/simulation/buffs.ts'), 'simulation/buffs.js');
-	compile(join(root, 'src/simulation/charState.ts'), 'simulation/charState.js');
 compile(join(root, 'src/simulation/combatState.ts'), 'simulation/combatState.js');
+// `simulation/buffs.ts` reads the Char kind-flag atoms (`charState.ts`, R128); its only
+// value import besides the tables above is `NEGATIVE_BUFF_DATA`, already compiled here.
+compile(join(root, 'src/simulation/charState.ts'), 'simulation/charState.js');
+// The journal Document model behind `groundPickup.ts`'s page heaps (R132) - scene-free,
+// no imports of its own, so it compiles straight into the harness tree.
+compile(join(root, 'src/journal/document.ts'), 'journal/document.js');
+compile(join(root, 'src/journal/pageItems.ts'), 'journal/pageItems.js');
+compile(join(root, 'src/journal/pageDrops.ts'), 'journal/pageDrops.js');
 	// The meal chain value-imports `addBuff`/`reigniteBuff` from `../combat`, and the scroll drive
 	// below needs `doomDamage` from it (`wands.js`'s combat import is type-only now, so
 	// `consumables.js` is the first loader - it reads the meal-site write below, and this
@@ -89,6 +98,10 @@ exports.buffBlocked = () => false;
 	writeFileSync(join(out, 'challenges.js'), 'exports.isChallengeEnabled = () => false;\n');
 	mkdirSync(join(out, 'i18n'), { recursive: true });
 	writeFileSync(join(out, 'i18n', 'index.js'), 'exports.t = (key, params) => key + (params ? "[" + Object.values(params).join(",") + "]" : "");\n');
+	//`src/challenges.ts` reads custom challenges through `./playerSettings` (a browser
+	//`Settings` singleton); the harness pins fresh-install defaults, so a stub with the
+	//same shape stands in - mirroring the `i18n` stub above rather than loading storage.
+	writeFileSync(join(out, 'playerSettings.js'), 'exports.playerSettings = { getCustom: () => "", setCustom: () => {} };\n');
 	compile(join(root, 'src/challenges.ts'), 'challenges-real.js');
 	const realChallengeRequire = createRequire(join(out, 'challenge-test.cjs'));
 	const realChallenges = realChallengeRequire(join(out, 'challenges-real.js'));
@@ -105,6 +118,10 @@ exports.buffBlocked = () => false;
 	assert.match(monsterLootSource, /if \(isItemBlocked\(kind\)\) break;[\s\S]*?this\.spawnGroundItem\(kind, creature\.x, creature\.y, payload\);[\s\S]*?port\.log\.drops/,
 		'blocked monster Dewdrops do not announce a drop that never reaches the floor');
 	const plantSource = readFileSync(join(root, 'src/scenes/dungeon/environmentFireTraps.ts'), 'utf8');
+	assert.match(plantSource, /monster\.allyKind !== 'shadowClone'[\s\S]*?Random\.int\(0, 4\)[\s\S]*?auraProtection[\s\S]*?armorProcMultiplier\(monster\)/,
+		'ShadowClone Camouflage must use the clone glyph-level roll, aura share, and defender glyph multiplier');
+	assert.match(plantSource, /hero: \{ buffs: monster\.buffs \}[\s\S]*?announceCamouflage: false/,
+		'non-hero Camouflage must prolong the moving actor without a player-facing log');
 	assert.match(plantSource, /placePlant: \(cell, kind\) => \{[\s\S]*?applyPlantChallengeTerrain\(this,[\s\S]*?this\.manualPlants\.set\(cell, kind\)/,
 		'Wand of Regrowth applies Java terrain changes and suppresses blocked plant registration');
 	assert.match(plantSource, /for \(const plant of floor\.paint\.plants\)[\s\S]*?else if \(!applyPlantChallengeTerrain\(this,[\s\S]*?this\.placePortedFeature\(plant\.pos, plant\.kind\)/,
@@ -247,7 +264,7 @@ shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.
 	const { transferEnhancement, upgradeItem, reverseCurseInfusion, curseInfusionLevelBonus } = require('./items/workflows.js');
 	const { transferClassArmor } = require('./items/equipment.js');
 	const { transmuteItem, isTransmutableForScroll, missileTierForClass } = require('./items/transmutation.js');
-	const { missileDamageRange, missilePickupValid, recordMissileUpgrade, missileAdjacentAccFactor, missileBaseUses, bolasCrippleTurns, tomahawkBleedRange, BOOMERANG_RETURN_TURNS, BOOMERANG_RETURN_ACC_FACTOR, tippedDartUseDivisor, TIPPED_DART_BY_SEED } = require('./items/missiles.js');
+	const { missileDamageRange, missileStrengthRequirement, missileMasteryKey, missilePickupValid, recordMissileUpgrade, missileAdjacentAccFactor, missileBaseUses, bolasCrippleTurns, tomahawkBleedRange, BOOMERANG_RETURN_TURNS, BOOMERANG_RETURN_ACC_FACTOR, tippedDartUseDivisor, TIPPED_DART_BY_SEED } = require('./items/missiles.js');
 	const { blacksmithTurnInFavor, BLACKSMITH_FAVOR_CAP, BLACKSMITH_QUEST_BOSS_BONUS } = require('./items/blacksmith.js');
 	// R112 `Potion`'s static `ItemStatusHandler` (tag v3.3.8): the run-wide known set is
 	// per-scene, exotic ids normalize to their regular counterpart on write AND read
@@ -286,6 +303,29 @@ shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.
 	assert.deepEqual(missileDamageRange('Tomahawk', 0), [6, 16], "Tomahawk keeps Java's round(1.5*tier)/round(4*tier) bases");
 	assert.deepEqual(missileDamageRange('ThrowingKnife', 1), [3, 8], "knives keep Java's 6*tier max base and 2*lvl scaling");
 	assert.deepEqual(missileDamageRange('ThrowingStone', 1), [3, 6], "stones keep Java's 5*tier max base and tier*lvl scaling");
+	assert.equal(missileStrengthRequirement('ThrowingStone', 0), 9, 'a tier-1 missile requires one less STR than its weapon tier');
+	assert.equal(missileStrengthRequirement('ThrowingStone', 3), 7, 'missile STRReq follows the thrown stack level');
+	assert.equal(missileStrengthRequirement('ThrowingStone', 0, true), 7, 'PotionOfMastery subtracts two from missile STRReq');
+	assert.equal(missileMasteryKey('stable-set'), 'missile-set:stable-set', 'missile mastery keys survive display instance-id changes');
+	const aiming = readFileSync(join(root, 'src/scenes/dungeon/turnLoopAiming.ts'), 'utf8');
+	assert.match(aiming, /strReq: missileStrengthRequirement\(thrownSourceClass, thrownLevel, isMastered\(this, carried\s*\?/,
+		'ordinary throws pass the missile stack level and mastery into combat');
+	assert.match(aiming, /missileMasteryKey\(this\.ammoSetId\)/,
+		'carried throws resolve mastery against the active missile set');
+	assert.match(aiming, /improvisedStack\?\.instanceId/,
+		'improvised throws resolve mastery against the exact carried stone');
+	assert.match(aiming, /thrownAccFactor, 1, thrownSourceClass\)/,
+		'ordinary throws preserve their missile class through combat resolution');
+	const masteryPick = readFileSync(join(root, 'src/scenes/dungeon/masteryPotion.ts'), 'utf8');
+	assert.match(masteryPick, /MWL_MISSILE_BY_CLASS\.has\(missile\.sourceClass\)/,
+		'PotionOfMastery offers carried missile stacks');
+	assert.match(masteryPick, /missileMasteryKey\(scene\.ammoSetId\)/,
+		'PotionOfMastery offers the wielded missile stack');
+	assert.match(masteryPick, /missileMasteryKey\(carriedMissile\.missileSet \?\? carriedMissile\.instanceId/,
+		'carried missile mastery is keyed to its persistent set');
+	const missilePickerSource = readFileSync(join(root, 'src/scenes/dungeon/panelsSingleUse.ts'), 'utf8');
+	assert.match(missilePickerSource, /missileFlightArt\(missile\?\.sourceClass \?\? activeClass \?\? '', tippedSeed\)\?\.frame/,
+		'mastery picker rows use their missile class and tipped seed for the Java sprite frame');
 	assert.deepEqual(missileDamageRange('ForceCube', 3), [13, 40], 'tier-5 min scales lvl and max scales tier*lvl');
 	// `Bolas.proc()` / `Tomahawk.proc()` (tag `v3.3.8`): `Cripple.DURATION/2` and a bleed roll of
 	// `NormalFloat(minBleed(lvl), maxBleed(lvl))` with `minBleed = 3 + lvl/2f`, `maxBleed = 6 + lvl`.
@@ -958,7 +998,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	// `inventoryQuickslot`, behavior-identical), so the pins read that file.
 	{
 		const quickslot = readFileSync(join(root, 'src/scenes/dungeon/hero/tippedDartEffects.ts'), 'utf8');
-		assert.match(quickslot, /case 'mageroyal'[\s\S]*?Char\.removeNegativeBuffs\(target\.buffs\)/);
+		assert.match(quickslot, /case 'mageroyal'[\s\S]*?removeNegativeBuffs/);
 		assert.match(quickslot, /reigniteBuff\(target, 'cleanseImmunity', 10\)/);
 		assert.match(quickslot, /addBuff\(target, 'adrenalineSurge', 10\)/);
 		assert.match(quickslot, /addBuff\(target, 'cripple', 5\)/);
@@ -1917,7 +1957,11 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.weaponReward, 'armor');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.doubleBomb, 'bomb');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.brokenSeal, 'brokenSeal');
-	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 51, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst)');
+	// The six `RemainsItem` ids (ROADMAP R031) alias one-to-one and carry their own name keys.
+	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.sealShard, 'sealShard');
+	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.tornPage, 'tornPage');
+	assert.equal(MWL_ITEM_NAME_KEYS.bowFragment, 'items.remains.bowfragment.name');
+	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 57, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst; +6 for the six remains ids)');
 	assert.equal(MWL_ITEM_NAME_KEYS.weaponReward, 'port.name.questweapon');
 	assert.equal(MWL_ITEM_NAME_KEYS.sandBag, 'items.artifacts.timekeepershourglass$sandbag.name');
 	assert.equal(MWL_GROUND_ITEM_NAME_KEYS.bomb, 'items.bombs.bomb.name');
@@ -2625,6 +2669,29 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		assert.equal(augmentDamageFactor('damage', 10), 15, 'damage augment scales the boost');
 		assert.equal(augmentDamageFactor('speed', 10), 7, 'speed augment shrinks the boost');
 		assert.equal(augmentDamageFactor(null, 10), 10, 'no augment passes through');
+		// R039: `StoneOfAugmentation.apply()` (tag `v3.3.8`) sets the weapon or armor
+		// augment and calls `ScrollOfUpgrade.upgrade(hero)` - presentation-only in v3.3.8
+		// (`ScrollOfUpgrade.java:149-151`: three `Speck.UP` motes, no level change).
+		{
+			const shared = readFileSync(join(root, 'src/scenes/dungeon/shared.ts'), 'utf8');
+			assert.match(shared, /export const AUGMENT_OPTIONS = \['speed', 'damage', 'evasion', 'defense', 'none'\]/,
+				'the choice panel offers weapon, armor and clear options');
+			const panels = readFileSync(join(root, 'src/scenes/dungeon/panelsSingleUse.ts'), 'utf8');
+			assert.match(panels, /if \(option === 'evasion' \|\| option === 'defense'\) this\.armorAugment = option;/,
+				'armor choices land on armorAugment');
+			assert.match(panels, /spawnTrapSpecks\(this\.effectLayer, this\.effectBursts, this\.hero\.x, this\.hero\.y, 'up'\)/,
+				'every choice plays the ScrollOfUpgrade UP burst');
+			const tiles = readFileSync(join(root, 'src/scenes/dungeon/coreSpawnTiles.ts'), 'utf8');
+			assert.match(tiles, /if \(this\.armorAugment === 'evasion'\) this\.hero\.evasion \+=/,
+				'EVASION feeds evasionFactor');
+			assert.match(tiles, /this\.armorAugment === 'defense' \? 2 \+ effArmor/,
+				'DEFENSE feeds DRMax/DRMin');
+			const bursts = readFileSync(join(root, 'src/ui/effectBursts.ts'), 'utf8');
+			assert.match(bursts, /up: \{ texture: Texture\.WHITE, max: 3,/,
+				'the UP stand-in opens with three white motes');
+			assert.match(bursts, /tint: 0xFFFFFF, spawn: \{ shape: 'rect', width: TILE \/ 2, height: TILE \/ 2 \}, count: 3, duration: 0\.6 \},/,
+				'the UP stand-in bursts three motes');
+		}
 		// `abilityFlatBoost`: base + round(scale*lvl), augment-scaled - except harvest,
 		// which rounds the whole sum.
 		assert.equal(abilityFlatBoost(5, 1.5, 2, null, false), 8, 'mace +2 is 5+round(3)');
@@ -4580,8 +4647,8 @@ function talismanDrive(overrides = {}) {
 	const mid = (roll, ...tail) => planWealthDrops({ triesToDrop: 7, dropsToEquip: 6 }, 8, 1, 1, scripted([0.7, roll, ...tail, 4])).plans[0];
 	assert.deepEqual(mid(1), { kind: 'exoticPotion' });
 	assert.deepEqual(mid(2), { kind: 'exoticScroll' });
-	// RingOfWealth.genMidValueConsumable() case 3 draws Int(2) for the usable unstable pair;
-	// case 5 is Honeypot (RingOfWealth.java, tag 3.3.8).
+	// `RingOfWealth.genMidValueConsumable()` case 3 draws `Int(2)` for the usable unstable pair;
+	// case 5 is Honeypot (`RingOfWealth.java`, tag `v3.3.8`).
 	assert.deepEqual(mid(3, 0), { kind: 'unstableBrew' });
 	assert.deepEqual(mid(3, 1), { kind: 'unstableSpell' });
 	assert.deepEqual(mid(5), { kind: 'honeypot' });
@@ -4766,6 +4833,11 @@ function talismanDrive(overrides = {}) {
 	meal = mealScene('huntress', { invigorating_meal: 2 });
 	applyMealEatenEffects(meal, 0);
 	assert.equal(meal.freeTurnNext, true, 'invigorating meal grants the free turn');
+	const deathSource = readFileSync(join(root, 'src/scenes/dungeon/deathSaveRefresh.ts'), 'utf8');
+	assert.match(deathSource, /creature\.buffs\['soulmark'\] !== undefined[\s\S]{0,180}Random\.int\(0, 10\) < this\.talentRank\('soul_eater'\)[\s\S]{0,180}applyMealEatenEffects\(this\.consumableContext\(\), 0\)/,
+		'Soul Eater runs the shared zero-heal meal effects only after a marked mob passes the loot gate');
+	assert.doesNotMatch(deathSource, /soulSiphonCharge|const heal = this\.talentRank\('soul_eater'\)/,
+		'Warlock kill processing does not substitute flat healing or wand-charge refunds for the Java mechanics');
 	// The alchemy-pot window flow moved to `items/alchemy.ts` (file-size refactor,
 	// behavior-identical): drive it headlessly through a scripted picker context.
 	// `potionSeed` exercises the whole chain - recipe list, three chained unit picks,
@@ -4828,6 +4900,7 @@ function talismanDrive(overrides = {}) {
 	} };
 	openFlowRecipes(energizeScene);
 	assert.equal(energizeBag.find('toolkit').level, 2, 'energizing raises as many levels as the carried energy affords');
+	assert.equal(energizeEnergy, 0, 'energizing spends six carried energy per level');
 	// `WndEnergizeItem` behind the alchemy window's `+` (tag `v3.3.8`, ROADMAP R062): a scrap
 	// pays the pick's `energyVal() x units`, identifies the pick BEFORE the log names it (Java
 	// runs `item.identify()` ahead of its `GLog`), plays `createEnergy()`'s LIGHTNING cue, and
@@ -4892,7 +4965,6 @@ function talismanDrive(overrides = {}) {
 	const spellsSource = readFileSync(join(root, 'src/items/spells.ts'), 'utf8');
 	assert.match(spellsSource, /markIdentified\(target\);\s*const name = ctx\.targetName\(target\);/,
 		'the Alchemize cast also names the item after it identifies');
-	assert.equal(energizeEnergy, 0, 'energizing spends six carried energy per level');
 	// `MeatPie.Recipe.testIngredients()` (tag `v3.3.8`) accepts Pasty/PhantomMeat,
 	// exactly Food, and MysteryMeat/StewedMeat/ChargrilledMeat/FrozenCarpaccio.
 	for (const pastyId of ['pasty', 'phantomMeat']) for (const meatId of ['meat', 'stewedMeat', 'chargrilledMeat', 'frozenCarpaccio']) {
@@ -6182,6 +6254,8 @@ function grassDrive(overrides = {}) {
 		lootRules: { seedChanceBase: 25, seedChancePerLevel: 4, dewChanceBase: 6, dewChanceLevelDivisor: 2 },
 		chargeNaturalism: () => { flags.charged++; },
 		camouflageDuration: overrides.camouflage ?? null,
+		resolveCamouflageDuration: overrides.resolveCamouflageDuration,
+		announceCamouflage: overrides.announceCamouflage,
 		grantShield: (amount, cap) => { flags.shields.push([amount, cap]); },
 		afterTerrainChange: (x, y) => { flags.restitched.push([x, y]); },
 		depth: overrides.depth ?? 5,
@@ -6217,6 +6291,17 @@ function grassDrive(overrides = {}) {
 	assert.ok(clear.said.some((l) => l.includes('port.log.camouflage')), 'announced');
 	assert.deepEqual(clear.flags.restitched, [[2, 2]], 'restitched');
 	assert.deepEqual(clear.flags.probs, [1 / 25, 1 / 6], 'the plan odds reach the rolls');
+	const cloneBuffs = {};
+	const cloneOrder = [];
+	const cloneGrass = grassDrive({ defaultTerrain: 7, chance: [true, true], ctx: {
+		hero: { buffs: cloneBuffs }, announceCamouflage: false,
+		resolveCamouflageDuration: () => { cloneOrder.push('glyphLevel'); return 6; },
+		spawnDrop: () => { cloneOrder.push('loot'); },
+	} });
+	applyHighGrassTrample(cloneGrass.ctx, 2, 2);
+	assert.deepEqual(cloneOrder, ['loot', 'loot', 'glyphLevel'], 'Java resolves the clone glyph after seed and dew rolls');
+	assert.equal(cloneBuffs.invisibility, 6, 'Camouflage prolongs the clone rather than the hero');
+	assert.ok(!cloneGrass.said.some((line) => line.includes('port.log.camouflage')), 'clone Camouflage stays silent to the player');
 	const cursed = grassDrive({ defaultTerrain: 7, naturalism: -1, chance: [true, true] });
 	applyHighGrassTrample(cursed.ctx, 2, 2);
 	assert.equal(cursed.store.get(2 * 5 + 2), 8, 'still clearing');

@@ -139,6 +139,17 @@ export interface RemoteAuraCell {
 	y: number;
 }
 
+/** The necromancer/spectral summoning telegraph (`Necromancer.Hunting.act()` / `sprite.zap(summoningPos)`, tag `v3.3.8`): while `necroSummoning` holds, the stored cell pours `Speck.RATTLE` at the zap's own 0.2 beat until the summon lands. The scene supplies hero-FOV visibility (the port FOV-gates every speck seam; Java's fog dims these instead). */
+export function necroSummonCells(summoning: boolean, pos: { x: number; y: number } | undefined, isVisible: (x: number, y: number) => boolean): RemoteAuraCell[] {
+	if (!summoning || !pos || !isVisible(pos.x, pos.y)) return [];
+	return [{ x: pos.x, y: pos.y }];
+}
+
+/** The summoning pour reuses the telegraph burst's own look (`Speck.RATTLE`, bone tint 0xE8E4D0, 0.6s life, 14-30 px/s settling at +90) at the zap's 0.2 beat. */
+export function necroSummonPourSpec(): PourAuraSpec {
+	return { rate: 1 / 0.2, tint: 0xE8E4D0, life: 0.6, speedMin: 14, speedMax: 30, size: 3, shrink: false, gravity: 90, spread: 0.94, fade: 'linear' };
+}
+
 /** The warn-ring pour reuses the bloodied-spray `GooParticle` spec: Java arms the very same `GooParticle.FACTORY` at the same 0.04 interval on every warn cell, so the remote emitters and the spray are one spec. */
 export function gooWarnPourSpec(): PourAuraSpec {
 	return goo(1 / 0.04);
@@ -220,9 +231,10 @@ export function pourAurasFor(creature: PourAuraCreature): PourAuraSpec[] {
 	if (creature.allyKind === 'lotus') return [lotusLeafPourSpec()];
 	//`GolemSprite` pours `ElmoParticle` at 0.05 from its `teleParticles` emitter while `teleporting` - the emitter follows the sprite, so a creature-following aura is exact.
 	if (creature.kind === 'golem' && creature.teleporting === true) return [elmo(1 / 0.05)];
-	//No representable trigger, so silence rather than a wrong aura: the necromancer/spectral
-	//summonings pour at remote cells off the unported `summoningPos` state
-	//(the golem's mid-teleport pour is handled above, gated on `teleporting`);
+	//The golem's mid-teleport pour is handled above, gated on `teleporting`;
 	//PhantomPiranha's own light sparkle is handled above.
+	//The necromancer/spectral summoning pour rides `necroSummonCells` below (remote
+	//cells, like the Goo warn ring), not the creature-following table: the cell is
+	//the stored `summoningPos`, which only exists while `necroSummoning` holds.
 	return [];
 }

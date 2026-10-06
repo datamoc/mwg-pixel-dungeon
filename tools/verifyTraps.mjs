@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readSceneSource } from './sceneSource.mjs';
 
 /**
@@ -74,5 +75,34 @@ export function verifyTraps(require, check) {
 			'ordinary heap contents fall while shop and special chest heaps remain');
 		assert.match(source, /if \(!heroFalls \|\| this\.hero\.buffs\['levitation'\]\) return false;[\s\S]*?this\.pitfallDrop\(\)/,
 			'the hero falls last, after all affected cells are processed');
+		});
+check("DisarmingTrap drops the hero's non-cursed weapon 10-20 steps away (R127)", () => {
+		//`DisarmingTrap.activate()`'s hero half (`DisarmingTrap.java:101-141`, tag
+		//`v3.3.8`): a standing non-cursed wielded weapon is taken and dropped on a
+		//respawn cell 10-20 path steps from the trap (50 tries, else nothing), marked
+		//seen with the 3x3 mapped, the `disarm` line, the TELEPORT cue and four light
+		//motes. The heap and Statue halves live in the same dispatch.
+		const traps = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8');
+		assert.match(traps, /scene\.hero\.x === x && scene\.hero\.y === y && !scene\.weaponCursed && scene\.hero\.buffs\['levitation'\] === undefined/,
+			'the hero half needs the hero on the cell, an uncursed weapon and no flight');
+		assert.match(traps, /disarmedWeapon: true,/,
+			'the payload carries the exact-carry marker');
+		assert.match(traps, /scene\.spawnGroundItem\('weapon', destination\.x, destination\.y, payload as never\)/,
+			'the heap spawns as kind weapon, bypassing the weaponReward-to-armor alias');
+		const pickup = readFileSync(new URL('../src/items/groundPickup.ts', import.meta.url), 'utf8');
+		assert.match(pickup, /item\.kind === 'weapon' && item\.item\?\.id === 'weaponReward'[\s\S]*?disarmedWeapon[\s\S]*?=== true\) \{[\s\S]*?return pickupPayload\(context, item\.item\);/,
+			'the marked drop collects to the bag untouched instead of the +1 stand-in');
+		assert.match(traps, /for \(let tries = 0; tries < 50 && !destination; tries\+\+\)/,
+			'Java 50-try re-roll loop');
+		assert.match(traps, /steps >= 10 && steps <= 20 && !scene\.groundItemAt\(cell\.x, cell\.y\)/,
+			'the drop lands 10-20 path steps away on an empty cell');
+		assert.match(traps, /id: starter \? 'weaponReward' : scene\.weaponId[\s\S]*?level: scene\.weaponLevel, tier: scene\.weaponTier/,
+			'the dropped payload round-trips class, level, tier, affix and hardening');
+		assert.match(traps, /scene\.weaponId = 'startingWeapon';[\s\S]*?scene\.weaponLevel = 0;/,
+			'the worn slot falls back to the unarmed starter state');
+		assert.match(traps, /scene\.say\(t\('levels\.traps\.disarmingtrap\.disarm'\), 'warning'\)/,
+			'Java disarm line');
+		assert.match(traps, /runState\.audio\.cue\('teleport', 0\.7\);[\s\S]*?spawnTrapSpecks\(scene\.effectLayer, scene\.effectBursts, x, y, 'light'\)/,
+			'TELEPORT cue plus light motes at the trap');
 	});
 }

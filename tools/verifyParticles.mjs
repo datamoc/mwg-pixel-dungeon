@@ -106,6 +106,25 @@ export function verifyParticles(require, check) {
 		//The ring pour is leaves at the ring's own 0.5 beat.
 		assert.equal(lotusLeafPourSpec().rate, 2);
 	});
+	check('necro summoning cells pour rattle at the zap beat (R059)', () => {
+		//`Necromancer.Hunting.act()` / `sprite.zap(summoningPos)` (tag `v3.3.8`):
+		//while `necroSummoning` holds, the stored cell pours `Speck.RATTLE` at
+		//the zap's own 0.2 beat until the summon lands.
+		const { necroSummonCells, necroSummonPourSpec } = require('./simulation/pourAuras');
+		const open = () => true;
+		assert.deepEqual(necroSummonCells(true, { x: 5, y: 5 }, open), [{ x: 5, y: 5 }]);
+		assert.deepEqual(necroSummonCells(false, { x: 5, y: 5 }, open), []);
+		assert.deepEqual(necroSummonCells(true, undefined, open), []);
+		assert.deepEqual(necroSummonCells(true, { x: 5, y: 5 }, () => false), []);
+		assert.equal(necroSummonPourSpec().rate, 5);
+		assert.equal(necroSummonPourSpec().tint, 0xE8E4D0);
+		const bursts = readFileSync(new URL('../src/ui/effectBursts.ts', import.meta.url), 'utf8');
+		assert.ok(bursts.includes('scene.necroSummonCells?.(creature) ?? []'),
+			'the aura sync must keep consulting the summon hook');
+		const ai = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		assert.match(ai, /creature\.kind !== 'necromancer' && creature\.kind !== 'spectralNecromancer'[^]*?necroSummoning\) return undefined;/,
+			'both summoners report the stored cell while the channel holds');
+	});
 	check('death bursts carry Java\u2019s counts, colors and samples', () => {
 		const { deathBurstsFor, wardZapBursts } = require('./simulation/deathBursts');
 		const dm300 = deathBurstsFor('dm300', undefined);

@@ -25,6 +25,7 @@ import { CITY_IMP_SHOP, PRISON_ARENA, PRISON_TENGU_CELL, PRISON_TENGU_CELL_CENTE
 import { hallsCenterPieceLayer, hallsCenterWallLayer } from '../../../spdLevelGen/hallsBossVisuals';
 import { spdPatchGenerate } from '../../../spdLevelGen/spdPatch';
 import { tenguCellBaseFill, tenguTrapFill } from '../../../simulation/tenguDart';
+import { necroSummonCells as computeNecroSummonCells } from '../../../simulation/pourAuras';
 import { Terrain, type PaintLevel } from '../../../spdLevelGen/paintLevel';
 import { runState } from '../../../runState';
 import { isChallengeEnabled } from '../../../challenges';
@@ -1161,6 +1162,13 @@ export const monsterAiMethods = {
 			const damage = before - Math.max(0, occupant.hp);
 			this.say(t('port.log.necroblockdamage', { who: capitalize(occupant.name), damage }), 'warning');
 		}
+	},
+
+	/** Summoning-telegraph cells for the aura sync (`Necromancer.Hunting.act()` / `sprite.zap(summoningPos)`, tag `v3.3.8`): while `necroSummoning` holds, the stored cell pours RATTLE (see `necroSummonCells` in `simulation/pourAuras.ts`); both the Necromancer and the Spectral share the state and the channel. A spent or invisible cell reports undefined, so the sync keeps those creatures aura-free. */
+	necroSummonCells(this: DungeonScene, creature: Creature): Array<{ x: number; y: number }> | undefined {
+		if ((creature.kind !== 'necromancer' && creature.kind !== 'spectralNecromancer') || !creature.necroSummoning) return undefined;
+		const cells = computeNecroSummonCells(true, creature.necroSummoningPos, (x, y) => this.fov.isVisible(x, y));
+		return cells.length > 0 ? cells : undefined;
 	},
 
 	/** `Elemental.doAttack()`/the four `rangedProc()` implementations (tag `v3.3.8`).

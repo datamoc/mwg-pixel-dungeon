@@ -655,11 +655,12 @@ Do not add new authored content as object literals or scattered constants in the
       reports the pin, the installed version, npm's latest, and a checkout's version when passed
       with `--checkout`.
 - [x] Re-audit the installed MWG release through `0.7.6` (2026-09-11), rather than treating a
-      version bump as automatic adoption work. The port now consumes the published
-      `ParticleEmitter` film API, `FloatingTextStack`, `Bar`, typed MWL tables, caller-chosen
-      `EntityRegistry` ids, scheduler priorities and `Blob.spread`'s emptied-cell result where
-      they are useful. The remaining generic proposals are intentionally tracked in §11A below;
-      SPD-specific behavior stays in this repository.
+      version bump as automatic adoption work. The port consumes the published `ParticleEmitter`
+      film API, `FloatingTextStack`, `Bar`, typed MWL tables and `Blob.spread`'s emptied-cell result.
+      It does not currently use caller-chosen `EntityRegistry` ids (the pure simulation ID allocator
+      remains framework-free) or non-default scheduler priorities (Java ordering is represented by
+      scheduled delays and insertion order). The remaining generic proposals are intentionally
+      tracked in §11A below; SPD-specific behavior stays in this repository.
 - [x] Flammable terrain and fire burnout: the port now has a live representable slice of this model:
       fire decays in place and representable grass/door cells burn out into a distinct `EMBERS`
       terrain kind, with plants removed, exact one-volume decay, orthogonal volume-4 propagation,
@@ -1423,9 +1424,7 @@ A checked box here records that MWG delivered the capability, **not** that this 
 278-282; 0.7.8 was a patch whose every change lies outside this port's surface; 0.9.0 shipped P3/P4/
 P9/P11/P12; 0.9.1 added canonical save/replay and lockstep primitives, which this port does not yet
 adopt (its scene state and callback-based world adapters do not satisfy the serializable
-command/state boundary those require). The five transitional `SimulationRuntime` adapters keep their
-live callback handles outside MWG's `structuredClone`d commands and clear their temporary journals
-after dispatch, while the existing local save/restore path remains authoritative.
+command/state boundary those require). The five transitional `SimulationRuntime` adapters use MWG `createHandles()` for callback-backed commands, share `Random.active()` with the global stream, and set `journal: null` because live handles make recorded commands non-replayable; the existing local save/restore path remains authoritative.
 
 - [x] **Keep using the existing generic primitives.** `Scheduler.add(actor, delay?, priority?)`,
       `EntityRegistry.add(entity, requestedId?)`, `Inventory` nested containers and instance state,
@@ -1475,12 +1474,14 @@ after dispatch, while the existing local save/restore path remains authoritative
       report entry in the MWG repository. This port should only add an adoption checkbox here after a
       released version exists and has been checked against its declarations. **Closed 2026-09-19:**
       the port side of that last sentence is now automated - `tools/verifyMwgCompatibility.mjs`
-      pins adopted-surface declarations plus a negative `tableReferences` probe (32 checks in
-      `test:mwg`), so an adopted-surface regression fails loudly at the gate instead of
+      pins adopted-surface declarations plus a negative `tableReferences` probe in `test:mwg`,
+      so an adopted-surface regression fails loudly at the gate instead of
       surfacing as a mistyped cast or a wrong runtime shape; `coneSector`/`ScreenEffects.sequence` stay
-      deliberately unasserted (shipped, not adopted). The framework side holds by process: the
-      only open upstream items (P1 caller-chosen ids, P2 Types2D values, the gradient-hook
-      candidate) are recorded open and unadopted. See `coverage/rows-architecture-mwg-and-simulation.md`.
+      deliberately unasserted (shipped, not adopted). **Historical correction (2026-10-05):**
+      the next sentence reflected the 2026-09-19 state and is superseded. P1 shipped in MWG
+      0.7.2; phase one of P2 shipped in `two-d/pixi-interop` 0.7.8. P21–P26 are now closed and
+      adopted in 0.25.0; see `4MWG/IMPROVEMENT_PROPOSALS.md` for their acceptance and adoption
+      evidence. See `PORT_COVERAGE.md`'s mwg-usage section for the port's current usage.
       **Complexity: S.**
 
 ### New proposals from the mwg-usage audit
@@ -2548,11 +2549,12 @@ one.
 - [x] Next real phase: wrap the existing per-domain rule functions (`simulation/combat.ts`... - moved to `BACKLOG.md` B6 (2026-09-24, ongoing epic, not closable by a finite change).
 - [x] Consider replacing `simulation/entityId.ts`'s local counter with MWG's own `core.EntityRegistry`
       now that it exists (SPD-ADR-002) - resolved as a split decision: the `EntityId` type *is* MWG's
-      own (re-exported, plus the reverse `idOfEntity(entity)` lookup), but full `EntityRegistry`
-      adoption (minting through `add()`) is deferred: it mints opaque `eN` ids while this port's
-      prefixed ids (`hero-N`/`item-N`) are persisted in the save schema, and it has no
-      caller-chosen-id primitive - needs that upstream or a save migration first (see P1 in section
-      11A).
+      own, but the simulation layer keeps its local prefixed counter because it must stay free of
+      runtime MWG dependencies. `EntityRegistry.add(entity, requestedId?)` has accepted caller-chosen
+      ids since MWG 0.7.2, so save-compatible ids are possible; adoption belongs at the scene/adapter
+      layer only if a consumer needs the registry's reverse lookup. The current `spriteFor` is a
+      purpose-built id-to-sprite map and has no reverse-lookup call site. The earlier claim that the
+      API lacks caller-chosen ids was stale.
 - [x] Extract `main.ts`'s `attack()` pure resolution (hit/damage rolls, weapon-affix/talent bran... - moved to `BACKLOG.md` B7 (2026-09-24, ongoing epic, not closable by a finite change).
 - [x] Compare `mwg/i18n` against the plan's section 22C "Semantic Messaging" shape before committing
       to SPD-ADR-012. It matches (`SemanticMessage`/`MessageChannel`/`MessageFormatter`/
@@ -2570,15 +2572,35 @@ one.
       `knockbackPath` fix would have been wrong - Java's rule is an 8-neighbour search maximizing
       `trueDistance`, needing no framework primitive at all). No UI-widget/i18n-catalog/scheduler/
       FOV/geometry reimplementation found elsewhere. **Closed 2026-09-17:** the outstanding re-run already happened - the audit was refreshed against installed 0.14.0 on 2026-09-15, and `npm run mwg:check` confirms no newer release exists today (pin, installed and published latest all 0.14.0).
-      See `PORT_COVERAGE.md`'s mwg-usage section. **Progress 2026-09-19:** bumped to 0.15.0 (purely additive - table references, persisted settings + screen, auto-pause/mute, quality scaling, ducking, `Meter`, `SpriteGroup`; `npm run mwg:check` confirms pin/installed/latest all 0.15.0). Adopted: `tableReferences` replaces the hand-copied ground-kind set in `tools/compile-mwl.mjs` (negative-probed), and `SpdAudio` gains the `AudioSuspendRig` pair wired into `new Game({ audio })` for auto-mute on hide. Deferred with reasons: `SettingsScreen` does not replace the translated multi-tab SPD settings window; broader SPD per-key preferences remain in `src/settings.ts`. Core `Settings` is adopted for key bindings. `QualityScaler` is now enabled and live-verified: the renderer stepped from 2 to 1.75 after 60 over-budget frames and recovered to 2 after 600 under-budget frames. `SpriteGroup` remains deferred pending evidence it can gate required offscreen animation updates without changing resumed animation behavior; ducking/`Meter` remain unused because no compatible call-site need has been identified. Correction 2026-09-19: the "silent removal" first
- written here never happened - the published 0.14.0 artifact already has `category`, no
- `sourceClass` (checked tarball to tarball); the stashweapon writer was new code that never
- compiled under either version, and rides a cast because `sourceClass` is port-owned data.
+      The current API adoption inventory is in `coverage/rows-architecture-mwg-and-simulation.md`.
+      **Progress 2026-09-19:** bumped to 0.15.0 (purely additive - table references, persisted settings + screen, auto-pause/mute, quality scaling, ducking, `Meter`, `SpriteGroup`; `npm run mwg:check` confirms pin/installed/latest all 0.15.0). Adopted: `tableReferences` replaces the hand-copied ground-kind set in `tools/compile-mwl.mjs` (negative-probed), `SpdAudio` gains the `AudioSuspendRig` pair wired into `new Game({ audio })` for auto-mute on hide, `mwg/core.Settings` persists action bindings and keyboard/controller slots in `src/ui/keyBindings.ts`, and `Game` enables `qualityScaling` with its conservative frame-time defaults. The broader Java-shaped preferences remain in `src/settings.ts` to preserve SPD's individual keys and defaults; `two-d/ui.SettingsScreen` stays deferred because its common audio/zoom/control fields do not replace the translated multi-tab SPD settings window. `SpriteGroup` remains deferred pending evidence it can gate the port's required offscreen animation updates without changing resumed animation behavior; ducking/`Meter` remain unused because no existing call site has a compatible need. Correction 2026-09-19: the "silent removal" first
+      written here never happened - the published 0.14.0 artifact already has `category`, no
+      `sourceClass` (checked tarball to tarball); the stashweapon writer was new code that never
+      compiled under either version, and rides a cast because `sourceClass` is port-owned data.
+      **Re-audit 2026-10-05 against installed and published 0.25.0:** the inventory now includes
+      the adopted MWL reference/type-generation proposals P21/P25/P26, shared-runtime randomness
+      P22, scoped `createHandles` P23, journal-free runtime dispatch P24, and MWG `ListView`, asset
+      paths, `StatusVisuals`, shared player `Settings` for bindings and challenge selection, and
+      `QualityScaler` integrations (see the
+      proposal register in `4MWG/IMPROVEMENT_PROPOSALS.md` and the compatibility checks). MWG
+      `MessageLog`, `FogLayer`, and `LiquidLayer` (0.22.0) are adopted for their matching UI layers;
+      `SpriteGroup` is used for wall-effect particles outside the camera view, with its intentional
+      visual timing difference recorded in the UI coverage row. The 2026-09-19 `SpriteGroup`
+      deferral and the game-log line-budget non-adoption are superseded. `ducking`/`Meter` remain
+      unused because no compatible call site exists; the account-wide Bestiary now uses MWG
+      `Collection` records with migration from its old `SaveSystem` slot. The challenge setup
+      selection now uses the same `Settings` instance as key bindings, with a one-time migration
+      from its old standalone localStorage key. `SettingsScreen` still cannot replace SPD's
+      translated multi-tab window. `JavaRandom` (0.22.0) is the base of the SPD-specific
+      `SpdJavaRandom`; `Roguelike.neighbourOffsets(8)` now supplies both Patch smoothing scans,
+      while the force-fill loops keep their order-sensitive game-owned flat offsets.
+      `npm run mwg:check` confirms pin, installed package, and published latest are all 0.25.0.
 - [x] Re-check `mwg`'s exports on every version bump for the plan's remaining assumed primitives
       (raw 2D primitive re-exports, the Semantic Messaging shape). Re-checked at 0.4.2, 0.5.0 and
       0.5.1; `Types2D` arrived but remains type-only, so Phase 0's exit criterion still cannot be
-      met. **Open upstream**: P1 (`EntityRegistry` caller-chosen ids) and P2 (`Types2D` value
-      positions). `core.ReactionTable` was evaluated and deliberately not retrofitted at every
+      met. P1 (`EntityRegistry` caller-chosen ids) shipped in 0.7.2, and phase one of P2's
+      value-level 2D primitive story shipped as `two-d/pixi-interop` in 0.7.8; the port retains
+      `pixi.js` as the framework's peer backend. `core.ReactionTable` was evaluated and deliberately not retrofitted at every
       latch/transition site (each is already a minimal boolean; a table costs net lines plus save
       plumbing) - it is recorded in `SPD_ARCHITECTURE_TARGET_V3.md` as the designated v3
       event-presentation mechanism instead.
@@ -3264,14 +3286,29 @@ one.
       **resolved as a non-adoption, 2026-09-16**: `ScreenEffects` is a flat colour wash and this
       curtain is a five-stop gradient, so the swap would delete the gradient rather than just the
       sequencing code. See section 8's transitions item for the divergence that read turned up.
+      **Adopted 2026-10-05:** MWG 0.22.0's `MessageLog` now owns `GameLog`'s wrapped-line
+      trimming, message blocks, layout and severity-colour selection; the SPD palette, outline,
+      zoom and 3/5-line limits remain in the consumer. The earlier hand-rolled-line-budget
+      non-adoption is superseded. The account-wide Bestiary uses MWG `Collection`, with a verified
+      one-time migration from its former SaveSystem slot.
       **Also recorded
       as deliberately unused**, each with its reason in `PORT_COVERAGE.md`'s mwg-usage section
-      rather than here: `TileMap.setCellColor`, `visualWalls.ts`'s neighbour-mask table vs
-      `resolveTerrainGraphics`, `ui/gameLog.ts`'s own line budget vs `ListView`/`ScrollBox`, the six
-      boss ability cooldowns vs `Roguelike.AbilityCycle`, `SimulationRuntime.snapshot()`,
-      `src/challenges.ts`'s own `localStorage` key vs `SaveSystem`/`Collection`, `SaveSystem`'s
-      version-3 bump with no `migrations` entry, and the two flat-index `neighbourOffsets9` copies
-      `Roguelike.neighbourOffsets(8)` cannot express as a hot-loop form. The audit is now closed;
+      rather than here: `TileMap.setCellColor` (the port's water uses `LiquidLayer.setCellColor`,
+      which owns per-cell liquid visibility), `visualWalls.ts`'s atlas-specific neighbour-mask/frame
+      mapping (the previously named `resolveTerrainGraphics` is not present in the published 0.25.0
+      package), the six boss ability cooldowns vs `Roguelike.AbilityCycle`,
+      `SimulationRuntime.snapshot()`, and `SaveSystem`'s version-3 bump with no `migrations` entry.
+      The earlier challenge-selection non-adoption is superseded: `Settings.custom` now stores the
+      selected id list as a validated JSON string through the shared controls Settings instance,
+      migrating `spd-on-mwg.challenges.v1` and deleting the legacy key only after the framework
+      write succeeds. Daily-run bookkeeping also stores `lastDaily` as a numeric custom setting,
+      migrating `spd-on-mwg.lastDaily` under the same write-before-delete rule; the language
+      override stays in localStorage because startup reads it before MWG runtime setup.
+      `Roguelike.neighbourOffsets(8)` now drives the
+      read-only 8-neighbour scan in both Patch smoothing implementations; their mutating
+      force-fill loops retain the existing ordered 3×3 flat offsets because update order affects
+      results. These are still game-specific flat-index adaptations, not duplicate unused
+      neighbour tables. The audit is now closed;
       remaining framework capabilities are deliberate non-adoptions documented above and in
       `PORT_COVERAGE.md`.
 - [x] **Table-unique row ids in the MWL content.** MWL's id namespace is global per tag, and 42 of
@@ -4297,3 +4334,11 @@ Every family named in the section below is matrixed (55 matrices under `garbage/
 - [x] **B6** _(`SimulationRuntime` migration)_ **Closed 2026-10-03 as a BACKLOG item (the migration continues as R124):** the per-domain rule functions are wrapped behind one `SimulationRuntime` with twenty-one command types - attack resolution, hero turn, monster turn, hunger, hero action plans, movement, search, vertigo, and (this session) the whole pure core of `attack()` (`attack-gate`, `attack-flags`, `damage-modifiers`, `talent-bonuses`, `weapon-affixes`, `glyph-decision`, `defense-cuts`, `execute-decision`), the natural-regeneration tick, throw landing, and buff application and ticking - each pinned and live-verified. The unbounded long tail (more per-turn rules; the framework-blocked scheduler/random reconciliation) is **R124**.
 - [x] **R052** _(RingOfWealth.tryForBonusDrop()/genConsumableDrop()/genEquipmentDrop() + the two tracker Counters)_ **Closed 2026-10-03:** the low/mid/high generators, exotic counterparts, UnstableBrew/UnstableSpell pair, equipment deck, pity/equipment trackers and tier flare are implemented and documented. `test:items` pins the case tables, both unstable picks, equipment-slot order, counter carry-forward and nested doubling; the documented Chrome check confirmed both unstable items materialize as usable potion/scroll heaps.
 - [x] **R122** _(Move the scene-coupled bodies of the attack seams behind pure `simulation/*` rules; moved out of BACKLOG B7 on its closure 2026-10-03)_ **Closed 2026-10-03:** every numeric or decision rule in the attack seams now lives in `simulation/*`; the audit of the last scene-bodied seams (`absorbHeroDamage`, `resolveAttackDeath`, `runOnHitHooks`, `runHitRiders`) found only orchestration - state writes, `moveTo`, log lines and effect calls around rules that already run as pure code (`runShoveStep`, `runCharmRecover`, `runRepulsionDecision`, `runOnHitDamage`, `planShockElementalArc`) - so there is no further rule to extract. The CrystalMimic reposition stays scene-side because `Random.element` has no draw-order-preserving pure form yet. B7's goal - `attack()`'s resolution separated from its presentation - is met: `attack()` is a sequence of seam calls in `scenes/dungeon/attackSeams.ts`, three of them presentation (`presentAttackSwing`, `presentAttackMiss`, `presentLandedHit`, which now owns the hit cue) and the rest resolution, with the pure decisions (gates, flags, surprise/forced hit, damage chain, talent bonuses, weapon-affix rolls, glyph decisions, executes) in `simulation/*` and dispatched through `SimulationRuntime`. **Moved behind pure rules 2026-10-03:** the boss soak pools (King shield, Blocking shield, DM-300 barrier), the Brute revival, the LifeLink division and the Endure bonus. **Also moved 2026-10-03:** the hero shield-pool split (`shieldCascade`), the hero and Skeleton-burst Earthroot pass (shared `absorbEarthrootArmor`), the duel ledger's pool-loss amount (`duelPoolLoss`), the Swarm split decision, the King phase-1 cooldown acceleration, the Cape retaliation gate and Tengu's cell trap density; Deathless Fury (`rageDeathless`) and seal activation (`sealShouldActivate`) were already pure rules. What is left of `absorbHeroDamage` and `resolveAttackDeath` is orchestration (state writes, log lines, the ghoul/King/Tengu/kill side-effect calls) with no further numeric rule to extract. `runOnHitHooks` was audited 2026-10-03 and is likewise only orchestration (the Mirror holy bonus and the Shocking arc already run through `runOnHitDamage`/`planShockElementalArc`; the rest is the hero/mob hook dispatch). Still scene-bodied: `runHitRiders` and the effect-outcome calls inside the resolution seams (the displacement teleports and their effect, the Corrupting/Brute-rage/talent-execute log lines, the mirror holy-bonus floating number, the ally-sprite touch). Each can move behind a pure rule the way the others did, one command at a time (BACKLOG B6).
+
+- [x] **R036** _(Wands other than Magic Missile, rings, artifacts (beyond the cloak stand-in), glyphs, alch)_ **Closed 2026-10-06:** the last two SoulMark halves are ported and pinned - a landed melee/thrown hit on a marked non-hero mob feeds hunger `restoration*SOUL_EATER/3` and heals `ceil(restoration*0.4)` capped at max HP with the healing floater (`soulMarkHeal` through `presentLandedHit`, Java `Mob.defenseProc()` `Mob.java:745-763`), and a SoulMarked non-Wraith death rolls `0.4*NECROMANCERS_MINIONS/3` to raise an awake Corrupted Wraith ally with the FOV-gated dark burst and CURSED cue (Java `Mob.die()` `Mob.java:911-927`). Call-site pins are the R036-a/b checks in `test:pins`; the row is `coverage/rows-items-equipment-and-artifacts.md:58`.
+
+- [x] **R127** _(DisarmingTrap hero half: a worn non-cursed weapon dropped 10-20 steps away; needs a real floor item for an equipped weapon)_ **Closed 2026-10-06:** the drop half was already ported (50 tries, 10-20 path steps, seen, 3x3 mapped, `disarm` line, TELEPORT cue, light motes); this pass also fixed recovery, which silently converted the weapon into armor levels through the `weaponReward`-to-`armor` ground-kind alias - the marked heap now spawns as kind `weapon` and collects to the bag untouched through the `disarmedWeapon` exact-carry branch in `pickupGroundItem`, re-wielded through the ordinary bag `equipWeapon` tap. Pins in `verifyTraps` (`test:simulation`); the row is `coverage/rows-terrain-traps-and-levelgen.md:53`. Remaining simplifications (mapped-vs-explored, levitation-for-flying, no quickslot clear) are in that row.
+
+- [x] **R051** _(MissileWeapon.min(int)/max(int), durabilityPerUse(), and the proc() overrides of the fifte)_ **Closed 2026-10-06:** the SnipersMark follow-up flow is ported - a Sniper's landed pile-thrown hit prolongs the mark (pile-level-scaled duration/bonus, improvised stones excluded), ticking in the hero buff phase, saved/loaded, with the contextual sniper-shot button firing NONE snapshot, SPEED volley or DAMAGE sniper shot (forced hit through the INFINITE_ACCURACY gate) through the shoot pipeline minus Nature's Power. The bow augment rides spiritBowAugment (a Huntress's stone weapon choice mirrors onto it). Pins in test:pins; the row is coverage/rows-items-equipment-and-artifacts.md:85. Simplified as rowed (no MARK status icon, inline scheduling, Chebyshev fallback). Browser verification of the specials remains pending (NLV).
+
+- [x] **R059** _(Continuous pour auras (tag v3.3.8 sprite pour lines))_ **Closed 2026-10-06:** the Necromancer/Spectral summoning channel - the stored summoningPos cell pours Speck.RATTLE at the zap's 0.2 beat (necroSummonCells remote cells through the aura sync) until the summon lands, for both summoners; the arrival BONES burst was already ported. Pins in test:simulation (verifyParticles.mjs); the row is coverage/rows-ui-visual-audio-and-i18n.md:22. Simplified as rowed (hero-FOV gating, plain squares). NLV.

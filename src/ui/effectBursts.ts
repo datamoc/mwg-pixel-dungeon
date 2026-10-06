@@ -2,7 +2,7 @@ import { ParticleEmitter, type ParticleEmitterOptions } from 'mwg';
 import { Container, Texture } from 'mwg/two-d/pixi-interop';
 import { TILE } from '../dungeonConstants';
 import type { DeathBurstSpec } from '../simulation/deathBursts';
-import { gooWarnPourSpec, lotusLeafPourSpec, pourAurasFor, type PourAuraSpec, type RemoteAuraCell } from '../simulation/pourAuras';
+import { gooWarnPourSpec, lotusLeafPourSpec, necroSummonPourSpec, pourAurasFor, type PourAuraSpec, type RemoteAuraCell } from '../simulation/pourAuras';
 import type { Creature } from '../combat';
 import { missingBlobCellEmitterOptions } from './blobCellEmitters';
 
@@ -121,7 +121,7 @@ export function spawnCrystalSplash(layer: Container, alive: LiveBurst[], x: numb
  * tag `v3.3.8`). SPD's directional film particles are not available in the generic
  * white-pixel backend; burst counts, colors and broad direction are carried where known,
  * while timed emitter cadence and film artwork are simplified. */
-export type TrapSpeckKind = 'rattle' | 'scream' | 'light' | 'frost' | 'ooze' | 'wool' | 'wound' | 'rock' | 'pitfall' | 'steam' | 'flame' | 'splash' | 'leaf' | 'blast' | 'elmo';
+export type TrapSpeckKind = 'rattle' | 'scream' | 'light' | 'frost' | 'ooze' | 'wool' | 'wound' | 'rock' | 'pitfall' | 'steam' | 'flame' | 'splash' | 'leaf' | 'blast' | 'elmo' | 'up';
 export function spawnTrapSpecks(layer: Container, alive: LiveBurst[], x: number, y: number, kind: TrapSpeckKind): void {
 	const options: Record<TrapSpeckKind, ParticleEmitterOptions & { count: number; duration: number }> = {
 		scream: { texture: Texture.WHITE, max: 3, rate: 0, life: 0.8, speed: [10, 18] as [number, number], angle: [-Math.PI * 0.72, -Math.PI * 0.28] as [number, number], scale: [4, 0] as [number, number], alpha: (t) => 1 - t, tint: 0xFFFF88, spawn: { shape: 'rect', width: TILE / 3, height: TILE / 3 }, count: 3, duration: 0.8 },
@@ -151,6 +151,10 @@ export function spawnTrapSpecks(layer: Container, alive: LiveBurst[], x: number,
 		//`Speck.RATTLE` (the Necromancer's `summoningBones`, `NecromancerSprite`): five pale bone chips tossed up and settling.
 		rattle: { texture: Texture.WHITE, max: 5, rate: 0, life: 0.6, speed: [14, 30] as [number, number], angle: [-Math.PI * 0.8, -Math.PI * 0.2] as [number, number], gravity: { x: 0, y: 90 }, scale: (t) => 3 * (1 - t * 0.5), alpha: (t) => 1 - t * t, tint: 0xE8E4D0, spawn: { shape: 'rect', width: TILE / 2, height: TILE / 4 }, count: 5, duration: 0.6 },
 		elmo: { texture: Texture.WHITE, max: 10, rate: 0, life: 0.6, speed: 0, angle: [-Math.PI / 2, -Math.PI / 2] as [number, number], gravity: { x: 0, y: -80 }, scale: (t) => 4 * (1 - t), alpha: (t) => t < 1 / 5 ? t * 5 : 1 - t, tint: 0x22EE66, spawn: { shape: 'rect', width: TILE, height: TILE }, count: 10, duration: 0.6 },
+		//`ScrollOfUpgrade.upgrade()` (`ScrollOfUpgrade.java:149-151`, tag `v3.3.8`):
+		//`Speck.factory(Speck.UP)` x3 on the hero - the same call `StoneOfAugmentation.apply()`
+		//makes with either augment choice. White up-drifting pixels stand in for the UP film.
+		up: { texture: Texture.WHITE, max: 3, rate: 0, life: 0.6, speed: 0, angle: [-Math.PI / 2, -Math.PI / 2] as [number, number], gravity: { x: 0, y: -80 }, scale: (t) => 3 * (1 - t), alpha: (t) => t < 1 / 5 ? t * 5 : 1 - t, tint: 0xFFFFFF, spawn: { shape: 'rect', width: TILE / 2, height: TILE / 2 }, count: 3, duration: 0.6 },
 	};
 	const { count, duration, ...emitterOptions } = options[kind];
 	const emitter = new ParticleEmitter(emitterOptions);
@@ -273,6 +277,8 @@ export interface PourAuraScene {
 	gooPumpWarnCells?: (creature: Creature) => RemoteAuraCell[] | undefined;
 	/** Leaf-range cells for a Lotus ally (`simulation/pourAuras.ts`'s `lotusLeafCells`); absent (or returning undefined) means no remote emitters. */
 	lotusLeafCells?: (creature: Creature) => RemoteAuraCell[] | undefined;
+	/** Summoning-telegraph cells for a Necromancer/Spectral (`simulation/pourAuras.ts`'s `necroSummonCells`); absent (or returning undefined) means no remote emitters. */
+	necroSummonCells?: (creature: Creature) => RemoteAuraCell[] | undefined;
 }
 
 /**
@@ -289,6 +295,7 @@ export function syncPourAuras(scene: PourAuraScene, dt = 0): void {
 	}
 	const warnSpec = gooWarnPourSpec();
 	const leafSpec = lotusLeafPourSpec();
+	const summonSpec = necroSummonPourSpec();
 	const seen = new Set<unknown>();
 	for (const creature of scene.creatures) {
 		seen.add(creature);
@@ -299,8 +306,9 @@ export function syncPourAuras(scene: PourAuraScene, dt = 0): void {
 		//Remote pour rings (Goo's pump-up warn cells, the Lotus ally's leaf range) pour their own spec onto remote cells; each gets its own emitter so it can sit (and FOV-gate) at its own cell instead of following the creature.
 		const warn = scene.gooPumpWarnCells?.(creature) ?? [];
 		const leaves = scene.lotusLeafCells?.(creature) ?? [];
-		const key = `${auraKey(specs)}|${warn.map((cell) => `${cell.x},${cell.y}`).join(';')}|${leaves.map((cell) => `${cell.x},${cell.y}`).join(';')}`;
-		const placements: { spec: PourAuraSpec; x: number; y: number }[] = [...specs.map((spec) => ({ spec, x: creature.x, y: creature.y })), ...warn.map((cell) => ({ spec: warnSpec, x: cell.x, y: cell.y })), ...leaves.map((cell) => ({ spec: leafSpec, x: cell.x, y: cell.y }))];
+		const summons = scene.necroSummonCells?.(creature) ?? [];
+		const key = `${auraKey(specs)}|${warn.map((cell) => `${cell.x},${cell.y}`).join(';')}|${leaves.map((cell) => `${cell.x},${cell.y}`).join(';')}|${summons.map((cell) => `${cell.x},${cell.y}`).join(';')}`;
+		const placements: { spec: PourAuraSpec; x: number; y: number }[] = [...specs.map((spec) => ({ spec, x: creature.x, y: creature.y })), ...warn.map((cell) => ({ spec: warnSpec, x: cell.x, y: cell.y })), ...leaves.map((cell) => ({ spec: leafSpec, x: cell.x, y: cell.y })), ...summons.map((cell) => ({ spec: summonSpec, x: cell.x, y: cell.y }))];
 		const current = live.get(creature);
 		if (current && current[0]?.key === key && current.length === placements.length) {
 			for (let i = 0; i < placements.length; i++) {

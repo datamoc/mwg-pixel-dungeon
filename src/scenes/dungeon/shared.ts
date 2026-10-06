@@ -1,21 +1,15 @@
 import { Texture } from 'mwg/two-d/pixi-interop';
-import { Actors, Random, Roguelike, Rpg, SaveSystem, SpriteSheet } from 'mwg';
-import { sourceInventoryItem } from '../../items/itemKinds';
-import { RING_DEFS, ringDef, type EquippedRing } from '../../items/ringModifiers';
-import { POTION_APPEARANCE_KEYS, SCROLL_APPEARANCE_KEYS, has, t } from '../../i18n/index';
-import { Feeling } from '../../spdLevelGen/regularPainter';
+import { Actors,   Rpg,  SpriteSheet } from 'mwg';
+import {   type EquippedRing } from '../../items/ringModifiers';
+import { POTION_APPEARANCE_KEYS, SCROLL_APPEARANCE_KEYS, } from '../../i18n/index';
 import { type ClassId } from '../../classes';
-import { WEAPON_NAME_BY_CLASS } from '../../items/catalog';
 import { Cat, type GenItem, type StatueLoot } from '../../items/generator';
 import { MWL_PROGRESSION, MWL_QUEST_DEFINITIONS, MWL_SCENARIO_QUESTS } from '../../mwlContent';
 import { type WandType } from '../../items/wands';
-import { type SandalsFlowContext } from '../../items/sandals';
-import { wandmakerQuestType } from '../../spdLevelGen/wandmaker';
 import { type BlacksmithQuestType } from '../../spdLevelGen/blacksmith';
 import { type FloorState } from '../floorState';
-import { FLOOR, GRASS, HIGH_GRASS, WATERSKIN_MAX, type GroundItemKind, type TrapKind } from '../../dungeonConstants';
-import { REGION_GRASS, patchGenerate } from '../../genericDungeon';
-import { type BuffId, type Creature, type GroundItem } from '../../combat';
+import {     type GroundItemKind, type TrapKind } from '../../dungeonConstants';
+import { type BuffId,  type GroundItem } from '../../combat';
 import { type StoredDocuments } from '../../journal/document';
 import { type MonsterId } from '../../monsters';
 //`Level.Feeling`'s own ordinals, for the handful of rules that branch on the floor's feeling -
@@ -527,6 +521,8 @@ export interface SaveShape {
 	recentHitClocks?: number[];
 	/** `Statistics.qualifiedForBossChallengeBadge` (run-scoped, persisted). */
 	qualifiedForBossChallenge?: boolean;
+	/** `Statistics.qualifiedForBossRemainsBadge` (run-scoped, persisted). */
+	qualifiedForBossRemains?: boolean;
 	resurrectPending?: boolean;
 	blacksmithPickaxeAvailable?: boolean;
 	blacksmithPickaxeFree?: boolean;
@@ -747,6 +743,10 @@ export interface SaveShape {
 	deathlessFuryUsed?: boolean;
 	/** `Momentum` bundle fields; Java deliberately does not persist `movedLastTurn`. */
 	momentumState?: { attached: boolean; stacks: number; freerunTurns: number; freerunCooldown: number };
+	/** `SnipersMark` bundle (`SnipersMark.java`, tag `v3.3.8`): marked target id, damage bonus, turns left. */
+	sniperMark?: { targetId: string; bonus: number; turns: number } | null;
+	/** `SpiritBow.augment` (`SpiritBow.java`, tag `v3.3.8`): the bow's own augment for mark specials. */
+	spiritBowAugment?: 'none' | 'speed' | 'damage';
 	rageState?: { mode: 'normal' | 'berserk' | 'recovering'; power: number; powerLossBuffer: number; levelRecovery: number; turnRecovery: number; zeroHp: boolean };
 	rageBarrierState?: { layers: { amount: number; decayPerTick?: number }[] };
 	/** Timed Char buffs survive a save instead of silently clearing on reload. */
@@ -771,6 +771,9 @@ export interface BonesShape {
 	branch: 0 | 1;
 	kind: GroundItemKind;
 	item?: GroundItem['item'];
+	/** `Bones.leave()`'s `HERO_CLASS` (Bones.java, tag `v3.3.8`): always saved, and read
+	 * back by `Bones.get()` to add `RemainsItem.get(heroClass)` beside the dropped item. */
+	heroClass?: ClassId;
 }
 
 // -------------------------------------------------------------------- sewers

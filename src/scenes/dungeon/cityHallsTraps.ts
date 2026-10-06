@@ -2,7 +2,7 @@ import { Random, Roguelike } from 'mwg';
 import { reigniteBuff, setBleeding, type Creature } from '../../combat';
 import { WATER } from '../../dungeonConstants';
 import { getArmorCurses, getWeaponCurses } from '../../items/itemCurses';
-import { groundKindForItem, isMissileStack, isUpgradableItem } from '../../items/itemKinds';
+import { isMissileStack, isUpgradableItem } from '../../items/itemKinds';
 import { MWL_ITEM_SLOTS } from '../../mwlContent';
 import { BOSS_KINDS, MINIBOSS_KINDS, MONSTERS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { potMoved } from './shatteredPot';
@@ -213,8 +213,10 @@ const RARE_VARIANTS: readonly AnyMonsterId[] = ['albino', 'causticSlime', 'bandi
  * respawn cell 10-20 path steps from the trap (50 tries, else nothing happens), marked seen, with the 3x3 around it mapped, the
  * `disarm` line, the TELEPORT cue and four light motes at the trap. The hero's slot falls back to the port's unarmed starter state
  * (`startingWeapon`, as `confirmResurrect` leaves it); the dropped item is a real `weaponReward` payload that carries its class, level,
- * tier, affix and hardening and can be picked up and wielded again - the starting weapon drops as its own class
- * (`STARTING_WEAPON_CLASS`). Not ported: Java also clears the weapon's quickslot entry.
+ * tier, affix and hardening - the starting weapon drops as its own class
+ * (`STARTING_WEAPON_CLASS`) - and stepping on the drop collects it to the bag untouched
+ * (the `disarmedWeapon` exact-carry branch in `pickupGroundItem`), re-wielded through the
+ * ordinary bag `equipWeapon` tap. Not ported: Java also clears the weapon's quickslot entry.
  */
 function disarmHeroWeapon(scene: DungeonScene, x: number, y: number): void {
 	const distances = scene.pathfinder.distanceMap({ x, y });
@@ -235,6 +237,12 @@ function disarmHeroWeapon(scene: DungeonScene, x: number, y: number): void {
 		...(scene.weaponAffix ? { affix: scene.weaponAffix } : {}),
 		...(scene.weaponHardened ? { hardened: true } : {}),
 		...(scene.weaponCurseInfusionBonus ? { curseInfusionBonus: true } : {}),
+		//Exact-carry marker (see `pickupGroundItem`): Java drops the wielded weapon itself
+		//and the hero picks that same item back up. Ordinary `weapon` heaps resolve through
+		//the port's +1-level `pickupWeapon` stand-in, which would eat these stats - and the
+		//`weaponReward` ground-kind alias points at `armor`, which would eat the weapon
+		//outright - so the marked drop bypasses both and collects to the bag untouched.
+		disarmedWeapon: true,
 	};
 	scene.weaponId = 'startingWeapon';
 	scene.weaponInstanceId = undefined;
@@ -247,7 +255,9 @@ function disarmHeroWeapon(scene: DungeonScene, x: number, y: number): void {
 	scene.weaponCursedKnown = false;
 	scene.weaponIdentified = true;
 	scene.weaponCurseInfusionBonus = false;
-	const dropped = scene.spawnGroundItem(groundKindForItem(payload as never, 'food'), destination.x, destination.y, payload as never);
+	//Kind `weapon` (not the payload's `weaponReward` ground-kind alias, which points at
+	//`armor`): the heap renders as a weapon and reaches the exact-carry branch below.
+	const dropped = scene.spawnGroundItem('weapon', destination.x, destination.y, payload as never);
 	if (dropped) dropped.seen = true;
 	for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
 		const cx = destination.x + dx, cy = destination.y + dy;
