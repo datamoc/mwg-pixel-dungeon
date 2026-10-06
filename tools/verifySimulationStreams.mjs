@@ -150,6 +150,37 @@ export function verifySimulationStreams(require, check) {
 		}
 	});
 
+	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
+		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
+		const world = {
+			inside: (x, y) => x >= 0 && y >= 0 && x < 20 && y < 20,
+			passable: (x, y) => open.has(x + ',' + y),
+			floodWithin: (x, y, r) => [[x, y], [x + 1, y], [x + 2, y], [x - 1, y], [x - 2, y]].map(([fx, fy]) => ({ x: fx, y: fy })),
+		};
+		const state = Random.active().getState ? Random.active().getState() : null;
+		const plan = (kind, depth = 7) => sim.runTrapCellEffects(kind, depth, 5, 5, world);
+		assert.deepEqual(plan('toxic').seeds, [{ layer: 'toxicGas', x: 5, y: 5, amount: 440 }], '300 + 20 * depth');
+		assert.deepEqual(plan('confusionGas').seeds, [{ layer: 'confusionGas', x: 5, y: 5, amount: 440 }]);
+		const corrosion = plan('corrosionGas');
+		assert.deepEqual(corrosion.seeds, [{ layer: 'corrosiveGas', x: 5, y: 5, amount: 115 }], '80 + 5 * depth');
+		assert.equal(corrosion.corrosiveStrength, 2, '1 + depth / 4 (integer division)');
+		assert.equal(plan('corrosionGas', 3).corrosiveStrength, 1);
+		const fire = plan('burning');
+		assert.ok(fire.seeds.every((s) => s.layer === 'fire' && s.amount === 2 && open.has(s.x + ',' + s.y)));
+		assert.equal(fire.seeds.length, 6, 'NEIGHBOURS9 minus the solid cells ((4,4),(5,4),(5,5),(4,5),(6,5),(5,6) are open here)');
+		const shock = plan('shockingTrap');
+		assert.ok(shock.seeds.every((s) => s.layer === 'electricity' && s.amount === 10));
+		assert.equal(shock.seeds.length, 6);
+		const storm = plan('stormTrap');
+		assert.deepEqual(storm.seeds.map((s) => [s.x, s.y, s.amount]), [[5, 5, 20], [6, 5, 20], [7, 5, 20], [4, 5, 20], [3, 5, 20]].filter(([x, y]) => open.has(x + ',' + y)), 'only the passable flood cells get Electricity 20');
+		assert.equal(storm.markCells.length, 5, 'every flooded cell is marked, solid or not');
+		for (const kind of ['poisonDart', 'wornDart', 'grim', 'explosive', 'alarm', 'pitfall']) assert.equal(plan(kind), null, kind + ' has no cell plan');
+		if (state) assert.deepEqual(Random.active().getState(), state, 'the rule draws nothing');
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.ok(!/300 \+ 20 \* this\.depth|80 \+ 5 \* this\.depth|electricity\.seed\(\w+, \w+, (10|20)\)|fire\.seed\(nx, ny, 2\)/.test(traps), 'no inline trap seeding is left in the scene');
+		assert.equal((traps.match(/seedTrapCellEffects\(kind/g) ?? []).length >= 12, true, 'hero, mob and unattended triggers all use the shared helper');
+	});
+
 	check('the facade follows Random.push/pop: a new generator on top is the one the command draws from', () => {
 		const run = (seed) => { Random.push(seed); const v = [1, 2, 3, 4, 5, 6].map(() => sim.runDartTrapDamage([0, 0], simulationRandom)); Random.pop(); return v; };
 		const a = run(5);

@@ -32,6 +32,7 @@ import { trapHitDamage } from '../simulation/trapDamage';
 import { flashingTrapBleed, grippingTrapBleed } from '../simulation/trapDamage';
 import { dm200VentRoll } from '../simulation/dm200Vent';
 import { aiRoll, type AiRollInputs, type AiRollResult } from '../simulation/aiRolls';
+import { trapCellEffects, type TrapCellPlan, type TrapCellWorld } from '../simulation/trapCellEffects';
 
 /** `VertigoCell`'s shape: plain board coordinates, kept structural so MWG can clone the command. */
 interface Cell { x: number; y: number }
@@ -92,6 +93,7 @@ type Command =
 	| { kind: 'dart-trap-damage'; armor: [number, number]; randomId: number }
 	| { kind: 'dm200-vent-roll'; distance: number; randomId: number }
 	| { kind: 'ai-roll'; inputs: AiRollInputs; randomId: number }
+	| { kind: 'trap-cell-effects'; trap: string; depth: number; x: number; y: number; worldId: number }
 	| { kind: 'trap-bleed'; trap: 'gripping' | 'flashing'; depth: number; armor: [number, number]; randomId: number }
 	| { kind: 'trap-hit-damage'; min: number; max: number; armor: [number, number]; randomId: number }
 	| { kind: 'hero-mitigation'; inputs: HeroMitigationInputs; randomId: number }
@@ -130,6 +132,7 @@ type Event =
 	| { type: 'dart-trap-damage-result'; damage: number }
 	| { type: 'dm200-vent-roll-result'; vent: boolean }
 	| { type: 'ai-roll-result'; result: AiRollResult }
+	| { type: 'trap-cell-effects-result'; plan: TrapCellPlan | null }
 	| { type: 'trap-bleed-result'; bleed: number }
 	| { type: 'trap-hit-damage-result'; damage: number }
 	| { type: 'hero-mitigation-result'; result: HeroMitigation }
@@ -154,6 +157,7 @@ const vertigoWorlds = createHandles<VertigoWorld>();
 const gateChecks = createHandles<AttackGateChecks>();
 const landingWorlds = createHandles<ThrowLandingWorld>();
 const shoveWorlds = createHandles<ShoveWorld>();
+const trapWorlds = createHandles<TrapCellWorld>();
 
 const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, command, context) => {
 	switch (command.kind) {
@@ -299,6 +303,11 @@ const rule: SimulationRuntimeRule<State, Command, Event, SpdActor> = (_state, co
 			const random = resolveRandom(command.randomId, context.random);
 			const result = aiRoll(command.inputs, random);
 			return { state: { last: { type: 'ai-roll-result', result } }, events: [{ type: 'ai-roll-result', result }], status: 'ready', cost: null };
+		}
+		case 'trap-cell-effects': {
+			const world = trapWorlds.get(command.worldId);
+			const plan = trapCellEffects(command.trap, command.depth, command.x, command.y, world);
+			return { state: { last: { type: 'trap-cell-effects-result', plan } }, events: [{ type: 'trap-cell-effects-result', plan }], status: 'ready', cost: null };
 		}
 		case 'dart-trap-damage': {
 			const random = resolveRandom(command.randomId, context.random);
@@ -607,4 +616,9 @@ export function runAiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRol
 export function runPickElement<T>(items: readonly T[], random: SimulationRandom): T | null {
 	const result = runAiRoll({ roll: 'pickIndex', length: items.length }, random);
 	return result.roll === 'pickIndex' && result.index !== null ? items[result.index]! : null;
+}
+
+/** Route what a sprung trap does to its own cell and neighbourhood (`simulation/trapCellEffects.ts`: the gas/fire/electricity seeds of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps) through the shared runtime - the thirty-ninth command type. The level predicates stay behind a `Handles` lease; no random draws. `null` for a kind with no cell plan. */
+export function runTrapCellEffects(trap: string, depth: number, x: number, y: number, world: TrapCellWorld): TrapCellPlan | null {
+	return trapWorlds.with(world, (worldId) => (dispatch({ kind: 'trap-cell-effects', trap, depth, x, y, worldId }) as { type: 'trap-cell-effects-result'; plan: TrapCellPlan | null }).plan);
 }

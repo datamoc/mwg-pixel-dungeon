@@ -1,6 +1,6 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { initVaultActor } from './vaultActors';
-import { runDartTrapDamage, runTrapBleed, runTrapHitDamage } from '../../adapters/gameSimulation';
+import { runDartTrapDamage, runTrapBleed, runTrapCellEffects, runTrapHitDamage } from '../../adapters/gameSimulation';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
 import { placeCharacterArt } from '../../ui/characterPlacement';
@@ -1564,6 +1564,37 @@ export const environmentFireTrapsMethods = {
 		this.say(outcome.text);
 	},
 
+	/**
+	 * The cell-effect half of a trap trigger, shared by the hero step, the mob step and the unattended trigger: seeds the gas, fire or electricity of Toxic, Confusion, Corrosion,
+	 * Burning, Shocking and Storm traps from `simulation/trapCellEffects.ts` (dispatched through the `SimulationRuntime`), raises the corrosive strength, and marks the mobs a Storm flood
+	 * reaches. Returns false for a kind with no cell plan (the caller's own branch handles it).
+	 */
+	seedTrapCellEffects(this: DungeonScene, kind: string, x: number, y: number): boolean {
+		const plan = runTrapCellEffects(kind, this.depth, x, y, {
+			inside: (cx, cy) => this.level.inside(cx, cy),
+			passable: (cx, cy) => this.level.passable(cx, cy),
+			floodWithin: (fx, fy, radius) => {
+				const distances = this.pathfinder.distanceMap({ x: fx, y: fy });
+				const cells: { x: number; y: number }[] = [];
+				for (let cy = 0; cy < this.level.height; cy++) {
+					for (let cx = 0; cx < this.level.width; cx++) {
+						const steps = distances[this.level.index(cx, cy)] ?? -1;
+						if (steps >= 0 && steps <= radius) cells.push({ x: cx, y: cy });
+					}
+				}
+				return cells;
+			},
+		});
+		if (!plan) return false;
+		for (const seed of plan.seeds) this[seed.layer].seed(seed.x, seed.y, seed.amount);
+		if (plan.corrosiveStrength !== null) this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, plan.corrosiveStrength);
+		for (const cell of plan.markCells) {
+			const occupant = this.creatureAt(cell.x, cell.y);
+			if (occupant) this.markHazardMob(occupant);
+		}
+		return true;
+	},
+
 	triggerTrapAt(this: DungeonScene, x: number, y: number): void {
 		// Char.flying is Levitation in SPD. It prevents pressure/ground traps from
 		// activating; none of the small set of traps modelled by this port are magical
@@ -1598,18 +1629,17 @@ export const environmentFireTrapsMethods = {
 			//nothing else - no instant poison. The gas itself deals direct per-turn damage next
 			//turn via `spreadPlantBlobs`; the previous instant `poison` buff here was never real
 			//Java behavior, and reusing `plantGas` conflated this with Rotberry's own gas blob.
-			this.toxicGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'confusionGas') {
 			//ConfusionTrap.activate() (tag v3.3.8) seeds 300 + 20*depth ConfusionGas;
 			//the blob prolongs the real `vertigo` buff for 2 turns (not a daze stand-in).
-			this.confusionGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'corrosionGas') {
 			//CorrosionTrap.activate() (tag v3.3.8) seeds 80 + 5*depth CorrosiveGas and
 			//sets its strength to 1 + depth/4; the shared field applies the saved strength.
-			this.corrosiveGas.seed(x, y, 80 + 5 * this.depth);
-			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 1 + Math.floor(this.depth / 4));
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'burning') {
 			//`BurningTrap.activate()` (tag `v3.3.8`) seeds Fire 2 on every non-solid
@@ -1620,10 +1650,7 @@ export const environmentFireTrapsMethods = {
 			//burn and the single-cell fire 4 were all invented. Cells use passable
 			//where Java floods `!solid` (stated residual, same as the shock/storm
 			//branches below).
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = x + dx, ny = y + dy;
-				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'poisonDart' || kind === 'tenguDart') {
 			//`PoisonDartTrap.activate()` (tag `v3.3.8`): 4-8 minus a full `drRoll()`, plus
 			//depth-scaled poison. The old roll skipped armor entirely, which is why darts
@@ -1675,24 +1702,11 @@ export const environmentFireTrapsMethods = {
 				//ShockingTrap.activate() (tag `v3.3.8`): seeds Electricity 10 on every
 				//non-solid NEIGHBOURS9 cell. The LIGHTNING sound has no layer here (stated); the
 				//mob-marking tracker feeds the hazard-assists badge through `markHazardArea`.
-				for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-					const nx = x + dx, ny = y + dy;
-					if (this.level.passable(nx, ny)) this.electricity.seed(nx, ny, 10);
-				}
+				this.seedTrapCellEffects(kind, x, y);
 			} else if (kind === 'stormTrap') {
 				//StormTrap.activate(): a distance-2 flood seeding Electricity 20 and marking the
 				//flood's mobs like Java (same sound skip as above).
-				const stormDistances = this.pathfinder.distanceMap({ x, y });
-				for (let floodY = 0; floodY < this.level.height; floodY++) {
-					for (let floodX = 0; floodX < this.level.width; floodX++) {
-						const stormSteps = stormDistances[this.level.index(floodX, floodY)] ?? -1;
-						if (stormSteps >= 0 && stormSteps <= 2 && this.level.passable(floodX, floodY)) this.electricity.seed(floodX, floodY, 20);
-						if (stormSteps >= 0 && stormSteps <= 2) {
-							const stormMob = this.creatureAt(floodX, floodY);
-							if (stormMob) this.markHazardMob(stormMob);
-						}
-					}
-				}
+				this.seedTrapCellEffects(kind, x, y);
 			} else {
 			//`ExplosiveTrap` fires a verbatim stock `Bomb.explode()`: `4+d..12+3d`
 			//with no falloff and no fire seeding (only the fireBomb payload seeds
@@ -2314,37 +2328,20 @@ export const environmentFireTrapsMethods = {
 		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
 		recordEncounter(`trap:${kind}`);
 		if (kind === 'toxic') {
-			this.toxicGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'confusionGas') {
-			this.confusionGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'corrosionGas') {
-			this.corrosiveGas.seed(x, y, 80 + 5 * this.depth);
-			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 1 + Math.floor(this.depth / 4));
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'burning') {
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = x + dx, ny = y + dy;
-				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'shockingTrap') {
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = x + dx, ny = y + dy;
-				if (this.level.passable(nx, ny)) this.electricity.seed(nx, ny, 10);
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'stormTrap') {
-			const stormDistances = this.pathfinder.distanceMap({ x, y });
-			for (let floodY = 0; floodY < this.level.height; floodY++) {
-				for (let floodX = 0; floodX < this.level.width; floodX++) {
-					const stormSteps = stormDistances[this.level.index(floodX, floodY)] ?? -1;
-					if (stormSteps >= 0 && stormSteps <= 2 && this.level.passable(floodX, floodY)) this.electricity.seed(floodX, floodY, 20);
-					if (stormSteps >= 0 && stormSteps <= 2) {
-						const floodMob = this.creatureAt(floodX, floodY);
-						if (floodMob) this.markHazardMob(floodMob);
-					}
-				}
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'explosive') {
 			this.applyTrapBlast(x, y);
 		} else if (kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart' || kind === 'grim') {
@@ -2408,19 +2405,14 @@ export const environmentFireTrapsMethods = {
 		//armed (or hidden) sprite until some unrelated refresh (R071 sprite-side half).
 		if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
 		this.featuresMap?.setLayerData('features', this.featureFrames());
-		if (kind === 'toxic') this.toxicGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
-		else if (kind === 'confusionGas') this.confusionGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
+		if (kind === 'toxic' || kind === 'confusionGas') this.seedTrapCellEffects(kind, monster.x, monster.y);
 		else if (isUtilityTrap(kind)) this.activateUtilityTrap(kind, monster.x, monster.y);
 		else if (kind === 'corrosionGas') {
-			this.corrosiveGas.seed(monster.x, monster.y, 80 + 5 * this.depth);
-			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 1 + Math.floor(this.depth / 4));
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else if (kind === 'burning') {
 			//Same as the hero branch: Fire 2 on the non-solid NEIGHBOURS9, no direct
 			//damage, no instant burn - the old `Int(2,5)`-minus-armor hit was invented.
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = monster.x + dx, ny = monster.y + dy;
-				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
-			}
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else if (kind === 'poisonDart' || kind === 'tenguDart') {
 			const damage = runDartTrapDamage(monster.armor, simulationRandom);
 			this.markHazardMob(monster);
@@ -2484,22 +2476,9 @@ export const environmentFireTrapsMethods = {
 				playGrimTrapVfx(this, monster.x, monster.y, monster);
 			}
 		} else if (kind === 'shockingTrap') {
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = monster.x + dx, ny = monster.y + dy;
-				if (this.level.passable(nx, ny)) this.electricity.seed(nx, ny, 10);
-			}
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else if (kind === 'stormTrap') {
-			const mobStormDistances = this.pathfinder.distanceMap({ x: monster.x, y: monster.y });
-			for (let mobFloodY = 0; mobFloodY < this.level.height; mobFloodY++) {
-				for (let mobFloodX = 0; mobFloodX < this.level.width; mobFloodX++) {
-					const mobStormSteps = mobStormDistances[this.level.index(mobFloodX, mobFloodY)] ?? -1;
-					if (mobStormSteps >= 0 && mobStormSteps <= 2 && this.level.passable(mobFloodX, mobFloodY)) this.electricity.seed(mobFloodX, mobFloodY, 20);
-					if (mobStormSteps >= 0 && mobStormSteps <= 2) {
-						const floodMob = this.creatureAt(mobFloodX, mobFloodY);
-						if (floodMob) this.markHazardMob(floodMob);
-					}
-				}
-			}
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else {
 			//Same stock-`Bomb.explode()` numbers as the hero branch above
 			//(`4+d..12+3d`, armor-subtracted per Java's own `dmg -= drRoll()`), no
