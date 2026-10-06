@@ -1,4 +1,5 @@
 import type { SimulationRandom } from './random';
+import { NEIGHBOURS8 } from './charState';
 
 export interface BlinkStep {
 	x: number;
@@ -39,9 +40,7 @@ export function shouldSuccubusBlink(args: { cooldown: number; seesHero: boolean;
  * The order itself is irrelevant (Java draws uniformly), but the set must be the full
  * ring.
  */
-export const SUCCUBUS_NEIGHBOURS8: ReadonlyArray<readonly [number, number]> = [
-	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-];
+export const SUCCUBUS_NEIGHBOURS8: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 
 /**
  * The blink destination off a traced ray (`cells` runs from the cell after the succubus

@@ -88,9 +88,7 @@ export function planDM300Rockfall(
 	passable: (x: number, y: number) => boolean,
 	random: SimulationRandom,
 ): DM300RockfallPlan {
-	const offsets: ReadonlyArray<readonly [number, number]> = [
-		[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-	];
+	const offsets: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 	const inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < width && y < height;
 	let safe: Step | null = null;
 	for (let attempt = 0; attempt < 20; attempt++) {

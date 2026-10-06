@@ -1,4 +1,5 @@
 import type { Step } from './combatState';
+import { CIRCLE8 } from './charState';
 
 export interface TenguConeFrontContext {
 	direction: number;
@@ -20,9 +21,7 @@ export function planTenguConeFront(context: TenguConeFrontContext): Step[] {
 	const previousSet = new Set(context.previous.map((cell) => cell.y * context.width + cell.x));
 	const seen = new Set<number>();
 	const next: Step[] = [];
-	const circle: ReadonlyArray<readonly [number, number]> = [
-		[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0],
-	];
+	const circle: ReadonlyArray<readonly [number, number]> = CIRCLE8;
 	for (const cell of spreadFrom) {
 		for (const step of [context.direction - 1, context.direction, context.direction + 1]) {
 			const [dx, dy] = circle[(step + circle.length) % circle.length]!;

@@ -1,6 +1,6 @@
 import type { Step } from './combatState';
 import type { SimulationRandom } from './random';
-import { Char } from './charState';
+import { Char, NEIGHBOURS8 } from './charState';
 
 export interface YogDeathGazeAimContext {
 	width: number;
@@ -99,11 +99,7 @@ export function buildYogMinionDeck(challenge: boolean, spawnersAlive: number): Y
 
 /** `PathFinder.NEIGHBOURS8` (`com.watabou.utils.PathFinder`, tag `v3.3.8`) in (dx, dy)
  * form: row-major, so the sweep order below reproduces Java's first-found-wins ties. */
-const YOG_SPAWN_SWEEP: ReadonlyArray<readonly [number, number]> = [
-	[-1, -1], [0, -1], [1, -1],
-	[-1, 0], [1, 0],
-	[-1, 1], [0, 1], [1, 1],
-];
+const YOG_SPAWN_SWEEP: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 
 export interface YogSpawnContext {
 	yog: Step;

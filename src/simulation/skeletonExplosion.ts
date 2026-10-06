@@ -1,9 +1,10 @@
+import { NEIGHBOURS8 } from './charState';
+
 /** `PathFinder.NEIGHBOURS8` order from `PathFinder.setMapSize()` (tag `v3.3.8`).
  * Damage uses RNG per occupied cell, so this order determines which target receives each roll.
+ * The canonical table lives on `Char` (`simulation/charState`); this alias keeps the bone-ring path.
  */
-export const SKELETON_BONE_NEIGHBOURS = [
-	[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-] as const;
+export const SKELETON_BONE_NEIGHBOURS = NEIGHBOURS8;
 
 /** `Skeleton.die()`'s bone explosion damage tail (tag `v3.3.8`).
  * The scene supplies the two defender `drRoll()` results and owns HP, shields, and death.

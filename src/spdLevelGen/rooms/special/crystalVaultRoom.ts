@@ -8,10 +8,10 @@ import { Room, DoorType } from '../../room';
 import { PaintLevel, Terrain, fillRoom, fillRoomInset, set } from '../../paintLevel';
 import { SpdRandom } from '../../../spdRng';
 import { Cat, randomCategory } from '../../../items/generator';
+import { CIRCLE8 } from '../../../simulation/charState';
 
-/** `PathFinder.CIRCLE8` order; only its length (8) and the `+4 % 8` opposite-pairing matter for
- *  RNG-order fidelity, not the exact compass order. */
-const OFFSETS8: [number, number][] = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+/** Ring draws ride the canonical `PathFinder.CIRCLE8` (`simulation/charState`); only its
+ * length (8) and the `+4 % 8` opposite-pairing matter for RNG-order fidelity. */
 
 export function paintCrystalVaultRoom(level: PaintLevel, room: Room): void {
 	fillRoom(level, room, Terrain.WALL);
@@ -35,9 +35,9 @@ export function paintCrystalVaultRoom(level: PaintLevel, room: Room): void {
 	const doorPos = level.pointToCell(room.entranceDoor());
 	let i1Pos = 0, i2Pos = 0;
 	do {
-		const idx = SpdRandom.int(OFFSETS8.length);
-		const [dx1, dy1] = OFFSETS8[idx];
-		const [dx2, dy2] = OFFSETS8[(idx + 4) % 8];
+		const idx = SpdRandom.int(CIRCLE8.length);
+		const [dx1, dy1] = CIRCLE8[idx];
+		const [dx2, dy2] = CIRCLE8[(idx + 4) % 8];
 		i1Pos = c + dx1 + dy1 * level.w;
 		i2Pos = c + dx2 + dy2 * level.w;
 	} while (level.adjacent(i1Pos, doorPos) || level.adjacent(i2Pos, doorPos));

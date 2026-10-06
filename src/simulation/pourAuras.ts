@@ -1,3 +1,5 @@
+import { Char } from './charState';
+
 /**
  * Continuous `pour` aura specs, ported monster-by-monster from the real Java
  * sprite classes (tag `v3.3.8`) - the companion to `deathBursts.ts`'s one-shot
@@ -153,7 +155,7 @@ export function lotusLeafCells(lotusX: number, lotusY: number, wandLvl: number, 
 	for (let dy = -wandLvl; dy <= wandLvl; dy++) {
 		for (let dx = -wandLvl; dx <= wandLvl; dx++) {
 			if (dx === 0 && dy === 0) continue;
-			if (Math.hypot(dx, dy) > wandLvl) continue;
+			if (Char.trueDistance({ x: dx, y: dy }, { x: 0, y: 0 }) > wandLvl) continue;
 			const x = lotusX + dx, y = lotusY + dy;
 			if (!isOpen(x, y) || !isVisible(x, y)) continue;
 			cells.push({ x, y });
