@@ -36585,7 +36585,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "default_probs",
-								"set": "0,5,5,5,5,5,5,5,5,5,5,0"
+								"set": "0,2,2,2,2,2,2,2,2,2,2,0"
 							},
 							"children": [],
 							"location": {
@@ -37030,7 +37030,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "default_probs",
-								"set": "0,5,5,5,5,5,5,5,5,5,5,2"
+								"set": "0,2,2,2,2,2,2,2,2,2,2,1"
 							},
 							"children": [],
 							"location": {

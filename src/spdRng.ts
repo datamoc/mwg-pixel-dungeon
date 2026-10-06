@@ -148,14 +148,19 @@ export class SpdRandom {
 	 * `Random.chances(float[])`: cumulative-sum weighted pick, -1 (mapped to 0 by callers'
 	 * clamp) if none. Java's `sum`/running `acc` are both `float` locals, so each `+=` narrows -
 	 * fround per step, not just at the end, since the accumulated rounding error can differ.
+	 * v3.3.8's version treats a negative weight as 0 and returns -1 BEFORE drawing when the total
+	 * is not positive (an exhausted `Generator` deck): the older source this port first followed
+	 * drew a throw-away float there, which the standalone Generator parity stage (2026-10-06)
+	 * showed shifted the pick that follows every deck refill.
 	 */
 	static chances(weights: number[]): number {
 		let sum = 0;
-		for (const w of weights) sum = Math.fround(sum + w);
+		for (const w of weights) sum = Math.fround(sum + Math.max(0, w));
+		if (sum <= 0) return -1;
 		const value = this.floatRange(0, sum);
 		let acc = 0;
 		for (let i = 0; i < weights.length; i++) {
-			acc = Math.fround(acc + weights[i]);
+			acc = Math.fround(acc + Math.max(0, weights[i]));
 			if (value < acc) return i;
 		}
 		return -1;

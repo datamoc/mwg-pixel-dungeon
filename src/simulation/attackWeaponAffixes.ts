@@ -32,15 +32,15 @@ export function resolveAttackWeaponAffixes(
 	let sacrificialBleedAmount = 0;
 	let displaceDefender = false;
 	if (state.gearAttacker && state.affix === 'polarized') {
-		damage = random.chance(0.5) ? Math.round(damage * 1.5) : 0;
+		damage = random.chance(polarizedProcChance(state.enchantProcMultiplier)) ? Math.round(damage * 1.5) : 0;
 	}
 	if (state.gearAttacker && state.affix === 'sacrificial'
-		&& random.chance((1 / 10) * state.enchantProcMultiplier)) {
+		&& random.chance(sacrificialProcChance(state.enchantProcMultiplier))) {
 		sacrificialBleedAmount = (state.attackerHp / state.attackerMaxHp) ** 2 * state.attackerMaxHp / 8;
 		applySacrificialBleeding = random.chance(sacrificialBleedAmount);
 	}
 	if (state.gearAttacker && state.affix === 'displacing' && !state.defenderIsNpc && !state.defenderImmovable) {
-		displaceDefender = random.chance((1 / 12) * state.enchantProcMultiplier);
+		displaceDefender = random.chance(displacingProcChance(state.enchantProcMultiplier));
 	}
 	return { damage, applySacrificialBleeding, sacrificialBleedAmount, displaceDefender };
 }
@@ -178,4 +178,20 @@ export function holyWeaponHitDamage(subclassBonus: number, multiplier: number): 
  * rounding with Java's own two-decimal formula. */
 export function lethalMomentumChance(talentPoints: number): number {
 	return 0.34 + 0.33 * talentPoints;
+}
+
+/** `Sacrificial.proc()` (`items/weapon/curses/Sacrificial.java`, tag `v3.3.8`): `1/10 x arcana` for the first stage (the bleed then rolls `(hp/ht)^2 x ht / 8`). */
+export function sacrificialProcChance(multiplier: number): number {
+	return (1 / 10) * multiplier;
+}
+
+/** `Displacing.proc()` (`items/weapon/curses/Displacing.java`, tag `v3.3.8`): `1/12 x arcana`, teleporting a movable defender. */
+export function displacingProcChance(multiplier: number): number {
+	return (1 / 12) * multiplier;
+}
+
+/** `Polarized.proc()` (`items/weapon/curses/Polarized.java`, tag `v3.3.8`): `1/2 x arcana` for the x1.5 outcome, otherwise zero damage. Java scales the chance by
+ * `procChanceMultiplier(attacker)`; this port's roll used a flat 0.5 until the enchantment-proc parity stage (2026-10-06) compared the two. */
+export function polarizedProcChance(multiplier: number): number {
+	return (1 / 2) * multiplier;
 }
