@@ -106,6 +106,17 @@ export class Char {
 		return state.isNPC === true;
 	}
 
+	/** The port's ally-side atom: Java spells these branches on `Alignment.ALLY`
+	 * (`Alignment.java`, tag `v3.3.8`) where this port reads the projected `isAlly`
+	 * flag. Strict, like `isHero`, so the optional flag normalizes at the
+	 * class boundary. Family: `isFoe`/`isMob` compose this atom with the hero
+	 * (and NPC) flags; single-flag ally gates (targeting candidacy, wand
+	 * eligibility, the bee-conversion check) read it directly so the flag
+	 * itself can narrow away with Combatant. */
+	static isAlly(state: Readonly<{ isAlly?: boolean }>): boolean {
+		return state.isAlly === true;
+	}
+
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
 	 * Forty-two gates share it across items, simulation and the scene pipeline

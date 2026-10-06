@@ -123,7 +123,7 @@ export const dropThrowMethods = {
 			cureHeroBuffs(ch);
 			ch.hp = Math.min(ch.maxHp, ch.hp + Math.round(0.8 * ch.maxHp + 14));
 		}
-		if (ch.kind === 'bee' && !ch.isAlly) {
+		if (ch.kind === 'bee' && !Char.isAlly(ch)) {
 			ch.isAlly = true;
 			ch.allyKind = 'mirror';
 			ch.sleeping = false;

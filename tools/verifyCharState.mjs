@@ -275,6 +275,21 @@ export function verifyCharState(require, check) {
 		assert.ok(!/\.isNPC/.test(boss.split('Char.isNPC').join('')), 'no raw NPC read in bossLogic');
 	});
 
+	check('Char.isAlly gates sidekicks on the one flag', () => {
+		assert.equal(Char.isAlly({}), false);
+		assert.equal(Char.isAlly({ isAlly: true }), true);
+		assert.equal(Char.isAlly({ isAlly: false }), false);
+		assert.equal(Char.isAlly({ isAlly: undefined }), false);
+		const targeting = readFileSync(new URL('../src/simulation/targeting.ts', import.meta.url), 'utf8');
+		assert.ok(/allies\.filter\(\(creature\) => Char\.isAlly\(creature\) && creature\.hp > 0\)/.test(targeting), 'ranged candidacy shares isAlly');
+		assert.ok(/\.filter\(\(c\) => Char\.isAlly\(c\) && c\.allyKind !== 'sheep'/.test(targeting), 'findEnemyAlly shares isAlly');
+		const wands = readFileSync(new URL('../src/items/wandEffects.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(Char\.isAlly\(target\) \|\| target\.buffs\['charm'\] !== undefined\)/.test(wands), 'transfusion pick shares isAlly');
+		assert.ok(/\.filter\(\(creature\) => Char\.isAlly\(creature\) && creature\.allyKind === 'ward'/.test(wands), 'ward count shares isAlly');
+		const drop = readFileSync(new URL('../src/scenes/dungeon/hero/dropThrowScene.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(ch\.kind === 'bee' && !Char\.isAlly\(ch\)\)/.test(drop), 'bee conversion shares isAlly');
+	});
+
 	check('R128w-ah rules share the Char gates, tables and ruler', () => {
 		const wand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.ok(/targetIsAlly: !Char\.isFoe\(target\),/.test(wand), 'wand flag shares !isFoe');

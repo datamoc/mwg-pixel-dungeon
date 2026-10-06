@@ -2,6 +2,7 @@ import { Roguelike, Random } from 'mwg';
 import { isChallengeEnabled } from '../challenges';
 import { buffBlocked, doomDamage, fieryResistedDamage, type Creature, type Step } from '../combat';
 import { coneCells } from '../mechanics/cone';
+import { Char } from '../simulation/charState';
 import { FLOOR, GRASS, HIGH_GRASS } from '../dungeonConstants';
 import { Cat, randomUsingDefaults } from './generator';
 import { wandDamageRange } from './wands';
@@ -33,7 +34,7 @@ export function useTransfusionWand(context: TransfusionWandContext): void {
 	//Java heals an ally OR an already-charmed enemy (`ch.buff(Charm) != null`) -
 	//the old `isAlly`-only test re-shielded a charmed target instead of healing it.
 	//Found by the 17th monster-analysis matrix.
-	if (target.isAlly || target.buffs['charm'] !== undefined) {
+	if (Char.isAlly(target) || target.buffs['charm'] !== undefined) {
 		const selfDamage = Math.round(hero.maxHp * mwlItemEffectValue('wandTransfusion', 'selfDamageFraction'));
 		const healing = selfDamage + mwlItemEffectValue('wandTransfusion', 'healingPerLevel') * level;
 		const before = target.hp;
@@ -82,7 +83,7 @@ export interface WardingWandContext {
 /** `WandOfWarding.onZap()` and `Ward.zap()`, without tying item logic to scene rendering. */
 export function useWardingWand(context: WardingWandContext): void {
 	const { target, level } = context;
-	const wards = context.creatures.filter((creature) => creature.isAlly && creature.allyKind === 'ward' && creature.hp > 0);
+	const wards = context.creatures.filter((creature) => Char.isAlly(creature) && creature.allyKind === 'ward' && creature.hp > 0);
 	const energy = wards.reduce((sum, ward) => sum + (ward.wardTier ?? 1), 0);
 	const energyLimit = mwlItemEffectValue('wandWarding', 'energyBase')
 		+ mwlItemEffectValue('wandWarding', 'energyPerLevel') * level;
