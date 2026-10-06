@@ -1,4 +1,5 @@
 import type { Combatant } from './combatState';
+import { scaledAttackSkill } from './heroSkills';
 import { chebyshevDistance } from './combatState';
 import type { SimulationRandom } from './random';
 import { BRUTE_RAGE_DAMAGE, GOO_STATE_STATS } from './mwlMonsterStateStats';
@@ -189,8 +190,7 @@ export function rollHit(attacker: Readonly<Combatant>, defender: Readonly<Combat
 	//stage (`--stage herogear`, script 6: Mace +2 at 3 STR short hit 12 of 20 rounds the Java build missed).
 	const enc = attacker.str !== undefined && attacker.strReq !== undefined && attacker.str < attacker.strReq ? attacker.strReq - attacker.str : 0;
 	if (accFactor !== 1 || enc > 0) {
-		const factor = fround(fround(accFactor) / Math.pow(1.5, enc));
-		acu = Math.max(1, Math.floor(fround(acu * factor) + 0.5));
+		acu = scaledAttackSkill(acu, accFactor, enc);
 	}
 	// Invisible attackers and sleepers can surprise an unaware target. The previous
 	// port only represented the latter; Invisibility is now a real timed Char state.

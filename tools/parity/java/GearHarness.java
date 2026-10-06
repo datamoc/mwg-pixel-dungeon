@@ -177,6 +177,60 @@ public class GearHarness {
 			} catch (Throwable t) { out.append(err("armor", cls, t)); }
 		}
 
+		//Hero formulas with real gear (ROADMAP R013): `Hero.defenseSkill()` (armor strength divisor, augment term, final
+		//`Math.round`, `max(1, ...)`), `Hero.attackSkill()` and `Hero.attackDelay()` (weapon `delayFactor`: DLY, augment, 1.2^enc).
+		//No RNG, no buffs, no rings: the hero is the harness Warrior with `STR` set.
+		int[] strs = {7, 9, 10, 12, 14, 16};
+		com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Augment[] armorAugments =
+			com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Augment.values();
+		for (String cls : ARMOR) {
+			try {
+				for (int lvl : new int[]{0, 1, 3, 5}) {
+					for (com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Augment aug : armorAugments) {
+						for (int str : strs) {
+							com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor a =
+								(com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor) make("armor.", cls);
+							a.level(lvl);
+							a.levelKnown = true;
+							a.augment = aug;
+							hero.belongings.armor = a;
+							hero.STR = str;
+							out.append("{\"kind\":\"herodef\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+								.append(",\"augment\":\"").append(aug.name()).append("\",\"str\":").append(str)
+								.append(",\"strreq\":").append(a.STRReq())
+								.append(",\"defense\":").append(hero.defenseSkill(hero)).append("}\n");
+						}
+					}
+				}
+			} catch (Throwable t) { out.append(err("herodef", cls, t)); }
+		}
+		hero.belongings.armor = null;
+		com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment[] weaponAugments =
+			com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment.values();
+		for (String cls : MELEE) {
+			try {
+				for (int lvl : new int[]{0, 3}) {
+					for (com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment aug : weaponAugments) {
+						for (int str : new int[]{6, 10, 13, 16}) {
+							com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon w =
+								(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon) make("weapon.melee.", cls);
+							w.level(lvl);
+							w.levelKnown = true;
+							w.augment = aug;
+							hero.belongings.weapon = w;
+							hero.STR = str;
+							out.append("{\"kind\":\"herowep\",\"cls\":\"").append(cls).append("\",\"lvl\":").append(lvl)
+								.append(",\"augment\":\"").append(aug.name()).append("\",\"str\":").append(str)
+								.append(",\"strreq\":").append(w.STRReq())
+								.append(",\"skill\":").append(hero.attackSkill(hero))
+								.append(",\"delay\":").append(hero.attackDelay()).append("}\n");
+						}
+					}
+				}
+			} catch (Throwable t) { out.append(err("herowep", cls, t)); }
+		}
+		hero.belongings.weapon = null;
+
 		for (String cls : MISSILE) {
 			try {
 				for (int lvl = 0; lvl <= 3; lvl++) {
