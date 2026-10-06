@@ -11,7 +11,8 @@
  * build-up toward the next whole charge), plus the fed-seed list and the currently attuned seed.
  */
 import { Roguelike } from 'mwg';
-import { mwlItemEffectValue, MWL_TABLE_ROWS } from '../mwlContent';
+import { mwlItemEffectValue, MWL_CONTENT, uniqueRows } from '../mwlContent';
+import { sandalsSeedReqsRows } from '../generated/mwlTableTypes';
 
 export type SandalsItem = {
 	level?: number;
@@ -34,8 +35,8 @@ export type SandalsItem = {
  *  lookup returning nothing for a class it does not know. */
 export function sandalsSeedChargeReq(kind: string | null | undefined): number | null {
 	if (!kind) return null;
-	const row = MWL_TABLE_ROWS('sandalsSeedReqs', 'seed').find((entry) => entry.seed === kind);
-	return row ? Number(row.charge) : null;
+	const row = uniqueRows('sandalsSeedReqs', 'seed', sandalsSeedReqsRows(MWL_CONTENT)).find((entry) => entry.seed === kind);
+	return row?.charge ?? null;
 }
 
 /** `SandalsOfNature`'s constructor `chargeCap = 100`. */

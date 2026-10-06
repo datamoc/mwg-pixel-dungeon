@@ -1,4 +1,4 @@
-import { contentCatalog, type MwlTableDefinition } from 'mwg/mwl';
+import { contentCatalog, readTableMap, type MwlTableDefinition } from 'mwg/mwl';
 import { gameData } from './generated/mwlContent';
 import { armorGlyphsRows, bombRulesRows, consumableClassAliasesRows, consumableDescriptionKeysRows, consumableStatsRows, curseDefinitionsRows, equipmentDescriptionKeysRows, equipmentStatRulesRows, equipmentValueRulesRows, groundItemNameKeysRows, heroBaseStatsRows, heroLevelGrowthRows, itemActionKeysRows, itemAssetSourcesRows, itemCategoriesRows, itemEffectValuesRows, itemFramesRows, itemGroundKindAliasesRows, itemInstanceRulesRows, itemLimitsRows, itemNameKeysRows, itemSpecificFramesRows, itemUnitValuesRows, missileDefinitionsRows, missileDescriptionKeysRows, missileUpgradeRulesRows, monsterDepthStatsRows, questDefinitionsRows, ringClassAliasesRows, scenarioChaptersRows, scenarioQuestsRows, specialItemGroundKindsRows, specialItemInventoryRulesRows, startingWeaponFramesRows, unstableEnchantsRows, wandChargeRulesRows, wandDamageRulesRows, wandDefinitionsRows, wandFireblastRulesRows, wandRangeRulesRows, wandRegrowthRulesRows, wandWardRulesRows, weaponCombatRulesRows, weaponEnchantsRows } from './generated/mwlTableTypes';
 
@@ -8,7 +8,7 @@ import { armorGlyphsRows, bombRulesRows, consumableClassAliasesRows, consumableD
  * the game imports only the generated data, while SPD-specific formulas and hooks remain in
  * this repository.
  */
-const MWL_CONTENT = contentCatalog(gameData);
+export const MWL_CONTENT = contentCatalog(gameData);
 
 export const MWL_RING_ITEMS = MWL_CONTENT.items;
 export const MWL_MONSTERS = MWL_CONTENT.monsters;
@@ -55,6 +55,16 @@ export function cell<T>(table: string, column: string, value: T | undefined): T 
 export function uniqueRows<R extends object>(table: string, key: keyof R & string, rows: readonly R[]): readonly R[] {
 	if (new Set(rows.map((row) => String(row[key]))).size !== rows.length) throw new Error(`MWL table ${table} contains duplicate ${key}s`);
 	return rows;
+}
+
+/** `readTableMap` over `typedRows` rows: generated row interfaces carry no index signature, so they do not satisfy
+ * `readTableMap`'s `Record<string, unknown>` bound until intersected with it (a type-only widening, no copy). */
+export function typedTableMap<Row extends object, Value>(rows: readonly Row[], options: {
+	readonly key: (row: Row) => string | number;
+	readonly value: (row: Row) => Value;
+	readonly duplicate?: 'error' | 'last';
+}): Map<string, Value> {
+	return readTableMap(rows as readonly (Row & Record<string, unknown>)[], options);
 }
 
 /** Shared item-art sources are authored as MWL rows; frame coordinates remain renderer data. */
@@ -280,7 +290,8 @@ export function MWL_TABLE(id: string): MwlTableDefinition {
 	return table;
 }
 
-/** Reads a table's rows and rejects duplicate keys - MWG validates cell shape, not row uniqueness.
+/** Untyped table reader, kept only for the `tools/verify*.mjs` bundles (no `src/` module calls it any more: all read
+ * through the generated `typedRows` accessors + `cell`/`uniqueRows`). Reads a table's rows and rejects duplicate keys - MWG validates cell shape, not row uniqueness.
  * `key` is the column that must be unique; it is skipped when the table does not declare it (e.g.
  * `bossTransitions`, keyed by depth and with no `id` column). */
 export function MWL_TABLE_ROWS(id: string, key = 'id'): readonly Readonly<Record<string, unknown>>[] {

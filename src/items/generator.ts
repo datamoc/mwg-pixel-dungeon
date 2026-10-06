@@ -40,7 +40,8 @@
  * `Wand`, `Artifact`, `Gold` are the only ones that exist.
  */
 import { SpdRandom } from '../spdRng';
-import { MWL_TABLE_ROWS, MWL_TRAIT_NODES } from '../mwlContent';
+import { MWL_CONTENT, MWL_TRAIT_NODES } from '../mwlContent';
+import { floorSetTierProbsRows } from '../generated/mwlTableTypes';
 
 /** `Generator.Category`'s declaration order - load-bearing, since `categoryProbs` is a
  *  `LinkedHashMap` populated by iterating `Category.values()`, so `Random.chances()` sees the
@@ -114,8 +115,8 @@ const FOOD_DECK = mwlDeck('foodGeneratorDeck');
 const SEED_DECK = mwlDeck('seedDeck');
 const ARMOR_DECK = mwlDeck('armorGeneratorDeck');
 
-function mwlMatrix(id: string): number[][] {
-	return MWL_TABLE_ROWS(id).map((row) => (Array.isArray(row.chances) ? row.chances.map(Number) : []));
+function mwlMatrix(rows: readonly { chances?: string[] }[]): number[][] {
+	return rows.map((row) => (row.chances ?? []).map(Number));
 }
 
 function mwlList(id: string, key: string): string[] {
@@ -133,7 +134,7 @@ function mwlNumbers(id: string, key: string): number[] {
 	return values;
 }
 
-const FLOOR_SET_TIER_PROBS = mwlMatrix('floorSetTierProbs');
+const FLOOR_SET_TIER_PROBS = mwlMatrix(floorSetTierProbsRows(MWL_CONTENT));
 
 /** Exactly `Generator.java`'s static initializer. Weights and class order both matter: the
  *  weights drive `Random.chances`, and the order decides which class an index maps to. */

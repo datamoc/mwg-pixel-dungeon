@@ -13,7 +13,8 @@
  */
 import { Room, type ConnectionRoomKind } from './room';
 import { SpdRandom } from '../spdRng';
-import { MWL_TABLE_ROWS, MWL_TRAIT_NODES } from '../mwlContent';
+import { cell, MWL_CONTENT, MWL_TRAIT_NODES, uniqueRows } from '../mwlContent';
+import { connectionRoomChanceRowsRows } from '../generated/mwlTableTypes';
 
 /**
  * `ConnectionRoom.chances[]`, indexed by depth (1-26): Sewers rows 1-5, Prison 6-10,
@@ -32,9 +33,9 @@ const KINDS: ConnectionRoomKind[] = (() => {
 })();
 
 const CHANCES: Record<number, number[]> = Object.fromEntries(
-	MWL_TABLE_ROWS('connectionRoomChanceRows', 'depth').map((row) => [
-		Number(row.depth),
-		(Array.isArray(row.chances) ? row.chances.map(Number) : []),
+	uniqueRows('connectionRoomChanceRows', 'depth', connectionRoomChanceRowsRows(MWL_CONTENT)).map((row) => [
+		cell('connectionRoomChanceRows', 'depth', row.depth),
+		(row.chances ?? []).map(Number),
 	]),
 );
 
