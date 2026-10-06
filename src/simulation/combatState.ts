@@ -5,7 +5,11 @@ export interface Step { x: number; y: number; }
 
 /** Chebyshev steps between two cells - the same `max(|dx|, |dy|)` math as
  * `mwg/roguelike`'s `chebyshevDistance`, kept local because simulation modules
- * run headless without the framework runtime. */
+ * run headless without the framework runtime: `tools/verifySimulation.mjs` and
+ * `tools/verifySubclassPassives.mjs` transpile these files into a temp CommonJS
+ * tree whose `node_modules/mwg` only shims the handful of entries the adapters
+ * need, so a runtime `mwg/roguelike` import there dies with MODULE_NOT_FOUND.
+ * Recorded as a deliberate collision in `tools/mwg-api-audit.mjs`. */
 export function chebyshevDistance(a: Step, b: Step): number {
 	return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }

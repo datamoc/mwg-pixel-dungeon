@@ -1,5 +1,6 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
 import { Label, NinePatch } from 'mwg';
+import { clamp } from 'mwg/core';
 import { runState } from '../runState';
 import { SPD_TITLE_COLOR } from './spdTheme';
 import { isBagId, type BagId } from '../items/bags';
@@ -170,8 +171,11 @@ export class InventoryDock extends Container {
 	}
 }
 
-/** Adds signed 0-255 channel offsets to a colour, clamped. */
+/** Adds signed 0-255 channel offsets to a colour, clamped by `mwg/core`'s `clamp`. */
 function tint(color: number, r: number, g: number, b: number): number {
-	const clamp = (v: number) => Math.max(0, Math.min(255, v));
-	return (clamp(((color >> 16) & 0xff) + r) << 16) | (clamp(((color >> 8) & 0xff) + g) << 8) | clamp((color & 0xff) + b);
+	return (
+		(clamp(((color >> 16) & 0xff) + r, 0, 255) << 16) |
+		(clamp(((color >> 8) & 0xff) + g, 0, 255) << 8) |
+		clamp((color & 0xff) + b, 0, 255)
+	);
 }

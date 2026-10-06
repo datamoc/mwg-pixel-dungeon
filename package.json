@@ -34,7 +34,7 @@
     "test:observe": "esbuild tools/verifyObserveReady.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyObserveReady.mjs && node tools/scratch/verifyObserveReady.mjs",
     "test:summon": "node tools/verifySummonElemental.mjs",
     "test:lua": "node tools/verifyLua.mjs",
-    "test:mwg": "node tools/verifyMwgCompatibility.mjs",
+    "test:mwg": "node tools/verifyMwgCompatibility.mjs && node tools/audit-mwg-api.mjs",
     "test:settings": "node tools/verifyDisplaySettings.mjs",
     "test:ui": "node tools/verifyBagLayout.mjs && node tools/verifyInterfaceMode.mjs && npm run test:talent-shuffle",
     "test:beacon": "esbuild tools/verifyBeaconPush.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBeaconPush.mjs && node tools/scratch/verifyBeaconPush.mjs",
