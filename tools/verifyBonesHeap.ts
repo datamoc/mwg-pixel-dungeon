@@ -20,7 +20,7 @@ check('opening a plain chest, a skeleton or remains rolls the Wealth bonus; the 
 check('a haunted pile spawns a Wraith on its cell, else curses the opener for half their HP; remains are haunted only when cursed', /spawnWraithAt\('wraith', heap\.x, heap\.y\)/.test(bones) && /Math\.floor\(this\.hero\.hp \/ 2\)/.test(bones) && /heap\.item\?\.cursed/.test(bones) && /heap\.chest = 'remains'/.test(bones));
 check('Heap.explode() breaks a skeleton open like a chest but leaves remains alone', /ground\.chest === 'normal' \|\| ground\.chest === 'skeleton'/.test(drop));
 check('both Bones placements (room pick and the Mining entrance cell) mark the heap as remains', /placeQueuedPortedItem\(item\.id, rooms, item, true\)/.test(traps) && /markRemainsHeap\(remains\)/.test(traps) && /if \(asRemains && heap\) this\.markRemainsHeap\(heap\)/.test(traps));
-check('the haunted flag survives a floor save', /tomb, haunted, hidden \}\) =>/.test(spawn) && /heap\.haunted = item\.haunted/.test(spawn));
+check('the haunted flag survives a floor save', /tomb, haunted, hidden, seen \}\) =>/.test(spawn) && /heap\.haunted = item\.haunted/.test(spawn));
 
 check('level-generator heaps tagged skeleton (Mass Grave room) become skeleton piles', /split\(','\)\.includes\('skeleton'\) \? 'skeleton'/.test(traps));
 check('opening a tomb (crypt / grassy grave) rolls the Wealth bonus and spawns a Wraith on each free orthogonal neighbour of the hero, with no sideways fallback', /if \(item\.tomb\) \{\s+context\.openTombHeap\?\.\(item\);\s+context\.rollWealthBonusOnOpen\(\);/.test(pickup) && /\[\[0, -1\], \[1, 0\], \[0, 1\], \[-1, 0\]\]/.test(bones) && /!this\.creatureAt\(x, y\)\) this\.spawnWraithAt\('wraith', x, y\)/.test(bones));
