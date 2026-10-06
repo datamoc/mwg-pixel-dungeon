@@ -532,6 +532,11 @@ export interface SpdSprites {
  * that same cell (verified empty in the old sheet first); the Skeleton Key's `item-rules.mwl` frame row
  * is 264. Every other cell is untouched.
  *
+ * A third cell is v3.3.8's too: `ESCAPE` (`QUEST+9`, cell 473 at the tag - `QUEST = xy(1, 30)`) is the Imp vault's escape
+ * crystal. This sheet's quest row sits one row higher than the tag's (the dust/candle/embers/pickaxe/ore/token/blob/shard art
+ * is on row 28 here), so the tag's 16x16 crystal pixels were pasted byte-for-byte into the empty cell 457 (verified empty
+ * first); the `escapeCrystal` frame in `item-rules.mwl` is 457. Every other cell is untouched.
+ *
  * `red_sentry.png` is likewise pulled from tag `v3.3.8`
  * (`git show v3.3.8:core/src/main/assets/sprites/red_sentry.png`) - the SentryRoom turret
  * postdates this checkout's own sprite set, and its 8x15 film is cut in `main.ts` from

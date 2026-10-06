@@ -309,7 +309,7 @@ export const actorTurnsHazardsMethods = {
 				&& target.x === this.miningBranchEntrance.x && target.y === this.miningBranchEntrance.y) {
 				this.tryLeaveMiningBranch();
 			} else if (!this.inBranch && this.portedBranchExitCells.has(this.level.index(target.x, target.y))) {
-				this.tryEnterMiningBranch();
+				this.tryEnterMiningBranch({ x: target.x, y: target.y });
 			}
 			if (this.hasStairs && target.x === this.stairs.x && target.y === this.stairs.y) {
 				this.depth++;

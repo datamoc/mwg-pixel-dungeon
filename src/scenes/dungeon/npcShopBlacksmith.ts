@@ -305,6 +305,8 @@ export const npcShopBlacksmithMethods = {
 	},
 
 	populate(this: DungeonScene): void {
+		//`VaultLevel.createMobs()` is empty and `createMob()` returns null: the vault's only actors are the rooms' own.
+		if (this.inVault()) return;
 		if (this.miningBranchActive) {
 			//`MiningLevel.createMob()`: GNOLL mines hold gnoll guards, CRYSTAL mines crystal wisps.
 			if (!this.populateMiningBranch()) this.say(t('port.log.mineabandonedquiet'), 'warning');
@@ -786,11 +788,11 @@ export const npcShopBlacksmithMethods = {
 	 * not complete; a hero without the pickaxe hears `lost_pick`; the first entry asks
 	 * `quest_start_prompt` and marks the quest started, after which the ladder is free to use.
 	 */
-	tryEnterMiningBranch(this: DungeonScene): void {
-		//The City's BRANCH_EXIT (AmbitiousImpRoom, depths 16-19) leads to the vault, not the mine. The vault level
-		//(ROADMAP R058c-d) is not ported yet, so the barrier simply refuses - see the PORT_COVERAGE Imp-room row.
+	tryEnterMiningBranch(this: DungeonScene, exit: Step): void {
+		//The City's BRANCH_EXIT (AmbitiousImpRoom, depths 16-19) leads to the vault, not the mine: `CityLevel
+		//.activateTransition()`'s Developer Message window (ROADMAP R058c, `vaultBranch.ts`).
 		if (branchAt(this.depth)?.kind === 'vault') {
-			this.say(t('port.blacksmith.entrance_blocked'), 'warning');
+			this.promptVaultEntry(exit);
 			return;
 		}
 		const given = this.quests.status('blacksmith') !== 'available';

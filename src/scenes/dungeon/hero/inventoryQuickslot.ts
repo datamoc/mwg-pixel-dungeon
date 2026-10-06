@@ -508,6 +508,7 @@ export const inventoryQuickslotMethods = {
 			useStoneById: this.useStoneById.bind(this), useCandle: this.useCandle.bind(this),
 			useTorch: this.useTorch.bind(this),
 			useAnkh: this.useAnkh.bind(this),
+			useEscapeCrystal: this.useEscapeCrystal.bind(this),
 			useBomb: this.useBomb.bind(this), useHoneypot: this.useHoneypot.bind(this), useBrew: this.useBrew.bind(this), useUnstableBrew: this.useUnstableBrew.bind(this), useStylus: this.useStylus.bind(this),
 			useBrokenSeal: this.useBrokenSeal.bind(this),
 			useAlchemize: this.useAlchemize.bind(this), useKingsCrown: this.useKingsCrown.bind(this), useTengusMask: this.useTengusMask.bind(this),

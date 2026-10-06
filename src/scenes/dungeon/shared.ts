@@ -416,6 +416,8 @@ export interface SaveShape {
 	miningBranchActive?: boolean;
 	/** `Dungeon.branch` of the saved position: 0 main dungeon, 1 side branch (kind re-derived from `depth`). */
 	branch?: number;
+	/** `EscapeCrystal.storedItems` (R058c): the belongings stashed while inside the Imp quest's vault. */
+	vaultStash?: import('./vaultBranch').VaultStash | null;
 	hp: number;
 	maxHp: number;
 	level: number;

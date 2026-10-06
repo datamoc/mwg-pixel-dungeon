@@ -20,7 +20,7 @@ import { releaseBeeFromPot } from '../../items/honeypot';
 import { combinedStatBonusLevel, ringDef, ringEnergyMultiplier, ringMightBonus, RING_DEFS } from '../../items/ringModifiers';
 import { MOB_KEYS, has, t } from '../../i18n/index';
 import { SpdJavaRandom, spdScramble, spdSeedForDepth } from '../../spdRng';
-import { isPortedDepth, miningBranchFloor, portedFloor, toGameTerrain } from '../../spdLevelGen/gameBridge';
+import { isPortedDepth, miningBranchFloor, portedFloor, toGameTerrain, vaultBranchFloor } from '../../spdLevelGen/gameBridge';
 import { CITY_BOTTOM_DOOR, CITY_TOP_DOOR, HALLS_EXIT_CELL } from '../../spdLevelGen/bossLevels';
 import { hallsCenterPieceLayer, hallsCenterWallLayer } from '../../spdLevelGen/hallsBossVisuals';
 import { cityGroundLayer, cityWallLayer } from '../../spdLevelGen/cityBossVisuals';
@@ -1484,7 +1484,9 @@ export const coreSpawnTilesMethods = {
 		//leak into this floor's adoption below - `restoreFloor` supplies the persisted value
 		//on revisits instead.
 		ritualSiteState.ritualPos = -1;
-		const ported = this.miningBranchActive
+		const ported = this.inVault()
+			? vaultBranchFloor(this.runSeedLong, this.depth)
+			: this.miningBranchActive
 			? miningBranchFloor(this.runSeedLong, this.depth, this.blacksmithQuestType, isChallengeEnabled('darkness'))
 			: isPortedDepth(this.depth) ? withLevelGenTrinkets(this, () => portedFloor(this.runSeedLong, this.depth, isChallengeEnabled('stronger_bosses'), isChallengeEnabled('no_scrolls'))) : null;
 		this.portedFloorActive = ported !== null;

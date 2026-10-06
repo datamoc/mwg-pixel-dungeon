@@ -2152,6 +2152,7 @@ export const turnLoopAimingMethods = {
 	/** Hunger.act(): +10 per turn, warnings/1-damage on crossing STARVING, then continuous partialDamage accrual */
 	hungerStep(this: DungeonScene): void {
 		if (this.hero.buffs['challengeArena'] !== undefined) return; //`Hunger.act()` pauses inside a `ChallengeArena`
+		if (this.inVault()) return; //`Hunger.act()` (tag v3.3.8): `Dungeon.level instanceof VaultLevel` spends the tick doing nothing
 		const wellFed = this.hero.buffs['wellFed'];
 		if (wellFed !== undefined) {
 			if (wellFedTicksThisTurn(this) < 1) return; //`SaltCube` stretches `WellFed`'s tick
@@ -2192,7 +2193,8 @@ export const turnLoopAimingMethods = {
 
 	/** `Regeneration.regenOn()` - see `simulation/regeneration.ts`. */
 	regenOn(this: DungeonScene): boolean {
-		return regenOn(this.regeneration.lockLeft);
+		//`Regeneration.regenOn()`: `Dungeon.level instanceof VaultLevel` -> false, after the `LockedFloor` check.
+		return regenOn(this.regeneration.lockLeft) && !this.inVault();
 	},
 
 	/** A boss's `damage()` override buying lock time back (`LockedFloor.addTime`), called right

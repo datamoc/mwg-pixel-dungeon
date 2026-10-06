@@ -1602,6 +1602,7 @@ export const deathSaveRefreshMethods = {
 		mobsToChampion: this.mobsToChampion,
 		miningBranchActive: this.miningBranchActive,
 		branch: branchId(this.branch),
+		vaultStash: this.vaultStash,
 			heroCell: { x: this.hero.x, y: this.hero.y },
 			hp: this.hero.hp,
 			maxHp: this.hero.maxHp,

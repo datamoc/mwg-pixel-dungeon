@@ -142,6 +142,7 @@ export const panelsSingleUseMethods = {
 		this.deepestDepth = Math.max(this.depth, s.deepestDepth ?? this.depth);
 		this.mobsToChampion = s.mobsToChampion ?? 0;
 		this.branch = (s.branch ?? (s.miningBranchActive ? 1 : 0)) === 1 ? branchAt(this.depth) : null;
+		this.vaultStash = s.vaultStash ?? null;
 		this.heroStr = s.str ?? MWL_HERO_BASE_STATS.strength;
 		this.alchemyEnergy = s.alchemyEnergy ?? 0;
 		this.reclaimedTrap = s.reclaimedTrap ?? null;
