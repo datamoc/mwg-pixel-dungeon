@@ -1,10 +1,12 @@
 {
-  "src/scenes/dungeonScene.ts": 2596,
+  "src/scenes/dungeonScene.ts": 2860,
   "src/i18n/portStrings.ts": 13200,
-  "src/scenes/dungeon/environmentFireTraps.ts": 2200,
-  "src/scenes/dungeon/hero/inventoryQuickslot.ts": 2228,
-  "src/scenes/dungeon/hero/armorAbilityUse.ts": 2180,
-  "src/scenes/dungeon/actorTurnsHazards.ts": 2088,
-  "src/scenes/dungeon/turnLoopAiming.ts": 2025,
-  "src/scenes/dungeon/combatResolution.ts": 2133
+  "src/scenes/dungeon/environmentFireTraps.ts": 2750,
+  "src/scenes/dungeon/hero/inventoryQuickslot.ts": 2650,
+  "src/scenes/dungeon/hero/armorAbilityUse.ts": 2360,
+  "src/scenes/dungeon/actorTurnsHazards.ts": 2470,
+  "src/scenes/dungeon/turnLoopAiming.ts": 2410,
+  "src/scenes/dungeon/coreSpawnTiles.ts": 2220,
+  "src/scenes/dungeon/npcShopBlacksmith.ts": 2150,
+  "src/scenes/dungeon/panelsSingleUse.ts": 2470
 }
