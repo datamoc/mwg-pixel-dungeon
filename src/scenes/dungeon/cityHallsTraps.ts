@@ -108,6 +108,8 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 			const steppedOn = target.isHero && scene.hero.x === x && scene.hero.y === y;
 			scene.applyCharacterDamage(target, simulationRandom.normalRange(30, 50) + scene.depth, {
 				pierceArmor: true, cause: 'trap', magical: true, skipAura: true, deferKill: steppedOn,
+				//`Eye` adds `DisintegrationTrap.class` to its own `resistances` (`Eye.java` 283): it takes half.
+				sourceClassResistHalf: target.kind === 'eye',
 				onNonWeaponBossDamage: (boss) => scene.disqualifyBossChallenge(boss),
 			});
 		}
