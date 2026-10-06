@@ -19,6 +19,7 @@
  * The throw/aim/shatter flow itself lives here too, behind `BrewFlowContext` - the
  * file-size refactor's fifteenth extraction, behavior-identical.
  */
+import { Char } from './charState';
 
 /** Cells within `radius` steps of (`cx`, `cy`) through non-solid cells, center first. */
 export function brewShatterCells(
@@ -182,7 +183,7 @@ export function shatterBrewFlow(ctx: BrewFlowContext, brewId: string, at: { x: n
 			//with no NPC refusal, and `Ooze` carries no `attachTo` override) - NPCs
 			//included. The port spares NPCs because NPC debuff damage/flee plumbing
 			//is unmodeled here.
-			if (target && !target.isNPC) ctx.afflictOoze(target);
+			if (target && !Char.isNPC(target)) ctx.afflictOoze(target);
 		}
 	} else {
 		for (const cell of flood) ctx.seedBlob('electricity', cell.x, cell.y, SHOCKING_BREW_VOLUME);

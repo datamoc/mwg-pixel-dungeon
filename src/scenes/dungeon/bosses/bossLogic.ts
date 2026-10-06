@@ -175,7 +175,7 @@ export const bossLogicMethods = {
 				//zaps every char but Tengu (`ch != null && !(ch instanceof Tengu)`, `Tengu.java`,
 				//tag `v3.3.8`) - NPCs included. The port spares NPCs (same unmodeled NPC
 				//debuff plumbing as the caustic-brew spare).
-				if (!target || target === tengu || target.isNPC || target.hp <= 0) continue;
+				if (!target || target === tengu || Char.isNPC(target) || target.hp <= 0) continue;
 				//`Sheep.damage()` is a no-op (tag `v3.3.8`) - see the blob seam.
 				if (target.allyKind === 'sheep') continue;
 				const raw = 2 + this.depth;

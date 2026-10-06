@@ -258,6 +258,23 @@ export function verifyCharState(require, check) {
 		assert.equal(Char.isMob({ isHero: false }), true);
 	});
 
+	check('Char.isNPC gates shopkeepers on the one flag', () => {
+		assert.equal(Char.isNPC({}), false);
+		assert.equal(Char.isNPC({ isNPC: true }), true);
+		assert.equal(Char.isNPC({ isNPC: false }), false);
+		assert.equal(Char.isNPC({ isNPC: undefined }), false);
+		const brews = readFileSync(new URL('../src/simulation/brews.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(target && !Char\.isNPC\(target\)\) ctx\.afflictOoze\(target\);/.test(brews), 'caustic spare shares isNPC');
+		assert.ok(!/\.isNPC/.test(brews.split('Char.isNPC').join('')), 'no raw NPC read in brews');
+		const targeting = readFileSync(new URL('../src/simulation/targeting.ts', import.meta.url), 'utf8');
+		assert.ok(/!Char\.isNPC\(c\) && c\.hp > 0 && c\.buffs\['aggression'\]/.test(targeting), 'aggression filter shares isNPC');
+		assert.ok(/!Char\.isNPC\(c\) && c\.hp > 0$/m.test(targeting), 'amok filter shares isNPC');
+		assert.ok(/c\.hp > 0 && !Char\.isNPC\(c\)\) \?\? null/.test(targeting), 'bee holder shares isNPC');
+		const boss = readFileSync(new URL('../src/scenes/dungeon/bosses/bossLogic.ts', import.meta.url), 'utf8');
+		assert.ok(/target === tengu \|\| Char\.isNPC\(target\) \|\| target\.hp <= 0/.test(boss), 'shocker spare shares isNPC');
+		assert.ok(!/\.isNPC/.test(boss.split('Char.isNPC').join('')), 'no raw NPC read in bossLogic');
+	});
+
 	check('R128w-ah rules share the Char gates, tables and ruler', () => {
 		const wand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.ok(/targetIsAlly: !Char\.isFoe\(target\),/.test(wand), 'wand flag shares !isFoe');

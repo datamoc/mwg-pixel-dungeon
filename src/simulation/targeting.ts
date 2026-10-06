@@ -63,7 +63,7 @@ export function aggressionTarget(
 ): Creature | null {
 	return (
 		creatures
-			.filter((c) => c !== monster && !c.isNPC && c.hp > 0 && c.buffs['aggression']
+			.filter((c) => c !== monster && !Char.isNPC(c) && c.hp > 0 && c.buffs['aggression']
 				&& roguelike.canTarget(level, monster, c, { range: 8 }))
 			.sort((a, b) => roguelike.chebyshevDistance(monster, a) - roguelike.chebyshevDistance(monster, b))[0] ?? null
 	);
@@ -84,7 +84,7 @@ export function amokTarget(
 ): Creature | null {
 	return (
 		creatures
-			.filter((c) => c !== monster && !c.isNPC && c.hp > 0
+			.filter((c) => c !== monster && !Char.isNPC(c) && c.hp > 0
 				&& roguelike.chebyshevDistance(monster, c) <= 8)
 			.sort((a, b) => roguelike.chebyshevDistance(monster, a) - roguelike.chebyshevDistance(monster, b))[0] ?? null
 	);
@@ -116,7 +116,7 @@ export function beeTarget(
 	if (bee.potHolderId !== undefined) {
 		target = bee.potHolderId === hero.id && hero.hp > 0
 			? hero
-			: (creatures.find((c) => c.id === bee.potHolderId && c.hp > 0 && !c.isNPC) ?? null);
+			: (creatures.find((c) => c.id === bee.potHolderId && c.hp > 0 && !Char.isNPC(c)) ?? null);
 	}
 	const pot = bee.potPos;
 	if (!target && pot) {

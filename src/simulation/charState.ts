@@ -95,6 +95,17 @@ export class Char {
 		return state.boss === true || state.miniboss === true;
 	}
 
+	/** The port's NPC-side atom: Java spells these branches on the `NPC` type
+	 * (`NPC.java`, tag `v3.3.8`) where this port reads the projected `isNPC`
+	 * flag. Strict, like `isHero`, so the optional flag normalizes at the
+	 * class boundary. Family: `isMob` composes this atom with the hero and
+	 * ally flags; single-flag NPC gates (brew/targeting eligibility, the
+	 * shocker spare) read it directly so the flag itself can narrow away
+	 * with Combatant. */
+	static isNPC(state: Readonly<{ isNPC?: boolean }>): boolean {
+		return state.isNPC === true;
+	}
+
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
 	 * Forty-two gates share it across items, simulation and the scene pipeline
