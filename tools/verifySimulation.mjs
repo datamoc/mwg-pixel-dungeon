@@ -14,6 +14,7 @@ import { verifyCone } from './verifyCone.mjs';
 import { verifyRipperLeap } from './verifyRipperLeap.mjs';
 import { verifyActorCollision } from './verifyActorCollision.mjs';
 import { verifyCombatRolls } from './verifyCombatRolls.mjs';
+import { verifyCombatFunnel } from './verifyCombatFunnel.mjs';
 import { verifySuccubusBlink } from './verifySuccubusBlink.mjs';
 import { verifyArmorAbilities } from './verifyArmorAbilities.mjs';
 import { verifyRings } from './verifyRings.mjs';
@@ -64,7 +65,7 @@ try {
 		'adapters/hungerSimulation', 'simulation/random', 'simulation/charState', 'simulation/combatState', 'simulation/momentum', 'simulation/subclassPassives', 'simulation/mwlBuffDurations', 'simulation/mwlStatusImmunities', 'simulation/mwlMonsterImmunities', 'simulation/mwlMonsterStateStats', 'simulation/buffs', 'simulation/combat', 'simulation/entityId', 'talentEffects',
 		'adapters/combatSimulation', 'adapters/mwgRandom', 'combat', 'simulation/heroActions', 'adapters/heroActionSimulation', 'adapters/heroActions',
 	'simulation/search', 'adapters/searchSimulation', 'adapters/movementSimulation', 'simulation/attackResolution', 'adapters/attackSimulation', 'simulation/warriorAbilities', 'simulation/huntressAbilities', 'simulation/duelistAbilities', 'simulation/mageAbilities', 'simulation/rogueAbilities', 'simulation/ratmogrify', 'simulation/fishingSpearProc', 'talents', 'armorAbilities', 'simulation/tenguAbility', 'simulation/tenguBeam', 'simulation/gooBoss', 'simulation/ratKingBoss', 'simulation/dm300Boss', 'simulation/trinkets', 'simulation/gnollGeomancer', 'simulation/yogBoss', 'simulation/defenderDamageCurves', 'simulation/preparation', 'simulation/disintegration', 'items/wands', 'items/missiles', 'mechanics/cone', 'dungeonConstants',
-	'simulation/javaBlob', 'simulation/prismaticWandLight', 'simulation/swarmIntelligence', 'simulation/crystalSpire', 'simulation/fireSpread', 'simulation/environmentalBlobs', 'simulation/wraith', 'simulation/plantPools', 'simulation/plantDrops', 'simulation/plantTriggers', 'simulation/teleport', 'simulation/trapAreas', 'simulation/tenguDart', 'simulation/teleportAppear', 'simulation/timeBubble', 'simulation/targeting', 'simulation/ripperLeap', 'simulation/succubusBlink', 'simulation/prismatic', 'simulation/mirrorImage', 'simulation/sentryTurn', 'simulation/brews', 'simulation/aquaHealing', 'simulation/levelPopulation', 'simulation/smoke', 'simulation/deathBursts', 'simulation/pourAuras', 'simulation/skeletonExplosion', 'simulation/vertigo', 'simulation/attackGates', 'simulation/attackTalentBonuses', 'simulation/attackModifiers', 'simulation/attackWeaponAffixes', 'simulation/attackGlyphs', 'simulation/attackDefenseCuts', 'simulation/regeneration', 'simulation/throwLanding', 'simulation/attackSoaks', 'simulation/onHitDamage', 'simulation/charmRecover', 'simulation/shove', 'simulation/attackProcRolls', 'simulation/heroMitigation', 'simulation/trapDamage', 'simulation/ringKnow', 'simulation/actorCollision', 'simulation/wandering', 'simulation/zoomStep', 'simulation/chasmJump', 'simulation/spareWands', 'simulation/clericSpells', 'simulation/shockArc', 'simulation/geyserTrap', 'simulation/cursedWand', 'ui/buffOverlays', 'settings',
+	'simulation/javaBlob', 'simulation/prismaticWandLight', 'simulation/swarmIntelligence', 'simulation/crystalSpire', 'simulation/fireSpread', 'simulation/environmentalBlobs', 'simulation/wraith', 'simulation/plantPools', 'simulation/plantDrops', 'simulation/plantTriggers', 'simulation/teleport', 'simulation/trapAreas', 'simulation/tenguDart', 'simulation/teleportAppear', 'simulation/timeBubble', 'simulation/targeting', 'simulation/ripperLeap', 'simulation/succubusBlink', 'simulation/prismatic', 'simulation/mirrorImage', 'simulation/sentryTurn', 'simulation/brews', 'simulation/aquaHealing', 'simulation/levelPopulation', 'simulation/smoke', 'simulation/deathBursts', 'simulation/pourAuras', 'simulation/skeletonExplosion', 'simulation/vertigo', 'simulation/attackGates', 'simulation/attackTalentBonuses', 'simulation/attackModifiers', 'simulation/attackWeaponAffixes', 'simulation/attackGlyphs', 'simulation/attackDefenseCuts', 'simulation/regeneration', 'simulation/throwLanding', 'simulation/attackSoaks', 'simulation/onHitDamage', 'simulation/charmRecover', 'simulation/shove', 'simulation/attackProcRolls', 'simulation/heroMitigation', 'simulation/trapDamage', 'simulation/ringKnow', 'simulation/actorCollision', 'simulation/wandering', 'simulation/zoomStep', 'simulation/chasmJump', 'simulation/spareWands', 'simulation/clericSpells', 'simulation/shockArc', 'simulation/geyserTrap', 'simulation/cursedWand', 'ui/buffOverlays', 'settings', 'items/strReq',
 	// `actors/monsterSpawn` (plus its `monsters`/`challenges`/i18n chain) for the spawn-profile
 	// checks: the chaos-elemental roll, the rare-alt table, and the unported-mob absences.
 	'monsters', 'challenges', 'i18n/index', 'i18n/portStrings', 'i18n/portMineStrings', 'i18n/languages', 'i18n/spdKeys', 'generated/spdMessages', 'items/artifacts', 'actors/monsterSpawn',
@@ -1692,7 +1693,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		const scene = readSceneSource();
 		assert.ok(scene.includes('if (!this.ascensionChallengeActive || this.ascensionStacks < 2 || this.hero.hp <= 0) return;'),
 			'the beckon sweep gates on an active challenge at 2+ stacks with a living hero');
-		assert.ok(scene.includes('if (mob.isHero || mob.isNPC || mob.isAlly) continue;'),
+		assert.ok(scene.includes('if (!Char.isMob(mob)) continue;'),
 			'the beckon sweep pulls enemies only');
 		assert.ok(scene.includes('if (Roguelike.chebyshevDistance(mob, this.hero) <= 8) continue;'),
 			'the beckon sweep reaches only past-8-cell mobs');
@@ -1834,6 +1835,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 	verifyRipperLeap(require, check);
 	verifyActorCollision(require, check);
 	verifyCombatRolls(require, check);
+	verifyCombatFunnel(require, check);
 	verifySuccubusBlink(require, check);
 	verifyArmorAbilities(require, check);
 	check('Elemental.random() deals chaos at 1/50 with the fire/frost/shock split', () => {

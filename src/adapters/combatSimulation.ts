@@ -4,7 +4,12 @@ import { rollHit, rollDamage } from '../simulation/combat';
 import type { BuffId, BuffState } from '../simulation/buffs';
 import { runBuffApply, runBuffTick } from './gameSimulation';
 
-/** Explicit projection prevents a scene Creature's sprite/skeleton graph entering the core. */
+/** Explicit projection prevents a scene Creature's sprite/skeleton graph entering the core.
+ * Lossless over every field `simulation/combat` reads: the attacker-side clover alter
+ * (`Hero.java:699-705`), momentum multiplier (`MissileWeapon.damageRoll`), and Preparation
+ * level (`Char.attack()` 404-412), plus the defender-side barkskin (`Char.drRoll`) and ghost
+ * weapon (`DriedRose.GhostHero.drRoll`) DR rolls. Dropping any of them makes the facade path
+ * silently observe different data than the direct simulation path (ROADMAP R129). */
 function combatState(c: Combatant): Combatant {
 	return {
 		id: c.id, x: c.x, y: c.y, hp: c.hp, maxHp: c.maxHp,
@@ -14,6 +19,8 @@ function combatState(c: Combatant): Combatant {
 		kind: c.kind, kingPhase: c.kingPhase, isNPC: c.isNPC, allyKind: c.allyKind, sleeping: c.sleeping,
 		champion: c.champion, str: c.str, strReq: c.strReq, armorStrPenalty: c.armorStrPenalty,
 		raged: c.raged, championPower: c.championPower, berserkPower: c.berserkPower,
+		cloverChance: c.cloverChance, damageRollMultiplier: c.damageRollMultiplier, prepLevel: c.prepLevel,
+		barkskinLevel: c.barkskinLevel, weaponDefense: c.weaponDefense,
 	};
 }
 

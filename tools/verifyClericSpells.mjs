@@ -150,7 +150,7 @@ export function verifyClericSpells(require, check) {
 		const aiming = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
 		assert.match(aiming, /talismanArtifactProcPlan\(\{/,
 			'fireWandShot plans each victim through the shared proc gates');
-		assert.match(aiming, /targetIsAlly: victim\.isAlly === true \|\| victim\.isHero === true/,
+		assert.match(aiming, /targetIsAlly: !Char.isFoe\(victim\)/,
 			'the zap tail keys the ally gate on alignment like Java');
 		assert.match(aiming, /zapPlan\.armSearingLightCooldown/,
 			'the zap tail arms the searing cooldown');

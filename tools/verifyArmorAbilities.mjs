@@ -141,7 +141,7 @@ export function verifyArmorAbilities(require, check) {
 		//at source level: the factor folds into the attack multiplier exactly when the
 		//attacker is a transformed non-ally, reading the hero's own talent rank.
 		const source = readSceneSource();
-		assert.match(source, /!attacker\.isAlly && attacker\.ratmogrifiedTurns !== undefined/,
+		assert.match(source, /Char\.isFoe(attacker) && attacker\.ratmogrifiedTurns !== undefined/,
 			'permanent allies must keep full damage, like Java\'s allied rats');
 		assert.match(source, /mult \*= ratsistanceFactor\(this\.talentRank\('ratsistance'\)\)/,
 			'the transformed attacker\'s multiplier must read RATSISTANCE');
@@ -283,7 +283,7 @@ export function verifyArmorAbilities(require, check) {
 		const strikeStart = source.indexOf('activateElementalStrike(this: DungeonScene');
 		const strikeEnd = source.indexOf('\n\t},', strikeStart);
 		const strike = source.slice(strikeStart, strikeEnd);
-		assert.ok(strike.includes('const foeInCone = (c: Creature): boolean => !c.isHero && !c.isAlly'),
+		assert.ok(strike.includes('const foeInCone = (c: Creature): boolean => Char.isFoe(c)'),
 			'the damage set is alignment != ALLY, neutrals included');
 		assert.ok(strike.includes("const foeIsEnemy = (c: Creature): boolean => foeInCone(c) && !c.isNPC && c.allyKind !== 'sheep';"),
 			'the counts are alignment == ENEMY');
