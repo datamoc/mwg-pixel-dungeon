@@ -9,6 +9,7 @@ import { missileBaseUses, missileBaseUsesOrDefault, tippedDartUseDivisor } from 
 import { collectDewdrop as collectConsumableDewdrop } from '../../items/consumables';
 import { rollUpgradeAffixLoss, upgradeGearFlow, type ScrollEffectsContext, type UpgradeGearContext } from '../../items/scrollEffects';
 import { detonateBomb } from '../../items/bombEffects';
+import { Char, CIRCLE8 } from '../../simulation/charState';
 import { HOLSTER_DURABILITY_FACTOR, ownsBag, type BagId } from '../../items/bags';
 import { runSearch } from '../../adapters/searchSimulation';
 import { passiveSearchChance } from '../../simulation/search';
@@ -1979,7 +1980,7 @@ export const environmentFireTrapsMethods = {
 			runState.audio.cue('sheep', 0.7);
 		} else if (kind === 'alarm') {
 			for (const mob of this.creatures) {
-				if (mob.isHero || mob.isNPC || mob.isAlly || mob.hp <= 0) continue;
+				if (!Char.isMob(mob) || mob.hp <= 0) continue;
 				if (mob.kind !== undefined && IMMOVABLE_KINDS.has(mob.kind as MonsterId)) continue;
 				//AlarmTrap calls `beckon(pos)`; preserve the sleeping guardian's Java no-op override.
 				if (ignoresCrystalGuardianBeckon(mob.kind, mob.sleeping === true)) continue;
@@ -2150,7 +2151,7 @@ export const environmentFireTrapsMethods = {
 		const lx = linked % this.level.width, ly = Math.floor(linked / this.level.width);
 		//Java's `NEIGHBOURS8` order (same ring minus the center), shuffled, with the free
 		//center itself prepended - so the center wins when it is open.
-		const ring8: ReadonlyArray<readonly [number, number]> = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+		const ring8: ReadonlyArray<readonly [number, number]> = CIRCLE8;
 		const telePositions: Step[] = [];
 		for (const [dx, dy] of ring8) {
 			const px = lx + dx, py = ly + dy;
@@ -2210,7 +2211,7 @@ export const environmentFireTrapsMethods = {
 	 */
 	activateGuardianTrap(this: DungeonScene, x: number, y: number): void {
 		for (const mob of this.creatures) {
-			if (mob.isHero || mob.isNPC || mob.isAlly || mob.hp <= 0) continue;
+			if (!Char.isMob(mob) || mob.hp <= 0) continue;
 			mob.sleeping = false;
 			if (!mob.fleeing && !mob.seesHero) mob.lastSeen = { x, y };
 		}

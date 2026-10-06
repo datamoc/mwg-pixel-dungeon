@@ -40,7 +40,7 @@ import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
 import { addBuff, isTerrified, bruteRageDrain, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type Creature, type Step } from '../../combat';
-import { Char } from '../../simulation/charState';
+import { Char, NEIGHBOURS8 } from '../../simulation/charState';
 import { spawnBleedSplash } from './bloodBurst';
 import { observeWornGear } from './passiveId';
 import { BOSSES, IMMOVABLE_KINDS } from '../../monsters';
@@ -992,7 +992,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		const cell = this.level.index(x, y);
 		const struck = paint.map[cell];
 		if (struck !== Terrain.WALL && struck !== Terrain.WALL_DECO && struck !== Terrain.MINE_CRYSTAL && struck !== Terrain.MINE_BOULDER) return false;
-		const around: [number, number][] = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+		const around: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 		let crystalAdjacent = around.some(([dx, dy]) => paint.map[cell + dx + dy * this.level.width] === Terrain.MINE_CRYSTAL);
 		if (struck === Terrain.WALL_DECO) {
 			paint.map[cell] = Terrain.EMPTY_DECO;
@@ -1982,7 +1982,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		if (!closest || best >= PRISMATIC_HATCH_RANGE) return false;
 		//`PathFinder.NEIGHBOURS8` order (top-left row first), so Euclidean ties keep
 		//Java's pick under the strict `<` comparison in `prismaticSpawnCell`.
-		const neighbours: ReadonlyArray<readonly [number, number]> = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+		const neighbours: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 		const candidates: { x: number; y: number; distance: number }[] = [];
 		for (const [dx, dy] of neighbours) {
 			const x = this.hero.x + dx, y = this.hero.y + dy;
