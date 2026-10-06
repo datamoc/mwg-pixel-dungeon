@@ -16,6 +16,7 @@
  *   node tools/parity/run-parity.mjs --stage tengu       Tengu.damage() bracket clamp, deferred jump + phase-1 edge, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage king        DwarfKing.damage() phase-2 clamp + phase-3 low-HP edge, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage goo         Goo pump, amplified slam, water heal and attackProc, Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage brute       Brute/ArmoredBrute rage shield, decay cadence and heal-detach, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage dm300      DM300 damage/charge/finale + pylon energy, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage yog        YogDzewa.damage() phase edges + processFistDeath(), Java v3.3.8 vs TS
  *   options: --spd <SPD checkout>   (default $SPD_CHECKOUT or ~/dev/shattered-pixel-dungeon; a git repo with the tags/commits)
@@ -84,7 +85,7 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
@@ -129,6 +130,8 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (goo && !gradle.includes("'runGooPhase'")) gradle += task('runGooPhase', 'GooPhaseHarnessLauncher');
 	if (dm300 && !gradle.includes("'runDM300Damage'")) gradle += task('runDM300Damage', 'DM300DamageHarnessLauncher');
 	if (yog && !gradle.includes("'runYogDamage'")) gradle += task('runYogDamage', 'YogDamageHarnessLauncher');
+	if (brute) { put('BruteRageHarness.java', `${CORE}/actors/mobs/BruteRageHarness.java`); put('BruteRageHarnessLauncher.java', `${DESKTOP}/BruteRageHarnessLauncher.java`); }
+	if (brute && !gradle.includes("'runBruteRage'")) gradle += task('runBruteRage', 'BruteRageHarnessLauncher');
 	writeFileSync(gradleFile, gradle);
 }
 
@@ -372,6 +375,22 @@ function gooStage() {
 	gate('Goo actual Java pump/heal/slam/Ooze branches match the production seams', r.status === 0, `report: ${javaOut}`);
 }
 
+/** R001/R013, Brute: real v3.3.8 rage shields, per-act drains, act cadence and heal-detach vs the production seams. */
+function bruteStage() {
+	console.log(`\n== brute: Java ${combatRef} Brute/ArmoredBrute rage vs production TypeScript ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { brute: true });
+	const outDir = join(work, 'brute'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'brute_rage_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runBruteRage', { BRUTE_RAGE_OUT: javaOut });
+	if (!existsSync(javaOut) || readFileSync(javaOut, 'utf8').trim().length === 0) { gate('Brute Java dump produced', false, g.out.slice(-2500)); return; }
+	const tsRunner = tsBundle('tools/parityBruteTrace.ts', 'parityBruteTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut]);
+	console.log(r.out.trim());
+	gate('Brute actual Java rage shields/drains match the production seams', r.status === 0, `report: ${javaOut}`);
+}
 /** B3, DM-300: actual v3.3.8 damage thresholds and pylon-energy activation vs production rules. */
 function dm300Stage() {
 	console.log(`\n== dm300: Java ${combatRef} damage thresholds and pylon-energy activation vs production TypeScript ==`);
@@ -445,6 +464,7 @@ try {
 	if (stage === 'all' || stage === 'tengu') tenguStage();
 	if (stage === 'all' || stage === 'king') kingStage();
 	if (stage === 'all' || stage === 'goo') gooStage();
+	if (stage === 'all' || stage === 'brute') bruteStage();
 	if (stage === 'all' || stage === 'dm300') dm300Stage();
 	if (stage === 'all' || stage === 'yog') yogStage();
 	if (stage === 'all' || stage === 'levelgen') levelgenStage();

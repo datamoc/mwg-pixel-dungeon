@@ -31,6 +31,7 @@ import { fieryDamageHalved } from '../../simulation/buffs';
 import { shadowCloneArmorProc, shadowCloneBladeProc, shadowCloneViscosityDamage } from '../../simulation/rogueAbilities';
 import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
+import { setAllyBarrier } from '../../simulation/allyShields';
 import { capitalize, has, language, t } from '../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { rageEnchantFactor } from '../../simulation/berserkRage';
@@ -1421,7 +1422,9 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * and detaches the tracker. Every tier-1 cast calls this - the base three as
 	 * well as the talent spells. `Barrier.setShield()` keeps the higher of the
 	 * current shield and the fresh amount (never additive), silently - Java logs
-	 * nothing for the proc.
+	 * nothing for the proc. The powered-ally share in the body is `onSpellCast`'s
+ * LifeLink half (same `powerOfMany`-stands-in-for-`LifeLinkSpellBuff` read
+ * the BeamingRay and ShieldOfLight casts use).
 	 */
 	consumeSatiatedSpells(this: DungeonScene): void {
 		if (this.heroClass !== 'cleric' || this.talentRank('satiated_spells') <= 0) return;
@@ -1429,6 +1432,12 @@ export const combatResolutionMethods: Record<string, any> = {
 		delete this.hero.buffs['satiatedSpells'];
 		const amount = satiatedShieldAmount(this.talentRank('satiated_spells'));
 		if (amount > this.heroBarrier.total) this.heroBarrier.add(amount - this.heroBarrier.total);
+		const satiatedAlly = this.poweredAlly();
+		//`onSpellCast`'s ally half: the powered ally shares the Barrier when it
+		//carries LifeLink - Java's explicit `LifeLinkSpellBuff` gate has no port
+		//buff to key on, so the `powerOfMany` buff stands in (the same read the
+		//BeamingRay and ShieldOfLight casts use).
+		if (satiatedAlly !== undefined && satiatedAlly.hp > 0) setAllyBarrier(satiatedAlly, amount);
 	},
 
 	/** monster-side on-hit hooks (all pre-existing, now grouped) */

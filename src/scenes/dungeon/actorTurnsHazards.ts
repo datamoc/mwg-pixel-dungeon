@@ -41,6 +41,7 @@ import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
 import { addBuff, isTerrified, bruteRageDrain, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type Creature, type Step } from '../../combat';
+import { decayShieldPool } from '../../simulation/allyShields';
 import { Char, NEIGHBOURS8 } from '../../simulation/charState';
 import { spawnBleedSplash } from './bloodBurst';
 import { observeWornGear } from './passiveId';
@@ -1359,10 +1360,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//run), on top of whatever combat damage also lands on it (both drain the same
 		//pool). Once it actually reaches 0 this time, the Brute stays dead - `hasRaged`
 		//was already set true at the revival, so there is no second one. Java drains
-		//the shield via `absorbDamage`, outside `Char.damage()` (no Doom); the HP-held
-		//pool here keeps the existing `doomDamage` routing as the accepted stand-in.
+		//the shield via `absorbDamage`, outside `Char.damage()`, so Doom never
+		//scales the decay (the HP-held pool itself stays the accepted stand-in).
 		if (monster.kind === 'brute' && monster.raged) {
-			monster.hp -= doomDamage(bruteRageDrain(monster), monster);
+			monster.hp -= bruteRageDrain(monster);
 			if (monster.hp <= 0) {
 				this.kill(monster);
 				return;
@@ -1375,7 +1376,9 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			monster.armoredRageTicks = (monster.armoredRageTicks ?? 0) + 1;
 			if (monster.armoredRageTicks >= 3) {
 				monster.armoredRageTicks = 0;
-				monster.hp -= doomDamage(bruteRageDrain(monster), monster);
+				//Same Doom-free decay as the base Brute above
+				//(`ArmoredBrute.java:82`, tag `v3.3.8`).
+				monster.hp -= bruteRageDrain(monster);
 				if (monster.hp <= 0) {
 					this.kill(monster);
 					return;
@@ -1672,16 +1675,27 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		}
 		//`Barrier.act()` accumulates min(1, shielding/20) per actor turn and absorbs one
 		//shield point when the fractional loss reaches 1. HoldFast's decay multiplier is 1 here.
+		//Both ally pools share the pure `decayShieldPool` step (same Java `act()` body).
 		if ((ally.powerOfManyBarrier ?? 0) > 0) {
-			ally.powerOfManyBarrierPartial = (ally.powerOfManyBarrierPartial ?? 0)
-				+ Math.min(1, ally.powerOfManyBarrier! / 20);
-			if ((ally.powerOfManyBarrierPartial ?? 0) >= 1) {
-				ally.powerOfManyBarrier = (ally.powerOfManyBarrier ?? 0) - 1;
-				ally.powerOfManyBarrierPartial = 0;
-			}
-			if ((ally.powerOfManyBarrier ?? 0) <= 0) {
+			const pool = { shield: ally.powerOfManyBarrier ?? 0, partial: ally.powerOfManyBarrierPartial ?? 0 };
+			decayShieldPool(pool);
+			if (pool.shield <= 0) {
 				delete ally.powerOfManyBarrier;
 				delete ally.powerOfManyBarrierPartial;
+			} else {
+				ally.powerOfManyBarrier = pool.shield;
+				ally.powerOfManyBarrierPartial = pool.partial;
+			}
+		}
+		if ((ally.barrier ?? 0) > 0) {
+			const pool = { shield: ally.barrier ?? 0, partial: ally.barrierPartial ?? 0 };
+			decayShieldPool(pool);
+			if (pool.shield <= 0) {
+				delete ally.barrier;
+				delete ally.barrierPartial;
+			} else {
+				ally.barrier = pool.shield;
+				ally.barrierPartial = pool.partial;
 			}
 		}
 		//`Buff.act()` for a non-hero char (tag `v3.3.8`): buffs are actors of their own, so an

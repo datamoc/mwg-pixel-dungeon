@@ -1,8 +1,11 @@
 // Pins the Brute/ArmoredBrute rage shield drains (`Brute.BruteRage.act()` /
 // `ArmoredBrute.ArmoredRage.act()`, tag `v3.3.8`) and that the scene routes them
-// through the shared helper. Run through `npm run test:brute-rage`.
+// through the shared helper. Java drains the shield via `absorbDamage`, outside
+// `Char.damage()`, so the decay never scales with Doom - the HP-held pool itself
+// stays the accepted stand-in. Run through `npm run test:brute-rage`.
 import { readFileSync } from 'node:fs';
 import { setAscensionActive, bruteRageDrain } from '../src/simulation/combat';
+import { bruteRevival } from '../src/simulation/attackSoaks';
 
 let failed = 0;
 const check = (name: string, ok: boolean): void => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed++; };
@@ -24,9 +27,22 @@ check('an unlisted kind refuses instead of draining wrong', (() => {
 })());
 setAscensionActive(false);
 
+check('revival grants HT/2+4 (HT/2+1 armored), once, never on an execute', (() => {
+	const fresh = bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: false, heroExecuted: false });
+	const armored = bruteRevival({ kind: 'armoredBrute', maxHp: 40, hp: 0, hasRaged: false, heroExecuted: false });
+	return fresh.revive && fresh.hp === 24
+		&& armored.revive && armored.hp === 21 && armored.armoredRageTicks === 0
+		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: true, heroExecuted: false }).revive
+		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: false, heroExecuted: true }).revive
+		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 1, hasRaged: false, heroExecuted: false }).revive;
+})());
+
 const seam = readFileSync(new URL('../../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
-check('the monster-turn decay routes through the shared helper',
-	(seam.match(/monster\.hp -= doomDamage\(bruteRageDrain\(monster\), monster\)/g) ?? []).length === 2);
+check('the monster-turn decay routes through the shared helper, Doom-free',
+	(seam.match(/monster\.hp -= bruteRageDrain\(monster\);/g) ?? []).length === 2
+	&& !/bruteRageDrain\(monster\), monster\)/.test(seam));
+check('the armored decay body runs every third monster turn (spend 3*TICK)',
+	/armoredRageTicks >= 3/.test(seam));
 
 if (failed > 0) { console.error(`${failed} brute-rage check(s) failed`); process.exit(1); }
 console.log('brute-rage drains: all checks pass');

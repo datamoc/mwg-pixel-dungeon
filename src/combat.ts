@@ -177,6 +177,15 @@ export interface Creature extends Combatant {
 	powerOfManyBarrier?: number;
 	powerOfManyBarrierPartial?: number;
 	/**
+	 * A plain `Barrier` pool on a non-hero character (`Barrier.setShield`
+	 * keep-higher semantics, `setAllyBarrier` in `simulation/allyShields.ts`):
+	 * the Satiated, Cleanse and Bless spell shares, which Java grants to
+	 * LifeLinked allies. Absorbed after `divineShield`, ahead of
+	 * `powerOfManyBarrier` (see that file for the stated same-priority order).
+	 */
+	barrier?: number;
+	barrierPartial?: number;
+	/**
 	 * `PrismaticGuard`'s HP pool (`actors/buffs/PrismaticGuard.java`, tag `v3.3.8`):
 	 * the latent image's health, capped at `prismaticGuardMaxHp(hero level)`. Present
 	 * means the guard is active; the `prismaticGuard` buff-map entry alongside it is

@@ -188,6 +188,9 @@ export interface SavedCreature {
 	lightAllyClass?: 'warrior' | 'mage' | 'rogue' | 'huntress' | 'duelist';
 	powerOfManyBarrier?: number;
 	powerOfManyBarrierPartial?: number;
+	/** Plain-`Barrier` spell-share pool on an ally (see `Creature.barrier`). */
+	barrier?: number;
+	barrierPartial?: number;
 	prismaticFade?: number;
 	sheepTurns?: number;
 	wardTier?: number;
