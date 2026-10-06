@@ -543,6 +543,8 @@ export const panelsSingleUseMethods = {
 		this.hero.hp = Math.min(s.hp, s.maxHp);
 		this.hero.maxHp = s.maxHp;
 		this.hero.buffs = Object.fromEntries(s.buffs ?? []) as Partial<Record<BuffId, number>>;
+		//The Stasis ally is re-stored from the saved floor's flagged creature (`restoreFloor`), never carried over from a previous run in this scene.
+		this.stasisAlly = undefined;
 		restoreHeroDisguise(this.hero, s);
 		//Java's Preparation stores its independent `turnsInvis` counter, not only the
 		//invisibility buff. Restore it before the derived prep level is synchronized below;
@@ -812,7 +814,7 @@ export const panelsSingleUseMethods = {
 		} : undefined;
 		const info = buffInfo(buff as BuffId | 'hungry' | 'starving' | 'sealShield', turns,
 			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : buff === 'monkEnergy' ? this.monkEnergyCap() : undefined,
-			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
+			buff === 'recallUsed' ? this.recallTrackedItemName() : buff === 'stasisBuff' ? this.stasisAlly?.name : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
 			buff === 'combo' ? this.hero.combo : buff === 'monkEnergy' ? this.monk.energy : undefined);
 		return info;
 	},

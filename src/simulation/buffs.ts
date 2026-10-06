@@ -22,7 +22,7 @@ import { MONSTER_IMMUNITY_DATA } from './mwlMonsterImmunities';
  * `thrownUseTracker` is the matching `ShardOfOblivion.ThrownUseTracker` flag (same tag): the scene
  * writes the same 50-turn `DURATION` on every unidentified landed throw.
  */
-export type BuffId = 'bless' | 'hex' | 'daze' | 'vertigo' | 'combo' | 'monkEnergy' | 'chill' | 'frost' | 'drowsy' | 'magicalSleep' | 'fury' | 'berserk' | 'momentum' | 'weakness' | 'vulnerable' | 'doom' | 'burning' | 'poison' | 'bleeding' | 'cripple' | 'paralysis' | 'roots' | 'levitation' | 'featherFall' | 'invisibility' | 'timeStasis' | 'cloak' | 'focus' | 'recharging' | 'scrollEmpower' | 'artifactRecharge' | 'wellFed' | 'frostImbue' | 'fireImbue' | 'toxicImbue' | 'blobImmunity' | 'adrenalineSurge' | 'mindvision' | 'terror' | 'amok' | 'aggression' | 'awareness' | 'haste' | 'stamina' | 'magicalSight' | 'foresight' | 'magicImmune' | 'challengeArena' | 'dread' | 'degrade' | 'ooze' | 'charm' | 'lethalHasteCooldown' | 'wayward' | 'blindness' | 'feintConfusion' | 'counterAbility' | 'light' | 'invulnerability' | 'hazardAssist' | 'spectatorFreeze' | 'duelParticipant' | 'eliminationMatch' | 'luckyTracker' | 'soulmark' | 'prismaticGuard' | 'illuminated' | 'wasIlluminated' | 'holyWeapon' | 'holyWard' | 'powerOfMany' | 'satiatedSpells' | 'shieldOfLight' | 'divineSense' | 'recallUsed' | 'sunrayUsed' | 'sunrayRecent' | 'cleanseImmunity' | 'lanceCooldown' | 'heroDisguise' | 'auraProtection' | 'smiteTracker' | 'guidingPriestCooldown' | 'searingLightCooldown' | 'lightWallActive' | 'lockedFloor' | 'rejuvenatingStepsCooldown' | 'rejuvenatingStepsFurrow' | 'burningActed' | 'oozeActed' | 'beamingRayBoost' | 'wandUseTracker' | 'thrownUseTracker' | 'snipersMark' | 'lifeLink' | 'lifeLinkSpellBuff';
+export type BuffId = 'bless' | 'hex' | 'daze' | 'vertigo' | 'combo' | 'monkEnergy' | 'chill' | 'frost' | 'drowsy' | 'magicalSleep' | 'fury' | 'berserk' | 'momentum' | 'weakness' | 'vulnerable' | 'doom' | 'burning' | 'poison' | 'bleeding' | 'cripple' | 'paralysis' | 'roots' | 'levitation' | 'featherFall' | 'invisibility' | 'timeStasis' | 'cloak' | 'focus' | 'recharging' | 'scrollEmpower' | 'artifactRecharge' | 'wellFed' | 'frostImbue' | 'fireImbue' | 'toxicImbue' | 'blobImmunity' | 'adrenalineSurge' | 'mindvision' | 'terror' | 'amok' | 'aggression' | 'awareness' | 'haste' | 'stamina' | 'magicalSight' | 'foresight' | 'magicImmune' | 'challengeArena' | 'dread' | 'degrade' | 'ooze' | 'charm' | 'lethalHasteCooldown' | 'wayward' | 'blindness' | 'feintConfusion' | 'counterAbility' | 'light' | 'invulnerability' | 'hazardAssist' | 'spectatorFreeze' | 'duelParticipant' | 'eliminationMatch' | 'luckyTracker' | 'soulmark' | 'prismaticGuard' | 'illuminated' | 'wasIlluminated' | 'holyWeapon' | 'holyWard' | 'powerOfMany' | 'satiatedSpells' | 'shieldOfLight' | 'divineSense' | 'recallUsed' | 'sunrayUsed' | 'sunrayRecent' | 'cleanseImmunity' | 'lanceCooldown' | 'heroDisguise' | 'auraProtection' | 'smiteTracker' | 'guidingPriestCooldown' | 'searingLightCooldown' | 'lightWallActive' | 'lockedFloor' | 'rejuvenatingStepsCooldown' | 'rejuvenatingStepsFurrow' | 'burningActed' | 'oozeActed' | 'beamingRayBoost' | 'wandUseTracker' | 'thrownUseTracker' | 'snipersMark' | 'lifeLink' | 'lifeLinkSpellBuff' | 'stasisBuff';
 /** The duration catalogue is authored in MWL and emitted as an isolated simulation module. */
 export const BUFF_DURATION: Record<BuffId, number> = (() => {
 	const values = { ...BUFF_DURATION_DATA } as Record<string, number>;
@@ -162,6 +162,31 @@ export function fieryElementalSourceDamage(
 	const fireSource = sourceKind === 'newbornElemental'
 		|| (sourceKind === 'elemental' && (sourceType ?? 'fire') === 'fire');
 	return fireSource && fieryDamageHalved(targetKind, targetType, targetFistType) ? Math.round(damage * 0.5) : damage;
+}
+
+/**
+ * `Char.damage()`'s `damage *= resist(srcClass)` for an Elemental's own melee hit (`Char.attack()` passes the attacker as the source, so `srcClass`
+ * is the elemental's class; `Elemental.java`/`Char.java`, tag `v3.3.8`): a FireElemental (and its Newborn heir) is resisted by FIERY holders
+ * (`fieryElementalSourceDamage`), a FrostElemental by ICY holders (only the frost elemental) and a ShockElemental by ELECTRIC holders (the shock
+ * elemental, DM-100, Pylon, BrightFist) - each a static 0.5 with the one `Math.round`. ChaosElemental has no entry in any property set. An
+ * elemental's ranged `zap()` deals no damage of its own (only `rangedProc` buffs), so this is the whole surface of the elementals' own damage
+ * (the ShockElemental's arc rides the `Shocking` class instead, `sourceElement: 'electric'`).
+ */
+export function elementalMeleeSourceDamage(
+	damage: number,
+	sourceKind: string | undefined,
+	sourceType: string | undefined,
+	targetKind: string | undefined,
+	targetType: string | undefined,
+	targetFistType: string | undefined,
+): number {
+	if (sourceKind === 'newbornElemental') return fieryElementalSourceDamage(damage, sourceKind, sourceType, targetKind, targetType, targetFistType);
+	if (sourceKind !== 'elemental') return damage;
+	const type = sourceType ?? 'fire';
+	if (type === 'fire') return fieryElementalSourceDamage(damage, sourceKind, sourceType, targetKind, targetType, targetFistType);
+	if (type === 'frost') return sourceElementResisted(damage, 'ice', targetKind, targetType, targetFistType);
+	if (type === 'shock') return sourceElementResisted(damage, 'electric', targetKind, targetType, targetFistType);
+	return damage;
 }
 
 /** `Char.Property.ELECTRIC`'s damage half (`actors/Char.java`, tag `v3.3.8`):

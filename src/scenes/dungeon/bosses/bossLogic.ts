@@ -1221,6 +1221,8 @@ if (monster.hp <= 0) {
 			//mob Doom/curves/shields, floater and the fatal `kill`).
 			this.applyCharacterDamage(target, Random.normalRange(stronger ? 30 : 20, stronger ? 50 : 30), {
 				pierceArmor: true, cause: 'foe', skipAura: true, magical: true,
+				//`Eye.java`: `resistances.add(DeathGaze.class)` - Yog's gaze (the same class) is halved on an Eye in the beam.
+				sourceClassResistHalf: target.kind === 'eye',
 			});
 		}
 		this.spawnProjectile(yog, this.hero);

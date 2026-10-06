@@ -1975,6 +1975,7 @@ export const turnLoopAimingMethods = {
 				const wasMagicalSleep = this.hero.buffs['magicalSleep'] !== undefined;
 				const hadHeroDisguise = this.hero.buffs['heroDisguise'] !== undefined;
 				const tickedDamage = tickBuffs(this.hero, this.depth);
+				this.tickStasisExpiry();
 				//`Bleeding.act()`'s own splash (`actors/buffs/Bleeding.java`, tag `v3.3.8`): the
 				//hero's tick draws it too - `tickBuffs` leaves the tick's `round(level)` on
 				//`bleedTick`, and the seam reads and clears it (no-op when nothing bled).

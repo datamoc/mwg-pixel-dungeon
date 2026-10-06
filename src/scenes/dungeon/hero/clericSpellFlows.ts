@@ -141,27 +141,33 @@ export const clericSpellFlowsMethods = {
 	 * `LifeLinkSpell.onCast()` (`actors/hero/spells/LifeLinkSpell.java`, tag `v3.3.8`), powered-ally arm: the hero and the powered ally each `prolong` a `LifeLink`
 	 * for `round(6.67 + 3.33*points)` turns (their partner is implicit, see `spellLifeLinkPartner`), the ally also gets the `LifeLinkSpellBuff`; then the turn and the
 	 * 2-charge spend with the shared Satiated barrier / Ascended shield tail. Presentation follows BeamingRay's precedent: the `Beam.HealthRay` is the shared
-	 * zap overlay (a green-tinted one) plus the `zap` cue standing in for `Assets.Sounds.RAY`. Java's stasis arm is unported with the Stasis spell.
+	 * zap overlay (a green-tinted one) plus the `zap` cue standing in for `Assets.Sounds.RAY`. The stasis arm (no powered ally, `Stasis.getStasisAlly()`) links the stored ally only.
 	 */
 	resolveLifeLink(this: DungeonScene, instanceId?: string): void {
 		const tome = findHolyTome(this.bag, instanceId);
 		const rank = this.talentRank('life_link');
-		const ally = this.poweredAlly();
+		const powered = this.poweredAlly();
+		//`ally = Stasis.getStasisAlly()` when no ally carries the PowerBuff.
+		const ally = powered ?? this.stasisAllyOf();
 		if (!tome || rank <= 0 || !ally
 			|| tomeCastGate(tome.cursed === true, this.hero.magicImmune === true, tome.charge ?? tomeChargeCap(tome.level ?? 0), LIFE_LINK_COST) !== 'ok') {
 			this.say(t('port.log.tomenospell'), 'negative');
 			return;
 		}
 		const duration = lifeLinkDuration(rank);
-		const sprite = this.sprite(ally);
-		this.zapBeams.push({
-			x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-			x2: sprite.x + sprite.width / 2, y2: sprite.y + sprite.height / 2,
-			timeLeft: 1, duration: 1, color: 0x44ff66,
-		});
+		if (powered) {
+			const sprite = this.sprite(ally);
+			this.zapBeams.push({
+				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
+				x2: sprite.x + sprite.width / 2, y2: sprite.y + sprite.height / 2,
+				timeLeft: 1, duration: 1, color: 0x44ff66,
+			});
+		}
+		//The stasis arm's `Beam.HealthRay` runs from the hero to itself (`hero.sprite.operate`): a zero-length ray has no overlay here, only the cue.
 		runState.audio.cue('zap');
-		//`Buff.prolong` keeps the longer of the running clock and the new duration.
-		for (const target of [this.hero, ally]) addBuff(target, 'lifeLink', Math.max(duration, target.buffs['lifeLink'] ?? 0));
+		//`Buff.prolong` keeps the longer of the running clock and the new duration. The hero's half exists only for a powered ally: a stored ally gets
+		//both buffs (frozen with it - `clearTime()`) and hands the link to the hero when it reappears (`releaseStasisAlly`).
+		for (const target of powered ? [this.hero, ally] : [ally]) addBuff(target, 'lifeLink', Math.max(duration, target.buffs['lifeLink'] ?? 0));
 		addBuff(ally, 'lifeLinkSpellBuff', Math.max(duration, ally.buffs['lifeLinkSpellBuff'] ?? 0));
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
@@ -172,8 +178,8 @@ export const clericSpellFlowsMethods = {
 
 	/**
 	 * `BeamingRay.onCast()` (`actors/hero/spells/BeamingRay.java`, tag `v3.3.8`):
-	 * the powered ally (Java also accepts a Cleric `Stasis` ally - that spell is
-	 * unported, so the stasis arm and its LifeLink prolong stay closed) teleports
+	 * the powered ally (or the Cleric `Stasis` ally, which reappears on the landing
+	 * cell and hands its `LifeLink` back to the hero) teleports
 	 * beside the target cell, acquires the cell enemy (or the farthest enemy within
 	 * 4 of the landing, measured from the ally), and gains the 10-turn
 	 * `BeamingRayBoost` carrying that
@@ -188,7 +194,9 @@ export const clericSpellFlowsMethods = {
 	resolveBeamingRay(this: DungeonScene, cell: Step, instanceId?: string): void {
 		const tome = findHolyTome(this.bag, instanceId);
 		const rank = this.talentRank('beaming_ray');
-		const ally = this.poweredAlly();
+		//`ally = getPoweredAlly()`, else the Stasis-stored ally (`Stasis.getStasisAlly()`, which Java first stands in for with the hero for the fallback-cell distance).
+		const stored = this.poweredAlly() === undefined ? this.stasisAllyOf() : undefined;
+		const ally = this.poweredAlly() ?? stored;
 		if (!tome || rank <= 0 || !ally
 			|| tomeCastGate(tome.cursed === true, this.hero.magicImmune === true, tome.charge ?? tomeChargeCap(tome.level ?? 0), BEAMING_RAY_COST) !== 'ok') {
 			this.say(t('port.log.tomenospell'), 'negative');
@@ -212,7 +220,7 @@ export const clericSpellFlowsMethods = {
 				const x = cell.x + dx, y = cell.y + dy;
 				if (!this.level.inside(x, y) || this.creatureAt(x, y)
 					|| !this.fov.isVisible(x, y) || !this.level.passable(x, y)) continue;
-				const d = Math.hypot(x - ally.x, y - ally.y);
+				const d = Math.hypot(x - (stored ? this.hero : ally).x, y - (stored ? this.hero : ally).y);
 				if (d < bestDist) { bestDist = d; best = { x, y }; }
 			}
 			landing = best;
@@ -250,20 +258,32 @@ export const clericSpellFlowsMethods = {
 		}
 		//`Beam.SunRay` plus `Assets.Sounds.RAY`: the port's beam overlay, with the
 		//shared `zap` cue standing in (no ray asset exists here).
-		const sprite = this.sprite(ally);
-		this.zapBeams.push({
-			x1: sprite.x + sprite.width / 2, y1: sprite.y + sprite.height / 2,
-			x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
-			timeLeft: 1, duration: 1, color: 0xffff44,
-		});
-		runState.audio.cue('zap');
-		const from = { x: ally.x, y: ally.y };
-		ally.x = landing.x;
-		ally.y = landing.y;
-		sprite.x = landing.x * TILE;
-		sprite.y = landing.y * TILE;
-		this.playTeleportAppear(from, landing, ally);
-		this.occupyTeleportedCharacter(ally);
+		//The stored ally's stasis arm: the `StasisBuff` detaches and the ally is added on the landing cell (`releaseStasisAlly` does the appear and the
+		//hero's `LifeLink` hand-back); the ray runs from the hero instead of the ally.
+		if (stored) {
+			this.zapBeams.push({
+				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
+				x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
+				timeLeft: 1, duration: 1, color: 0xffff44,
+			});
+			runState.audio.cue('zap');
+			this.releaseStasisAlly(landing);
+		} else {
+			const sprite = this.sprite(ally);
+			this.zapBeams.push({
+				x1: sprite.x + sprite.width / 2, y1: sprite.y + sprite.height / 2,
+				x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
+				timeLeft: 1, duration: 1, color: 0xffff44,
+			});
+			runState.audio.cue('zap');
+			const from = { x: ally.x, y: ally.y };
+			ally.x = landing.x;
+			ally.y = landing.y;
+			sprite.x = landing.x * TILE;
+			sprite.y = landing.y * TILE;
+			this.playTeleportAppear(from, landing, ally);
+			this.occupyTeleportedCharacter(ally);
+		}
 		//Direct the ally onto its mark: the four orderable kinds take the standing
 		//attack order (Java `DirectableAlly.targetChar`); any other empowered mob
 		//is aggroed onto the mark instead (Java `Mob.aggro`, the R103 `lastSeen`

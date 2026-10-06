@@ -25,6 +25,11 @@ export const powerOfManyMethods = {
 			this.say(t('port.ally.already_powered'), 'warning');
 			return true;
 		}
+		//`PowerOfMany.activate()`: a Stasis-stored ally counts as an existing powered ally (`Stasis.getStasisAlly() != null` -> `ally_exists`).
+		if (this.stasisAllyOf()) {
+			this.say(t('port.ally.already_powered'), 'warning');
+			return true;
+		}
 		if (!cell) return false;
 		if (!this.fov.isVisible(cell.x, cell.y)) {
 			this.say(t('port.ally.novision'), 'negative');

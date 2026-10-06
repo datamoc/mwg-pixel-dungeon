@@ -51,7 +51,7 @@ import { ClassSelectScene } from '../../../scenes/classSelectScene';
 import { openGameMenu as openGameMenuWindow } from '../../../ui/gameMenu';
 import { showConfirmWindow } from '../../../ui/portWindows';
 import { teleportAppearPlan } from '../../../simulation/teleportAppear';
-import { BLESS_COST, CLEANSE_COST, DIVINE_SENSE_COST, GUIDING_LIGHT_DAMAGE, JUDGEMENT_COST, SHIELD_OF_LIGHT_COST, SHIELD_OF_LIGHT_TURNS, SUNRAY_COST, TOME_SPELL_COST, blessOtherDurations, blessSelfDurations, cleanseImmunityTurns, cleanseShield, flashCost, guidingLightCost, holyIntuitionCost, paladinImbueExtension, paladinImbueTotal, recallInscriptionCost, spendTomeCharge, sunrayBlindDuration, sunrayDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../../../simulation/clericSpells';
+import { BLESS_COST, CLEANSE_COST, DIVINE_SENSE_COST, GUIDING_LIGHT_DAMAGE, JUDGEMENT_COST, SHIELD_OF_LIGHT_COST, SHIELD_OF_LIGHT_TURNS, SUNRAY_COST, TOME_SPELL_COST, blessOtherDurations, blessSelfDurations, cleanseImmunityTurns, cleanseShield, flashCost, guidingLightCost, holyIntuitionCost, paladinImbueExtension, paladinImbueTotal, recallInscriptionCost, spendTomeCharge, stasisCost, sunrayBlindDuration, sunrayDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../../../simulation/clericSpells';
 import { findHolyTome, isHolyIntuitionCandidate, tomePickerCost, tomeSpellKey, useHolyTomeFlow, type HolyTomeBagPick, type HolyTomeContext, type TomeBagItem } from '../../../items/holyTome';
 import { type DeathBurstSpec } from '../../../simulation/deathBursts';
 import { useTorchFlow, type TorchContext } from '../../../items/selfUse';
@@ -963,7 +963,8 @@ export const inventoryQuickslotMethods = {
 						const liveCost = row.spell === 'guidingLight'
 							? guidingLightCost(scene.subclass(), scene.hero.buffs['guidingPriestCooldown'] !== undefined)
 							: row.spell === 'wallOfLight' ? wallOfLightCost(scene.lightWallActive())
-							: row.spell === 'flash' ? flashCost(scene.ascendedFlashCasts) : undefined;
+							: row.spell === 'flash' ? flashCost(scene.ascendedFlashCasts)
+							: row.spell === 'stasis' ? stasisCost(scene.hero.buffs['stasisBuff'] !== undefined) : undefined;
 						return {
 						id: 'holyTome',
 						instanceId: `tome-${row.spell}`,
@@ -980,7 +981,7 @@ export const inventoryQuickslotMethods = {
 							|| spell === 'cleanse' || spell === 'radiance' || spell === 'holyLance'
 							|| spell === 'hallowedGround' || spell === 'mnemonicPrayer' || spell === 'smite'
 							|| spell === 'layOnHands' || spell === 'auraOfProtection'
-							|| spell === 'wallOfLight' || spell === 'divineIntervention' || spell === 'judgement' || spell === 'flash' || spell === 'beamingRay' || spell === 'lifeLink') onPick(spell as TomeSpellId | TalentSpellId | SubclassSpellId);
+							|| spell === 'wallOfLight' || spell === 'divineIntervention' || spell === 'judgement' || spell === 'flash' || spell === 'beamingRay' || spell === 'lifeLink' || spell === 'stasis') onPick(spell as TomeSpellId | TalentSpellId | SubclassSpellId);
 					});
 				},
 				//`TargetedClericSpell.onCast()` opens the same `MAGIC_BOLT` selector for
@@ -1029,6 +1030,8 @@ export const inventoryQuickslotMethods = {
 				ascendedFlashCasts: () => scene.ascendedFlashCasts, resolveFlash: (cell, instanceId) => scene.resolveFlash(cell, instanceId),
 				resolveBeamingRay: (cell, instanceId) => scene.resolveBeamingRay(cell, instanceId),
 				resolveLifeLink: (instanceId) => scene.resolveLifeLink(instanceId),
+				resolveStasis: (instanceId) => scene.resolveStasis(instanceId),
+				stasisActive: () => scene.stasisAllyOf() !== undefined,
 				say: scene.say.bind(scene),
 				t,
 			};

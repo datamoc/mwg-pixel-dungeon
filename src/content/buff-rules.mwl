@@ -623,6 +623,14 @@
             duration: 10,
           },
           {
+            // `Stasis.StasisBuff` (`actors/hero/spells/Stasis.java`, tag `v3.3.8`): a `FlavourBuff`
+            // on the hero lasting `30 + 30*STASIS` turns (callers pass the explicit duration; this is
+            // the rank-1 default). Its expiry is `StasisBuff.act()`: the stored ally reappears.
+            tag: "row",
+            buff: "stasisBuff",
+            duration: 60,
+          },
+          {
             // The Freerunner's `Momentum` (`Momentum.java`, tag `v3.3.8`) is a state
             // carrier like `berserk`/`cloak`: the live stacks/freerun/cooldown counters
             // ride the scene, and the icon attaches while either counter is non-zero
