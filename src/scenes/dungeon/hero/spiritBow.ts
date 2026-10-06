@@ -89,7 +89,7 @@ export const spiritBowMethods = {
 		//`Hero.shoot()` passes its SpiritBow through `Belongings.attackingWeapon()`;
 		//a landed arrow against DwarfKing therefore clears the no-weapon challenge.
 		if (weaponHitDisqualifiesDwarfKingChallenge(target.kind, 'shoot', this.weaponId,
-			this.equippedRing?.id === 'ring_force')) this.disqualifyBossChallenge(target);
+			this.wearsRing('ring_force'))) this.disqualifyBossChallenge(target);
 		this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', magical: false, skipAura: true });
 		if (target.hp > 0) this.sprite(target).setColorAdd(1, 1, 1);
 		this.say(t('port.log.shoot', { target: target.name, damage }), 'positive');

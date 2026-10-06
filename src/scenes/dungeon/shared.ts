@@ -590,6 +590,8 @@ export interface SaveShape {
 	challengeIds?: string[];
 	questStages: [string, number][];
 	equippedRing?: EquippedRing | null;
+	/** `Belongings.misc` ring (R131); absent in saves from before the second slot. */
+	equippedRing2?: EquippedRing | null;
 	ringHtBonus?: number;
 	/** Ring ids whose type (not level/curse) stands revealed - Thief's Intuition or a full identify. */
 	ringTypesKnown?: string[];

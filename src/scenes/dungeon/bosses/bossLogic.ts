@@ -21,6 +21,7 @@ import { CAVES_BOSS_ARENA, CITY_BOTTOM_DOOR, CITY_THRONE, CITY_TOP_DOOR, HALLS_E
 import { CAVES_GATE, cavesArenaLayer, type CavesArenaVisualContext } from '../../../spdLevelGen/cavesBossVisuals';
 import { Terrain, type PaintLevel } from '../../../spdLevelGen/paintLevel';
 import { runState } from '../../../runState';
+import { SPD_STATUS_COLOR } from '../../../ui/spdTheme';
 import { isChallengeEnabled } from '../../../challenges';
 import { applyDM300DeathUnseal, applyYogDeathUnseal } from '../../bossUnseal';
 import { coneCells } from '../../../mechanics/cone';
@@ -1192,6 +1193,20 @@ if (monster.hp <= 0) {
 		const affected = new Set<Creature>();
 		for (const cell of targeted) {
 			const to = { x: cell % this.level.width, y: Math.floor(cell / this.level.width) };
+			//`sprite.parent.add( new Beam.DeathRay( sprite.center(), raisedTileCenterToWorld( b.collisionPos ) ) )`: one ray per painted
+			//cell from Yog's centre to the end of its `WONT_STOP` Ballistica (the map edge along that line). Java's textured ray has no
+			//sheet here, so it is the shared 0.5 s fading `zapBeams` line (as for the Disintegration trap and Wards).
+			const rayDx = to.x - yog.x, rayDy = to.y - yog.y;
+			const reach = Math.min(
+				rayDx > 0 ? (this.level.width - 1 - yog.x) / rayDx : rayDx < 0 ? -yog.x / rayDx : Infinity,
+				rayDy > 0 ? (this.level.height - 1 - yog.y) / rayDy : rayDy < 0 ? -yog.y / rayDy : Infinity);
+			if (Number.isFinite(reach)) {
+				this.zapBeams.push({
+					x1: (yog.x + 0.5) * TILE, y1: (yog.y + 0.5) * TILE,
+					x2: (yog.x + rayDx * reach + 0.5) * TILE, y2: (yog.y + rayDy * reach + 0.5) * TILE,
+					timeLeft: 0.5, duration: 0.5, color: 0xff6677,
+				});
+			}
 			for (const point of Roguelike.traceLine(yog, to)) {
 				const creature = this.creatureAt(point.x, point.y);
 				if (creature && creature !== yog) affected.add(creature);
@@ -1208,11 +1223,17 @@ if (monster.hp <= 0) {
 			}
 		}
 		this.say(t('port.log.yogbeam'), 'warning');
+		//`Sample.INSTANCE.play( Assets.Sounds.RAY )`, once per firing turn after every beam is added.
+		runState.audio.cue('ray', 0.7);
 		for (const target of affected) {
 			//`YogDzewa.act()`: a hero caught in the beam's path scores -500 the moment
 			//it is caught, before the hit roll (`YogDzewa.java`, tag `v3.3.8`).
 			if (target.isHero) addBossScore(this, 4, -500);
-			if (!rollHit(yog, target, true)) continue;
+			if (!rollHit(yog, target, true)) {
+				//`ch.sprite.showStatus( CharSprite.NEUTRAL, ch.defenseVerb() )`: the miss prints the target's dodge verb.
+				this.showStatus(target, t('port.log.dodged'), SPD_STATUS_COLOR.neutral);
+				continue;
+			}
 			//No armor: `YogDzewa`'s beam calls `ch.damage(Random.NormalIntRange(20, 30), new
 			//Eye.DeathGaze())` directly (30-50 under Stronger Bosses), and `Char.damage()`
 			//subtracts no DR - see `zapHero`'s note. The armor roll used to come off here, which
@@ -1224,6 +1245,13 @@ if (monster.hp <= 0) {
 				//`Eye.java`: `resistances.add(DeathGaze.class)` - Yog's gaze (the same class) is halved on an Eye in the beam.
 				sourceClassResistHalf: target.kind === 'eye',
 			});
+			//`if (Dungeon.level.heroFOV[pos]) { ch.sprite.flash(); CellEmitter.center(pos).burst(PurpleParticle.BURST, Random.IntRange(1, 2)); }`
+			//- `pos` is Yog's own cell, not the target's (Java quirk kept): the flash is on the struck character, the 1-2 purple motes
+			//rise from the eye. Gated on Yog's cell being in the hero's view.
+			if (this.fov.isVisible(yog.x, yog.y)) {
+				if (target.hp > 0) this.sprite(target).colorAdd = 0xffffff; //a killed target's sprite is already gone
+				spawnShadowBurst(this.effectLayer, this.effectBursts, yog.x, yog.y, 1 + Random.int(2));
+			}
 		}
 		this.spawnProjectile(yog, this.hero);
 	},
@@ -1285,6 +1313,8 @@ if (monster.hp <= 0) {
 		if (resolution.advances) {
 			yog.yogPhase = phase + 1;
 			this.say(t('actors.mobs.yogdzewa.darkness'), 'negative');
+			//`sprite.showStatus( CharSprite.POSITIVE, Messages.get(this, "invulnerable") )` - the key resolves up to `Char`'s own `invulnerable`.
+			this.showStatus(yog, t('actors.char.invulnerable'), SPD_STATUS_COLOR.positive);
 			this.summonFist(yog);
 			//`YogDzewa.damage()` emits ShadowParticle.UP (25/100/25) at exit-1/exit/exit+1
 			//again after every `addFist()` has emitted its own triplet. Keep that phase-wide

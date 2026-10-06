@@ -1073,6 +1073,8 @@ export class DungeonScene extends Scene2D {
 	deadlyFollowupTarget: Creature | null = null;
 	/** worn ring {id, level} or null; ring modifiers live on heroStats under source 'ring' */
 	equippedRing: EquippedRing | null = null;
+	/** `Belongings.misc` holding a ring: the second ring slot (R131). Same shape and rules as `equippedRing`. */
+	equippedRing2: EquippedRing | null = null;
 	/** `ScrollEmpower.left` (`ScrollEmpower.reset()`/`use()`, tag `v3.3.8`): the shared
 	 * remaining wand-zap charges. The two compatibility accessors below keep old save
 	 * fields readable; their setters use Java's raise-only `reset()` semantics. */

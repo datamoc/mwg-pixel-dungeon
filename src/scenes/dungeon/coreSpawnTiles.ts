@@ -493,7 +493,7 @@ export const coreSpawnTilesMethods = {
 			//Accuracy ring and a spirit Evasion ring (or vice versa) both apply at once, since
 			//they are different stats; two of the same stat never do (the fallback, not a sum).
 			const spiritRing = this.trinitySpiritRing();
-			const equippedDef = this.equippedRing ? ringDef(this.equippedRing.id) : undefined;
+			const equippedDefs = this.wornRings().map((ring) => ringDef(ring.id));
 			const spiritDef = spiritRing ? ringDef(spiritRing.id) : undefined;
 			//Stats applied outside this StatBlock loop (direct damage/turn-cost reads) are
 			//marker-only here: Might (str), Tenacity (incoming-damage curve), Haste/Energy
@@ -501,7 +501,7 @@ export const coreSpawnTilesMethods = {
 			//proc-chance, flat damage bonuses), Elements (elemental-damage multiplier) and
 			//Furor (attack-only turn-cost divisor). A Set, not an OR-chain (see ROADMAP Â§11).
 			const relevantStats = new Set(
-				[equippedDef, spiritDef]
+				[...equippedDefs, spiritDef]
 					.filter((def): def is NonNullable<typeof def> => def !== undefined && !NON_STATBLOCK_RING_STATS.has(def.stat))
 					.map((def) => def.stat),
 			);

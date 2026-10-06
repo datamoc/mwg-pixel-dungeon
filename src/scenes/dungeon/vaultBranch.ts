@@ -44,7 +44,7 @@ const STASHED_FIELDS = [
 	'armorCursed', 'armorCursedKnown', 'armorIdentified', 'armorCurseInfusionBonus', 'armorAugment', 'armorSealed',
 	'armorAbility', 'armorCharge',
 	'ammo', 'ammoSourceClass', 'ammoTippedSeed', 'ammoDurability', 'missileLevel', 'ammoSetId', 'missileThresholds',
-	'equippedRing', 'ringHtBonus', 'waterskin', 'quickslots',
+	'equippedRing', 'equippedRing2', 'ringHtBonus', 'waterskin', 'quickslots',
 ] as const;
 
 /** `EscapeCrystal.storedItems`: the hero's belongings, set aside while in the vault. JSON-safe (it rides the save). */
@@ -189,6 +189,7 @@ export const vaultBranchMethods = {
 		this.missileThresholds = new Map();
 		//`Wand.Charger`/`Artifact.ArtifactBuff`/`Ring.RingBuff` detach: no ring, no item bonuses.
 		this.equippedRing = null;
+		this.equippedRing2 = null;
 		this.ringHtBonus = 0;
 		this.waterskin = 0;
 	},

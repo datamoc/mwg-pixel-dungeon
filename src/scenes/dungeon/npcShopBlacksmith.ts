@@ -2020,6 +2020,7 @@ export const npcShopBlacksmithMethods = {
 			get armorGlyph() { return scene.armorGlyph; },
 			set armorGlyph(glyph: string | null) { scene.armorGlyph = glyph; },
 			equippedRing: scene.equippedRing,
+			equippedRing2: scene.equippedRing2,
 			markRingTypesKnown: (ids) => markRingTypesKnown(scene, ids),
 			markPotionKindsKnown: (ids) => markPotionKindsKnown(scene, ids),
 			markMindFormItemDiscovered: (item) => markMindFormItemDiscovered(scene, item),

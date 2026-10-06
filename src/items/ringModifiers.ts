@@ -12,6 +12,14 @@ export interface EquippedRing {
 	 * merely equipping something; only Thief's Intuition rank 2 (or an outside identify, e.g.
 	 * a scroll used before equipping) reveals it. See `equipRing`'s own comment. */
 	identified?: boolean;
+	/**
+	 * Only ever set on the combined view `DungeonScene.effectiveRing()` hands the formulas below: the
+	 * ring in Java's `misc` slot (`Belongings.misc`), worn beside this one (`Belongings.ring`). Java's
+	 * `Ring.getBonus()`/`getBuffedBonus()` SUM the bonus of every worn `RingBuff` of a class, so two
+	 * rings of one kind stack; `combinedStatBonusLevel` adds this ring's contribution before the
+	 * Trinity spirit fallback. Never persisted - the save keeps the two slots separately.
+	 */
+	misc?: EquippedRing | null;
 }
 
 /**
@@ -157,10 +165,25 @@ export function combinedStatBonusLevel(
 	stat: string,
 	magicImmune = false,
 ): number {
-	const base = !ring || ringDef(ring.id)?.stat !== stat ? 0 : ringBonusLevel(ring, magicImmune);
+	//`Ring.getBonus()`: `for (RingBuff buff : target.buffs(type)) bonus += buff.level()` - every worn
+	//ring of the class contributes (the `ring` slot and the `misc` slot), so two of a kind stack.
+	const own = (candidate: EquippedRing | null | undefined): number =>
+		!candidate || ringDef(candidate.id)?.stat !== stat ? 0 : ringBonusLevel(candidate, magicImmune);
+	const base = own(ring) + own(ring?.misc);
 	if (base !== 0) return base;
 	if (!spirit || ringDef(spirit.id)?.stat !== stat) return 0;
 	return ringBonusLevel(spirit, magicImmune);
+}
+
+/**
+ * `Hero.updateHT()`'s ring multiplier: `RingOfMight.HTMultiplier()` is `pow(1.035, getBonus(Might))`
+ * over every worn Might ring, applied to the base max HP and rounded. Returns the max-HP delta
+ * (`ringHtBonus`) the worn rings add to `baseMaxHp` (the max HP without that bonus).
+ */
+export function ringMightHtBonus(baseMaxHp: number, worn: readonly (EquippedRing | null | undefined)[], magicImmune = false): number {
+	let bonus = 0;
+	for (const ring of worn) if (ring && ringDef(ring.id)?.stat === 'strength') bonus += ringBonusLevel(ring, magicImmune);
+	return Math.round(baseMaxHp * (Math.pow(1.035, bonus) - 1));
 }
 
 /** `RingOfMight.strengthBonus()`: `getBonus(Might.class)`, i.e. the bonus level itself - which

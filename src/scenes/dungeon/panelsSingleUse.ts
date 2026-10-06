@@ -416,6 +416,7 @@ export const panelsSingleUseMethods = {
 		this.armorIdentified = s.armorIdentified ?? true;
 		this.armorHardened = s.armorHardened ?? false;
 		this.equippedRing = s.equippedRing ?? null;
+		this.equippedRing2 = s.equippedRing2 ?? null;
 		markRingTypesKnown(this, s.ringTypesKnown ?? []);
 		restoreMindFormDiscoveries(this, s.mindFormDiscoveredTypes ?? []);
 		markPotionKindsKnown(this, s.potionKindsKnown ?? []);
@@ -1094,9 +1095,24 @@ export const panelsSingleUseMethods = {
 	 * transmute, save) keep using the raw `equippedRing`; every formula read goes here.
 	 */
 	effectiveRing(this: DungeonScene): EquippedRing | null {
-		if (!this.equippedRing) return null;
-		if (this.enhancedRingsTurns <= 0) return this.equippedRing;
-		return { ...this.equippedRing, level: this.equippedRing.level + 1 };
+		//Both worn rings feed the formulas (`Ring.getBonus()` sums every worn ring buff): the second
+		//rides on the first as `misc` (see `EquippedRing.misc`); with only the misc slot filled it is promoted.
+		const boost = this.enhancedRingsTurns > 0 ? 1 : 0;
+		const view = (ring: EquippedRing | null): EquippedRing | null => ring ? (boost ? { ...ring, level: ring.level + boost } : ring) : null;
+		const first = view(this.equippedRing);
+		const second = view(this.equippedRing2);
+		if (!first) return second;
+		return second ? { ...first, misc: second } : first;
+	},
+
+	/** Both worn rings in Java's slot order (`Belongings.ring`, then `Belongings.misc`), nulls dropped. */
+	wornRings(this: DungeonScene): EquippedRing[] {
+		return [this.equippedRing, this.equippedRing2].filter((ring): ring is EquippedRing => ring !== null);
+	},
+
+	/** Whether a ring of this id (`ring_force`) is worn in either slot. */
+	wearsRing(this: DungeonScene, id: string): boolean {
+		return this.equippedRing?.id === id || this.equippedRing2?.id === id;
 	},
 
 	/**

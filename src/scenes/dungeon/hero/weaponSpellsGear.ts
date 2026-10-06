@@ -10,7 +10,7 @@ import { abilityFlatBoost, accrueWeaponCharge, counterAbilityRefund, gainWeaponC
 import { runAttackResolution } from '../../../adapters/attackSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { ringEnergyMultiplier } from '../../../items/ringModifiers';
-import { has, t } from '../../../i18n/index';
+import { has, t, titleCase } from '../../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../../ui/spdTheme';
 import { type LogLevel } from '../../../ui/gameLog';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
@@ -1269,7 +1269,7 @@ export const weaponSpellsGearMethods = {
 		this.say(t('port.log.pickaxenovein'), 'negative');
 	},
 
-	/** One ring slot for this MWG UI; the ring's real level curve is applied below. */
+	/** `KindofMisc.doEquip()` for a ring: `ring` slot, then `misc`, then a swap window (`items/equipment.ts`). */
 	equipRing(this: DungeonScene, id: string, instanceId?: string): void {
 		equipInventoryRing(this.ringEquipmentContext(), id, instanceId);
 	},
@@ -1279,6 +1279,15 @@ export const weaponSpellsGearMethods = {
 		return {
 			bag: this.bag, heroClass: this.heroClass, hero: this.hero,
 			get equippedRing() { return scene.equippedRing; }, set equippedRing(value) { scene.equippedRing = value; },
+			get equippedRing2() { return scene.equippedRing2; }, set equippedRing2(value) { scene.equippedRing2 = value; },
+			//`KindofMisc.doEquip()`'s `WndOptions` over the worn items (tag `v3.3.8`): one button per worn ring, titled like the item.
+			chooseRingSlot: (onPick) => {
+				const label = (ring: NonNullable<typeof scene.equippedRing>) => titleCase(scene.itemDisplayName(ring.id, ring.identified !== false, ring.instanceId));
+				showChoiceWindow(scene.gameWindows, t('items.kindofmisc.unequip_title'), t('items.kindofmisc.unequip_message'), [
+					{ label: label(scene.equippedRing!), onPick: () => onPick('ring') },
+					{ label: label(scene.equippedRing2!), onPick: () => onPick('misc') },
+				]);
+			},
 			get ringHtBonus() { return scene.ringHtBonus; }, set ringHtBonus(value) { scene.ringHtBonus = value; },
 			talentRank: this.talentRank.bind(this), itemDisplayName: this.itemDisplayName.bind(this),
 			markRingTypesKnown: (ids) => markRingTypesKnown(this, ids),
@@ -1596,7 +1605,7 @@ export const weaponSpellsGearMethods = {
 		//ring's type known, rank 2 identifies it and marks every carried ring's type
 		//(the rule itself lives in `simulation/ringKnow.ts`, pinned by suite).
 		if (talentId === 'thiefs_intuition' && (newRank === 1 || newRank === 2)) {
-			const worn = this.equippedRing ? [this.equippedRing.id] : [];
+			const worn = this.wornRings().map((ring) => ring.id);
 			const carried = newRank === 2
 				? this.bag.items.filter((item) => item.id.startsWith('ring_')).map((item) => item.id)
 				: [];
@@ -1609,10 +1618,13 @@ export const weaponSpellsGearMethods = {
 		if (talentId === 'veterans_intuition' && !this.armorIdentified) {
 			this.armorIdentified = true;
 			newlyIdentified = true;
-		} else if (talentId === 'thiefs_intuition'
-			&& this.equippedRing && !this.equippedRing.identified) {
-			this.equippedRing.identified = true;
-			newlyIdentified = true;
+		} else if (talentId === 'thiefs_intuition') {
+			//`Talent.onTalentUpgraded()` identifies `hero.belongings.ring()` and `misc()` alike.
+			for (const ring of this.wornRings()) {
+				if (ring.identified) continue;
+				ring.identified = true;
+				newlyIdentified = true;
+			}
 		} else if (talentId === 'adventurers_intuition' && !this.weaponIdentified) {
 			this.weaponIdentified = true;
 			newlyIdentified = true;

@@ -317,6 +317,7 @@ export interface ReadScrollContext extends ScrollEffectsContext {
 	set armorGlyph(glyph: string | null);
 	/** Live equipped-ring object; the cleanse fallback clears its curse in place. */
 	readonly equippedRing: EquippedRing | null;
+	readonly equippedRing2?: EquippedRing | null;
 	readonly syncHeroFromStats: () => void;
 }
 
@@ -496,6 +497,7 @@ export function readScrollFlow(context: ReadScrollContext, opts?: { freeRecast?:
 		if (getCurse(context.weaponAffix ?? '')) context.weaponAffix = null;
 		if (getCurse(context.armorGlyph ?? '')) context.armorGlyph = null;
 		if (context.equippedRing?.cursed) context.equippedRing.cursed = false;
+		if (context.equippedRing2?.cursed) context.equippedRing2.cursed = false;
 		context.syncHeroFromStats();
 		context.say(t('port.log.cleanse'), 'positive');
 	}

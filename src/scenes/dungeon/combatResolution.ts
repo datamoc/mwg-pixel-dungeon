@@ -412,7 +412,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//that buff preserve the badge. This port has no Force-buff instance, so its equipped
 		//RingOfForce record is the available proxy. Other bosses do not use this weapon rule.
 		if (attacker.isHero && weaponHitDisqualifiesDwarfKingChallenge(defender.kind,
-			attacker.attackMode, this.weaponId, this.equippedRing?.id === 'ring_force')) {
+			attacker.attackMode, this.weaponId, this.wearsRing('ring_force'))) {
 			this.disqualifyBossChallenge(defender);
 		}
 		//Java's `Mimic.defenseProc()` reveals ordinary hits here; do not reveal on a miss.

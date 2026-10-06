@@ -507,6 +507,7 @@ export const actorTurnsHazardsMethods = {
 			if (getCurse(this.weaponAffix ?? '')) this.weaponAffix = null;
 			if (getCurse(this.armorGlyph ?? '')) this.armorGlyph = null;
 			if (this.equippedRing?.cursed) this.equippedRing.cursed = false;
+			if (this.equippedRing2?.cursed) this.equippedRing2.cursed = false;
 			//`WaterOfHealth.affectHero()` (`actors/blobs/WaterOfHealth.java`, tag `v3.3.8`)
 			//satiates via `buff(Hunger).satisfy(STARVING)` - hunger minus 450 floored at
 			//zero. What stood here forced hunger UP to 300 (HUNGRY), so a satiated hero

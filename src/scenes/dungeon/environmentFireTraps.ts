@@ -172,6 +172,8 @@ export const environmentFireTrapsMethods = {
 			openItemPicker: (title, entries, onPick) => scene.openItemPicker(title, entries, onPick),
 			get equippedRing() { return scene.equippedRing; },
 			set equippedRing(ring: EquippedRing | null) { scene.equippedRing = ring; },
+			get equippedRing2() { return scene.equippedRing2; },
+			set equippedRing2(ring: EquippedRing | null) { scene.equippedRing2 = ring; },
 			get ringHtBonus() { return scene.ringHtBonus; },
 			set ringHtBonus(bonus: number) { scene.ringHtBonus = bonus; },
 			get missileThresholds() { return scene.missileThresholds; },

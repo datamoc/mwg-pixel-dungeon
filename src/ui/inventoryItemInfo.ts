@@ -23,10 +23,10 @@ export function inventoryItemInfo(scene: DungeonScene, id: string, instanceId: s
 		(typeof scene.bag.items[number] & { sourceClass?: string; potionAttrib?: string; tier?: number }) | undefined;
 	//The worn cloth armor also keeps a hidden duplicate in the bag (scene start), so the slot key alone decides.
 	const armorIsWorn = equipped !== 'weapon' && id === scene.armorId && instanceId === scene.armorInstanceId;
-	const ringIsWorn = equipped !== 'weapon' && id.startsWith('ring_') && scene.equippedRing !== null && id === scene.equippedRing.id && instanceId === scene.equippedRing.instanceId;
-	if (ringIsWorn) {
-		const ring = scene.equippedRing!;
-		return ringInfoBody(scene, { id, quantity: 1, identified: ring.identified, level: ring.level, cursed: ring.cursed, cursedKnown: true } as StatsItem, true) || undefined;
+	const wornRing = equipped !== 'weapon' && id.startsWith('ring_')
+		? scene.wornRings().find((ring) => id === ring.id && instanceId === ring.instanceId) : undefined;
+	if (wornRing) {
+		return ringInfoBody(scene, { id, instanceId, quantity: 1, identified: wornRing.identified, level: wornRing.level, cursed: wornRing.cursed, cursedKnown: true } as StatsItem, true) || undefined;
 	}
 	if (equipped === undefined && !armorIsWorn) {
 		if (id === 'spiritBow') {

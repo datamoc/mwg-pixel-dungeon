@@ -48,6 +48,8 @@ export interface InventoryPanelContext {
 	 * `dungeonScene.ts`'s `refreshInventoryPanel` for the resolution. */
 	readonly weaponDescription?: string;
 	readonly equippedRing: InventoryItem | null;
+	/** `Belongings.misc` holding a ring (R131): drawn in the fourth equipment slot, the one Java keeps between the artifact and the ring. */
+	readonly equippedRing2?: InventoryItem | null;
 	readonly gold: number;
 	/** `SPDSettings.interfaceSize()`: large mode gets the wide 10-column bag grid. */
 	readonly wide: boolean;
@@ -124,16 +126,18 @@ export function refreshInventoryPanel(context: InventoryPanelContext): void {
 	if (armor) Object.assign(armor, strain(context.armorStrReq));
 	const ring = context.equippedRing ? entry({ ...context.equippedRing, quantity: 1, identified: true }) : null;
 	if (ring) ring.action = undefined;
+	const misc = context.equippedRing2 ? entry({ ...context.equippedRing2, quantity: 1, identified: true }) : null;
+	if (misc) misc.action = undefined;
 	//Only the WORN instance leaves the carried list (scene start keeps the worn cloth armor in
 	//the bag as well, so its bag copy must stay hidden while equipped). Filtering by id alone,
 	//as this did, hid EVERY `armorReward` row while one was worn - a second generated armor was
 	//unreachable in the UI (Java lists both; the worn piece simply is not in the backpack).
 	const carried = rows.filter(item => item !== artifact
 		&& !(item.id === context.armorId && item.instanceId === context.armorInstanceId));
-	if (context.dock) context.dock.setItems([weapon, armor, artifact, null, ring], carried, context.gold);
+	if (context.dock) context.dock.setItems([weapon, armor, artifact, misc, ring], carried, context.gold);
 	if (context.open) {
 		panel.setWide(context.wide);
-		panel.setItems([weapon, armor, artifact, null, ring], carried, context.gold);
+		panel.setItems([weapon, armor, artifact, misc, ring], carried, context.gold);
 	}
 	context.addToStage(panel);
 	context.positionInterface();

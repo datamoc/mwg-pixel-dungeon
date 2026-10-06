@@ -38,7 +38,12 @@ import java.util.ArrayList;
  * 6 = Mace +2 (ACC 1.28) and MailArmor +1 at STR 12 (under-strength weapon and armor), 7 = Dagger +1 and
  * LeatherArmor +2 at STR 14 (excess-strength damage bonus draw, armor with no penalty).
  *
- * Usage: CombatHarness <script 2|3|4|5|6|7> <seed>  (JSONL on stdout)
+ * Scripts 8-10 (ROADMAP R121, boss death probe) are not attack bouts: `deathProbe` kills a mob through the real
+ * `Mob.die()` and reports how far Java gets headlessly plus every RNG draw the death consumed:
+ * 8 = Crab (plain mob control), 9 = DwarfKing with a live hero (`GameScene.bossSlain()` reaches `GameScene.scene`),
+ * 10 = DwarfKing with the hero at 0 HP (`bossSlain()` skips its banner when `!hero.isAlive()`).
+ *
+ * Usage: CombatHarness <script 2|3|4|5|6|7|8|9|10> <seed>  (JSONL on stdout)
  */
 public class CombatHarness {
 
@@ -81,6 +86,7 @@ public class CombatHarness {
 	private static final Object[][] ROUNDS_4 = ROUNDS_2;
 
 	public static String captureOutput(int script, long seed) {
+		if (script >= 8) return deathProbe(script, seed);
 		Hero hero = new Hero();
 		hero.heroClass = HeroClass.WARRIOR;
 		// Headless: hit() calls defender.interrupt() on Heroes with damageInterrupt set;
@@ -195,6 +201,59 @@ public class CombatHarness {
 			.append(",\"totalDraws\":").append(totalDraws).append("}\n");
 		Random.popGenerator();
 		Random.traceDraws = false;
+		return out.toString();
+	}
+
+	/** One death, step by step: what the real `die()` chain needs that the bare harness `Level` does not provide. */
+	private static String deathProbe(int script, long seed) {
+		Hero hero = new Hero();
+		hero.heroClass = HeroClass.WARRIOR;
+		hero.damageInterrupt = false;
+		Mob mob = script == 8 ? new Crab() : new DwarfKing();
+		Level level = new Level() {
+			@Override protected boolean build() { return true; }
+			@Override protected void createMobs() { }
+			@Override protected void createItems() { }
+		};
+		level.setSize(4, 4);
+		level.mobs = new java.util.HashSet<>();
+		level.heaps = new com.watabou.utils.SparseArray<>();
+		Dungeon.level = level;
+		Dungeon.hero = hero;
+		hero.pos = 0;
+		mob.pos = 1;
+		mob.state = mob.HUNTING;
+		//Headless sprite: `Char.die()` calls `sprite.die()`; an invisible bare CharSprite is the stand-in the gear stage's status ticks use.
+		mob.sprite = new com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite();
+		mob.sprite.visible = false;
+		//`Mob.destroy()` reads `Dungeon.hero.sprite` for the experience popup (guarded by `visible` inside the sprite).
+		hero.sprite = new com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite();
+		hero.sprite.visible = false;
+		if (script == 10) hero.HP = 0;
+		Random.traceDraws = true;
+		Random.traceLog.setLength(0);
+		Random.traceDrawCount = 0;
+		Random.traceStackLo = -1;
+		Random.traceStackHi = -1;
+		Random.pushGenerator(seed);
+		String stop = "none";
+		try {
+			mob.die(hero);
+		} catch (Throwable t) {
+			StackTraceElement top = t.getStackTrace().length > 0 ? t.getStackTrace()[0] : null;
+			stop = t.getClass().getSimpleName() + " at " + (top == null ? "?" : top.getClassName() + "." + top.getMethodName() + ":" + top.getLineNumber());
+		}
+		ArrayList<String> draws = new ArrayList<>();
+		for (String line : Random.traceLog.toString().split("\n")) {
+			if (!line.isEmpty()) draws.add("\"" + line + "\"");
+		}
+		Random.popGenerator();
+		Random.traceDraws = false;
+		StringBuilder out = new StringBuilder();
+		out.append("{\"tool\":\"parityCombatTrace-java\",\"scriptVersion\":").append(script)
+			.append(",\"seed\":\"").append(seed).append("\"}\n");
+		out.append("{\"death\":\"").append(mob.getClass().getSimpleName()).append("\",\"stoppedAt\":\"").append(stop.replace("\"", "'"))
+			.append("\",\"mobAlive\":").append(mob.isAlive()).append(",\"draws\":[").append(String.join(",", draws)).append("]}\n");
 		return out.toString();
 	}
 
