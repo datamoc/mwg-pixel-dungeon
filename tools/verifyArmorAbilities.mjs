@@ -236,7 +236,7 @@ export function verifyArmorAbilities(require, check) {
 			'Entanglement can proc as worn armor or as the temporary Trinity glyph');
 		assert.match(mobOnHit, /armorGlyph\('potential'\) \|\| ctx\.trinityBodyGlyphIs\('potential'\)/,
 			'Potential can proc as worn armor or as the temporary Trinity glyph');
-		assert.match(mobOnHit, /\(\(level \+ 2\) \/ \(level \+ 12\)\) \* ctx\.armorProcMultiplier\(defender\)/,
+		assert.match(mobOnHit, /thornsProcChance\(level, ctx\.armorProcMultiplier\(defender\)\)/,
 			'Thorns uses Java\'s level chance with the armor-side multiplier');
 		assert.match(mobOnHit, /setBleeding\(attacker, Math\.round\(\(4 \+ level\) \* Math\.max\(1, procChance\)\)\)/,
 			'Thorns applies Java\'s level-scaled Bleeding value');

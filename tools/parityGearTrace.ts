@@ -27,6 +27,7 @@ import type { SimulationRandom } from '../src/simulation/random';
 import { SpdJavaRandom, spdScramble } from '../src/spdRng';
 import { armorAugmentEvasionTerm, heroAttackDelay, heroDefenseSkill, scaledAttackSkill } from '../src/simulation/heroSkills';
 import { itemValue } from '../src/items/shopPricing';
+import { PROC_CHANCE_BY_CLASS } from '../src/simulation/procChances';
 import { armorSTRReq, meleeWeaponSTRReq, missileSTRReq } from '../src/items/strReq';
 import { MWL_MISSILE_BY_CLASS } from '../src/mwlContent';
 
@@ -229,6 +230,24 @@ export function main(argv: string[]): number {
 			const portValue = (BUFF_DURATION as Record<string, number | undefined>)[id];
 			if (portValue === undefined) { rows.push(`skip\tduration.${cls}\tjava=${n('value')}\t(no port buff id ${id})`); continue; }
 			check(kind, cls, undefined, 'value', n('value'), portValue);
+		} else if (kind === 'enchproc') {
+			//`Weapon.Enchantment.proc()` / `Armor.Glyph.proc()` decisions: Java ran the real proc under `Random.pushGenerator(seed)` for seeds 1..N and reported
+			//whether it did anything (see `GearHarness.enchProcLines`); every proc here opens with one `Random.Float() < chance`, so the port's decision for a seed is
+			//that seed's first float against `PROC_CHANCE_BY_CLASS` (the same functions the scene rolls) at multiplier 1 and the harness hero's HP.
+			const chanceOf = PROC_CHANCE_BY_CLASS[cls];
+			if (!chanceOf) { differences.push(`enchproc.${cls}: no port proc chance (PROC_CHANCE_BY_CLASS)`); continue; }
+			const bits = String(line.bits);
+			const hurt = line.variant === 'lowhp';
+			const chance = Math.fround(chanceOf({ level: lvl!, multiplier: 1, hp: hurt ? 10 : 20, maxHp: 20 }));
+			let mismatches = 0;
+			let firstMismatch = 0;
+			for (let seed = 1; seed <= bits.length; seed++) {
+				const first = new SpdJavaRandom(spdScramble(BigInt(seed))).nextFloat();
+				const port = Math.fround(first) < chance ? 1 : 0;
+				if (port !== Number(bits[seed - 1])) { if (mismatches === 0) firstMismatch = seed; mismatches++; }
+			}
+			const label = `${cls}${line.variant ? `/${line.variant}` : ''}`;
+			check(kind, label, lvl, `procBits(${bits.length} seeds, chance ${chance.toFixed(4)}${mismatches ? `, first mismatch seed ${firstMismatch}` : ''})`, 0, mismatches);
 		} else if (kind === 'unit') {
 			const id = UNIT_IDS[cls];
 			if (!id) { differences.push(`unit.${cls}: no port id mapping in parityGearTrace.ts`); continue; }

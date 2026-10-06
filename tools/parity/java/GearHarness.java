@@ -112,6 +112,146 @@ public class GearHarness {
 		}
 	}
 
+	/** Enchantment/glyph/curse proc decisions (ROADMAP R013): each real `proc()` run `PROC_TRIALS` times under `Random.pushGenerator(seed)`
+	 *  on a bare headless hero and Crab (sprite-less: the post-decision emitter/sprite calls throw, which is itself the "it procced"
+	 *  signal), reporting one bit per seed. Proc is detected from what the real code did, never from the chance: the bit is 1 when the call
+	 *  drew more than the single `Random.Float()` decision, changed either side's HP / position / buff set / wand charge, returned a
+	 *  different damage, or threw after its first draw. The TS side replays the first `Float()` of the same seed against the port's chance. */
+	private static final int PROC_TRIALS = 600;
+
+	private static String snap(com.shatteredpixel.shatteredpixeldungeon.actors.Char c) {
+		java.util.ArrayList<String> names = new java.util.ArrayList<>();
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : c.buffs()) names.add(b.getClass().getSimpleName());
+		java.util.Collections.sort(names);
+		return c.HP + "|" + c.pos + "|" + names;
+	}
+
+	/** Actors scheduled plus gas blobs on the level: a knockback (`Pushing`) or a seeded gas shows up here, not on either Char. */
+	private static String worldCounts() {
+		int actors = -1;
+		try {
+			java.lang.reflect.Field f = com.shatteredpixel.shatteredpixeldungeon.actors.Actor.class.getDeclaredField("all");
+			f.setAccessible(true);
+			actors = ((java.util.Collection<?>) f.get(null)).size();
+		} catch (Throwable ignored) { /* keep -1 */ }
+		return actors + "|" + Dungeon.level.blobs.size();
+	}
+
+	private static float wandCharges(Hero hero) {
+		float n = 0;
+		for (com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand w : hero.belongings.getAllItems(com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand.class)) n += w.curCharges + w.partialCharge;
+		return n;
+	}
+
+	private static void enchProcLines(StringBuilder out, Hero hero) {
+		String[][] cases = {
+			// side, class path, variant ("" = default; "lowhp" = hero at half HP; "kill" = lethal damage on a low-HP defender)
+			{"weapon", "weapon.enchantments.Blazing", ""}, {"weapon", "weapon.enchantments.Blocking", ""}, {"weapon", "weapon.enchantments.Blooming", ""},
+			{"weapon", "weapon.enchantments.Chilling", ""}, {"weapon", "weapon.enchantments.Elastic", ""}, {"weapon", "weapon.enchantments.Lucky", ""},
+			{"weapon", "weapon.enchantments.Shocking", ""}, //Vampiric at full HP heals nothing (`min(healAmt, HT - HP)` is 0), so only the hurt variant is observable.
+			{"weapon", "weapon.enchantments.Vampiric", "lowhp"},
+			{"weapon", "weapon.enchantments.Corrupting", "kill"},
+			{"weapon", "weapon.curses.Annoying", ""}, {"weapon", "weapon.curses.Dazzling", ""}, {"weapon", "weapon.curses.Displacing", ""},
+			{"weapon", "weapon.curses.Friendly", ""}, {"weapon", "weapon.curses.Polarized", ""}, {"weapon", "weapon.curses.Sacrificial", ""},
+			{"weapon", "weapon.curses.Sacrificial", "lowhp"}, {"weapon", "weapon.curses.Wayward", ""},
+			{"armor", "armor.glyphs.Affection", ""}, {"armor", "armor.glyphs.Entanglement", ""}, {"armor", "armor.glyphs.Potential", ""},
+			{"armor", "armor.glyphs.Repulsion", ""}, {"armor", "armor.glyphs.Thorns", ""},
+			{"armor", "armor.curses.AntiEntropy", ""}, {"armor", "armor.curses.Corrosion", ""}, {"armor", "armor.curses.Displacement", ""},
+			{"armor", "armor.curses.Metabolism", "lowhp"}, {"armor", "armor.curses.Multiplicity", ""},
+			{"armor", "armor.curses.Stench", ""},
+		};
+		//An open, all-passable 8x8 floor, so knockback/teleport/spawn-point searches have somewhere to go; the caller's level is restored after.
+		Level previousLevel = Dungeon.level;
+		Level open = new Level() {
+			@Override protected boolean build() { return true; }
+			@Override protected void createMobs() { }
+			@Override protected void createItems() { }
+		};
+		open.setSize(8, 8);
+		open.mobs = new java.util.HashSet<>();
+		open.heaps = new com.watabou.utils.SparseArray<>();
+		open.blobs = new java.util.HashMap<>();
+		open.plants = new com.watabou.utils.SparseArray<>();
+		open.traps = new com.watabou.utils.SparseArray<>();
+		open.customTiles = new java.util.ArrayList<>();
+		open.customWalls = new java.util.ArrayList<>();
+		java.util.Arrays.fill(open.map, com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.EMPTY);
+		open.buildFlagMaps();
+		Dungeon.level = open;
+		for (String[] cs : cases) {
+			String side = cs[0], cls = cs[1], variant = cs[2];
+			String simple = cls.substring(cls.lastIndexOf('.') + 1);
+			for (int lvl : new int[]{0, 1, 2, 3, 5, 8}) {
+				StringBuilder bits = new StringBuilder();
+				java.util.TreeMap<String, Integer> thrown = new java.util.TreeMap<>();
+				try {
+					for (int seed = 1; seed <= PROC_TRIALS; seed++) {
+						for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : new java.util.ArrayList<>(hero.buffs())) b.detach();
+						hero.HT = 20;
+						hero.HP = variant.equals("lowhp") ? 10 : 20;
+						hero.pos = 27;
+						com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab crab = new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab();
+						crab.HT = 1000000;
+						crab.HP = variant.equals("kill") ? 10 : 1000000;
+						crab.pos = 28;
+						//Registered actors, so `Actor.findChar`/`Actor.chars()` (Corrosion, Dazzling) see the pair; the grid centre keeps the 9-cell neighbourhoods in range.
+						com.shatteredpixel.shatteredpixeldungeon.actors.Actor.clear();
+						com.shatteredpixel.shatteredpixeldungeon.actors.Actor.add(hero);
+						com.shatteredpixel.shatteredpixeldungeon.actors.Actor.add(crab);
+						int damage = 10;
+						com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfMagicMissile wand = new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfMagicMissile();
+						wand.curCharges = 0;
+						hero.belongings.backpack.items.clear();
+						hero.belongings.backpack.items.add(wand);
+						wand.charge(hero); //attaches the `Wand.Charger` buff `Belongings.charge()` feeds (Potential)
+						hero.fieldOfView = new boolean[64]; java.util.Arrays.fill(hero.fieldOfView, true); //Dazzling blinds whoever sees the defender
+						crab.fieldOfView = new boolean[64]; java.util.Arrays.fill(crab.fieldOfView, true);
+						com.shatteredpixel.shatteredpixeldungeon.actors.Char atk, def;
+						Object proc = Class.forName("com.shatteredpixel.shatteredpixeldungeon.items." + cls).getDeclaredConstructor().newInstance();
+						com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon w = null;
+						com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor a = null;
+						if (side.equals("weapon")) {
+							w = (com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon) make("weapon.melee.", "Sword");
+							w.level(lvl);
+							w.enchant((com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Enchantment) proc);
+							atk = hero; def = crab;
+						} else {
+							a = (com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor) make("armor.", "ClothArmor");
+							a.level(lvl);
+							a.inscribe((com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Glyph) proc);
+							atk = crab; def = hero;
+						}
+						String before = snap(atk) + "/" + snap(def) + "/" + wandCharges(hero) + "/" + worldCounts();
+						com.watabou.utils.Random.traceDraws = true;
+						com.watabou.utils.Random.pushGenerator(seed);
+						com.watabou.utils.Random.traceLog.setLength(0);
+						int ret = damage; boolean threw = false;
+						try {
+							ret = w != null
+								? ((com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Enchantment) proc).proc(w, atk, def, damage)
+								: ((com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Glyph) proc).proc(a, atk, def, damage);
+						} catch (Throwable t) { threw = true; thrown.merge(t.getClass().getSimpleName(), 1, Integer::sum); }
+						int draws = com.watabou.utils.Random.traceLog.length() == 0 ? 0 : com.watabou.utils.Random.traceLog.toString().split("\n").length;
+						com.watabou.utils.Random.traceDraws = false;
+						com.watabou.utils.Random.popGenerator();
+						String after = snap(atk) + "/" + snap(def) + "/" + wandCharges(hero) + "/" + worldCounts();
+						//Polarized always changes the damage (x1.5 or 0), so its proc is the non-zero return.
+						boolean procced = simple.equals("Polarized") ? ret != 0 : (draws > 1 || ret != damage || !before.equals(after) || (threw && draws >= 1));
+						bits.append(procced ? '1' : '0');
+					}
+				} catch (Throwable t) { com.watabou.utils.Random.traceDraws = false; out.append(err("enchproc", simple, t)); continue; }
+				out.append("{\"kind\":\"enchproc\",\"cls\":\"").append(simple).append("\",\"side\":\"").append(side).append("\",\"variant\":\"").append(variant)
+					.append("\",\"lvl\":").append(lvl).append(",\"bits\":\"").append(bits).append("\",\"thrown\":\"").append(thrown).append("\"}\n");
+			}
+		}
+		com.shatteredpixel.shatteredpixeldungeon.actors.Actor.clear();
+		Dungeon.level = previousLevel;
+		hero.pos = 0;
+		hero.HP = hero.HT;
+		hero.belongings.backpack.items.clear();
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff b : new java.util.ArrayList<>(hero.buffs())) b.detach();
+	}
+
 	public static String captureOutput() {
 		Hero hero = new Hero();
 		hero.heroClass = HeroClass.WARRIOR;
@@ -364,6 +504,8 @@ public class GearHarness {
 				out.append("{\"kind\":\"duration\",\"cls\":\"").append(name).append("\",\"value\":null}\n");
 			} catch (Throwable t) { out.append(err("duration", name, t)); }
 		}
+
+		try { enchProcLines(out, hero); } catch (Throwable t) { out.append(err("enchproc", "setup", t)); }
 
 		for (String cls : MISSILE) {
 			try {
