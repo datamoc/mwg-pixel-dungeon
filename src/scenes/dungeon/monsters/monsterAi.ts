@@ -822,11 +822,16 @@ export const monsterAiMethods = {
 	},
 
 /** The pounce impact: `hit(this, leapVictim, INFINITE_ACCURACY, false)` through the
- * shared resolver (`force` is its infinite-accuracy channel, `magic = false` keeps the
- * melee armor path Java's `attack()` applies), presented like any landed melee hit,
- * then `Bleeding` at 0.75x a *fresh* damage roll - not the dealt damage - via the
- * shared keep-strongest setter. A miss (only reachable through infinite-evasion
- * carriers) reads the dodge line, as Java's `showStatus` + miss sound does. */
+ * shared resolver (`force` is its infinite-accuracy channel - the damage roll it
+ * also draws is discarded, never dealt). Java's leap callback deals NO direct HP
+ * damage (`RipperDemon.java`'s leap `call()`: a landed hit only sets `Bleeding` at
+ * 0.75x a *fresh* `damageRoll()`, flashes the victim and plays HIT - there is no
+ * `damage()` call, no `attack()`/`attackProc()` routing, and no damage log line).
+ * The old code applied the resolver's melee damage here, double-charging every
+ * pounce with 15-25 HP Java never deals; it now keeps the accuracy check, the
+ * flash + HIT cue, and the keep-strongest bleed via `setBleeding`. A miss (only
+ * reachable through infinite-evasion carriers) reads the dodge line, as Java's
+ * `showStatus` + miss sound does. */
 	resolveRipperPounce(this: DungeonScene, monster: Creature, victim: Creature): void {
 		const roll = runAttackResolution(monster, victim, simulationRandom, false, true, 1, 1);
 		const subject = capitalize(monster.name);
@@ -837,28 +842,11 @@ export const monsterAiMethods = {
 			this.say(t(victim.isHero ? 'port.log.misshero' : 'port.log.miss', { subject, object }), 'negative');
 			return;
 		}
-		let damage: number;
-		if (victim.isHero) {
-			const before = victim.hp;
-			this.applyCharacterDamage(victim, roll.damage, { pierceArmor: true, cause: 'foe', skipAura: true, deferKill: true });
-			damage = before - victim.hp;
-		} else {
-			//Non-hero victims take the shared `Char.damage()` dispatch (armor is already inside `roll.damage`).
-			const before = victim.hp;
-			this.applyCharacterDamage(victim, roll.damage, { pierceArmor: true, cause: 'foe', skipAura: true });
-			damage = before - Math.max(0, victim.hp);
-		}
 		victim.sleeping = false;
 		this.sprite(victim).setColorAdd(1, 1, 1);
 		runState.audio.cue('hit', 0.6);
-		this.say(
-			t('port.log.hit', { subject, verb: t('port.log.verb.hit'), object, damage }),
-			victim.isHero ? 'negative' : 'info',
-		);
 		const [min, max] = liveStats(monster).damage;
 		setBleeding(victim, 0.75 * Random.normalRange(min, max));
-		this.mobOnHit(monster, victim, damage);
-		if (victim.hp <= 0) this.kill(victim);
 	},
 
 	eyeBeamTurn(this: DungeonScene, monster: Creature): boolean {

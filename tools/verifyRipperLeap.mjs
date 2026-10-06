@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 /**
  * `src/simulation/ripperLeap.ts` - the `RipperDemon.Hunting.act()` leap math. These pin
  * the trigger gate, the opposite-side landing prediction, the cooldown range and the
- * bounce search, all against fixed synthetic boards; the scene presentation around them
- * (warning line, sprite travel, damage application) has no DOM-free harness and is
+ * bounce search, all against fixed synthetic boards; the scene pounce body
+ * (`resolveRipperPounce`) has no DOM-free harness, so its bleed-only shape is pinned
+ * by source assertions below (no direct damage, no melee-hit tail), with the rest
  * covered by the type-check plus browser verification instead.
  */
 export function verifyRipperLeap(require, check) {
@@ -90,5 +92,22 @@ export function verifyRipperLeap(require, check) {
 		assert.deepEqual(chooseYogSpawnCell(board([], ['4,4', '5,6'])), { x: 5, y: 6, killSheep: true });
 		// nothing free, no sheep: no spawn.
 		assert.equal(chooseYogSpawnCell(board([])), null);
+	});
+
+	check('the pounce is bleed-only: no direct damage, no melee-hit tail', () => {
+		// `RipperDemon.java`'s leap `call()` deals no HP damage - a landed hit only
+		// sets `Bleeding` at 0.75x a fresh `damageRoll()`, flashes and plays HIT.
+		// The scene body keeps the accuracy check, the flash + HIT cue and the
+		// keep-strongest bleed; the direct-damage application, the damage log line,
+		// the `attackProc` routing and the kill check are gone.
+		const scene = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+		const start = scene.indexOf('\n\tresolveRipperPounce(');
+		assert.ok(start >= 0, 'pounce body exists');
+		const body = scene.slice(start, scene.indexOf('\n\t},', start));
+		assert.ok(body.includes('setBleeding') && body.includes('0.75'), 'bleed at 0.75x a fresh roll kept');
+		assert.ok(body.includes("cue('hit'"), 'HIT cue kept');
+		assert.ok(!body.includes('applyCharacterDamage'), 'no direct HP damage');
+		assert.ok(!body.includes('mobOnHit('), 'no attackProc routing');
+		assert.ok(!body.includes('port.log.hit'), 'no damage log line');
 	});
 }
