@@ -1,5 +1,6 @@
 import type { Creature, GroundItem } from '../combat';
 import { bestiary } from '../bestiary';
+import { Char } from '../simulation/charState';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
 import { CLASS_KEYS, MOB_KEYS, TRAP_KEYS, capitalize, has, t } from '../i18n';
@@ -81,7 +82,7 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 		}
 		case 'mob': {
 			if (object.mob.hp <= 0 || !scene.creatures.includes(object.mob)) return;
-			if (object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);
+			if (object.mob.kind !== undefined && Char.isMob(object.mob)) bestiary.setSeen(`monster:${object.mob.kind}`);
 			const name = object.mob.kind === undefined ? undefined : MOB_KEYS[object.mob.kind];
 			const desc = name?.replace(/\.name$/, '.desc');
 			// Java WndInfoMob also shows subtype-specific buff descriptions, its sprite

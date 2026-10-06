@@ -8,6 +8,7 @@ import { BOSS_KINDS, MINIBOSS_KINDS, MONSTERS, mobRosterForDepth, type AnyMonste
 import { potMoved } from './shatteredPot';
 import { runState } from '../../runState';
 import { t } from '../../i18n/index';
+import { Char } from '../../simulation/charState';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
 import { spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
@@ -91,7 +92,7 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 			let closest = Number.MAX_VALUE;
 			for (const ch of scene.creatures) {
 				if (ch.hp <= 0) continue;
-				let distance = Math.hypot(ch.x - x, ch.y - y);
+				let distance = Char.trueDistance(ch, { x, y });
 				if (ch.buffs['invisibility'] !== undefined) distance = Math.max(distance, range);
 				if (!Roguelike.canTarget(scene.level, { x, y }, ch, { range: Math.ceil(range) })) continue;
 				if (distance < closest || (distance === closest && target !== null && ch.isHero)) {
