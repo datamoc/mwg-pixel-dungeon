@@ -815,7 +815,7 @@ export const monsterAiMethods = {
 		faceCharacter(this.sprite(monster), monster.x, end.x);
 		this.moveTo(monster, end);
 		monster.leapTarget = null;
-		if (victim && victim !== monster && victim.hp > 0 && (victim.isHero || victim.isAlly)) {
+		if (victim && victim !== monster && victim.hp > 0 && !Char.isFoe(victim)) {
 			this.resolveRipperPounce(monster, victim);
 		}
 		return true;

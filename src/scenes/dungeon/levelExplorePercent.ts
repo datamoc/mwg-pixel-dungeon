@@ -3,6 +3,7 @@ import { WALL } from '../../dungeonConstants';
 import { Terrain } from '../../spdLevelGen/paintLevel';
 import { HERO_LOCK_ID } from './hero/skeletonKeyScene';
 import { explorePercentOf, type ExploreHeap, type ExploreRoom } from '../../explorePercent';
+import { Char } from '../../simulation/charState';
 
 /**
  * `RegularLevel.levelExplorePercent(depth)` (tag `v3.3.8`): gather this floor's
@@ -58,7 +59,7 @@ export function levelExplorePercent(scene: DungeonScene, depth: number): number 
 	let liveLevelGenStatue = false;
 	const liveMimics: { x: number; y: number }[] = [];
 	for (const creature of scene.creatures) {
-		if (creature.isHero || creature.isAlly || creature.hp <= 0) continue;
+		if (!Char.isFoe(creature) || creature.hp <= 0) continue;
 		if (creature.kind === 'statue' || creature.kind === 'armoredStatue') liveLevelGenStatue = true;
 		else if (creature.kind === 'mimic') liveMimics.push({ x: creature.x, y: creature.y });
 	}

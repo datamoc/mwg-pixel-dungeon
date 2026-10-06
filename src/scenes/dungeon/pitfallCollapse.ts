@@ -2,6 +2,7 @@ import type { DungeonScene } from '../dungeonScene';
 import type { Creature } from '../../combat';
 import { IMMOVABLE_KINDS } from '../../monsters';
 import { spawnTrapSpecks } from '../../ui/effectBursts';
+import { Char } from '../../simulation/charState';
 
 const NEIGHBOURS9: ReadonlyArray<readonly [number, number]> = [
 	[0, 0], [-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
@@ -45,7 +46,7 @@ export const pitfallCollapseMethods = {
 				if (!this.level.inside(x, y) || (!this.level.passable(x, y) && !this.isChasmCell(x, y))) continue;
 				if (this.fov.isVisible(x, y)) spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'pitfall');
 				const target: Creature | null = this.creatureAt(x, y);
-				if (target && !(spareAllies && (target.isHero || target.isAlly)) && !target.flying && target.buffs['levitation'] === undefined
+				if (target && !(spareAllies && !Char.isFoe(target)) && !target.flying && target.buffs['levitation'] === undefined
 					&& !(target.isNPC && target.kind !== undefined && IMMOVABLE_KINDS.has(target.kind))) {
 					if (target.isHero) heroFalls = true;
 					else {
