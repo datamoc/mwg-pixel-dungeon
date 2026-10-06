@@ -1,5 +1,6 @@
 import type { SimulationRandom } from './random';
 import { empoweredStrikeBonus } from '../talentEffects';
+import { Char } from './charState';
 
 export interface AttackTalentState {
 	isHero: boolean;
@@ -40,7 +41,7 @@ export function resolveAttackTalentBonuses(
 	let usedFollowup = false;
 	let usedDeadlyFollowup = false;
 	if (state.isLiveHero) damage += empoweredStrikeBonus(state.subclass, state.empoweredStrikeRank);
-	if (state.isHero && state.surprise && state.suckerPunchRank > 0 && !state.suckerPunchAlreadyUsed) {
+	if (Char.isHero(state) && state.surprise && state.suckerPunchRank > 0 && !state.suckerPunchAlreadyUsed) {
 		// `Talent.java`: `Random.IntRange(points, 2)`; consume the target tracker only on proc eligibility.
 		damage += random.range(state.suckerPunchRank, 2);
 		usedSuckerPunch = true;

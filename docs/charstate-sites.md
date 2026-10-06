@@ -58,7 +58,9 @@ their file's hero/ally sites).
   switches the charState core absorbs first (no scene edits needed). Done:
   aggression gate, stasis gate, mobCount (already shared), combat.ts
   surprise-accuracy + clover gates via `Char.isHero` (2026-10-06, combat.ts
-  now flag-free outside comment prose).
+  now flag-free outside comment prose), attackTalentBonuses sucker-punch gate
+  (2026-10-06, 27648-row differential probe identical; scene-side builder in
+  peer-WIP attackSeams left for its owner).
 - Boss flags concentrate in `actors/monsterSpawn.ts` (6), `scenes/monsterSpawn.ts` (4),
   `deathSaveRefresh.ts` (4), `wealthDrops.ts` (4), `monsters.ts` catalogue (3).
 

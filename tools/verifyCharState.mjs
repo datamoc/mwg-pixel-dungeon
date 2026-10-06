@@ -212,6 +212,9 @@ export function verifyCharState(require, check) {
 		assert.ok(/const alter = Char\.isHero\(attacker\) \? \(attacker\.cloverChance/.test(combat), 'clover alter shares isHero');
 		assert.ok(!/attacker\.isHero === true/.test(combat), 'no strict raw hero read in combat');
 		assert.ok(!/!defender\.isHero/.test(combat), 'no negated raw hero read in combat');
+		const talents = readFileSync(new URL('../src/simulation/attackTalentBonuses.ts', import.meta.url), 'utf8');
+		assert.ok(/if \(Char\.isHero\(state\) && state\.surprise/.test(talents), 'sucker-punch gate shares isHero');
+		assert.ok(!/if \(state\.isHero &&/.test(talents), 'no raw hero read in attackTalentBonuses');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
