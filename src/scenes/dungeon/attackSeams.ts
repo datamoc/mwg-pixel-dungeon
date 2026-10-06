@@ -31,7 +31,7 @@ import { mobOnHit } from '../mobOnHit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
+import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
 import { absorbCreatureShields } from '../../simulation/allyShields';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
 import { powerOfManyDamageFactor } from '../../simulation/clericSpells';
@@ -346,7 +346,7 @@ export const attackSeamMethods = {
 		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
 			&& Char.isMob(defender) && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 			defender.hp = defender.maxHp;
-			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
+			Char.removeNegativeBuffs(defender.buffs);
 			this.sprite(defender);
 			defender.isAlly = true;
 			defender.allyKind = 'mirror';

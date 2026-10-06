@@ -109,6 +109,9 @@ export function verifyCharState(require, check) {
 		const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.removeNegativeBuffs\(defender\.buffs\);/.test(resolution), 'corrupting conversion shares the Char cleanse');
 		assert.ok(!/for \(const buff of NEGATIVE_BUFFS\)/.test(resolution), 'no raw set loop in combatResolution');
+		const seams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.removeNegativeBuffs\(defender\.buffs\);/.test(seams), 'shockwave mirror shares the Char cleanse');
+		assert.ok(!/for \(const buff of NEGATIVE_BUFFS\)/.test(seams), 'no raw set loop in attackSeams');
 	});
 
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
