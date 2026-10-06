@@ -12,7 +12,7 @@ assert.equal(heroTimeStasisBlocksNegativeBuff(true, true, 'bless'), false, 'posi
 assert.equal(heroTimeStasisBlocksNegativeBuff(true, true, 'timeStasis'), false, 'TimeStasis is itself positive in Java');
 
 const combatSource = readFileSync(new URL('../../src/combat.ts', import.meta.url), 'utf8');
-assert.match(combatSource, /heroTimeStasisBlocksNegativeBuff\(c\.isHero, c\.buffs\['timeStasis'\] !== undefined, id\)/,
+assert.match(combatSource, /heroTimeStasisBlocksNegativeBuff\(Char\.isHero\(c\), c\.buffs\['timeStasis'\] !== undefined, id\)/,
 	'the shared buff gate applies the Java Hero.add immunity');
 
 console.log(`TimeStasis rejects all ${NEGATIVE_BUFFS.size} represented negative buffs on the hero and leaves positive/non-hero applications alone.`);
