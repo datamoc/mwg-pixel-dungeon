@@ -185,7 +185,7 @@ export const vaultActorMethods = {
 				//`Beam.DeathRay(sprite.center(), raisedTileCenterToWorld(collisionPos))`
 				this.zapBeams.push({
 					x1: (laser.x + 0.5) * TILE, y1: (laser.y + 0.5) * TILE, x2: (end.x + 0.5) * TILE, y2: (end.y + 0.5) * TILE,
-					timeLeft: 0.5, duration: 0.5, color: 0xff4040,
+					timeLeft: 0.5, duration: 0.5, color: 0xff4040, ray: true,
 				});
 				runState.audio.cue('ray', 0.35);
 			}
