@@ -106,6 +106,12 @@ export class Char {
 		return Char.negativeBuffs.has(id as BuffId);
 	}
 
+	/** Remove every negative-type buff (same set as above) - the Corrupting
+	 * conversion's "clear negative buffs" step beside the full heal and ally mark. */
+	static removeNegativeBuffs(buffs: Record<string, number | undefined>): void {
+		for (const id of Char.negativeBuffs) delete buffs[id];
+	}
+
 	constructor(readonly state: CharState) {}
 
 	get alive(): boolean {

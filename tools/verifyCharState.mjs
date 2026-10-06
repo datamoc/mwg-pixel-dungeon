@@ -101,6 +101,16 @@ export function verifyCharState(require, check) {
 		assert.ok(/!Char\.isMob\(\{ isHero \}\) && hasTimeStasis && Char\.isNegativeBuff\(id\)/.test(buffs), 'stasis gate shares both Char predicates');
 	});
 
+	check('Char.removeNegativeBuffs clears only the negative set', () => {
+		const buffs = { poison: 3, doom: 1, bless: 5, timeStasis: 2 };
+		Char.removeNegativeBuffs(buffs);
+		assert.deepEqual(buffs, { bless: 5, timeStasis: 2 });
+		Char.removeNegativeBuffs({});
+		const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
+		assert.ok(/Char\.removeNegativeBuffs\(defender\.buffs\);/.test(resolution), 'corrupting conversion shares the Char cleanse');
+		assert.ok(!/for \(const buff of NEGATIVE_BUFFS\)/.test(resolution), 'no raw set loop in combatResolution');
+	});
+
 	check('Char.isMob gates ordinary enemies on the three flags', () => {
 		assert.equal(Char.isMob({}), true);
 		assert.equal(Char.isMob({ isHero: true }), false);

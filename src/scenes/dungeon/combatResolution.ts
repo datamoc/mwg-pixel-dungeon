@@ -43,7 +43,7 @@ import { spawnTrapSpecks } from '../../ui/effectBursts';
 import { getCurse } from '../../items/itemCurses';
 import { canSurpriseAttack } from '../../items/strReq';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, rollDamage, rollHit, type Creature } from '../../combat';
+import { BUFF_DURATION, INFINITE_ACCURACY, INFINITE_EVASION, absorbShield, addBuff, applyElementalBacklash, buffBlocked, doomDamage, rollDamage, rollHit, type Creature } from '../../combat';
 import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
 import { POWER_OF_MANY_ATTACK_FACTOR, beamingRayBoostFactor, powerOfManyDamageFactor } from '../../simulation/clericSpells';
@@ -661,7 +661,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (gearAttacker && (this.weaponAffix === 'corrupting' || this.unstableDelegated === 'corrupting') && damage >= defender.hp
 			&& Char.isMob(defender) && runProcRoll({ proc: 'corrupting', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier() }, simulationRandom)) {
 			defender.hp = defender.maxHp;
-			for (const buff of NEGATIVE_BUFFS) delete defender.buffs[buff];
+			Char.removeNegativeBuffs(defender.buffs);
 			this.sprite(defender);
 			defender.isAlly = true;
 			defender.allyKind = 'mirror';
