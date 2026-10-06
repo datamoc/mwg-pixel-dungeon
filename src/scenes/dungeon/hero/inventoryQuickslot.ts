@@ -6,7 +6,8 @@ import type { DungeonScene } from '../../dungeonScene';
 import { potionExoticResult, potionRegularCounterpart, scrollExoticResult } from '../../../items/alchemy';
 import { EXOTIC_CLASS_TO_ID } from '../../../items/itemKinds';
 import { appearanceKindOf } from '../../../items/alchemy';
-import { itemDescription as describeInventoryItem } from '../../../items/displayName';
+import { inventoryItemInfo } from '../../../ui/inventoryItemInfo';
+import { detachWornSeal, offerSealTransferFlow, startAffixSeal } from './sealActions';
 import { markPotionKindsKnown } from '../../../items/potionKnow';
 import { markMindFormItemDiscovered } from '../../../items/mindFormDiscovery';
 import { refreshInventoryPanel as refreshInventoryPanelView, type InventoryPanelContext } from '../../../ui/inventoryPanel';
@@ -316,13 +317,9 @@ export const inventoryQuickslotMethods = {
 			open: this.inventoryOpen,
 			items: this.bag.items,
 			itemDescription: (id, _identified, instanceId) => {
-				if (id !== 'toolkit') {
-					// `Blandfruit.desc()` (v3.3.8) belongs to the selected imbued stack:
-					// different brews share an item id, so the bag must retain the instance.
-					const item = this.bag.items.find((entry) => entry.id === id && entry.instanceId === instanceId) as
-						(typeof this.bag.items[number] & { sourceClass?: string; potionAttrib?: string }) | undefined;
-					return describeInventoryItem(id, item?.sourceClass, { warden: this.subclass() === 'warden', potionAttrib: item?.potionAttrib });
-				}
+				// `Blandfruit.desc()` (v3.3.8) belongs to the selected imbued stack, so the bag instance is kept;
+				// `inventoryItemInfo` adds the `Item.info()` stats sentence (augment note, seal paragraph).
+				if (id !== 'toolkit') return inventoryItemInfo(this, id, instanceId);
 				const toolkit = this.bag.find('toolkit') as (typeof this.bag.items[number] & { warmUpDelay?: number; cursed?: boolean }) | undefined;
 				if (!toolkit || toolkit.cursed || (toolkit.warmUpDelay ?? 0) <= 0) return undefined;
 				return `${t('items.artifacts.alchemiststoolkit.desc')}\n\n${t('items.artifacts.alchemiststoolkit.desc_warming')}\n${toolkitWarmupPercent(toolkit.warmUpDelay!)}%`;
@@ -342,12 +339,12 @@ export const inventoryQuickslotMethods = {
 			//`!(this instanceof MagesStaff)` (no port item, so never excludes anything here) -
 			//its real `.ability_desc`, the T-key ability text Java shows nowhere else. Both keys
 			//are derived from the same class name `weaponName` above already resolved.
-			weaponDescription: weaponNameKey
-				? [
-					has(weaponDescKey) ? t(weaponDescKey) : undefined,
-					this.heroClass === 'duelist' && has(weaponAbilityDescKey) ? t(weaponAbilityDescKey) : undefined,
-				].filter((part): part is string => part !== undefined).join('\n\n') || undefined
-				: undefined,
+			//Java order: desc, the stats sentence (with the worn augment note), then the Duelist ability text.
+			weaponDescription: [
+				weaponNameKey && has(weaponDescKey) ? t(weaponDescKey) : undefined,
+				inventoryItemInfo(this, 'weaponReward', this.weaponInstanceId, 'weapon')?.trim(),
+				weaponNameKey && this.heroClass === 'duelist' && has(weaponAbilityDescKey) ? t(weaponAbilityDescKey) : undefined,
+			].filter((part): part is string => part !== undefined && part !== '').join('\n\n') || undefined,
 			weaponFrame,
 			equippedRing: this.equippedRing,
 			gold: this.heroStats.base('gold'),
@@ -1588,22 +1585,9 @@ export const inventoryQuickslotMethods = {
 			if (!quiet) this.say(t('port.log.pickup', { item: this.itemDisplayName(id, true, instanceId) }), 'positive');
 		},
 
+		/** `BrokenSeal.execute(AC_AFFIX)`: the armor picker and the affix rules live in `sealActions.ts`. */
 		useBrokenSeal(this: DungeonScene, instanceId?: string): void {
-			const seal = this.bag.find('brokenSeal', instanceId);
-			if (!seal) return;
-			const sealGlyph = (seal as typeof seal & { affix?: string }).affix ?? null;
-			// `BrokenSeal.affixToArmor()` permits cursed armor only when the seal carries
-			// a curse glyph, then `Armor.affixSeal()` inscribes that glyph (`BrokenSeal.java`
-			// 126-135 / `Armor.java` 306-315, tag `v3.3.8`).
-			if (this.armorCursed && !getCurse(sealGlyph ?? '')) {
-				this.say(t('items.brokenseal.cursed_armor'), 'negative');
-				return;
-			}
-			this.bag.remove('brokenSeal', 1, instanceId);
-			this.armorSealed = true;
-			if (sealGlyph) this.setArmorGlyph(sealGlyph);
-			this.say(t('items.brokenseal.affix'), 'positive');
-			this.refreshInventoryPanel();
+			startAffixSeal(this, instanceId);
 		},
 
 		cancelBoomerangReturn(this: DungeonScene): void {
@@ -1612,22 +1596,8 @@ export const inventoryQuickslotMethods = {
 			this.boomerangReturns = [];
 		},
 
-		offerSealTransfer(this: DungeonScene, outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null): void {
-			if (this.heroClass !== 'warrior' || !outgoingWasSealed) return;
-			// `Armor.doEquip()` allows a cursed target only when the outgoing seal's own
-			// glyph is a curse (`Armor.java:261-264`, tag `v3.3.8`).
-			if (incomingCursed && !getCurse(sealGlyph ?? '')) {
-				this.say(t('items.brokenseal.cursed_armor'), 'negative');
-				return;
-			}
-			showConfirmWindow(
-				this.gameWindows,
-				t('items.brokenseal.name'),
-				t('port.confirm.sealtransfer.desc'),
-				t('port.confirm.sealtransfer.yes'),
-				t('port.confirm.sealtransfer.no'),
-				() => { this.armorSealed = true; this.refreshInventoryPanel(); },
-			);
+		offerSealTransfer(this: DungeonScene, outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null, outgoingId = '', outgoingInstanceId?: string): void {
+			offerSealTransferFlow(this, outgoingWasSealed, incomingCursed, sealGlyph, outgoingInstanceId, outgoingId);
 		},
 
 		applyArtifactRecharge(this: DungeonScene, amount: number): void {
@@ -2230,12 +2200,7 @@ export const inventoryQuickslotMethods = {
 		},
 
 		detachSeal(this: DungeonScene): void {
-			if (!this.armorSealed) return;
-			this.armorSealed = false;
-			this.bag.add({ id: 'brokenSeal', quantity: 1, identified: true });
-			this.say(t('items.armor.armor.detach_seal'));
-			this.syncHeroFromStats();
-			this.refreshInventoryPanel();
+			detachWornSeal(this);
 		},
 
 		randomPetalCell(this: DungeonScene): Step | null {

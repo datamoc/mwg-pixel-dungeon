@@ -189,6 +189,8 @@ compile(join(root, 'src/simulation/prismatic.ts'), 'simulation/prismatic.js');
 compile(join(root, 'src/simulation/gnollGeomancer.ts'), 'simulation/gnollGeomancer.js');
 compile(join(root, 'src/simulation/crystalSpire.ts'), 'simulation/crystalSpire.js');
 compile(join(root, 'src/items/scrollEffects.ts'), 'items/scrollEffects.js');
+compile(join(root, 'src/items/brokenSeal.ts'), 'items/brokenSeal.js');
+compile(join(root, 'src/items/enchantScroll.ts'), 'items/enchantScroll.js');
 compile(join(root, 'src/items/divination.ts'), 'items/divination.js');
 compile(join(root, 'src/items/enchantScroll.ts'), 'items/enchantScroll.js');
 compile(join(root, 'src/simulation/fear.ts'), 'simulation/fear.js');

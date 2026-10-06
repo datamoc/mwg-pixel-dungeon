@@ -1,6 +1,7 @@
 import type { GroundItem } from '../combat';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import { t } from '../i18n';
+import { isChallengeEnabled } from '../challenges';
 import { itemDescription, itemStatsLine } from '../items/displayName';
 import { potionKindKnown } from '../items/potionKnow';
 import { potionRegularCounterpart } from '../items/alchemy';
@@ -48,12 +49,28 @@ export function itemInfoBody(scene: DungeonScene, item: HeapItem): string {
 		const known = typeKnown ? itemDescription(id, item.sourceClass) : undefined;
 		return (known ?? t('items.rings.ring.unknown_desc')) + cursedParagraph('ring');
 	}
-	let body = itemDescription(id, item.sourceClass, { warden: scene.subclass() === 'warden', level: item.level, heroMaxHp: scene.hero.maxHp }) ?? '';
+	const body = itemDescription(id, item.sourceClass, { warden: scene.subclass() === 'warden', level: item.level, heroMaxHp: scene.hero.maxHp }) ?? '';
+	return body + itemStatsBlock(scene, item, { cursedParagraph });
+}
+
+/**
+ * The paragraphs `MeleeWeapon.info()` / `Armor.info()` add below the description (v3.3.8): the known `stats_known` /
+ * `curr_absorb` sentence (with the `too_heavy` / `excess_str` suffix and the `faster` / `stronger` or `evasion` /
+ * `defense` augment note) or, for an unidentified piece, the typical `stats_unknown` / `avg_absorb` sentence at level 0.
+ * Returns the text with its leading blank line, or '' when the item has none. The inventory window and the cell chooser
+ * share it; `opts` carries the worn slot's augment (the port keeps augments scene-wide, so a carried piece has none).
+ */
+export function itemStatsBlock(scene: DungeonScene, item: HeapItem, opts: {
+	weaponAugment?: 'speed' | 'damage' | 'none' | null; armorAugment?: 'evasion' | 'defense' | 'none' | null;
+	cursedParagraph?: (kind: 'weapon' | 'armor' | 'ring') => string;
+} = {}): string {
+	const id = item.id;
+	const cursedParagraph = opts.cursedParagraph ?? (() => '');
 	if (item.identified) {
-		const stats = itemStatsLine(id, { ...item, heroStr: scene.heroStr });
-		if (stats) body += `\n\n${stats}`;
-		return body;
+		const stats = itemStatsLine(id, { ...item, heroStr: scene.heroStr, weaponAugment: opts.weaponAugment, armorAugment: opts.armorAugment, noArmor: isChallengeEnabled('no_armor') });
+		return stats ? `\n\n${stats}` : '';
 	}
+	let body = '';
 	const tier = item.tier ?? 1;
 	if (id === 'weaponReward' || id === 'startingWeapon') {
 		const { min, max } = weaponCombat(item.sourceClass ?? '', tier, 0);

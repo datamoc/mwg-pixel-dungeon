@@ -204,6 +204,7 @@ export const panelsSingleUseMethods = {
 		//Pre-seal saves have no record either way; treat a Warrior's pre-existing run as unsealed
 		//rather than guessing whether the equipped armor is still the original starting piece.
 		this.armorSealed = s.armorSealed ?? false;
+		this.armorSealLevel = this.armorSealed ? s.armorSealLevel ?? 0 : 0;
 		this.stealthTalentTicks = s.stealthTalentTicks ?? 0;
 		this.empoweredZaps = s.empoweredZaps ?? 0;
 		this.inscribedPowerZaps = s.inscribedPowerZaps ?? 0;

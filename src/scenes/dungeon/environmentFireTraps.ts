@@ -6,7 +6,8 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Actors, Blob, Random, Roguelike } from 'mwg';
 import { missileBaseUses, missileBaseUsesOrDefault, tippedDartUseDivisor } from '../../items/missiles';
 import { collectDewdrop as collectConsumableDewdrop } from '../../items/consumables';
-import { rollUpgradeAffixLoss, upgradeGearFlow, type ScrollEffectsContext, type UpgradeGearContext } from '../../items/scrollEffects';
+import { rollUpgradeAffixLoss, type ScrollEffectsContext, type UpgradeGearContext } from '../../items/scrollEffects';
+import { startUpgradeScrollPick } from './upgradeScrollPick';
 import { detonateBomb } from '../../items/bombEffects';
 import { HOLSTER_DURABILITY_FACTOR, ownsBag, type BagId } from '../../items/bags';
 import { runSearch } from '../../adapters/searchSimulation';
@@ -195,9 +196,9 @@ export const environmentFireTrapsMethods = {
 	 * hardened branch: `level() >= 6 && Random.Float(10) < 2^(level-6)` drops the *hardening*
 	 * instead of the enchant, which is the whole point of buying it. Still not modeled: the seal upgrade
 	 * (`Armor.upgrade` feeds a level-0 BrokenSeal - no seal exists here); (RunicTransference's raised armor loss floor for non-warriors IS ported, 2026-10-05: `armorGlyphLossFloor`); `Degrade.detach` (no Degrade buff exists - Warlock decay
-	 * is applied directly, see below). Because this port has no item-picker modal,
-	 * `upgradeGear` auto-selects the lower-level equipped weapon/armor; that selection is
-	 * the documented simplification. The selected item's fixed tier is preserved and its
+	 * is applied directly, see below). `upgradeGear` now opens
+	 * the Java item picker (`upgradeScrollPick.ts`, 2026-10-05): worn gear, the wielded missile pile, rings and wands, carried
+	 * weapons and armor. The selected item's fixed tier is preserved and its
 	 * upgrade level advances by one, as in Java.
 	 */
 	/**
@@ -207,7 +208,8 @@ export const environmentFireTrapsMethods = {
 	 * builds the context here.
 	 */
 	upgradeGear(this: DungeonScene): boolean {
-		return upgradeGearFlow(this.upgradeGearContext());
+		//The Java item picker (`ScrollOfUpgrade`'s `InventoryScroll`); `upgradeGearFlow` stays as the headless auto-selection.
+		return startUpgradeScrollPick(this);
 	},
 
 	upgradeGearContext(this: DungeonScene): UpgradeGearContext {
@@ -241,6 +243,7 @@ export const environmentFireTrapsMethods = {
 			get armorCursed() { return scene.armorCursed; }, set armorCursed(cursed: boolean) { scene.armorCursed = cursed; }, get armorCursedKnown() { return scene.armorCursedKnown; },
 			get weaponHardened() { return scene.weaponHardened; }, set weaponHardened(hardened: boolean) { scene.weaponHardened = hardened; },
 			get armorHardened() { return scene.armorHardened; }, set armorHardened(hardened: boolean) { scene.armorHardened = hardened; },
+			get armorSealed() { return scene.armorSealed; }, get armorSealLevel() { return scene.armorSealLevel; }, set armorSealLevel(level: number) { scene.armorSealLevel = level; },
 			randomInt: (min, max) => Random.int(min, max),
 			randomFloat: (bound) => Random.float(bound),
 			onScrollUsed: (factor, chance) => scene.onScrollUsed(factor, chance),

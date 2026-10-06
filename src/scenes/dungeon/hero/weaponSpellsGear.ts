@@ -1322,6 +1322,7 @@ export const weaponSpellsGearMethods = {
 			get armorCursed() { return scene.armorCursed; }, set armorCursed(value) { scene.armorCursed = value; },
 			get armorCursedKnown() { return scene.armorCursedKnown; }, set armorCursedKnown(value) { scene.armorCursedKnown = value; },
 			get armorSealed() { return scene.armorSealed; }, set armorSealed(value) { scene.armorSealed = value; },
+			get armorSealLevel() { return scene.armorSealLevel; }, set armorSealLevel(value) { scene.armorSealLevel = value; },
 			get weaponId() { return scene.weaponId; }, set weaponId(value) { scene.weaponId = value; },
 			get weaponInstanceId() { return scene.weaponInstanceId; }, set weaponInstanceId(value) { scene.weaponInstanceId = value; },
 			get weaponLevel() { return scene.weaponLevel; }, set weaponLevel(value) { scene.weaponLevel = value; },
