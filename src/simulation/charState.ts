@@ -72,11 +72,12 @@ export class Char {
 
 	/** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
 	 * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
-	 * Eight gates share it (respawn count, steal/blink/ratmogrify/bee targeting, beacon
-	 * adjacency, scroll terror/challenge); pairs like the swarm beckon (no ally check)
-	 * are deliberately different rules. Reads the flags so the hot scene-pipeline sites
-	 * can follow without changing shape; the flags themselves go away with Combatant
-	 * narrowing. */
+	 * Fourteen gates share it (respawn count, steal/blink/ratmogrify/bee targeting,
+	 * beacon adjacency, scroll terror/challenge, radiance/wall-of-light victims, key
+	 * wall-shove occupant, siren charm/beckon, censer target); pairs like the swarm beckon
+	 * (no ally check) are deliberately different rules. Reads the flags so the hot
+	 * scene-pipeline sites can follow without changing shape; the flags themselves
+	 * go away with Combatant narrowing. */
 	static isMob(state: Readonly<{ isHero?: boolean; isAlly?: boolean; isNPC?: boolean }>): boolean {
 		return !state.isHero && !state.isAlly && !state.isNPC;
 	}

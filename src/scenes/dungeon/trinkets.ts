@@ -3,6 +3,7 @@ import type { Creature } from '../../combat';
 import { runState } from '../../runState';
 import { titleCase, t } from '../../i18n/index';
 import { CENSER_GAS_NAME_KEY, CENSER_UNSET, censerAdvance, censerAfterGas, censerAimPoint, censerCellWeights, censerRefreshLeft, rollCenserGas, type CenserGas, type CenserRandom } from '../../simulation/chaoticCenser';
+import { Char } from '../../simulation/charState';
 import { setGeneratorTrinkets } from '../../items/generator';
 import { Feeling } from '../../spdLevelGen/regularPainter';
 import { nextQueuedFeeling, setLevelGenTrinkets, type FeelingQueue } from '../../spdLevelGen/trinketLevelGen';
@@ -235,7 +236,7 @@ const censerRandom: CenserRandom = {
 
 /** `TargetHealthIndicator.instance.target()` for the hero: the enemy it last attacked or aimed at (`QuickSlotButton.target`). */
 export function noteHeroTarget(scene: DungeonScene, target: Creature | undefined): void {
-	if (target && !target.isHero && !target.isAlly && !target.isNPC) scene.censerTarget = target;
+	if (target && Char.isMob(target)) scene.censerTarget = target;
 }
 
 /** `target.isActive() && alignment == ENEMY && state != PASSIVE`, and the indicator being visible (the target is in view). */

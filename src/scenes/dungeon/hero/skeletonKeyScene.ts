@@ -5,6 +5,7 @@ import { DOOR, DOOR_CLOSED, ITEM_FRAME, WALL } from '../../../dungeonConstants';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { mwlItemEffectValue } from '../../../mwlContent';
 import { IMMOVABLE_KINDS, isLargeCreature } from '../../../monsters';
+import { Char } from '../../../simulation/charState';
 import { isOpenSpace } from '../../../simulation/crystalSpire';
 import { ringEnergyMultiplier } from '../../../items/ringModifiers';
 import {
@@ -158,7 +159,7 @@ export const skeletonKeyMethods = {
 		//Java's `placeWall()` only calls `throwChar` for ENEMY alignment, so allies, NPCs
 		//and the hero stay put. For eligible enemies `throwChar` still refuses rooted and
 		//IMMOVABLE characters; the KeyWall is seeded over every occupant regardless.
-		if (mob && !hiddenMimic && !mob.isHero && !mob.isAlly && !mob.isNPC
+		if (mob && !hiddenMimic && Char.isMob(mob)
 			&& mob.buffs['roots'] === undefined
 			&& (mob.kind === undefined || !IMMOVABLE_KINDS.has(mob.kind))) {
 			const to = { x: cell.x + knockback[0], y: cell.y + knockback[1] };

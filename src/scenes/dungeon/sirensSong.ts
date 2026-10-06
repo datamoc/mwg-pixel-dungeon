@@ -1,6 +1,7 @@
 import { addBuff, type Creature } from '../../combat';
 import { t } from '../../i18n/index';
 import { MONSTERS, type AnyMonsterId } from '../../monsters';
+import { Char } from '../../simulation/charState';
 import { NEGATIVE_BUFFS, corruptionImmune, type BuffId } from '../../simulation/buffs';
 import { empoweringScrollsCharges } from '../../talentEffects';
 import type { DungeonScene } from '../dungeonScene';
@@ -22,7 +23,7 @@ export function startSirensSong(scene: DungeonScene, scrollInstanceId: string | 
 		requireLineOfSight: false,
 		onConfirm: (cell) => {
 			const target = scene.creatureAt(cell.x, cell.y);
-			const mob = target && !target.isHero && !target.isNPC && !target.isAlly && target.hp > 0 ? target : null;
+			const mob = target && Char.isMob(target) && target.hp > 0 ? target : null;
 			if (!mob) {
 				scene.say(t('items.scrolls.exotic.scrollofsirenssong.cancel'), 'warning');
 				return;
@@ -34,7 +35,7 @@ export function startSirensSong(scene: DungeonScene, scrollInstanceId: string | 
 			}
 			if (scene.heroClass === 'mage' && scene.talentRank('empowering_scrolls') > 0) scene.empoweredZaps = empoweringScrollsCharges(scene.talentRank('empowering_scrolls'));
 			for (const other of [...scene.creatures]) {
-				if (other === mob || other.isHero || other.isNPC || other.isAlly || other.hp <= 0 || !scene.fov.isVisible(other.x, other.y)) continue;
+				if (other === mob || !Char.isMob(other) || other.hp <= 0 || !scene.fov.isVisible(other.x, other.y)) continue;
 				charm(scene, other);
 			}
 			if (corruptionImmune(mob)) charm(scene, mob);

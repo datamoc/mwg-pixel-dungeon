@@ -6,6 +6,7 @@ import { isChallengeEnabled } from '../../../challenges';
 import { t } from '../../../i18n/index';
 import { runState } from '../../../runState';
 import { TILE } from '../../../dungeonConstants';
+import { Char } from '../../../simulation/charState';
 import { CIRCLE8_OFFSETS } from '../../../simulation/wandering';
 import { findHolyTome } from '../../../items/holyTome';
 import { AURA_COST, DIVINE_INTERVENTION_COST, HALLOWED_GROUND_COST, HALLOWED_GROUND_HEAL, HALLOWED_GROUND_ROOTS_TURNS, HOLY_LANCE_COST, JUDGEMENT_COST, LAY_ON_HANDS_COST, LAY_ON_HANDS_SHIELD_CASTS, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, MNEMONIC_POSITIVE_BUFFS, PRAYER_COST, RADIANCE_COST, RADIANCE_LIGHT_DARKNESS_TURNS, RADIANCE_LIGHT_TURNS, RADIANCE_PARALYSIS_TURNS, SMITE_COST, WALL_OF_LIGHT_COST, WALL_OF_LIGHT_PARALYSIS_TURNS, WALL_OF_LIGHT_TURNS, beamingRayRange, flashCost, flashRange, hallowedGroundRadius, holyLanceDamage, judgementDamageBase, layOnHandsHeal, prayerExtension, radianceBonusDamage, smiteBonusDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, wallOfLightWidth, divineInterventionShield, divineInterventionExtension } from '../../../simulation/clericSpells';
@@ -280,7 +281,7 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		for (const victim of this.creatures) {
-			if (victim.isHero || victim.isAlly || victim.isNPC || victim.hp <= 0 || !this.fov.isVisible(victim.x, victim.y)) continue;
+			if (!Char.isMob(victim) || victim.hp <= 0 || !this.fov.isVisible(victim.x, victim.y)) continue;
 			if (victim.buffs['illuminated'] !== undefined) {
 				const rawDamage = radianceBonusDamage(this.progression.level);
 				if (rawDamage > 0) {
@@ -630,7 +631,7 @@ export const clericSpellFlowsMethods = {
 		const half = Math.floor(width / 2);
 		for (let i = -half; i <= half; i++) {
 			const victim = this.creatureAt(cell.x + perpX * i, cell.y + perpY * i);
-			if (victim && !victim.isHero && !victim.isAlly && !victim.isNPC && victim.hp > 0) {
+			if (victim && Char.isMob(victim) && victim.hp > 0) {
 				addBuff(victim, 'paralysis', WALL_OF_LIGHT_PARALYSIS_TURNS);
 			}
 		}

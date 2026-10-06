@@ -238,12 +238,12 @@ const aim = (w: World, target: Cell): void => confirmSkeletonKeyFlow(context(w),
 	const at = source.indexOf('skeletonKeyPlaceWall(this: DungeonScene');
 	const block = source.slice(at, source.indexOf('\n\t},', at));
 	check('wall shove skips hero, allies, NPCs, rooted and immovables',
-		block.includes('!mob.isHero && !mob.isAlly && !mob.isNPC')
+		block.includes('Char.isMob(mob)')
 		&& block.includes("mob.buffs['roots'] === undefined")
 		&& block.includes('!IMMOVABLE_KINDS.has(mob.kind)'));
 	check('hidden neutral Mimics are not shoved until revealed',
 		block.includes("const hiddenMimic = (mob?.kind === 'mimic' || mob?.kind === 'crystalMimic') && mob.mimicRevealed === false")
-		&& block.includes('!hiddenMimic && !mob.isHero'));
+		&& block.includes('!hiddenMimic && Char.isMob(mob)'));
 	check('the wall still raises over an unshoved occupant',
 		block.includes('this.keyWalls.set(idx, { turns, original:'));
 }
