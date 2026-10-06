@@ -133,7 +133,7 @@ export function vialDropsNeeded(scene: DungeonScene, dropsNeeded: number): numbe
  */
 export function eyeOfNewtSenses(scene: DungeonScene, creature: { x: number; y: number; isNPC?: boolean; kind?: string; revealed?: boolean }): boolean {
 	const range = newtMindVisionRange(trinketLevelOf(scene, 'trinketEyeOfNewt'));
-	if (range < 1 || creature.isNPC || isStealthyMimic(scene, creature)) return false;
+	if (range < 1 || Char.isNPC(creature) || isStealthyMimic(scene, creature)) return false;
 	return Math.max(Math.abs(creature.x - scene.hero.x), Math.abs(creature.y - scene.hero.y)) <= range;
 }
 

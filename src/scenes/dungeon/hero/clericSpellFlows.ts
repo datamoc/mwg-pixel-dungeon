@@ -44,7 +44,7 @@ export const clericSpellFlowsMethods = {
 		}
 		const shield = divineInterventionShield(rank);
 		for (const ally of this.creatures) {
-			if (ally.isHero || !ally.isAlly || ally.hp <= 0 || ally.allyKind === 'sheep' || ally.allyKind === 'lotus') continue;
+			if (Char.isHero(ally) || !Char.isAlly(ally) || ally.hp <= 0 || ally.allyKind === 'sheep' || ally.allyKind === 'lotus') continue;
 			ally.divineShield = Math.max(ally.divineShield ?? 0, shield);
 		}
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];

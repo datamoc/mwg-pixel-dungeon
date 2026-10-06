@@ -75,7 +75,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 				creature.sleeping = false;
 				creature.seesHero = true;
 			}
-			if (!creature.isAlly && fov.isVisible(creature.x, creature.y)) addBuff(creature, 'amok');
+			if (!Char.isAlly(creature) && fov.isVisible(creature.x, creature.y)) addBuff(creature, 'amok');
 		}
 		context.say(t('port.log.rage'));
 		return true;
@@ -256,7 +256,7 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 			//`deathTimer > 0`), and Java heals it back to full - the scroll is the
 			//rescue for a fading image. Anything at 0 HP without a fade counter is
 			//unreachable (death removes it), so the fade check doubles as the guard.
-			if (!creature.isAlly || creature.allyKind !== 'prismatic') continue;
+			if (!Char.isAlly(creature) || creature.allyKind !== 'prismatic') continue;
 			if (creature.hp <= 0 && creature.prismaticFade === undefined) continue;
 			found = true;
 			if (creature.hp < creature.maxHp) {

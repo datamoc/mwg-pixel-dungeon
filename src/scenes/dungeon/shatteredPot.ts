@@ -1,4 +1,5 @@
 import type { Creature } from '../../combat';
+import { Char } from '../../simulation/charState';
 import type { DungeonScene } from '../dungeonScene';
 
 /**
@@ -9,7 +10,7 @@ import type { DungeonScene } from '../dungeonScene';
  *   moved by a trap -> the bees at the old cell follow it; destroyed by a blast -> they lose the pot.
  * Java's `Bee.potPos`/`potHolderID` use -1 for "none"; here that is `undefined`.
  */
-const isPotBee = (c: Creature): boolean => c.kind === 'bee' && !c.isAlly && c.hp > 0;
+const isPotBee = (c: Creature): boolean => c.kind === 'bee' && !Char.isAlly(c) && c.hp > 0;
 
 function beesAt(scene: DungeonScene, cell: { x: number; y: number }, quantity: number): Creature[] {
 	return scene.creatures.filter((c) => isPotBee(c) && c.potPos?.x === cell.x && c.potPos?.y === cell.y).slice(0, Math.max(1, quantity));

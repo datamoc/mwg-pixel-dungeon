@@ -47,8 +47,8 @@ export const pitfallCollapseMethods = {
 				if (this.fov.isVisible(x, y)) spawnTrapSpecks(this.effectLayer, this.effectBursts, x, y, 'pitfall');
 				const target: Creature | null = this.creatureAt(x, y);
 				if (target && !(spareAllies && !Char.isFoe(target)) && !target.flying && target.buffs['levitation'] === undefined
-					&& !(target.isNPC && target.kind !== undefined && IMMOVABLE_KINDS.has(target.kind))) {
-					if (target.isHero) heroFalls = true;
+					&& !(Char.isNPC(target) && target.kind !== undefined && IMMOVABLE_KINDS.has(target.kind))) {
+					if (Char.isHero(target)) heroFalls = true;
 					else {
 						//Java `Chasm.mobFall` prolongs HazardAssistTracker before `Mob.die(Chasm.class)`.
 						this.markHazardMob(target);
