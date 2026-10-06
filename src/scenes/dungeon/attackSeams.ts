@@ -65,7 +65,7 @@ export const attackSeamMethods = {
 	 */
 	presentAttackMiss(this: DungeonScene, attacker: Creature, subject: string, object: string): void {
 		runState.audio.cue('miss', 0.55);
-		this.say(t(attacker.isHero ? 'port.log.misshero' : 'port.log.miss', { subject, object }), 'negative');
+		this.say(t(Char.isHero(attacker) ? 'port.log.misshero' : 'port.log.miss', { subject, object }), 'negative');
 	},
 
 	/**
@@ -193,7 +193,7 @@ export const attackSeamMethods = {
 		//never the live reference), matching Java's own `attackingWeapon() instanceof
 		//MissileWeapon` exclusion for free.
 		const result = runTalentBonuses(damage, {
-			isHero: attacker.isHero === true,
+			isHero: Char.isHero(attacker),
 			isLiveHero: attacker === this.hero,
 			surprise,
 			subclass: this.subclass(),
@@ -248,7 +248,7 @@ export const attackSeamMethods = {
 			enchantProcMultiplier: usesEnchantMultiplier ? this.enchantProcMultiplier() : 1,
 			attackerHp: attacker.hp,
 			attackerMaxHp: attacker.maxHp,
-			defenderIsNpc: defender.isNPC === true,
+			defenderIsNpc: Char.isNPC(defender),
 			defenderImmovable: defender.kind !== undefined && IMMOVABLE_KINDS.has(defender.kind),
 		}, simulationRandom);
 		if (result.applySacrificialBleeding) {
@@ -273,8 +273,8 @@ export const attackSeamMethods = {
 	 */
 	applyDefenderGlyphProcs(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, cloneDefenderGate: boolean, damage: number): { damage: number; consumed: boolean } {
 		//Stone's cut and Displacement's roll decide in `defenderGlyphDecision` (`simulation/attackGlyphs.ts`), dispatched through the shared runtime.
-		const glyphWearer = defender.isHero || cloneDefenderGate;
-		const stoneWorn = glyphWearer && ((this.armorGlyphActive(defender) && this.armorGlyph === 'stone') || (defender.isHero && this.trinityBodyGlyphIs('stone')));
+		const glyphWearer = Char.isHero(defender) || cloneDefenderGate;
+		const stoneWorn = glyphWearer && ((this.armorGlyphActive(defender) && this.armorGlyph === 'stone') || (Char.isHero(defender) && this.trinityBodyGlyphIs('stone')));
 		const displacementWorn = glyphWearer && this.armorGlyphActive(defender) && this.armorGlyph === 'displacement';
 		const glyphDecision = runGlyphDecision({
 			stone: stoneWorn,
@@ -332,7 +332,7 @@ export const attackSeamMethods = {
 	 * damage curves, exactly where it did inline.
 	 */
 	openLandedHit(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, surprise: boolean, damage: number): number {
-		if (attacker.isHero && this.heroClass === 'rogue' && surprise) {
+		if (Char.isHero(attacker) && this.heroClass === 'rogue' && surprise) {
 			damage += (this.subclass() === 'assassin' ? 4 : 2) + assassinReachBonus(this.subclass(), this.talentRank('assassins_reach'));
 			this.awardBadge('surprises');
 		}
@@ -367,7 +367,7 @@ export const attackSeamMethods = {
 		//subclass and stays unported.
 		if (defender.buffs['illuminated'] !== undefined) {
 			delete defender.buffs['illuminated'];
-			if (attacker.isHero && attacker.attackMode !== 'throw' && this.heroClass === 'cleric') {
+			if (Char.isHero(attacker) && attacker.attackMode !== 'throw' && this.heroClass === 'cleric') {
 				const searing = this.talentRank('searing_light');
 				if (searing > 0) damage += searingLightBonus(searing);
 			}
@@ -398,7 +398,7 @@ export const attackSeamMethods = {
 		//calls bypass `defenseProc()`.
 		const absorbed = runPostCurveAbsorbs({
 			damage,
-			earthroot: !defender.isHero && defender.earthrootArmorLevel !== undefined
+			earthroot: !Char.isHero(defender) && defender.earthrootArmorLevel !== undefined
 				? { level: defender.earthrootArmorLevel, blocking: this.earthrootBlocking(), moved: this.level.index(defender.x, defender.y) !== defender.earthrootArmorPos }
 				: undefined,
 			//`PhantomPiranha.damage()` halves damage when its source is not adjacent; this is after the attack's defense/curve work, matching Java's override
@@ -428,7 +428,7 @@ export const attackSeamMethods = {
 	 */
 	applyHeroDefense(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): { damage: number; capeRetaliation: number } {
 		let capeRetaliation = 0;
-		if (defender.isHero) {
+		if (Char.isHero(defender)) {
 			//`Skeleton.attackProc()` (tag `v3.3.8`): a skeleton hitting a warded hero deals
 			//2 less on top of the ward's own 1 (the non-Paladin "doubled" amount; the
 			//Paladin's 6 needs the subclass). Placed pre-absorb, where Java's attackProc
@@ -498,7 +498,7 @@ export const attackSeamMethods = {
 		//never reaches the generic accel block, which measures the ADD's loss).
 		//A share lethal to the King ends the swing here (boss-death transition owns
 		//the rest).
-		if (defender.kind !== 'king' && !defender.isHero) {
+		if (defender.kind !== 'king' && !Char.isHero(defender)) {
 			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
 			if (linkKing) {
 				const share = runLifeLinkShare('subject', damage, 0);
@@ -533,7 +533,7 @@ export const attackSeamMethods = {
 		}
 		//LifeLink distributes the incoming hit before each linked Char.damage() applies Doom;
 		//scale the defender's own share here, after the split and before every shield pool.
-		if (!defender.isHero) {
+		if (!Char.isHero(defender)) {
 			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`)
 			//halves FireElemental melee hits on FIERY targets before Char.damage() rounds.
 			damage = fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType,
@@ -645,12 +645,12 @@ export const attackSeamMethods = {
         // Cape of Thorns returns the deflected amount to an adjacent attacker.
         // Defer it until this resolver has finished reading the attacker, because the
         // direct damage may kill and remove that creature from the scene.
-        if (capeRetaliationApplies(capeRetaliation, attacker.hp, attacker.isHero === true, Roguelike.chebyshevDistance(attacker, defender))) {
+        if (capeRetaliationApplies(capeRetaliation, attacker.hp, Char.isHero(attacker), Roguelike.chebyshevDistance(attacker, defender))) {
             this.applyBlastDamage(attacker, capeRetaliation, true, 'foe');
         }
 		//`Hero.actAttack()`/`doThrow()`: a landed hit on an enemy feeds the Gladiator's `Combo.hit()` (which also
 		//reads whether that hit killed, hence after the brute-revival block). `Combo.doAttack` swings never do.
-		if (attacker.isHero && !defender.isAlly && !this.comboSuppressHit) this.comboHit(defender);
+		if (Char.isHero(attacker) && !Char.isAlly(defender) && !this.comboSuppressHit) this.comboHit(defender);
 		if (defender.hp <= 0) {
 			//Mob.die()'s kill triggers gate on the *cause* (`hero || Weapon || Enchantment`),
 			//so missile kills count too - `isHero` (true for the hero and its thrown-missile
@@ -661,8 +661,8 @@ export const attackSeamMethods = {
 			//Endless Rage's old free-turn line is gone outright: real `ENDLESS_RAGE` only raises
 			//the Berserk rage cap (`1+0.1667x` max power), which needs the rage gain/decay clock
 			//this port doesn't model (see the Berserk row) - a free turn had no Java basis.
-			if (attacker.isHero && this.talentRank('lethal_momentum') > 0 && runProcRoll({ proc: 'lethalMomentum', rank: this.talentRank('lethal_momentum') }, simulationRandom)) this.freeTurnNext = true;
-			if (attacker.isHero) this.lethalHasteOnKill();
+			if (Char.isHero(attacker) && this.talentRank('lethal_momentum') > 0 && runProcRoll({ proc: 'lethalMomentum', rank: this.talentRank('lethal_momentum') }, simulationRandom)) this.freeTurnNext = true;
+			if (Char.isHero(attacker)) this.lethalHasteOnKill();
 			this.kill(defender);
 			return true;
 		}
@@ -726,7 +726,7 @@ export const attackSeamMethods = {
 		//it still stops at walls/occupants and lets moveTo apply flying/chasm and piranha
 		//post-move rules. This is deliberately after damage, while Java's armor proc is
 		//inside Char.damage(), because the observable result is the same hit plus displacement.
-		if ((defender.isHero || cloneDefenderGate) && ((this.armorGlyphActive(defender) && this.armorGlyph === 'repulsion') || (defender.isHero && this.trinityBodyGlyphIs('repulsion'))) && attacker.hp > 0
+		if ((Char.isHero(defender) || cloneDefenderGate) && ((this.armorGlyphActive(defender) && this.armorGlyph === 'repulsion') || (Char.isHero(defender) && this.trinityBodyGlyphIs('repulsion'))) && attacker.hp > 0
 			&& Roguelike.chebyshevDistance(attacker, defender) <= 1) {
 			const level = this.degradedLevel(this.armorLevel);
 			const repulsion = runRepulsionDecision(level, this.armorProcMultiplier(defender), simulationRandom);
@@ -746,7 +746,7 @@ export const attackSeamMethods = {
 		}
 		// CrystalMimic.attackProc(): after its crystal-chest reveal it repositions the
 		// struck hero to a neighbouring free cell instead of dealing bonus damage.
-		if (attacker.kind === 'crystalMimic' && defender.isHero && defender.hp > 0) {
+		if (attacker.kind === 'crystalMimic' && Char.isHero(defender) && defender.hp > 0) {
 			const candidates = Roguelike.neighbourOffsets(8)
 				.map(([dx, dy]) => ({ x: defender.x + dx, y: defender.y + dy }))
 				.filter((at) => this.level.passable(at.x, at.y) && !this.creatureAt(at.x, at.y));
@@ -768,11 +768,11 @@ export const attackSeamMethods = {
 		//credits the kill, as with every other on-hit damage block.
 		if (attacker.allyKind === 'mirror' && this.hero.buffs['holyWeapon'] !== undefined
 			&& !defender.magicImmune && defender.hp > 0) {
-			const dealt = runOnHitDamage({ rule: 'mirrorHoly', bonus: holyWeaponBonus(this.subclass()), target: { buffs: defender.buffs, kind: defender.kind, kingPhase: defender.kingPhase, allyKind: defender.allyKind, isNPC: defender.isNPC } });
+			const dealt = runOnHitDamage({ rule: 'mirrorHoly', bonus: holyWeaponBonus(this.subclass()), target: { buffs: defender.buffs, kind: defender.kind, kingPhase: defender.kingPhase, allyKind: defender.allyKind, isNPC: Char.isNPC(defender) } });
 			defender.hp -= dealt;
 			this.showDamage(defender, dealt);
 		}
-		if (attacker.isHero) {
+		if (Char.isHero(attacker)) {
 			this.heroOnHit(attacker, defender, damage);
 			//The clone's `defenseProc` must also run when the *hero* attacks it - the defend-side
 			//glyph sites live in `mobOnHit`, which the branch below otherwise reaches only for a
@@ -824,8 +824,8 @@ export const attackSeamMethods = {
 		//now, so that is `hp + damage`; its shield pools are already drained, so shielding counts as 0) and a blow not from the
 		//hero is scaled by `0.4 * SOUL_SIPHON / 3`. Wand zaps call `damage()` directly in Java and never reach this seam;
 		//the spirit-bow shot path does not either (it resolves its own hit) - stated in the coverage row.
-		if (defender.buffs['soulmark'] !== undefined && !defender.isHero && damage > 0) {
-			const mark = soulMarkHeal(damage, defender.hp + damage, 0, attacker.isHero === true,
+		if (defender.buffs['soulmark'] !== undefined && !Char.isHero(defender) && damage > 0) {
+			const mark = soulMarkHeal(damage, defender.hp + damage, 0, Char.isHero(attacker),
 				this.talentRank('soul_siphon'), this.talentRank('soul_eater'));
 			if (mark.satiety > 0) this.hunger = Math.max(0, this.hunger - mark.satiety);
 			if (mark.heal > 0 && this.hero.hp < this.hero.maxHp) {
@@ -838,14 +838,14 @@ export const attackSeamMethods = {
 		runState.audio.cue('hit', 0.6);
  		// FrostImbue.proc(): a surviving enemy hit receives Chill for two turns. The compact
  		// status model uses the same short-duration movement/turn lock as the closest Chill hook.
- 		if (attacker === this.hero && this.hero.buffs['frostImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC && !buffBlocked(defender, 'cripple')) {
+ 		if (attacker === this.hero && this.hero.buffs['frostImbue'] && defender.hp > 0 && !Char.isHero(defender) && !Char.isNPC(defender) && !buffBlocked(defender, 'cripple')) {
  			defender.buffs['cripple'] = 2;
  		}
  		//`FireImbue.proc()` (`actors/buffs/FireImbue.java`, tag `v3.3.8`): a surviving enemy
  		//hit reignites Burning on a 1-in-2 (`Buff.affect(enemy, Burning.class).reignite(enemy)`
  		//- prolong, never a fresh overwrite - routed through the shared gate like every
  		//other fire source, so the holder-immunity and kind refusals still apply).
- 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC) {
+ 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !Char.isHero(defender) && !Char.isNPC(defender)) {
  			if (Random.int(2) === 0) reigniteBuff(defender, 'burning');
  		}
 		//Statue.damage() (Statue.java, tag v3.3.8): any damage flips PASSIVE to HUNTING.
@@ -857,7 +857,7 @@ export const attackSeamMethods = {
 		//`Mob.defenseProc()` surprise presentation (`Mob.java`, tag `v3.3.8`): a
 		//surprise hit plays `HIT_STRONG` and shows the red `Wound` slash when the
 		//hero attacked with Preparation up, the `!` `Surprise` mark otherwise.
-		if (surprise && attacker.isHero === true && !defender.isHero && !defender.isNPC) {
+		if (surprise && Char.isHero(attacker) && !Char.isHero(defender) && !Char.isNPC(defender)) {
 			this.showSurpriseMark(defender, attacker.prepLevel !== undefined);
 		}
 		if (defender.kind === 'demonSpawner') {
@@ -868,7 +868,7 @@ export const attackSeamMethods = {
 		//so it heads for where the blow came from even when the attacker is outside its field of view
 		//(a thrown dart, a wand bolt from across the room). `lastSeen` is this port's hunt target; a mob
 		//that still sees the hero refreshes it every turn anyway.
-		if (attacker.isHero && Char.isMob(defender) && !defender.fleeing) {
+		if (Char.isHero(attacker) && Char.isMob(defender) && !defender.fleeing) {
 			defender.lastSeen = { x: attacker.x, y: attacker.y };
 		}
 		//Char.damage(): incoming damage detaches MagicalSleep before normal damage
@@ -883,8 +883,8 @@ export const attackSeamMethods = {
 		//the one log line whose severity depends on which way the blow went: SPD colours
 		//damage the hero takes red and leaves the hero's own hits plain
 		this.say(
-			t('port.log.hit', { subject, verb: t(attacker.isHero ? 'port.log.verb.hithero' : 'port.log.verb.hit'), object, damage }),
-			defender.isHero ? 'negative' : 'info'
+			t('port.log.hit', { subject, verb: t(Char.isHero(attacker) ? 'port.log.verb.hithero' : 'port.log.verb.hit'), object, damage }),
+			Char.isHero(defender) ? 'negative' : 'info'
 		);
 	},
 	applyExecutesAndDamage(this: DungeonScene, attacker: Creature, defender: Creature, gearAttacker: boolean, phantomRemote: boolean, damage: number): { damage: number; heroExecuted: boolean; finished: boolean } {
@@ -936,7 +936,7 @@ export const attackSeamMethods = {
 			storedWeapon: clStoredWeapon,
 			swingWeapon: clSwingWeapon,
 			isHeroMelee: attacker === this.hero && attacker.attackMode !== 'throw' && this.weaponId !== 'startingWeapon',
-			targetIsAlly: defender.isAlly === true,
+			targetIsAlly: Char.isAlly(defender),
 			bossOrMiniboss: defender.boss === true || defender.miniboss === true,
 			combinedLethalityPoints: this.talentRank('combined_lethality'),
 			prepLevel: attacker.prepLevel,

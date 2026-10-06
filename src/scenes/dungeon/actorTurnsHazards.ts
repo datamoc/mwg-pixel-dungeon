@@ -82,7 +82,7 @@ export const actorTurnsHazardsMethods = {
 		//`Corrosion.act()` deals its tick through `Char.damage()`, so a rotting fist halves
 		//it first (the ACIDIC property resists Corrosion) and converts the rest to Bleeding
 		//(`RottingFist.damage()`), losing no HP to the tick itself.
-		if (!target.isHero && target.kind === 'yogFist' && target.yogFistType === 'rotting') {
+		if (!Char.isHero(target) && target.kind === 'yogFist' && target.yogFistType === 'rotting') {
 			setBleeding(target, Math.round(rawCorrosion * 0.5 * 0.6));
 		}
 		//`Char.Property.ACIDIC` (`Char.java`, tag `v3.3.8`) resists the Corrosion
@@ -91,8 +91,8 @@ export const actorTurnsHazardsMethods = {
 		//CausticSlime and the acidic mob take that half; the rotting fist
 		//converts instead (handled just above); the Ooze-buff half of ACIDIC
 		//already lives in the immunity table. Found by the 41st matrix.
-		const acidic = !target.isHero && (target.kind === 'goo' || target.kind === 'causticSlime' || target.kind === 'acidic');
-		let damage = target.isHero
+		const acidic = !Char.isHero(target) && (target.kind === 'goo' || target.kind === 'causticSlime' || target.kind === 'acidic');
+		let damage = Char.isHero(target)
 			? Math.floor(rawCorrosion * ringElementsMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()))
 			: target.kind === 'yogFist' && target.yogFistType === 'rotting' ? 0
 			: acidic ? Math.round(rawCorrosion / 2) : rawCorrosion;
@@ -114,7 +114,7 @@ export const actorTurnsHazardsMethods = {
 		}
 		if (target.hp <= 0) {
 			//`Corrosion.onDeath()`: a hero killed by corrosion from their own Wand of Corrosion books DEATH_FROM_FRIENDLY_MAGIC.
-			this.kill(target, target.isHero && fromWand ? 'friendlyMagic' : 'poison');
+			this.kill(target, Char.isHero(target) && fromWand ? 'friendlyMagic' : 'poison');
 			return false;
 		}
 		return true;
@@ -174,7 +174,7 @@ export const actorTurnsHazardsMethods = {
 				if (!this.level.inside(at.x, at.y)) break;
 				const occupant = this.creatureAt(at.x, at.y);
 				if (occupant) {
-					if (!occupant.isNPC && !occupant.isAlly && occupant.hp > 0) this.attack(this.hero, occupant);
+					if (!Char.isNPC(occupant) && !Char.isAlly(occupant) && occupant.hp > 0) this.attack(this.hero, occupant);
 					return;
 				}
 				if (!this.level.passable(at.x, at.y) || this.doors.isDoor(at.x, at.y)) break;
@@ -184,7 +184,7 @@ export const actorTurnsHazardsMethods = {
 		const plan = runMovement({ x: this.hero.x, y: this.hero.y }, move, {
 			occupantAt: (target) => {
 				occupant = this.creatureAt(target.x, target.y);
-				return occupant ? (occupant.isNPC || occupant.isAlly ? 'npc' : 'enemy') : null;
+				return occupant ? (Char.isNPC(occupant) || Char.isAlly(occupant) ? 'npc' : 'enemy') : null;
 			},
 			closedDoorAt: (target) => this.doors.isDoor(target.x, target.y) && !this.doors.isOpen(target.x, target.y)
 				&& !this.secrets.isSecret(target.x, target.y),
@@ -210,15 +210,15 @@ export const actorTurnsHazardsMethods = {
 			// - so neither is Vertigo-gated here. The default Char.interact place-swap
 			// (non-ALLY_WARP / non-PERFECT_COPY allies, with that Vertigo refusal at
 			// Char.java 284-288) uses the normal restriction gates after those overrides.
-			if (occupant!.isAlly && !occupant!.isNPC && this.tryShadowCloneSwap(occupant!)) {
+			if (Char.isAlly(occupant!) && !Char.isNPC(occupant!) && this.tryShadowCloneSwap(occupant!)) {
 				this.finishFreeHeroAction();
 				return;
 			}
-			if (occupant!.isAlly && !occupant!.isNPC && this.tryAllyWarp(occupant!)) {
+			if (Char.isAlly(occupant!) && !Char.isNPC(occupant!) && this.tryAllyWarp(occupant!)) {
 				this.finishFreeHeroAction();
 				return;
 			}
-			if (occupant!.isAlly && !occupant!.isNPC) {
+			if (Char.isAlly(occupant!) && !Char.isNPC(occupant!)) {
 				//Sheep overrides Char.interact() with its neutral speech action, so it does
 				//not use the inherited place-swap. Its baa lines and flat `spendAndNext(1f)`
 				//(Sheep.interact) stay unported - coreSpawnTiles' standing no-seam note - so
@@ -569,7 +569,7 @@ export const actorTurnsHazardsMethods = {
 		const x = cell % this.level.width;
 		const y = Math.floor(cell / this.level.width);
 		const chance = this.creatures
-			.filter((c) => c.isAlly && c.allyKind === 'lotus' && c.hp > 0)
+			.filter((c) => Char.isAlly(c) && c.allyKind === 'lotus' && c.hp > 0)
 			.filter((c) => Roguelike.chebyshevDistance(c, { x, y }) <= Math.max(0, Math.round((c.maxHp - 25) / 3)))
 			.reduce((best, c) => Math.max(best, 0.4 + 0.04 * Math.max(0, Math.round((c.maxHp - 25) / 3))), 0);
 		return chance > 0 && Random.float() < chance;
@@ -724,7 +724,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	markHazardMob(this: DungeonScene, creature: Creature): void {
 		//Java marks `instanceof Mob` (the hero excluded, allies included but never counted -
 		//`die()` requires enemy alignment, mirrored by the kill-side gate).
-		if (creature.isHero || creature.hp <= 0) return;
+		if (Char.isHero(creature) || creature.hp <= 0) return;
 		reigniteBuff(creature, 'hazardAssist');
 	},
 
@@ -740,7 +740,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	},
 
 	triggerMobPlantAt(this: DungeonScene, creature: Creature): boolean {
-		if (creature.isHero || creature.isNPC || creature.hp <= 0) return false;
+		if (Char.isHero(creature) || Char.isNPC(creature) || creature.hp <= 0) return false;
 		const cell = this.level.index(creature.x, creature.y);
 		const index = this.portedPaint?.plants.findIndex((plant) => plant.pos === cell && !plant.kind.startsWith('wellWater:')) ?? -1;
 		const kind = this.plantKindAt(cell);
@@ -1069,8 +1069,8 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//the trail re-acquires without a roll, so it counts as hunting); sleeping mobs keep
 		//their full turn since Java's sleeping act still spends its TICK. Allies and NPCs keep
 		//their own pace - Java gates the whole thing on ENEMY alignment.
-		if (this.ascensionChallengeActive && this.ascensionStacks >= 4 && !monster.isHero
-			&& !monster.isAlly && !monster.isNPC && monster.sleeping !== true && !monster.fleeing
+		if (this.ascensionChallengeActive && this.ascensionStacks >= 4 && !Char.isHero(monster)
+			&& !Char.isAlly(monster) && !Char.isNPC(monster) && monster.sleeping !== true && !monster.fleeing
 			&& !monster.seesHero && monster.lastSeen === undefined) {
 			this.pendingMonsterTurnCost = (this.pendingMonsterTurnCost ?? 1) * 0.5;
 		}
@@ -1082,8 +1082,8 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//wandering, adjacent-ally, and adjacent-melee branches cannot move or swing a
 		//dormant Yog - Java's trailing `spend(TICK); return` moves nothing either.
 		if (monster.kind === 'yog' && (monster.yogPhase ?? 1) === 0) { this.takeYogTurn(monster); return; }
-		if (monster.isNPC) return;
-		if (monster.isAlly) {
+		if (Char.isNPC(monster)) return;
+		if (Char.isAlly(monster)) {
 			this.takeAllyTurn(monster);
 			if (monster.allyKind === 'shadowClone' && monster.hp > 0
 				&& !monster.buffs['paralysis'] && !monster.buffs['frost']) {
@@ -1121,7 +1121,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		// Longer-range special attacks still use their existing hero-only dispatch until their
 		// target selection is migrated, but this makes MirrorImage bodies able to intercept
 		// ordinary melee turns instead of being harmless scenery.
-		const adjacentAlly = this.creatures.find((c) => c.isAlly && c.allyKind !== 'sheep' && c.hp > 0
+		const adjacentAlly = this.creatures.find((c) => Char.isAlly(c) && c.allyKind !== 'sheep' && c.hp > 0
 			&& c.buffs['invisibility'] === undefined
 			&& Roguelike.chebyshevDistance(monster, c) === 1);
 		if (adjacentAlly) {
@@ -1159,7 +1159,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//checked even while `seesHero` - the port previously only reacted to an afterImage that
 		//happened to stand adjacent.
 		const visibleDecoy = monster.seesHero
-			? this.creatures.find((c) => c.isAlly && c.allyKind === 'afterImage' && c.hp > 0
+			? this.creatures.find((c) => Char.isAlly(c) && c.allyKind === 'afterImage' && c.hp > 0
 				&& monsterFov.isVisible(c.x, c.y)
 				&& !this.smokeBlocksSight(monster.x, monster.y, c.x, c.y))
 			: undefined;
@@ -1951,7 +1951,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	 * falls and other direct `kill()` paths stay real deaths, exactly like Java's
 	 * `cause == Chasm.class` carve-out. */
 	enterPrismaticFade(this: DungeonScene, target: Creature, damage: number): boolean {
-		if (!target.isAlly || target.allyKind !== 'prismatic' || damage <= 0) return false;
+		if (!Char.isAlly(target) || target.allyKind !== 'prismatic' || damage <= 0) return false;
 		if (target.prismaticFade !== undefined || target.hp > 0) return false;
 		target.hp = 0;
 		target.prismaticFade = PRISMATIC_FADE_TURNS;
@@ -2072,7 +2072,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	/** `MirrorImage.damage()`: a mirror has no durability and fades on the first positive
 	 * damage event, regardless of whether ordinary armor/HP resolution would be lethal. */
 	fadeMirrorOnDamage(this: DungeonScene, target: Creature, damage: number): boolean {
-		if (!target.isAlly || target.allyKind !== 'mirror' || damage <= 0) return false;
+		if (!Char.isAlly(target) || target.allyKind !== 'mirror' || damage <= 0) return false;
 		this.showDamage(target, damage);
 		this.kill(target);
 		return true;
@@ -2250,7 +2250,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		guardian.damage = [2, 4 + Math.floor(this.depth / 2)];
 		guardian.armor = earthGuardianArmorRange(guardian.earthGuardianWandLevel, isChallengeEnabled('no_armor'));
 		this.livingEarthArmor = 0;
-		if (aggro && !aggro.isAlly) guardian.earthGuardianAggro = aggro;
+		if (aggro && !Char.isAlly(aggro)) guardian.earthGuardianAggro = aggro;
 		this.say(t('port.log.wandlivingearth'), 'positive');
 	},
 

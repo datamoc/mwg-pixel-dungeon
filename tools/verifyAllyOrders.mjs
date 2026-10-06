@@ -44,8 +44,8 @@ check('tryDefaultAllyPlaceSwap refuses on an immovable ally or restricted moveme
 	assert.ok(/return !\(state\.heroParalysed \|\| state\.allyParalysed \|\| state\.heroRooted \|\| state\.allyRooted\s*\|\| state\.heroVertigo \|\| state\.allyVertigo\);/.test(vertigo), 'restricted movement either side (284-288)');
 });
 check('the bump dispatch tries ShadowClone swap, then Ally Warp, then the default swap (Sheep skipped), before interactWithNPC', () => {
-	assert.ok(scene.includes('if (occupant!.isAlly && !occupant!.isNPC && this.tryShadowCloneSwap(occupant!)) {'));
-	assert.ok(scene.includes('if (occupant!.isAlly && !occupant!.isNPC && this.tryAllyWarp(occupant!)) {'));
+	assert.ok(scene.includes('if (Char.isAlly(occupant!) && !Char.isNPC(occupant!) && this.tryShadowCloneSwap(occupant!)) {'));
+	assert.ok(scene.includes('if (Char.isAlly(occupant!) && !Char.isNPC(occupant!) && this.tryAllyWarp(occupant!)) {'));
 	assert.ok(/if \(occupant!\.allyKind !== 'sheep'\) \{\s*this\.tryDefaultAllyPlaceSwap\(occupant!\);\s*\}/.test(scene));
 	assert.ok(scene.includes('this.interactWithNPC(occupant!);'));
 });

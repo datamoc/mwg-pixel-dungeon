@@ -1701,7 +1701,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 			'the beckon plants the hero cell on the hunt trail');
 		assert.ok(scene.includes('this.beckonAscensionEnemies();'),
 			'the beckon sweep runs once per hero action');
-		assert.ok(scene.includes('this.ascensionStacks >= 4 && !monster.isHero'),
+		assert.ok(scene.includes('this.ascensionStacks >= 4 && !Char.isHero(monster)'),
 			'the haste gates on 4+ stacks for non-hero mobs');
 		assert.ok(scene.includes('monster.sleeping !== true && !monster.fleeing'),
 			'the haste spares sleeping and fleeing mobs');
