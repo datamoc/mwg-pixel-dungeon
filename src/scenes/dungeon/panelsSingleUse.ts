@@ -173,6 +173,8 @@ export const panelsSingleUseMethods = {
 		this.trinityBodyAffix = s.trinityBodyAffix ?? null;
 		this.trinityBodyGlyph = s.trinityBodyGlyph ?? null;
 		this.trinitySpiritEffect = s.trinitySpiritEffect ?? null;
+		this.trinityStoredBody = s.trinityStoredBody ?? null;
+		this.trinityStoredSpirit = s.trinityStoredSpirit ?? null;
 		this.trinityMindEffect = s.trinityMindEffect ?? null;
 		this.boomerangReturns = (s.boomerangReturns ?? (s.boomerangReturn ? [s.boomerangReturn] : [])).map((pending) => ({
 			...pending,

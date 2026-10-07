@@ -1856,6 +1856,8 @@ export const deathSaveRefreshMethods = {
 			trinityBodyAffix: this.trinityBodyAffix,
 			trinityBodyGlyph: this.trinityBodyGlyph,
 			trinitySpiritEffect: this.trinitySpiritEffect,
+			trinityStoredBody: this.trinityStoredBody,
+			trinityStoredSpirit: this.trinityStoredSpirit,
 			trinityMindEffect: this.trinityMindEffect,
 			skeletonKeyTracker: this.skeletonKeyTracker,
 			livingEarthArmor: this.livingEarthArmor,

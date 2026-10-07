@@ -130,6 +130,9 @@ export function holyWardBlock(subclass: string | undefined): number {
  * `getSpellList` order. */
 export type TalentSpellId = 'holyIntuition' | 'shieldOfLight' | 'recallInscription' | 'sunray' | 'divineSense' | 'bless' | 'cleanse' | 'beamingRay' | 'lifeLink' | 'stasis';
 export type SubclassSpellId = 'radiance' | 'holyLance' | 'hallowedGround' | 'mnemonicPrayer' | 'smite' | 'layOnHands' | 'auraOfProtection' | 'wallOfLight' | 'divineIntervention' | 'judgement' | 'flash';
+/** `ClericSpell.getSpellList()` tier 4's Trinity imbue spells (tag `v3.3.8`), behind their talents. */
+export type TrinityFormSpellId = 'bodyForm' | 'mindForm' | 'spiritForm';
+
 
 /** `HolyIntuition.chargeUse()`: `4 - points` (3 at rank 1, 2 at rank 2). */
 export function holyIntuitionCost(talentRank: number): number {
@@ -277,6 +280,13 @@ export function stasisKeepsBuff(id: string): boolean {
 	return STASIS_KEPT_BUFFS.has(id);
 }
 export const BEAMING_RAY_BOOST_TURNS = 10;
+/** `BodyForm.chargeUse()` (tag `v3.3.8`): flat 2 tome charges to imbue. */
+export const BODY_FORM_COST = 2;
+/** `MindForm.chargeUse()`: flat 3. */
+export const MIND_FORM_COST = 3;
+/** `SpiritForm.chargeUse()`: flat 4. */
+export const SPIRIT_FORM_COST = 4;
+
 export function beamingRayRange(talentRank: number): number {
 	return 4 * Math.max(0, talentRank);
 }

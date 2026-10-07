@@ -105,6 +105,19 @@ export function startMindFormFlow(ctx: MindFormContext, catalog: MindFormCatalog
  * conjured item, and the WondrousResin extra-curse roll needs trinkets - both
  * have no port-side seam by construction, stated, not silent.
  */
+/**
+ * The MindForm spell's imbue half (`Trinity.WndItemtypeSelect`/`WndItemConfirm`, tag `v3.3.8`):
+ * pick and store the effect only - no aim, no fire, no turn; the tome charge and the shared
+ * spell tail are the caller's (`commitTrinityMindImbue`), matching Java's confirm order.
+ */
+export function storeMindFormFlow(ctx: MindFormContext, catalog: MindFormCatalog, onStored: (effect: MindFormEffect) => void): void {
+	ctx.pickMindEffect([...catalog.wands, ...catalog.thrown], (effect) => {
+		if (!effect) return;
+		ctx.storeMindEffect(serializeMindEffect(effect));
+		onStored(effect);
+	});
+}
+
 export function confirmMindFormAim(
 	ctx: MindFormContext,
 	effect: MindFormEffect,

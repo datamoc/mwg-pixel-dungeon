@@ -1,6 +1,6 @@
 import type { Actors } from 'mwg';
 import type { Creature, Step } from '../combat';
-import { AURA_COST, BLESS_COST, CLEANSE_COST, DIVINE_INTERVENTION_COST, DIVINE_SENSE_COST, HALLOWED_GROUND_COST, HOLY_LANCE_COST, BEAMING_RAY_COST, LIFE_LINK_COST, STASIS_COST, stasisCost, JUDGEMENT_COST, LAY_ON_HANDS_COST, PRAYER_COST, RADIANCE_COST, SHIELD_OF_LIGHT_COST, SMITE_COST, SUNRAY_COST, TOME_SPELL_COST, WALL_OF_LIGHT_COST, flashCost, guidingLightCost, holyIntuitionCost, recallInscriptionCost, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../simulation/clericSpells';
+import { AURA_COST, BLESS_COST, CLEANSE_COST, DIVINE_INTERVENTION_COST, DIVINE_SENSE_COST, HALLOWED_GROUND_COST, HOLY_LANCE_COST, BEAMING_RAY_COST, LIFE_LINK_COST, STASIS_COST, stasisCost, BODY_FORM_COST, MIND_FORM_COST, SPIRIT_FORM_COST, type TrinityFormSpellId, JUDGEMENT_COST, LAY_ON_HANDS_COST, PRAYER_COST, RADIANCE_COST, SHIELD_OF_LIGHT_COST, SMITE_COST, SUNRAY_COST, TOME_SPELL_COST, WALL_OF_LIGHT_COST, flashCost, guidingLightCost, holyIntuitionCost, recallInscriptionCost, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../simulation/clericSpells';
 
 /** The `HolyTome` fields the cast flows read and write on the bag entry. */
 export interface TomeBagItem {
@@ -17,13 +17,13 @@ export function findHolyTome(bag: Actors.Inventory, instanceId?: string): (Actor
 
 /** One `WndClericSpells` row: the spell plus whether the tome can pay for it. */
 export interface HolyTomePickerRow {
-	spell: TomeSpellId | TalentSpellId | SubclassSpellId;
+	spell: TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId;
 	affordable: boolean;
 }
 
 /** `port.spell.<key>` message suffix per spell (Java keys are lowercase class names -
  * `BlessSpell`'s is `blessspell`, whose port rows live under `port.spell.bless.*`). */
-export function tomeSpellKey(spell: TomeSpellId | TalentSpellId | SubclassSpellId): string {
+export function tomeSpellKey(spell: TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId): string {
 	return spell === 'guidingLight' ? 'guidinglight' : spell === 'holyWeapon' ? 'holyweapon'
 		: spell === 'holyWard' ? 'holyward' : spell === 'holyIntuition' ? 'holyintuition'
 		: spell === 'shieldOfLight' ? 'shieldoflight' : spell === 'recallInscription' ? 'recallinscription'
@@ -32,7 +32,7 @@ export function tomeSpellKey(spell: TomeSpellId | TalentSpellId | SubclassSpellI
 		: spell === 'radiance' ? 'radiance' : spell === 'holyLance' ? 'holylance'
 		: spell === 'mnemonicPrayer' ? 'mnemonicprayer' : spell === 'smite' ? 'smite'
 		: spell === 'layOnHands' ? 'layonhands' : spell === 'hallowedGround' ? 'hallowedground'
-		: spell === 'wallOfLight' ? 'walloflight' : spell === 'divineIntervention' ? 'divineintervention' : spell === 'judgement' ? 'judgement' : spell === 'flash' ? 'flash' : spell === 'beamingRay' ? 'beamingray' : spell === 'lifeLink' ? 'lifelink' : spell === 'stasis' ? 'stasis' : 'auraofprotection';
+		: spell === 'wallOfLight' ? 'walloflight' : spell === 'divineIntervention' ? 'divineintervention' : spell === 'judgement' ? 'judgement' : spell === 'flash' ? 'flash' : spell === 'beamingRay' ? 'beamingray' : spell === 'bodyForm' ? 'bodyform' : spell === 'mindForm' ? 'mindform' : spell === 'spiritForm' ? 'spiritform' : spell === 'lifeLink' ? 'lifelink' : spell === 'stasis' ? 'stasis' : 'auraofprotection';
 }
 
 /**
@@ -41,7 +41,7 @@ export function tomeSpellKey(spell: TomeSpellId | TalentSpellId | SubclassSpellI
  * `Cleanse.chargeUse()`'s flat 2); Recall's price additionally reads the tracked
  * item class (`recallCost`, 0 untracked).
  */
-export function tomePickerCost(spell: TomeSpellId | TalentSpellId | SubclassSpellId, talentRank: number, recallCost = 0): number {
+export function tomePickerCost(spell: TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId, talentRank: number, recallCost = 0): number {
 	if (spell === 'holyIntuition') return holyIntuitionCost(talentRank);
 	if (spell === 'shieldOfLight') return SHIELD_OF_LIGHT_COST;
 	if (spell === 'recallInscription') return recallCost;
@@ -63,6 +63,9 @@ export function tomePickerCost(spell: TomeSpellId | TalentSpellId | SubclassSpel
 if (spell === 'beamingRay') return BEAMING_RAY_COST;
 	if (spell === 'lifeLink') return LIFE_LINK_COST;
 	if (spell === 'stasis') return STASIS_COST;
+	if (spell === 'bodyForm') return BODY_FORM_COST;
+	if (spell === 'mindForm') return MIND_FORM_COST;
+	if (spell === 'spiritForm') return SPIRIT_FORM_COST;
 	return TOME_SPELL_COST[spell];
 }
 
@@ -116,7 +119,7 @@ export interface HolyTomeContext {
 	readonly ascendedDivineCast: () => boolean;
 	/** Scene-side DivineIntervention resolution (hero + ally shields, form extension, turn, charge). */
 	resolveDivineIntervention(instanceId?: string): void;
-	openSpellPicker(rows: HolyTomePickerRow[], onPick: (spell: TomeSpellId | TalentSpellId | SubclassSpellId) => void): void;
+	openSpellPicker(rows: HolyTomePickerRow[], onPick: (spell: TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId) => void): void;
 	beginSpellAim(onConfirm: (cell: Step) => void, range?: number): void;
 	/** The level's diagonal span - the uncapped rays borrow it like the armor-ability aim. */
 	readonly levelSpan: () => number;
@@ -165,6 +168,8 @@ export interface HolyTomeContext {
 	resolveLifeLink(instanceId?: string): void;
 	/** Scene-side Stasis resolution (store the powered ally, or free early-end recast). */
 	resolveStasis(instanceId?: string): void;
+	/** Scene-side Trinity imbue spell resolution (store the form on Trinity, tome charges, no turn). */
+	resolveTrinityFormSpell(form: 'body' | 'mind' | 'spirit', instanceId?: string): void;
 	/** `Stasis.getStasisAlly() != null`: a stored ally is held in the hero's `StasisBuff` (the cast's recast price and the LifeLink/BeamingRay arms read it). */
 	stasisActive(): boolean;
 	say(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;
@@ -232,6 +237,12 @@ export function useHolyTomeFlow(ctx: HolyTomeContext, instanceId?: string): void
 	if (ctx.ascendedActive() && !ctx.ascendedDivineCast() && ctx.talentRank('divine_intervention') > 0) rows.push({ spell: 'divineIntervention', affordable: charge >= DIVINE_INTERVENTION_COST });
 	if (ctx.ascendedActive() && ctx.talentRank('judgement') > 0) rows.push({ spell: 'judgement', affordable: charge >= JUDGEMENT_COST });
 	if (ctx.ascendedActive() && ctx.talentRank('flash') > 0) rows.push({ spell: 'flash', affordable: charge >= flashCost(ctx.ascendedFlashCasts()) });
+	//`ClericSpell.getSpellList()` tier 4 (tag `v3.3.8`): the three Trinity imbue spells, each
+	//gated on its own talent. The cast ASSIGNS the form to the Trinity armor ability
+	//(Java's `Trinity.WndItemtypeSelect`), it does not apply it - the apply is the ability.
+	if (ctx.talentRank('body_form') > 0) rows.push({ spell: 'bodyForm', affordable: charge >= BODY_FORM_COST });
+	if (ctx.talentRank('mind_form') > 0) rows.push({ spell: 'mindForm', affordable: charge >= MIND_FORM_COST });
+	if (ctx.talentRank('spirit_form') > 0) rows.push({ spell: 'spiritForm', affordable: charge >= SPIRIT_FORM_COST });
 if (ctx.talentRank('beaming_ray') > 0) rows.push({ spell: 'beamingRay', affordable: charge >= BEAMING_RAY_COST });
 	//`LifeLinkSpell.canCast()` also needs a live powered ally or a stasis ally; the row shows regardless and refuses at cast time.
 	if (ctx.talentRank('life_link') > 0) rows.push({ spell: 'lifeLink', affordable: charge >= LIFE_LINK_COST });
@@ -257,7 +268,10 @@ if (ctx.talentRank('beaming_ray') > 0) rows.push({ spell: 'beamingRay', affordab
 		else if (spell === 'divineIntervention') castDivineInterventionFlow(ctx, instanceId);
 		else if (spell === 'judgement') castJudgementFlow(ctx, instanceId);
 		else if (spell === 'flash') castFlashFlow(ctx, instanceId);
-else if (spell === 'beamingRay') castBeamingRayFlow(ctx, instanceId);
+else if (spell === 'bodyForm') ctx.resolveTrinityFormSpell('body', instanceId);
+		else if (spell === 'mindForm') ctx.resolveTrinityFormSpell('mind', instanceId);
+		else if (spell === 'spiritForm') ctx.resolveTrinityFormSpell('spirit', instanceId);
+		else if (spell === 'beamingRay') castBeamingRayFlow(ctx, instanceId);
 		else if (spell === 'lifeLink') castLifeLinkFlow(ctx, instanceId);
 		else if (spell === 'stasis') castStasisFlow(ctx, instanceId);
 		else ctx.castHolyBuff(spell, instanceId);

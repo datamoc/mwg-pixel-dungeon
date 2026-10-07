@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
  * type-check plus browser verification instead.
  */
 export function verifyClericSpells(require, check) {
-	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, STASIS_COST, stasisCost, stasisDuration, stasisKeepsBuff, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL } = require('./simulation/clericSpells');
+	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, STASIS_COST, stasisCost, stasisDuration, stasisKeepsBuff, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL, BODY_FORM_COST, MIND_FORM_COST, SPIRIT_FORM_COST } = require('./simulation/clericSpells');
 	const { BUFF_DURATION } = require('./simulation/buffs');
 	const { setCreatureBarrier, tickCreatureBarrier, absorbCreatureShields } = require('./simulation/allyShields');
 
@@ -180,6 +180,29 @@ export function verifyClericSpells(require, check) {
 			'the transfusion adapter wires the tail');
 		assert.match(hazards, /if \(target\.hp > 0\) this\.wandZapProc\(target, ward\.wardWandLevel \?\? 0, 1\)/,
 			'the ward zap procs the survivor');
+	});
+
+	check('the Trinity imbue spells assign the forms for tome charges (R028-d)', () => {
+		const tome = readFileSync(new URL('../src/items/holyTome.ts', import.meta.url), 'utf8');
+		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/trinityFormSpells.ts', import.meta.url), 'utf8');
+		const dsr = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
+		const psu = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
+		assert.equal(BODY_FORM_COST, 2, 'BodyForm charges 2');
+		assert.equal(MIND_FORM_COST, 3, 'MindForm charges 3');
+		assert.equal(SPIRIT_FORM_COST, 4, 'SpiritForm charges 4');
+		assert.match(tome, /rows\.push\(\{ spell: 'bodyForm'/, 'the body form row is offered behind its talent');
+		assert.match(tome, /rows\.push\(\{ spell: 'mindForm'/, 'the mind form row is offered');
+		assert.match(tome, /rows\.push\(\{ spell: 'spiritForm'/, 'the spirit form row is offered');
+		assert.match(tome, /ctx\.resolveTrinityFormSpell\('body', instanceId\)/, 'the body row routes to the imbue flow');
+		assert.match(flows, /spendTomeForCast\(tome, cost, spell\)/, 'the imbue commit spends tome charges through the shared tail');
+		const commit = flows.slice(flows.indexOf('commitTrinityFormImbue(this'), flows.indexOf('applyStoredTrinityBody'));
+		assert.ok(!/spendHeroAction|spendHeroTurn/.test(commit), 'the imbue spends no turn, like Java\'s WndItemConfirm');
+		assert.match(flows, /this\.trinityStoredBody = `enchant:/, 'the body pick stores the enchant id');
+		assert.match(flows, /storeMindFormFlow\(this\.mindFormFlowContext\(0\), catalog/, 'the mind imbue uses the store-only pick');
+		assert.match(flows, /this\.trinityStoredSpirit = id/, 'the spirit pick stores the effect id');
+		assert.match(flows, /this\.commitTrinityBodyEffect\(id, cost\)/, 'the stored body apply dispatches to the commit flow');
+		assert.match(dsr, /trinityStoredBody: this\.trinityStoredBody/, 'the stored body effect is saved');
+		assert.match(psu, /this\.trinityStoredBody = s\.trinityStoredBody \?\? null/, 'the stored body effect is loaded');
 	});
 
 	check('shield of light illuminates and tracks the powered ally for 3 turns (R029-b)', () => {

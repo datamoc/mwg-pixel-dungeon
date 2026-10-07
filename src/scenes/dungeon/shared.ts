@@ -651,6 +651,8 @@ export interface SaveShape {
 	/** Which ring/artifact id SpiritForm currently grants (`Trinity.spiritForm`'s stored effect);
 	 * read alongside `trinityForm === 'spirit' && trinityTurns > 0` by `trinitySpiritRing()`. */
 	trinitySpiritEffect?: string | null;
+	trinityStoredBody?: string | null;
+	trinityStoredSpirit?: string | null;
 	/** Persistent selected Wand/missile id (`Trinity.mindForm` is stored on the armor without a timer). */
 	trinityMindEffect?: string | null;
 	/** `SkeletonKey.KeyReplacementTracker`'s per-depth key counts; absent until the key's first lock use. */

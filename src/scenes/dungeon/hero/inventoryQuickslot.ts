@@ -1062,6 +1062,7 @@ export const inventoryQuickslotMethods = {
 				resolveBeamingRay: (cell, instanceId) => scene.resolveBeamingRay(cell, instanceId),
 				resolveLifeLink: (instanceId) => scene.resolveLifeLink(instanceId),
 				resolveStasis: (instanceId) => scene.resolveStasis(instanceId),
+				resolveTrinityFormSpell: (form, instanceId) => scene.resolveTrinityFormSpell(form, instanceId),
 				stasisActive: () => scene.stasisAllyOf() !== undefined,
 				say: scene.say.bind(scene),
 				t,

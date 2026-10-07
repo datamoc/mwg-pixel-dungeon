@@ -54,7 +54,7 @@ import { HARMFUL_PLANTS, NATURES_POWER_DURATION } from '../shared';
  * and Java's `BodyForm` glyph independently - `Armor.java`, tag `v3.3.8` - so the port gates
  * each hook the same way). Passives (Flow, Swiftness, Camouflage, Bulk) and the no-op
  * Brimstone/Obfuscation procs have no hook to gate, and curses stay unoffered. */
-const TRINITY_BODY_GLYPH_CLASSES: Readonly<Record<string, string>> = { stone: 'Stone', repulsion: 'Repulsion', antimagic: 'AntiMagic', viscosity: 'Viscosity', thorns: 'Thorns', affection: 'Affection', entanglement: 'Entanglement', potential: 'Potential', brimstone: 'Brimstone', camouflage: 'Camouflage', flow: 'Flow', obfuscation: 'Obfuscation', swiftness: 'Swiftness' };
+export const TRINITY_BODY_GLYPH_CLASSES: Readonly<Record<string, string>> = { stone: 'Stone', repulsion: 'Repulsion', antimagic: 'AntiMagic', viscosity: 'Viscosity', thorns: 'Thorns', affection: 'Affection', entanglement: 'Entanglement', potential: 'Potential', brimstone: 'Brimstone', camouflage: 'Camouflage', flow: 'Flow', obfuscation: 'Obfuscation', swiftness: 'Swiftness' };
 
 /** A flow context whose item lookup (`chainsOf`, `armbandOf`, ...) returns `item` for any instance id. */
 function trinitySyntheticFlow<C extends object>(ctx: C, lookup: string, item: object): C {
@@ -212,6 +212,7 @@ export const armorAbilityUseMethods = {
 			return;
 		}
 		showChoiceWindow(this.gameWindows, 'Trinity Body Form', 'Choose a supported body effect.', [
+			...(this.trinityStoredBody !== null ? [{ label: `Stored: ${this.trinityStoredBodyLabel()}`, onPick: () => this.applyStoredTrinityBody(cost) }] : []),
 			...candidates.map(({ id }) => ({
 				label: id,
 				onPick: () => this.commitTrinityBodyEffect(id, cost),
@@ -472,6 +473,7 @@ export const armorAbilityUseMethods = {
 	 */
 	chooseTrinitySpiritEffect(this: DungeonScene, cost: number): void {
 		showChoiceWindow(this.gameWindows, 'Trinity Spirit Form', 'Choose a supported spirit effect.', [
+			...(this.trinityStoredSpirit !== null ? [{ label: `Stored: ${this.trinityStoredSpirit ?? ''}`, onPick: () => this.applyStoredTrinitySpirit(cost) }] : []),
 			...Object.keys(RING_DEFS).map((key) => ({
 				label: `Ring: ${key}`,
 				onPick: () => this.commitTrinitySpiritRing(`ring_${key}`, cost),
