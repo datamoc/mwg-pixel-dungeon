@@ -130,7 +130,7 @@ export class ClassSelectScene extends Scene2D {
 		const refreshSeedLabel = (): void => seedLabel.setText(runState.customSeed ?? '');
 		const seed = new Button({ width: 84, height: 20, text: t('scenes.heroselectscene.custom_seed'), onClick: () => {
 			if (!this.badges.unlocked('victory')) { showInfoWindow(this.windows, t('scenes.heroselectscene.custom_seed'), t('scenes.heroselectscene.custom_seed_nowin')); return; }
-			promptCustomSeed(runState.customSeed, (value) => { runState.customSeed = value; refreshSeedLabel(); this.layout(); });
+			promptCustomSeed(this.windows, runState.customSeed, (value) => { runState.customSeed = value; refreshSeedLabel(); this.layout(); });
 		} });
 		root.addChild(seed, seedLabel);
 		refreshSeedLabel();
