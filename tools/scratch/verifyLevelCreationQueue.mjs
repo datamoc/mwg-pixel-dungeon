@@ -68828,7 +68828,7 @@ function buildRoomGraph(depth, runSeed) {
 
 // src/spdLevelGen/regularPainter.ts
 var Feeling = { CHASM: 0, WATER: 1, GRASS: 2, DARK: 3, LARGE: 4, TRAPS: 5, SECRETS: 6 };
-function layoutAndCreateLevel(rooms, feeling = null, paddingOverride, initialItemsToSpawn = [], create = (w, h, background, items) => new PaintLevel(w, h, background, items)) {
+function layoutAndCreateLevel(rooms, feeling = null, paddingOverride, initialItemsToSpawn = [], createLevel = (w, h, background, items) => new PaintLevel(w, h, background, items)) {
   const padding = paddingOverride ?? (feeling === Feeling.CHASM ? 2 : 1);
   let leftMost = Infinity, topMost = Infinity;
   for (const r of rooms) {
@@ -68845,7 +68845,7 @@ function layoutAndCreateLevel(rooms, feeling = null, paddingOverride, initialIte
   }
   rightMost += padding;
   bottomMost += padding;
-  const level2 = create(rightMost + 1, bottomMost + 1, feeling === Feeling.CHASM ? Terrain.CHASM : Terrain.WALL, initialItemsToSpawn);
+  const level2 = createLevel(rightMost + 1, bottomMost + 1, feeling === Feeling.CHASM ? Terrain.CHASM : Terrain.WALL, initialItemsToSpawn);
   level2.feeling = feeling;
   return level2;
 }

@@ -1,4 +1,5 @@
 import { canBeStolen } from '../../../simulation/thiefSteal';
+import { statueCanAttackReach } from '../../../simulation/statueReach';
 import { regionForDepth } from '../../../genericDungeon';
 import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
 import { releaseBeeFromPot } from '../../../items/honeypot';
@@ -179,17 +180,18 @@ export const monsterAiMethods = {
 		return false;
 	},
 
-	/** `Weapon.canReach()` for a statue: plain adjacency for reach 1; a longer reach needs the hero within
-	 * that many cells with nothing in between (`Ballistica.PROJECTILE`). */
+	/** `Statue.canAttack()`'s reach gate (`Statue.java` -> `KindOfWeapon.canReach()`, tag v3.3.8):
+	 * adjacency for reach 1, otherwise the shared pure rule in `simulation/statueReach.ts` with
+	 * this scene's straight ray (Java bends its BFS distance map around corners - that reduction
+	 * is rowed with the rule). */
 	statueCanReach(this: DungeonScene, monster: Creature): boolean {
-		const distance = Roguelike.chebyshevDistance(monster, this.hero);
-		if (distance === 1) return true;
-		const reach = monster.reach ?? 1;
-		if (reach <= 1 || distance > reach) return false;
-		const path = traceRayToTarget(this.level, { x: monster.x, y: monster.y }, { x: this.hero.x, y: this.hero.y },
-			(x, y) => (x === this.hero.x && y === this.hero.y ? null : this.creatureAt(x, y)));
-		const last = path[path.length - 1];
-		return path.length <= reach && last !== undefined && last.x === this.hero.x && last.y === this.hero.y;
+		return statueCanAttackReach(
+			Roguelike.chebyshevDistance(monster, this.hero),
+			{ x: this.hero.x, y: this.hero.y },
+			monster.reach ?? 1,
+			() => traceRayToTarget(this.level, { x: monster.x, y: monster.y }, { x: this.hero.x, y: this.hero.y },
+				(x, y) => (x === this.hero.x && y === this.hero.y ? null : this.creatureAt(x, y))),
+		);
 	},
 
 	/**

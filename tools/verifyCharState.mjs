@@ -346,7 +346,7 @@ export function verifyCharState(require, check) {
 		assert.ok(/SpdRandom\.int\(CIRCLE8\.length\)/.test(vault), 'vault ring shares CIRCLE8');
 		const bestiary = readFileSync(new URL('../src/ui/cellObjects.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.isMob\(object\.mob\)/.test(bestiary), 'bestiary gate shares isMob');
-		const halls = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8');
+		const halls = readFileSync(new URL('../src/scenes/dungeon/targetedTraps.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.trueDistance\(ch, \{ x, y \}\)/.test(halls), 'disintegration range shares the Char ruler');
 	});
 }

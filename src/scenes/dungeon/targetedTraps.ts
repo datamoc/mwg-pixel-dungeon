@@ -1,5 +1,6 @@
 import { Roguelike } from 'mwg';
 import { addBuff, buffBlocked, grimTrapDamage, reigniteBuff, type Creature } from '../../combat';
+import { Char } from '../../simulation/charState';
 import { runDartTrapDamage } from '../../adapters/gameSimulation';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { isChallengeEnabled } from '../../challenges';
@@ -33,7 +34,7 @@ export function findTrapTarget(scene: DungeonScene, x: number, y: number, canTar
 	let closest = Number.MAX_VALUE;
 	for (const ch of scene.creatures) {
 		if (ch.hp <= 0 || !canTarget(ch)) continue;
-		let distance = Math.hypot(ch.x - x, ch.y - y);
+		let distance = Char.trueDistance(ch, { x, y });
 		if (charInvisible(ch.buffs)) distance = Math.max(distance, range);
 		if (!Roguelike.canTarget(scene.level, { x, y }, ch, { range: Math.ceil(range) })) continue;
 		if (distance < closest || (distance === closest && target !== null && ch.isHero)) {

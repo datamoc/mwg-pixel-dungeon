@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { shimHeadlessMwg } from './headlessShims.mjs';
 import { verifyCombat } from './verifyCombat.mjs';
 import { verifyMovement } from './verifyMovement.mjs';
 import { verifyHeroTurn } from './verifyHeroTurn.mjs';
@@ -100,14 +101,9 @@ try {
 	}
 	shim('scheduler.js', join(dist, 'roguelike', 'Scheduler.js'));
 	shim('random.js', join(dist, 'core', 'Random.js'));
-	shim(join('node_modules', 'mwg', 'roguelike', 'Scheduler.js'), join(dist, 'roguelike', 'Scheduler.js'));
-	shim(join('node_modules', 'mwg', 'core', 'Random.js'), join(dist, 'core', 'Random.js'));
-	shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.js'));
-	shim(join('node_modules', 'mwg', 'simulation', 'index.js'), join(dist, 'simulation', 'index.js'));
-	// `src/mwlContent.ts` reads the generated catalogue through the framework's own
-	// `contentCatalog`, so the harness needs that one entry point too - shimmed from the installed
-	// package, exactly like the rest of the framework half.
-	shim(join('node_modules', 'mwg', 'mwl', 'index.js'), join(dist, 'mwl', 'index.js'));
+	//P29: every subpath the mwg/headless entry lists, derived from the entry itself rather
+	//than hand-listed - the entry is the framework's own contract for what loads in bare Node
+	shimHeadlessMwg(output, dist);
 	// The adapters take only `Random`/`Generator` from the barrel, so nothing rendering-side is
 	// pulled in; the real namespace module is re-exported under the barrel's own names.
 	mkdirSync(join(output, 'node_modules', 'mwg'), { recursive: true });
@@ -288,7 +284,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		assert.ok(targeted.includes('playGrimTrapVfx(scene, x, y, target, land)'), 'Grim lands its damage in the bolt callback');
 		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
 		assert.ok(traps.includes('allowDelay && deferNonHeroTrapPress(this, monster.x, monster.y, true)'), 'mob presses defer under a bubble');
-		assert.ok(traps.includes("fireTargetedTrap(this, kind, x, y);"), 'an unattended press retargets');
+		assert.ok(traps.includes('this.strikeUnattendedTrapRetarget(kind, x, y);') && traps.includes('strikeUnattendedTrapRetarget(this: DungeonScene, kind:'), 'an unattended press retargets');
 		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
 		assert.ok(hazards.includes('this.triggerMobTrapAt(occupant, false)'), 'the flush fires on the cell occupant');
 	});

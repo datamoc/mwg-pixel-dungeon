@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 import { readSceneSource } from './sceneSource.mjs';
 
 // Called by verifySimulation.mjs after compiling actual production modules into its temp tree.
@@ -11,6 +12,13 @@ export function verifyCombat(require, check) {
 	const record = process.env.RECORD_FIXTURES === '1';
 	const facade = require('./combat');
 	const { Random } = require('mwg');
+	//P29: the mwg/headless entry's membership, the same set the audit gate and
+	//tools/headlessShims.mjs derive - the source-level confinement check uses it.
+	const headlessSpecs = new Set((() => {
+		const subpathOf = { assetPaths: 'assets/paths', assetBinary: 'assets/binary' };
+		const members = Object.keys(require(fileURLToPath(new URL('../node_modules/mwg/dist/headless/index.js', import.meta.url))));
+		return ['mwg/headless', ...members.map((member) => `mwg/${subpathOf[member] ?? member}`)];
+	})());
 	const bombSource = readFileSync(new URL('../src/items/bombEffects.ts', import.meta.url), 'utf8');
 	const trapSource = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
 	const blastSource = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
@@ -719,17 +727,19 @@ export function verifyCombat(require, check) {
 					const typeOnly = statement.importClause?.isTypeOnly || statement.isTypeOnly;
 					if (typeOnly) continue;
 					const spec = statement.moduleSpecifier.text;
-					//Two documented exceptions keep formulas single-sourced: the
-					//attack seams reuse runtime-pure `talentEffects` (@9cb44a0b,
-					//its only import is a type), and `toolkitWarmup` reads its
-					//one tuning value from generated `mwlContent` (@59eea61a).
-						//A third exception mirrors the audit gate's `simulationRuntimeImportExceptions`:
-						//`wandCorruption.ts` draws through MWG 0.26's `Random.weighted` (f291541b)
-						//and no CommonJS temp tree ever requires it - the esbuild-bundled test:pins
-						//harness is its only loader.
-					const confined = /^\.\/[\w]+$/.test(spec)
-						|| spec === '../talentEffects' || spec === '../mwlContent'
-							|| (file === 'wandCorruption.ts' && spec === 'mwg');
+						//Two documented exceptions keep formulas single-sourced: the
+						//attack seams reuse runtime-pure `talentEffects` (@9cb44a0b,
+						//its only import is a type), and `toolkitWarmup` reads its
+						//one tuning value from generated `mwlContent` (@59eea61a).
+						//P29 (2026-10-07): beyond those, a runtime MWG import is legal exactly
+						//when the framework's mwg/headless entry lists it - the same membership
+						//the audit gate (audit-mwg-api.mjs) relaxes its renderer-free wall to and
+						//the temp-tree harnesses shim (tools/headlessShims.mjs). wandCorruption's
+						//Random.weighted draw (f291541b) now imports from 'mwg/core', an entry
+						//member, so its one-file exception is gone.
+						const confined = /^\.\/[\w]+$/.test(spec)
+							|| spec === '../talentEffects' || spec === '../mwlContent'
+							|| headlessSpecs.has(spec);
 					assert.ok(confined, `${file} imports outside simulation: ${spec}`);
 				}
 			}

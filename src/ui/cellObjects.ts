@@ -4,10 +4,7 @@ import { Char } from '../simulation/charState';
 import { heapTitle } from '../items/heapInfo';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
-import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t, titleCase } from '../i18n';
-import { itemDisplayName } from '../items/displayName';
-import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
-import { wandTypeFromSource } from '../items/wands';
+import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, language, t, titleCase } from '../i18n';
 import { plantDesc, plantName } from '../items/plantText';
 import { getShopPrice } from '../items/shopPricing';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
@@ -16,6 +13,9 @@ import { adventurersGuide, GUIDE_SURPRISE_ATKS } from '../documents';
 import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
 import { buildMobInfoPortrait } from '../scenes/monsterSpawn';
 import { wardTexture } from '../scenes/dungeon/shared';
+import { itemDisplayName } from '../items/displayName';
+import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
+import { wandTypeFromSource } from '../items/wands';
 import type { Texture } from 'mwg/two-d/pixi-interop';
 
 export type CellObject =

@@ -1683,49 +1683,18 @@ export const environmentFireTrapsMethods = {
 		} else if (kind === 'poisonDart' || kind === 'tenguDart') {
 			//`PoisonDartTrap.activate()` (tag `v3.3.8`): 4-8 minus a full `drRoll()`, plus
 			//depth-scaled poison. The old roll skipped armor entirely, which is why darts
-			//hit the early cloth hero so hard.
-			let damage = runDartTrapDamage(this.hero.armor, simulationRandom);
-			//Hero half of `PoisonDartTrap` -> `Char.damage()`: shared dispatch (absorb, HP write, floater);
-			//`deferKill` leaves the one tail `kill` below, so the hero cannot die twice.
-			const dartBefore = this.hero.hp;
-			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
-			damage = dartBefore - this.hero.hp;
-			this.say(t('port.log.trap.poisondart', { damage }), 'negative');
-			//`PoisonDartTrap.activate()`: at the Tengu fight (Java's own `Dungeon.depth == 10`
-			//gate) a dart striking the hero fouls the bosses challenge and scores -100
-			//(`PoisonDartTrap.java`, tag `v3.3.8`).
-			if (this.depth === 10) {
-				this.foulBossChallenge();
-				addBossScore(this, 1, -100);
-			}
-			addBuff(this.hero, 'poison');
-			const poisonAmount = kind === 'tenguDart'
-				? tenguDartPoisonAmount(isChallengeEnabled('stronger_bosses'))
-				: 8 + Math.round((2 * this.depth) / 3);
-			if (!buffBlocked(this.hero, 'poison')) this.hero.buffs['poison'] = poisonAmount;
+			//Shared hero half below; the flight stays per-site.
+			this.dealDartHeroHit(this.hero, kind);
 			playDartTrapFlight(this, x, y, this.hero);
 		} else if (kind === 'wornDart') {
 			//WornDartTrap (WornDartTrap.java, tag 3.3.8) is the poison dart's weak
 			//sibling: the same 4-8-minus-armor dart with no poison, and the only trap
 			//depth 1 knows (SewerLevel.trapClasses()).
-			let damage = runDartTrapDamage(this.hero.armor, simulationRandom);
-			const wornBefore = this.hero.hp;
-			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
-			damage = wornBefore - this.hero.hp;
-			this.say(t('port.log.trap.worndart', { damage }), 'negative');
+			this.dealDartHeroHit(this.hero, 'wornDart');
 			playDartTrapFlight(this, x, y, this.hero);
 		} else if (kind === 'grim') {
-			//`GrimTrap`: `round(HT/2 + HP/2)` - half max plus half CURRENT, not half
-			//current plus a quarter max as stood here (a full-HP hero took 75% of max
-			//instead of the capped 90%, a hurt one far less than Java's). The 90%-of-max
-			//cap is Java's own (never quite lethal on its own); `absorbHeroDamage`
-			//subtracts no armor (Java's `damage()` has no DR either) and applies the
-			//AntiMagic `drRoll()` reduction for listed magical sources.
-			let damage = Math.min(Math.round(this.hero.maxHp * 0.9), grimTrapDamage(this.hero.hp, this.hero.maxHp));
-			const grimBefore = this.hero.hp;
-			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
-			damage = grimBefore - this.hero.hp;
-			this.say(t('port.log.trap.grim', { damage }), 'negative');
+			//Shared hero half below (capped mix, no armor - see its own comment).
+			this.dealGrimHeroHit(this.hero);
 			playGrimTrapVfx(this, x, y, this.hero);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
@@ -1756,7 +1725,15 @@ export const environmentFireTrapsMethods = {
 		//PoisonDart and WornDart only ever mark their aimed target (here, the hero), so they mark nothing.
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		this.sprite(this.hero).setColorAdd(1, 0.2, 0.2);
-		if (this.hero.hp <= 0) this.kill(this.hero, kind === 'burning' || kind === 'explosive' ? 'fire' : 'trap');
+		if (this.hero.hp <= 0) {
+			//`GrimTrap`/`DisintegrationTrap` print their own ondeath line on a hero kill
+			//(`GrimTrap.java` 118, `DisintegrationTrap.java` 97, tag `v3.3.8`); the badge
+			//itself rides the generic `death_trap` award in `kill()`.
+			//Grim deaths print inside the shared helper; only disintegration still
+			//needs its line here (its stepper half defers the kill to this tail).
+			if (kind === 'disintegration') this.say(t('levels.traps.disintegrationtrap.ondeath'), 'negative');
+			this.kill(this.hero, kind === 'burning' || kind === 'explosive' ? 'fire' : 'trap');
+		}
 	},
 
 	/**
@@ -2397,16 +2374,98 @@ export const environmentFireTrapsMethods = {
 			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'explosive') {
 			this.applyTrapBlast(x, y);
-		} else if (kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart' || kind === 'grim') {
-			//Nobody on the cell: Java's dart/Grim `Actor` retargets the closest char it can shoot
-			//(`fireTargetedTrap`, which also marks a Mob and defers the hit to the flight's landing).
-			fireTargetedTrap(this, kind, x, y);
+		} else if (kind === 'grim' || kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart') {
+			//Grim and dart traps fire with nobody on them: Java retargets the
+			//closest char in range (`GrimTrap.java`, `DisintegrationTrap.java`,
+			//`PoisonDartTrap.java`, tag `v3.3.8`), so these strike the retarget
+			//instead of only spending. Disintegration shares the same
+			//`pickTrapRetargetAt` seam from `activateCityHallsTrap`.
+			this.strikeUnattendedTrapRetarget(kind, x, y);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		}
 		//PoisonDart/WornDart/Grim mark only the char they aim at (done inside `fireTargetedTrap`).
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
+	},
+
+	/**
+	 * The shared grim-trap hero half (`GrimTrap.java`, tag `v3.3.8`): the capped
+	 * `round(HT/2 + HP/2)` mix with no armor subtraction through the shared dispatch,
+	 * the soul-grip line, and - on a kill - Java ondeath line plus the booked death.
+	 * Called from the hero-stepped branch (whose tail kill then no-ops) and the
+	 * retargeted strike alike; each site keeps its own bolt presentation.
+	 */
+	dealGrimHeroHit(this: DungeonScene, victim: Creature): void {
+		let damage = Math.min(Math.round(victim.maxHp * 0.9), grimTrapDamage(victim.hp, victim.maxHp));
+		const before = victim.hp;
+		this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
+		damage = before - victim.hp;
+		this.say(t('port.log.trap.grim', { damage }), 'negative');
+		if (victim.hp <= 0) {
+			this.say(t('levels.traps.grimtrap.ondeath'), 'negative');
+			this.kill(victim, 'trap');
+		}
+	},
+
+	/**
+	 * The shared dart-trap hero half (`PoisonDartTrap.java`/`WornDartTrap.java`,
+	 * tag `v3.3.8`): the armor-cut dart through the shared dispatch, the log line,
+	 * the depth-10 Tengu-fight foul and the poison (skipped for worn darts), plus the
+	 * booked death - darts print no ondeath line in Java.
+	 */
+	dealDartHeroHit(this: DungeonScene, victim: Creature, kind: 'poisonDart' | 'tenguDart' | 'wornDart'): void {
+		let damage = runDartTrapDamage(victim.armor, simulationRandom);
+		const before = victim.hp;
+		this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
+		damage = before - victim.hp;
+		this.say(t(kind === 'wornDart' ? 'port.log.trap.worndart' : 'port.log.trap.poisondart', { damage }), 'negative');
+		if (this.depth === 10 && kind !== 'wornDart') {
+			this.foulBossChallenge();
+			addBossScore(this, 1, -100);
+		}
+		const poisonAmount = kind === 'tenguDart'
+			? tenguDartPoisonAmount(isChallengeEnabled('stronger_bosses'))
+			: 8 + Math.round((2 * this.depth) / 3);
+		if (kind !== 'wornDart') {
+			addBuff(victim, 'poison');
+			if (!buffBlocked(victim, 'poison')) victim.buffs['poison'] = poisonAmount;
+		}
+		if (victim.hp <= 0) this.kill(victim, 'trap');
+	},
+	/**
+	 * The shared closest-char retarget (`GrimTrap.java`,
+	 * `DisintegrationTrap.java`, `PoisonDartTrap.java`, tag `v3.3.8`): the
+	 * occupant takes the hit, else the closest living char the trap can
+	 * shoot within `max(6, viewDistance) + 0.5` (an invisible one counted at
+	 * that range, ties to the hero). `viewRadius()` is the shared
+	 * `Dungeon.level.viewDistance` (Darkness minimum and level caps
+	 * included). Only `TenguDartTrap.canTarget()` gates a kind out
+	 * (`TenguDartTrap.java`, tag `v3.3.8`); every other kind takes anyone
+	 * standing there. The hero scans with everyone else (Java's
+	 * `Actor.chars()` holds hero and mobs alike); hero-first order only
+	 * settles non-hero ties, which Java leaves to hash order anyway.
+	 */
+	pickTrapRetargetAt(this: DungeonScene, x: number, y: number, excludeTengu: boolean): Creature | null {
+		const range = trapRetargetRange(this.viewRadius());
+		const occupant = this.creatureAt(x, y);
+		const gated = (c: Creature): boolean => !excludeTengu || c.kind !== 'tengu';
+		//The occupant's own index, not a fixed slot: a non-hero occupant used
+		//to resolve to order[0] (the hero), handing a mob- or NPC-stepped hit
+		//to the hero standing elsewhere.
+		const order = [this.hero, ...this.creatures.filter((c) => c !== this.hero)];
+		const occupantIdx = occupant === null ? -1 : order.indexOf(occupant);
+		const occupantKey = occupant !== null && occupant.hp > 0 && gated(occupant) && occupantIdx >= 0 ? occupantIdx : null;
+		const pick = chooseTrapRetarget(range, occupantKey, order.map((c, key) => ({
+			key,
+			hero: c.isHero === true,
+			alive: c.hp > 0,
+			dist: Char.trueDistance(c, { x, y }),
+			invisible: c.buffs['invisibility'] !== undefined,
+			reachable: Roguelike.canTarget(this.level, { x, y }, c, { range: Math.ceil(range) }),
+			gated: gated(c),
+		})));
+		return pick === null ? null : order[pick]!;
 	},
 
 	/** An unattended grim/dart trap's retargeted strike: whoever
@@ -2420,36 +2479,14 @@ export const environmentFireTrapsMethods = {
 	 * no-target burst on the trap cell.
 	 */
 	strikeUnattendedTrapRetarget(this: DungeonScene, kind: 'grim' | 'poisonDart' | 'tenguDart' | 'wornDart', x: number, y: number): void {
-		//`viewRadius()` is the shared `Dungeon.level.viewDistance` (Darkness
-		//minimum and level caps included); the occupant takes the hit when the
-		//flask lands on someone standing there.
-		const range = trapRetargetRange(this.viewRadius());
-		const occupant = this.creatureAt(x, y);
-		//`TenguDartTrap.canTarget()` excludes Tengu (`TenguDartTrap.java`, tag
-		//`v3.3.8`); the other three kinds take anyone standing there.
-		const gated = (c: Creature): boolean => kind !== 'tenguDart' || c.kind !== 'tengu';
-		const occupantKey = occupant !== null && occupant.hp > 0 && gated(occupant) ? 0 : null;
-		//The hero scans with everyone else (Java's `Actor.chars()` holds hero
-		//and mobs alike); hero-first order only settles non-hero ties, which
-		//Java leaves to hash order anyway.
-		const order = [this.hero, ...this.creatures.filter((c) => c !== this.hero)];
-		const pick = chooseTrapRetarget(range, occupantKey, order.map((c, key) => ({
-			key,
-			hero: c.isHero === true,
-			alive: c.hp > 0,
-			dist: Char.trueDistance(c, { x, y }),
-			invisible: c.buffs['invisibility'] !== undefined,
-			reachable: Roguelike.canTarget(this.level, { x, y }, c, { range: Math.ceil(range) }),
-			gated: gated(c),
-		})));
-		if (pick === null) {
+		const victim = this.pickTrapRetargetAt(x, y, kind === 'tenguDart');
+		if (victim === null) {
 			if (kind === 'grim') {
 				spawnShadowBurst(this.effectLayer, this.effectBursts, x, y, 10);
 				runState.audio.cue('burning', 0.7);
 			}
 			return;
 		}
-		const victim = order[pick]!;
 		if (kind === 'grim') {
 			if (this.fov.isVisible(x, y) || this.fov.isVisible(victim.x, victim.y)) {
 				this.spawnBoltFromCell({ x, y }, { x: victim.x, y: victim.y }, 0x663366, () => {
@@ -2457,13 +2494,8 @@ export const environmentFireTrapsMethods = {
 					runState.audio.cue(victim.isHero ? 'cursed' : 'burning', 0.7);
 				});
 			}
-			if (victim.isHero) {
-				let damage = Math.min(Math.round(victim.maxHp * 0.9), grimTrapDamage(victim.hp, victim.maxHp));
-				const grimBefore = victim.hp;
-				this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
-				damage = grimBefore - victim.hp;
-				this.say(t('port.log.trap.grim', { damage }), 'negative');
-			} else if (!victim.magicImmune) {
+			if (victim.isHero) this.dealGrimHeroHit(victim);
+			else if (!victim.magicImmune) {
 				this.markHazardMob(victim);
 				const damage = grimTrapDamage(victim.hp, victim.maxHp);
 				this.applyCharacterDamage(victim, damage, {
@@ -2480,20 +2512,8 @@ export const environmentFireTrapsMethods = {
 			const poisonAmount = kind === 'tenguDart'
 				? tenguDartPoisonAmount(isChallengeEnabled('stronger_bosses'))
 				: 8 + Math.round((2 * this.depth) / 3);
-			if (victim.isHero) {
-				const dartBefore = victim.hp;
-				this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
-				const dealt = dartBefore - victim.hp;
-				this.say(t(kind === 'wornDart' ? 'port.log.trap.worndart' : 'port.log.trap.poisondart', { damage: dealt }), 'negative');
-				if (this.depth === 10 && kind !== 'wornDart') {
-					this.foulBossChallenge();
-					addBossScore(this, 1, -100);
-				}
-				if (kind !== 'wornDart') {
-					addBuff(victim, 'poison');
-					if (!buffBlocked(victim, 'poison')) victim.buffs['poison'] = poisonAmount;
-				}
-			} else {
+			if (victim.isHero) this.dealDartHeroHit(victim, kind);
+			else {
 				this.markHazardMob(victim);
 				this.applyCharacterDamage(victim, damage, {
 					pierceArmor: true,

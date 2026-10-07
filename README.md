@@ -14,7 +14,7 @@ exists precisely so that work here has somewhere to live on its own.
 - **In the browser:** <https://datamoc.github.io/mwg-pixel-dungeon/> - the gzip
   standalone single-file build, the same artifact attached to each release, so the
   webpage and the handed-out file can never drift apart.
-- **Download the standalone HTML:** <https://datamoc.github.io/mwg-pixel-dungeon/spd-on-mwg-0.2.2-standalone.html> - the same single-file game, hosted directly on GitHub Pages.
+- **Download the standalone HTML:** <https://datamoc.github.io/mwg-pixel-dungeon/spd-on-mwg-0.2.3-standalone.html> - the same single-file game, hosted directly on GitHub Pages.
 - **From a release** (<https://github.com/datamoc/mwg-pixel-dungeon/releases>):
   - `spd-on-mwg-<version>-standalone.html` - the whole game in one file. Works from an
     email attachment or a USB stick; open it directly, no server needed.
@@ -33,7 +33,9 @@ simplification, deliberate divergence, or outright gap - is tracked honestly in
 - All five main regions (Sewers, Prison, Caves, City, Halls) generate from the real Java
   level-generation algorithm, with real terrain, rooms, doors, traps, and hand-placed
   special rooms. All five boss floors exist at their real fixed layouts with live arena
-  mechanics (Goo, Tengu, DM-300, Dwarf King, Yog).
+  mechanics (Goo, Tengu, DM-300, Dwarf King, Yog), and their real presentation: boss health
+  bars with a tappable buff row, tap-to-inspect windows for bosses and monsters, boss music
+  that starts at the seal, and the true DeathRay art on Yog's beams.
 - Hero classes, subclasses, talents, armor abilities, combat, hunger, and most
   items/scrolls/potions/rings are ported against their real Java formulas; a few subclass
   and armor-ability effects remain unported or simplified - see `PORT_COVERAGE.md` for

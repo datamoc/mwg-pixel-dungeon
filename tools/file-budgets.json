@@ -1,7 +1,7 @@
 {
   "src/scenes/dungeonScene.ts": 2860,
   "src/i18n/portStrings.ts": 13200,
-  "src/scenes/dungeon/environmentFireTraps.ts": 2750,
+  "src/scenes/dungeon/environmentFireTraps.ts": 2800,
   "src/scenes/dungeon/hero/inventoryQuickslot.ts": 2650,
   "src/scenes/dungeon/hero/armorAbilityUse.ts": 2360,
   "src/scenes/dungeon/actorTurnsHazards.ts": 2470,

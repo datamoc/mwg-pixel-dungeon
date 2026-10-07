@@ -1067,9 +1067,10 @@ check("dartTrapDamage: NormalIntRange(4, 8) minus the full armor roll, floored a
   }, range: () => 0, int: () => 0, chance: () => true });
   return dartTrapDamage([2, 5], mk(7, 3)) === 4 && dartTrapDamage([2, 5], mk(5, 9)) === 0 && order.slice(0, 2).join() === "dart,armor";
 })());
-check("the dart trap damage is dispatched through the shared runtime at all five sites (hero and mob, poison and worn, plus the unattended retarget strike)", /kind: 'dart-trap-damage'/.test(adapter) && (() => {
+check("the dart trap damage is dispatched through the shared runtime at all five sites (hero and mob, poison and worn, plus the retarget strike in targetedTraps)", /kind: 'dart-trap-damage'/.test(adapter) && (() => {
   const t = readFileSync("src/scenes/dungeon/environmentFireTraps.ts", "utf8");
-  return (t.match(/runDartTrapDamage\(/g) ?? []).length === 5 && !/Random\.normalRange\(4, 8\) - Random/.test(t);
+  const tt = readFileSync("src/scenes/dungeon/targetedTraps.ts", "utf8");
+  return (t.match(/runDartTrapDamage\(/g) ?? []).length + (tt.match(/runDartTrapDamage\(/g) ?? []).length === 5 && !/Random\.normalRange\(4, 8\) - Random/.test(t);
 })());
 check("heroMitigation: Tenacity, Doom, AntiMagic (the one draw), Holy Ward then Viscosity, in order", (() => {
   const draws = [];

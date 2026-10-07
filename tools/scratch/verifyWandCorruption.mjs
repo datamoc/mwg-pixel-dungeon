@@ -1,13 +1,4 @@
 var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __esm = (fn, res, err) => function __init() {
-  if (err) throw err[0];
-  try {
-    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-  } catch (e) {
-    throw err = [e], e;
-  }
-};
 var __export = (target2, all) => {
   for (var name in all)
     __defProp(target2, name, { get: all[name], enumerable: true });
@@ -34,6 +25,73 @@ __export(Random_exports, {
   weightedKey: () => weightedKey,
   withSeed: () => withSeed
 });
+var Generator = class {
+  constructor(seed) {
+    this.s0 = 0;
+    this.s1 = 0;
+    this.s2 = 0;
+    this.s3 = 0;
+    this.seed = seed === void 0 ? Math.random() * 4294967296 >>> 0 : seed >>> 0;
+    let a = this.seed;
+    const next = () => {
+      a = a + 2654435769 >>> 0;
+      let t = a;
+      t = Math.imul(t ^ t >>> 16, 569420461);
+      t = Math.imul(t ^ t >>> 15, 1935289751);
+      return (t ^ t >>> 15) >>> 0;
+    };
+    this.s0 = next();
+    this.s1 = next();
+    this.s2 = next();
+    this.s3 = next();
+    if ((this.s0 | this.s1 | this.s2 | this.s3) === 0)
+      this.s0 = 1;
+  }
+  /** the raw generator: a uniformly distributed unsigned 32-bit integer */
+  nextUint32() {
+    const result = Math.imul(this.rotl(Math.imul(this.s1, 5), 7), 9) >>> 0 >>> 0;
+    const t = this.s1 << 9 >>> 0;
+    this.s2 ^= this.s0;
+    this.s3 ^= this.s1;
+    this.s1 ^= this.s2;
+    this.s0 ^= this.s3;
+    this.s2 ^= t;
+    this.s3 = this.rotl(this.s3, 11);
+    return result;
+  }
+  /** a float in [0, 1), with 32 bits of resolution */
+  float() {
+    return this.nextUint32() / 4294967296;
+  }
+  /**
+   * An integer in [0, bound), without modulo bias.
+   *
+   * The naive `nextUint32() % bound` favours the low values whenever bound does not
+   * divide 2^32; this rejects the unfair tail of the range instead.
+   */
+  int(bound) {
+    if (bound <= 0)
+      return 0;
+    const limit = 4294967296 - 4294967296 % bound;
+    let value = this.nextUint32();
+    while (value >= limit) {
+      value = this.nextUint32();
+    }
+    return value % bound;
+  }
+  /** captures the generator state, so a save file can resume the same stream */
+  getState() {
+    return [this.s0, this.s1, this.s2, this.s3];
+  }
+  setState(state) {
+    [this.s0, this.s1, this.s2, this.s3] = state;
+  }
+  rotl(x, k) {
+    return (x << k | x >>> 32 - k) >>> 0;
+  }
+};
+var stack = [new Generator()];
+var current = () => stack[stack.length - 1];
 function active() {
   return current();
 }
@@ -113,6 +171,87 @@ function shuffle(items, source) {
   }
   return items;
 }
+var MT_N = 624;
+var MT_M = 397;
+var MT_MATRIX_A = 2567483615;
+var MT_UPPER_MASK = 2147483648;
+var MT_LOWER_MASK = 2147483647;
+var MersenneTwister = class {
+  constructor(seed = 5489) {
+    this.state = new Uint32Array(MT_N);
+    this.index = MT_N;
+    this.seedValue = 5489;
+    this.produced = 0;
+    this.seed(seed);
+  }
+  /** re-seeds the engine and resets the discard count, as `mt_rng::seed` does */
+  seed(seed) {
+    this.seedValue = seed >>> 0;
+    this.state[0] = this.seedValue;
+    for (let i = 1; i < MT_N; i++) {
+      const previous = this.state[i - 1] ^ this.state[i - 1] >>> 30;
+      this.state[i] = Math.imul(1812433253, previous) + i >>> 0;
+    }
+    this.index = MT_N;
+    this.produced = 0;
+  }
+  generate() {
+    for (let i = 0; i < MT_N; i++) {
+      const y = this.state[i] & MT_UPPER_MASK | this.state[(i + 1) % MT_N] & MT_LOWER_MASK;
+      let value = this.state[(i + MT_M) % MT_N] ^ y >>> 1;
+      if (y & 1)
+        value ^= MT_MATRIX_A;
+      this.state[i] = value >>> 0;
+    }
+    this.index = 0;
+  }
+  /** the raw generator, tempered as MT19937 specifies */
+  nextUint32() {
+    if (this.index >= MT_N)
+      this.generate();
+    let y = this.state[this.index++];
+    y ^= y >>> 11;
+    y ^= y << 7 & 2636928640;
+    y ^= y << 15 & 4022730752;
+    y ^= y >>> 18;
+    this.produced++;
+    return y >>> 0;
+  }
+  /** a float in [0, 1), with 32 bits of resolution */
+  float() {
+    return this.nextUint32() / 4294967296;
+  }
+  /** an integer in [0, bound), without modulo bias (the same rule `Generator.int` uses) */
+  int(bound) {
+    if (bound <= 0)
+      return 0;
+    const limit = 4294967296 - 4294967296 % bound;
+    let value = this.nextUint32();
+    while (value >= limit) {
+      value = this.nextUint32();
+    }
+    return value % bound;
+  }
+  /** advances the engine without using the values, as `mt_rng::discard` does */
+  discard(count) {
+    for (let i = 0; i < count; i++)
+      this.nextUint32();
+  }
+  /** how many values have been produced since the last seed - `get_discard()`'s number */
+  get discardCount() {
+    return this.produced;
+  }
+  getState() {
+    return { seed: this.seedValue, state: [...this.state], index: this.index, discard: this.produced };
+  }
+  setState(state) {
+    this.seedValue = state.seed >>> 0;
+    for (let i = 0; i < MT_N; i++)
+      this.state[i] = (state.state[i] ?? 0) >>> 0;
+    this.index = state.index;
+    this.produced = state.discard;
+  }
+};
 function fnv1a(text) {
   let hash = 2166136261;
   for (let i = 0; i < text.length; i++) {
@@ -121,205 +260,49 @@ function fnv1a(text) {
   }
   return hash >>> 0;
 }
-var Generator, stack, current, MT_N, MT_M, MT_MATRIX_A, MT_UPPER_MASK, MT_LOWER_MASK, MersenneTwister, RandomStreams;
-var init_Random = __esm({
-  "../../Users/miche/dev/mwg-pixel-dungeon/node_modules/mwg/dist/core/Random.js"() {
-    Generator = class {
-      constructor(seed) {
-        this.s0 = 0;
-        this.s1 = 0;
-        this.s2 = 0;
-        this.s3 = 0;
-        this.seed = seed === void 0 ? Math.random() * 4294967296 >>> 0 : seed >>> 0;
-        let a = this.seed;
-        const next = () => {
-          a = a + 2654435769 >>> 0;
-          let t = a;
-          t = Math.imul(t ^ t >>> 16, 569420461);
-          t = Math.imul(t ^ t >>> 15, 1935289751);
-          return (t ^ t >>> 15) >>> 0;
-        };
-        this.s0 = next();
-        this.s1 = next();
-        this.s2 = next();
-        this.s3 = next();
-        if ((this.s0 | this.s1 | this.s2 | this.s3) === 0)
-          this.s0 = 1;
-      }
-      /** the raw generator: a uniformly distributed unsigned 32-bit integer */
-      nextUint32() {
-        const result = Math.imul(this.rotl(Math.imul(this.s1, 5), 7), 9) >>> 0 >>> 0;
-        const t = this.s1 << 9 >>> 0;
-        this.s2 ^= this.s0;
-        this.s3 ^= this.s1;
-        this.s1 ^= this.s2;
-        this.s0 ^= this.s3;
-        this.s2 ^= t;
-        this.s3 = this.rotl(this.s3, 11);
-        return result;
-      }
-      /** a float in [0, 1), with 32 bits of resolution */
-      float() {
-        return this.nextUint32() / 4294967296;
-      }
-      /**
-       * An integer in [0, bound), without modulo bias.
-       *
-       * The naive `nextUint32() % bound` favours the low values whenever bound does not
-       * divide 2^32; this rejects the unfair tail of the range instead.
-       */
-      int(bound) {
-        if (bound <= 0)
-          return 0;
-        const limit = 4294967296 - 4294967296 % bound;
-        let value = this.nextUint32();
-        while (value >= limit) {
-          value = this.nextUint32();
-        }
-        return value % bound;
-      }
-      /** captures the generator state, so a save file can resume the same stream */
-      getState() {
-        return [this.s0, this.s1, this.s2, this.s3];
-      }
-      setState(state) {
-        [this.s0, this.s1, this.s2, this.s3] = state;
-      }
-      rotl(x, k) {
-        return (x << k | x >>> 32 - k) >>> 0;
-      }
-    };
-    stack = [new Generator()];
-    current = () => stack[stack.length - 1];
-    MT_N = 624;
-    MT_M = 397;
-    MT_MATRIX_A = 2567483615;
-    MT_UPPER_MASK = 2147483648;
-    MT_LOWER_MASK = 2147483647;
-    MersenneTwister = class {
-      constructor(seed = 5489) {
-        this.state = new Uint32Array(MT_N);
-        this.index = MT_N;
-        this.seedValue = 5489;
-        this.produced = 0;
-        this.seed(seed);
-      }
-      /** re-seeds the engine and resets the discard count, as `mt_rng::seed` does */
-      seed(seed) {
-        this.seedValue = seed >>> 0;
-        this.state[0] = this.seedValue;
-        for (let i = 1; i < MT_N; i++) {
-          const previous = this.state[i - 1] ^ this.state[i - 1] >>> 30;
-          this.state[i] = Math.imul(1812433253, previous) + i >>> 0;
-        }
-        this.index = MT_N;
-        this.produced = 0;
-      }
-      generate() {
-        for (let i = 0; i < MT_N; i++) {
-          const y = this.state[i] & MT_UPPER_MASK | this.state[(i + 1) % MT_N] & MT_LOWER_MASK;
-          let value = this.state[(i + MT_M) % MT_N] ^ y >>> 1;
-          if (y & 1)
-            value ^= MT_MATRIX_A;
-          this.state[i] = value >>> 0;
-        }
-        this.index = 0;
-      }
-      /** the raw generator, tempered as MT19937 specifies */
-      nextUint32() {
-        if (this.index >= MT_N)
-          this.generate();
-        let y = this.state[this.index++];
-        y ^= y >>> 11;
-        y ^= y << 7 & 2636928640;
-        y ^= y << 15 & 4022730752;
-        y ^= y >>> 18;
-        this.produced++;
-        return y >>> 0;
-      }
-      /** a float in [0, 1), with 32 bits of resolution */
-      float() {
-        return this.nextUint32() / 4294967296;
-      }
-      /** an integer in [0, bound), without modulo bias (the same rule `Generator.int` uses) */
-      int(bound) {
-        if (bound <= 0)
-          return 0;
-        const limit = 4294967296 - 4294967296 % bound;
-        let value = this.nextUint32();
-        while (value >= limit) {
-          value = this.nextUint32();
-        }
-        return value % bound;
-      }
-      /** advances the engine without using the values, as `mt_rng::discard` does */
-      discard(count) {
-        for (let i = 0; i < count; i++)
-          this.nextUint32();
-      }
-      /** how many values have been produced since the last seed - `get_discard()`'s number */
-      get discardCount() {
-        return this.produced;
-      }
-      getState() {
-        return { seed: this.seedValue, state: [...this.state], index: this.index, discard: this.produced };
-      }
-      setState(state) {
-        this.seedValue = state.seed >>> 0;
-        for (let i = 0; i < MT_N; i++)
-          this.state[i] = (state.state[i] ?? 0) >>> 0;
-        this.index = state.index;
-        this.produced = state.discard;
-      }
-    };
-    RandomStreams = class {
-      constructor(seed = 0) {
-        this.streams = /* @__PURE__ */ new Map();
-        this.baseSeed = seed >>> 0;
-      }
-      /** the stream named `name`, created from the base seed on first use and kept after that */
-      stream(name) {
-        let entry = this.streams.get(name);
-        if (!entry) {
-          const seed = (this.baseSeed ^ fnv1a(name)) >>> 0;
-          entry = { seed, engine: new MersenneTwister(seed) };
-          this.streams.set(name, entry);
-        }
-        return entry.engine;
-      }
-      /** the seed a stream was created from; undefined for one that has never been asked for */
-      seedOf(name) {
-        return this.streams.get(name)?.seed;
-      }
-      /** drops every stream and re-bases future ones; existing streams are gone, not reset */
-      reseed(seed) {
-        this.baseSeed = seed >>> 0;
-        this.streams.clear();
-      }
-      /** the names that have been asked for, in creation order */
-      names() {
-        return [...this.streams.keys()];
-      }
-      getState() {
-        const out = {};
-        for (const [name, entry] of this.streams)
-          out[name] = entry.engine.getState();
-        return out;
-      }
-      /** restores what `getState` wrote; a stream missing from `state` stays as it was */
-      setState(state) {
-        for (const [name, saved] of Object.entries(state)) {
-          const engine = new MersenneTwister(saved.seed);
-          engine.setState(saved);
-          this.streams.set(name, { seed: saved.seed, engine });
-        }
-      }
-    };
+var RandomStreams = class {
+  constructor(seed = 0) {
+    this.streams = /* @__PURE__ */ new Map();
+    this.baseSeed = seed >>> 0;
   }
-});
-
-// ../../Users/miche/dev/mwg-pixel-dungeon/node_modules/mwg/dist/core/index.js
-init_Random();
+  /** the stream named `name`, created from the base seed on first use and kept after that */
+  stream(name) {
+    let entry = this.streams.get(name);
+    if (!entry) {
+      const seed = (this.baseSeed ^ fnv1a(name)) >>> 0;
+      entry = { seed, engine: new MersenneTwister(seed) };
+      this.streams.set(name, entry);
+    }
+    return entry.engine;
+  }
+  /** the seed a stream was created from; undefined for one that has never been asked for */
+  seedOf(name) {
+    return this.streams.get(name)?.seed;
+  }
+  /** drops every stream and re-bases future ones; existing streams are gone, not reset */
+  reseed(seed) {
+    this.baseSeed = seed >>> 0;
+    this.streams.clear();
+  }
+  /** the names that have been asked for, in creation order */
+  names() {
+    return [...this.streams.keys()];
+  }
+  getState() {
+    const out = {};
+    for (const [name, entry] of this.streams)
+      out[name] = entry.engine.getState();
+    return out;
+  }
+  /** restores what `getState` wrote; a stream missing from `state` stays as it was */
+  setState(state) {
+    for (const [name, saved] of Object.entries(state)) {
+      const engine = new MersenneTwister(saved.seed);
+      engine.setState(saved);
+      this.streams.set(name, { seed: saved.seed, engine });
+    }
+  }
+};
 
 // src/simulation/wandCorruption.ts
 var MAJOR_DEBUFF_WEAKEN = 1 / 2;

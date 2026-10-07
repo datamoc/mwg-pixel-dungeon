@@ -4,7 +4,7 @@ import { wandTypeFromSource, type WandType } from './wands';
 import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, armorAugmentedRange, isClassArmorId, weaponCombat, type ArmorAugmentKind } from './catalog';
 import { tippedDartNameKey, missileDamageRange, crossbowDartRange } from './missiles';
 import { getCurse } from './itemCurses';
-import { appearanceKindOf, potionRegularCounterpart } from './alchemy';
+import { appearanceKindOf, potionRegularCounterpart, scrollRegularCounterpart } from './alchemy';
 import { isTrinketId } from '../simulation/trinkets';
 import { trinketInfoText } from './trinketInfo';
 import { potionKindKnown } from './potionKnow';
@@ -31,8 +31,22 @@ import { MWL_CONSUMABLE_DESCRIPTION_KEYS, MWL_EQUIPMENT_DESCRIPTION_KEYS, MWL_MI
  *
  * `undefined` when nothing has one for the id (a picker's synthetic action id, say). Callers then
  * show no body rather than the key.
+ *
+ * `opts.known` answers Java's identity gate for the three families whose `desc()` branches
+ * (`Potion.desc()`/`Scroll.desc()`/`Ring.desc()`, tag `v3.3.8`): `false` swaps the body for the
+ * family's `unknown_desc` paragraph. Left undefined the real description resolves as before,
+ * which is also what Java does outside those families - `Item.desc()` never branches.
  */
-export function itemDescription(id: string, sourceClass?: string, opts: { warden?: boolean; potionAttrib?: string; level?: number; heroMaxHp?: number } = {}): string | undefined {
+export function itemDescription(id: string, sourceClass?: string, opts: { warden?: boolean; potionAttrib?: string; level?: number; heroMaxHp?: number; known?: boolean } = {}): string | undefined {
+	//`Potion.desc()`/`Scroll.desc()`/`Ring.desc()` (`Potion.java:387-390`, `Scroll.java:245-252`,
+	//`Ring.java:172-179`, tag `v3.3.8`): unidentified, the whole body is the base class's
+	//`unknown_desc`, so looking at a floor potion/scroll/ring shows the mystery paragraph rather
+	//than nothing (the Look window used to blank its body here). Checked before the resolution
+	//order below, since Java swaps the body outright instead of prefixing it.
+	if (opts.known === false) {
+		const unknownKey = unknownDescKey(id);
+		if (unknownKey !== undefined) return has(unknownKey) ? t(unknownKey) : undefined;
+	}
 	//The HolyTome is not one of the 13 real artifacts (no `artifacts.mwl` row, so no
 	//authored description key): its body is SPD's own tag-`v3.3.8`
 	//`items.artifacts.holytome.desc` under a `port.*` key (see `portStrings.ts`).
@@ -76,21 +90,46 @@ ${t('port.skeletonkey.desc_worn')}`;
 }
 
 /**
+ * The family `unknown_desc` key an unidentified item reads through, or `undefined` for the
+ * families Java does not branch.
+ *
+ * `Potion.desc()`, `Scroll.desc()` and `Ring.desc()` (tag `v3.3.8`) each answer
+ * `isKnown() ? super.desc() : Messages.get(this, "unknown_desc")`, and `Messages.get` walks up
+ * to the base class bundle, so every potion reads `items.potions.potion.unknown_desc`, every
+ * exotic one `items.potions.exotic.exoticpotion.unknown_desc`, and so on for scrolls and rings.
+ * Exotic ids are recognised the way `appearanceKindOf` does it - the exotic map's own values.
+ */
+export function unknownDescKey(id: string): string | undefined {
+	if (id.startsWith('potion')) return potionRegularCounterpart(id) !== undefined
+		? 'items.potions.exotic.exoticpotion.unknown_desc' : 'items.potions.potion.unknown_desc';
+	if (id.startsWith('scroll')) return scrollRegularCounterpart(id) !== undefined
+		? 'items.scrolls.exotic.exoticscroll.unknown_desc' : 'items.scrolls.scroll.unknown_desc';
+	if (id.startsWith('ring')) return 'items.rings.ring.unknown_desc';
+	return undefined;
+}
+
+/**
  * `WndInfoItem`'s per-class stats line below the description: Java's real
  * `stats_known`/`curr_absorb`/`stats` sentences (`MeleeWeapon.info()`, `Armor.info()`,
  * `MissileWeapon.info()`), with damage/DR from the same tier/level formulas the combat
  * sync reads and STR from the three functions above. The `too_heavy`/`excess_str`
  * suffixes compare against `heroStr` when given (Java reads `Dungeon.hero.STR()`).
- * Stated gaps: the `stats_unknown`/`avg_absorb` unidentified branch is not shown - every
- * call site treats shop goods as identified, matching what it already assumed; and wand
- * charges are not shown because Java does not show them either (`WndTradeItem` renders
- * `item.info()`, and `Wand.info()` is desc + class text - charges live in `status()`,
+ * Stated gap: wand charges are not shown because Java does not show them either (`WndTradeItem`
+ * renders `item.info()`, and `Wand.info()` is desc + class text - charges live in `status()`,
  * the quickslot line, which has no equivalent here). See `PORT_COVERAGE.md`'s shop row.
+ *
+ * `opts.levelKnown` is Java's own gate on those two halves (`MeleeWeapon.info()`,
+ * `Armor.info()`, `MissileWeapon.info()` all read `if (levelKnown) ... else ...`): the unknown
+ * branch quotes base (level 0) numbers over the `stats_unknown`/`avg_absorb` sentences plus the
+ * single `probably_too_heavy` note, while the known branch keeps `stats_known`/`curr_absorb`
+ * with `too_heavy`/`excess_str`. It defaults to known, which is what every existing caller
+ * (shop goods, the bag) already assumed; Look passes the payload's real flag.
  */
-export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number; armorAugment?: ArmorAugmentKind; noArmor?: boolean; weaponAugment?: 'speed' | 'damage' | 'none' | null;
+export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number; levelKnown?: boolean; armorAugment?: ArmorAugmentKind; noArmor?: boolean; weaponAugment?: 'speed' | 'damage' | 'none' | null;
 	/** A wielded Crossbow (or a second-slot one): `Dart.info()` prices its damage with `Crossbow.dartMin/dartMax` - R125. `level` is the bow's `buffedLvl()`, already 0 for an unidentified bow (Java builds a temporary `new Crossbow()` for the text). */
 	crossbow?: { level: number; charged: boolean } } = {}): string | undefined {
 	const level = opts.level ?? 0;
+	const levelKnown = opts.levelKnown !== false;
 	const heavySuffix = (req: number, heavyKey: string, excessKey?: string): string => {
 		if (opts.heroStr === undefined) return '';
 		if (req > opts.heroStr) return ' ' + t(heavyKey);
@@ -99,6 +138,14 @@ export function itemStatsLine(id: string, opts: { tier?: number; level?: number;
 	};
 	if (id === 'weaponReward' || id === 'startingWeapon') {
 		const tier = opts.tier ?? 1;
+		if (!levelKnown) {
+			//`MeleeWeapon.info()`'s `stats_unknown` branch: base (level 0) damage and STR,
+			//plus the single `probably_too_heavy` note (Java adds no `excess_str` here).
+			const { min, max } = weaponCombat(opts.sourceClass ?? '', tier, 0);
+			const req = weaponSTRReq(tier, 0);
+			return t('items.weapon.melee.meleeweapon.stats_unknown', { '0': tier, '1': min, '2': max, '3': req })
+				+ heavySuffix(req, 'items.weapon.melee.meleeweapon.probably_too_heavy');
+		}
 		const { min, max } = weaponCombat(opts.sourceClass ?? '', tier, level);
 		const req = weaponSTRReq(tier, level);
 		//`MeleeWeapon.info()` prints `augment.damageFactor(min())` / `damageFactor(max())` (`Math.round(dmg * factor)`,
@@ -111,7 +158,14 @@ export function itemStatsLine(id: string, opts: { tier?: number; level?: number;
 	}
 	if (id === 'armor' || id === 'armorReward' || id === 'clothArmor' || id === 'startingArmor' || isClassArmorId(id)) {
 		const tier = opts.tier ?? 1;
-		//`Armor.info()` prints `DRMin()`/`DRMax()`, which include the DEFENSE/EVASION augment
+		if (!levelKnown) {
+			//`Armor.info()`'s `avg_absorb` branch: `DRMin(0)`/`DRMax(0)`/`STRReq(0)`, so the
+			//port's own DR formulas read at level 0 (0..tier*2) as Java's do.
+			const req = armorSTRReq(tier, 0);
+			return t('items.armor.armor.avg_absorb', { '0': tier, '1': 0, '2': tier * 2, '3': req })
+				+ heavySuffix(req, 'items.armor.armor.probably_too_heavy');
+		}
+				//`Armor.info()` prints `DRMin()`/`DRMax()`, which include the DEFENSE/EVASION augment
 		//(`Armor.java` 289-322); `armorAugment` is the equipped slot's augment, shop and floor armor has none.
 		const [drMin, drMax] = armorAugmentedRange(tier, level, opts.armorAugment, opts.noArmor);
 		const req = armorSTRReq(tier, level);
@@ -127,9 +181,16 @@ export function itemStatsLine(id: string, opts: { tier?: number; level?: number;
 			const [min, max] = opts.crossbow && isDart
 				? crossbowDartRange(opts.crossbow.level, level, opts.crossbow.charged && opts.sourceClass === 'Dart')
 				: missileDamageRange(opts.sourceClass ?? 'ThrowingStone', level);
-			//Vintage note: this catalogue is v2.1.4-derived, where `MissileWeapon.info()`
-			//uses the single `stats` key (the known/unknown split postdates it).
 			const tier = opts.tier ?? 1;
+			if (!levelKnown) {
+				//`MissileWeapon.info()`'s unknown branch reads level 0 (tag `v3.3.8`); a wielded Crossbow still prices its dart.
+				const [min0, max0] = opts.crossbow && isDart
+					? crossbowDartRange(opts.crossbow.level, 0, opts.crossbow.charged && opts.sourceClass === 'Dart')
+					: missileDamageRange(opts.sourceClass ?? 'ThrowingStone', 0);
+				const req0 = missileSTRReq(tier, 0);
+				return t('items.weapon.missiles.missileweapon.stats_unknown', { '0': tier, '1': min0, '2': max0, '3': req0 })
+					+ heavySuffix(req0, 'items.weapon.missiles.missileweapon.probably_too_heavy');
+			}
 			const req = missileSTRReq(tier, level);
 			return t('items.weapon.missiles.missileweapon.stats', { '0': tier, '1': min, '2': max, '3': req })
 				+ heavySuffix(req, 'items.weapon.weapon.too_heavy', 'items.weapon.weapon.excess_str');

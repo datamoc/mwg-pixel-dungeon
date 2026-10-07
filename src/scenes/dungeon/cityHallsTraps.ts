@@ -8,7 +8,6 @@ import { BOSS_KINDS, MINIBOSS_KINDS, MONSTERS, mobRosterForDepth, type AnyMonste
 import { potMoved } from './shatteredPot';
 import { runState } from '../../runState';
 import { t } from '../../i18n/index';
-import { Char } from '../../simulation/charState';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
 import { runTrapBleed } from '../../adapters/gameSimulation';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../ui/effectBursts';
@@ -126,27 +125,12 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		//`DisintegrationTrap.activate()` (tag `v3.3.8`): the occupant, else the closest living char the
 		//trap can shoot (within `max(6, viewDistance) + 0.5`, an invisible one counted at that range;
 		//ties go to the hero), takes `NormalIntRange(30, 50) + scalingDepth()` and, when a Mob, the
-		//hazard-assist mark. Simplified: Java first calls `heap.explode()` on the trap's own heap and
-		//draws a `Beam.DeathRay` - the heap half stays unported (no heap-blast primitive) and the ray is
-		//a plain 0.5 s fading line (`DeathRay`'s own duration) in an approximate pale red tint (the
-		//textured beam art is absent). `viewDistance` is the default 8 (no Darkness-challenge shrink).
-		const range = Math.max(6, 8) + 0.5;
-		let target = scene.creatureAt(x, y);
-		if (!target || target.hp <= 0) {
-			target = null;
-			let closest = Number.MAX_VALUE;
-			for (const ch of scene.creatures) {
-				if (ch.hp <= 0) continue;
-				let distance = Char.trueDistance(ch, { x, y });
-				if (ch.buffs['invisibility'] !== undefined) distance = Math.max(distance, range);
-				if (!Roguelike.canTarget(scene.level, { x, y }, ch, { range: Math.ceil(range) })) continue;
-				if (distance < closest || (distance === closest && target !== null && ch.isHero)) {
-					target = ch;
-					closest = distance;
-				}
-			}
-			if (closest > range) target = null;
-		}
+		//hazard-assist mark. Target selection shares `pickTrapRetargetAt` with the unattended
+		//grim/dart strike (no Tengu gate: Java's `DisintegrationTrap` hits anyone); the range
+		//rides the shared `viewDistance` there instead of the old fixed 8. Simplified: Java first
+		//calls `heap.explode()` on the trap's own heap - unported here, so the heap is left
+		//alone - and the ray below rides the shared `zapBeams` DeathRay.
+		const target = scene.pickTrapRetargetAt(x, y, false);
 		if (target) {
 			if (!target.isHero) scene.markHazardMob(target);
 			if (scene.fov.isVisible(x, y) || scene.fov.isVisible(target.x, target.y)) {
@@ -167,6 +151,9 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 				sourceClassResistHalf: target.kind === 'eye',
 				onNonWeaponBossDamage: (boss) => scene.disqualifyBossChallenge(boss),
 			});
+			//A retargeted hero dies inside the dispatch (`deferKill` is only for the
+			//stepper, whose death the trigger tail books with the same line).
+			if (target.isHero && target.hp <= 0 && !steppedOn) scene.say(t('levels.traps.disintegrationtrap.ondeath'), 'negative');
 		}
 	} else if (kind === 'cursing') {
 		//`CursingTrap.activate()` (tag `v3.3.8`): a FOV-gated five-mote `ShadowParticle.UP` burst and the

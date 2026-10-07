@@ -18,6 +18,8 @@ import {
 import { Cat, generatedGroundKind, randomUsingDefaults } from '../src/items/generator';
 import { VAULT_ROOM_PAINTERS, paintVaultRoom } from '../src/spdLevelGen/rooms/quest/vault/vaultRooms';
 import { VAULT_ROOM_META, rollVaultLongWide, vaultCanConnectExtra, vaultLongDimensions, type VaultRoomKind } from '../src/spdLevelGen/rooms/quest/vault/vaultRoomMeta';
+import { VAULT_LEVEL_LOOT_DRAWS, VAULT_LEVEL_LOOT_ONE_OF, isVaultLevelLootBanned, vaultLevelRoomKinds } from '../src/spdLevelGen/rooms/quest/vault/vaultLevel';
+import { generateVaultLevel } from '../src/spdLevelGen/vaultBranchLevel';
 
 /**
  * Pins for the 19 `levels/rooms/quest/vault/**` painters and their static data (tag `v3.3.8`; ROADMAP R058f):
@@ -553,5 +555,55 @@ for (const seed of seeds) for (const [w, h] of [[10, 10], [11, 12], [14, 14]]) {
 	const room = makeRoom(5, 5, 21, 11, { side: 'left', offset: 5 });
 	const level = paint(1n, (l) => paintVaultRoom('long', l, room, true));
 	assert.equal(level.vaultMobs.length, 1, 'paintVaultRoom dispatches the long room');
+}
+// ---------------------------------------------------------------------------------------------------------------
+// Level assembly: the fixed initRooms order and the loot table (`levels/VaultLevel.java`, tag `v3.3.8`)
+// ---------------------------------------------------------------------------------------------------------------
+{
+	const kinds = vaultLevelRoomKinds();
+	assert.equal(kinds.length, 25, 'initRooms builds 25 rooms');
+	assert.equal(kinds[0], 'entrance', 'entrance first');
+	assert.equal(kinds[kinds.length - 1], 'final', 'final last');
+	const counts = new Map<string, number>();
+	for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+	assert.deepEqual(Object.fromEntries([...counts].sort()), {
+		alternatingTraps: 1, bookcaseTreasure: 1, circle: 2, cross: 2, enemyCenter: 2, entrance: 1,
+		final: 1, flamePath: 1, laserTreasure: 1, lasers: 1, long: 2, manyScans: 1,
+		multipleEnemyTreasure: 1, quadrants: 2, ring: 2, rings: 2, singleEnemyTreasure: 1,
+		simpleEnemyTreasure: 1,
+	}, 'Java room multiset');
+	assert.equal(VAULT_LEVEL_LOOT_DRAWS, 10, 'ten loot draws');
+	assert.deepEqual(VAULT_LEVEL_LOOT_ONE_OF, [Cat.WEP_T2, Cat.WEP_T2, Cat.ARMOR, Cat.ARMOR, Cat.WAND, Cat.RING], 'oneOf weights');
+	assert.equal(isVaultLevelLootBanned('WandOfRegrowth'), true, 'regrowth dropped');
+	assert.equal(isVaultLevelLootBanned('WandOfFireblast'), false, 'other wands kept');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Branch composition: 25 rooms placed through the port pipeline, loot equation holds, content recorded
+// ---------------------------------------------------------------------------------------------------------------
+{
+	const runBranch = (seed: bigint) => {
+		SpdRandom.pushGenerator(seed);
+		try { return generateVaultLevel(16); } finally { SpdRandom.popGenerator(); }
+	};
+	for (const seed of [7n, 42n, 123456789n]) {
+		const first = runBranch(seed);
+		const again = runBranch(seed);
+		assert.equal(first.rooms.length, 25, 'branch places 25 rooms');
+		assert.deepEqual(first.rooms.map((p) => p.kind).sort(), vaultLevelRoomKinds().sort(), 'branch room multiset');
+		assert.ok(first.attempts < 200, 'builder converges');
+		assert.equal(first.lootDropped + first.lootBanned, 10, 'loot equation holds');
+		assert.deepEqual(
+			{ dropped: first.lootDropped, banned: first.lootBanned, attempts: first.attempts },
+			{ dropped: again.lootDropped, banned: again.lootBanned, attempts: again.attempts },
+			'branch generation is seed-deterministic',
+		);
+		assert.ok(first.paint.vaultMobs.length > 0, 'enemy rooms record vault mobs (kept apart from mobs)');
+		assert.ok(first.paint.vaultFlameTraps.length > 0, 'flame lanes record flame traps');
+		assert.ok(first.paint.traps.size > 0, 'trial rooms record traps');
+		for (const item of first.paint.groundItems) {
+			assert.notEqual(item.sourceClass, 'WandOfRegrowth', 'no regrowth loot hits the floor');
+		}
+	}
 }
 console.log('Vault room checks passed.');

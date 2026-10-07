@@ -57,6 +57,21 @@ for (const name of ['chooseTrapRetarget', 'trapRetargetRange']) {
 	assert.ok(table.includes(name), `unattended trigger delegates to ${name}`);
 }
 assert.ok(table.includes('strikeUnattendedTrapRetarget'), 'unattended grim/dart hits route through the retarget strike');
+assert.ok(table.includes('pickTrapRetargetAt'), 'shared occupant-or-closest picker exists');
+assert.ok(!table.includes('? 0 : null'), 'no fixed-slot occupant key beside the picker');
 assert.ok(!table.includes('no seam for (see PORT_COVERAGE.md)'), 'stale no-seam comments updated');
+
+// Disintegration shares the same picker: no inline closest-char copy remains.
+const halls = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8');
+assert.ok(halls.includes('pickTrapRetargetAt(x, y, false)'), 'disintegration selects through the shared picker');
+assert.ok(!halls.includes('closestDist'), 'disintegration keeps no inline closest scan');
+assert.ok(!halls.includes('Math.max(6, 8)'), 'disintegration keeps no fixed-range copy');
+assert.ok(halls.includes("target.isHero && target.hp <= 0 && !steppedOn"), 'retargeted disint hero deaths say ondeath');
+assert.ok(table.includes("levels.traps.grimtrap.ondeath"), 'stepper and strike grim deaths say ondeath');
+assert.ok(table.includes("levels.traps.disintegrationtrap.ondeath"), 'stepper disint deaths say ondeath');
+assert.ok(table.includes("if (victim.hp <= 0) this.kill(victim, 'trap')"), 'retargeted 0-HP hero deaths are booked');
+assert.ok(table.includes('dealGrimHeroHit(this.hero)') && table.includes('dealGrimHeroHit(victim)'), 'stepper and strike share the grim hero half');
+assert.ok(table.includes('dealDartHeroHit(this.hero, kind)') && table.includes('dealDartHeroHit(victim, kind)'), 'stepper and strike share the dart hero half');
+assert.ok(!table.includes('grimBefore') && !table.includes('dartBefore') && !table.includes('wornBefore'), 'no per-site hero damage copies remain');
 
 console.log('trap retarget: all checks pass');
