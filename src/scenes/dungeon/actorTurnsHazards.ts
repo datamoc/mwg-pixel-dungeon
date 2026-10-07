@@ -848,7 +848,15 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		const cells = [...this.timeBubblePresses];
 		this.timeBubblePresses.clear();
 		for (const cell of cells) {
-			if (this.trapKinds.has(cell)) this.triggerTrapAt(cell % this.level.width, Math.floor(cell / this.level.width));
+			if (this.trapKinds.has(cell)) {
+				const x = cell % this.level.width, y = Math.floor(cell / this.level.width);
+				//Java's `triggerPresses` runs `t.trigger()` directly - the same `activate()`
+				//regardless of who pressed - so a cell nobody stands on any more takes the
+				//unattended seam, whose grim/dart retarget strikes the closest char instead
+				//of a hero who may have walked away (`strikeUnattendedTrapRetarget`).
+				if (this.creatureAt(x, y)) this.triggerTrapAt(x, y);
+				else this.triggerUnattendedTrapAt(x, y);
+			}
 			this.portedFeatures.interact(cell, this);
 		}
 	},

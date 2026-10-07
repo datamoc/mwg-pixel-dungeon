@@ -43,6 +43,22 @@ export function playGrimTrapVfx(scene: DungeonScene, x: number, y: number, targe
 }
 
 /**
+ * `PoisonDartTrap`/`WornDartTrap`/`TenguDartTrap.activate()`'s flight (`MissileSprite.reset(pos,
+ * target.sprite, dart, callback)`, tag `v3.3.8`): when the trap or its target is in the hero's FOV the
+ * dart flies from the trap cell to the target and HIT plays on arrival (0.8-1.25 wobble). Simplified like
+ * the Grim bolt: the damage is already applied at press time (Java defers it into the missile's own
+ * arrival callback), so the flight is cosmetic and trails the hit. The art is `ItemSpriteSheet.DART`
+ * (`xy(1, 11)` = 160 on this port's byte-identical items.png; the tipped table's offsets start above it),
+ * spin 0 like every dart in `ANGULAR_SPEEDS`.
+ */
+export function playDartTrapFlight(scene: DungeonScene, x: number, y: number, target: { x: number; y: number }): void {
+	if (!scene.fov.isVisible(x, y) && !scene.fov.isVisible(target.x, target.y)) return;
+	const hit = (): void => { runState.audio.cue('hit', 1, 0.8 + Math.random() * 0.45); };
+	if (target.x === x && target.y === y) hit();
+	else scene.spawnBoltFromCell({ x, y }, { x: target.x, y: target.y }, 0xffffff, hit, { frame: 160, spin: 0 });
+}
+
+/**
  * `WeakeningTrap`/`FlashingTrap`/`BlazingTrap`/`DisintegrationTrap.activate()` (`levels/traps/*.java`, tag
  * `v3.3.8`), the city/halls pool traps. Called from `activateUtilityTrap`, so the hero, mob and
  * unattended trigger paths all share it. Each branch states its own Java source and deviations.

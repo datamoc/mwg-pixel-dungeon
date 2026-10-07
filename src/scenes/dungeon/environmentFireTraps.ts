@@ -69,7 +69,7 @@ import { chooseTrapRetarget, trapRetargetRange } from '../../simulation/trapReta
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
 import { spawnShadowBurst } from '../../ui/effectBursts';
-import { activateCityHallsTrap, playGrimTrapVfx } from './cityHallsTraps';
+import { activateCityHallsTrap, playDartTrapFlight, playGrimTrapVfx } from './cityHallsTraps';
 import { recordEncounter } from '../../bestiary';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
@@ -1657,6 +1657,7 @@ export const environmentFireTrapsMethods = {
 				? tenguDartPoisonAmount(isChallengeEnabled('stronger_bosses'))
 				: 8 + Math.round((2 * this.depth) / 3);
 			if (!buffBlocked(this.hero, 'poison')) this.hero.buffs['poison'] = poisonAmount;
+			playDartTrapFlight(this, x, y, this.hero);
 		} else if (kind === 'wornDart') {
 			//WornDartTrap (WornDartTrap.java, tag 3.3.8) is the poison dart's weak
 			//sibling: the same 4-8-minus-armor dart with no poison, and the only trap
@@ -1666,6 +1667,7 @@ export const environmentFireTrapsMethods = {
 			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
 			damage = wornBefore - this.hero.hp;
 			this.say(t('port.log.trap.worndart', { damage }), 'negative');
+			playDartTrapFlight(this, x, y, this.hero);
 		} else if (kind === 'grim') {
 			//`GrimTrap`: `round(HT/2 + HP/2)` - half max plus half CURRENT, not half
 			//current plus a quarter max as stood here (a full-HP hero took 75% of max
@@ -1798,19 +1800,41 @@ export const environmentFireTrapsMethods = {
 				this.rejuvenatingStepsOnOccupy(x, y);
 				this.trampleHighGrass(x, y);
 				const cell = this.level.index(x, y);
-				const delayedTrap = this.trapKinds.has(cell);
+				const delayedTrap = this.trapKinds.has(cell) && !this.spentTrapCells.has(cell);
 				const delayedFeature = this.portedFeatures.kindAt(cell)?.startsWith('plant:') ?? false;
 				if (this.timeBubbleTurns > 0 && (delayedTrap || delayedFeature)) {
 					this.timeBubblePresses.add(cell);
-					//`Level.pressCell()` (tag `v3.3.8`): deferring a plant press under the bubble
-					//plays TRAMPLE at volume 1; pitch wobble rides Math.random (music precedent).
+					//`Level.pressCell()` (tag `v3.3.8`): the deferral itself plays TRAP (ungated,
+					//any presser), and deferring a plant press plays TRAMPLE at volume 1; pitch
+					//wobble rides Math.random (music precedent).
+					if (delayedTrap) runState.audio.cue('trap', 0.7);
 					if (delayedFeature) runState.audio.cue('trample', 1, 0.96 + Math.random() * 0.09);
+					//The SECRET_TRAP + hard branch prints `hidden_trap` and the deferral's own
+					//`discover(cell)` reveals the trap - both at deferral time, not at the flush.
+					if (delayedTrap && this.secrets.isSecret(x, y)) {
+						this.secrets.discover(x, y);
+						this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(this.trapKinds.get(cell) ?? 'poisonDart')) }));
+					}
 				} else this.portedFeatures.interact(cell, this);
 				if (!(this.timeBubbleTurns > 0 && delayedTrap)) this.triggerTrapAt(x, y);
 			} else {
 				this.trampleMobGrass(creature);
-				this.triggerMobTrapAt(creature);
-				if (creature.hp > 0) this.triggerMobPlantAt(creature);
+				//`Level.pressCell()` (tag `v3.3.8`): with the hero's Swiftthistle `TimeBubble` up,
+				//a trap or plant press by ANY character defers (TRAP/TRAMPLE cue, `discover(cell)`,
+				//`setDelayedPress`) instead of triggering - mobs keep acting inside the bubble, so
+				//their presses defer exactly like the hero's. `TimekeepersHourglass.timeFreeze`
+				//needs no mob half: it freezes every actor, so no mob ever presses under it. A mob
+				//is a soft presser: a SECRET_TRAP is never pressed at all, so it never defers.
+				const mobCell = this.level.index(creature.x, creature.y);
+				const mobDelayedTrap = this.timeBubbleTurns > 0 && this.trapKinds.has(mobCell)
+					&& !this.secrets.isSecret(creature.x, creature.y) && !this.spentTrapCells.has(mobCell);
+				const mobDelayedPlant = this.timeBubbleTurns > 0 && this.plantKindAt(mobCell) !== undefined;
+				if (mobDelayedTrap) { runState.audio.cue('trap', 0.7); this.timeBubblePresses.add(mobCell); }
+				else this.triggerMobTrapAt(creature);
+				if (creature.hp > 0) {
+					if (mobDelayedPlant) { runState.audio.cue('trample', 1, 0.96 + Math.random() * 0.09); this.timeBubblePresses.add(mobCell); }
+					else this.triggerMobPlantAt(creature);
+				}
 			}
 		}
 		if (creature.hp <= 0) return;
@@ -2457,6 +2481,9 @@ export const environmentFireTrapsMethods = {
 				spawnBloodBurst(this, victim, victim, damage);
 				if (kind !== 'wornDart') reigniteBuff(victim, 'poison', poisonAmount);
 			}
+			//The retargeted victim stands off the trap cell, so Java's `MissileSprite`
+			//flight is visible here: the dart flies trap-to-victim with HIT on arrival.
+			playDartTrapFlight(this, x, y, victim);
 		}
 	},
 	/** `Level.occupyCell()`'s soft `pressCell` path and the concrete trap activators in
@@ -2535,6 +2562,7 @@ export const environmentFireTrapsMethods = {
 				? tenguDartPoisonAmount(isChallengeEnabled('stronger_bosses'))
 				: 8 + Math.round((2 * this.depth) / 3);
 			reigniteBuff(monster, 'poison', poisonAmount);
+			playDartTrapFlight(this, monster.x, monster.y, monster);
 		} else if (kind === 'wornDart') {
 			//Same dart as poisonDart above, minus the poison, like Java's WornDartTrap.
 			const damage = runDartTrapDamage(monster.armor, simulationRandom);
@@ -2548,6 +2576,7 @@ export const environmentFireTrapsMethods = {
 			});
 			//`WornDartTrap.java` 108: as the poison dart - the struck mob splashes from its own centre.
 			spawnBloodBurst(this, monster, monster, damage);
+			playDartTrapFlight(this, monster.x, monster.y, monster);
 		} else if (kind === 'grim') {
 			//`GrimTrap` is one of `AntiMagic.RESISTS`' listed source classes (see the hero branch
 			//above) - an AntiMagic champion caught on one takes none of its damage, though the
