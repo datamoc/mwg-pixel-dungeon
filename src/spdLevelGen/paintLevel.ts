@@ -96,7 +96,7 @@ export interface PlacedMob {
 }
 export interface PlacedTrap { kind: string; hidden: boolean; active: boolean; }
 export interface SeededBlob { pos: number; kind: 'toxicGas' | 'toxicGasSeed'; amount: number; }
-export interface Transition { pos: number; type: 'surface' | 'regularEntrance' | 'regularExit' | 'branchEntrance' | 'branchExit'; branch?: number; }
+export interface Transition { pos: number; type: 'surface' | 'regularEntrance' | 'regularExit' | 'branchEntrance' | 'branchExit'; branch?: number; /** which branch a `branchExit` leads to - unset is the Blacksmith mine; `'vault'` is R058's CrystalKey vault. */ to?: 'mine' | 'vault'; }
 
 /**
  * Stands in for `Level.map`/`Level.mobs`/`Level.heaps`/`Level.traps`/`Level.transitions`/

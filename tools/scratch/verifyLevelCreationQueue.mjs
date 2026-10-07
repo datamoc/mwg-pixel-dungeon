@@ -61105,6 +61105,8 @@ var SPECIAL_ROOM_META = {
   crystalPath: { minWidth: 7, minHeight: 7 },
   laboratory: {},
   pit: { minWidth: 6, maxWidth: 9, minHeight: 6, maxHeight: 9 },
+  // `AmbitiousImpRoom`'s four dimension overrides are all 9 (`SpecialRoom` base draws
+  // nothing - no `setSizeCat()` initializer to mirror).
   // Wandmaker quest rooms: both hard-override min to 7 (no `Math.max(super, ...)`).
   massGrave: { minWidth: 7, minHeight: 7 },
   rotGarden: { minWidth: 7, minHeight: 7 },
@@ -70147,14 +70149,14 @@ function extract(paint, rooms, feeling, attempts) {
   const doors = [];
   const secretDoors = [];
   const branchExits = [];
-  const branchCells = new Map(paint.transitions.filter((transition) => transition.type === "branchExit").map((transition) => [transition.pos, 1]));
+  const branchCells = new Map(paint.transitions.filter((transition) => transition.type === "branchExit").map((transition) => [transition.pos, transition.to === "vault" ? "vault" : "mine"]));
   for (let cell2 = 0; cell2 < map.length; cell2++) {
     const t = map[cell2];
     const x = cell2 % w;
     const y = Math.floor(cell2 / w);
     if (t === Terrain.ENTRANCE) entrance = { x, y };
     else if (t === Terrain.EXIT) {
-      if (branchCells.has(cell2)) branchExits.push({ x, y, branch: branchCells.get(cell2) });
+      if (branchCells.has(cell2)) branchExits.push({ x, y, branch: 1, to: branchCells.get(cell2) === "vault" ? "vault" : "mine" });
       else exit = { x, y };
     } else if (t === Terrain.DOOR) doors.push({ x, y, locked: false, crystal: false });
     else if (t === Terrain.LOCKED_DOOR) doors.push({ x, y, locked: true, crystal: false });

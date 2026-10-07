@@ -220,7 +220,7 @@ export interface PortedFloor {
 	/** the real `EXIT` tile, or null on a floor that has none */
 	exit: { x: number; y: number } | null;
 	/** branch exits such as Blacksmith's MiningLevel entrance; never treated as the main stairs */
-	branchExits: { x: number; y: number; branch: number }[];
+	branchExits: { x: number; y: number; branch: number; to?: 'mine' | 'vault' }[];
 	doors: PortedDoor[];
 	/** `SECRET_DOOR` cells, to conceal as wall until searched out */
 	secretDoors: { x: number; y: number }[];
@@ -454,9 +454,9 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 	let exit: { x: number; y: number } | null = null;
 	const doors: PortedDoor[] = [];
 	const secretDoors: { x: number; y: number }[] = [];
-	const branchExits: { x: number; y: number; branch: number }[] = [];
+	const branchExits: { x: number; y: number; branch: number; to?: 'mine' | 'vault' }[] = [];
 	const branchCells = new Map(paint.transitions.filter((transition) => transition.type === 'branchExit')
-		.map((transition) => [transition.pos, 1] as const));
+		.map((transition) => [transition.pos, transition.to === 'vault' ? 'vault' : 'mine'] as const));
 
 	for (let cell = 0; cell < map.length; cell++) {
 		const t = map[cell];
@@ -465,7 +465,7 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 
 		if (t === Terrain.ENTRANCE) entrance = { x, y };
 		else if (t === Terrain.EXIT) {
-			if (branchCells.has(cell)) branchExits.push({ x, y, branch: branchCells.get(cell)! });
+			if (branchCells.has(cell)) branchExits.push({ x, y, branch: 1, to: branchCells.get(cell) === 'vault' ? 'vault' : 'mine' });
 			else exit = { x, y };
 		}
 		else if (t === Terrain.DOOR) doors.push({ x, y, locked: false, crystal: false });

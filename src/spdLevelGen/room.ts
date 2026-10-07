@@ -288,6 +288,8 @@ export const SPECIAL_ROOM_META: Record<SpecialRoomKind, SpecialRoomMeta> = {
 	crystalPath: { minWidth: 7, minHeight: 7 },
 	laboratory: {},
 	pit: { minWidth: 6, maxWidth: 9, minHeight: 6, maxHeight: 9 },
+	// `AmbitiousImpRoom`'s four dimension overrides are all 9 (`SpecialRoom` base draws
+	// nothing - no `setSizeCat()` initializer to mirror).
 	// Wandmaker quest rooms: both hard-override min to 7 (no `Math.max(super, ...)`).
 	massGrave: { minWidth: 7, minHeight: 7 },
 	rotGarden: { minWidth: 7, minHeight: 7 },

@@ -1,7 +1,7 @@
 /**
  * Port of `levels/rooms/special/SpecialRoom.java`'s run-level selection queue
  * (`EQUIP_SPECIALS`/`CONSUMABLE_SPECIALS`/`CRYSTAL_KEY_SPECIALS`/`POTION_SPAWN_ROOMS`,
- * `initForRun`/`initForFloor`/`useType`/`createRoom`), plus the paint dispatch table for all 21
+ * `initForRun`/`initForFloor`/`useType`/`createRoom`), plus the paint dispatch table for all 22
  * reachable classes (see room.ts's `SpecialRoomKind` census comment for what's excluded and why).
  *
  * Unlike `StandardRoom`'s depth-keyed `chances[]` table, `SpecialRoom` selection is queue-order
