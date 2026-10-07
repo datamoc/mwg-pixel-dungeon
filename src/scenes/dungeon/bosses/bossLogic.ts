@@ -442,8 +442,7 @@ export const bossLogicMethods = {
 	 *
 	 * Unowned halves, each named where it belongs (the boss-challenge-badge flag is NOT one of them: `checkSewerBossSeal` sets it live below - see the `BOSS_CHALLENGE_1..5` coverage row): the `LockedFloor` buff that actually bars
 	 * the way out (boss floors have no stairs here; descent is Goo's death alone), the
-	 * `SEWERS_BOSS` switch (it already plays
-	 * on boss-floor entry, so there is nothing to switch to), the ripple (no one-shot hook
+	 * ripple (no one-shot hook
 	 * in the pooled particle layers), and `unseal()`'s entrance restore (same descent-flow
 	 * reason as every other seal). The drowned cell stays walkable floor-flat water - Java's
 	 * own `WATER` is walkable too; what bars Java's exit is the buff, not the tile. */
@@ -1231,8 +1230,8 @@ if (monster.hp <= 0) {
 		for (const cell of targeted) {
 			const to = { x: cell % this.level.width, y: Math.floor(cell / this.level.width) };
 			//`sprite.parent.add( new Beam.DeathRay( sprite.center(), raisedTileCenterToWorld( b.collisionPos ) ) )`: one ray per painted
-			//cell from Yog's centre to the end of its `WONT_STOP` Ballistica (the map edge along that line). Java's textured ray has no
-			//sheet here, so it is the shared 0.5 s fading `zapBeams` line (as for the Disintegration trap and Wards).
+			//cell from Yog's centre to the end of its `WONT_STOP` Ballistica (the map edge along that line). The textured ray (`Effects.Type.DEATH_RAY`,
+			//`effects.png` 16,16,16x8) is drawn by the shared `zapBeams` primitive with `ray: true`.
 			const rayDx = to.x - yog.x, rayDy = to.y - yog.y;
 			const reach = Math.min(
 				rayDx > 0 ? (this.level.width - 1 - yog.x) / rayDx : rayDx < 0 ? -yog.x / rayDx : Infinity,
@@ -1241,7 +1240,7 @@ if (monster.hp <= 0) {
 				this.zapBeams.push({
 					x1: (yog.x + 0.5) * TILE, y1: (yog.y + 0.5) * TILE,
 					x2: (yog.x + rayDx * reach + 0.5) * TILE, y2: (yog.y + rayDy * reach + 0.5) * TILE,
-					timeLeft: 0.5, duration: 0.5, color: 0xff6677,
+					timeLeft: 0.5, duration: 0.5, color: 0xff6677, ray: true,
 				});
 			}
 			for (const point of Roguelike.traceLine(yog, to)) {

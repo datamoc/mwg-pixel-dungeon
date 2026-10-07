@@ -150,12 +150,13 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 			if (!target.isHero) scene.markHazardMob(target);
 			if (scene.fov.isVisible(x, y) || scene.fov.isVisible(target.x, target.y)) {
 				//`Sample RAY` plus `Beam.DeathRay(tileCenter(pos), target.sprite.center())` (`DisintegrationTrap.java`
-				//87-89, tag `v3.3.8`) on the shared `zapBeams` primitive.
+				//87-89, tag `v3.3.8`) on the shared `zapBeams` primitive: the textured
+				//`DeathRay` (`ray: true`, 0.5 s) - `color` is only the line fallback.
 				runState.audio.cue('ray', 0.7);
 				scene.zapBeams.push({
 					x1: (x + 0.5) * TILE, y1: (y + 0.5) * TILE,
 					x2: (target.x + 0.5) * TILE, y2: (target.y + 0.5) * TILE,
-					timeLeft: 0.5, duration: 0.5, color: 0xffaaaa,
+					timeLeft: 0.5, duration: 0.5, color: 0xffaaaa, ray: true,
 				});
 			}
 			const steppedOn = target.isHero && scene.hero.x === x && scene.hero.y === y;

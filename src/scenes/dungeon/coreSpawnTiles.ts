@@ -1880,6 +1880,9 @@ export const coreSpawnTilesMethods = {
 		this.zapBeamOverlay = new Graphics();
 		this.zapBeamOverlay.eventMode = 'none';
 		this.camera.world.addChild(this.zapBeamOverlay);
+		this.zapBeamRays = new Container();
+		this.zapBeamRays.eventMode = 'none';
+		this.camera.world.addChild(this.zapBeamRays);
 		//wall tops and overhangs draw over the actors, as they do in Java
 		this.camera.world.addChild(this.wallsMap);
 		if (this.mineOverhangs) this.camera.world.addChild(this.mineOverhangs);

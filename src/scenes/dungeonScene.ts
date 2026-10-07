@@ -1,7 +1,7 @@
 import { CharacterEffects } from '../ui/characterEffects';
 import type { BossBarSkin, BossStrip } from '../ui/bossBar';
 import { FogOfWar } from '../ui/fogOfWar';import { InfoWindow } from '../ui/infoWindow';import { WaterSurface } from '../ui/waterSurface';
-import { InventoryWindow } from '../ui/inventoryWindow';import { Container,  Graphics,   Texture, TilingSprite } from 'mwg/two-d/pixi-interop';
+import { InventoryWindow } from '../ui/inventoryWindow';import { Container,  Graphics,  Rectangle,  Sprite,  Texture, TilingSprite } from 'mwg/two-d/pixi-interop';
 import { Bar, Blob, FloatingTextStack, Game, Scene2D, Input, Random, SaveSystem, Achievements, ReactionTable } from 'mwg';
 import { StatusVisuals } from 'mwg/two-d/render';
 import {    syncPourAuras, type LiveBurst } from '../ui/effectBursts';import {  type HeroActionPorts } from '../adapters/heroActions';
@@ -1215,7 +1215,11 @@ export class DungeonScene extends Scene2D {
 	 * `1f`, matching each `Beam` subclass's own constructor argument); `alpha`/width both
 	 * scale with the remaining fraction, matching `Beam.update()`'s `p = timeLeft/duration`
 	 * driving both `alpha(p)` and `scale.set(scale.x, p)`. */
-	zapBeams: { x1: number; y1: number; x2: number; y2: number; timeLeft: number; duration: number; color: number }[] = [];
+	zapBeams: { x1: number; y1: number; x2: number; y2: number; timeLeft: number; duration: number; color: number; ray?: boolean }[] = [];
+	/** `Beam.DeathRay`'s textured sprites: `Effects.Type.DEATH_RAY` is the 16x8 region at (16,16) of `effects.png`
+	 * (byte-identical to v3.3.8's `effects/effects.png`), drawn additive, origin at its left-middle, x-scaled to the
+	 * span and y-scaled/faded by `timeLeft/duration` (`Beam.update()`). Beams flagged `ray` draw here instead of as a line. */
+	zapBeamRays: Container | null = null;
 	/** True once the overlay has drawn a live beam - one more redraw is owed after the last
 	 * beam expires, purely to erase it (see the `update()` loop's own comment). */
 	zapBeamsWereDrawn = false;
@@ -2437,8 +2441,23 @@ export class DungeonScene extends Scene2D {
 		if (this.zapBeamOverlay && (this.zapBeams.length > 0 || this.zapBeamsWereDrawn)) {
 			this.zapBeams = this.zapBeams.filter((beam) => (beam.timeLeft -= dt) > 0);
 			this.zapBeamOverlay.clear();
+			if (this.zapBeamRays) for (const old of this.zapBeamRays.removeChildren()) old.destroy();
 			for (const beam of this.zapBeams) {
 				const p = beam.timeLeft / beam.duration;
+				if (beam.ray && this.zapBeamRays) {
+					//`Beam(s, e, DEATH_RAY, 0.5f)`: origin (0, height/2), angle atan2(dy,dx), scale.x = length/width, `alpha(p)`, `scale.y = p`, light blend.
+					const dx = beam.x2 - beam.x1, dy = beam.y2 - beam.y1;
+					const tex = new Texture({ source: runState.sprites.effects.source, frame: new Rectangle(16, 16, 16, 8) });
+					const ray = new Sprite(tex);
+					ray.anchor.set(0, 0.5);
+					ray.position.set(beam.x1, beam.y1);
+					ray.rotation = Math.atan2(dy, dx);
+					ray.scale.set(Math.sqrt(dx * dx + dy * dy) / 16, p);
+					ray.alpha = p;
+					ray.blendMode = 'add';
+						this.zapBeamRays.addChild(ray);
+						continue;
+				}
 				this.zapBeamOverlay.moveTo(beam.x1, beam.y1).lineTo(beam.x2, beam.y2)
 					.stroke({ width: Math.max(1, 3 * p), color: beam.color, alpha: p });
 			}
