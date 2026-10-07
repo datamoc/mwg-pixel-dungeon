@@ -70,5 +70,8 @@ assert.ok(halls.includes("target.isHero && target.hp <= 0 && !steppedOn"), 'reta
 assert.ok(table.includes("levels.traps.grimtrap.ondeath"), 'stepper and strike grim deaths say ondeath');
 assert.ok(table.includes("levels.traps.disintegrationtrap.ondeath"), 'stepper disint deaths say ondeath');
 assert.ok(table.includes("if (victim.hp <= 0) this.kill(victim, 'trap')"), 'retargeted 0-HP hero deaths are booked');
+assert.ok(table.includes('dealGrimHeroHit(this.hero)') && table.includes('dealGrimHeroHit(victim)'), 'stepper and strike share the grim hero half');
+assert.ok(table.includes('dealDartHeroHit(this.hero, kind)') && table.includes('dealDartHeroHit(victim, kind)'), 'stepper and strike share the dart hero half');
+assert.ok(!table.includes('grimBefore') && !table.includes('dartBefore') && !table.includes('wornBefore'), 'no per-site hero damage copies remain');
 
 console.log('trap retarget: all checks pass');
