@@ -3,10 +3,10 @@ import { Char } from '../../simulation/charState';
 import { examineCell } from '../../ui/cellObjects';
 import {   Random, Roguelike, TintedSprite, } from 'mwg';
 import { dispatchHeroAction } from '../../adapters/heroActions';
-import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, missileMasteryKey, missileStrengthRequirement, type MissileFlightArt } from '../../items/missiles';
-import { isMastered } from '../../items/mastery';
-import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, isBagId } from '../../items/bags';
+import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, missileMasteryKey, missileStrengthRequirement, type MissileFlightArt, crossbowDartRange } from '../../items/missiles';
+import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHARGE_BASE, isBagId, ownsBag } from '../../items/bags';
 import { MOVES } from '../../simulation/heroActions';
+import { bowAugmentDelayFactor } from '../../simulation/sniperMark';
 import { dustSpawnerCap, dustSpawnerStep } from '../../simulation/wraith';
 import { runHeroTurn } from '../../adapters/gameSimulation';
 import { usePreparationBlink, type PreparationBlinkContext } from '../../simulation/preparation';
@@ -36,7 +36,8 @@ import { tickAquaHealing } from '../../simulation/aquaHealing';
 import { rechargeSpareWand } from '../../simulation/spareWands';
 import { spendTimeBubbleTurn } from '../../simulation/timeBubble';
 import { MWL_MISSILE_BY_CLASS, MWL_TURN_CLOCK, mwlItemEffectValue } from '../../mwlContent';
-import {  spellbookChargeCap } from '../../items/artifactActions';
+import { missileSTRReq } from '../../items/strReq';
+import { applyCapeOfThornsProc, spellbookChargeCap } from '../../items/artifactActions';
 import { applyTalismanPerTurnCharge } from '../../items/talisman';
 import { cloakChargeCap, cloakGainExp, cloakTurnsToCharge } from '../../items/cloak';
 import { applyRoseRecharge } from '../../items/rose';
@@ -44,8 +45,31 @@ import { beaconPassiveRecharge, chainsPassiveRecharge, hourglassPassiveRecharge 
 import { beaconChargeCap } from '../../items/beacon';
 import type { ChainsItem } from '../../items/chains';
 import { TILE, WATER } from '../../dungeonConstants';
+
+/** `MissileSprite.SPEED` (`sprites/MissileSprite.java`, tag `v3.3.8`): world pixels per second (16 px tiles, as `DungeonTilemap.SIZE`). */
+const MISSILE_SPRITE_SPEED = 240;
+
+/**
+ * `MissileSprite.setup()`'s orientation (tag `v3.3.8`): the item art is drawn pointing up-right, so the sprite
+ * starts at `135 - atan2(dx, dy)` degrees (clockwise, screen coordinates) and spins at the class's angular speed;
+ * a leftward flight flips the art horizontally, negates the spin and adds 90. The sprite is centred on its path
+ * (`from.x -= width()/2`). Returns the signed spin (degrees per second) for the per-frame update.
+ */
+function orientMissileSprite(sprite: TintedSprite, fx: number, fy: number, tx: number, ty: number, spin: number): number {
+	sprite.anchor.set(0.5);
+	const dx = tx - fx, dy = ty - fy;
+	let angle = 135 - (Math.atan2(dx, dy) / Math.PI) * 180;
+	if (dx >= 0) {
+		sprite.angle = angle;
+		return spin;
+	}
+	angle += 90;
+	sprite.scale.x = -Math.abs(sprite.scale.x || 1);
+	sprite.angle = angle;
+	return -spin;
+}
 import { BUFF_DURATION, addBuff, buffBlocked, rollHit, tickBuffs, type Creature, type Step } from '../../combat';
-import { NEGATIVE_BUFFS, corruptionImmune, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
+import { NEGATIVE_BUFFS, corruptionImmune, oozeTickDamage, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
 import { sealTick } from '../../simulation/sealShield';
 import { noteHeroTarget, refreshTrinketState, saltHungerDelayDivisor, saltRegenDelayDivisor, vialMaxHealPerTurnOf, wellFedTicksThisTurn } from './trinkets';
 import { spawnBleedSplash } from './bloodBurst';
@@ -53,6 +77,8 @@ import { corruptingPower, corruptionResistance, resolveCorruptionZap } from '../
 import { MONSTERS, BOSSES, isUndeadOrDemonic, type AnyMonsterId } from '../../monsters';
 import { addQuestScore } from '../../rankings';
 import { crabDodgesMelee } from '../../simulation/combat';
+/** The port's own rolling hold while `MagicalSleep` is up: Java's `MagicalSleep` sets `target.paralysed` directly (no `Paralysis` buff), so this 3-turn refresh stands in for it and is NOT `Paralysis.DURATION` (10, the table default since R013 2026-10-06). */
+const MAGICAL_SLEEP_HOLD_TURNS = 3;
 
 /** Whether the hero was paralysed/vertigoed at a queued travel's first step, keyed by that travel's target object (`Hero.interrupt()` on gaining either). */
 const travelStartRestricted = new WeakMap<object, boolean>();
@@ -492,14 +518,16 @@ export const turnLoopAimingMethods = {
 	 * @returns false for "nothing happened, no turn spent" (no target, no ammo/charge) - true
 	 * once the shot is actually taken
 	 */
-	useSpecial(this: DungeonScene): boolean {
+	useSpecial(this: DungeonScene, asThrow = false): boolean {
 		this.cancelHourglassFreeze();
 		// `MissileWeapon.doThrow()` opens a cell selector before resolving the throw. This port
 		// used to auto-select the nearest visible enemy; MWG's renderer-free TargetingController
 		// now supplies that cursor/range/LOS seam. Confirmation only latches a target and re-enters
 		// this method, so the existing throw path still owns every mutation and turn cost.
-		if (this.armorAbility === 'ratmogrify') return this.useRatmogrify();
-		const special = CLASSES[this.heroClass].special;
+		if (!asThrow && this.armorAbility === 'ratmogrify') return this.useRatmogrify();
+		//`asThrow` (R129): a class whose own special is not a throw (the Huntress's spirit bow, the Mage's staff) still
+		//throws a carried missile through the ordinary throw path, from the item's use/quickslot - the special stays hers.
+		const special = asThrow ? this.thrownMissileSpecial() : CLASSES[this.heroClass].special;
 
 		if (special.kind === 'none') {
 			//The Cleric's special key opens the real HolyTome cast window (`HolyTome.execute()`'s `AC_CAST`, tag `v3.3.8`). It used
@@ -571,7 +599,7 @@ export const turnLoopAimingMethods = {
 				},
 				onConfirm: (cell) => {
 					this.specialTarget = this.creatureAt(cell.x, cell.y);
-					this.useSpecial();
+					this.finishAimedSpecial(this.useSpecial(asThrow), asThrow);
 				},
 			});
 			return false;
@@ -593,7 +621,7 @@ export const turnLoopAimingMethods = {
 				},
 				onConfirm: (cell) => {
 					this.specialTarget = this.creatureAt(cell.x, cell.y);
-					this.useSpecial();
+					this.finishAimedSpecial(this.useSpecial(asThrow), asThrow);
 				},
 			});
 			return false;
@@ -619,7 +647,7 @@ export const turnLoopAimingMethods = {
 		//first and only throws from the window's "Yes". The port's action is synchronous, so the
 		//confirm re-enters this same method with the flag set, rather than duplicating the branch.
 		if (special.kind === 'throw' && !this.missileThrowConfirmed && this.missileThrowNeedsConfirm()) {
-			this.confirmMissileThrow(t(special.labelKey), target);
+			this.confirmMissileThrow(t(special.labelKey), target, asThrow);
 			return false;
 		}
 		if (special.kind === 'throw') this.missileThrowConfirmed = false;
@@ -649,15 +677,16 @@ export const turnLoopAimingMethods = {
 			const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 			const missile = special.sourceClass ? MWL_MISSILE_BY_CLASS.get(special.sourceClass) : undefined;
 			if (!missile) throw new Error(`MWL missile definition is missing for ${this.heroClass}`);
-			const thrownDamage = missileDamageRange(missile.sourceClass, thrownLevel, sharpshooting);
+			const thrownDamage = missileDamageRange(missile.sourceClass, thrownLevel + sharpshooting);
 			//`Dart.processChargedShot()`: an untipped dart fired from a wielded crossbow
 			//with an armed shot deals +4+bow level on both ends (tipped darts are
 			//excluded - `!(this instanceof TippedDart)` - and the bow level is the
 			//crossbow's own). Tipped-ness here is the seed the pile was tipped with.
-			if (this.chargedShotArmed && this.weaponMeleeKey() === 'crossbow' && this.ammoTippedSeed === undefined) {
-				const chargedBonus = 4 + this.degradedLevel(this.weaponLevel);
-				thrownDamage[0] += chargedBonus;
-				thrownDamage[1] += chargedBonus;
+			//R125 2026-10-06: `Dart.min()`/`max()` themselves switch to the Crossbow's `dartMin`/`dartMax` while one is wielded -
+			//before this, only the charged-shot bonus was applied on top of the plain dart range (see `crossbowDartRange`).
+			if ((thrownSourceClass === 'Dart' || thrownSourceClass === 'TippedDart') && this.weaponMeleeKey() === 'crossbow') {
+				[thrownDamage[0], thrownDamage[1]] = crossbowDartRange(this.degradedLevel(this.weaponLevel), thrownLevel + sharpshooting,
+					this.chargedShotArmed === true && this.ammoTippedSeed === undefined);
 			}
 			//rolls to hit exactly like a melee swing (SPD's MissileWeapon shares Weapon's
 			//accuracy machinery) - only the damage range and the range itself differ.
@@ -675,13 +704,12 @@ export const turnLoopAimingMethods = {
 				true,
 				this.talentRank('point_blank'),
 			) * this.projectileMomentumAccFactor();
-			const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: thrownDamage,
-				strReq: missileStrengthRequirement(thrownSourceClass, thrownLevel, isMastered(this, carried
-					? (this.ammoSetId ? missileMasteryKey(this.ammoSetId) : undefined)
-					: (improvisedStack as typeof improvisedStack & { missileSet?: string } | undefined)?.missileSet
-						? missileMasteryKey((improvisedStack as typeof improvisedStack & { missileSet: string }).missileSet)
-						: improvisedStack?.instanceId)),
-				damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, thrownAccFactor, 1, thrownSourceClass);
+			//`MissileWeapon.STRReq()` of THIS missile (`STRReq(tier, level()) - 1`): excess strength adds
+			//`heroDamageIntRange(0, exStr)` and a shortfall divides accuracy by `1.5^enc` (R123: this
+			//used to fall back to the hero's base strength). `PotionOfMastery` only accepts a MeleeWeapon or Armor (R128), so a missile never carries `masteryPotionBonus`.
+			const thrownStrReq = missileSTRReq(missile.tier, thrownLevel);
+			const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: thrownDamage, thrownStrReq,
+				damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, thrownAccFactor);
 			//`Crossbow.ChargedShot`: the forced hit above is the "always hits" half; the dart
 			//also applies on-hit effects to enemies in a 5x5 area around the target (tipped
 			//darts last longer than that area's ordinary coverage - see `TippedDart`).
@@ -700,9 +728,9 @@ export const turnLoopAimingMethods = {
 			if (hit) this.applyNaturesPowerOnHit(target);
 			//`Weapon.proc()` runs on a hit, before the durability bookkeeping below.
 			if (hit) this.applyMissileClassProc(target);
-			//`Hero.attackProc()`'s SNIPER case (`Hero.java:1504-1528`, tag `v3.3.8`): a
-			//landed pile-thrown hit marks a living non-self victim (R051).
-			if (hit) this.applySniperMark(target, thrownLevel, carried);
+			//`Hero.attack()`'s SNIPER case (tag `v3.3.8`): a landed thrown missile marks its still-living target, with
+			//Shared Upgrades reading the thrown stack's own level (`wep.buffedLvl()`).
+			if (hit) this.markSniperTarget(target, thrownLevel);
 			//`MissileWeapon.proc()`'s ID half (tag `v3.3.8`): a landed throw spends a use from its class's counters - a miss never runs
 			//`proc` (`rangedMiss` just drops the missile), so this sits on the hit branch, keyed on the thrown class.
 			if (hit) passiveIdOnThrownUse(this, thrownSourceClass);
@@ -740,7 +768,8 @@ export const turnLoopAimingMethods = {
 					target.stuckAmmo = (target.stuckAmmo ?? 0) + 1;
 				} else {
 					const dropAt = target; //`Level.drop()` stacks onto an existing heap; a chest/shelf sends it to a neighbour (`spawnGroundItem`)
-					const heap = this.spawnGroundItem('stone', dropAt.x, dropAt.y);
+					//A class with no wielded pile (R129) drops the unit as its own stack so picking it up restores the bag stack.
+					const heap = this.spawnGroundItem('stone', dropAt.x, dropAt.y, this.thrownMissileHeapPayload());
 					if (heap) {
 						heap.missileLevel = this.missileLevel;
 						heap.missileSet = this.ammoSetId;
@@ -803,87 +832,15 @@ export const turnLoopAimingMethods = {
 				this.empoweredZapBonus = 0;
 			}
 		} else {
-			//SpiritBow.damageRoll scales the base by distance (min(3, 1.2 * 1.125^(distance-1)))
-			//before armor; `MissileWeapon.accuracyFactor()` covers the bow too (`SpiritBow`
-			//inherits it: adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`). Point Blank is accuracy-only in Java: the `1 + 0.2*rank` damage
-			//bonus this branch used to add at close range never existed (one Java site: `adjacentAccFactor`).
 			//`SpiritBow.speedMultiplier()` while Nature's Power is up (tag `v3.3.8`): the bow
-			//gains `(8 + GROWING_POWER)/24` speed additively, stashed as this shot's turn-cost
-			//divisor for the shared `spendTurn` port below. Java's `SpiritArrow.accuracyFactor()`
-			//returns +Infinity when `SpiritBow.sniperSpecial` is active with DAMAGE augmentation
-			//(`SpiritBow.java`, tag `v3.3.8`). That state belongs to Java's larger `SnipersMark`
-			//system: `Hero.java` schedules a mark after a non-self MissileWeapon attack, and
-			//`SnipersMark.java` exposes the marked target as an action that selects the bow's
-			//NONE snapshot, SPEED volley, or DAMAGE sniper shot. This port has none of that
-			//mark/action/augment state, so its R051 gap is the full follow-up system, not only
-			//this one accuracy clause; ordinary spirit-bow shots keep the normal factor.
-			if (this.naturesPowerTurns > 0) {
-				this.pendingBowNpDivisor = 1 + (8 + this.talentRank('growing_power')) / 24;
-			}
-			//`Hero.attackSkill()` applies PROJECTILE_MOMENTUM to every MissileWeapon while
-			//freerunning; `SpiritBow` inherits MissileWeapon's accuracy factor in Java.
-			const bowAccFactor = missileAdjacentAccFactor(
-				Roguelike.chebyshevDistance(this.hero, target) === 1,
-				true,
-				this.talentRank('point_blank'),
-			) * this.projectileMomentumAccFactor();
-			noteHeroTarget(this, target);
-			if (!rollHit(this.hero, target, false, false, bowAccFactor)) {
-				this.say(t('port.log.arrowmisses', { target: target.name }), 'negative');
-				//`GreatCrab.defenseSkill()`: the point-blank dodged bolt scores like a dodged swing.
-				if (crabDodgesMelee(this.hero, target)) addQuestScore(this, 0, -50);
-			} else {
-				const distance = Roguelike.chebyshevDistance(this.hero, target);
-				const multiplier = Math.min(3, 1.2 * Math.pow(1.125, distance - 1));
-				//SpiritBow.min()/max(): RingOfSharpshooting's bonus is asymmetric here - +bonus on
-				//the low end, +2*bonus on the high end (MissileWeapon adds the same to both above).
-				const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
-				const base = Random.normalRange(special.damage[0] + sharpshooting, special.damage[1] + 2 * sharpshooting);
-				const dr = Random.normalRange(target.armor[0], target.armor[1]);
-				let preArmorDamage = Math.round(base * multiplier * (this.subclass() === 'sniper' ? 1.15 : 1));
-				//Java's `Char.attack()` applies AuraOfProtection before `defenseProc()` and `drRoll()`.
-				//The shared damage dispatch skips that step below because the bow resolves it here.
-				preArmorDamage = this.auraProtectedDamage(target, preArmorDamage);
-				//Java's `Char.attack()` calls `defender.defenseProc()` before subtracting `drRoll()`.
-				//Earthroot's armor pool therefore absorbs the scaled bow hit before target armor,
-				//rather than being skipped as it was on this direct-shot path.
-				if (target.earthrootArmorLevel !== undefined) {
-					const absorbed = absorbEarthrootArmor(target.earthrootArmorLevel, preArmorDamage,
-						this.earthrootBlocking(), this.level.index(target.x, target.y) !== target.earthrootArmorPos);
-					if (absorbed.level === null) {
-						delete target.earthrootArmorLevel;
-						delete target.earthrootArmorPos;
-					} else target.earthrootArmorLevel = absorbed.level;
-					preArmorDamage = absorbed.damage;
-				}
-				const damage = Math.max(0, preArmorDamage - dr);
-				//`Mob.defenseProc()` aggros the hit mob and stores the attacker's position even
-				//when the shooter is outside its sight radius. `Mimic.defenseProc()` reveals a
-				//disguised target on any landed hit; an adjacent bow shot must still count as a
-				//shot, never the special melee-bump counterattack.
-				if (Char.isMob(target) && !target.fleeing) {
-					target.lastSeen = { x: this.hero.x, y: this.hero.y };
-				}
-				if (target.kind === 'mimic' && target.mimicRevealed === false) this.revealMimic(target);
-				if (target.kind === 'crystalMimic' && !target.mimicRevealed) this.revealCrystalMimic(target);
-				//`applyCharacterDamage()` retains the `Char.damage()` boundary, including this
-				//port's first-positive-hit MirrorImage fade and target-specific damage behavior.
-				//`Hero.shoot()` passes its SpiritBow through `Belongings.attackingWeapon()`;
-				//a landed arrow against DwarfKing therefore clears the no-weapon challenge.
-				if (weaponHitDisqualifiesDwarfKingChallenge(target.kind, 'shoot', this.weaponId,
-					this.equippedRing?.id === 'ring_force')) this.disqualifyBossChallenge(target);
-				this.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', magical: false, skipAura: true });
-				if (target.hp > 0) this.sprite(target).setColorAdd(1, 1, 1);
-				this.say(t('port.log.shoot', { target: target.name, damage }), 'positive');
-				if (this.talentRank('followup_strike') > 0) { this.followupTarget = target; this.followupDamage = this.talentRank('followup_strike') === 1 ? 2 : 3; }
-				//`Talent.SEER_SHOT` procs from bow shots the same way (`procSeerShot`).
-				this.procSeerShot(target.x, target.y);
-				if (target.hp <= 0) {
-					//SpiritBow kills are missile-weapon kills (`cause instanceof Weapon`): Lethal Haste
-					//fires after the dispatch's kill, like the melee/throw site (wands: not a Weapon).
-					this.lethalHasteOnKill();
-				}
-			}
+			//gains `(8 + GROWING_POWER)/24` speed additively, and an ordinary shot's delay carries the bow's own
+			//`Weapon.Augment.delayFactor` (SPEED 2/3, DAMAGE 5/3). Both are stashed as this shot's turn-cost
+			//divisor for the shared `spendTurn` port (the mark's special shot spends its own cost - see `spiritBow.ts`).
+			const bowSpeed = (this.naturesPowerTurns > 0 ? 1 + (8 + this.talentRank('growing_power')) / 24 : 1) / bowAugmentDelayFactor(this.bowAugment);
+			if (bowSpeed !== 1) this.pendingBowNpDivisor = bowSpeed;
+			//`MissileWeapon.accuracyFactor()` (adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`), the damage roll, the
+			//armor/Earthroot/aura order and the shared `Char.damage()` dispatch all live in `shootSpiritBow`.
+			this.shootSpiritBow(target, null);
 		}
 
 		//MeleeWeapon.useAbility()'s Duelist branch: shield = `1 + 2*points` (3/5), gated on a
@@ -893,10 +850,12 @@ export const turnLoopAimingMethods = {
 		//scene had a real T-key ability path; Java fires it on weapon-ability use
 		//specifically, so it now lives in `takeAbilityCharge` and this block is gone.)
 		//Thrown piles and spirit arrows fly their own item art; wand bolts keep the dot.
-		this.spawnProjectile(this.hero, target,
-			special.kind === 'throw' ? missileFlightArt(thrownSourceClass, thrownTippedSeed)
+		const flightArt = special.kind === 'throw' ? missileFlightArt(thrownSourceClass, thrownTippedSeed)
 			: special.kind === 'shoot' ? missileFlightArt('SpiritArrow')
-			: null);
+			: null;
+		//`MissileSprite.setup()`: a `Dart` (tipped ones are `Dart`s) thrown while a Crossbow is wielded flies at x3 speed.
+		const crossbowDart = special.kind === 'throw' && flightArt && (thrownSourceClass === 'Dart' || thrownSourceClass === 'TippedDart') && this.weaponMeleeKey() === 'crossbow';
+		this.spawnProjectile(this.hero, target, crossbowDart ? { ...flightArt, speedMultiplier: 3 } : flightArt);
 		return true;
 	},
 
@@ -937,7 +896,7 @@ export const turnLoopAimingMethods = {
 	 * `HeavyBoomerang.CircleBack`, whose visual starts at the landing cell even when
 	 * the missile was effect-spawned and no creature remains there. */
 	spawnBoltFromCell(this: DungeonScene, from: { x: number; y: number }, to: { x: number; y: number }, tint: number,
-		onArrive?: () => void, art?: MissileFlightArt | null, speed = 300, fadeIn = false): void {
+		onArrive?: () => void, art?: MissileFlightArt | null, speed = art ? MISSILE_SPRITE_SPEED : 300, fadeIn = false): void {
 		const sprite = new TintedSprite(art ? this.itemsSheet.get(art.frame) : this.dotTexture);
 		if (!art) sprite.tint = tint;
 		this.creatureLayer.addChild(sprite);
@@ -1253,6 +1212,7 @@ export const turnLoopAimingMethods = {
 		this.aimOverlay?.clear();
 		this.travelOverlay?.clear();
 		if (this.map) this.map.cursor = 'pointer';
+		this.settleBorrowedMissile(); //a cancelled throw gives the lent stack back (R129)
 	},
 
 	/** Resolves an aim: confirms the controller, and on a legal cell runs the caller's effect. */
@@ -1647,7 +1607,11 @@ export const turnLoopAimingMethods = {
 			},
 			tickWeaponAbility: () => this.tickWeaponAbility(turnCost),
 			//`naturesPowerTracker`'s own eight-turn flavour countdown, on the actor clock.
-			tickNaturesPowerTracker: () => { if (this.naturesPowerTurns > 0) this.naturesPowerTurns = Math.max(0, this.naturesPowerTurns - turnCost); },
+			tickNaturesPowerTracker: () => {
+				if (this.naturesPowerTurns > 0) this.naturesPowerTurns = Math.max(0, this.naturesPowerTurns - turnCost);
+				//`SnipersMark` is a `FlavourBuff`: its duration runs on the same hero-owned actor clock.
+				this.tickSniperMarkTurn(turnCost);
+			},
 			//Preparation.act(): the invisibility counter lives in the hero-turn pipeline next to
 			//the other per-turn buff state, and reads the turn cost this action actually spent.
 			updatePreparation: () => this.trackPreparation(turnCost),
@@ -1655,6 +1619,8 @@ export const turnLoopAimingMethods = {
 				//`Fire.evolve()` is a level actor tick. Multi-turn actions age and spread
 				//the Java fire field once for every turn they consume.
 				for (let tick = 0; tick < cost; tick++) this.spreadFire();
+				//`VaultFlameTraps.act()` is a level actor too (R058e).
+				if (this.vaultFlame) this.tickVaultFlameTraps(cost);
 			},
 			applyBuffDamage: (cost = 1) => {
 				//Buff actors are scheduled on the same actor clock as the hero. A multi-turn
@@ -2016,6 +1982,7 @@ export const turnLoopAimingMethods = {
 				const wasMagicalSleep = this.hero.buffs['magicalSleep'] !== undefined;
 				const hadHeroDisguise = this.hero.buffs['heroDisguise'] !== undefined;
 				const tickedDamage = tickBuffs(this.hero, this.depth);
+				this.tickStasisExpiry();
 				//`Bleeding.act()`'s own splash (`actors/buffs/Bleeding.java`, tag `v3.3.8`): the
 				//hero's tick draws it too - `tickBuffs` leaves the tick's `round(level)` on
 				//`bleedTick`, and the seam reads and clears it (no-op when nothing bled).
@@ -2043,7 +2010,7 @@ export const turnLoopAimingMethods = {
 					//"too healthy" path and is not put to sleep.
 					if (!this.hero.magicImmune) {
 						this.hero.buffs['magicalSleep'] = 1;
-						if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = Math.max(this.hero.buffs['paralysis'] ?? 0, BUFF_DURATION.paralysis);
+						if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = Math.max(this.hero.buffs['paralysis'] ?? 0, MAGICAL_SLEEP_HOLD_TURNS);
 					}
 				}
 				if (hadAdrenaline !== (this.hero.buffs['adrenalineSurge'] !== undefined)) this.syncHeroFromStats();
@@ -2090,7 +2057,7 @@ export const turnLoopAimingMethods = {
 					if (this.hero.hp >= this.hero.maxHp) {
 						delete this.hero.buffs['magicalSleep'];
 						delete this.hero.buffs['paralysis'];
-					} else if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = BUFF_DURATION.paralysis;
+					} else if (!buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = MAGICAL_SLEEP_HOLD_TURNS;
 				}
 				//Ooze.act(): depth-scaled direct damage (`1+depth/5` past depth 5, 1 at
 				//depth 5, a coin-flip 1 in the Sewers), in RESISTS like Burning/Poison, with
@@ -2098,8 +2065,7 @@ export const turnLoopAimingMethods = {
 				if (this.hero.buffs['ooze'] !== undefined) {
 					//`Ooze.act()` sets its acted bit before rolling damage (`Ooze.java`, tag `v3.3.8`).
 					this.hero.buffs['oozeActed'] = 1;
-					const rawOoze = this.depth > 5 ? 1 + Math.floor(this.depth / 5)
-						: this.depth === 5 ? 1 : Random.chance(0.5) ? 1 : 0;
+					const rawOoze = oozeTickDamage(this.depth, () => Random.int(2) === 0);
 					const oozeDot = Math.floor(rawOoze * ringElementsMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()));
 					if (oozeDot > 0) {
 						const died = this.applyCharacterDamage(this.hero, oozeDot, { pierceArmor: true, cause: 'poison', magical: false });
@@ -2199,6 +2165,7 @@ export const turnLoopAimingMethods = {
 	/** Hunger.act(): +10 per turn, warnings/1-damage on crossing STARVING, then continuous partialDamage accrual */
 	hungerStep(this: DungeonScene): void {
 		if (this.hero.buffs['challengeArena'] !== undefined) return; //`Hunger.act()` pauses inside a `ChallengeArena`
+		if (this.inVault()) return; //`Hunger.act()` (tag v3.3.8): `Dungeon.level instanceof VaultLevel` spends the tick doing nothing
 		const wellFed = this.hero.buffs['wellFed'];
 		if (wellFed !== undefined) {
 			if (wellFedTicksThisTurn(this) < 1) return; //`SaltCube` stretches `WellFed`'s tick
@@ -2239,7 +2206,8 @@ export const turnLoopAimingMethods = {
 
 	/** `Regeneration.regenOn()` - see `simulation/regeneration.ts`. */
 	regenOn(this: DungeonScene): boolean {
-		return regenOn(this.regeneration.lockLeft);
+		//`Regeneration.regenOn()`: `Dungeon.level instanceof VaultLevel` -> false, after the `LockedFloor` check.
+		return regenOn(this.regeneration.lockLeft) && !this.inVault();
 	},
 
 	/** A boss's `damage()` override buying lock time back (`LockedFloor.addTime`), called right

@@ -1,3 +1,4 @@
+import { branchAt } from '../../branches';
 import { maybeSpawnEbonyMimic } from './ebonyMimic';
 import type { DungeonScene } from '../dungeonScene';
 import { Actors, Random, Roguelike, TintedSprite } from 'mwg';
@@ -290,7 +291,7 @@ export const npcShopBlacksmithMethods = {
 		//returns to the pile here too rather than flying home onto a map it was not thrown on.
 		this.cancelBoomerangReturn();
 		this.captureActiveFloor();
-		this.miningBranchActive = true;
+		this.branch = branchAt(this.depth);
 		this.activeFloorDepth = null;
 		this.enterLevel();
 	},
@@ -299,12 +300,14 @@ export const npcShopBlacksmithMethods = {
 		if (!this.miningBranchActive) return;
 		this.cancelBoomerangReturn();
 		this.captureActiveFloor();
-		this.miningBranchActive = false;
+		this.branch = null;
 		this.activeFloorDepth = null;
 		this.enterLevel();
 	},
 
 	populate(this: DungeonScene): void {
+		//`VaultLevel.createMobs()` is empty and `createMob()` returns null: the vault's only actors are the rooms' own.
+		if (this.inVault()) return;
 		if (this.miningBranchActive) {
 			//`MiningLevel.createMob()`: GNOLL mines hold gnoll guards, CRYSTAL mines crystal wisps.
 			if (!this.populateMiningBranch()) this.say(t('port.log.mineabandonedquiet'), 'warning');
@@ -399,6 +402,8 @@ export const npcShopBlacksmithMethods = {
 				let index = Random.int(0, this.level.rooms.length);
 				if (this.level.rooms.length > 1 && index === entranceRoomIdx) index = (index + 1) % this.level.rooms.length;
 				const room = this.level.rooms[index];
+				//`AmbitiousImpRoom.canPlaceCharacter()` is false: no random mob in the Imp's shrine.
+				if ((room as { label?: string }).label === 'special:ambitiousImp') continue;
 				const at = { x: Random.range(room.left, room.right), y: Random.range(room.top, room.bottom) };
 				//Java's Char.canEnterCell() treats a chasm as solid for mobs. The coarse MWG
 				//terrain map intentionally exposes chasms as passable so the hero can fall through,
@@ -454,7 +459,13 @@ export const npcShopBlacksmithMethods = {
 	 *  on a generic floor */
 	randomSpawnRoom(this: DungeonScene): Roguelike.Rect {
 		const first = this.portedFloorActive ? 0 : 1;
-		return this.level.rooms[Random.int(first, this.level.rooms.length)] ?? this.level.rooms[0];
+		//`AmbitiousImpRoom.canPlaceCharacter()`/`canPlaceItem()` are false: the Imp's shrine takes no random
+		//mob or item. Java filters rooms before picking; re-drawing a refused pick is the same distribution.
+		for (let attempt = 0; attempt < 20; attempt++) {
+			const room = this.level.rooms[Random.int(first, this.level.rooms.length)] ?? this.level.rooms[0];
+			if ((room as { label?: string }).label !== 'special:ambitiousImp') return room;
+		}
+		return this.level.rooms[first] ?? this.level.rooms[0];
 	},
 
 	maybeSpawnGhost(this: DungeonScene): void {
@@ -525,28 +536,9 @@ export const npcShopBlacksmithMethods = {
 		this.blacksmithSpawned = true;
 	},
 
-	/**
-	 * Imp.Quest spawn: `depth > 16 && Random.Int(20-depth)==0` (depths 17-19), once per
-	 * run. Java fixes depth 17 to Monks and 19 to Golems, then flips a coin on depth 18
-	 * (`Imp.java`, tag `v3.3.8`). The port makes that same choice after its spawn gate;
-	 * Java inserts the room before this roll and generates the ring reward here, whereas
-	 * this fallback chooses a cell now and creates the reward on turn-in, so full RNG order
-	 * remains simplified.
-	 */
-	maybeSpawnImp(this: DungeonScene): void {
-		const quest = scenarioQuest('imp');
-		if (this.impSpawned || !quest.depths.includes(this.depth)) return;
-		if (Random.int(0, quest.rollBase - this.depth) !== 0) return;
-		const wantsMonkTokens = this.depth === 17 || (this.depth === 18 && Random.int(2) === 0);
-
-		const at = this.standableCellIn(this.randomSpawnRoom());
-		if (!at) return;
-		this.spawnMonster('imp', at);
-		this.impSpawned = true;
-		this.impNeed = wantsMonkTokens ? 5 : 4;
-		//Java generates and stores `Quest.reward` during `Imp.Quest.spawn()` (Imp.java, tag `v3.3.8`).
-		this.impReward = impQuestReward();
-	},
+	//`Imp.Quest.spawn()` is a level-generation hook now (`spdLevelGen/imp.ts`, ROADMAP R058b): the AmbitiousImpRoom
+	//carries the Imp, and `adoptPortedFeatures` takes `alternative`/`reward` from the floor that rolled the quest.
+	//The old scene-level `maybeSpawnImp()` fallback placement is retired.
 
 	/**
 	 * `HallsLevel.initRooms()`'s `rooms.add(new DemonSpawnerRoom())` - unconditional, unlike the
@@ -599,6 +591,8 @@ export const npcShopBlacksmithMethods = {
 	},
 
 	interactWithNPC(this: DungeonScene, npc: Creature): void {
+		//`VaultSentry.interact()`/`VaultLaser.interact()` return true and do nothing.
+		if (npc.npcKind === 'vaultSentry' || npc.npcKind === 'vaultLaser') return;
 		if (npc.npcKind === 'wandmaker') this.interactWithWandmaker();
 		else if (npc.npcKind === 'shopkeeper' || npc.npcKind === 'impShopkeeper') this.interactWithShopkeeper();
 		else if (npc.npcKind === 'blacksmith') this.interactWithBlacksmith();
@@ -797,7 +791,13 @@ export const npcShopBlacksmithMethods = {
 	 * not complete; a hero without the pickaxe hears `lost_pick`; the first entry asks
 	 * `quest_start_prompt` and marks the quest started, after which the ladder is free to use.
 	 */
-	tryEnterMiningBranch(this: DungeonScene): void {
+	tryEnterMiningBranch(this: DungeonScene, exit: Step): void {
+		//The City's BRANCH_EXIT (AmbitiousImpRoom, depths 16-19) leads to the vault, not the mine: `CityLevel
+		//.activateTransition()`'s Developer Message window (ROADMAP R058c, `vaultBranch.ts`).
+		if (branchAt(this.depth)?.kind === 'vault') {
+			this.promptVaultEntry(exit);
+			return;
+		}
 		const given = this.quests.status('blacksmith') !== 'available';
 		const completed = this.quests.status('blacksmith') === 'complete';
 		if (given && !completed && this.blacksmithQuestStarted) {
@@ -1117,6 +1117,7 @@ export const npcShopBlacksmithMethods = {
 			// `Armor.java:728-733`, tag `v3.3.8`). The port stores the armor glyph as `affix`.
 			this.spawnGroundItem('brokenSeal', this.hero.x, this.hero.y, {
 				id: 'brokenSeal', quantity: 1, identified: true,
+				...((discard as typeof discard & { sealLevel?: number }).sealLevel ? { level: (discard as typeof discard & { sealLevel?: number }).sealLevel } : {}),
 				...((discard as typeof discard & { affix?: string }).affix ? { affix: (discard as typeof discard & { affix?: string }).affix } : {}),
 			});
 		}
@@ -1659,7 +1660,7 @@ export const npcShopBlacksmithMethods = {
 		if (isItemBlocked(kind)) return null;
 		//`Level.drop()`: an item dropped on a chasm cell falls to the floor below instead of resting here
 		//(a mob killed over a chasm, a thrown item that lands in one) - see `fallenItems.ts`.
-		if (this.isChasmCell(x, y) && !this.miningBranchActive && this.depth < 26) {
+		if (this.isChasmCell(x, y) && !this.inBranch && this.depth < 26) {
 			this.dropToChasm(kind, item, chest);
 			return null;
 		}
@@ -2037,6 +2038,7 @@ export const npcShopBlacksmithMethods = {
 			get armorGlyph() { return scene.armorGlyph; },
 			set armorGlyph(glyph: string | null) { scene.armorGlyph = glyph; },
 			equippedRing: scene.equippedRing,
+			equippedRing2: scene.equippedRing2,
 			markRingTypesKnown: (ids) => markRingTypesKnown(scene, ids),
 			markPotionKindsKnown: (ids) => markPotionKindsKnown(scene, ids),
 			markMindFormItemDiscovered: (item) => markMindFormItemDiscovered(scene, item),

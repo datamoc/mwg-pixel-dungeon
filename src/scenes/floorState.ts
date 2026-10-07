@@ -55,6 +55,8 @@ export interface FloorState {
 	sacrificialFireCell?: number;
 	sacrificialFirePrize?: GroundItem['item'];
 	portedFeatures?: { cells: [number, string][] };
+	/** `VaultFlameTraps` cooldowns and volumes (R058e), vault floor only. */
+	vaultFlame?: import('./dungeon/vaultActors').VaultFlameState;
 	groundItems: { seen?: boolean; kind: GroundItemKind; x: number; y: number; item?: GroundItem['item']; chest?: GroundItem['chest']; forSale?: boolean; missileLevel?: number; missileSet?: string; tippedSeed?: string; autoExplored?: boolean; tomb?: boolean; haunted?: boolean; hidden?: boolean }[];
 	fallingRocks?: { cells: { x: number; y: number }[]; turns: number }[];
 	cavesBossEnergyCells?: number[];
@@ -191,6 +193,8 @@ export interface SavedCreature {
 	/** Plain-`Barrier` spell-share pool on an ally (see `Creature.barrier`). */
 	barrier?: number;
 	barrierPartial?: number;
+	/** The Cleric `Stasis` ally (`StasisBuff.stasisAlly`): saved with the floor the hero is on but not part of its level - restore re-stores it, or drops it when the hero's `StasisBuff` is gone. */
+	inStasis?: boolean;
 	prismaticFade?: number;
 	sheepTurns?: number;
 	wardTier?: number;
@@ -238,6 +242,8 @@ export interface SavedCreature {
 	newbornTarget?: { x: number; y: number } | null;
 	armoredRageTicks?: number;
 	stuckAmmo?: number;
+	/** `VaultSentry`/`VaultLaser`/`VaultMob` state, see `vaultActors.ts`. */
+	vault?: import('./dungeon/vaultActors').VaultActorState;
 	/** `DivineIntervention.DivineShield` pool (see `Creature.divineShield`). */
 	divineShield?: number;
 	ratmogrifiedTurns?: number;

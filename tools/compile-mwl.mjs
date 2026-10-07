@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileAndEmitSources, compileSources, contentCatalog, validateCatalog } from 'mwg/mwl';
+import { compileAndEmitSources, compileSources, contentCatalog, emitTableTypes, validateCatalog } from 'mwg/mwl';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contentRoot = path.join(root, 'src', 'content');
@@ -58,11 +58,24 @@ const TABLE_REFERENCES = [
   { table: 'monsterLoot', column: 'kind', references: { table: 'groundItemNameKeys', column: 'groundKind' } },
   { table: 'itemGroundKindAliases', column: 'groundKind', references: { table: 'groundItemNameKeys', column: 'groundKind' } },
   { table: 'specialItemGroundKinds', column: 'groundKind', references: { table: 'groundItemNameKeys', column: 'groundKind' } },
+  /**
+   * Node-namespace references (mwg 0.25.0, `references: { node: 'monster' }`), replacing the per-table loops that
+   * `validateRosterReferences` / `validateBossReferences` / `validateActorReferences` /
+   * `validateConsumableAliasReferences` and the monster-id checks inside the generators below used to hand-check:
+   * every cell must name an authored `[monster]` (or `[item]`) id. The report carries table, row and value.
+   */
+  { table: 'monsterRosterByDepth', column: 'roster', references: { node: 'monster' } },
+  { table: 'bossTransitions', column: 'kind', references: { node: 'monster' } },
+  { table: 'actorBaseAliases', column: 'variant', references: { node: 'monster' } },
+  { table: 'actorBaseAliases', column: 'base', references: { node: 'monster' } },
+  { table: 'monsterStatusImmunities', column: 'monster', references: { node: 'monster' } },
+  { table: 'gooStateStats', column: 'monster', references: { node: 'monster' } },
+  { table: 'bruteRageDamage', column: 'monster', references: { node: 'monster' } },
+  { table: 'consumableClassAliases', column: 'item', references: { node: 'item' } },
+  // Closed sets: the fist subtypes `Char.isImmune()`'s mob half understands (an empty cell matches every instance and is skipped).
+  { table: 'monsterStatusImmunities', column: 'subtype', oneOf: ['burning', 'soiled', 'rotting', 'rusted', 'bright', 'dark'] },
+  { table: 'gooStateStats', column: 'state', oneOf: ['healthy', 'enraged'] },
 ];
-const catalogDiagnostics = validateCatalog(game, { slots: ITEM_SLOTS, hooks: [], tableReferences: TABLE_REFERENCES });
-if (catalogDiagnostics.length > 0) {
-	throw new Error(`MWL semantic errors:\n${catalogDiagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.message} (${diagnostic.location?.file}:${diagnostic.location?.line})`).join('\n')}`);
-}
 
 function allNodes(nodes) {
   return nodes.flatMap((node) => [node, ...allNodes(node.children ?? [])]);
@@ -87,7 +100,7 @@ for (const [id] of monsterIds) {
   const node = nodes.find((candidate) => candidate.tag === 'monster' && candidate.attributes?.id === id);
   if (!node?.attributes?.name) throw new Error(`MWL monster is missing its display-name key: ${id}`);
 }
-const itemIds = validateUniqueIds(nodes, 'item');
+validateUniqueIds(nodes, 'item');
 validateUniqueIds(nodes, 'trait');
 
 function effectSet(traitId, applyTo) {
@@ -105,39 +118,15 @@ function tableRows(id) {
   return table.rows;
 }
 
-function validateRosterReferences() {
-	const rows = tableRows('monsterRosterByDepth');
-	const depths = new Set(rows.map((row) => Number(row.depth)));
+/** Every Java depth 1..26 must carry a roster row; the roster's monster ids are checked by the `TABLE_REFERENCES` node references. */
+function validateRosterDepths() {
+	const depths = new Set(tableRows('monsterRosterByDepth').map((row) => Number(row.depth)));
 	for (let depth = 1; depth <= 26; depth++) {
 		if (!depths.has(depth)) throw new Error(`MWL monsterRosterByDepth is missing Java depth ${depth}`);
 	}
-	for (const row of rows) {
-		for (const id of row.roster ?? []) {
-			if (!monsterIds.has(String(id))) throw new Error(`MWL roster monsterRosterByDepth references unknown monster: ${id}`);
-		}
-	}
 }
 
-function validateBossReferences() {
-  for (const row of tableRows('bossTransitions')) {
-    if (!monsterIds.has(String(row.kind))) throw new Error(`MWL boss transition references unknown monster: ${row.kind}`);
-  }
-}
-
-function validateActorReferences() {
-  for (const row of tableRows('actorBaseAliases')) {
-    if (!monsterIds.has(String(row.variant)) || !monsterIds.has(String(row.base))) {
-      throw new Error(`MWL actor alias references unknown monster: ${row.variant}|${row.base}`);
-    }
-  }
-}
-
-function validateHookReferences() {
-  const hooks = new Set(effectSet('hookManifest', 'ai_profiles').split(',').filter(Boolean));
-  for (const row of tableRows('monsterAiProfiles')) {
-    if (!hooks.has(String(row.profile))) throw new Error(`MWL AI profile references undeclared hook: ${row.profile}`);
-  }
-}
+/** `bossTransitions.kind`, `actorBaseAliases.variant|base`, `monsterAiProfiles.profile` and the monster/item columns of the tables below are `TABLE_REFERENCES` declarations now. */
 
 /**
  * `monsterLoot.kind`, `itemGroundKindAliases.groundKind` and `specialItemGroundKinds.groundKind`
@@ -150,21 +139,13 @@ function validateHookReferences() {
 
 /**
  * `consumableClassAliases`'s `item` column names a `[item]` id read by `src/mwlContent.ts`'s
- * `MWL_CONSUMABLE_CLASS_ALIASES` (and, since 2026-09-14, `journalContent.ts`'s scroll catalogue -
+ * `MWL_CONSUMABLE_CLASS_ALIASES` (checked by the `consumableClassAliases.item` node reference in `TABLE_REFERENCES` since 2026-10-06; and, since 2026-09-14, `journalContent.ts`'s scroll catalogue -
  * the bug that motivated this check: a stale hand-typed list once silently diverged from this very
  * table). Nothing previously verified that every aliased `item` actually exists as an authored
  * `[item]` id; a typo or a renamed/removed item here would compile clean and only surface as a
  * `null`/wrong lookup at runtime, the same missing-reference shape `validateLootKindReferences`
  * above closes for loot kinds.
  */
-function validateConsumableAliasReferences() {
-  for (const row of tableRows('consumableClassAliases')) {
-    if (!itemIds.has(String(row.item))) {
-      throw new Error(`MWL consumableClassAliases row for ${row.sourceClass} references unknown item: ${row.item}`);
-    }
-  }
-}
-
 /**
  * The room-rule tables are MWG typed MWL tables now, so their row shape and cell types are
  * validated by the framework at compile time. What remains game-side is the one cross-table
@@ -196,11 +177,19 @@ function validateRoomRuleTables() {
   }
 }
 
-validateRosterReferences();
-validateBossReferences();
-validateActorReferences();
-validateHookReferences();
-validateConsumableAliasReferences();
+const catalogDiagnostics = validateCatalog(game, {
+	slots: ITEM_SLOTS,
+	hooks: [],
+	tableReferences: [
+		...TABLE_REFERENCES,
+		// The AI profiles a monster row may name are the ones `hookManifest` declares (an authored comma list, read here rather than written twice).
+		{ table: 'monsterAiProfiles', column: 'profile', oneOf: effectSet('hookManifest', 'ai_profiles').split(',').filter(Boolean) },
+	],
+});
+if (catalogDiagnostics.length > 0) {
+	throw new Error(`MWL semantic errors:\n${catalogDiagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.message} (${diagnostic.location?.file}:${diagnostic.location?.line})`).join('\n')}`);
+}
+validateRosterDepths();
 validateRoomRuleTables();
 
 const missingAssets = game.assets.filter((asset) => !fs.existsSync(path.join(root, 'src', asset)));
@@ -228,13 +217,10 @@ const statusImmunities = Object.fromEntries(['fire', 'magic', 'chill'].map((sour
 // instance). Monster ids must exist, subtypes must be real fist types, and immunity ids must be
 // real buffs - a typo'd kind would otherwise compile clean and only surface as a live immunity
 // that never fires (or fires on the wrong mob).
-const MONSTER_IMMUNITY_SUBTYPES = ['', 'burning', 'soiled', 'rotting', 'rusted', 'bright', 'dark'];
 const monsterImmunitiesSeen = new Set();
 const monsterImmunities = tableRows('monsterStatusImmunities').map((row) => {
   const monster = String(row.monster);
-  if (!monsterIds.has(monster)) throw new Error(`MWL monsterStatusImmunities references unknown monster: ${monster}`);
   const subtype = String(row.subtype ?? '');
-  if (!MONSTER_IMMUNITY_SUBTYPES.includes(subtype)) throw new Error(`MWL monsterStatusImmunities has unknown subtype: ${subtype}`);
   if (monsterImmunitiesSeen.has(`${monster}:${subtype}`)) throw new Error(`MWL monsterStatusImmunities has a duplicate row: ${monster}:${subtype}`);
   monsterImmunitiesSeen.add(`${monster}:${subtype}`);
   const immunities = Array.isArray(row.immunities) ? row.immunities.map(String) : [];
@@ -251,8 +237,6 @@ const gooStateStats = {};
 for (const row of tableRows('gooStateStats')) {
   const monster = String(row.monster);
   const state = String(row.state);
-  if (!monsterIds.has(monster)) throw new Error(`MWL gooStateStats references unknown monster: ${monster}`);
-  if (!['healthy', 'enraged'].includes(state)) throw new Error(`MWL gooStateStats has unknown state: ${state}`);
   if (gooStateStats[state] !== undefined) throw new Error(`MWL gooStateStats has a duplicate row: ${state}`);
   gooStateStats[state] = {
     accuracy: Number(row.accuracy),
@@ -275,7 +259,6 @@ for (const [key, attribute] of [['accuracy', 'accuracy'], ['evasion', 'evasion']
 const bruteRageDamage = {};
 for (const row of tableRows('bruteRageDamage')) {
   const monster = String(row.monster);
-  if (!monsterIds.has(monster)) throw new Error(`MWL bruteRageDamage references unknown monster: ${monster}`);
   if (bruteRageDamage[monster] !== undefined) throw new Error(`MWL bruteRageDamage has a duplicate row: ${monster}`);
   bruteRageDamage[monster] = [Number(row.damage_min), Number(row.damage_max)];
 }
@@ -299,6 +282,10 @@ const artifacts = compileAndEmitSources(sources, {}, {
     'mwlBuffDurations.ts': `// Generated by tools/compile-mwl.mjs from src/content/buff-rules.mwl.\nexport const BUFF_DURATION_DATA = ${JSON.stringify(buffDurationData, null, 2)} as const;\nexport const NEGATIVE_BUFF_DATA = ${JSON.stringify(negativeBuffData, null, 2)} as const;\n`,
     'mwlStatusImmunities.ts': `// Generated by tools/compile-mwl.mjs from src/content/resistance-rules.mwl.\nexport const STATUS_IMMUNITIES = ${JSON.stringify(statusImmunities, null, 2)} as const;\n`,
     'mwlMonsterImmunities.ts': `// Generated by tools/compile-mwl.mjs from src/content/resistance-rules.mwl.\nexport const MONSTER_IMMUNITY_DATA = ${JSON.stringify(monsterImmunities, null, 2)} as const;\n`,
+    // One row interface and one `typedRows` accessor per authored table (mwg 0.25.0 `emitTableTypes`). The emitted
+    // import names the package, but this project reaches mwg through the `mwg` alias, so retarget it: a second
+    // specifier would pull a second copy of the module into the bundle.
+    'mwlTableTypes.ts': emitTableTypes(catalog.tables, { header: 'Generated by tools/compile-mwl.mjs from the MWL tables - do not edit by hand.' }).replaceAll("'@datamoc/mw_games/mwl'", "'mwg/mwl'"),
     'mwlMonsterStateStats.ts': `// Generated by tools/compile-mwl.mjs from src/content/actor-rules.mwl.\nexport const GOO_STATE_STATS = ${JSON.stringify(gooStateStats, null, 2)} as const;\nexport const BRUTE_RAGE_DAMAGE = ${JSON.stringify(bruteRageDamage, null, 2)} as const;\n`,
   },
 });
@@ -311,6 +298,7 @@ const ARTIFACT_PATHS = {
   'mwlStatusImmunities.ts': ['src', 'simulation', 'mwlStatusImmunities.ts'],
   'mwlMonsterImmunities.ts': ['src', 'simulation', 'mwlMonsterImmunities.ts'],
   'mwlMonsterStateStats.ts': ['src', 'simulation', 'mwlMonsterStateStats.ts'],
+  'mwlTableTypes.ts': ['src', 'generated', 'mwlTableTypes.ts'],
 };
 fs.mkdirSync(generatedRoot, { recursive: true });
 for (const artifact of artifacts) {

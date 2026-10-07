@@ -53,7 +53,15 @@ export function wandTypesIdentifiedFor(scene: object): Set<string> {
 	return known;
 }
 
-function worn(scene: DungeonScene, kind: PassiveIdKind): WornGear | undefined {
+/** Both worn rings (`Belongings.ring` and `misc`) as passive-ID subjects: each ring keeps its own `levelsToID`, keyed by instance id. */
+function wornRingGears(scene: DungeonScene): WornGear[] {
+	return scene.wornRings().filter((ring) => ring.instanceId).map((ring) => ({
+		kind: 'ring' as const, instanceId: ring.instanceId!, identified: ring.identified !== false,
+		name: scene.itemDisplayName(ring.id, ring.identified !== false, ring.instanceId),
+	}));
+}
+
+function worn(scene: DungeonScene, kind: PassiveIdKind, instanceId?: string): WornGear | undefined {
 	if (kind === 'weapon') {
 		return scene.weaponInstanceId ? { kind, instanceId: scene.weaponInstanceId, identified: scene.weaponIdentified, name: scene.itemDisplayName(scene.weaponId, scene.weaponIdentified, scene.weaponInstanceId) } : undefined;
 	}
@@ -66,8 +74,8 @@ function worn(scene: DungeonScene, kind: PassiveIdKind): WornGear | undefined {
 		const identified = wandTypesIdentifiedFor(scene).has(type);
 		return { kind, instanceId: wandProgressKey(type), identified, name: scene.itemDisplayName('wand', identified, undefined) };
 	}
-	const ring = scene.equippedRing;
-	return ring?.instanceId ? { kind, instanceId: ring.instanceId, identified: ring.identified !== false, name: scene.itemDisplayName(ring.id, ring.identified !== false, ring.instanceId) } : undefined;
+	const rings = wornRingGears(scene);
+	return instanceId ? rings.find((ring) => ring.instanceId === instanceId) : rings.find((ring) => !ring.identified) ?? rings[0];
 }
 
 function speedFactor(scene: DungeonScene, kind: PassiveIdKind): number {
@@ -120,11 +128,14 @@ export function identifyWandType(scene: DungeonScene, wandType: string, announce
 }
 
 /** `identify()` for the worn piece, with the log line Java prints for passive identification (not for the Shard's or a scroll's). */
-export function identifyWorn(scene: DungeonScene, kind: PassiveIdKind, announce: boolean): void {
+export function identifyWorn(scene: DungeonScene, kind: PassiveIdKind, announce: boolean, instanceId?: string): void {
 	if (kind === 'weapon') scene.weaponIdentified = true;
 	else if (kind === 'armor') scene.armorIdentified = true;
 	else if (kind === 'wand') { if (scene.wandType) wandTypesIdentifiedFor(scene).add(scene.wandType); }
-	else if (scene.equippedRing) scene.equippedRing.identified = true;
+	else {
+		const ring = scene.wornRings().find((candidate) => instanceId ? candidate.instanceId === instanceId : candidate.identified === false) ?? scene.equippedRing;
+		if (ring) ring.identified = true;
+	}
 	if (announce) scene.say(t(kind === 'weapon' ? 'items.weapon.weapon.identify' : kind === 'armor' ? 'items.armor.armor.identify' : kind === 'wand' ? 'items.wands.wand.identify' : 'items.rings.ring.identify'), 'positive');
 	scene.procIdentifyTalents();
 	scene.syncHeroFromStats();
@@ -138,7 +149,7 @@ function reachedZero(scene: DungeonScene, gear: WornGear, progress: IdProgress):
 		markReady(progress);
 		return;
 	}
-	identifyWorn(scene, gear.kind, true);
+	identifyWorn(scene, gear.kind, true, gear.instanceId);
 }
 
 function progressOf(scene: DungeonScene, gear: WornGear): IdProgress {
@@ -224,9 +235,10 @@ export function passiveIdOnThrownUse(scene: DungeonScene, sourceClass: string): 
 
 /** `Hero.earnExp()` -> `onHeroGainExp(levelPercent)` for the worn gear, plus every thrown-missile class with a live counter. */
 export function passiveIdGainExperience(scene: DungeonScene, levelPercent: number): void {
-	for (const kind of ['weapon', 'armor', 'ring', 'wand'] as const) {
-		const gear = worn(scene, kind);
+	const gears = [worn(scene, 'weapon'), worn(scene, 'armor'), ...wornRingGears(scene), worn(scene, 'wand')];
+	for (const gear of gears) {
 		if (!gear || gear.identified) continue;
+		const kind = gear.kind;
 		const progress = progressOf(scene, gear);
 		if (isReady(progress) && kind !== 'ring') continue;
 		if (gainExperience(kind, progress, levelPercent, speedFactor(scene, kind))) reachedZero(scene, gear, progress);
@@ -241,8 +253,8 @@ export function passiveIdGainExperience(scene: DungeonScene, levelPercent: numbe
 }
 
 /** `ShardOfOblivion`'s Identify (and a Scroll of Identify under it): the item is ready, or it is not yet. Returns whether it identified. */
-export function identifyWithShard(scene: DungeonScene, kind: PassiveIdKind): boolean {
-	const gear = worn(scene, kind);
+export function identifyWithShard(scene: DungeonScene, kind: PassiveIdKind, instanceId?: string): boolean {
+	const gear = worn(scene, kind, instanceId);
 	if (!gear || gear.identified) return false;
 	//Java's `identifySelector` grants the equipped+talent-2 shortcut to weapon, armor and ring only - a wand is ready exactly when its
 	//counter ran out (`((Wand) item).readyToIdentify()`, `ShardOfOblivion.java`, tag `v3.3.8`).
@@ -252,7 +264,7 @@ export function identifyWithShard(scene: DungeonScene, kind: PassiveIdKind): boo
 		scene.say(t('items.trinkets.shardofoblivion.identify_not_yet'), 'warning');
 		return false;
 	}
-	identifyWorn(scene, kind, false);
+	identifyWorn(scene, kind, false, gear.instanceId);
 	scene.say(t('items.trinkets.shardofoblivion.identify'), 'positive');
 	return true;
 }
@@ -303,7 +315,7 @@ export function useShardOfOblivion(scene: DungeonScene): void {
 		.map((item) => item as typeof item & { level?: number });
 	if (scene.weaponInstanceId && !scene.weaponIdentified) entries.push({ id: scene.weaponId, instanceId: scene.weaponInstanceId, quantity: 1, identified: false, level: scene.weaponLevel, tier: scene.weaponTier });
 	if (scene.armorInstanceId && !scene.armorIdentified) entries.push({ id: scene.armorId, instanceId: scene.armorInstanceId, quantity: 1, identified: false, level: scene.armorLevel, tier: scene.armorTier });
-	if (scene.equippedRing && scene.equippedRing.identified === false && scene.equippedRing.instanceId) entries.push({ id: scene.equippedRing.id, instanceId: scene.equippedRing.instanceId, quantity: 1, identified: false });
+	for (const ring of scene.wornRings()) if (ring.identified === false && ring.instanceId) entries.push({ id: ring.id, instanceId: ring.instanceId, quantity: 1, identified: false });
 	const wandGear = worn(scene, 'wand');
 	if (wandGear && !wandGear.identified) entries.push({ id: 'wand', instanceId: wandGear.instanceId, quantity: 1, identified: false });
 	if (entries.length === 0) {
@@ -313,7 +325,7 @@ export function useShardOfOblivion(scene: DungeonScene): void {
 	scene.openItemPicker(t('items.trinkets.shardofoblivion.identify_prompt'), entries, (pick) => {
 		if (pick.instanceId && pick.instanceId === scene.weaponInstanceId && !scene.weaponIdentified) { identifyWithShard(scene, 'weapon'); return; }
 		if (pick.instanceId && pick.instanceId === scene.armorInstanceId && !scene.armorIdentified) { identifyWithShard(scene, 'armor'); return; }
-		if (pick.instanceId && pick.instanceId === scene.equippedRing?.instanceId && scene.equippedRing.identified === false) { identifyWithShard(scene, 'ring'); return; }
+		if (pick.instanceId && scene.wornRings().some((ring) => ring.instanceId === pick.instanceId && ring.identified === false)) { identifyWithShard(scene, 'ring', pick.instanceId); return; }
 		//Thrown missiles get no talent shortcut, exactly like wands: Java's `identifySelector` only shortcuts an *equipped* weapon/armor/ring
 		//with its intuition talent at 2 (`ShardOfOblivion.java`, tag `v3.3.8`), and a missile stack is never equipped - readiness is the counter.
 		//The pick type carries no class, so the stack is re-read from the bag like the generic branch below.
@@ -371,11 +383,10 @@ export function useShardOfOblivion(scene: DungeonScene): void {
  */
 export function observeWornGear(scene: DungeonScene): void {
 	const disabled = passiveIdDisabled(scene);
-	for (const kind of ['weapon', 'armor', 'ring'] as const) {
-		const gear = worn(scene, kind);
+	for (const gear of [worn(scene, 'weapon'), worn(scene, 'armor'), ...wornRingGears(scene)]) {
 		if (!gear || gear.identified) continue;
 		if (disabled) markReady(progressOf(scene, gear));
-		else identifyWorn(scene, kind, false);
+		else identifyWorn(scene, gear.kind, false, gear.instanceId);
 	}
 	if (disabled) scene.say(t('items.trinkets.shardofoblivion.identify_ready_worn'), 'positive');
 }

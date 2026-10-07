@@ -275,6 +275,7 @@ export type GroundItemKind =
 	| 'bag'
 	| 'sandBag'
 	| 'torch'
+	| 'escapeCrystal'
 	| 'trinket'
 	| 'trinketCatalyst'
 	// Journal heaps (`items/journal/*.java`, tag `v3.3.8`): the Guidebook and the three
@@ -290,6 +291,7 @@ export const GROUND_ITEM_KINDS: readonly GroundItemKind[] = [
 	'darkGold', 'dwarfToken', 'amulet', 'ring', 'crystalKey', 'ironKey', 'goldenKey', 'wornKey', 'bomb',
 	'corpseDust', 'candle', 'embers', 'ankh', 'stylus', 'brokenSeal', 'honeypot', 'shatteredPot', 'alchemize', 'bag', 'sandBag', 'torch', 'trinket', 'trinketCatalyst',
 	'guidebook', 'guidepage', 'alchemypage', 'lorepage',
+	'corpseDust', 'candle', 'embers', 'ankh', 'stylus', 'brokenSeal', 'honeypot', 'shatteredPot', 'alchemize', 'bag', 'sandBag', 'torch', 'escapeCrystal', 'trinket', 'trinketCatalyst',
 ];
 
 /** `ItemSpriteSheet` frame metadata is authored in MWL; this adapter validates the closed

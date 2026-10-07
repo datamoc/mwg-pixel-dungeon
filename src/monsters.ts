@@ -2,8 +2,9 @@ import { SpriteSheet } from 'mwg';
 import type { Texture2D } from 'mwg/two-d/render';
 import type { GroundItemKind } from './dungeonConstants';
 import type { SpdSprites } from './images';
-import { readTableMap, tableKey } from 'mwg/mwl';
-import { MWL_MONSTERS, MWL_MONSTER_DEPTH_STATS, MWL_SCENARIO_CHAPTERS, MWL_TABLE_ROWS, MWL_TRAIT_NODES } from './mwlContent';
+import { tableKey } from 'mwg/mwl';
+import { MWL_MONSTERS, MWL_MONSTER_DEPTH_STATS, MWL_SCENARIO_CHAPTERS, MWL_CONTENT, MWL_TRAIT_NODES, cell, uniqueRows, typedTableMap } from './mwlContent';
+import { actorBaseAliasesRows, bossTransitionsRows, limitedDropDecayRows, monsterAiProfilesRows, monsterLootRows, monsterRosterByDepthRows, monsterSpriteFramesRows, monsterSpriteOverridesRows, yogFistSummonStatsRows } from './generated/mwlTableTypes';
 
 function mwlActorFlagSet(flag: string): Set<AnyMonsterId> {
 	const node = MWL_TRAIT_NODES.find((candidate) => candidate.attributes.id === 'actorFlags');
@@ -89,7 +90,10 @@ export type MonsterId =
 	| 'gnollGeomancer'
 	| 'crystalWisp'
 	| 'crystalGuardian'
-	| 'crystalSpire';
+	| 'crystalSpire'
+	| 'vaultSentry'
+	| 'vaultLaser'
+	| 'vaultRat';
 
 // Bestiary.swapMobAlts() variants. They deliberately remain distinct ids even when this
 // checkout has no separate texture sheet for the variant: their Java stats/loot identity and
@@ -171,9 +175,9 @@ export interface MonsterDef {
  * DeathGaze always lands as it does in Java).
  */
 const MONSTER_VISUALS: Record<AnyMonsterId, Pick<MonsterDef, 'frame' | 'idle'>> = Object.fromEntries(
-	MWL_TABLE_ROWS('monsterSpriteFrames', 'monster').map((row) => [String(row.monster), {
-		frame: [Number(row.frame_width), Number(row.frame_height)] as [number, number],
-		idle: Number(row.idle),
+	uniqueRows('monsterSpriteFrames', 'monster', monsterSpriteFramesRows(MWL_CONTENT)).map((row) => [cell('monsterSpriteFrames', 'monster', row.monster), {
+		frame: [cell('monsterSpriteFrames', 'frame_width', row.frame_width), cell('monsterSpriteFrames', 'frame_height', row.frame_height)] as [number, number],
+		idle: cell('monsterSpriteFrames', 'idle', row.idle),
 	}]),
 ) as Record<AnyMonsterId, Pick<MonsterDef, 'frame' | 'idle'>>;
 
@@ -212,7 +216,7 @@ export const MONSTERS: Record<AnyMonsterId, MonsterDef> = Object.fromEntries(
  * `spawnMonster`'s `BASE_KIND_ALIASES[kind] ?? kind` fallback).
  */
 export const BASE_KIND_ALIASES: Partial<Record<AnyMonsterId, MonsterId>> = Object.fromEntries(
-	MWL_TABLE_ROWS('actorBaseAliases', 'variant').map((row) => [String(row.variant), String(row.base) as MonsterId]),
+	uniqueRows('actorBaseAliases', 'variant', actorBaseAliasesRows(MWL_CONTENT)).map((row) => [cell('actorBaseAliases', 'variant', row.variant), cell('actorBaseAliases', 'base', row.base) as MonsterId]),
 ) as Partial<Record<AnyMonsterId, MonsterId>>;
 
 /** Quest-giver/shop/crafting NPCs (`Mob.java` subclasses with `alignment = ALLY` or an
@@ -297,7 +301,7 @@ export const NEVER_SLEEPS_KINDS = mwlActorFlagSet('never_sleeps');
 
 /** Monster special-turn profiles are authored in MWL; TypeScript only supplies hook bodies. */
 export const MWL_AI_PROFILES: Readonly<Record<string, string>> = Object.fromEntries(
-	MWL_TABLE_ROWS('monsterAiProfiles', 'monster').map((row) => [String(row.monster), String(row.profile)]),
+	uniqueRows('monsterAiProfiles', 'monster', monsterAiProfilesRows(MWL_CONTENT)).map((row) => [cell('monsterAiProfiles', 'monster', row.monster), cell('monsterAiProfiles', 'profile', row.profile)]),
 );
 
 /**
@@ -349,7 +353,7 @@ export const DEPTH_SCALED_STATS: Partial<Record<AnyMonsterId, (depth: number) =>
  * `BASE_KIND_ALIASES` entry of its own, so `baseKind` already equals `kind` for each of them.
  */
 export const SPRITE_KIND_OVERRIDE: Partial<Record<MonsterId, keyof SpdSprites>> = Object.fromEntries(
-	MWL_TABLE_ROWS('monsterSpriteOverrides', 'monster').map((row) => [String(row.monster), String(row.sprite)]),
+	uniqueRows('monsterSpriteOverrides', 'monster', monsterSpriteOverridesRows(MWL_CONTENT)).map((row) => [cell('monsterSpriteOverrides', 'monster', row.monster), cell('monsterSpriteOverrides', 'sprite', row.sprite)]),
 ) as Partial<Record<MonsterId, keyof SpdSprites>>;
 
 export interface YogFistSummonStats {
@@ -363,12 +367,12 @@ export interface YogFistSummonStats {
 /** `YogFist`'s live numbers as applied by the summon (`yogFistSummonStats` in `actor-rules.mwl`;
  * `monsters.mwl`'s `yogFist` row is only the pre-summon template). Keyed by fist type. */
 export const YOG_FIST_SUMMON_STATS: Readonly<Record<string, YogFistSummonStats>> = Object.fromEntries(
-	MWL_TABLE_ROWS('yogFistSummonStats', 'type').map((row) => [String(row.type), {
-		hp: Number(row.hp),
-		accuracy: Number(row.accuracy),
-		evasion: Number(row.evasion),
-		damage: [Number(row.damage_min), Number(row.damage_max)] as [number, number],
-		armor: [Number(row.armor_min), Number(row.armor_max)] as [number, number],
+	uniqueRows('yogFistSummonStats', 'type', yogFistSummonStatsRows(MWL_CONTENT)).map((row) => [cell('yogFistSummonStats', 'type', row.type), {
+		hp: cell('yogFistSummonStats', 'hp', row.hp),
+		accuracy: cell('yogFistSummonStats', 'accuracy', row.accuracy),
+		evasion: cell('yogFistSummonStats', 'evasion', row.evasion),
+		damage: [cell('yogFistSummonStats', 'damage_min', row.damage_min), cell('yogFistSummonStats', 'damage_max', row.damage_max)] as [number, number],
+		armor: [cell('yogFistSummonStats', 'armor_min', row.armor_min), cell('yogFistSummonStats', 'armor_max', row.armor_max)] as [number, number],
 	}]),
 );
 if (Object.values(YOG_FIST_SUMMON_STATS).some((stats) =>
@@ -379,10 +383,10 @@ if (Object.values(YOG_FIST_SUMMON_STATS).some((stats) =>
 /** Standard mob rotations are authored by depth in MWL. Java's `MobSpawner.standardMobRotation()`
  * (`v3.3.8`) explicitly shares each preceding floor's roster on boss depths, and defines depth 26;
  * require every supported depth here instead of silently inventing a regional fallback. */
-const rosterOf = (row: Readonly<Record<string, unknown>>): MonsterId[] =>
-	(Array.isArray(row.roster) ? row.roster.map((kind) => String(kind) as MonsterId) : []);
-const ROSTER_BY_DEPTH = readTableMap(MWL_TABLE_ROWS('monsterRosterByDepth', 'depth'), {
-	key: (row) => String(row.depth),
+const rosterOf = (row: { readonly roster?: readonly string[] }): MonsterId[] =>
+	(row.roster ?? []).map((kind) => kind as MonsterId);
+const ROSTER_BY_DEPTH = typedTableMap(uniqueRows('monsterRosterByDepth', 'depth', monsterRosterByDepthRows(MWL_CONTENT)), {
+	key: (row) => String(cell('monsterRosterByDepth', 'depth', row.depth)),
 	value: (row) => rosterOf(row),
 });
 
@@ -399,14 +403,14 @@ export { liveStats } from './simulation/combat';
 export const BOSSES: Record<number, { kind: MonsterId; victory: string; next: 'continue' | 'end' }> = (() => {
 	// `bossTransitions` is an MWG typed MWL table now; only the `next` column's closed set and the
 	// chapter cross-check remain game-side.
-	const bosses = Object.fromEntries(MWL_TABLE_ROWS('bossTransitions', 'depth').map((row) => {
-		const depth = Number(row.depth);
-		const kind = String(row.kind);
-		const next = String(row.next);
+	const bosses = Object.fromEntries(uniqueRows('bossTransitions', 'depth', bossTransitionsRows(MWL_CONTENT)).map((row) => {
+		const depth = cell('bossTransitions', 'depth', row.depth);
+		const kind = cell('bossTransitions', 'kind', row.kind);
+		const next = cell('bossTransitions', 'next', row.next);
 		if (!Number.isInteger(depth) || !kind || (next !== 'continue' && next !== 'end')) {
 			throw new Error(`MWL scenario rule has invalid boss transition ${kind}`);
 		}
-		return [depth, { kind: kind as MonsterId, victory: String(row.victory), next: next as 'continue' | 'end' }];
+		return [depth, { kind: kind as MonsterId, victory: cell('bossTransitions', 'victory', row.victory), next: next as 'continue' | 'end' }];
 	})) as Record<number, { kind: MonsterId; victory: string; next: 'continue' | 'end' }>;
 	for (const chapter of MWL_SCENARIO_CHAPTERS) {
 		const boss = bosses[chapter.bossDepth];
@@ -427,9 +431,9 @@ export const BOSSES: Record<number, { kind: MonsterId; victory: string; next: 'c
  * un-derived flat 0.125 - both fixed in the real table's own row comments) - deleted rather
  * than kept as a second, silently-diverging source of truth for the same 31 monsters.
  */
-const MWL_MOB_LOOT: Array<[string, { chance: number; kind: GroundItemKind }[]]> = MWL_TABLE_ROWS('monsterLoot', 'monster').map((row) => [
-	String(row.monster),
-	[{ chance: Number(row.chance), kind: String(row.kind) as GroundItemKind }],
+const MWL_MOB_LOOT: Array<[string, { chance: number; kind: GroundItemKind }[]]> = uniqueRows('monsterLoot', 'monster', monsterLootRows(MWL_CONTENT)).map((row) => [
+	cell('monsterLoot', 'monster', row.monster),
+	[{ chance: cell('monsterLoot', 'chance', row.chance), kind: cell('monsterLoot', 'kind', row.kind) as GroundItemKind }],
 ]);
 
 /** Runtime loot data is read from MWL; the legacy table above remains only as an audit fixture
@@ -450,11 +454,11 @@ export const MOB_LOOT: Record<string, { chance: number; kind: GroundItemKind }[]
  * literal, which hand-duplicated these same ten formulas and had no remaining reader anywhere -
  * this comment now carries forward the Java citations it used to hold.
  */
-const MWL_LIMITED_DROP_DECAY = Object.fromEntries(MWL_TABLE_ROWS('limitedDropDecay', 'monster').map((row) => {
-	const value = Number(row.value);
-	const mode = String(row.mode);
+const MWL_LIMITED_DROP_DECAY = Object.fromEntries(uniqueRows('limitedDropDecay', 'monster', limitedDropDecayRows(MWL_CONTENT)).map((row) => {
+	const value = cell('limitedDropDecay', 'value', row.value);
+	const mode = cell('limitedDropDecay', 'mode', row.mode);
 	const decay = mode === 'linear' ? (n: number) => (value - n) / value : (n: number) => Math.pow(1 / value, n);
-	return [String(row.monster), decay];
+	return [cell('limitedDropDecay', 'monster', row.monster), decay];
 }));
 
 /** The Java-specific decay formulas stay executable hooks; their authored parameters come from

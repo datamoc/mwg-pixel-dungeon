@@ -4,7 +4,7 @@ import { baseCreature, type Creature } from '../combat';
 import { TILE } from '../dungeonConstants';
 import { SPRITE_ANIMATIONS } from '../generated/spriteAnimations';
 import { MOB_KEYS, t } from '../i18n/index';
-import { SPRITE_KIND_OVERRIDE, type AnyMonsterId } from '../monsters';
+import { BASE_KIND_ALIASES, MONSTERS, SPRITE_KIND_OVERRIDE, type AnyMonsterId, type MonsterId } from '../monsters';
 import { runState } from '../runState';
 import { placeCharacterArt } from '../ui/characterPlacement';
 import type { monsterSpawnProfile } from '../actors/monsterSpawn';
@@ -67,7 +67,8 @@ export function buildMonsterSprite(kind: AnyMonsterId, at: Step, profile: Monste
 	//pose - the revealed frame is restored by `syncMimicVisual`. The crystal
 	//mimic is `MimicSprite.Crystal` (`texOffset()` 32), so its hidden/revealed
 	//frames are 32/35 and its clips are the `crystalmimic` key.
-	const sprite = new AnimatedSprite(kind === 'ward' ? wardTexture(texture, 1) : frame(kind === 'mimic' ? 0 : kind === 'crystalMimic' ? 32 : def.idle));
+	//`WardSprite.linkVisuals(Char)`: a ward uses its tier, any other char (the vault sentries) "defaults to 5".
+	const sprite = new AnimatedSprite(kind === 'ward' ? wardTexture(texture, 1) : kind === 'vaultSentry' || kind === 'vaultLaser' ? wardTexture(texture, 5) : frame(kind === 'mimic' ? 0 : kind === 'crystalMimic' ? 32 : def.idle));
 	placeCharacterArt(sprite);
 	// Java's base variants use MWG's player. Shaman/elemental/fist variants and
 	// DM300 supercharge effects still follow the port's reduced gameplay roster.
@@ -112,6 +113,24 @@ export function buildMonsterSprite(kind: AnyMonsterId, at: Step, profile: Monste
 	return sprite;
 }
 
+/**
+ * `WndInfoMob.MobTitle`'s `image = mob.sprite()` (tag `v3.3.8`): a fresh `CharSprite` that plays its idle clip, so the
+ * window shows the mob animating rather than a still of whatever frame the live sprite is on. Built from the same sheet,
+ * frame size and clip table as the scene sprite, with no spawn roll (no champion, no depth scaling - neither affects the
+ * art), and re-centred on its own origin (the scene's centred-cell pivot would shift it inside the window). Null for a
+ * kind outside `MONSTERS` (allies of the scene's own making), where the caller keeps the still of the live frame.
+ */
+export function buildMobInfoPortrait(mob: Pick<Creature, 'kind' | 'shamanType'>, wardTexture: (texture: Texture, tier: number) => Texture): AnimatedSprite | null {
+	const kind = mob.kind as AnyMonsterId | undefined;
+	if (kind === undefined || !(kind in MONSTERS)) return null;
+	const def = MONSTERS[kind];
+	const profile = { baseKind: (BASE_KIND_ALIASES[kind] ?? kind) as MonsterId, def, adjustedDef: def, shamanType: mob.shamanType, champion: null } as unknown as MonsterProfile;
+	const sprite = buildMonsterSprite(kind, { x: 0, y: 0 }, profile, wardTexture);
+	sprite.pivot.set(0, 0);
+	sprite.scale.x = Math.abs(sprite.scale.x) || 1;
+	return sprite;
+}
+
 export function buildMonsterCreature(kind: AnyMonsterId, at: Step, profile: MonsterProfile, isAlly: boolean, allyKind: AllyKind | undefined, mimicLoot: string | undefined): Creature {
 	const { def, adjustedDef } = profile;
 	return baseCreature({
@@ -147,7 +166,7 @@ export function buildMonsterCreature(kind: AnyMonsterId, at: Step, profile: Mons
 		isNPC: profile.isNPC,
 		isAlly,
 		allyKind,
-		npcKind: profile.isNPC ? (kind as 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper') : undefined,
+		npcKind: profile.isNPC ? (kind as 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper' | 'vaultSentry' | 'vaultLaser') : undefined,
 		//Mob.java: everything spawns SLEEPING (bosses and NPCs excepted); champions are a
 		//flat 10% roll here (real `rollForChampion` instead scales the roster-wide budget
 		//by depth via `Dungeon.mobsToChampion`, not modeled). All 6 real ChampionEnemy types

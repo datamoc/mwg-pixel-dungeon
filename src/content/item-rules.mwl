@@ -46,6 +46,7 @@
           { tag: "row", item: "goldenKey", nameKey: "items.keys.goldenkey.name" },
           { tag: "row", item: "amulet", nameKey: "items.amulet.name" },
           { tag: "row", item: "pickaxe", nameKey: "items.quest.pickaxe.name" },
+          { tag: "row", item: "escapeCrystal", nameKey: "items.quest.escapecrystal.name" },
           { tag: "row", item: "stone", nameKey: "items.weapon.missiles.throwingstone.name" },
           { tag: "row", item: "knife", nameKey: "items.weapon.missiles.throwingknife.name" },
           { tag: "row", item: "spike", nameKey: "items.weapon.missiles.throwingspike.name" },
@@ -125,6 +126,7 @@
           { tag: "row", sourceClass: "BowFragment", groundKind: "bowFragment" },
           { tag: "row", sourceClass: "BrokenHilt", groundKind: "brokenHilt" },
           { tag: "row", sourceClass: "TornPage", groundKind: "tornPage" },
+          { tag: "row", sourceClass: "EscapeCrystal", groundKind: "escapeCrystal" },
         ],
       },
       {
@@ -169,6 +171,7 @@
           { tag: "row", groundKind: "bag", nameKey: "items.bags.bag.name" },
           { tag: "row", groundKind: "sandBag", nameKey: "items.artifacts.timekeepershourglass$sandbag.name" },
           { tag: "row", groundKind: "torch", nameKey: "items.torch.name" },
+          { tag: "row", groundKind: "escapeCrystal", nameKey: "items.quest.escapecrystal.name" },
           //A heap's real name is its item's (`trinket` is only the sprite family); the catalyst has one name.
           { tag: "row", groundKind: "trinket", nameKey: "items.trinkets.trinket$placeholder.name" },
           { tag: "row", groundKind: "trinketCatalyst", nameKey: "items.trinkets.trinketcatalyst.name" },
@@ -232,6 +235,7 @@
           { tag: "row", item: "tengusMask", actionKey: "items.tengusmask.ac_wear", capitalize: false },
           { tag: "row", item: "candle", actionKey: "port.ui.candle.place", capitalize: false },
           { tag: "row", item: "torch", actionKey: "items.torch.ac_light", capitalize: true },
+          { tag: "row", item: "escapeCrystal", actionKey: "items.quest.escapecrystal.ac_use", capitalize: true },
           { tag: "row", item: "ankh", actionKey: "items.ankh.ac_bless", capitalize: true },
           { tag: "row", item: "ring", actionKey: "items.equipableitem.ac_equip", capitalize: true },
           { tag: "row", item: "armor", actionKey: "items.equipableitem.ac_equip", capitalize: true },
@@ -300,6 +304,7 @@
           { tag: "row", sourceClass: "Bag", itemId: "bag", identified: true, cursed: false },
           { tag: "row", sourceClass: "SandBag", itemId: "sandBag", identified: true, cursed: false },
           { tag: "row", sourceClass: "Torch", itemId: "torch", identified: true, cursed: false },
+          { tag: "row", sourceClass: "EscapeCrystal", itemId: "escapeCrystal", identified: true, cursed: false },
         ],
       },
       {
@@ -385,6 +390,7 @@
           { tag: "row", itemId: "bowFragment", groundKind: "bowFragment" },
           { tag: "row", itemId: "brokenHilt", groundKind: "brokenHilt" },
           { tag: "row", itemId: "tornPage", groundKind: "tornPage" },
+          { tag: "row", itemId: "escapeCrystal", groundKind: "escapeCrystal" },
         ],
       },
       {
@@ -471,6 +477,9 @@
           { tag: "row", kind: "guidepage", frame: 496 },
           { tag: "row", kind: "alchemypage", frame: 497 },
           { tag: "row", kind: "lorepage", frame: 498 },
+          // `ItemSpriteSheet.ESCAPE` (`QUEST+9`): this sheet's quest row is one row above tag `v3.3.8`'s, so the
+          // crystal is cell 457 here (not 473); its v3.3.8 pixels were pasted into that empty cell (`src/images.ts`).
+          { tag: "row", kind: "escapeCrystal", frame: 457 },
         ],
       },
       {
@@ -515,7 +524,7 @@
           { tag: "row", weapon: "runicblade", maxFormula: "5*tier+round(level*(tier+2))", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "assassinsblade", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "crossbow", maxFormula: "4*(tier+1)+level*tier", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
-          { tag: "row", weapon: "katana", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "4" },
+          { tag: "row", weapon: "katana", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "3" },
           { tag: "row", weapon: "greatsword", maxFormula: "5*(tier+1)+level*(tier+1)", accuracy: 1, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "warhammer", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1.2, delay: 1, reach: 1, defenseFormula: "0" },
           { tag: "row", weapon: "glaive", maxFormula: "round(6.67*(tier+1))+level*round(1.33*(tier+1))", accuracy: 1, delay: 1.5, reach: 2, defenseFormula: "0" },
@@ -649,6 +658,7 @@
           { tag: "row", item: "bowFragment", frame: 67 },
           { tag: "row", item: "brokenHilt", frame: 68 },
           { tag: "row", item: "tornPage", frame: 69 },
+          { tag: "row", item: "escapeCrystal", frame: 457 },
         ],
       },
       {

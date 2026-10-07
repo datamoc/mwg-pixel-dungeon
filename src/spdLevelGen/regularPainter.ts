@@ -11,7 +11,7 @@
  * `Door.Type.TUNNEL`'s `tunnelTile()` - each a real desync on chasm floors. If you find another
  * "Feeling isn't modeled" comment in this port, treat it as a bug, not documentation.
  */
-import { Room, Door, DoorType } from './room';
+import { Room, Door, DoorType, isVaultStandardKind } from './room';
 import { SpdRandom } from '../spdRng';
 import { PaintLevel, Terrain, fillXY, isPassableTerrain } from './paintLevel';
 import { paintStandardRoom } from './rooms/standard/registry';
@@ -31,7 +31,9 @@ export const Feeling = { CHASM: 0, WATER: 1, GRASS: 2, DARK: 3, LARGE: 4, TRAPS:
  * before anything else in `paint()` (`rooms` is never null in this port's flow, so the
  * null-rooms/pre-initialized-level branch is out of scope).
  */
-export function layoutAndCreateLevel(rooms: Room[], feeling: number | null = null, paddingOverride?: number, initialItemsToSpawn: readonly string[] = []): PaintLevel {
+export function layoutAndCreateLevel(rooms: Room[], feeling: number | null = null, paddingOverride?: number, initialItemsToSpawn: readonly string[] = [],
+	/** The level class to build: the vault passes `VaultPaintLevel`, which also records its actors and flame traps. */
+	create: (w: number, h: number, background: number, items: readonly string[]) => PaintLevel = (w, h, background, items) => new PaintLevel(w, h, background, items)): PaintLevel {
 	// `padding(level)`: 1, 2 on a chasm floor; `MiningLevelPainter` overrides it to a flat 3.
 	const padding = paddingOverride ?? (feeling === Feeling.CHASM ? 2 : 1);
 	let leftMost = Infinity, topMost = Infinity;
@@ -48,7 +50,7 @@ export function layoutAndCreateLevel(rooms: Room[], feeling: number | null = nul
 
 	// `Level.setSize()` fills with CHASM rather than WALL on a chasm floor - see PaintLevel's
 	// constructor.
-	const level = new PaintLevel(rightMost + 1, bottomMost + 1, feeling === Feeling.CHASM ? Terrain.CHASM : Terrain.WALL, initialItemsToSpawn);
+	const level = create(rightMost + 1, bottomMost + 1, feeling === Feeling.CHASM ? Terrain.CHASM : Terrain.WALL, initialItemsToSpawn);
 	level.feeling = feeling;
 	return level;
 }
@@ -119,6 +121,8 @@ function canMergeAt(level: PaintLevel, room: Room, p: { x: number; y: number }, 
 	// arena/Empty seam that this port swallowed, shifting every later paint draw).
 	if (room.standardKind === 'gooDiamond' || room.standardKind === 'gooWalled'
 		|| room.standardKind === 'gooThinPillars' || room.standardKind === 'gooThickPillars') return false;
+	//Every vault room overrides `canMerge()` to false except `VaultLasersRoom`, which keeps `StandardRoom`'s (checked below).
+	if (isVaultStandardKind(room.standardKind) && room.standardKind !== 'vaultLasers') return false;
 	if (room.kind === 'entrance' || (room.kind === 'standard' && (room.standardKind === 'sewerPipe' || room.standardKind === 'hallway'))) return false;
 	if (room.kind !== 'standard' && room.kind !== 'exit') return false; // special/shop/secret/connection stand-ins: Room.canMerge() base is false
 	const cell = level.pointToCell(room.pointInside(p, 1));
@@ -215,7 +219,7 @@ export function mergeRooms(level: PaintLevel, r: Room, n: Room, doorPoint: { x: 
 }
 
 /** `RegularPainter.paintDoors()`. */
-function paintDoorsForDepth(level: PaintLevel, rooms: Room[], depth: number, feeling: number | null): void {
+export function paintDoorsForDepth(level: PaintLevel, rooms: Room[], depth: number, feeling: number | null): void {
 	let hiddenDoorChance = depth > 1 ? Math.min(1, depth / 20) : 0;
 	// SECRETS feeling pulls the extra-secret-door chance toward 50%.
 	if (feeling === Feeling.SECRETS) hiddenDoorChance = Math.fround((0.5 + hiddenDoorChance) / 2);
@@ -433,6 +437,8 @@ function canPlaceWaterAt(r: Room, x: number, y: number): boolean {
 	if (r.kind === 'secret' && r.secretKind === 'runestone') return false;
 	// DemonSpawnerRoom.canPlaceWater() always false.
 	if (r.kind === 'special' && r.specialKind === 'demonSpawner') return false;
+	// AmbitiousImpRoom.canPlaceWater(): only at least 3 cells from the centre (keeps the shrine dry).
+	if (r.kind === 'special' && r.specialKind === 'ambitiousImp') return farFromImpCentre(r, x, y);
 	return true;
 }
 function canPlaceGrassAt(r: Room, x: number, y: number): boolean {
@@ -448,7 +454,17 @@ function canPlaceGrassAt(r: Room, x: number, y: number): boolean {
 	if (r.kind === 'special' && (r.specialKind === 'pit' || r.specialKind === 'magicalFire' || r.specialKind === 'demonSpawner')) return false;
 	// SecretRunestoneRoom.canPlaceGrass() always false, same reason as canPlaceWater above.
 	if (r.kind === 'secret' && r.secretKind === 'runestone') return false;
+	// VaultSingleEnemyTreasureRoom.canPlaceGrass() is false ("no grass to obstruct vision").
+	if (r.kind === 'standard' && r.standardKind === 'vaultSingleEnemyTreasure') return false;
+	// AmbitiousImpRoom.canPlaceGrass(): same at-least-3-from-the-centre rule as water.
+	if (r.kind === 'special' && r.specialKind === 'ambitiousImp') return farFromImpCentre(r, x, y);
 	return true;
+}
+
+/** AmbitiousImpRoom's shared water/grass gate: Point.distance(p, center()) >= 3 (Euclidean; a 9x9 room's centre draws no RNG). */
+function farFromImpCentre(r: Room, x: number, y: number): boolean {
+	const c = r.center();
+	return Math.hypot(x - c.x, y - c.y) >= 3;
 }
 
 /**
@@ -467,6 +483,8 @@ function canPlaceTrapAt(r: Room, x: number, y: number, depth: number): boolean {
 	if (r.kind === 'special' && r.specialKind === 'pit') return false;
 	// DemonSpawnerRoom.canPlaceTrap(): always false.
 	if (r.kind === 'special' && r.specialKind === 'demonSpawner') return false;
+	// AmbitiousImpRoom.canPlaceTrap(): always false.
+	if (r.kind === 'special' && r.specialKind === 'ambitiousImp') return false;
 	// SecretHoardRoom.canPlaceTrap(): always false.
 	if (r.kind === 'secret' && r.secretKind === 'hoard') return false;
 	return true;

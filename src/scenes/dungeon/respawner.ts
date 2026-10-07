@@ -22,7 +22,7 @@ interface RespawnState { level: object; cooldown: number; rotation: AnyMonsterId
 const states = new WeakMap<object, RespawnState>();
 
 function respawnAllowed(scene: DungeonScene): boolean {
-	return !(scene.depth in BOSSES) && scene.depth !== 26 && !scene.miningBranchActive && scene.hero.hp > 0;
+	return !(scene.depth in BOSSES) && scene.depth !== 26 && !scene.inBranch && scene.hero.hp > 0;
 }
 
 function currentCooldown(scene: DungeonScene): number {

@@ -1,3 +1,4 @@
+import { branchAt } from '../../branches';
 import { idProgressFor } from './passiveId';
 import { restoreDocuments } from '../../journal/document';
 import { masteredItemsFor } from '../../items/mastery';
@@ -11,7 +12,7 @@ import type { SaveShape } from './shared';
 import { restoreHeroDisguise } from './heroDisguiseSave';
 import { fallenItemStore } from './fallenItems';
 import { growRegrowthBomb } from './regrowthBomb';
-import { InfoWindow } from '../../ui/infoWindow';
+import { showHeroWindow } from '../../ui/heroWindow';
 import { buffInfo } from '../../ui/buffInfo';
 import { recallTrackedPortId } from '../../items/scrollEffects';
 import { getCurse } from '../../items/itemCurses';
@@ -91,7 +92,8 @@ import { WATER } from '../../dungeonConstants';
 import { BUFF_DURATION, addBuff, doomDamage, npcHasNoOpDamageAndBuff, setAnnounceBuff, setAttachBacklash, setBuffDurationModifier, type BuffId, type Creature, type GroundItem, type Step } from '../../combat';
 import { BOSSES } from '../../monsters';
 import { APPEARANCE_TABLES, AUGMENT_OPTIONS, BLACKSMITH_QUEST, IMP_QUEST, SAD_GHOST_QUEST, SPD_LEVEL_CURVE, SUBCLASS_OPTIONS, SUBCLASS_TRACK, WANDMAKER_QUEST } from './shared';
-import { armorSpeedCostFactor, weaponDelayFactor } from './strengthGear';
+import { armorSpeedCostFactor, heroWeaponEncumbrance } from './strengthGear';
+import { heroAttackDelay } from '../../simulation/heroSkills';
 import { addBossScore, scoreStateFor } from '../../rankings';
 
 /**
@@ -146,7 +148,8 @@ export const panelsSingleUseMethods = {
 		this.depth = s.depth;
 		this.deepestDepth = Math.max(this.depth, s.deepestDepth ?? this.depth);
 		this.mobsToChampion = s.mobsToChampion ?? 0;
-		this.miningBranchActive = s.miningBranchActive ?? false;
+		this.branch = (s.branch ?? (s.miningBranchActive ? 1 : 0)) === 1 ? branchAt(this.depth) : null;
+		this.vaultStash = s.vaultStash ?? null;
 		this.heroStr = s.str ?? MWL_HERO_BASE_STATS.strength;
 		this.alchemyEnergy = s.alchemyEnergy ?? 0;
 		this.reclaimedTrap = s.reclaimedTrap ?? null;
@@ -208,6 +211,7 @@ export const panelsSingleUseMethods = {
 		//Pre-seal saves have no record either way; treat a Warrior's pre-existing run as unsealed
 		//rather than guessing whether the equipped armor is still the original starting piece.
 		this.armorSealed = s.armorSealed ?? false;
+		this.armorSealLevel = this.armorSealed ? s.armorSealLevel ?? 0 : 0;
 		this.stealthTalentTicks = s.stealthTalentTicks ?? 0;
 		this.empoweredZaps = s.empoweredZaps ?? 0;
 		this.inscribedPowerZaps = s.inscribedPowerZaps ?? 0;
@@ -276,6 +280,9 @@ export const panelsSingleUseMethods = {
 		this.weaponAugment = s.weaponAugment ?? null;
 		this.armorAugment = s.armorAugment ?? null;
 		this.qualifiedForRandomVictory = s.qualifiedForRandomVictory ?? false;
+		this.bowAugment = s.bowAugment ?? null;
+		//`SnipersMark.storeInBundle`/`restoreFromBundle` keep the target id and the bonus; the mark's remaining clock rides the buff itself.
+		this.sniperMark = s.sniperMark ?? null;
 		this.charmTargets = new Map(s.charmTargets ?? []);
 		this.charmIgnoreNextHit = new Set(s.charmIgnoreNextHit ?? []);
 		this.armorGlyph = s.armorGlyph ?? null;
@@ -422,6 +429,7 @@ export const panelsSingleUseMethods = {
 		this.armorIdentified = s.armorIdentified ?? true;
 		this.armorHardened = s.armorHardened ?? false;
 		this.equippedRing = s.equippedRing ?? null;
+		this.equippedRing2 = s.equippedRing2 ?? null;
 		markRingTypesKnown(this, s.ringTypesKnown ?? []);
 		restoreMindFormDiscoveries(this, s.mindFormDiscoveredTypes ?? []);
 		markPotionKindsKnown(this, s.potionKindsKnown ?? []);
@@ -549,6 +557,8 @@ export const panelsSingleUseMethods = {
 		this.hero.hp = Math.min(s.hp, s.maxHp);
 		this.hero.maxHp = s.maxHp;
 		this.hero.buffs = Object.fromEntries(s.buffs ?? []) as Partial<Record<BuffId, number>>;
+		//The Stasis ally is re-stored from the saved floor's flagged creature (`restoreFloor`), never carried over from a previous run in this scene.
+		this.stasisAlly = undefined;
 		restoreHeroDisguise(this.hero, s);
 		//Java's Preparation stores its independent `turnsInvis` counter, not only the
 		//invisibility buff. Restore it before the derived prep level is synchronized below;
@@ -587,21 +597,8 @@ export const panelsSingleUseMethods = {
 		//version, floor label, carried key counters and the entry point for WndGame.
 		this.dungeonHud = new DungeonHud(() => this.onAction('gameMenu'), () => this.openJournal(), () => showChallengesWindow(this.gameWindows, false));
 		this.stage.addChild(this.dungeonHud);
-		this.statusPane.on('pointertap', () => {
-			//InfoWindow is a spent Window after close, so create a fresh instance for each opening.
-			this.infoPanel = new InfoWindow();
-			this.infoPanel.show(`${capitalize(t(CLASSES[this.heroClass].nameKey))} - ${this.progression.level}`, [
-				[t('windows.wndhero$statstab.health'), `${Math.max(0, this.hero.hp)}/${this.hero.maxHp}`],
-				[t('windows.wndhero$statstab.str'), String(this.heroStr)],
-				[t('port.ui.accuracy'), String(this.hero.accuracy)],
-				[t('port.ui.evasion'), String(this.hero.evasion)],
-				[t('windows.wndhero$statstab.exp'), String(this.progression.experience)],
-				[t('windows.wndhero$statstab.gold'), String(this.heroStats.base('gold'))],
-				[t('windows.wndhero$statstab.depth'), String(this.depth)],
-				[t('windows.wndhero$statstab.dungeon_seed'), this.runSeedLabel],
-			], this.windowViewport().width, this.windowViewport().height);
-			this.gameWindows.push(this.infoPanel);
-		});
+		//`StatusPane` click -> `WndHero` (`ui/heroWindow.ts`).
+		this.statusPane.on('pointertap', () => this.showHeroWindow());
 
 		//StatusPane.java centers the compass around the hero avatar.
 		this.compass = new Compass(runState.sprites.uiIcons);
@@ -768,6 +765,21 @@ export const panelsSingleUseMethods = {
 		return sealIconVisible(state) ? state : undefined;
 	},
 
+	/** The hero's `BuffIndicator` entries as the status pane and the `WndHero` buffs tab list them: every buff-map entry plus the scene-owned timers Java keeps as buffs. */
+	heroBuffEntries(this: DungeonScene): { id: BuffId; turns: number | undefined }[] {
+		//The guard's buff-map value is a re-armed sentinel, not a duration: the
+		//status pane (icon text, info window) reads the pool instead, which is
+		//what Java's `iconTextDisplay()`/`desc()` show (`(int)HP`, `{0}/{1}`).
+		return [...Object.entries(this.hero.buffs).map(([id, turns]) => ({ id: id as BuffId, turns: id === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0) : turns as number | undefined })),
+			...(this.inscribedPowerZaps > 0 ? [{ id: 'scrollEmpower' as BuffId, turns: this.inscribedPowerZaps }] : []),
+			//`ArtifactRecharge` is a scene-owned timer here; expose the same buff identity the HUD uses in Java.
+			...(this.artifactRechargeTurns > 0 ? [{ id: 'artifactRecharge' as BuffId, turns: this.artifactRechargeTurns }] : []),
+			//`LockedFloor` has no `iconTextDisplay()` override: icon only.
+			//`SnipersMark` is the scene-owned `sniperMark` here; Java's `BuffIndicator.MARK` icon, `FlavourBuff` countdown.
+			...(this.sniperMark ? [{ id: 'snipersMark' as BuffId, turns: this.sniperMark.turns }] : []),
+			...(this.regeneration.lockLeft !== null ? [{ id: 'lockedFloor' as BuffId, turns: undefined }] : [])];
+	},
+
 	/** `BuffIndicator` click -> `WndInfoBuff`: shows the clicked icon's real name/description. */
 	/** A boss-bar `BuffIndicator` icon click -> `WndInfoBuff` (`BuffIndicator.BuffButton.onClick`): the same
 	 * window the hero's row opens, resolved from the boss's own turns - the boss carries none of the hero's
@@ -785,9 +797,24 @@ export const panelsSingleUseMethods = {
 
 	showBuffInfo(this: DungeonScene, buff: string): void {
 		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
+		const info = this.heroBuffInfo(buff);
+		if (!info) return;
+		this.openBuffInfoWindow(info);
+	},
+	openBuffInfoWindow(this: DungeonScene, info: NonNullable<ReturnType<typeof buffInfo>>): void {
+		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
+		const window = showBuffInfoWindow(info);
+		this.buffInfoOpen = window;
+		window.onClose.add(() => { if (this.buffInfoOpen === window) this.buffInfoOpen = undefined; });
+		window.place(this.windowViewport().width, this.windowViewport().height);
+		this.gameWindows.push(window);
+	},
+
+	/** `Buff.name()`/`desc()` for one hero buff icon, resolved from the live state its description reads. */
+	heroBuffInfo(this: DungeonScene, buff: string): ReturnType<typeof buffInfo> {
 		const turns = buff === 'hungry' || buff === 'starving' ? undefined
 			: buff === 'scrollEmpower' ? this.inscribedPowerZaps
-			: buff === 'physicalEmpower' ? this.physicalBonusAttacks
+			: buff === 'physicalEmpower' ? this.physicalBonusAttacks : buff === 'snipersMark' ? this.sniperMark?.turns
 			: buff === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0)
 			: this.hero.buffs[buff as BuffId];
 		const berserk = buff === 'berserk' ? {
@@ -810,15 +837,27 @@ export const panelsSingleUseMethods = {
 		} : undefined;
 		const info = buffInfo(buff as BuffId | 'hungry' | 'starving' | 'sealShield', turns,
 			buff === 'prismaticGuard' ? prismaticGuardMaxHp(this.progression.level) : buff === 'monkEnergy' ? this.monkEnergyCap() : undefined,
-			buff === 'recallUsed' ? this.recallTrackedItemName() : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
+			buff === 'recallUsed' ? this.recallTrackedItemName() : buff === 'stasisBuff' ? this.stasisAlly?.name : undefined, berserk, momentum, buff === 'sealShield' ? this.sealIconState() : undefined,
 			buff === 'combo' ? this.hero.combo : buff === 'monkEnergy' ? this.monk.energy : undefined,
 			buff === 'physicalEmpower' ? this.physicalBonusDamage : undefined);
-		if (!info) return;
-		const window = showBuffInfoWindow(info);
-		this.buffInfoOpen = window;
-		window.onClose.add(() => { if (this.buffInfoOpen === window) this.buffInfoOpen = undefined; });
-		window.place(this.windowViewport().width, this.windowViewport().height);
-		this.gameWindows.push(window);
+		return info;
+	},
+
+	/** The unlocked talent tiers with their live definitions, in `TalentsPane` order. */
+	unlockedTalentTiers(this: DungeonScene): { tier: 1 | 2 | 3 | 4; defs: readonly TalentDefinition[] }[] {
+		//Java's tier-3 pane is the single `talents.get(2)` map: class tier-3 talents
+		//(Cleric's CLEANSE/LIGHT_READING) beside the subclass three, keyed by
+		//talent so the class pair appears once. `heroTalentDefinitions` includes any
+		//`ScrollOfMetamorphosis` swaps, so the stacked panes use the live talent maps.
+		return ([1, 2, 3, 4] as const).flatMap((tier) => {
+			const unlocked = tier === 1
+				|| (tier === 2 && this.progression.level >= TALENT_TIERS[2])
+				|| (tier === 3 && this.progression.level >= TALENT_TIERS[3]
+					&& (!!this.subclass() || hasClassTier3Row(this.heroClass)))
+				|| (tier === 4 && this.armorAbility !== null && this.progression.level >= TALENT_TIERS[4] - 1
+					&& armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0);
+			return unlocked ? [{ tier, defs: heroTalentDefinitions(this, tier) }] : [];
+		});
 	},
 
 	/** Java's `TalentsPane` (`ui/TalentsPane.java`, tag `v3.3.8`) stacks every unlocked
@@ -834,6 +873,7 @@ export const panelsSingleUseMethods = {
 			this.subclassChoiceOpen = false;
 			this.armorChoiceOpen = false;
 			this.augmentChoiceOpen = false;
+			this.augmentTarget = null;
 			this.talentPanel = new Container();
 			this.refresh();
 		});
@@ -856,7 +896,14 @@ export const panelsSingleUseMethods = {
 			//`WndAugment` (tag `v3.3.8`) offers every augment of the item except the one it already has. The port's stone has no item
 			//picker, so the weapon's (speed / damage) and the armor's (evasion / defense) choices share one list and `none` removes
 			//whichever augments are set (Java has one Remove button per item).
-			const augmentOptions = AUGMENT_OPTIONS.filter((option) => option === 'none'
+			//A Huntress picks the item first (`augmentTarget`), so her list is that one item's, like Java's `WndAugment(toAugment)`:
+			//Weapon.Augment SPEED/DAMAGE for the bow or the melee weapon, Armor.Augment EVASION/DEFENSE for the armor.
+			const target = this.augmentTarget;
+			const current = target === 'bow' ? this.bowAugment : target === 'weapon' ? this.weaponAugment : target === 'armor' ? this.armorAugment : null;
+			const augmentOptions = target
+				? AUGMENT_OPTIONS.filter((option) => (target === 'armor' ? option !== 'speed' && option !== 'damage' : option !== 'evasion' && option !== 'defense')
+					&& (option === 'none' ? (current ?? 'none') !== 'none' : option !== current))
+				: AUGMENT_OPTIONS.filter((option) => option === 'none'
 				? (this.weaponAugment ?? 'none') !== 'none' || (this.armorAugment ?? 'none') !== 'none'
 				: option !== this.weaponAugment && option !== this.armorAugment);
 			const options: readonly string[] = this.augmentChoiceOpen ? augmentOptions
@@ -962,19 +1009,7 @@ export const panelsSingleUseMethods = {
 			if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
 			return;
 		}
-		//Java's tier-3 pane is the single `talents.get(2)` map: class tier-3 talents
-		//(Cleric's CLEANSE/LIGHT_READING) beside the subclass three, keyed by
-		//talent so the class pair appears once. `heroTalentDefinitions` includes any
-		//`ScrollOfMetamorphosis` swaps, so the stacked panes use the live talent maps.
-		const unlockedTiers = ([1, 2, 3, 4] as const).flatMap((tier) => {
-			const unlocked = tier === 1
-				|| (tier === 2 && this.progression.level >= TALENT_TIERS[2])
-				|| (tier === 3 && this.progression.level >= TALENT_TIERS[3]
-					&& (!!this.subclass() || hasClassTier3Row(this.heroClass)))
-				|| (tier === 4 && this.armorAbility !== null && this.progression.level >= TALENT_TIERS[4] - 1
-					&& armorTalentDefinitions(this.armorAbility, this.heroClass).length > 0);
-			return unlocked ? [{ tier, defs: heroTalentDefinitions(this, tier) }] : [];
-		});
+		const unlockedTiers = this.unlockedTalentTiers();
 		const paneWidth = width - 16;
 		//`TalentsPane.setupStars()` (v3.3.8) includes future threshold points and
 		//Hero.bonusTalentPoints(), represented here by the Divine Inspiration tier state.
@@ -1085,6 +1120,44 @@ export const panelsSingleUseMethods = {
 		if (this.gameWindows.top !== this.talentWindow) this.gameWindows.push(this.talentWindow);
 	},
 
+	spendTalentPoint(this: DungeonScene, def: TalentDefinition, tier: number, refreshAfter = true): boolean {
+		const rank = this.talentRank(def.id);
+		const tierIndex = tier - 1;
+		if (rank < def.maxRank && this.talentPoints[tierIndex] > 0) {
+			this.talentPoints[tierIndex]--;
+			this.talentRanks[def.id] = rank + 1;
+			//`Talent.onTalentUpgraded()`'s rank-2 intuition identify (tag `v3.3.8`):
+			//reaching rank 2 identifies whatever's *already* equipped, not just future
+			//equips - real Java fires this the instant the point is spent. Equipped
+			//gear now carries a real identified flag (`weaponIdentified`/
+			//`armorIdentified`/`EquippedRing.identified`, see `items/equipment.ts`),
+			//so this has an observable target where it used to have none. Rank 1's
+			//Thief's Intuition `setKnown()` (type known, level/curse still hidden)
+			//stays unported - this port's binary `identified` ring model has no
+			//separate type-known state to set.
+			this.identifyOnTalentUpgraded(def.id, rank + 1);
+			this.syncHeroFromStats();
+			this.say(t('port.log.talentspent', { stat: t(talentTitleKey(def.id)) }), 'positive');
+			if (refreshAfter) this.refresh();
+			return true;
+		}
+		return false;
+	},
+
+	/** `TalentsPane`'s random-shuffle action. `needsPanel` keeps the spend window's guard; the embedded WndHero pane passes false. */
+	shuffleTalentTier(this: DungeonScene, tier: number, defs: readonly TalentDefinition[], onlyOne: boolean, needsPanel: boolean): void {
+		if (needsPanel && (!this.talentOpen || !this.talentWindow || this.talentWindow.closed)) return;
+		const spent = distributeRandomTalentPoints(
+			defs,
+			this.talentPoints[tier - 1] ?? 0,
+			(def) => this.talentRank(def.id),
+			Random.element,
+			(def) => this.spendTalentPoint(def, tier, false),
+			onlyOne,
+		);
+		if (spent > 0) this.refresh();
+	},
+
 	talentRank(this: DungeonScene, id: string): number { return this.talentRanks[id] ?? 0; },
 
 	/**
@@ -1095,9 +1168,24 @@ export const panelsSingleUseMethods = {
 	 * transmute, save) keep using the raw `equippedRing`; every formula read goes here.
 	 */
 	effectiveRing(this: DungeonScene): EquippedRing | null {
-		if (!this.equippedRing) return null;
-		if (this.enhancedRingsTurns <= 0) return this.equippedRing;
-		return { ...this.equippedRing, level: this.equippedRing.level + 1 };
+		//Both worn rings feed the formulas (`Ring.getBonus()` sums every worn ring buff): the second
+		//rides on the first as `misc` (see `EquippedRing.misc`); with only the misc slot filled it is promoted.
+		const boost = this.enhancedRingsTurns > 0 ? 1 : 0;
+		const view = (ring: EquippedRing | null): EquippedRing | null => ring ? (boost ? { ...ring, level: ring.level + boost } : ring) : null;
+		const first = view(this.equippedRing);
+		const second = view(this.equippedRing2);
+		if (!first) return second;
+		return second ? { ...first, misc: second } : first;
+	},
+
+	/** Both worn rings in Java's slot order (`Belongings.ring`, then `Belongings.misc`), nulls dropped. */
+	wornRings(this: DungeonScene): EquippedRing[] {
+		return [this.equippedRing, this.equippedRing2].filter((ring): ring is EquippedRing => ring !== null);
+	},
+
+	/** Whether a ring of this id (`ring_force`) is worn in either slot. */
+	wearsRing(this: DungeonScene, id: string): boolean {
+		return this.equippedRing?.id === id || this.equippedRing2?.id === id;
 	},
 
 	/**
@@ -1237,13 +1325,18 @@ export const panelsSingleUseMethods = {
 	 * both fixed here, alongside `attack()`'s damage-factor numbers (0.7/1.5, not a bare 1.2).
 	 */
 	getAttackTurnCostMod(this: DungeonScene): number {
-		const augmentDelayFactor = this.weaponAugment === 'speed' ? 2 / 3 : this.weaponAugment === 'damage' ? 5 / 3 : 1;
-		//`Scimitar` sword dance: +60% attack speed while up (`ability_desc`).
-		const danceFactor = this.swordDanceTurns > 0 ? 1 / 1.6 : 1;
-		//`Hero.attackDelay()`: `weapon.delayFactor` - the class's `DLY` (gloves/sai/gauntlet 0.5, scimitar 0.8, spear/glaive 1.5).
-		//`Weapon.baseDelay()`: `delay *= 1.2^encumbrance` while the hero is under the weapon's STRReq.
-		const weaponDelay = weaponCombat(this.weaponMeleeKey(), this.weaponTier, 0).delay * weaponDelayFactor(this);
-		return (this.getActionTurnCostMod() / ringFurorMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())) * augmentDelayFactor * danceFactor * weaponDelay;
+		//`Hero.attackDelay()` = `weapon.delayFactor(hero)` = `baseDelay() * (1 / speedMultiplier())`: the class's `DLY` (gloves/sai/gauntlet
+		//0.5, scimitar 0.8, spear/glaive 1.5), `Augment.delayFactor` (SPEED 2/3, DAMAGE 5/3), `* 1.2^encumbrance` while under the weapon's
+		//STRReq, and the speed multiplier `RingOfFuror + 0.6 (Scimitar sword dance)`. One shared definition (`simulation/heroSkills.ts`,
+		//pinned against the real Java by `--stage gear`); the blanket `getActionTurnCostMod()` stays the port's stand-in for `Char.speed()`.
+		//Before 2026-10-06 sword dance divided by a flat 1.6 (right only without Furor: Java adds the 0.6 to the Furor multiplier).
+		const weaponDelay = heroAttackDelay({
+			dly: weaponCombat(this.weaponMeleeKey(), this.weaponTier, 0).delay,
+			augment: this.weaponAugment, encumbrance: heroWeaponEncumbrance(this),
+			furor: ringFurorMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()),
+			swordDance: this.swordDanceTurns > 0,
+		});
+		return this.getActionTurnCostMod() * weaponDelay;
 	},
 
 	chooseSubclass(this: DungeonScene, option: string, randomly = false): void {
@@ -1351,7 +1444,7 @@ export const panelsSingleUseMethods = {
 	 * so cancellation and outside clicks are handled by WindowStack rather than scene flags. */
 	openItemPicker(this: DungeonScene,
 		title: string,
-		entries: { id: string; instanceId?: string; identified?: boolean; quantity: number; note?: string }[],
+		entries: { id: string; instanceId?: string; identified?: boolean; quantity: number; note?: string; label?: string; frame?: number }[],
 		onPick: (entry: { id: string; instanceId?: string }) => void,
 		body?: string
 	): void {
@@ -1596,9 +1689,20 @@ export const panelsSingleUseMethods = {
 	chooseAugment(this: DungeonScene, option: (typeof AUGMENT_OPTIONS)[number]): void {
 		if (!this.augmentChoiceOpen) return;
 		this.augmentChoiceOpen = false;
-		//`StoneOfAugmentation.apply(Armor, Armor.Augment)` sets the armor's augment; `none` clears both items' augments.
-		if (option === 'evasion' || option === 'defense') this.armorAugment = option;
-		else if (option === 'none') { this.weaponAugment = 'none'; this.armorAugment = 'none'; }
+		//`StoneOfAugmentation.apply(Armor, Armor.Augment)` sets the armor's augment; `none` clears the weapon's and the armor's.
+		//The Huntress's equipped "weapon" for augmenting is her spirit bow (`SpiritBow.augment`); every other class augments the
+		//wielded weapon as before. The port's stone has no item picker, so a Huntress cannot also augment her melee weapon.
+		const target = this.augmentTarget;
+		this.augmentTarget = null;
+		if (target) {
+			//A Huntress's pick (`StoneOfAugmentation.onItemSelected`): the augment goes to exactly that item, and `none` clears only it.
+			if (target === 'armor') this.armorAugment = option as 'evasion' | 'defense' | 'none';
+			else if (target === 'bow') this.bowAugment = option as 'speed' | 'damage' | 'none';
+			else this.weaponAugment = option as 'speed' | 'damage' | 'none';
+		}
+		else if (option === 'evasion' || option === 'defense') this.armorAugment = option;
+		else if (option === 'none') { if (this.heroClass === 'huntress') this.bowAugment = 'none'; else this.weaponAugment = 'none'; this.armorAugment = 'none'; }
+		else if (this.heroClass === 'huntress') this.bowAugment = option;
 		else this.weaponAugment = option;
 		//Java spends a second stone on the bow itself (`StoneOfAugmentation.apply()` targets
 		//the picked item); the port's stone auto-targets the equipped weapon, so a Huntress's

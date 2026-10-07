@@ -5,6 +5,10 @@ import { capitalize, t } from '../i18n/index';
 import { BASE_KIND_ALIASES, type AnyMonsterId, type MonsterId } from '../monsters';
 import { Cat, randomUsingDefaults } from '../items/generator';
 import { STARVING } from '../simulation/hunger';
+import {
+	affectionProcChance, antiEntropyProcChance, corrosionProcChance, entanglementProcChance, metabolismProcChance, multiplicityProcChance, overgrowthProcChance,
+	potentialProcChance, stenchProcChance, thornsProcChance,
+} from '../simulation/procChances';
 import { gooAttackOozeProc } from '../simulation/gooBoss';
 import { shadowCloneArmorProc } from '../simulation/rogueAbilities';
 import type { Step } from '../simulation/combatState';
@@ -103,9 +107,9 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//The existing charm target map supplies Java's object payload; direct map
 	//assignment preserves the level-scaled duration that addBuff alone cannot set.
 	if (glyphDefender && (armorGlyph('affection') || ctx.trinityBodyGlyphIs('affection')) && attacker.hp > 0
-		&& Random.chance(((Math.max(0, ctx.degradedLevel(ctx.armorLevel)) + 3) / (Math.max(0, ctx.degradedLevel(ctx.armorLevel)) + 20)) * ctx.armorProcMultiplier(defender))) {
+		&& Random.chance(affectionProcChance(Math.max(0, ctx.degradedLevel(ctx.armorLevel)), ctx.armorProcMultiplier(defender)))) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
-		const chance = ((level + 3) / (level + 20)) * ctx.armorProcMultiplier(defender);
+		const chance = affectionProcChance(level, ctx.armorProcMultiplier(defender));
 		addBuff(attacker, 'charm');
 		attacker.buffs.charm = Math.max(attacker.buffs.charm ?? 0, Math.round(10 * Math.max(1, chance)));
 		ctx.charmTargets.set(attacker.id, defender.id);
@@ -128,7 +132,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//a 1-in-8 x glyph-multiplier proc freezes the eight neighboring cells and reignites
 	//the wearer for 4 - but NOT while standing in water. This port cannot freeze terrain
 	//cells, so it applies Daze to creatures found in those cells as its stated freeze stand-in.
-	if (glyphDefender && armorGlyph('antientropy') && Random.chance((1 / 8) * ctx.armorProcMultiplier(defender))) {
+	if (glyphDefender && armorGlyph('antientropy') && Random.chance(antiEntropyProcChance(ctx.armorProcMultiplier(defender)))) {
 		if (ctx.level.get(defender.x, defender.y) !== WATER) reigniteBuff(defender, 'burning', 4);
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const nearby = ctx.creatureAt(defender.x + dx, defender.y + dy);
@@ -139,7 +143,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//1-in-10 x arcana proc oozes NEIGHBOURS9 - the wearer's own cell included -
 	//at `Ooze.DURATION/2` (10). What stood here skipped the wearer and applied
 	//the table's whole-20 duration.
-	if (glyphDefender && armorGlyph('corrosion') && Random.chance((1 / 10) * ctx.armorProcMultiplier(defender))) {
+	if (glyphDefender && armorGlyph('corrosion') && Random.chance(corrosionProcChance(ctx.armorProcMultiplier(defender)))) {
 		addBuff(defender, 'ooze', 10);
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const nearby = ctx.creatureAt(defender.x + dx, defender.y + dy);
@@ -174,7 +178,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//arcana proc couches and activates `Generator.randomUsingDefaults(SEED)` at the
 	//defender's cell. Reuse the port's weighted default-generator draw, including its
 	//Java seed probabilities and single level-stream draw.
-	if (glyphDefender && armorGlyph('overgrowth') && Random.chance((1 / 20) * ctx.armorProcMultiplier(defender))) {
+	if (glyphDefender && armorGlyph('overgrowth') && Random.chance(overgrowthProcChance(ctx.armorProcMultiplier(defender)))) {
 		const seed = randomUsingDefaults(Cat.SEED).cls.replace(/Seed$/, '').toLowerCase();
 		if (seed) {
 			const cell = ctx.level.index(defender.x, defender.y);
@@ -189,7 +193,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//Stench.proc() (Armor.java, tag v3.3.8): 1/8 x arcana chance when hit seeds a
 	//250-volume ToxicGas blob at the wearer's own feet. Java's Stench.java imports
 	//ToxicGas; only FetidRat's defenseProc seeds the distinct StenchGas blob.
-	if (glyphDefender && armorGlyph('stench') && Random.chance((1 / 8) * ctx.armorProcMultiplier(defender))) {
+	if (glyphDefender && armorGlyph('stench') && Random.chance(stenchProcChance(ctx.armorProcMultiplier(defender)))) {
 		ctx.toxicGas.seed(defender.x, defender.y, 250);
 		ctx.say(t('port.log.stenchcurse'), 'negative');
 	}
@@ -350,7 +354,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 		&& (armorGlyph('thorns') || ctx.trinityBodyGlyphIs('thorns'))
 		&& Char.isMob(attacker) && attacker.hp > 0) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
-		const procChance = ((level + 2) / (level + 12)) * ctx.armorProcMultiplier(defender);
+		const procChance = thornsProcChance(level, ctx.armorProcMultiplier(defender));
 		if (Random.chance(procChance)) {
 			setBleeding(attacker, Math.round((4 + level) * Math.max(1, procChance)));
 			ctx.say(t('port.log.thorns'), 'positive');
@@ -363,7 +367,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//the *attacker* a `cripple` lock instead of protecting the glyph wearer.
 	if (glyphDefender && (armorGlyph('entanglement') || ctx.trinityBodyGlyphIs('entanglement')) && !Char.isHero(attacker)) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
-		const procChance = 0.25 * ctx.armorProcMultiplier(defender);
+		const procChance = entanglementProcChance(ctx.armorProcMultiplier(defender));
 		if (Random.chance(procChance)) {
 			const pool = Math.round((5 + 2 * level) * Math.max(1, procChance));
 			if (Char.isHero(defender)) {
@@ -386,7 +390,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//progress and retains it through save/load, so it is the correct generic seam here.
 	if (Char.isHero(defender) && (armorGlyph('potential') || ctx.trinityBodyGlyphIs('potential'))) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
-		const procChance = ((level + 1) / (level + 6)) * ctx.armorProcMultiplier(defender);
+		const procChance = potentialProcChance(level, ctx.armorProcMultiplier(defender));
 		if (Random.float() < procChance) {
 			ctx.wandCharges.advance(Math.max(1, procChance));
 			ctx.say(t('port.log.potential'), 'positive');

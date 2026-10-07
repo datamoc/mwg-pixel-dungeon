@@ -1,6 +1,6 @@
 import { Actors } from 'mwg';
 import type { EquippedRing } from './ringModifiers';
-import { ringDef, ringMightBonus } from './ringModifiers';
+import { ringMightHtBonus } from './ringModifiers';
 import { markRingTypesKnown } from '../simulation/ringKnow';
 import { t } from '../i18n';
 import { transferEnhancement } from './itemWorkflows';
@@ -9,7 +9,12 @@ export interface RingEquipmentContext {
 	readonly bag: Actors.Inventory;
 	readonly heroClass: string;
 	readonly hero: { hp: number; maxHp: number; magicImmune?: boolean };
+	/** `Belongings.ring`. */
 	equippedRing: EquippedRing | null;
+	/** `Belongings.misc` when it holds a ring - the second ring slot (R131). */
+	equippedRing2: EquippedRing | null;
+	/** `KindofMisc.doEquip()`'s `WndOptions` for a full pair of slots: asks which worn ring to swap out, then calls back with its slot. */
+	chooseRingSlot(onPick: (slot: RingSlot) => void): void;
 	ringHtBonus: number;
 	talentRank(id: string): number;
 	/** `Ring.setKnown()` on identify - the scene owns the per-run known set. */
@@ -28,31 +33,56 @@ export interface RingEquipmentContext {
 	spendTurn(cost: number): void;
 }
 
-/** Equips one ring instance and applies its persistent max-HP contribution. */
+/** The two ring slots of `Belongings`: `ring` (`equippedRing`) and `misc` (`equippedRing2`). */
+export type RingSlot = 'ring' | 'misc';
+
+/**
+ * `KindofMisc.doEquip()`'s ring half (tag `v3.3.8`): a free slot takes the ring (`ring` first, then `misc`);
+ * with both full Java opens a `WndOptions` (`unequip_title`/`unequip_message`) to pick which worn ring to swap
+ * out. This port has no artifact slot (artifacts stay in the bag, see the R131 coverage row), so the window's
+ * artifact button never has anything to offer and the choice is between the two rings only.
+ */
 export function equipRing(scene: RingEquipmentContext, id: string, instanceId?: string): void {
 	const item = scene.bag.find(id, instanceId);
 	if (!item || !id.startsWith('ring_')) return;
+	if (!scene.equippedRing) placeRing(scene, 'ring', id, instanceId);
+	else if (!scene.equippedRing2) placeRing(scene, 'misc', id, instanceId);
+	else scene.chooseRingSlot((slot) => placeRing(scene, slot, id, instanceId));
+}
+
+/** Recomputes the Ring-of-Might max-HP share (`Hero.updateHT()`) from both worn rings. */
+export function refreshRingMight(scene: Pick<RingEquipmentContext, 'hero' | 'ringHtBonus' | 'equippedRing' | 'equippedRing2'>): void {
+	const baseMaxHp = scene.hero.maxHp - scene.ringHtBonus;
+	const newRingHtBonus = ringMightHtBonus(baseMaxHp, [scene.equippedRing, scene.equippedRing2], scene.hero.magicImmune);
+	if (newRingHtBonus !== scene.ringHtBonus) {
+		scene.hero.maxHp = baseMaxHp + newRingHtBonus;
+		scene.hero.hp += newRingHtBonus - scene.ringHtBonus;
+		scene.ringHtBonus = newRingHtBonus;
+	}
+}
+
+/** Equips one ring instance into `slot` (swapping out whatever is worn there) and applies its persistent max-HP contribution. */
+function placeRing(scene: RingEquipmentContext, slot: RingSlot, id: string, instanceId?: string): void {
+	const item = scene.bag.find(id, instanceId);
+	if (!item) return;
 	const level = item.level ?? 0;
+	const previous = slot === 'ring' ? scene.equippedRing : scene.equippedRing2;
+	//`EquipableItem.doUnequip()` refuses a cursed item (MagicImmune bypasses); the ring stays worn and the new one stays in the bag.
+	if (previous?.cursed && scene.hero.magicImmune !== true) {
+		scene.say(t('port.log.ringcursed'), 'negative');
+		return;
+	}
 	//Rank 1 Thief's Intuition reveals the ring's type in Java (`Ring.setKnown()`,
 	//level/curse stay hidden): `markRingTypesKnown` records exactly that, so rank 2
 	//below is the full identification it has always been.
 	//`Talent.onItemEquipped()`: any rank of Thief's Intuition marks the ring type known; rank 2 identifies it - or, under the
-	//Shard of Oblivion, only makes it ready (`setIDReady()`).
+	//Shard of Oblivion, only makes it ready (`setIDReady()`). Java runs it after the equip succeeded, so it sits after the curse gate.
 	if (scene.talentRank('thiefs_intuition') >= 1) scene.markRingTypesKnown([id]);
 	if (scene.talentRank('thiefs_intuition') >= 2 && !scene.shardMarkReady?.(item)) {
 		const newlyIdentified = !item.identified;
 		Actors.identify(item);
 		if (newlyIdentified) scene.procIdentifyTalents();
 	}
-	if (scene.equippedRing?.cursed && scene.hero.magicImmune !== true && scene.equippedRing.id !== id) {
-		scene.say(t('port.log.ringcursed'), 'negative');
-		return;
-	}
-	if (scene.equippedRing?.id === id && scene.equippedRing.level === level) {
-		scene.say(t('port.log.ringalready'), 'negative');
-		return;
-	}
-	const previous = scene.equippedRing;
 	const displayName = scene.itemDisplayName(id, true, item.instanceId);
 	//`Item.identify()` is not implied by equipping - a ring worn without Thief's Intuition
 	//rank 2 (or one already identified some other way) keeps whatever real identified state
@@ -60,16 +90,9 @@ export function equipRing(scene: RingEquipmentContext, id: string, instanceId?: 
 	//ring the instant it was swapped out, real Java basis or not.
 	if (previous) scene.bag.add({ id: previous.id, quantity: 1, instanceId: previous.instanceId, identified: previous.identified ?? true, level: previous.level, cursed: previous.cursed });
 	scene.bag.remove(id, 1, item.instanceId);
-	scene.equippedRing = { id, level, cursed: item.cursed, instanceId: item.instanceId, identified: item.identified };
-	const baseMaxHp = scene.hero.maxHp - scene.ringHtBonus;
-	const newRingHtBonus = ringDef(id)?.stat === 'strength'
-		? Math.round(baseMaxHp * (Math.pow(1.035, ringMightBonus({ id, level, cursed: item.cursed }, scene.hero.magicImmune)) - 1))
-		: 0;
-	if (newRingHtBonus !== scene.ringHtBonus) {
-		scene.hero.maxHp = baseMaxHp + newRingHtBonus;
-		scene.hero.hp += newRingHtBonus - scene.ringHtBonus;
-		scene.ringHtBonus = newRingHtBonus;
-	}
+	const worn = { id, level, cursed: item.cursed, instanceId: item.instanceId, identified: item.identified };
+	if (slot === 'ring') scene.equippedRing = worn; else scene.equippedRing2 = worn;
+	refreshRingMight(scene);
 	scene.syncHeroFromStats();
 	scene.say(t('port.log.ringworn', { item: displayName, level }), 'positive');
 	//`KindofMisc.doEquip` (tag `v3.3.8`) always ends in `hero.spendAndNext( timeToEquip( hero ) )`
@@ -88,7 +111,9 @@ export interface GearEquipmentContext {
 	 * doc comment; equipping alone never implies it. */
 	armorIdentified: boolean;
 	/** `Armor.doEquip()`'s seal-transfer offer; the scene owns the window and the rule. */
-	offerSealTransfer(outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null): void;
+	offerSealTransfer(outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null, outgoingId?: string, outgoingInstanceId?: string): void;
+	/** `BrokenSeal.level()` of the worn armor's seal (0 or 1). */
+	armorSealLevel: number;
 	weaponId: string; weaponInstanceId?: string; weaponLevel: number; weaponTier: number; weaponAffix: string | null; weaponHardened: boolean; weaponCursed: boolean; weaponCursedKnown: boolean;
 	weaponIdentified: boolean;
 	/** Java's slots hold the item object itself (`hero.belongings.weapon = this`), so the worn
@@ -159,9 +184,12 @@ export function equipArmor(scene: GearEquipmentContext, id: string, instanceId?:
 		transferEnhancement({ ...previous, affix: scene.armorGlyph ?? undefined, curseInfusionBonus: scene.armorCurseInfusionBonus }, returned);
 		//The infusion marker travels with its item, like the weapon's above.
 		returned.curseInfusionBonus = scene.armorCurseInfusionBonus;
-		scene.bag.add(returned);
+		//The seal stays on the armor it was affixed to (`Armor.doEquip()`; see the offer below).
+		scene.bag.add(Object.assign(returned, { seal: scene.armorSealed, sealLevel: scene.armorSealLevel }));
 	}
 	scene.bag.remove(id, 1, item.instanceId);
+	const previousId = scene.armorId;
+	const previousInstanceId = scene.armorInstanceId;
 	scene.armorId = id;
 	scene.armorInstanceId = item.instanceId;
 	//`Armor.doEquip()` puts the item object itself in the slot, so its class travels with the
@@ -186,7 +214,13 @@ export function equipArmor(scene: GearEquipmentContext, id: string, instanceId?:
 	//`Armor.doEquip()` (tag `v3.3.8`, `Armor.java` 261-283): a Warrior swapping armor may keep his
 	//seal - Java offers the transfer through a confirm window rather than dropping it silently.
 	const outgoingWasSealed = scene.armorSealed;
-	scene.armorSealed = false;
+	const outgoingId = previousId;
+	const outgoingInstanceId = previousInstanceId;
+	//`Armor.doEquip()`: a seal stays attached to the armor it was affixed to (the old piece keeps it in the backpack unless the
+	//Warrior accepts the offer below), and an incoming piece that carries a seal brings it into play.
+	const incomingSeal = (item as typeof item & { seal?: boolean }).seal === true;
+	scene.armorSealed = incomingSeal;
+	scene.armorSealLevel = incomingSeal ? (item as typeof item & { sealLevel?: number }).sealLevel ?? 0 : 0;
 	scene.syncHeroFromStats();
 	scene.say(t('port.log.armorequipped', { level: scene.effectiveArmorLevel() }), 'positive');
 	//Java pays both sides - `Armor.doEquip` unequips the outgoing piece (`hero.spend( timeToEquip )`,
@@ -194,7 +228,7 @@ export function equipArmor(scene: GearEquipmentContext, id: string, instanceId?:
 	//window opens - 2 turns together, `EquipableItem.timeToEquip` = 1f.
 	scene.spendTurn(2);
 	//After the equip, as in Java: the offer is about the armor now being worn.
-	scene.offerSealTransfer(outgoingWasSealed, item.cursed ?? false, outgoingSealGlyph);
+	scene.offerSealTransfer(outgoingWasSealed && !incomingSeal, item.cursed ?? false, outgoingSealGlyph, outgoingId, outgoingInstanceId);
 }
 
 export interface ClassArmorState { armorInstanceId?: string; armorLevel: number; armorTier: number; armorGlyph: string | null; armorHardened: boolean; armorIdentified: boolean; armorCursed: boolean; armorCursedKnown: boolean; armorCurseInfusionBonus: boolean; armorSealed: boolean }

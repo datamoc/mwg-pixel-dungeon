@@ -1,9 +1,10 @@
 import { Actors } from 'mwg';
 import { craft, type Recipe } from 'mwg/actors';
 import type { Inventory } from 'mwg/actors';
-import { readTableMap, tableKey } from 'mwg/mwl';
+import { tableKey } from 'mwg/mwl';
 import { t } from '../i18n';
-import { MWL_CONSUMABLE_CLASS_TO_ID, MWL_ITEM_NODES, MWL_SPECIAL_ITEM_INVENTORY_RULES, MWL_TABLE_ROWS, mwlItemEffectValue } from '../mwlContent';
+import { MWL_CONSUMABLE_CLASS_TO_ID, MWL_ITEM_NODES, MWL_SPECIAL_ITEM_INVENTORY_RULES, MWL_CONTENT, cell, uniqueRows, mwlItemEffectValue, typedTableMap } from '../mwlContent';
+import { alchemyEnergyRows, alchemyKnownEnergyRows, alchemyRecipeManifestRows, alchemyRecipesRows, alchemyScaledEnergyRows } from '../generated/mwlTableTypes';
 import { SpdRandom } from '../spdRng';
 import { consumeToolkitEnergy, energizeToolkit, toolkitAvailableEnergy } from './artifactActions';
 import { Cat, randomCategory, randomUsingDefaults } from './generator';
@@ -54,10 +55,10 @@ const JAVA_ALCHEMY_RECIPE_GROUPS: Readonly<Record<string, AlchemyRecipeManifestE
 	'MeatPie.Recipe': 'three',
 };
 
-export const ALCHEMY_RECIPE_MANIFEST: readonly AlchemyRecipeManifestEntry[] = MWL_TABLE_ROWS('alchemyRecipeManifest', 'id').map((row) => {
-	const group = String(row.group);
+export const ALCHEMY_RECIPE_MANIFEST: readonly AlchemyRecipeManifestEntry[] = uniqueRows('alchemyRecipeManifest', 'id', alchemyRecipeManifestRows(MWL_CONTENT)).map((row) => {
+	const group = cell('alchemyRecipeManifest', 'group', row.group);
 	if (!['variable', 'one', 'two', 'three'].includes(group)) throw new Error(`Invalid MWL alchemy manifest group: ${group}`);
-	return { id: String(row.recipe), group: group as AlchemyRecipeManifestEntry['group'], javaRecipe: String(row.javaRecipe) };
+	return { id: cell('alchemyRecipeManifest', 'recipe', row.recipe), group: group as AlchemyRecipeManifestEntry['group'], javaRecipe: cell('alchemyRecipeManifest', 'javaRecipe', row.javaRecipe) };
 });
 
 const manifestCounts = new Map<string, number>();
@@ -75,20 +76,20 @@ for (const javaRecipe of Object.keys(JAVA_ALCHEMY_RECIPE_GROUPS)) {
 }
 
 export const ALCHEMY_ENERGY: Readonly<Record<string, number>> = Object.fromEntries(
-	MWL_TABLE_ROWS('alchemyEnergy', 'kind').map((row) => [String(row.kind), Number(row.energy)]),
+	uniqueRows('alchemyEnergy', 'kind', alchemyEnergyRows(MWL_CONTENT)).map((row) => [cell('alchemyEnergy', 'kind', row.kind), cell('alchemyEnergy', 'energy', row.energy)]),
 );
 
-export const ALCHEMY_RECIPES: readonly AlchemyRecipe[] = MWL_TABLE_ROWS('alchemyRecipes', 'id').map((row) => {
-	const ingredients = (Array.isArray(row.ingredients) ? row.ingredients : []).map((raw) => {
+export const ALCHEMY_RECIPES: readonly AlchemyRecipe[] = uniqueRows('alchemyRecipes', 'id', alchemyRecipesRows(MWL_CONTENT)).map((row) => {
+	const ingredients = (row.ingredients ?? []).map((raw) => {
 		const [ingredientId, quantity] = String(raw).split(':');
 		return { id: ingredientId!, quantity: Number(quantity) };
 	});
 	return {
-		id: String(row.id),
+		id: cell('alchemyRecipes', 'id', row.id),
 		ingredients,
-		energyCost: Number(row.energyCost),
+		energyCost: cell('alchemyRecipes', 'energyCost', row.energyCost),
 		requiresIdentified: row.requiresIdentified === true,
-		result: { id: String(row.result), quantity: Number(row.resultQuantity), stackable: true },
+		result: { id: cell('alchemyRecipes', 'result', row.result), quantity: cell('alchemyRecipes', 'resultQuantity', row.resultQuantity), stackable: true },
 	};
 });
 const MWL_ITEM_IDS = new Set([
@@ -179,14 +180,14 @@ function energyKindOf(itemId: string): string | undefined {
  * `ScrollOfTransmutation`, tag v3.3.8). Every other energy value is the class base, which the
  * authored table already carries.
  */
-const KNOWN_ENERGY = readTableMap(MWL_TABLE_ROWS('alchemyKnownEnergy', 'item'), {
-	key: (row) => String(row.item).toLowerCase(),
-	value: (row) => Number(row.energy),
+const KNOWN_ENERGY = typedTableMap(uniqueRows('alchemyKnownEnergy', 'item', alchemyKnownEnergyRows(MWL_CONTENT)), {
+	key: (row) => cell('alchemyKnownEnergy', 'item', row.item).toLowerCase(),
+	value: (row) => cell('alchemyKnownEnergy', 'energy', row.energy),
 	duplicate: 'last',
 });
-const SCALED_ENERGY = readTableMap(MWL_TABLE_ROWS('alchemyScaledEnergy', 'item'), {
-	key: (row) => String(row.item).toLowerCase(),
-	value: (row) => ({ total: Number(row.total), outputQuantity: Number(row.outputQuantity) }),
+const SCALED_ENERGY = typedTableMap(uniqueRows('alchemyScaledEnergy', 'item', alchemyScaledEnergyRows(MWL_CONTENT)), {
+	key: (row) => cell('alchemyScaledEnergy', 'item', row.item).toLowerCase(),
+	value: (row) => ({ total: cell('alchemyScaledEnergy', 'total', row.total), outputQuantity: cell('alchemyScaledEnergy', 'outputQuantity', row.outputQuantity) }),
 	duplicate: 'last',
 });
 

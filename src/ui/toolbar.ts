@@ -39,7 +39,7 @@ export class SpdToolbar extends Container {
 	private readonly armorAbilityButton: SpdButton;
 	private readonly berserkButton: SpdButton;
 	private readonly momentumButton: SpdButton;
-	private readonly sniperButton: SpdButton;
+	private readonly sniperMarkButton: SpdButton;
 	private readonly slotCells: { root: Container; base: Sprite; icon: Sprite | null; qty: Label }[] = [];
 	private readonly rowWidth = 218;
 	private zoom = 2;
@@ -52,7 +52,7 @@ export class SpdToolbar extends Container {
 	 *  would land underneath the armor button. */
 	get occupiedHeight(): number {
 		let contextual = 0;
-		for (const button of [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperButton]) {
+		for (const button of [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperMarkButton]) {
 			if (button.visible) contextual = Math.max(contextual, -button.y);
 		}
 		return (this.extras.visible ? 143 : 26) * this.zoom + contextual * this.zoom;
@@ -90,11 +90,12 @@ export class SpdToolbar extends Container {
 		//`SnipersMark` `ActionIndicator.Action` (`SnipersMark.java`, tag `v3.3.8`): the
 		//sniper-shot button, labeled with the bow-augment action name (R051). Frame 108
 		//of the 8-wide v3.3.8 hero-icons sheet (`HeroIcon.java:112`), like BERSERK's 104.
-		this.sniperButton = new SpdButton({ width: 110, height: 19, text: '', icon: new Sprite(new Texture({ source: runState.sprites.uiHeroIcons.source, frame: new Rectangle(64, 208, 16, 16) })), onClick: () => onAction('sniper') });
 		this.actions.addChild(this.momentumButton);
-		this.sniperButton.position.set(this.rowWidth - 110, -103);
-		this.sniperButton.visible = false;
-		this.actions.addChild(this.sniperButton);
+		//Java's `SnipersMark` `ActionIndicator.Action` (`SnipersMark.java`, tag `v3.3.8`): the bow's per-augment special shot (R051).
+		this.sniperMarkButton = new SpdButton({ width: 110, height: 19, text: '', onClick: () => onAction('sniperMark') });
+		this.sniperMarkButton.position.set(this.rowWidth - 110, -103);
+		this.sniperMarkButton.visible = false;
+		this.actions.addChild(this.sniperMarkButton);
 		//Contextual buttons live in one container so `occupiedHeight` moves the interface above
 		//the toolbar once, whichever of them appears.
 		this.actions.visible = false;
@@ -197,7 +198,7 @@ export class SpdToolbar extends Container {
 	setPreparationAvailable(available: boolean): boolean {
 		if (this.preparationButton.visible === available) return false;
 		this.preparationButton.visible = available;
-		this.actions.visible = this.preparationButton.visible || this.armorAbilityButton.visible || this.berserkButton.visible || this.momentumButton.visible || this.sniperButton.visible;
+		this.syncActionsVisible();
 		return true;
 	}
 
@@ -210,7 +211,7 @@ export class SpdToolbar extends Container {
 		if (label !== null) this.armorAbilityButton.setText(label);
 		this.armorAbilityLabel = label;
 		this.armorAbilityButton.visible = label !== null;
-		this.actions.visible = this.preparationButton.visible || this.armorAbilityButton.visible || this.berserkButton.visible || this.momentumButton.visible || this.sniperButton.visible;
+		this.syncActionsVisible();
 		return changed;
 	}
 
@@ -218,7 +219,7 @@ export class SpdToolbar extends Container {
 	setBerserkAvailable(available: boolean): boolean {
 		if (this.berserkButton.visible === available) return false;
 		this.berserkButton.visible = available;
-		this.actions.visible = this.preparationButton.visible || this.armorAbilityButton.visible || available || this.momentumButton.visible || this.sniperButton.visible;
+		this.syncActionsVisible();
 		return true;
 	}
 
@@ -231,22 +232,23 @@ export class SpdToolbar extends Container {
 		if (label !== null) this.momentumButton.setText(label);
 		this.momentumLabel = label;
 		this.momentumButton.visible = label !== null;
-		this.actions.visible = this.preparationButton.visible || this.armorAbilityButton.visible || this.berserkButton.visible || this.momentumButton.visible || this.sniperButton.visible;
+		this.syncActionsVisible();
 		return changed;
 	}
-	private momentumLabel: string | null = null;
-	private sniperLabel: string | null = null;
-	/** `SnipersMark` `ActionIndicator.Action` (`SnipersMark.java:84-108`, tag `v3.3.8`):
-	 * shown while the mark can fire, labeled with the bow-augment action name
-	 * (snapshot/volley/sniper shot); `null` hides it. */
+	/** `SnipersMark.actionName()`'s label for the contextual button; `null` hides it. */
 	setSniperMark(label: string | null): boolean {
-		const changed = this.sniperButton.visible !== (label !== null) || this.sniperLabel !== label;
-		if (label !== null) this.sniperButton.setText(label);
-		this.sniperLabel = label;
-		this.sniperButton.visible = label !== null;
-		this.actions.visible = this.preparationButton.visible || this.armorAbilityButton.visible || this.berserkButton.visible || this.momentumButton.visible || this.sniperButton.visible;
+		const changed = this.sniperMarkButton.visible !== (label !== null) || this.sniperMarkLabel !== label;
+		if (label !== null) this.sniperMarkButton.setText(label);
+		this.sniperMarkLabel = label;
+		this.sniperMarkButton.visible = label !== null;
+		this.syncActionsVisible();
 		return changed;
 	}
+	private syncActionsVisible(): void {
+		this.actions.visible = [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperMarkButton].some((b) => b.visible);
+	}
+	private sniperMarkLabel: string | null = null;
+	private momentumLabel: string | null = null;
 	private armorAbilityLabel: string | null = null;
 
 	/** Reflects the scene's six quickslot assignments: each cell draws its item's own sprite

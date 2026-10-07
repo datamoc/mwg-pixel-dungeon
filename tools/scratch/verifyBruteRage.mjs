@@ -2,98 +2,6 @@
 import { readFileSync } from "node:fs";
 
 // src/simulation/mwlBuffDurations.ts
-var BUFF_DURATION_DATA = {
-  "bless": 30,
-  "hex": 30,
-  "daze": 5,
-  "blindness": 10,
-  "scrollEmpower": 9999,
-  "monkEnergy": 9999,
-  "doom": 9999,
-  "combo": 5,
-  "vertigo": 10,
-  "chill": 10,
-  "frost": 10,
-  "drowsy": 5,
-  "magicalSleep": 0,
-  "timeStasis": 100,
-  "hourglassStasis": 10,
-  "fury": 9999,
-  "berserk": 9999,
-  "weakness": 20,
-  "vulnerable": 20,
-  "burning": 8,
-  "poison": 6,
-  "bleeding": 0,
-  "cripple": 10,
-  "paralysis": 3,
-  "roots": 3,
-  "levitation": 20,
-  "featherFall": 50,
-  "invisibility": 20,
-  "cloak": 9999,
-  "focus": 9999,
-  "recharging": 30,
-  "artifactRecharge": 30,
-  "wellFed": 450,
-  "frostImbue": 15,
-  "fireImbue": 15,
-  "toxicImbue": 15,
-  "blobImmunity": 10,
-  "adrenalineSurge": 200,
-  "mindvision": 20,
-  "terror": 20,
-  "dread": 20,
-  "amok": 5,
-  "aggression": 20,
-  "awareness": 2,
-  "haste": 20,
-  "stamina": 100,
-  "challengeArena": 100,
-  "foresight": 400,
-  "magicImmune": 20,
-  "magicalSight": 50,
-  "degrade": 30,
-  "ooze": 20,
-  "wayward": 10,
-  "soulmark": 10,
-  "charm": 10,
-  "lethalHasteCooldown": 100,
-  "light": 250,
-  "invulnerability": 3,
-  "feintConfusion": 2,
-  "counterAbility": 3,
-  "hazardAssist": 50,
-  "spectatorFreeze": 10,
-  "duelParticipant": 10,
-  "eliminationMatch": 3,
-  "luckyTracker": 9999,
-  "prismaticGuard": 9999,
-  "holyWeapon": 50,
-  "holyWard": 50,
-  "powerOfMany": 100,
-  "illuminated": 9999,
-  "wasIlluminated": 9999,
-  "satiatedSpells": 9999,
-  "shieldOfLight": 5,
-  "divineSense": 50,
-  "recallUsed": 10,
-  "cleanseImmunity": 5,
-  "sunrayUsed": 9999,
-  "sunrayRecent": 4,
-  "lanceCooldown": 30,
-  "auraProtection": 20,
-  "smiteTracker": 1,
-  "guidingPriestCooldown": 50,
-  "searingLightCooldown": 20,
-  "lightWallActive": 20,
-  "rejuvenatingStepsCooldown": 10,
-  "rejuvenatingStepsFurrow": 9999,
-  "burningActed": 9999,
-  "oozeActed": 9999,
-  "beamingRayBoost": 10,
-  "momentum": 9999
-};
 var NEGATIVE_BUFF_DATA = [
   "poison",
   "burning",
@@ -367,17 +275,10 @@ function bruteRageDrain(c) {
   return Math.round(base * ascensionModFor(c));
 }
 
-// src/simulation/buffs.ts
-var BUFF_DURATION = (() => {
-  const values = { ...BUFF_DURATION_DATA };
-  return values;
-})();
-var NEGATIVE_BUFFS = Char.negativeBuffs;
-
 // src/simulation/attackSoaks.ts
 function bruteRevival(i) {
-  if (i.hp > 0 || i.kind !== "brute" && i.kind !== "armoredBrute" || i.hasRaged || i.heroExecuted) return { revive: false, hp: i.hp, armoredRageTicks: null };
-  return i.kind === "armoredBrute" ? { revive: true, hp: Math.round(i.maxHp / 2 + 1), armoredRageTicks: 0 } : { revive: true, hp: Math.round(i.maxHp / 2 + 4), armoredRageTicks: null };
+  if (i.hp > 0 || i.kind !== "brute" && i.kind !== "armoredBrute" || i.hasRaged) return { revive: false, shield: 0, armoredRageTicks: null };
+  return i.kind === "armoredBrute" ? { revive: true, shield: Math.floor(i.maxHp / 2) + 1, armoredRageTicks: 0 } : { revive: true, shield: Math.floor(i.maxHp / 2) + 4, armoredRageTicks: null };
 }
 
 // tools/verifyBruteRage.ts
@@ -405,19 +306,24 @@ check("an unlisted kind refuses instead of draining wrong", (() => {
   }
 })());
 setAscensionActive(false);
-check("revival grants HT/2+4 (HT/2+1 armored), once, never on an execute", (() => {
-  const fresh = bruteRevival({ kind: "brute", maxHp: 40, hp: 0, hasRaged: false, heroExecuted: false });
-  const armored = bruteRevival({ kind: "armoredBrute", maxHp: 40, hp: 0, hasRaged: false, heroExecuted: false });
-  return fresh.revive && fresh.hp === 24 && armored.revive && armored.hp === 21 && armored.armoredRageTicks === 0 && !bruteRevival({ kind: "brute", maxHp: 40, hp: 0, hasRaged: true, heroExecuted: false }).revive && !bruteRevival({ kind: "brute", maxHp: 40, hp: 0, hasRaged: false, heroExecuted: true }).revive && !bruteRevival({ kind: "brute", maxHp: 40, hp: 1, hasRaged: false, heroExecuted: false }).revive;
+check("revival grants an HT/2+4 shield (HT/2+1 armored), once; a hero execute no longer vetoes a fresh Brute (corrected)", (() => {
+  const fresh = bruteRevival({ kind: "brute", maxHp: 40, hp: 0, hasRaged: false });
+  const armored = bruteRevival({ kind: "armoredBrute", maxHp: 40, hp: 0, hasRaged: false });
+  return fresh.revive && fresh.shield === 24 && armored.revive && armored.shield === 21 && armored.armoredRageTicks === 0 && !bruteRevival({ kind: "brute", maxHp: 40, hp: 0, hasRaged: true }).revive && !bruteRevival({ kind: "brute", maxHp: 40, hp: 1, hasRaged: false }).revive;
 })());
 var seam = readFileSync(new URL("../../src/scenes/dungeon/actorTurnsHazards.ts", import.meta.url), "utf8");
 check(
-  "the monster-turn decay routes through the shared helper, Doom-free",
-  (seam.match(/monster\.hp -= bruteRageDrain\(monster\);/g) ?? []).length === 2 && !/bruteRageDrain\(monster\), monster\)/.test(seam)
+  "the monster-turn decay drains the real pool through tickBruteRage with the statModifier drain, Doom-free",
+  seam.includes("const tick = tickBruteRage(monster, amount);") && /amount = bruteRageDrain\(monster\);/.test(seam) && !/monster\.hp -= bruteRageDrain\(monster\);/.test(seam)
 );
 check(
   "the armored decay body runs every third monster turn (spend 3*TICK)",
   /armoredRageTicks >= 3/.test(seam)
+);
+var pools = readFileSync(new URL("../../src/simulation/allyShields.ts", import.meta.url), "utf8");
+check(
+  "the rage pool absorbs through absorbCreatureShields ahead of HP and detaches on a heal above the pinned alive-HP",
+  /creature\.rageShield = absorbed\.shield;/.test(pools) && /BRUTE_RAGE_ALIVE_HP/.test(pools) && /if \(tick\.detached\) monster\.raged = false;/.test(seam)
 );
 if (failed > 0) {
   console.error(`${failed} brute-rage check(s) failed`);

@@ -23,7 +23,7 @@ export function verifyTrinitySpiritRing(require, check) {
 			'the getter gates on an active spirit form with a stored effect');
 		assert.ok(scene.includes('level: this.talentRank(\'spirit_form\')'), "the ring's level is the SPIRIT_FORM talent rank, not a stored value");
 		assert.ok(scene.includes('this.trinityTurns = 20;'), "committing a ring arms Java's real 20-turn SpiritFormBuff duration");
-		assert.ok(scene.includes('if (this.equippedRing?.id === ringId)'), 'refuses duplicating the exact equipped ring kind');
+		assert.ok(scene.includes('if (this.wearsRing(ringId))'), 'refuses duplicating a ring kind worn in either slot');
 		// Every real ring-formula function this port has must be called with the spirit ring too -
 		// a regression that adds a new ring-formula call site (or drops the argument from an
 		// existing one) without wiring the fallback would otherwise pass unnoticed.

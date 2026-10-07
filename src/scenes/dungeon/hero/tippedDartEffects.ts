@@ -120,7 +120,7 @@ export const tippedDartEffectsMethods = {
 				//LIGHTNING; the arcs reuse the `zapBeams` primitive here, 0.3 s each
 				//(`Lightning`'s own life is not read from Java, a stated approximation).
 				{
-					this.applyCharacterDamage(target, Random.normalRange(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true });
+					this.applyCharacterDamage(target, Random.normalRange(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true, sourceElement: 'electric' }); //`ELECTRIC` resists `ShockingDart` (`Char.java` Property.ELECTRIC)
 					const left = target.x * TILE, top = target.y * TILE;
 					this.zapBeams.push({ x1: left, y1: top + TILE / 2, x2: left + TILE, y2: top + TILE / 2, timeLeft: 0.3, duration: 0.3, color: 0xccddff });
 					this.zapBeams.push({ x1: left + TILE / 2, y1: top, x2: left + TILE / 2, y2: top + TILE, timeLeft: 0.3, duration: 0.3, color: 0xccddff });

@@ -31,7 +31,7 @@ export function verifyCombat(require, check) {
 		assert.match(wandAimingSource, /wandType === 'prismaticLight'\) prolongPrismaticWandLight\(this\.hero\.buffs, this\.depth, isChallengeEnabled\('darkness'\)/);
 	});
 	check('lethal trap kills are hazard-marked before damage and Rockfall uses its full area', () => {
-		const mobTrapSource = trapSource.split('triggerMobTrapAt(this: DungeonScene, monster: Creature): void {')[1]?.split('applyTrapBlast(this: DungeonScene')[0];
+		const mobTrapSource = trapSource.split('triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {')[1]?.split('applyTrapBlast(this: DungeonScene')[0];
 		assert.ok(mobTrapSource, 'mob trap handler exists');
 		for (const kind of ['poisonDart', 'wornDart', 'grim']) {
 			const branchHead = kind === 'poisonDart'
@@ -78,7 +78,14 @@ export function verifyCombat(require, check) {
 						: facade.rollHit(item.attacker, item.defender, item.magic);
 					const damage = api === 'core' ? rollDamage(item.attacker, item.defender, Random)
 						: facade.rollDamage(item.attacker, item.defender);
-					assert.deepEqual({ hit, damage, rng: generator.getState() }, item.expected,
+					const actual = { hit, damage, rng: generator.getState() };
+					//`RECORD_FIXTURES=1` re-records a deliberately corrected rule, printing each change (see the buff check below).
+					if (record && api === 'core' && JSON.stringify(actual) !== JSON.stringify(item.expected)) {
+						console.log(`RECORD ${item.name} seed ${item.seed}: ${JSON.stringify(item.expected)} -> ${JSON.stringify(actual)}`);
+						item.expected = actual;
+						continue;
+					}
+					assert.deepEqual(actual, item.expected,
 						`${api}: ${item.name}, seed ${item.seed}, magic ${item.magic}`);
 				} finally { Random.pop(); }
 			}
@@ -209,9 +216,9 @@ export function verifyCombat(require, check) {
 		// depth-scaled `NormalIntRange(1, 3 + scalingDepth/4)` is two `float(1)` draws averaged.
 		// Since T55 slice 2 the armor pair leads (Java's `Char.attack()` rolls dr at :386
 		// before the damage roll at 404-412): always-on barkskin `NormalIntRange(0, 0)`,
-		// then armor, then damage plus the excess-STR bonus.
+		// then armor, then damage plus the excess-STR bonus (`Hero.heroDamageIntRange(0, exStr)`, a triangular `NormalIntRange`).
 		assert.deepEqual(calls, [['float', 10], ['float', 5], ['normalRange', 0, 0],
-			['normalRange', 0, 3], ['normalRange', 2, 8], ['range', 0, 3], ['float', 1], ['float', 1]]);
+			['normalRange', 0, 3], ['normalRange', 2, 8], ['normalRange', 0, 3], ['float', 1], ['float', 1]]);
 		calls.length = 0;
 		advanceBuffs({ burning: 1 }, random, 16);
 		assert.deepEqual(calls, [['float', 1], ['float', 1]], 'the draws carry no bound; depth rides burnMax, pinned above');
@@ -614,6 +621,18 @@ export function verifyCombat(require, check) {
 			'FrostElemental source is not FireElemental-resisted');
 		assert.equal(facade.fieryElementalSourceDamage(5, 'elemental', 'fire', 'rat'), 5,
 			'ordinary targets have no FIERY resistance');
+		//`Char.damage()`'s `resist(srcClass)` for an Elemental's own melee hit: Fire on FIERY, Frost on ICY, Shock on ELECTRIC; Chaos has no entry.
+		const meleeHalf = (...args) => facade.elementalMeleeSourceDamage(5, ...args);
+		assert.equal(meleeHalf('elemental', 'frost', 'elemental', 'frost'), 3, 'FrostElemental source is halved on an ICY holder');
+		assert.equal(meleeHalf('elemental', 'frost', 'elemental', 'fire'), 5, 'FrostElemental source is not halved on FIERY');
+		assert.equal(meleeHalf('elemental', 'frost', 'rat'), 5, 'ordinary targets have no ICY resistance');
+		assert.equal(meleeHalf('elemental', 'shock', 'dm100'), 3, 'ShockElemental source is halved on DM-100');
+		assert.equal(meleeHalf('elemental', 'shock', 'pylon'), 3, 'ShockElemental source is halved on a Pylon');
+		assert.equal(meleeHalf('elemental', 'shock', 'yogFist', undefined, 'bright'), 3, 'ShockElemental source is halved on BrightFist');
+		assert.equal(meleeHalf('elemental', 'shock', 'elemental', 'frost'), 5, 'ShockElemental source is not halved on ICY');
+		assert.equal(meleeHalf('elemental', 'chaos', 'elemental', 'shock'), 5, 'ChaosElemental has no source-class entry');
+		assert.equal(meleeHalf('elemental', 'fire', 'elemental', 'fire'), 3, 'FireElemental source stays halved on FIERY');
+		assert.equal(meleeHalf('newbornElemental', undefined, 'elemental', 'fire'), 3, 'NewbornFireElemental stays halved on FIERY');
 		for (const [kind, type, fist, expected] of [
 			['elemental', 'shock', undefined, true], ['elemental', 'fire', undefined, false],
 			['dm100', undefined, undefined, true], ['pylon', undefined, undefined, true],
@@ -631,14 +650,21 @@ export function verifyCombat(require, check) {
 		const trapSource = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
 		assert.ok(trapSource.includes("sourceElement: cause === 'electricity' ? 'electric' : undefined"),
 			'blob Electricity routes through the shared dispatch as electric so every ELECTRIC holder halves, not just shock');
+		assert.ok(trapSource.includes("cause: 'trap', sourceClassResistHalf: target.kind === 'yogFist'"),
+			'BurningFist halves StormCloud (`resistances.add(StormCloud.class)`); BlobImmunity holders skip the cloud entirely');
 		assert.ok(mobOnHitSource.includes("reigniteBuff(defender, 'burning')"),
 			'fire melee reignites Burning to full like Java affect+reignite');
 		const wandSource = readFileSync(new URL('../src/items/wandEffects.ts', import.meta.url), 'utf8');
 		assert.match(wandSource, /fieryResistedDamage\([\s\S]*victim\.kind, victim\.elementalType, victim\.yogFistType/,
 			'Fireblast damage must use FIERY resistance');
 		const resolution = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8');
-		assert.ok(resolution.includes('fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType'),
-			'FireElemental source resistance must apply on the normal melee damage seam');
+		assert.ok(resolution.includes('elementalMeleeSourceDamage(damage, attacker.kind, attacker.elementalType'),
+			'Fire/Frost/Shock Elemental source resistance must apply on the normal melee damage seam');
+		//`Eye.java`'s `resistances.add(DeathGaze.class)`: both gaze seams (the Eye's own beam and Yog's) halve on an Eye.
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8'), /resolveEyeBeamMobHit[\s\S]*?sourceClassResistHalf: victim\.kind === 'eye'/,
+			'an Eye hit by another Eye DeathGaze takes half');
+		assert.match(readFileSync(new URL('../src/scenes/dungeon/bosses/bossLogic.ts', import.meta.url), 'utf8'), /sourceClassResistHalf: target\.kind === 'eye'/,
+			'an Eye in the Yog DeathGaze takes half');
 		const facadeSource = readFileSync(new URL('../src/combat.ts', import.meta.url), 'utf8');
 		assert.match(facadeSource, /fieryDamageHalved\(c\.kind, c\.elementalType, c\.yogFistType\) && id === 'burning'/,
 			'FIERY holders reject Burning');
@@ -1008,8 +1034,8 @@ export function verifyCombat(require, check) {
 		const bright = fist('bright');
 		facade.addBuff(bright, 'frost');
 		assert.equal(bright.buffs.frost, facade.BUFF_DURATION.frost, 'bright accepts frost');
-		// the zap riders' durations are the table's own: Roots 3, Ooze 20, half-Blindness 5
-		assert.equal(facade.BUFF_DURATION.roots, 3, 'soiled zap roots for 3');
+		// the zap riders: Ooze 20 and Daze 5 are the table's own; the soiled zap passes Roots 3 explicitly (YogFist.java 352), the table default is Roots.DURATION = 5
+		assert.equal(facade.BUFF_DURATION.roots, 5, 'Roots.DURATION is the table default (the soiled zap passes its own 3)');
 		assert.equal(facade.BUFF_DURATION.ooze, 20, 'rotting contact oozes for 20');
 		assert.equal(facade.BUFF_DURATION.daze, 5, 'bright zap dazes for 5');
 		// structural pins on the scene half, which this harness cannot execute: the
@@ -1071,19 +1097,18 @@ export function verifyCombat(require, check) {
 		assert.ok(scene.includes("runOnHitDamage({ rule: 'shockArc', arcDamage: arc.damage,"),
 			'ELECTRIC holders take the Math.round half of the shock arc');
 	});
-	check('Grim execute refuses bosses and halves against statues; Lucky pays consumables-or-gold only', () => {
-		// `Grim.proc()` returns early when the defender `isImmune(Grim.class)` (`Grim.java`,
-		// tag `v3.3.8`), and `Char.Property.BOSS` lists `Grim` in its immunities
-		// (`Char.java:1364`) - bosses never suffer the execute. The execute itself is
-		// `round(HP*resist(Grim.class))` (`Char.damage()`), and `Statue` lists `Grim` in its
-		// resistances (`Statue.java`, inherited by `ArmoredStatue`), halving it.
+	check('Grim execute halves against statues and bosses (BOSS resists Grim); Lucky pays consumables-or-gold only', () => {
+		// `Grim.proc()` returns early only when the defender `isImmune(Grim.class)` (`Grim.java`, tag `v3.3.8`); `Char.Property.BOSS`
+		// lists `Grim` in its RESISTANCES (`Property(resistances, immunities)`, `Char.java:1364`), so a boss takes the execute at half:
+		// `round(HP*resist(Grim.class))` (`Char.damage()`), like `Statue`'s own resistance (`Statue.java`, inherited by `ArmoredStatue`).
 		// `Lucky.genLoot()` is `RingOfWealth.genConsumableDrop(-5)` (`Lucky.java`/
 		// `RingOfWealth.java`): 80% low (half-gold/stone/potion/scroll) + 20% mid, 0% high -
 		// consumables and gold only, never equipment. Keep these source-level pins beside
 		// the pure combat checks because the scene owns the actual HP writes and heap spawns.
 		const scene = readSceneSource();
-		assert.ok(scene.includes("this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune && defender.boss !== true"),
-			'grim execute refuses bosses (BOSS-property immunity)');
+		assert.ok(scene.includes("this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune) {"),
+			'grim execute no longer refuses bosses (BOSS resists, does not resist-immune)');
+		assert.ok(scene.includes("|| defender.boss === true;"), 'a boss halves the execute');
 		assert.ok(scene.includes("Math.round(defender.hp * 0.5)"),
 			'grim execute halves against statues (Grim resistance)');
 		assert.ok(!scene.includes("['potion', 'scroll', 'stone', 'potion', 'armor']"),

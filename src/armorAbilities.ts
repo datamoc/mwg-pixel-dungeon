@@ -8,8 +8,9 @@
  * port keeps SPD's data in MWL and its code in TypeScript.
  */
 import type { ClassId } from './classes';
-import { readTableMap, tableKey } from 'mwg/mwl';
-import { MWL_TABLE_ROWS } from './mwlContent';
+import { tableKey } from 'mwg/mwl';
+import { cell, MWL_CONTENT, uniqueRows, typedTableMap } from './mwlContent';
+import { armorAbilitiesRows } from './generated/mwlTableTypes';
 import { eliminationMatchFactor } from './simulation/duelistAbilities';
 
 /**
@@ -49,15 +50,15 @@ export const ARMOR_CHARGE_PER_TURN = 100 / 500;
 /** `ArmorAbility.chargeUse()`'s `HEROIC_ENERGY` table: reduced charge use by 12%/23%/32%/40%. */
 const HEROIC_ENERGY_FACTORS = [1, 0.88, 0.77, 0.68, 0.6] as const;
 
-const DEFINITIONS = readTableMap(MWL_TABLE_ROWS('armorAbilities', 'id'), {
-	key: (row) => String(row.id),
+const DEFINITIONS = typedTableMap(uniqueRows('armorAbilities', 'id', armorAbilitiesRows(MWL_CONTENT)), {
+	key: (row) => cell('armorAbilities', 'id', row.id),
 	value: (row) => {
 		const def: ArmorAbilityDef = {
-			id: String(row.id),
-			classId: String(row.class) as ClassId,
-			baseChargeUse: Number(row.charge),
-			targeting: String(row.targeting) as ArmorAbilityTargeting,
-			talents: (Array.isArray(row.talents) ? row.talents.map(String) : []).filter((id) => id.length > 0),
+			id: cell('armorAbilities', 'id', row.id),
+			classId: cell('armorAbilities', 'class', row.class) as ClassId,
+			baseChargeUse: cell('armorAbilities', 'charge', row.charge),
+			targeting: cell('armorAbilities', 'targeting', row.targeting) as ArmorAbilityTargeting,
+			talents: (row.talents ?? []).filter((id) => id.length > 0),
 		};
 		return def;
 	},

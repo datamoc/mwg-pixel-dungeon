@@ -11,13 +11,15 @@ import { LoopBuilder } from './loopBuilder';
 import { FigureEightBuilder } from './figureEightBuilder';
 import { SpdRandom } from '../spdRng';
 import { levelGenTrinkets } from './trinketLevelGen';
-import { readTableMap, tableKey } from 'mwg/mwl';
-import { MWL_TABLE_ROWS } from '../mwlContent';
+import { tableKey } from 'mwg/mwl';
+import { cell, MWL_CONTENT, uniqueRows, typedTableMap } from '../mwlContent';
+import { regionRoomCountsRows, standardRoomChancesRows } from '../generated/mwlTableTypes';
 import { STANDARD_ROOM_CLASS_ORDER } from './rooms/standard/registry';
 import { createSpecialRoom, initSpecialRoomFloor } from './rooms/special/registry';
 import { createSecretRoom, secretsForFloor } from './rooms/secret/registry';
 import { wandmakerSpawnRoom } from './wandmaker';
 import { blacksmithSpawnRooms } from './blacksmith';
+import { impSpawnRooms } from './imp';
 import { randomGooBossKind } from './rooms/sewerBoss/gooBossRoom';
 
 /**
@@ -25,16 +27,16 @@ import { randomGooBossKind } from './rooms/sewerBoss/gooBossRoom';
  * far; every other `RegularLevel` subclass inherits the base `return 0`, which would generate
  * a degenerate floor, so `regionRoomCounts()` throws rather than silently doing that.
  */
-const REGION_ROOM_COUNTS = readTableMap(MWL_TABLE_ROWS('regionRoomCounts', 'region'), {
-	key: (row) => String(row.region),
+const REGION_ROOM_COUNTS = typedTableMap(uniqueRows('regionRoomCounts', 'region', regionRoomCountsRows(MWL_CONTENT)), {
+	key: (row) => cell('regionRoomCounts', 'region', row.region),
 	value: (row) => {
-		const weights = (value: unknown): number[] => (Array.isArray(value) ? value.map(Number) : []);
+		const weights = (value: readonly string[] | undefined): number[] => (value ?? []).map(Number);
 		const counts = {
-			standardMax: Number(row.standardMax),
-			standardBase: Number(row.standardBase),
+			standardMax: cell('regionRoomCounts', 'standardMax', row.standardMax),
+			standardBase: cell('regionRoomCounts', 'standardBase', row.standardBase),
 			standardWeights: weights(row.standardWeights),
-			specialMax: Number(row.specialMax),
-			specialBase: Number(row.specialBase),
+			specialMax: cell('regionRoomCounts', 'specialMax', row.specialMax),
+			specialBase: cell('regionRoomCounts', 'specialBase', row.specialBase),
 			specialWeights: weights(row.specialWeights),
 		};
 		if (counts.standardWeights.length === 0 || counts.specialWeights.length === 0) {
@@ -73,8 +75,8 @@ function regionForDepth(depth: number): 'sewers' | 'prison' | 'caves' | 'city' |
  *  `CellBlockRoom` (4-6) instead; Caves' zeroes those in turn and enables `CaveRoom`/
  *  `CavesFissureRoom`/`CirclePitRoom` (7-9). The 10 shared "misc" classes (16-25) keep weight 1
  *  in all three regions. */
-const STANDARD_ROOM_CHANCE_ROWS = MWL_TABLE_ROWS('standardRoomChances', 'depth').map((row) =>
-	[Number(row.depth), (Array.isArray(row.chances) ? row.chances.map(Number) : [])] as const);
+const STANDARD_ROOM_CHANCE_ROWS = uniqueRows('standardRoomChances', 'depth', standardRoomChancesRows(MWL_CONTENT)).map((row) =>
+	[cell('standardRoomChances', 'depth', row.depth), (row.chances ?? []).map(Number)] as const);
 
 function standardRoomChances(depth: number): number[] {
 	let selected = STANDARD_ROOM_CHANCE_ROWS[0]?.[1];
@@ -178,6 +180,9 @@ function initRooms(depth: number, feelingLarge: boolean, feelingSecrets: boolean
 	// paint() also builds a `QuestEntrance`/`LevelTransition` to a separate `MiningLevel` branch;
 	// both are carried through the live bridge after the room-graph roll and room painting.
 	if (region === 'caves') return blacksmithSpawnRooms(rooms, depth);
+
+	// `CityLevel.initRooms()` is `return Imp.Quest.spawn(super.initRooms())` - same append-last shape.
+	if (region === 'city') return impSpawnRooms(rooms, depth);
 
 	// `HallsLevel.initRooms()` is `rooms.add(new DemonSpawnerRoom()); return rooms;` -
 	// unconditional, unlike Blacksmith's roll-gated forge above: every Halls floor gets one, no

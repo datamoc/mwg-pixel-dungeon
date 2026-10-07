@@ -22,7 +22,7 @@ export function verifyProjectiles(require, check) {
 		const { missileFlightArt, MISSILE_ITEM_FRAMES } = require('./items/missiles');
 		//`xy(1,10)` is 1-based: `(x-1) + 16*(y-1)` = 144, not 161 - a fencepost here
 		//once put every flight one row too low, so a stone (164) flew as HEALING_DART.
-		assert.deepEqual(missileFlightArt('ThrowingStone'), { frame: 147, spin: 0 });
+		assert.deepEqual(missileFlightArt('ThrowingStone'), { frame: 147, spin: 720 });
 		assert.equal(missileFlightArt('SpiritArrow').frame, 144);
 		assert.equal(missileFlightArt('ForceCube').frame, 159);
 		//every authored pile class resolves to its own frame, never the dot fallback
@@ -35,6 +35,10 @@ export function verifyProjectiles(require, check) {
 		assert.equal(missileFlightArt('Bolas').spin, 1440);
 		assert.equal(missileFlightArt('Shuriken').spin, 2160);
 		assert.equal(missileFlightArt('ThrowingKnife').spin, 0);
+		//`MissileSprite.ANGULAR_SPEEDS`: the listed straight flyers are 0, everything unlisted takes `DEFAULT_ANGULAR_SPEED` 720.
+		for (const straight of ['Javelin', 'Kunai', 'Trident', 'FishingSpear', 'ThrowingSpear', 'ThrowingSpike', 'SpiritArrow']) assert.equal(missileFlightArt(straight).spin, 0, straight);
+		for (const spinning of ['ThrowingStone', 'ThrowingClub', 'Tomahawk', 'ThrowingHammer', 'ForceCube']) assert.equal(missileFlightArt(spinning).spin, 720, spinning);
+		assert.equal(missileFlightArt('SpiritArrow').speedMultiplier, 1.5);
 		assert.equal(missileFlightArt('TippedDart', 'firebloom').frame, 162);
 		assert.equal(missileFlightArt('TippedDart', 'blindweed').frame, 172);
 		assert.equal(missileFlightArt('TippedDart', 'rotberry').frame, 161);

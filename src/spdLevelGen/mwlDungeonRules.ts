@@ -1,13 +1,14 @@
 import type { TrapTable } from './regularPainter';
-import { readTableMap, tableKey } from 'mwg/mwl';
-import { MWL_TABLE_ROWS } from '../mwlContent';
+import { tableKey } from 'mwg/mwl';
+import { cell, MWL_CONTENT, uniqueRows, typedTableMap } from '../mwlContent';
+import { regionPaintRulesRows, regionTrapTablesRows } from '../generated/mwlTableTypes';
 
 const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 
 /** Region-specific dungeon tables authored as MWG typed MWL tables, with their parallel arrays
  * checked once at module load rather than on every lookup. */
-const TRAP_TABLES: ReadonlyMap<string, TrapTable> = readTableMap(MWL_TABLE_ROWS('regionTrapTables', 'region'), {
-	key: (row) => String(row.region),
+const TRAP_TABLES: ReadonlyMap<string, TrapTable> = typedTableMap(uniqueRows('regionTrapTables', 'region', regionTrapTablesRows(MWL_CONTENT)), {
+	key: (row) => cell('regionTrapTables', 'region', row.region),
 	value: (row) => {
 		const classes = list(row.kinds);
 		const chances = list(row.weights).map(Number);
@@ -29,8 +30,8 @@ export interface MwlPaintRule {
 	grass: { normal: number; feeling: number; smoothness: number };
 }
 
-const PAINT_RULES: ReadonlyMap<string, MwlPaintRule> = readTableMap(MWL_TABLE_ROWS('regionPaintRules', 'region'), {
-	key: (row) => String(row.region),
+const PAINT_RULES: ReadonlyMap<string, MwlPaintRule> = typedTableMap(uniqueRows('regionPaintRules', 'region', regionPaintRulesRows(MWL_CONTENT)), {
+	key: (row) => cell('regionPaintRules', 'region', row.region),
 	value: (row) => {
 		const numbers = [row.waterNormal, row.waterFeeling, row.grassNormal, row.grassFeeling, row.waterSmoothness, row.grassSmoothness].map(Number);
 		if (numbers.some((value) => !Number.isFinite(value) || value < 0)) {

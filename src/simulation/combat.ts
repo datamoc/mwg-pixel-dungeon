@@ -1,4 +1,5 @@
 import type { Combatant } from './combatState';
+import { scaledAttackSkill } from './heroSkills';
 import { chebyshevDistance } from './combatState';
 import { Char } from './charState';
 import type { SimulationRandom } from './random';
@@ -198,7 +199,15 @@ export function rollHit(attacker: Readonly<Combatant>, defender: Readonly<Combat
 	//are the ranged paths (see `missiles.ts`'s `missileAdjacentAccFactor`); melee passes nothing and
 	//keeps Java's own `Weapon.accuracyFactor` handling, whose `Wayward` /5 and over-STR divisor are
 	//already applied elsewhere (see `syncHeroFromStats` and the encumbrance branch at the bottom).
-	if (accFactor !== 1) acu = Math.max(1, Math.round(acu * accFactor));
+	//The under-strength penalty belongs to the same stat: `Weapon.accuracyFactor()` is `ACC / 1.5^encumbrance` and
+	//`Hero.attackSkill()` (tag `v3.3.8`) is `max(1, Math.round(attackSkill * accuracy * factor))` in float32, so the
+	//penalty shrinks the number `Random.Float(acuStat)` is drawn against. This port used to divide the finished
+	//`acuRoll` instead (a larger stat, a continuous rather than integer-rounded one); found by the hero-gear parity
+	//stage (`--stage herogear`, script 6: Mace +2 at 3 STR short hit 12 of 20 rounds the Java build missed).
+	const enc = attacker.str !== undefined && attacker.strReq !== undefined && attacker.str < attacker.strReq ? attacker.strReq - attacker.str : 0;
+	if (accFactor !== 1 || enc > 0) {
+		acu = scaledAttackSkill(acu, accFactor, enc);
+	}
 	// Invisible attackers and sleepers can surprise an unaware target. The previous
 	// port only represented the latter; Invisibility is now a real timed Char state.
 	if (surprise || defender.sleeping || (attacker.buffs['invisibility'] && !Char.isHero(defender))) acu = INFINITE_ACCURACY;
@@ -213,11 +222,8 @@ export function rollHit(attacker: Readonly<Combatant>, defender: Readonly<Combat
 	//factor and the `accMulti` (2 for magic) round again, in `Char.hit()`'s order. Same numbers, Java's rounding.
 	const acuRoll = fround(rollFactors32(random.float(acu), attacker) * (magic ? 2 : 1));
 	const defRoll = rollFactors32(random.float(liveStats(defender).evasion), defender);
-	//Weapon.java under-STR penalty: ACC /= 1.5^encumbrance (delay penalty N/A - turns here
-	//have no fractional duration, documented at the call site rather than silently dropped)
-	if (attacker.str !== undefined && attacker.strReq !== undefined && attacker.str < attacker.strReq) {
-		return acuRoll / Math.pow(1.5, attacker.strReq - attacker.str) >= defRoll;
-	}
+	//(`Weapon.java`'s under-STR accuracy penalty is folded into `acu` above; the delay penalty is N/A -
+	//turns here have no fractional duration, documented at the call site rather than silently dropped.)
 	return acuRoll >= defRoll;
 }
 
@@ -260,7 +266,12 @@ export function rollDamage(attacker: Readonly<Combatant>, defender: Readonly<Com
 		const alter = Char.isHero(attacker) ? (attacker.cloverChance ?? 0) : 0;
 		let roll = alter > 0 && random.float(1) < alter ? cloverDamageRoll(min, max, random.float(1)) : random.normalRange(min, max);
 		if (attacker.str !== undefined && attacker.strReq !== undefined && attacker.str > attacker.strReq) {
-			roll += random.range(0, attacker.str - attacker.strReq);
+			//`MeleeWeapon.damageRoll()` (tag `v3.3.8`): `damage += Hero.heroDamageIntRange(0, exStr)` - the same
+			//clover-aware TRIANGULAR roll as the base damage (`Random.NormalIntRange`), not a uniform `IntRange`
+			//as this port used until the 2026-10-05 hero-gear parity stage (`--stage herogear`) found it: the
+			//mean is unchanged, the spread is narrower, and the draw stream differs.
+			const exStr = attacker.str - attacker.strReq;
+			roll += alter > 0 && random.float(1) < alter ? cloverDamageRoll(0, exStr, random.float(1)) : random.normalRange(0, exStr);
 		}
 		//`MissileWeapon.damageRoll()` applies PROJECTILE_MOMENTUM and rounds the
 		//individual weapon roll before Char.attack()'s later modifiers and armor.

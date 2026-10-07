@@ -1,6 +1,7 @@
 import type { Creature, Step } from '../combat';
 import type { SimulationRoguelike } from './roguelike';
 import { Char } from './charState';
+import { charInvisible } from './buffs';
 
 /**
  * `Mob.chooseEnemy()`'s ranged target priority: the nearest of the hero and the
@@ -19,7 +20,7 @@ export function selectRangedTarget(
 ): Creature | null {
 	return [hero, ...allies.filter((creature) => Char.isAlly(creature) && creature.hp > 0)]
 		.filter((target) => target !== monster
-			&& target.buffs['invisibility'] === undefined
+			&& !charInvisible(target.buffs)
 			&& roguelike.canTarget(level, monster, target, { range }))
 		.sort((a, b) => roguelike.chebyshevDistance(monster, a) - roguelike.chebyshevDistance(monster, b))[0] ?? null;
 }

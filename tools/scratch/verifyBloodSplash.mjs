@@ -75,6 +75,6 @@ assert.equal(bleedsOnHit({ allyKind: "mirror", kind: "rat", hp: 5 }), false, "Mi
 assert.equal(bleedsOnHit({ kind: "demonSpawner", hp: 0 }), false, "a dead spawner does not bleed");
 assert.equal(bleedsOnHit({ kind: "demonSpawner", hp: 3 }), true);
 assert.equal(bleedsOnHit({ kind: "rat", hp: 0 }), true, "a killing blow still splashes");
-var site = readFileSync(join(process.cwd(), "src/scenes/dungeon/combatResolution.ts"), "utf8");
-assert.ok(site.includes("spawnBloodBurst(this, attacker, defender, damage)"), "attack() splashes through the seam");
+var site = readFileSync(join(process.cwd(), "src/scenes/dungeon/attackSeams.ts"), "utf8");
+assert.ok(site.includes("spawnBloodBurst(this, attacker, defender, damage)"), "attack() splashes through the presentLandedHit seam");
 console.log("blood splash: all checks pass");

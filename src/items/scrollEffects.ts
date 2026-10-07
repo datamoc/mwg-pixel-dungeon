@@ -1,4 +1,5 @@
 import { Actors, Roguelike } from 'mwg';
+import { sealLevelAfterArmorUpgrade } from './brokenSeal';
 import { CLASS_AMMO, type ClassId } from '../classes';
 import { BUFF_DURATION, addBuff, buffBlocked, type BuffId, type Creature, type Step } from '../combat';
 import { t } from '../i18n/index';
@@ -226,7 +227,9 @@ export function applyScrollEffect(id: string, context: ScrollEffectsContext): bo
 			if (Char.isHero(creature) || Char.isNPC(creature) || !fov.isVisible(creature.x, creature.y) || creature.magicImmune) continue;
 			const rawDamage = Math.round(creature.maxHp * mwlItemEffectValue('scrollRetribution', 'baseHpFraction')
 				+ creature.hp * power * mwlItemEffectValue('scrollRetribution', 'targetHpScale'));
-			context.applyDamage(creature, rawDamage);
+			//`Char.damage()` halves the blast for a `Property.BOSS` target (`BOSS` resists `ScrollOfRetribution`), the same class resistance Psionic Blast takes above.
+			if (context.applyScrollDamage) context.applyScrollDamage(creature, rawDamage, creature.boss === true);
+			else context.applyDamage(creature, rawDamage);
 			//`ScrollOfRetribution.doRead()` (`ScrollOfRetribution.java`, tag `v3.3.8`)
 			//prolongs `Blindness` (10) on every damaged survivor plus the reader.
 			//Java's Blindness is vision-only (no `act()` override, no stat touch -
@@ -315,6 +318,7 @@ export interface ReadScrollContext extends ScrollEffectsContext {
 	set armorGlyph(glyph: string | null);
 	/** Live equipped-ring object; the cleanse fallback clears its curse in place. */
 	readonly equippedRing: EquippedRing | null;
+	readonly equippedRing2?: EquippedRing | null;
 	readonly syncHeroFromStats: () => void;
 }
 
@@ -494,6 +498,7 @@ export function readScrollFlow(context: ReadScrollContext, opts?: { freeRecast?:
 		if (getCurse(context.weaponAffix ?? '')) context.weaponAffix = null;
 		if (getCurse(context.armorGlyph ?? '')) context.armorGlyph = null;
 		if (context.equippedRing?.cursed) context.equippedRing.cursed = false;
+		if (context.equippedRing2?.cursed) context.equippedRing2.cursed = false;
 		context.syncHeroFromStats();
 		context.say(t('port.log.cleanse'), 'positive');
 	}
@@ -543,6 +548,9 @@ export interface UpgradeGearContext {
 	set weaponHardened(hardened: boolean);
 	get armorHardened(): boolean;
 	set armorHardened(hardened: boolean);
+	/** The worn armor's `BrokenSeal` (`Armor.upgrade()` raises a level-0 seal to 1). Optional: headless contexts have no seal. */
+	armorSealed?: boolean;
+	armorSealLevel?: number;
 	/** Scriptable rolls: `Random.int`/`Random.float` in play, a queue in the suite. */
 	readonly randomInt: (min: number, max: number) => number;
 	readonly randomFloat: (bound: number) => number;
@@ -553,16 +561,26 @@ export interface UpgradeGearContext {
 }
 
 export function upgradeGearFlow(context: UpgradeGearContext): boolean {
-	const scroll = context.bag.find('scrollUpgrade');
-	if (!scroll) {
+	if (!context.bag.find('scrollUpgrade')) {
 		context.say(t('port.log.noupgrade'), 'negative');
 		return false;
 	}
-	//The Java item picker can target missiles independently. With no picker, let ammo users
-	//catch missiles up after both equipped items have reached that level; otherwise choose the
-	//lower-level weapon/armor pair below. This preserves a usable missile-upgrade path while
-	//keeping the auto-selection rule deterministic.
-	if (CLASS_AMMO.has(context.heroClass) && context.missileLevel < Math.min(context.weaponLevel, context.armorLevel)) {
+	//The headless auto-selection (no picker): with ammo users, catch missiles up after both equipped items have reached
+	//that level; otherwise choose the lower-level weapon/armor pair. The live scene now opens the Java item picker instead
+	//(`scenes/dungeon/upgradeScrollPick.ts`) and calls `upgradeEquippedSlot` for the chosen worn slot.
+	const target = CLASS_AMMO.has(context.heroClass) && context.missileLevel < Math.min(context.weaponLevel, context.armorLevel) ? 'missile'
+		: context.weaponLevel <= context.armorLevel ? 'weapon' : 'armor';
+	return upgradeEquippedSlot(context, target);
+}
+
+/** One paid Scroll of Upgrade on a worn slot (`Weapon.upgrade()` / `Armor.upgrade()` / the wielded missile stack's
+ * `MissileWeapon.upgrade()`), consuming the scroll. Shared by the headless auto-selection above and the live item picker. */
+export function upgradeEquippedSlot(context: UpgradeGearContext, target: 'missile' | 'weapon' | 'armor'): boolean {
+	if (!context.bag.find('scrollUpgrade')) {
+		context.say(t('port.log.noupgrade'), 'negative');
+		return false;
+	}
+	if (target === 'missile') {
 		context.bag.remove('scrollUpgrade', 1);
 		context.missileLevel++;
 		//`MissileWeapon.upgrade()` on the wielded stack: full wear, and the refill to
@@ -577,9 +595,8 @@ export function upgradeGearFlow(context: UpgradeGearContext): boolean {
 		context.missileThresholds = recordMissileUpgrade(context.missileThresholds, context.ammoSetId, context.missileLevel);
 		context.syncHeroFromStats();
 		context.say(t('port.log.missileupgraded', { level: context.missileLevel }), 'positive');
-	} else if (context.weaponLevel <= context.armorLevel) {
-		//Weapon.upgrade(): fixed class tier, plain +1 level. The missing item picker is
-		//the only reason this port chooses the lower-level equipped item automatically.
+	} else if (target === 'weapon') {
+		//Weapon.upgrade(): fixed class tier, plain +1 level.
 		context.bag.remove('scrollUpgrade', 1);
 		rollUpgradeAffixLoss(context, 'weapon');
 		context.weaponLevel++;
@@ -594,17 +611,26 @@ export function upgradeGearFlow(context: UpgradeGearContext): boolean {
 			'positive'
 		);
 	} else {
-		//Armor.upgrade(): fixed class tier, plain +1 level. This is the lower-level
-		//fallback because the port lacks Java's item-picker modal.
+		//Armor.upgrade(): fixed class tier, plain +1 level.
 		context.bag.remove('scrollUpgrade', 1);
 		rollUpgradeAffixLoss(context, 'armor');
+		//`Armor.upgrade()`: `if (seal != null && seal.level() == 0) seal.upgrade()`, before the armor's own +1.
+		if (context.armorSealed) context.armorSealLevel = sealLevelAfterArmorUpgrade(true, context.armorSealLevel ?? 0);
 		context.armorLevel++;
 		context.syncHeroFromStats();
 		context.say(t('port.log.armorupgraded', { level: context.armorLevel }), 'positive');
 	}
 	//`Scroll.readAnimation()` runs the shared talent hook after the successful upgrade.
-	context.onScrollUsed();
+	context.onScrollUsed(2); //`ScrollOfUpgrade.talentFactor = 2f` (tag `v3.3.8`)
 	return true;
+}
+
+/** `Armor.upgrade()`'s `lossChanceStart` (`Armor.java` 478-482, tag `v3.3.8`): 4, raised by `1 + points` when a NON-Warrior
+ * holds `RUNIC_TRANSFERENCE` (only reachable through Scroll of Metamorphosis). Only the start level moves - the chance
+ * itself stays `2^(level-4)`, so the first loss roll after the floor is already 2^(floor-4)/10 (e.g. +6 at 1 point). */
+export function armorGlyphLossFloor(context: Pick<UpgradeGearContext, 'heroClass' | 'talentRank'>): number {
+	const points = context.talentRank('runic_transference');
+	return context.heroClass !== 'warrior' && points > 0 ? 4 + 1 + points : 4;
 }
 
 /** Shared `Weapon.upgrade()`/`Armor.upgrade()` affix-loss roll, keyed on the CURRENT
@@ -637,7 +663,7 @@ export function rollUpgradeAffixLoss(context: UpgradeGearContext, slot: 'weapon'
 			if (slot === 'weapon') context.weaponAffix = null;
 			else context.armorGlyph = null;
 		}
-	} else if (affix && level >= 4 && context.randomFloat(10) < Math.pow(2, level - 4)) {
+	} else if (affix && level >= (slot === 'armor' ? armorGlyphLossFloor(context) : 4) && context.randomFloat(10) < Math.pow(2, level - 4)) {
 		if (slot === 'weapon') {
 			context.weaponAffix = null;
 			context.say(t('items.weapon.weapon.incompatible'), 'warning');

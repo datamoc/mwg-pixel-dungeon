@@ -111,6 +111,33 @@ export class DungeonHud extends Container {
 		button.on('pointertap', onClick);
 	}
 
+	/** `MenuPane.flashForPage`: the journal button blinks until clicked (`JournalButton.flashingPage`). */
+	private flashingPage: string | null = null;
+	private flashTime = 0;
+
+	flashForPage(page: string): void { this.flashingPage = page; }
+
+	/** Returns and clears the pending flash page (`JournalButton.onClick` consumes `flashingPage`). */
+	takeFlash(): string | null {
+		const page = this.flashingPage;
+		this.flashingPage = null;
+		this.flashTime = 0;
+		this.journalIcon.alpha = 1; this.keys.alpha = 1;
+		this.journalBg.tint = 0xffffff;
+		return page;
+	}
+
+	/** `JournalButton.update()`: `am = |cos(FLASH_RATE * t)|`, `FLASH_RATE = 1.5 * PI` (`StatusPane`), brightness `0.5 + am`. */
+	tickFlash(dt: number): void {
+		if (this.flashingPage === null) return;
+		this.flashTime += dt;
+		const am = Math.abs(Math.cos(Math.PI * 1.5 * this.flashTime));
+		if (this.flashTime >= 1 / 1.5) this.flashTime = 0;
+		this.journalIcon.alpha = am; this.keys.alpha = am;
+		const shade = Math.round(Math.min(1, (0.5 + am) / 1.5) * 255);
+		this.journalBg.tint = (shade << 16) | (shade << 8) | shade;
+	}
+
 	update(state: DungeonHudState): void {
 		const count = activeChallengeCount();
 		this.chal.visible = count > 0;

@@ -179,6 +179,7 @@ export function shardLootBonus(scene: DungeonScene): number {
 	if (level < 0) return 0;
 	const unidentified = (scene.weaponIdentified ? 0 : 1) + (scene.armorIdentified ? 0 : 1)
 		+ (scene.equippedRing && scene.equippedRing.identified !== true ? 1 : 0)
+		+ (scene.equippedRing2 && scene.equippedRing2.identified !== true ? 1 : 0)
 		+ (scene.hero.buffs['wandUseTracker'] !== undefined ? 1 : 0)
 		+ (scene.hero.buffs['thrownUseTracker'] !== undefined ? 1 : 0);
 	return shardLootMultiplier(level, unidentified) - 1;

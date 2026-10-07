@@ -23,7 +23,7 @@ import { Char } from './charState';
  * `thrownUseTracker` is the matching `ShardOfOblivion.ThrownUseTracker` flag (same tag): the scene
  * writes the same 50-turn `DURATION` on every unidentified landed throw.
  */
-export type BuffId = 'bless' | 'hex' | 'daze' | 'vertigo' | 'combo' | 'monkEnergy' | 'chill' | 'frost' | 'drowsy' | 'magicalSleep' | 'fury' | 'berserk' | 'momentum' | 'weakness' | 'vulnerable' | 'doom' | 'burning' | 'poison' | 'bleeding' | 'cripple' | 'paralysis' | 'roots' | 'levitation' | 'featherFall' | 'invisibility' | 'timeStasis' | 'hourglassStasis' | 'cloak' | 'focus' | 'recharging' | 'scrollEmpower' | 'physicalEmpower' | 'artifactRecharge' | 'wellFed' | 'frostImbue' | 'fireImbue' | 'toxicImbue' | 'blobImmunity' | 'adrenalineSurge' | 'mindvision' | 'terror' | 'amok' | 'aggression' | 'awareness' | 'haste' | 'stamina' | 'magicalSight' | 'foresight' | 'magicImmune' | 'challengeArena' | 'dread' | 'degrade' | 'ooze' | 'charm' | 'lethalHasteCooldown' | 'wayward' | 'blindness' | 'feintConfusion' | 'counterAbility' | 'light' | 'invulnerability' | 'hazardAssist' | 'spectatorFreeze' | 'duelParticipant' | 'eliminationMatch' | 'luckyTracker' | 'soulmark' | 'prismaticGuard' | 'illuminated' | 'wasIlluminated' | 'holyWeapon' | 'holyWard' | 'powerOfMany' | 'satiatedSpells' | 'shieldOfLight' | 'divineSense' | 'recallUsed' | 'sunrayUsed' | 'sunrayRecent' | 'cleanseImmunity' | 'lanceCooldown' | 'heroDisguise' | 'auraProtection' | 'smiteTracker' | 'guidingPriestCooldown' | 'searingLightCooldown' | 'lightWallActive' | 'lockedFloor' | 'rejuvenatingStepsCooldown' | 'rejuvenatingStepsFurrow' | 'burningActed' | 'oozeActed' | 'beamingRayBoost' | 'lifeLink' | 'lifeLinkSpellBuff' | 'wandUseTracker' | 'thrownUseTracker';
+export type BuffId = 'bless' | 'hex' | 'daze' | 'vertigo' | 'combo' | 'monkEnergy' | 'chill' | 'frost' | 'drowsy' | 'magicalSleep' | 'fury' | 'berserk' | 'momentum' | 'weakness' | 'vulnerable' | 'doom' | 'burning' | 'poison' | 'bleeding' | 'cripple' | 'paralysis' | 'roots' | 'levitation' | 'featherFall' | 'invisibility' | 'timeStasis' | 'hourglassStasis' | 'cloak' | 'focus' | 'recharging' | 'scrollEmpower' | 'physicalEmpower' | 'artifactRecharge' | 'wellFed' | 'frostImbue' | 'fireImbue' | 'toxicImbue' | 'blobImmunity' | 'adrenalineSurge' | 'mindvision' | 'terror' | 'amok' | 'aggression' | 'awareness' | 'haste' | 'stamina' | 'magicalSight' | 'foresight' | 'magicImmune' | 'challengeArena' | 'dread' | 'degrade' | 'ooze' | 'charm' | 'lethalHasteCooldown' | 'wayward' | 'blindness' | 'feintConfusion' | 'counterAbility' | 'light' | 'invulnerability' | 'hazardAssist' | 'spectatorFreeze' | 'duelParticipant' | 'eliminationMatch' | 'luckyTracker' | 'soulmark' | 'prismaticGuard' | 'illuminated' | 'wasIlluminated' | 'holyWeapon' | 'holyWard' | 'powerOfMany' | 'satiatedSpells' | 'shieldOfLight' | 'divineSense' | 'recallUsed' | 'sunrayUsed' | 'sunrayRecent' | 'cleanseImmunity' | 'lanceCooldown' | 'heroDisguise' | 'auraProtection' | 'smiteTracker' | 'guidingPriestCooldown' | 'searingLightCooldown' | 'lightWallActive' | 'lockedFloor' | 'rejuvenatingStepsCooldown' | 'rejuvenatingStepsFurrow' | 'burningActed' | 'oozeActed' | 'beamingRayBoost' | 'lifeLink' | 'lifeLinkSpellBuff' | 'wandUseTracker' | 'thrownUseTracker' | 'snipersMark' | 'stasisBuff';
 /** The duration catalogue is authored in MWL and emitted as an isolated simulation module. */
 export const BUFF_DURATION: Record<BuffId, number> = (() => {
 	const values = { ...BUFF_DURATION_DATA } as Record<string, number>;
@@ -173,6 +173,31 @@ export function fieryElementalSourceDamage(
 	return fireSource && fieryDamageHalved(targetKind, targetType, targetFistType) ? Math.round(damage * 0.5) : damage;
 }
 
+/**
+ * `Char.damage()`'s `damage *= resist(srcClass)` for an Elemental's own melee hit (`Char.attack()` passes the attacker as the source, so `srcClass`
+ * is the elemental's class; `Elemental.java`/`Char.java`, tag `v3.3.8`): a FireElemental (and its Newborn heir) is resisted by FIERY holders
+ * (`fieryElementalSourceDamage`), a FrostElemental by ICY holders (only the frost elemental) and a ShockElemental by ELECTRIC holders (the shock
+ * elemental, DM-100, Pylon, BrightFist) - each a static 0.5 with the one `Math.round`. ChaosElemental has no entry in any property set. An
+ * elemental's ranged `zap()` deals no damage of its own (only `rangedProc` buffs), so this is the whole surface of the elementals' own damage
+ * (the ShockElemental's arc rides the `Shocking` class instead, `sourceElement: 'electric'`).
+ */
+export function elementalMeleeSourceDamage(
+	damage: number,
+	sourceKind: string | undefined,
+	sourceType: string | undefined,
+	targetKind: string | undefined,
+	targetType: string | undefined,
+	targetFistType: string | undefined,
+): number {
+	if (sourceKind === 'newbornElemental') return fieryElementalSourceDamage(damage, sourceKind, sourceType, targetKind, targetType, targetFistType);
+	if (sourceKind !== 'elemental') return damage;
+	const type = sourceType ?? 'fire';
+	if (type === 'fire') return fieryElementalSourceDamage(damage, sourceKind, sourceType, targetKind, targetType, targetFistType);
+	if (type === 'frost') return sourceElementResisted(damage, 'ice', targetKind, targetType, targetFistType);
+	if (type === 'shock') return sourceElementResisted(damage, 'electric', targetKind, targetType, targetFistType);
+	return damage;
+}
+
 /** `Char.Property.ELECTRIC`'s damage half (`actors/Char.java`, tag `v3.3.8`):
  * `resist()` halves `WandOfLightning`, `Shocking` (enchant procs and the shock
  * arc), `Electricity`, `ShockingDart` and `ShockElemental`-sourced damage with
@@ -224,6 +249,22 @@ export function heroTimeStasisBlocksNegativeBuff(
 	id: BuffId,
 ): boolean {
 	return !Char.isMob({ isHero }) && hasTimeStasis && Char.isNegativeBuff(id);
+}
+
+/** `Char.invisible` is an integer count that the `Invisibility` buff, `TimeStasis` and
+ * `TimekeepersHourglass.timeStasis` each increment on attach and decrement on detach
+ * (`TimeStasis.java`, tag `v3.3.8`), so the char is invisible while ANY source is live. The port
+ * keeps each source as its own timed buff and derives the count's truthiness from them, which is
+ * the same predicate as Java's ref-count without a counter that could drift (R123). */
+export function charInvisible(buffs: Partial<Record<string, number>>): boolean {
+	return buffs['invisibility'] !== undefined || buffs['timeStasis'] !== undefined;
+}
+
+/** `Char.paralysed` is the same kind of integer count (`Paralysis`, `Frost`, `TimeStasis`,
+ * `TimekeepersHourglass.timeStasis` each increment/decrement it). Derived from the live timed
+ * buffs for the same reason as `charInvisible`; Frost keeps its own existing seams. */
+export function charParalysed(buffs: Partial<Record<string, number>>): boolean {
+	return buffs['paralysis'] !== undefined || buffs['timeStasis'] !== undefined;
 }
 
 export type BuffState = Partial<Record<BuffId, number>>;
@@ -427,4 +468,23 @@ export function tickMonsterTurnEnd(monster: TurnEndMonsterView, attachFocus: (mo
 			delete monster.hasteBaseSpeed;
 		}
 	}
+}
+
+/**
+ * `Ooze.act()`'s damage for one tick (tag `v3.3.8`): `1 + scalingDepth/5` below the Goo floor's depth 5 threshold (integer division),
+ * exactly 1 at depth 5, and in the Sewers a coin flip for 1 (`Random.Int(2) == 0`). `coinFlip` is that draw; it is read only at depth < 5.
+ * Shared by the scene and the Java parity stage (`tools/parityGearTrace.ts`, kind `tick`, ROADMAP R013).
+ */
+export function oozeTickDamage(scalingDepth: number, coinFlip: () => boolean): number {
+	if (scalingDepth > 5) return 1 + Math.floor(scalingDepth / 5);
+	if (scalingDepth === 5) return 1;
+	return coinFlip() ? 1 : 0;
+}
+
+/**
+ * `Corrosion.act()`'s tick (tag `v3.3.8`): deals `(int)damage`, then raises the stored damage by 1 while it is under `scalingDepth/2 + 2`
+ * (integer division), by 0.5 afterwards. Returns the damage dealt (the caller floors at 1 as the port always did) and the next stored value.
+ */
+export function corrosionTick(damage: number, scalingDepth: number): { dealt: number; next: number } {
+	return { dealt: Math.floor(damage), next: damage < Math.floor(scalingDepth / 2) + 2 ? damage + 1 : damage + 0.5 };
 }

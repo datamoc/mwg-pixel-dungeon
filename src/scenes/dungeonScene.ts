@@ -1,5 +1,6 @@
+import { branchAt, type BranchDescriptor } from '../branches';
+import { placeCharacterArt, faceCharacter } from '../ui/characterPlacement';
 import { CharacterEffects } from '../ui/characterEffects';
-import type { BossBarSkin, BossStrip } from '../ui/bossBar';
 import { FogOfWar } from '../ui/fogOfWar';import { InfoWindow } from '../ui/infoWindow';import { WaterSurface } from '../ui/waterSurface';
 import { InventoryWindow } from '../ui/inventoryWindow';import { Container,  Graphics,  Rectangle,  Sprite,  Texture, TilingSprite } from 'mwg/two-d/pixi-interop';
 import { Bar, Blob, FloatingTextStack, Game, Scene2D, Input, Random, SaveSystem, Achievements, ReactionTable } from 'mwg';
@@ -64,20 +65,135 @@ import { DungeonHud } from '../ui/dungeonHud';import { onBrightnessChanged, onZo
 	
 	
 	resetPortedRun,
-	
-	
-	
-} from '../spdLevelGen/gameBridge';import { entranceRoomContext } from '../spdLevelGen/rooms/standard/entranceRoom';import {  type PaintLevel } from '../spdLevelGen/paintLevel';import { WallDecorationLayer, WaterEmberLayer, WellRippleLayer } from '../ui/wallDecorations';
-import { runState } from '../runState';
-import {  rankings } from '../rankings';
-import { GUIDE_DIEING, GUIDE_INTRO, docPageTitleKey, isPageRead, resetDocuments, type JournalDocId } from '../journal/document';
-import { flashForDocument } from '../journal/pageItems';import { CLASSES,   type ClassId } from '../classes';
-import {   loadBadges } from '../badges';import { allyIdentityColorAdd,  } from './monsterSpawn';import { sharpenUi, tuneWindowStack, windowBaseZoom } from '../ui/windowFit';import { Banner } from '../ui/banner';import {              type GenItem } from '../items/generator';
-import {  MWL_HERO_BASE_STATS,         mwlItemEffectValue } from '../mwlContent';import {     type WandType } from '../items/wands';import {      
-	             type SpellbookItem } from '../items/artifactActions';
-import {     type SandalsItem } from '../items/sandals';import {     type TalismanItem } from '../items/talisman';
-import {     type RoseItem } from '../items/rose';import {     type BeaconItem } from '../items/beacon';import { type BlacksmithQuestType } from '../spdLevelGen/blacksmith';
-import type { FloorState } from './floorState';import {
+	toGameTerrain,
+	SPD_TERRAIN_TO_GAME_KIND,
+	type PortedFloor,
+} from '../spdLevelGen/gameBridge';
+import { CAVES_BOSS_ARENA, CITY_BOTTOM_DOOR, CITY_IMP_SHOP, CITY_THRONE, CITY_TOP_DOOR, HALLS_EXIT_CELL, PRISON_ARENA, PRISON_TENGU_CELL, PRISON_TENGU_CELL_CENTER, PRISON_TENGU_CELL_DOOR, prisonBossArena, prisonBossEnd, prisonBossPause } from '../spdLevelGen/bossLevels';
+import { hallsCenterPieceLayer, hallsCenterWallLayer } from '../spdLevelGen/hallsBossVisuals';
+import { cityGroundDescKey, cityGroundLayer, cityGroundNameKey, cityWallLayer } from '../spdLevelGen/cityBossVisuals';
+import { insideRitualMarker, ritualMarkerLayer } from '../spdLevelGen/ritualMarkerVisuals';
+import { CAVES_GATE, cavesArenaDescKey, cavesArenaLayer, cavesArenaNameKey, cavesEntranceLayer, cavesOverhangLayer, type CavesArenaVisualContext } from '../spdLevelGen/cavesBossVisuals';
+import { vaultBlockedCells, vaultCenterVisualFrames, vaultCenterWallFrames, vaultFloorFrames } from '../spdLevelGen/vaultVisuals';
+import { spdPatchGenerate } from '../spdLevelGen/spdPatch';
+import { entranceRoomContext } from '../spdLevelGen/rooms/standard/entranceRoom';
+import { setHourglassShopState } from '../items/shopItems';
+import { buybackPrice, getSellPrice, getShopPrice } from '../items/shopPricing';
+import { TRAP_VISUALS, PLANT_VISUALS } from '../generated/terrainVisuals';
+import { Terrain, type PaintLevel } from '../spdLevelGen/paintLevel';
+import { foregroundGrassFrame } from '../spdLevelGen/visualWalls';
+import { Feeling } from '../spdLevelGen/regularPainter';
+import { WallDecorationLayer, WaterEmberLayer, WellRippleLayer } from '../ui/wallDecorations';
+import { runState, LANGUAGE_KEY } from '../runState';
+import { rankings, recordRun } from '../rankings';
+import { JournalDocId, docPageTitleKey, resetDocuments } from '../journal/document';
+import { flashForDocument } from '../journal/pageItems';
+import { GUIDE_DIEING, GUIDE_INTRO, adventurersGuide } from '../documents';
+import { isChallengeEnabled } from '../challenges';
+import { HUNGRY, STARVING } from '../simulation/hunger';
+import { CLASS_TALENTS, armorTalentDefinitions, subclassTalentDefinitions, TALENT_TIERS, type TalentDefinition } from '../talents';
+import {
+	ARMOR_CHARGE_MAX, ARMOR_CHARGE_PER_TURN, ARMOR_CHARGE_START,
+	armorAbilitiesFor, armorAbilityDef, armorAbilityKey, armorChargeUse, isKnownArmorAbility, type ArmorAbilityDef,
+} from '../armorAbilities';
+import {
+	bodySlamDamage, endureBankedDamage, endureDamageTaken, endureEndingBonus,
+	impactWaveStrength, impactWaveVulnerable, shockwaveCone, shockwaveDamage,
+	shockForceParalyses, strikingWaveProcs, type DamageRoll,
+} from '../simulation/warriorAbilities';
+import {
+	SPIRIT_HAWK_LIFESPAN, goForTheEyesEffect, spiritHawkDodges, spiritHawkSpeed, spiritHawkViewDistance,
+} from '../simulation/huntressAbilities';
+import { exposeWeaknessDuration, feignedRetreatHaste, combinedLethalityTest, closeTheGapRange, invigoratingVictoryHeal, elementalStrikeCone, elementalPowerMulti, directedPowerBoost, elementalBlockingShield, elementalVampiricHeal, elementalSacrificialSelf, elementalBlobAmount, elementalBloomingBudget, elementalFurrowStep, elementalBaseDamage, elementalKineticSplash, elementalRootsDuration, elementalKnockback, elementalLuckyChance, elementalProjectingSplash, elementalCorruptingChance, elementalGrimChance, elementalCurseChance, elementalAnnoyingChance, elementalSacrificialOther, elementalStrikeResisted, type ElementalStrikeDamageSource } from '../simulation/duelistAbilities';
+import { shadowCloneAccuracy, shadowCloneArmorShare, shadowCloneBladeShare, shadowCloneEvasion, shadowCloneHp } from '../simulation/rogueAbilities';
+import { ratsistanceFactor, useRatmogrifyFlow, type RatmogrifyContext } from '../simulation/ratmogrify';
+import { PRISMATIC_FADE_TURNS, PRISMATIC_HATCH_RANGE, prismaticGuardMaxHp, prismaticImageStats, prismaticSpawnCell } from '../simulation/prismatic';
+import { mirrorImageStats } from '../simulation/mirrorImage';
+import { CLASSES, CLASS_AMMO, HERO_IDLE_FRAME, type ClassId } from '../classes';
+import { BADGE_DEFS, BADGE_ICON, loadBadges } from '../badges';
+import { TitleScene } from '../scenes/titleScene';
+import { ClassSelectScene } from '../scenes/classSelectScene';
+import { menuScale } from '../ui/spdButton';
+import { drawAimPreview } from '../ui/aimOverlay';
+import { allyIdentityColorAdd, buildMonsterCreature, buildMonsterSprite } from './monsterSpawn';
+import { mobOnHit } from './mobOnHit';
+import { sharpenUi, tuneWindowStack, windowBaseZoom } from '../ui/windowFit';
+import { applyDM300DeathUnseal, applyGooDeathUnseal, applyKingDeathUnseal, applyYogDeathUnseal, repairBossUnsealStairs, type BossUnsealContext } from './bossUnseal';
+import { openGameMenu as openGameMenuWindow } from '../ui/gameMenu';
+import { showChoiceWindow, showConfirmWindow } from '../ui/portWindows';
+import { confirmBlacksmithCashout, confirmBlacksmithSmith, openBlacksmithWindow, type BlacksmithWindowContext } from '../ui/blacksmithWindow';
+import { useFireblastWand as useFireblastWandEffect, useRegrowthWand as useRegrowthWandEffect, useTransfusionWand as useTransfusionWandEffect, useWardingWand as useWardingWandEffect } from '../items/wandEffects';
+import { coneCells } from '../mechanics/cone';
+import { traceRayToTarget } from '../mechanics/rays';
+import { planTenguConeFront } from '../simulation/tenguBeam';
+import { planFireSpread } from '../simulation/fireSpread';
+import { applyHighGrassTrample, plantBloomingGrass as plantBloomingGrassFlow, trampleHighGrass as planHighGrassTrample, type HighGrassApplyContext, type HighGrassState } from '../simulation/highGrass';
+import {
+	applyEnvironmentalBlobs, emitToxicImbueGas,
+	emitToxicGasVents as emitToxicGasVentsFlow,
+	processSacrifice, spreadSacrificialFire,
+	type SacrificialFireContext,
+} from '../simulation/environmentalBlobs';
+import { grantSungrassHealth, tickSungrassHealth, grantEarthrootArmor, absorbEarthrootArmor } from '../simulation/plantPools';
+import { plantDropCandidates, plantDropCount } from '../simulation/plantDrops';
+import { runHeroPlantEffect, runMobPlantEffect, type HeroPlantContext, type MobPlantContext } from '../simulation/plantTriggers';
+import { teleportCandidates, disarmBubblePresses, type TeleportCell } from '../simulation/teleport';
+import { TIME_BUBBLE_TURNS, timeBubbleTurnCost, spendTimeBubbleTurn } from '../simulation/timeBubble';
+import { teleportAppearPlan } from '../simulation/teleportAppear';
+import { evolveElectricity, evolveJavaBlob } from '../simulation/javaBlob';
+import { burnFireContents as burnFireContentsEffect } from '../items/fireContent';
+import { aggressionTarget as aggressionTargetFlow, amokTarget as amokTargetFlow, beeTarget as beeTargetFlow, findEnemyAlly as findEnemyAllyFlow, nearestVisibleEnemy as nearestVisibleEnemyFlow, pursueTarget as pursueTargetFlow, selectRangedTarget } from '../simulation/targeting';
+import { fleeStep as fleeStepFlow, isPatrolTargetValid as isPatrolTargetValidFlow, nearestFreeCell as nearestFreeCellFlow, randomPatrolDestination as randomPatrolDestinationFlow, wanderBlocked as wanderBlockedFlow, type FleeStepContext, type SummonCellContext, type WanderingContext } from '../simulation/wandering';
+import { deathBurstsFor, wardZapBursts, type DeathBurstSpec } from '../simulation/deathBursts';
+import { canRipperLeap, predictRipperLeapTarget, chooseRipperBounceEnd, ripperLeapCooldown } from '../simulation/ripperLeap';
+import { shouldSuccubusBlink, chooseSuccubusBlinkCell, succubusBlinkCooldown } from '../simulation/succubusBlink';
+import { useBrewFlow, type BrewFlowContext } from '../simulation/brews';
+import { useHoneypotFlow, type HoneypotFlowContext } from '../items/honeypot';
+import { useAnkhFlow, useTorchFlow, type AnkhContext, type TorchContext } from '../items/selfUse';
+import { foregroundGrassFrames as buildForegroundGrassFrames, terrainFrameAt as buildTerrainFrameAt, terrainFrames as buildTerrainFrames, wallFrameAt as buildWallFrameAt, wallFrames as buildWallFrames, waterFrames as buildWaterFrames, type DungeonTileFrameContext } from './dungeonTileFrames';
+import { Banner } from '../ui/banner';
+import { showDefeatPanel as showDefeatPanelUi, showVictoryPanel as showVictoryPanelUi } from '../ui/endPanels';
+import type { BossBarSkin, BossStrip } from '../ui/bossBar';
+import { createItemPickerWindow } from '../ui/itemPicker';
+import { curseInfusionLevelBonus, reverseCurseInfusion, transferEnhancement } from '../items/itemWorkflows';
+import { armorReductionRange, weaponDamageRange, WEAPON_NAME_BY_CLASS, CLASS_ARMOR_ID_BY_CLASS, isClassArmorId } from '../items/catalog';
+import { getCurse } from '../items/itemCurses';
+import { Cat, blacksmithSmithRewards, generatorItemOrder, generatorRandom, ghostQuestReward, randomUsingDefaults, randomCategory, randomWeapon, randomArmor, randomArtifact, randomGold, removeArtifactClass, setGeneratorDepth, type GenItem, type StatueLoot } from '../items/generator';
+import { MWL_CONSUMABLE_STATS, MWL_HERO_BASE_STATS, MWL_HERO_LEVEL_GROWTH, MWL_MISSILE_BY_CLASS, MWL_MISSILE_NAME_KEYS, MWL_PROGRESSION, MWL_QUEST_DEFINITIONS, MWL_SCENARIO_QUESTS, MWL_TURN_CLOCK, MWL_WAND_WARD_RULES, mwlItemEffectValue } from '../mwlContent';
+import { dungeonRegion } from './regions';
+import { hallsDemonSpawnerFloorFrames } from './regions/halls';
+import { wandChargesPerCast, wandDamageRange, wandTargetRange, wandTypeFromSource, type WandType } from '../items/wands';
+import {
+	useItemById as routeItemAction,
+	readQuickslotStates,
+	useQuickslot as useQuickslotEntry,
+	type ItemActionContext,
+	type QuickslotContext,
+} from '../items/itemActions';
+import { equipWand as equipInventoryWand, type EquipWandContext } from '../items/equipWand';
+import { useCloak as useArtifactCloak, useHourglass as useArtifactHourglass, useChalice as useArtifactChalice, useKingsCrown as useArtifactKingsCrown, useToolkit as useArtifactToolkit, useSpellbook as useArtifactSpellbook,
+	applyCapeOfThornsProc, applyToolkitGainCharge, applyArmbandGainCharge, applyHornGainCharge, applyChainsGainExp, consumeToolkitEnergy, toolkitAvailableEnergy, energizeToolkit, setupSpellbookScrolls, randomSpellbookScroll, spellbookChargeCap, addScrollToSpellbook, type ArtifactActionContext, type SpellbookItem } from '../items/artifactActions';
+import { sandalsNaturalismLevel, applySandalsNaturalismCharge, useSandalsFlow, type SandalsFlowContext, type SandalsItem } from '../items/sandals';
+import { useChainsFlow, type ChainsFlowContext } from '../items/chains';
+import { hornChargeCap, useHornFlow, type HornFlowContext } from '../items/horn';
+import { useArmbandFlow, type ArmbandFlowContext } from '../items/armband';
+import { applyTalismanPerTurnCharge, useTalismanFlow, checkTalismanAwarenessFlow, type TalismanFlowContext, type TalismanItem } from '../items/talisman';
+import { roseGhostMaxHp, applyRoseRecharge, useRoseFlow, type RoseFlowContext, type RoseItem } from '../items/rose';
+import { rosePetalsNeeded, rosePetalDropCap, rosePetalPickup, roseChargeCap, roseLevelCap } from '../items/rose';
+import { beaconChargeCap, useBeaconFlow, useReturningBeaconFlow, type BeaconFlowContext, type BeaconItem } from '../items/beacon';
+import { useTelekineticGrabFlow, usePhaseShiftFlow, useReclaimTrapFlow, useRecycleFlow, useCurseInfusionFlow, useMagicalInfusionFlow, useFeatherFallFlow, useWildEnergyFlow, useStylusFlow, useAlchemizeFlow, type TargetedSpellAim, type TelekineticGrabContext, type PhaseShiftContext, type ReclaimTrapContext, type RecycleContext, type InfusionBase, type CurseInfusionContext, type CastBase, type FeatherFallContext, type WildEnergyContext, type StylusContext, type AlchemizeContext } from '../items/spells';
+import { planWealthDrops, wealthEquipBonus, initialiseWealthTrackers, wealthDeathRolls, type WealthDropPlan, type WealthTrackers } from '../items/wealthDrops';
+import { artifactRechargeEffect, bankArtifactCharge, chaliceRechargeHeal, roseRechargeGhostHeal, artifactRechargeDuration, wildEnergyRechargeTurns, type RechargeGuards } from '../items/artifactRecharge';
+import { equipRing as equipInventoryRing, equipArmor as equipInventoryArmor, equipWeapon as equipInventoryWeapon, openClassArmorTransfer as openInventoryClassArmorTransfer, type GearEquipmentContext, type RingEquipmentContext } from '../items/equipment';
+import { itemDescription, itemStatsLine, itemDisplayName as resolveItemDisplayName, type ItemDisplayContext } from '../items/displayName';
+import { weaponSTRReq, canSurpriseAttack } from '../items/strReq';
+import { useStoneById as routeStoneAction, type StoneActionContext } from '../items/stoneActions';
+import { setWandmakerQuestType, setWandmakerQuestWands, wandmakerQuestType, wandmakerQuestWands } from '../spdLevelGen/wandmaker';
+import { type BlacksmithQuestType } from '../spdLevelGen/blacksmith';
+import type { FloorState, SavedCreature } from './floorState';
+import { monsterSpawnProfile } from '../actors/monsterSpawn';
+import { ritualSiteState } from '../spdLevelGen/rooms/standard/ritualSiteRoom';
+import {
 	TILE,
 	
 	WALL,
@@ -133,6 +249,8 @@ import {
 import { APPEARANCE_TABLES,  BLACKSMITH_QUEST,     IMP_QUEST,    SAD_GHOST_QUEST,    SUBCLASS_TRACK,   WANDMAKER_QUEST,     type BoomerangReturnState, type BonesShape, type SaveShape } from './dungeon/shared';
 import { coreSpawnTilesMethods } from './dungeon/coreSpawnTiles';
 import { npcShopBlacksmithMethods } from './dungeon/npcShopBlacksmith';
+import { vaultBranchMethods, type VaultStash } from './dungeon/vaultBranch';
+import { vaultActorMethods, type VaultFlameState } from './dungeon/vaultActors';
 import { environmentFireTrapsMethods } from './dungeon/environmentFireTraps';
 import { pitfallCollapseMethods } from './dungeon/pitfallCollapse';
 import { turnLoopAimingMethods } from './dungeon/turnLoopAiming';
@@ -148,12 +266,15 @@ import { panelsSingleUseMethods } from './dungeon/panelsSingleUse';
 import { inventoryQuickslotMethods } from './dungeon/hero/inventoryQuickslot';
 import { heroQuickslotMethods } from './dungeon/hero/heroQuickslots';
 import { clericSpellFlowsMethods } from './dungeon/hero/clericSpellFlows';
+import { stasisMethods } from './dungeon/hero/stasis';
 import { armorAbilityUseMethods } from './dungeon/hero/armorAbilityUse'; import { powerOfManyMethods } from './dungeon/hero/powerOfMany';
 import { skeletonKeyMethods } from './dungeon/hero/skeletonKeyScene';
 import { dropThrowMethods } from './dungeon/hero/dropThrowScene';
 import { comboMovesMethods } from './dungeon/hero/comboMoves'; import { monkAbilitiesMethods } from './dungeon/hero/monkAbilities'; import { berserkRageMethods } from './dungeon/hero/berserkRage';
 import { momentumMethods } from './dungeon/hero/momentum';
 import { bonesHeapMethods } from './dungeon/bonesHeap';
+import { spiritBowMethods } from './dungeon/hero/spiritBow';
+import type { BowAugment, SniperMark } from '../simulation/sniperMark';
 import type { KeyReplacementTracker } from '../items/skeletonKey';
 import { cursedWandCastMethods } from './dungeon/hero/cursedWandCast';
 import { tippedDartEffectsMethods } from './dungeon/hero/tippedDartEffects';
@@ -234,6 +355,8 @@ export class DungeonScene extends Scene2D {
 			//`SnipersMark.doAction()` (`SnipersMark.java:110-141`, tag `v3.3.8`): fires
 			//the bow's augment-mode special at the marked target (R051).
 			sniper: () => this.fireSniperSpecial(),
+			//`SnipersMark.doAction()` spends its own time (0/1/2 turns by the bow's augment) - R051.
+			sniperMark: () => this.sniperMarkAction(),
 			talents: () => {
 				this.talentOpen = this.subclassChoiceOpen || this.armorChoiceOpen || this.augmentChoiceOpen || this.itemPickerOpen || !this.talentOpen;
 				this.refreshTalentPanel();
@@ -328,14 +451,28 @@ export class DungeonScene extends Scene2D {
 	manualPlants = new Map<number, string>();
 	furrowedGrass = new Set<number>();
 	/** Java room painters place quest NPCs/special mobs at fixed cells. */
-	portedMobSpawns: { x: number; y: number; kind: string; loot?: string; initialWarmup?: number; spawnPos?: Step; partnerPos?: Step; shield?: number }[] = [];
+	portedMobSpawns: { x: number; y: number; kind: string; loot?: string; initialWarmup?: number; spawnPos?: Step; partnerPos?: Step; shield?: number; vault?: import('../spdLevelGen/rooms/quest/vault/vaultTypes').VaultMobSpec }[] = [];
 	portedMobCells = new Set<number>();
 	portedBranchExitCells = new Set<number>();
 	portedWellWater = new Map<number, 'awareness' | 'health' | 'waterOfAwareness' | 'waterOfHealth'>();
 	/** Java's generated wells and plants are mutable level features, not terrain. */
 	portedFeatures = new Roguelike.FeatureLayer<DungeonScene>();
-	/** The Blacksmith MiningLevel branch keeps the parent depth while replacing its map. */
-	miningBranchActive = false;
+	/**
+	 * The side branch the hero is in (R058a), or null on the main dungeon. Java's `Dungeon.branch`
+	 * (see `branches.ts`); the branch keeps the parent depth while replacing its map. Replaces the
+	 * former hard-wired `miningBranchActive` boolean, which survives as the derived getter below.
+	 */
+	branch: BranchDescriptor | null = null;
+	/** True inside any side branch (`Dungeon.branch != 0`): no stairs, no respawns, no inter-floor travel. */
+	get inBranch(): boolean { return this.branch !== null; }
+	/** `EscapeCrystal.storedItems` (ROADMAP R058c): the belongings set aside while in the Imp quest's vault; null outside it. */
+	vaultStash: VaultStash | null = null;
+	/** `VaultFlameTraps` (the vault floor's flame vents); null on every other floor. */
+	vaultFlame: VaultFlameState | null = null;
+	/** True inside the Blacksmith's `MiningLevel` specifically (the mine's own rules: pickaxe, entrance exit, quest mobs). */
+	get miningBranchActive(): boolean { return this.branch?.kind === 'mine'; }
+	/** Compatibility setter for the live-check scripts that flip the old flag: on = the mine at the current depth. */
+	set miningBranchActive(on: boolean) { this.branch = on ? branchAt(this.depth) : null; }
 	miningBranchEntrance: Step | null = null;
 	/** Runtime state for visited depths; the generated layout remains the immutable baseline. */
 	floorStates = new Map<number, FloorState>();
@@ -711,7 +848,7 @@ export class DungeonScene extends Scene2D {
 	/**
 	 * `WarpBeacon.WarpBeaconTracker`'s `pos`/`depth`/`branch`, saved with the run (`revivePersists`
 	 * in Java, so it survives death too). Java's `branch` is the dungeon's side-branch index; this
-	 * port has exactly one, the Blacksmith's mine, so it is `miningBranchActive` as 0/1.
+	 * port derives it from `branch` (`branchId`): 1 inside the mine, 0 on the main dungeon.
 	 */
 	warpBeacon: { x: number; y: number; depth: number; branch: number } | null = null;
 	/**
@@ -735,6 +872,10 @@ export class DungeonScene extends Scene2D {
 	heroBarrierDelay = 0;
 	/** `CorrosiveGas.source == WandOfCorrosion.class`: the live blob was last strengthened by the hero's wand (cleared when the gas is gone). */
 	corrosiveGasWandSource = false;
+	/** The Huntress's spirit bow augment (`SpiritBow.augment`), chosen with the same Stone of Augmentation panel. `hero/spiritBow.ts`. */
+	bowAugment: BowAugment = null;
+	/** The Sniper's `SnipersMark` (`hero/spiritBow.ts`); transient, not saved. */
+	sniperMark: SniperMark | null = null;
 	/** Kinetic's conserved damage (`ConservedDamage.preservedDamage`) - a float: it decays
 	 * 2.5%/turn (min 0.1) and reads back with `ceil`, so no integer rounding here. */
 	kineticStored = 0;
@@ -780,6 +921,8 @@ export class DungeonScene extends Scene2D {
 	 * Runic Transference's glyph-transfer half remains unported (that talent is unimplemented). */
 	sealBarrier = new Actors.Barrier();
 	armorSealed = false;
+	/** `BrokenSeal.level()` of the worn armor's seal (0, or 1 once `Armor.upgrade()` fed it); saved with the run. */
+	armorSealLevel = 0;
 	sealState = { cooldown: 0, turnsSinceEnemies: 0, initialShield: 0 }; //`BrokenSeal.WarriorShield`'s cooldown, idle counter and activation size (`simulation/sealShield.ts`)
 	/** `WandOfLivingEarth.RockArmor`: stored rock armor and the wand level that set its cap. */
 	livingEarthArmor = 0;
@@ -827,6 +970,8 @@ export class DungeonScene extends Scene2D {
 	/** The Dried Rose's live `GhostHero`, rebound from the restored floor creature snapshot, and
 	 *  whether this run has summoned one before (`DriedRose.firstSummon`, stored with the run). */
 	roseGhost: Creature | null = null;
+	/** `Stasis.StasisBuff.stasisAlly`: the ally the Cleric's Stasis removed from the level; live while `hero.buffs.stasisBuff` runs. Saved in the active floor's creature list (`SavedCreature.inStasis`). */
+	stasisAlly: Creature | undefined;
 	roseFirstSummon = false;
 	/** `ArtifactRecharge`'s remaining turns (Java's `left`). Modelled as a scene timer rather than a
 	 *  buff id - this port has no buff entry or icon for it, and every other artifact timer here
@@ -886,7 +1031,6 @@ export class DungeonScene extends Scene2D {
 	momentumState: Momentum = { ...NEW_MOMENTUM };
 	/** `SnipersMark` (Sniper, `hero/sniperMark.ts`): the marked target's id, the
 	 * `SHARED_UPGRADES` damage bonus and the turns left (R051). */
-	sniperMark: { targetId: string; bonus: number; turns: number } | null = null;
 	/** `SpiritBow.augment` (`SpiritBow.java`, tag `v3.3.8`): the bow's own augment for
 	 * `SnipersMark` specials (R051). A Huntress's stone choice mirrors here too - see
 	 * `chooseAugment` - where Java spends a second stone on the bow itself. */
@@ -902,6 +1046,8 @@ export class DungeonScene extends Scene2D {
 	deadlyFollowupTarget: Creature | null = null;
 	/** worn ring {id, level} or null; ring modifiers live on heroStats under source 'ring' */
 	equippedRing: EquippedRing | null = null;
+	/** `Belongings.misc` holding a ring: the second ring slot (R131). Same shape and rules as `equippedRing`. */
+	equippedRing2: EquippedRing | null = null;
 	/** `ScrollEmpower.left` (`ScrollEmpower.reset()`/`use()`, tag `v3.3.8`): the shared
 	 * remaining wand-zap charges. The two compatibility accessors below keep old save
 	 * fields readable; their setters use Java's raise-only `reset()` semantics. */
@@ -1166,6 +1312,8 @@ export class DungeonScene extends Scene2D {
 	/** StoneOfAugmentation.onItemSelected(): reuses the same choice-panel mechanism as the
 	 * level-up armor-ability/subclass windows, but item-use-triggered instead of level-triggered. */
 	augmentChoiceOpen = false;
+	/** Which item a Huntress picked for `StoneOfAugmentation` (R051); `null` is the other classes' combined weapon+armor list. */
+	augmentTarget: 'bow' | 'weapon' | 'armor' | null = null;
 	/** Generic item-picker panel (`windows/WndBag.ItemSelector`): a title, one row per eligible
 	 * bag entry, and a cancel row. First consumer is ScrollOfTransmutation (its real
 	 * `InventoryScroll.itemSelector`); built generic so the other picker-blocked uses
@@ -1193,6 +1341,8 @@ export class DungeonScene extends Scene2D {
 	/** Target latched by the thrown-weapon cell picker. The confirmed callback re-enters
 	 * `useSpecial`, keeping ammo, warning, hit, and durability resolution in one path. */
 	specialTarget: Creature | null = null;
+	/** R129: a non-throw class's missile stack is lent to the pile for one throw (`throwBagMissile`); true until it is settled back into the bag. Transient, never persisted. */
+	borrowedMissile = false;
 	/** One-shot Nature's-Power bow-speed divisor, set by `useSpecial`'s bow branch and
 	 * consumed by the `spendTurn` port above. Transient aim state, never persisted. */
 	pendingBowNpDivisor: number | null = null;
@@ -1261,6 +1411,9 @@ export class DungeonScene extends Scene2D {
 	 * buttons do `alpha(pow(gameOver.am, 2))`, and the panel is this port's stand-in for them. */
 	bannerPanelFollow = false;
 	/** both `BossHealthBar` layouts (`ui/bossBar.ts`); the `boss*` fields below alias the active `bossSkin` */
+/** Per-frame callbacks of the animated `WndInfoMob` portraits currently on screen (`ui/cellObjects.ts`). */
+	infoPortraits = new Set<(dt: number) => void>();
+
 	bossSkins!: { small: BossBarSkin; large: BossBarSkin };
 	bossSkin!: BossBarSkin;
 	bossChrome!: Container;
@@ -1363,6 +1516,9 @@ export class DungeonScene extends Scene2D {
 	/** `MiningLevel`'s crystal/boulder tiles and their overhangs, on the quest type's own atlas. */
 	mineTiles: TileMap | null = null; mineOverhangs: TileMap | null = null;
 	branchQuestEntrance: TileMap | null = null;
+	/** `AmbitiousImpRoom.EntranceBarrier`: the pulsing 3x3 overlay on the vault entrance (alpha follows `impBarrierClock`). */
+	impBarrier: TileMap | null = null;
+	impBarrierClock = 0;
 	/** Halls' DemonSpawnerRoom.CustomFloor overlay, rebuilt from the live spawner state. */
 	demonSpawnerFloor: TileMap | null = null;
 	/** `LastLevel`'s three custom tilemaps (depth 26 only), rebuilt when the Amulet is taken. */
@@ -1510,7 +1666,7 @@ export class DungeonScene extends Scene2D {
 			journalKeyName: t('windows.wndkeybindings.journal'),
 			pageTitle: (doc: JournalDocId, page: string) => t(docPageTitleKey(doc, page)) };
 		if (this.depth === 1 && entranceRoomContext.introMode) flashForDocument('adventurersGuide', GUIDE_INTRO, sceneFlash);
-		else if (!entranceRoomContext.introMode && rankings().length > 0 && !isPageRead('adventurersGuide', GUIDE_DIEING)) {
+		else if (!entranceRoomContext.introMode && rankings().length > 0 && !adventurersGuide.isPageRead(GUIDE_DIEING)) {
 			flashForDocument('adventurersGuide', GUIDE_DIEING, sceneFlash);
 		}
 		//A keyboard action means the player has taken manual control - cancel any queued
@@ -1783,6 +1939,9 @@ export class DungeonScene extends Scene2D {
 
 	/** Whole-turn special actors that must run before target acquisition and the shared AI. */
 	readonly monsterTurnHooks: Record<string, (monster: Creature) => void> = {
+		//`VaultSentry.act()`/`VaultLaser.act()`: the vault's immovable NPCs scan and fire on their own cadence (R058e).
+		vaultSentry: (monster) => this.takeVaultSentryTurn(monster),
+		vaultLaser: (monster) => this.takeVaultLaserTurn(monster),
 		golem: (monster) => {
 			//Golem.act() decrements both teleport cooldowns before delegating to its AI,
 			//including adjacent melee turns (Golem.java, tag v3.3.8).
@@ -1823,6 +1982,7 @@ export class DungeonScene extends Scene2D {
 		pylon: (monster) => { this.takePylonTurn(monster); return true; },
 		ripperDemon: (monster) => this.executeRipperLeap(monster),
 		bee: (monster) => { this.takeBeeTurn(monster); return true; },
+		vaultRat: (monster) => this.takeVaultMobTurn(monster),
 	};
 
 	/** Whole-turn passive actors checked after hostile mobs have had the chance to attack an
@@ -2406,6 +2566,8 @@ export class DungeonScene extends Scene2D {
 				this.bannerPanelFollow = false;
 			}
 		}
+		for (const tick of this.infoPortraits) tick(dt);
+		this.dungeonHud?.tickFlash(dt);
 		for (const creature of this.creatures) {
 			const liveSprite = this.sprite(creature);
 			if (!liveSprite.destroyed && liveSprite instanceof AnimatedSprite) {
@@ -2461,8 +2623,8 @@ export class DungeonScene extends Scene2D {
 					ray.scale.set(Math.sqrt(dx * dx + dy * dy) / 16, p);
 					ray.alpha = p;
 					ray.blendMode = 'add';
-						this.zapBeamRays.addChild(ray);
-						continue;
+					this.zapBeamRays.addChild(ray);
+					continue;
 				}
 				this.zapBeamOverlay.moveTo(beam.x1, beam.y1).lineTo(beam.x2, beam.y2)
 					.stroke({ width: Math.max(1, 3 * p), color: beam.color, alpha: p });
@@ -2515,6 +2677,11 @@ export class DungeonScene extends Scene2D {
 		this.wallDecorations?.update(this.camera, dt, (x, y) => this.fov.isVisible(x, y));
 		this.waterEmbers?.update(dt, (x, y) => this.fov.isVisible(x, y));
 		this.wellRipples?.update(dt, (x, y) => this.fov.isVisible(x, y));
+		if (this.impBarrier) {
+			//EntranceBarrier.update(): alpha(0.3 + 0.3 * sin(Game.timeTotal))
+			this.impBarrierClock += dt;
+			this.impBarrier.alpha = 0.3 + 0.3 * Math.sin(this.impBarrierClock);
+		}
 		//the custom-tilemap layers are chunked like the other maps and must be culled with them,
 		//or every chunk of a floor-wide layer stays live for the whole floor
 		this.vaultVisuals?.cull(this.camera);
@@ -2561,5 +2728,5 @@ export class DungeonScene extends Scene2D {
 
 /** The method groups in `./dungeon/` are typed with `this: DungeonScene` and merged onto the prototype here. */
 type Mixed<T> = { [K in keyof T]: OmitThisParameter<T[K]> };
-export interface DungeonScene extends Mixed<typeof coreSpawnTilesMethods>, Mixed<typeof npcShopBlacksmithMethods>, Mixed<typeof environmentFireTrapsMethods>, Mixed<typeof pitfallCollapseMethods>, Mixed<typeof turnLoopAimingMethods>, Mixed<typeof actorTurnsHazardsMethods>, Mixed<typeof monsterAiMethods>, Mixed<typeof bossLogicMethods>, Mixed<typeof gnollMineMethods>, Mixed<typeof crystalMineMethods>, Mixed<typeof combatResolutionMethods>, Mixed<typeof attackSeamMethods>, Mixed<typeof deathSaveRefreshMethods>, Mixed<typeof panelsSingleUseMethods>, Mixed<typeof inventoryQuickslotMethods>, Mixed<typeof heroQuickslotMethods>, Mixed<typeof clericSpellFlowsMethods>, Mixed<typeof armorAbilityUseMethods>, Mixed<typeof powerOfManyMethods>, Mixed<typeof skeletonKeyMethods>, Mixed<typeof dropThrowMethods>, Mixed<typeof cursedWandCastMethods>, Mixed<typeof tippedDartEffectsMethods>, Mixed<typeof weaponSpellsGearMethods>, Mixed<typeof comboMovesMethods>, Mixed<typeof monkAbilitiesMethods>, Mixed<typeof berserkRageMethods>, Mixed<typeof momentumMethods>, Mixed<typeof sniperMarkMethods>, Mixed<typeof bonesHeapMethods> {}
-Object.assign(DungeonScene.prototype, coreSpawnTilesMethods, npcShopBlacksmithMethods, environmentFireTrapsMethods, pitfallCollapseMethods, turnLoopAimingMethods, actorTurnsHazardsMethods, monsterAiMethods, bossLogicMethods, gnollMineMethods, crystalMineMethods, combatResolutionMethods, attackSeamMethods, deathSaveRefreshMethods, panelsSingleUseMethods, inventoryQuickslotMethods, heroQuickslotMethods, clericSpellFlowsMethods, armorAbilityUseMethods, powerOfManyMethods, skeletonKeyMethods, dropThrowMethods, cursedWandCastMethods, tippedDartEffectsMethods, weaponSpellsGearMethods, comboMovesMethods, monkAbilitiesMethods, berserkRageMethods, momentumMethods, sniperMarkMethods, bonesHeapMethods);
+export interface DungeonScene extends Mixed<typeof coreSpawnTilesMethods>, Mixed<typeof npcShopBlacksmithMethods>, Mixed<typeof environmentFireTrapsMethods>, Mixed<typeof pitfallCollapseMethods>, Mixed<typeof turnLoopAimingMethods>, Mixed<typeof actorTurnsHazardsMethods>, Mixed<typeof monsterAiMethods>, Mixed<typeof bossLogicMethods>, Mixed<typeof gnollMineMethods>, Mixed<typeof crystalMineMethods>, Mixed<typeof combatResolutionMethods>, Mixed<typeof attackSeamMethods>, Mixed<typeof deathSaveRefreshMethods>, Mixed<typeof panelsSingleUseMethods>, Mixed<typeof inventoryQuickslotMethods>, Mixed<typeof heroQuickslotMethods>, Mixed<typeof clericSpellFlowsMethods>, Mixed<typeof armorAbilityUseMethods>, Mixed<typeof powerOfManyMethods>, Mixed<typeof skeletonKeyMethods>, Mixed<typeof dropThrowMethods>, Mixed<typeof cursedWandCastMethods>, Mixed<typeof tippedDartEffectsMethods>, Mixed<typeof weaponSpellsGearMethods>, Mixed<typeof comboMovesMethods>, Mixed<typeof monkAbilitiesMethods>, Mixed<typeof berserkRageMethods>, Mixed<typeof momentumMethods>, Mixed<typeof sniperMarkMethods>, Mixed<typeof bonesHeapMethods>, Mixed<typeof spiritBowMethods>, Mixed<typeof stasisMethods>, Mixed<typeof vaultBranchMethods>, Mixed<typeof vaultActorMethods> {}
+Object.assign(DungeonScene.prototype, coreSpawnTilesMethods, npcShopBlacksmithMethods, environmentFireTrapsMethods, pitfallCollapseMethods, turnLoopAimingMethods, actorTurnsHazardsMethods, monsterAiMethods, bossLogicMethods, gnollMineMethods, crystalMineMethods, combatResolutionMethods, attackSeamMethods, deathSaveRefreshMethods, panelsSingleUseMethods, inventoryQuickslotMethods, heroQuickslotMethods, clericSpellFlowsMethods, armorAbilityUseMethods, powerOfManyMethods, skeletonKeyMethods, dropThrowMethods, cursedWandCastMethods, tippedDartEffectsMethods, weaponSpellsGearMethods, comboMovesMethods, monkAbilitiesMethods, berserkRageMethods, momentumMethods, sniperMarkMethods, bonesHeapMethods, spiritBowMethods, stasisMethods, vaultBranchMethods, vaultActorMethods);

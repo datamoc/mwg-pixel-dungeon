@@ -71,6 +71,7 @@ export const sniperMarkMethods = {
 		if (target.isHero === true || target.hp <= 0) return;
 		const rank = this.talentRank('shared_upgrades');
 		this.sniperMark = {
+			object: target.id, //`SpiritBow`'s own reader keys on this; the label/bonus readers use `targetId` (same id)
 			targetId: target.id,
 			bonus: sniperMarkBonus(rank, thrownLevel),
 			turns: sniperMarkDuration(rank, thrownLevel),

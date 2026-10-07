@@ -4,7 +4,7 @@ import type { HungerEvent, HungerState } from '../simulation/hunger';
 import type { TurnActor, TurnPorts, TurnStop } from '../simulation/turns';
 import { Char } from '../simulation/charState';
 import { runHungerExertion, runHungerStep } from './hungerSimulation';
-import { runMonsterTurn } from './gameSimulation';
+import { bindSimulationScheduler, runMonsterTurn } from './gameSimulation';
 
 /** Translate MWG's game-neutral runner outcomes to this port's existing turn contract. */
 export function runUntilHeroInput<A extends TurnActor>(ports: TurnPorts<A>): TurnStop {
@@ -47,6 +47,8 @@ export class SceneSimulationAdapter<A extends TurnActor & { speed?: number }> {
 
 	constructor(bindings: SceneSimulationBindings<A>) {
 		this.bindings = bindings;
+		//The runtime shares the scene's real turn queue (mwg 0.25.0); see bindSimulationScheduler.
+		bindSimulationScheduler(bindings.scheduler as unknown as Parameters<typeof bindSimulationScheduler>[0]);
 	}
 
 	runTurns(): TurnStop {

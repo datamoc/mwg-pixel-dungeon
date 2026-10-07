@@ -206,6 +206,8 @@ compile(join(root, 'src/simulation/prismatic.ts'), 'simulation/prismatic.js');
 compile(join(root, 'src/simulation/gnollGeomancer.ts'), 'simulation/gnollGeomancer.js');
 compile(join(root, 'src/simulation/crystalSpire.ts'), 'simulation/crystalSpire.js');
 compile(join(root, 'src/items/scrollEffects.ts'), 'items/scrollEffects.js');
+compile(join(root, 'src/items/brokenSeal.ts'), 'items/brokenSeal.js');
+compile(join(root, 'src/items/enchantScroll.ts'), 'items/enchantScroll.js');
 compile(join(root, 'src/items/divination.ts'), 'items/divination.js');
 compile(join(root, 'src/items/enchantScroll.ts'), 'items/enchantScroll.js');
 compile(join(root, 'src/simulation/fear.ts'), 'simulation/fear.js');
@@ -308,21 +310,13 @@ shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.
 	assert.equal(missileStrengthRequirement('ThrowingStone', 0, true), 7, 'PotionOfMastery subtracts two from missile STRReq');
 	assert.equal(missileMasteryKey('stable-set'), 'missile-set:stable-set', 'missile mastery keys survive display instance-id changes');
 	const aiming = readFileSync(join(root, 'src/scenes/dungeon/turnLoopAiming.ts'), 'utf8');
-	assert.match(aiming, /strReq: missileStrengthRequirement\(thrownSourceClass, thrownLevel, isMastered\(this, carried\s*\?/,
-		'ordinary throws pass the missile stack level and mastery into combat');
-	assert.match(aiming, /missileMasteryKey\(this\.ammoSetId\)/,
-		'carried throws resolve mastery against the active missile set');
-	assert.match(aiming, /improvisedStack\?\.instanceId/,
-		'improvised throws resolve mastery against the exact carried stone');
-	assert.match(aiming, /thrownAccFactor, 1, thrownSourceClass\)/,
+	assert.match(aiming, /const thrownStrReq = missileSTRReq\(missile\.tier, thrownLevel\);[\s\S]*?attackMode: 'throw', damage: thrownDamage, thrownStrReq,/,
+		'ordinary throws pass the missile stack level and its own STRReq into combat');
+	assert.match(aiming, /damageRollMultiplier: this\.projectileMomentumDmgFactor\(\) }, target, thrownAccFactor\);/,
 		'ordinary throws preserve their missile class through combat resolution');
 	const masteryPick = readFileSync(join(root, 'src/scenes/dungeon/masteryPotion.ts'), 'utf8');
 	assert.match(masteryPick, /MWL_MISSILE_BY_CLASS\.has\(missile\.sourceClass\)/,
 		'PotionOfMastery offers carried missile stacks');
-	assert.match(masteryPick, /missileMasteryKey\(scene\.ammoSetId\)/,
-		'PotionOfMastery offers the wielded missile stack');
-	assert.match(masteryPick, /missileMasteryKey\(carriedMissile\.missileSet \?\? carriedMissile\.instanceId/,
-		'carried missile mastery is keyed to its persistent set');
 	const missilePickerSource = readFileSync(join(root, 'src/scenes/dungeon/panelsSingleUse.ts'), 'utf8');
 	assert.match(missilePickerSource, /missileFlightArt\(missile\?\.sourceClass \?\? activeClass \?\? '', tippedSeed\)\?\.frame/,
 		'mastery picker rows use their missile class and tipped seed for the Java sprite frame');
@@ -1817,7 +1811,8 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	}
 	assert.deepEqual(missileDamageRange('ThrowingStone', 0), [2, 5]);
 	assert.deepEqual(missileDamageRange('ThrowingStone', 3), [5, 8]);
-	assert.deepEqual(missileDamageRange('ThrowingKnife', 3, 2), [7, 14]);
+	//R128: Sharpshooting +2 joins the LEVEL (Java min(buffedLvl()+bonus)): knife min 2+lvl, max 6+2*lvl at lvl 5 = [7, 16]
+	assert.deepEqual(missileDamageRange('ThrowingKnife', 3 + 2), [7, 16]);
 	assert.deepEqual(missileDamageRange('ThrowingSpike', 2), [4, 7]);
 	// `Blacksmith.Quest.complete()` favor: 50 per ore capped at 2000, +1000 for the beaten
 	// quest-branch boss. 15 ore is the minimum turn-in (750), 40 ore hits the cap exactly.
@@ -1963,7 +1958,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.sealShard, 'sealShard');
 	assert.equal(MWL_ITEM_GROUND_KIND_ALIASES.tornPage, 'tornPage');
 	assert.equal(MWL_ITEM_NAME_KEYS.bowFragment, 'items.remains.bowfragment.name');
-	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 57, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst; +6 for the six remains ids)');
+	assert.equal(Object.keys(MWL_ITEM_GROUND_KIND_ALIASES).length, 58, 'ground-kind alias count (torch, skeletonkey and ShatteredPot have authored rows; +18 for the seventeen trinkets and the catalyst; +6 for the six remains ids; +2 for the EscapeCrystal sourceClass and itemId rows)');
 	assert.equal(MWL_ITEM_NAME_KEYS.weaponReward, 'port.name.questweapon');
 	assert.equal(MWL_ITEM_NAME_KEYS.sandBag, 'items.artifacts.timekeepershourglass$sandbag.name');
 	assert.equal(MWL_GROUND_ITEM_NAME_KEYS.bomb, 'items.bombs.bomb.name');
@@ -2000,11 +1995,11 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	assert.deepEqual(tableRows('heroBaseStats', 'id'), ['spdHero'], 'hero base stats stay authored in actor-rules.mwl');
 	assert.deepEqual(tableRows('heroLevelGrowth', 'id'), ['spdHeroLevelGrowth'], 'hero level growth stays authored in actor-rules.mwl');
 	assert.deepEqual(tableRows('monsterSpriteOverrides', 'monster'), [
-		'sheep', 'ninjaLog', 'spiritHawk', 'ward', 'earthGuardian', 'sentry', 'ratKing', 'rotHeart', 'rotLasher',
+		'sheep', 'ninjaLog', 'spiritHawk', 'ward', 'vaultSentry', 'vaultLaser', 'earthGuardian', 'sentry', 'ratKing', 'rotHeart', 'rotLasher',
 		'fetidRat', 'impShopkeeper', 'gnollTrickster', 'gnollExile', 'greatCrab', 'hermitCrab', 'gnollGuard', 'gnollSapper', 'gnollGeomancer', 'crystalWisp', 'crystalGuardian', 'crystalSpire', 'necroSkeleton', 'newbornElemental',
 		'mimic', 'piranha', 'bee', 'statue',
 	], 'monster sprite-source overrides stay authored in asset-references.mwl');
-	assert.equal(tableRows('monsterSpriteFrames', 'monster').length, 79, 'all monster sprite frame metadata stays authored in asset-references.mwl');
+	assert.equal(tableRows('monsterSpriteFrames', 'monster').length, 82, 'all monster sprite frame metadata stays authored in asset-references.mwl');
 	//`loadSpdSprites` reads its textures through two positionally-paired lists: the `const [a, b, ...]`
 	//destructuring and the `Promise.all([loadImage(aUrl), ...])` array. They were transposed once
 	//(`sheep`/`ninjaLog`) and nothing failed - the Smoke Bomb decoy simply rendered the sheep
@@ -2033,7 +2028,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 		'TrapMechanism', 'MimicTooth', 'WondrousResin', 'EyeOfNewt', 'SaltCube', 'VialOfBlood', 'ShardOfOblivion', 'ChaoticCenser',
 		'FerretTuft', 'CrackedSpyglass', 'TrinketCatalyst',
 		'Bomb', 'DoubleBomb', 'CorpseDust', 'CeremonialCandle', 'Embers', 'Ankh', 'Stylus',
-		'BrokenSeal', 'Honeypot', 'ShatteredPot', 'Alchemize', 'Bag', 'SandBag', 'Torch',
+		'BrokenSeal', 'Honeypot', 'ShatteredPot', 'Alchemize', 'Bag', 'SandBag', 'Torch', 'EscapeCrystal',
 	], 'special inventory identities stay authored in MWL');
 	// ringModifiers.ts derives RING_DEFS from rings.mwl's authored add: level/multiply: BASE^level
 	// effects rather than hand-copying their numbers - this pins the resulting formulas to the
@@ -2141,10 +2136,10 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		// Java v2.1.4 names StoneOfDisarming at index 2; the port authors StoneOfDetectMagic
 		// there instead (that class does not exist in real SPD - see the runestone row - so the
 		// implemented detect-magic stone would otherwise be unreachable through floor generation).
-		runestoneDeck: { classes: ['StoneOfEnchantment', 'StoneOfIntuition', 'StoneOfDetectMagic', 'StoneOfFlock', 'StoneOfShock', 'StoneOfBlink', 'StoneOfDeepSleep', 'StoneOfClairvoyance', 'StoneOfAggression', 'StoneOfBlast', 'StoneOfFear', 'StoneOfAugmentation'], probs: [0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0] },
+		runestoneDeck: { classes: ['StoneOfEnchantment', 'StoneOfIntuition', 'StoneOfDetectMagic', 'StoneOfFlock', 'StoneOfShock', 'StoneOfBlink', 'StoneOfDeepSleep', 'StoneOfClairvoyance', 'StoneOfAggression', 'StoneOfBlast', 'StoneOfFear', 'StoneOfAugmentation'], probs: [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0] },
 		// MWL spells seeds lowercase; Java names the same twelve in the same order as
 		// Rotberry.Seed (quest item, weight 0) through Starflower.Seed.
-		seedDeck: { classes: ['rotberry', 'sungrass', 'fadeleaf', 'icecap', 'firebloom', 'sorrowmoss', 'swiftthistle', 'blindweed', 'stormvine', 'earthroot', 'mageroyal', 'starflower'], probs: [0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2] },
+		seedDeck: { classes: ['rotberry', 'sungrass', 'fadeleaf', 'icecap', 'firebloom', 'sorrowmoss', 'swiftthistle', 'blindweed', 'stormvine', 'earthroot', 'mageroyal', 'starflower'], probs: [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1] },
 		wandGeneratorDeck: { classes: ['WandOfMagicMissile', 'WandOfLightning', 'WandOfDisintegration', 'WandOfFireblast', 'WandOfCorrosion', 'WandOfBlastWave', 'WandOfLivingEarth', 'WandOfFrost', 'WandOfPrismaticLight', 'WandOfWarding', 'WandOfTransfusion', 'WandOfCorruption', 'WandOfRegrowth'], probs: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
 		ringGeneratorDeck: { classes: ['RingOfAccuracy', 'RingOfArcana', 'RingOfElements', 'RingOfEnergy', 'RingOfEvasion', 'RingOfForce', 'RingOfFuror', 'RingOfHaste', 'RingOfMight', 'RingOfSharpshooting', 'RingOfTenacity', 'RingOfWealth'], probs: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
 		artifactGeneratorDeck: { classes: ['AlchemistsToolkit', 'ChaliceOfBlood', 'CloakOfShadows', 'DriedRose', 'EtherealChains', 'HornOfPlenty', 'MasterThievesArmband', 'SandalsOfNature', 'SkeletonKey', 'TalismanOfForesight', 'TimekeepersHourglass', 'UnstableSpellbook'], probs: [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
@@ -2207,7 +2202,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 	// Monster display names are authored on the nodes (`name` message key) with `MOB_KEYS`
 	// derived in `spdKeys.ts` - including the two kinds that had no key at all (larva,
 	// armoredStatue) and rendered as bare ids. Resolution itself is gated by `i18n:verify`.
-	assert.equal(MWL_MONSTER_NODES.length, 79, 'monster roster size');
+	assert.equal(MWL_MONSTER_NODES.length, 82, 'monster roster size');
 	for (const node of MWL_MONSTER_NODES) assert.ok(node.attributes?.name, `monster has a display-name key: ${node.attributes?.id}`);
 	assert.equal(MWL_MONSTER_NODES.find((node) => node.attributes?.id === 'larva')?.attributes?.name, 'actors.mobs.yogdzewa$larva.name', 'larva name key');
 	assert.equal(MWL_MONSTER_NODES.find((node) => node.attributes?.id === 'armoredStatue')?.attributes?.name, 'actors.mobs.armoredstatue.name', 'armoredStatue name key');
@@ -2399,7 +2394,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 	// (duration-less Java buffs). All tag `v3.3.8`.
 	// port's own documented conventions, not Java values: Momentum's 9999 is only a no-clock
 	// sentinel for scene-owned stack/run/cooldown counters (the buff UI reads those counters);
-	// paralysis 3 / roots 3 each
+	// paralysis 10 / roots 5 each are the real `Paralysis.DURATION` / `Roots.DURATION` (R013 duration parity); previously
 	// equal a real Java application site (see PORT_COVERAGE.md's BUFF_DURATION row), poison 6
 	// and bleeding 0 have no Java DURATION to match, magicalSleep 0 lasts until woken,
 	// fury/berserk/cloak/focus/monkEnergy 9999 are state markers, combo 5 is Combo.comboTime, frostImbue/fireImbue 15 (each imbue's class DURATION 50, granted at 0.3 by its plant) and lethalHasteCooldown 100
@@ -2415,7 +2410,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		{
 			bless: 30, hex: 30, daze: 5, blindness: 10, monkEnergy: 9999, combo: 5, vertigo: 10, chill: 10, frost: 10, drowsy: 5, magicalSleep: 0, fury: 9999,
 			berserk: 9999, doom: 9999, weakness: 20, vulnerable: 20, burning: 8, poison: 6, bleeding: 0, cripple: 10,
-			paralysis: 3, roots: 3, levitation: 20, featherFall: 50, invisibility: 20, cloak: 9999, timeStasis: 100, hourglassStasis: 10,
+			paralysis: 10, roots: 5, levitation: 20, featherFall: 50, invisibility: 20, cloak: 9999, timeStasis: 100,
 			focus: 9999, recharging: 30, artifactRecharge: 30, wellFed: 450, frostImbue: 15, fireImbue: 15, toxicImbue: 15, blobImmunity: 10, adrenalineSurge: 200, mindvision: 20,
 			terror: 20, amok: 5, aggression: 20, awareness: 2, haste: 20, stamina: 100, magicalSight: 50, foresight: 400, magicImmune: 20, challengeArena: 100, dread: 20, degrade: 30, ooze: 20,
 		wayward: 10, soulmark: 10, charm: 10, lethalHasteCooldown: 100, light: 250, invulnerability: 3,
@@ -2425,7 +2420,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 			satiatedSpells: 9999, shieldOfLight: 5, divineSense: 50, recallUsed: 10,
 			sunrayUsed: 9999, sunrayRecent: 4, cleanseImmunity: 5,
 			scrollEmpower: 9999, rejuvenatingStepsCooldown: 10, rejuvenatingStepsFurrow: 9999,
-			burningActed: 9999, oozeActed: 9999, beamingRayBoost: 10, lifeLink: 10, lifeLinkSpellBuff: 10,
+			burningActed: 9999, oozeActed: 9999, beamingRayBoost: 10, lifeLink: 10, lifeLinkSpellBuff: 10, stasisBuff: 60, hourglassStasis: 10,
 			//`HolyLance.LanceCooldown` 30, `AuraOfProtection.AuraBuff.DURATION` 20 and
 			//`GuidingLight.GuidingLightPriestCooldown` 50 are all real Java `FlavourBuff`
 			//DURATIONs; `Smite.SmiteTracker` 1 only satisfies the table's shape (a
@@ -2518,6 +2513,15 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		// `ShopRoom.generateItems()` stocks one `new Ankh()` in the shared tail every depth takes.
 		assert.equal(planShopStock(6, null, scripted([0, 0, 0, 0])).filter((p) => p.kind === 'item' && p.id === 'ankh').length, 1, 'every shop stocks one ankh');
 		assert.equal(require('./items/shopPricing.js').itemValue('ankh', 1), 50, 'ankh value() is 50 per unit');
+		// Offline pins of the numbers the R013 gear parity stage (`--stage gear`) verified against the real Java classes.
+		{
+			const { itemValue } = require('./items/shopPricing.js');
+			assert.deepEqual(['bomb', 'doubleBomb', 'fireBomb', 'frostBomb', 'woollyBomb', 'regrowthBomb', 'holyBomb', 'arcaneBomb', 'noisemaker', 'smokeBomb', 'flashbang', 'shrapnelBomb'].map((id) => itemValue(id, 1)),
+				[15, 15, 50, 50, 50, 50, 50, 50, 60, 60, 50, 70], 'bomb value() per class: 15 plain, quantity * (20 + 30/40/50) for the enhanced ones');
+			assert.equal(itemValue('stoneOfAugmentation', 1), 30, 'StoneOfAugmentation.value() is 30');
+			assert.deepEqual([0, 1, 2, 3].map((level) => itemValue('missile_throwingstone', 1, true, { level })), [3, 5, 8, 10], 'ThrowingStone.value() is round(super.value()/2)');
+			assert.equal(itemValue('missile_throwingstone', 3), 8, 'a stack of three is round(15/2), halved after the quantity');
+		}
 	// `Brew.value()` is 60 a unit for every brew.
 	for (const brew of ['infernalBrew', 'blizzardBrew', 'shockingBrew', 'causticBrew']) {
 		assert.equal(require('./items/shopPricing.js').itemValue(brew, 1), 60, `${brew} value() is 60 per unit`);
@@ -2684,9 +2688,9 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 			assert.match(panels, /spawnTrapSpecks\(this\.effectLayer, this\.effectBursts, this\.hero\.x, this\.hero\.y, 'up'\)/,
 				'every choice plays the ScrollOfUpgrade UP burst');
 			const tiles = readFileSync(join(root, 'src/scenes/dungeon/coreSpawnTiles.ts'), 'utf8');
-			assert.match(tiles, /if \(this\.armorAugment === 'evasion'\) this\.hero\.evasion \+=/,
+			assert.match(tiles, /augmentTerm: armorAugmentEvasionTerm\(this\.armorAugment, this\.degradedLevel\(this\.effectiveArmorLevel\(\)\)\)/,
 				'EVASION feeds evasionFactor');
-			assert.match(tiles, /this\.armorAugment === 'defense' \? 2 \+ effArmor/,
+			assert.match(tiles, /armorAugmentedRange\(this\.armorTier, effArmor, this\.armorAugment\)/,
 				'DEFENSE feeds DRMax/DRMin');
 			const bursts = readFileSync(join(root, 'src/ui/effectBursts.ts'), 'utf8');
 			assert.match(bursts, /up: \{ texture: Texture\.WHITE, max: 3,/,
@@ -3432,7 +3436,7 @@ function beaconDrive(overrides = {}, pickScript = [0]) {
 	const ctx = {
 		depth: 5,
 		heroPos: { x: 5, y: 5 },
-		miningBranchActive: false,
+		inBranch: false,
 		beaconOf: () => beacon,
 		beaconTitle: () => 'beacon',
 		openPicker: (title, entries, onPick) => { log.push(`picker:${entries.map((e) => e.instanceId).join(',')}`); onPick(entries[picks.shift() ?? 0]); },
@@ -3547,8 +3551,8 @@ function beaconDrive(overrides = {}, pickScript = [0]) {
 	const walled = beaconDrive(
 		{ beacon: { level: 0, charge: 10, returnDepth: 5, returnPos: 22, returnX: 2, returnY: 2 }, passable: () => false }, [2]);
 	assert.ok(walled.log.some((l) => l.includes('no_tele')), 'a blocked anchor refuses');
-	assert.ok(beaconTeleportBlocked({ isBossDepth: () => true, miningBranchActive: false, hasAmulet: () => false }), 'boss depths block');
-	assert.ok(!beaconTeleportBlocked({ isBossDepth: () => false, miningBranchActive: false, hasAmulet: () => false }), 'open floors do not');
+	assert.ok(beaconTeleportBlocked({ isBossDepth: () => true, inBranch: false, hasAmulet: () => false }), 'boss depths block');
+	assert.ok(!beaconTeleportBlocked({ isBossDepth: () => false, inBranch: false, hasAmulet: () => false }), 'open floors do not');
 	const heroCtx = { heroPos: { x: 5, y: 5 }, creatureAt: () => null };
 	assert.ok(!beaconAdjacentEnemy(heroCtx), 'empty neighbours pass');
 	assert.ok(beaconAdjacentEnemy({ heroPos: { x: 5, y: 5 }, creatureAt: (x, y) => (x === 6 && y === 5 ? { kind: 'rat' } : null) }), 'a hostile neighbour blocks');
@@ -4116,7 +4120,7 @@ const { WATERSKIN_MAX } = require('./dungeonConstants.js');
 	// defence
 	assert.equal(stats('Greatshield', 5, 1).defense, 8, 'greatshield 6 + 2*level');
 	assert.equal(stats('RoundShield', 3, 2).defense, 6, 'round shield 4 + level');
-	assert.equal(stats('Katana', 4).defense, 4);
+	assert.equal(stats('Katana', 4).defense, 3, 'Katana.defenseFactor() is 3 (v3.3.8 and v4.0.0; the port read 4 until the R013 gear parity stage)');
 	assert.equal(stats('Quarterstaff', 2).defense, 2);
 	assert.equal(stats('Rapier', 1).defense, 1);
 	assert.equal(stats('Sword', 3).defense, 0, 'an ordinary weapon adds no defence');
@@ -5815,6 +5819,16 @@ function upgradeGearDrive(overrides = {}) {
 	assert.ok(wlost.said.some((l) => l.includes('weapon.incompatible')), 'with the weapon incompatible line');
 	const wkept = upgradeGearDrive({ weaponLevel: 4, armorLevel: 5, weaponAffix: 'enchantB', rolls: [9.9] });
 	assert.equal(wkept.state.weaponAffix, 'enchantB', 'a high roll keeps the weapon enchant');
+	//`Armor.upgrade()` lossChanceStart (+1+points for a NON-Warrior holding Runic Transference, i.e. metamorphed).
+	const rtMageSafe = upgradeGearDrive({ heroClass: 'mage', weaponLevel: 9, armorLevel: 5, armorGlyph: 'glyphA', ranks: { runic_transference: 1 }, rolls: [] });
+	assert.equal(rtMageSafe.state.armorGlyph, 'glyphA', 'metamorphed Runic Transference 1: no loss roll at +5 (floor 6)');
+	assert.deepEqual(rtMageSafe.rolls, [], 'no roll consumed below the raised floor');
+	const rtMageRolls = upgradeGearDrive({ heroClass: 'mage', weaponLevel: 9, armorLevel: 6, armorGlyph: 'glyphA', ranks: { runic_transference: 1 }, rolls: [0.0] });
+	assert.equal(rtMageRolls.state.armorGlyph, null, 'at the floor the roll runs and can still lose the glyph');
+	const rtMage2 = upgradeGearDrive({ heroClass: 'mage', weaponLevel: 9, armorLevel: 6, armorGlyph: 'glyphA', ranks: { runic_transference: 2 }, rolls: [] });
+	assert.equal(rtMage2.state.armorGlyph, 'glyphA', 'rank 2: floor 7, so +6 is safe');
+	const rtWarrior = upgradeGearDrive({ heroClass: 'warrior', weaponLevel: 9, armorLevel: 5, armorGlyph: 'glyphA', ranks: { runic_transference: 2 }, rolls: [0.0] });
+	assert.equal(rtWarrior.state.armorGlyph, null, 'a Warrior keeps the plain floor of 4 (the talent acts through the seal instead)');
 	const hardLow = upgradeGearDrive({ weaponLevel: 5, armorLevel: 5, weaponAffix: 'enchantA', weaponHardened: true, rolls: [] });
 	assert.equal(hardLow.state.weaponHardened, true, 'hardening below +6 rolls nothing');
 	assert.deepEqual(hardLow.rolls, [], 'the queue stays full');

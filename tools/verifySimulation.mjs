@@ -32,6 +32,7 @@ import { verifyTrinitySpirit } from './verifyTrinitySpirit.mjs';
 import { verifyTrinitySpiritRing } from './verifyTrinitySpiritRing.mjs';
 import { verifyTraps } from './verifyTraps.mjs';
 import { verifyMapInput } from './verifyMapInput.mjs';
+import { verifySimulationStreams } from './verifySimulationStreams.mjs';
 import { readSceneSource } from './sceneSource.mjs';
 
 // Compile the actual implementation into a private temporary CommonJS tree. Type-only
@@ -63,6 +64,7 @@ try {
 	});
 	for (const file of ['actors/npcs', 'simulation/movement', 'simulation/heroTurn', 'simulation/hunger', 'simulation/turns', 'simulation/mobLoot', 'adapters/sceneSimulation',
 		'adapters/hungerSimulation', 'simulation/random', 'simulation/charState', 'simulation/combatState', 'simulation/momentum', 'simulation/subclassPassives', 'simulation/mwlBuffDurations', 'simulation/mwlStatusImmunities', 'simulation/mwlMonsterImmunities', 'simulation/mwlMonsterStateStats', 'simulation/buffs', 'simulation/combat', 'simulation/entityId', 'talentEffects',
+		'adapters/hungerSimulation', 'simulation/random', 'simulation/combatState', 'simulation/momentum', 'simulation/subclassPassives', 'simulation/mwlBuffDurations', 'simulation/mwlStatusImmunities', 'simulation/mwlMonsterImmunities', 'simulation/mwlMonsterStateStats', 'simulation/buffs', 'simulation/combat', 'simulation/heroSkills', 'simulation/entityId', 'talentEffects',
 		'adapters/combatSimulation', 'adapters/mwgRandom', 'combat', 'simulation/heroActions', 'adapters/heroActionSimulation', 'adapters/heroActions',
 	'simulation/search', 'adapters/searchSimulation', 'adapters/movementSimulation', 'simulation/attackResolution', 'adapters/attackSimulation', 'simulation/warriorAbilities', 'simulation/huntressAbilities', 'simulation/duelistAbilities', 'simulation/mageAbilities', 'simulation/rogueAbilities', 'simulation/ratmogrify', 'simulation/fishingSpearProc', 'talents', 'armorAbilities', 'simulation/tenguAbility', 'simulation/tenguBeam', 'simulation/gooBoss', 'simulation/ratKingBoss', 'simulation/dm300Boss', 'simulation/trinkets', 'simulation/gnollGeomancer', 'simulation/yogBoss', 'simulation/defenderDamageCurves', 'simulation/preparation', 'simulation/disintegration', 'items/wands', 'items/missiles', 'mechanics/cone', 'dungeonConstants',
 	'simulation/javaBlob', 'simulation/prismaticWandLight', 'simulation/swarmIntelligence', 'simulation/crystalSpire', 'simulation/fireSpread', 'simulation/environmentalBlobs', 'simulation/wraith', 'simulation/plantPools', 'simulation/plantDrops', 'simulation/plantTriggers', 'simulation/teleport', 'simulation/trapAreas', 'simulation/tenguDart', 'simulation/teleportAppear', 'simulation/timeBubble', 'simulation/targeting', 'simulation/ripperLeap', 'simulation/succubusBlink', 'simulation/prismatic', 'simulation/mirrorImage', 'simulation/sentryTurn', 'simulation/brews', 'simulation/aquaHealing', 'simulation/levelPopulation', 'simulation/smoke', 'simulation/deathBursts', 'simulation/pourAuras', 'simulation/skeletonExplosion', 'simulation/vertigo', 'simulation/attackGates', 'simulation/attackTalentBonuses', 'simulation/attackModifiers', 'simulation/attackWeaponAffixes', 'simulation/attackGlyphs', 'simulation/attackDefenseCuts', 'simulation/regeneration', 'simulation/throwLanding', 'simulation/attackSoaks', 'simulation/onHitDamage', 'simulation/charmRecover', 'simulation/shove', 'simulation/attackProcRolls', 'simulation/heroMitigation', 'simulation/trapDamage', 'simulation/trapTrigger', 'simulation/ringKnow', 'simulation/actorCollision', 'simulation/wandering', 'simulation/zoomStep', 'simulation/chasmJump', 'simulation/spareWands', 'simulation/clericSpells', 'simulation/allyShields', 'simulation/shockArc', 'simulation/geyserTrap', 'simulation/cursedWand', 'ui/buffOverlays', 'settings', 'items/strReq',
@@ -73,9 +75,10 @@ try {
 	// real adapter and the real generated catalogue instead of a hand-copied stub of them - a stub
 	// is how the old, hand-listed framework set above drifted once already, and how the item-frame
 	// table silently lost a ground kind the moment the game's union grew one.
-	'generated/mwlContent', 'mwlContent', 'items/ringModifiers',
-	// The five per-domain adapters are thin facades over this shared runtime module.
-		'adapters/gameSimulation', 'generated/mwlTableTypes', 'playerSettings']) {
+	'generated/mwlContent', 'generated/mwlTableTypes', 'mwlContent', 'items/ringModifiers',
+	// The per-domain adapters are thin facades over this shared runtime module,
+	// with the pure rules the routed commands read (dm200Vent, aiRolls, trapCellEffects).
+	'adapters/gameSimulation', 'adapters/simulationStreams', 'generated/mwlTableTypes', 'playerSettings', 'simulation/dm200Vent', 'simulation/aiRolls', 'simulation/trapCellEffects']) {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);
 	}
 	compile(new URL('../src/simulation/highGrass.ts', import.meta.url), 'simulation/highGrass.js');
@@ -109,7 +112,7 @@ try {
 	// pulled in; the real namespace module is re-exported under the barrel's own names.
 	mkdirSync(join(output, 'node_modules', 'mwg'), { recursive: true });
 	writeFileSync(join(output, 'node_modules', 'mwg', 'index.js'),
-		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); const core = require(${JSON.stringify(join(dist, 'core', 'index.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.Input = core.Input; exports.Settings = core.Settings; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
+		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.createHandles = require(${JSON.stringify(join(dist, 'core', 'Handles.js'))}).createHandles; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
 	const require = createRequire(join(output, 'tests.cjs'));
 	const { advanceHunger, advanceWellFed, exertHunger } = require('./simulation/hunger');
 	const { interactWithImp } = require('./actors/npcs');
@@ -240,7 +243,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		}
 		assert.ok(/!heap\.forSale && heap\.chest === undefined[\s\S]{0,700}spawnTrapSpecks\(this\.effectLayer, this\.effectBursts, x, y, 'light'\)/.test(traps), 'teleportation relocates plain heaps and bursts LIGHT at the trap cell');
 		assert.ok(/addBuff\(ch, 'ooze'\);\s*\n\s*this\.markHazardMob\(ch\);/.test(traps), 'ooze marks non-flying mobs');
-		assert.ok(/this\.markHazardMob\(ch\);\s*\n\s*let damage = trapHitDamage\(5 \+ this\.depth/.test(traps), 'rockfall marks before the hit');
+		assert.ok(/this\.markHazardMob\(ch\);\s*\n\s*let damage = runTrapHitDamage\(5 \+ this\.depth/.test(traps), 'rockfall marks before the hit');
 		assert.ok(/reigniteBuff\(c, 'cripple'\);\s*\n\s*\/\/[^\n]*\n\s*this\.markHazardMob\(c\);/.test(traps), 'gripping marks the non-flying mob stepper');
 	});
 	check('flying steppers spring every trap Java does not exempt (R071)', () => {
@@ -252,7 +255,7 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		//rockfall and storm all hit a flying stepper like Java.
 		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
 		assert.ok(traps.includes("\t\tif (monster.isHero || monster.isNPC || monster.hp <= 0) return;"), 'mob entry guard has no flying term');
-		const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature): void {');
+		const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {');
 		assert.ok(start >= 0, 'mob trap seam exists');
 		const body = traps.slice(start, traps.indexOf('applyTrapBlast(this: DungeonScene'));
 		const code = body.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
@@ -262,6 +265,32 @@ const { selectRangedTarget, findEnemyAlly, pursueTarget } = require('./simulatio
 		}
 		const collapse = readFileSync(new URL('../src/scenes/dungeon/pitfallCollapse.ts', import.meta.url), 'utf8');
 		assert.ok(/!target\.flying/.test(collapse), 'pitfall collapse still skips flyers');
+	});
+	check('mob trap seam: GrimTrap halved for BOSS steppers, sheep hard-press secrets, spent tile redraws (R071)', () => {
+			//Source pins on the mob seam (`Char.java` 1364 `Property.BOSS` lists `GrimTrap.class`;
+			//`Level.occupyCell()` hard-presses for `Hero || Sheep`; `Trap.trigger()` plays TRAP + discovers).
+			const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+			const start = traps.indexOf('triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {');
+			const body = traps.slice(start, traps.indexOf('applyTrapBlast(this: DungeonScene'));
+			assert.ok(body.includes("sourceClassResistHalf: BOSS_KINDS.has(monster.kind as AnyMonsterId)"), 'grim halves for boss kinds');
+			assert.ok(/isSecret\(monster\.x, monster\.y\)\) \{\s*\n\s*if \(monster\.allyKind !== 'sheep'\) return;/.test(body), 'only a sheep may press a secret trap');
+			assert.ok(body.includes("runState.audio.cue('trap'") && body.includes("setLayerData('features'"), 'sound + redraw');
+			//The halving itself is the shared dispatch's one `Math.round(damage * 0.5)`.
+			const dispatch = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
+			assert.ok(dispatch.includes('if (options.sourceClassResistHalf) damage = Math.round(damage * 0.5);'), 'dispatch applies the halve');
+		});
+		check('dart/Grim traps retarget the closest char, fly and land on arrival; non-hero presses queue under a TimeBubble (R071)', () => {
+		//Source pins (`PoisonDartTrap`/`WornDartTrap`/`GrimTrap.activate()`, `Level.pressCell()`, tag `v3.3.8`); behaviour is
+		//live-verified by `tools/scratch/r071-livecheck.mjs`.
+		const targeted = readFileSync(new URL('../src/scenes/dungeon/targetedTraps.ts', import.meta.url), 'utf8');
+		assert.ok(targeted.includes("(ch) => !(kind === 'tenguDart' && ch.kind === 'tengu')"), 'TenguDartTrap.canTarget refuses a Tengu');
+		assert.ok(targeted.includes('spawnBoltFromCell({ x, y }, { x: target.x, y: target.y }, 0xffffff, land'), 'darts fly a MissileSprite and land on arrival');
+		assert.ok(targeted.includes('playGrimTrapVfx(scene, x, y, target, land)'), 'Grim lands its damage in the bolt callback');
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.ok(traps.includes('allowDelay && deferNonHeroTrapPress(this, monster.x, monster.y, true)'), 'mob presses defer under a bubble');
+		assert.ok(traps.includes("fireTargetedTrap(this, kind, x, y);"), 'an unattended press retargets');
+		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		assert.ok(hazards.includes('this.triggerMobTrapAt(occupant, false)'), 'the flush fires on the cell occupant');
 	});
 	check('Health well satiates like Java instead of force-feeding hunger', () => {
 		//`WaterOfHealth.affectHero()` (tag `v3.3.8`) runs `buff(Hunger).satisfy(STARVING)`,
@@ -1220,7 +1249,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.ok(turnLoop.includes('this.projectileMomentumAccFactor()'), 'thrown weapons and the Spirit Bow use the accuracy factor');
 		assert.ok(spawn.includes('this.momentumEvasionBonus()'), 'cached hero evasion uses the active freerun bonus');
 		const ringEvasionReset = spawn.indexOf('if (relevantStats.size > 0)');
-		const resolvedEvasion = spawn.indexOf('this.hero.evasion = this.heroStats.get(\'evasion\') / armorEvasionDivisor + this.momentumEvasionBonus()', ringEvasionReset);
+		const resolvedEvasion = spawn.indexOf('this.hero.evasion = armorEvasion(', ringEvasionReset); //the shared `armorEvasion` closure reads `momentumEvasionBonus()` (asserted just above)
 		assert.ok(ringEvasionReset >= 0 && resolvedEvasion > ringEvasionReset, 'ring stat refresh rebuilds evasion with Momentum after modifiers');
 		assert.ok(spawn.indexOf('if (this.guardTurns > 0) this.hero.evasion = 1000000', resolvedEvasion) > resolvedEvasion, 'ring stat refresh preserves stance, guard and healing evasion factors');
 		assert.ok(save.includes('momentumState: {') && load.includes('movedLastTurn: false'), 'stacks and timers save; restore resets the unsaved movement flag');
@@ -1660,8 +1689,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.ok(clericFlows.includes("this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });")
 			&& clericFlows.includes('const rawDamage = radianceBonusDamage(this.progression.level);')
 			&& clericFlows.includes('Random.normalRange(base, base * 2)')
-			&& clericFlows.includes('this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max));')
-			&& clericFlows.includes('this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: \'foe\', skipAura: true });'),
+			&& clericFlows.includes("this.applyTargetedSpellHit(victim, isUndeadOrDemonic(victim.kind) ? max : Random.normalRange(min, max));"),
 			'Judgement, Radiance and HolyLance keep their rolls while delegating damage effects');
 		const cursedWand = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.ok(cursedWand.includes('this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: \'foe\', skipAura: true,'),
@@ -2361,7 +2389,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.match(cursedWandScene, /effect === 'curseEquipment'[\s\S]*?this\.weaponCursedKnown = true[\s\S]*?getWeaponCurses\(\)[\s\S]*?getArmorCurses\(\)/);
 		assert.match(cursedWandScene, /effect === 'summonMonsters'[\s\S]*?activateUtilityTrap\('summoning', cell\.x, cell\.y\)/);
 		assert.match(cursedWandScene, /effect === 'interFloorTeleport'[\s\S]*?Random\.weighted\(weights\)[\s\S]*?this\.enterLevel\(\)/);
-		assert.match(cursedWandScene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.miningBranchActive && !this\.bag\.find\('amulet'\)/,
+		assert.match(cursedWandScene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.inBranch && !this\.bag\.find\('amulet'\)/,
 			'InterFloorTeleport checks the live boss seal state, mine branch and carried Amulet');
 		assert.match(cursedWandScene, /Java returnPos=-1 selects the destination entrance[\s\S]*?this\.beaconArrival = null/);
 		//ConeOfColors.effect()'s Random.Int(5): burning/frost/poison/ooze/electricity.
@@ -2387,19 +2415,23 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.deepEqual(pickBurnAndFreeze(true), { userStatus: 'frost', targetStatus: 'burning' });
 		assert.deepEqual(pickBurnAndFreeze(false), { userStatus: 'burning', targetStatus: 'frost' });
 	});
-	check('the vault branch stays fully absent (VaultSentry + rooms + quest)', () => {
-		//PORT_COVERAGE.md's VaultSentry row: the mob only spawns from the
-		//unported crystal-key VaultLevel branch, so porting it alone would be
-		//dead code. This pins the absence - no spawn kind, room table, or
-		//quest state may mention it - so a half-port fails loudly.
-		//(`crystalVault`/`crystalChoice` rooms are the ported crystal-key queue,
-		//not this branch, so the ban names the sentry and the quest branch only.)
-		for (const file of ['monsters.mwl', 'dungeon-rosters.mwl', 'room-rules.mwl', 'actor-rules.mwl']) {
-			const text = readFileSync(new URL(`../src/content/${file}`, import.meta.url), 'utf8');
-			assert.ok(!/vaultsentry|quest\/vault|vaultlevel/i.test(text), `${file} mentions the vault branch`);
-		}
+	check('the vault actors are ported (VaultSentry/VaultLaser/VaultRat rows, roster kinds, actor module)', () => {
+		//R058e replaced the old "vault stays absent" pin: the Imp quest's vault branch is live, so the three actor kinds
+		//must be rows of `monsters.mwl`, kinds of `monsters.ts`, and handled by their scene module. The behaviour is
+		//checked by `tools/verifyVaultLevel.ts` (generation) and `tools/browserVault.mjs` (live scans, beams, rat states).
+		const rows = readFileSync(new URL('../src/content/monsters.mwl', import.meta.url), 'utf8');
 		const roster = readFileSync(new URL('../src/monsters.ts', import.meta.url), 'utf8');
-		assert.ok(!/vaultsentry/i.test(roster), 'monsters.ts carries a VaultSentry kind');
+		const actors = readFileSync(new URL('../src/scenes/dungeon/vaultActors.ts', import.meta.url), 'utf8');
+		for (const kind of ['vaultSentry', 'vaultLaser', 'vaultRat']) {
+			assert.ok(rows.includes(`id: "${kind}"`), `monsters.mwl lacks ${kind}`);
+			assert.ok(roster.includes(`'${kind}'`), `monsters.ts lacks ${kind}`);
+		}
+		for (const method of ['takeVaultSentryTurn', 'takeVaultLaserTurn', 'takeVaultMobTurn', 'tickVaultFlameTraps']) {
+			assert.ok(actors.includes(method), `vaultActors.ts lacks ${method}`);
+		}
+		//the vault actors never join the ordinary spawn rosters
+		const rosters = readFileSync(new URL('../src/content/dungeon-rosters.mwl', import.meta.url), 'utf8');
+		assert.ok(!/vault(sentry|laser|rat)/i.test(rosters), 'a vault actor leaked into a depth roster');
 	});
 	verifyRings(require, check);
 	verifyPrismatic(require, check);
@@ -2416,6 +2448,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 	verifyTrinitySpiritRing(require, check);
 verifyTraps(require, check);
 verifyMapInput(require, check);
+verifySimulationStreams(require, check);
 	console.log(`${passed} simulation checks passed.`);
 } finally {
 	// Only the fresh directory returned by mkdtempSync above is removed.

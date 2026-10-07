@@ -6,8 +6,9 @@
  */
 import { Random } from 'mwg';
 import { type Ingredient, type Inventory, type InventoryItem, type Recipe } from 'mwg/actors';
-import { readTableMap, tableKey } from 'mwg/mwl';
-import { MWL_TABLE_ROWS } from '../mwlContent';
+import { tableKey } from 'mwg/mwl';
+import { cell, MWL_CONTENT, uniqueRows, typedTableMap } from '../mwlContent';
+import { alchemyScrapRatioRows } from '../generated/mwlTableTypes';
 
 /** A recipe as authored in `alchemy.mwl`: exact-id ingredients, one result. */
 export interface RuleRecipe {
@@ -132,9 +133,9 @@ export function rollSeedToPotion(potionIds: readonly string[], cooking: CookingH
  * `(int)(base * (quantity / (float) Recipe.OUT_QUANTITY))` - evaluated on the quantity, like Java
  * (the truncation is on the stack, not per unit).
  */
-const SCRAP_RATIO = readTableMap(MWL_TABLE_ROWS('alchemyScrapRatio', 'item'), {
-	key: (row) => String(row.item),
-	value: (row) => ({ base: Number(row.base), out: Number(row.outQuantity) }),
+const SCRAP_RATIO = typedTableMap(uniqueRows('alchemyScrapRatio', 'item', alchemyScrapRatioRows(MWL_CONTENT)), {
+	key: (row) => cell('alchemyScrapRatio', 'item', row.item),
+	value: (row) => ({ base: cell('alchemyScrapRatio', 'base', row.base), out: cell('alchemyScrapRatio', 'outQuantity', row.outQuantity) }),
 });
 
 export function scrapRatioEnergy(itemId: string, quantity: number): number | undefined {

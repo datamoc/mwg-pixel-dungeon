@@ -35,7 +35,10 @@ import { resetSecretRoomRunState } from './rooms/secret/registry';
 import { resetWandmakerRunState } from './wandmaker';
 import { ritualSiteState } from './rooms/standard/ritualSiteRoom';
 import { blacksmithQuestType, resetBlacksmithRunState, type BlacksmithQuestType } from './blacksmith';
+import { resetImpRunState, takeImpSpawn, type ImpQuestSpawn } from './imp';
 import { generateMiningLevel } from './miningLevel';
+import { generateVaultLevel } from './vaultLevel';
+import type { VaultFlameTrapSpec, VaultMobSpec } from './rooms/quest/vault/vaultTypes';
 /** The mine rooms' quest-actor kinds, beside the `PortedFloor.mobs` entries that carry them. */
 export { MINE_QUEST_ACTOR_KINDS } from './rooms/quest/mineRooms';
 import { entranceRoomContext } from './rooms/standard/entranceRoom';
@@ -227,11 +230,17 @@ export interface PortedFloor {
 		x: number; y: number; kind: string; loot?: string; initialWarmup?: number;
 		/** Mine-room payloads: a sapper's home cell and linked guard, a spawn-time shield. */
 		spawnPos?: { x: number; y: number }; partnerPos?: { x: number; y: number }; shield?: number;
+		/** The vault actor the painter configured (`VaultSentry`/`VaultLaser`/`VaultRat`, R058e). */
+		vault?: VaultMobSpec;
 	}[];
+	/** `VaultLevel.VaultFlameTrap.setupTrap()` calls, in order (R058e). */
+	vaultFlameTraps?: VaultFlameTrapSpec[];
 	/** Room drops emitted by the real Painter, reduced to positions and source item ids. */
-	groundItems: { x: number; y: number; kind: string; note?: string; sourceClass?: string; quantity?: number }[];
+	groundItems: { x: number; y: number; kind: string; note?: string; sourceClass?: string; quantity?: number; level?: number; cursedKnown?: boolean }[];
 	/** Items queued through Java's Level.addItemToSpawn(), placed after room painting. */
 	queuedItems: string[];
+	/** Set only on the City floor whose `Imp.Quest.spawn()` rolled the quest: `alternative` + the ring reward. */
+	impQuest?: ImpQuestSpawn;
 	/** Run-level `Blacksmith.Quest.type` (0 until the quest room has been rolled). */
 	blacksmithQuestType: BlacksmithQuestType;
 	feeling: number | null;
@@ -268,6 +277,7 @@ function resetRunState(seed: bigint): void {
 	resetSecretRoomRunState();
 	resetWandmakerRunState();
 	resetBlacksmithRunState();
+	resetImpRunState();
 	generatorFullReset();
 	resetShopRunState();
 	SpdRandom.popGenerator();
@@ -326,6 +336,23 @@ function generateMiningBranch(seed: bigint, depth: number, questType: Blacksmith
 	}
 }
 
+/** `VaultLevel` (tag `v3.3.8`) on its own branch-1 `seedCurDepth()` stream - see `vaultLevel.ts`. */
+function generateVaultBranch(seed: bigint, depth: number): PortedFloor {
+	SpdRandom.pushGenerator(spdSeedForDepth(seed, depth, 1));
+	try {
+		const { paint, rooms, attempts } = generateVaultLevel(depth);
+		const floor = extract(paint, rooms, null, attempts);
+		//The painters record the vault's actors apart from the ordinary mob list; hand them over as spawnable mobs.
+		for (const spec of paint.vaultMobs) {
+			floor.mobs.push({ x: spec.pos % floor.width, y: Math.floor(spec.pos / floor.width), kind: spec.kind, vault: spec });
+		}
+		floor.vaultFlameTraps = paint.vaultFlameTraps.map((trap) => ({ ...trap }));
+		return floor;
+	} finally {
+		SpdRandom.popGenerator();
+	}
+}
+
 /**
  * The ported floor for `depth`, generating (and caching) every earlier ported depth of this run
  * first.
@@ -375,6 +402,8 @@ export function portedFloor(seed: bigint, depth: number, strongerBosses = false,
 			run.floors.set(d, generateFloor(seed, d, strongerBosses, noScrolls, run.levelCreationDropState));
 			run.levelCreationDropState = { ...run.floors.get(d)!.levelCreationDropState };
 			ritualPosByDepth.set(d, ritualSiteState.ritualPos);
+			const impSpawn = takeImpSpawn();
+			if (impSpawn) impSpawnByDepth.set(d, impSpawn);
 		}
 	}
 	const floor = run.floors.get(depth)!;
@@ -382,21 +411,31 @@ export function portedFloor(seed: bigint, depth: number, strongerBosses = false,
 	ported.levelCreationDropState = { ...floor.levelCreationDropState };
 	const ritualPos = ritualPosByDepth.get(depth);
 	if (ritualPos !== undefined && ritualPos >= 0) ported.ritualPos = ritualPos;
+	const impSpawnHere = impSpawnByDepth.get(depth);
+	if (impSpawnHere) ported.impQuest = impSpawnHere;
 	return ported;
 }
 
 /** `CeremonialCandle.ritualPos` of each generated floor, captured at its own generation (see `portedFloor`). */
 const ritualPosByDepth = new Map<number, number>();
+/** `Imp.Quest.spawn()`'s outcome of the floor that rolled it, captured at that floor's own generation (see `portedFloor`). */
+const impSpawnByDepth = new Map<number, ImpQuestSpawn>();
 
 /** Generates the Blacksmith branch without perturbing the main run-level floor cache. */
 export function miningBranchFloor(seed: bigint, depth: number, questType: BlacksmithQuestType, darkness = false): PortedFloor {
 	return generateMiningBranch(seed, depth, questType, darkness);
 }
 
+/** Generates the Imp quest's vault (depths 16-19, branch 1) without perturbing the main run-level floor cache. */
+export function vaultBranchFloor(seed: bigint, depth: number): PortedFloor {
+	return generateVaultBranch(seed, depth);
+}
+
 /** Discards the cached run, so the next `portedFloor` call re-runs `Dungeon.init()`'s resets. */
 export function resetPortedRun(): void {
 	run = null;
 	ritualPosByDepth.clear();
+	impSpawnByDepth.clear();
 }
 
 // **** PaintLevel -> PortedFloor ****
@@ -440,13 +479,17 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 	//rather than on whichever `ENTRANCE` tile the scan above saw last. Only `LastLevel` declares
 	//one today (its entry is 3 wide and 3 tall, and its chamber is sealed by `create()`), which is
 	//exactly the case where the two disagree.
-	const declaredEntrance = paint.transitions.find((transition) => transition.type === 'regularEntrance');
+	//(`VaultEntranceRoom` declares a `BRANCH_ENTRANCE` and never paints an `ENTRANCE` tile, so the vault's hero cell
+	//comes from the transition alone.)
+	const declaredEntrance = paint.transitions.find((transition) => transition.type === 'regularEntrance' || transition.type === 'branchEntrance');
 	if (declaredEntrance !== undefined) {
 		entrance = { x: declaredEntrance.pos % w, y: Math.floor(declaredEntrance.pos / w) };
 	}
 
 	const traps: PortedTrap[] = [];
 	for (const [cell, trap] of paint.traps) {
+		//`VaultFlameTrap` is an always-deactivated decoration (`activate()` does nothing): never a live trap.
+		if (trap.kind === 'vaultFlameTrap') continue;
 		traps.push({
 			x: cell % w,
 			y: Math.floor(cell / w),
@@ -462,6 +505,8 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null, attem
 		note: item.note,
 		sourceClass: item.sourceClass ?? item.kind.split('|')[1],
 		quantity: item.quantity,
+		...(item.level === undefined ? {} : { level: item.level }),
+		...(item.cursedKnown === undefined ? {} : { cursedKnown: item.cursedKnown }),
 	}));
 	const toXY = (cell: number) => ({ x: cell % w, y: Math.floor(cell / w) });
 	const mobs = paint.mobs.map((mob) => ({

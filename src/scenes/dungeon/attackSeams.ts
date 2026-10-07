@@ -5,7 +5,7 @@
  * so they cover these seams wherever the methods live. */
 import { capeRetaliationApplies, kingCooldownAfterHit } from '../../simulation/deathResolution';
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runPickElement, runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -31,7 +31,7 @@ import { mobOnHit } from '../mobOnHit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
-import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
+import { BUFF_DURATION, doomDamage, elementalMeleeSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
 import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP, shieldedDamagePreview } from '../../simulation/allyShields';
 import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
@@ -151,7 +151,7 @@ export const attackSeamMethods = {
 		//why the later kill-store keys off the flag rather than the amount.
 		//`gearAttacker` is the hero or a delegated ShadowAlly/Rose swing (`ShadowAlly.attackProc()` runs the hero's `Weapon.proc`), which also draws the Unstable delegate.
 		const strikeAffix = this.weaponAffix === 'unstable' && gearAttacker
-			? Random.element(UNSTABLE_DELEGATES)!
+			? runPickElement(UNSTABLE_DELEGATES, simulationRandom)!
 			: this.weaponAffix;
 		this.unstableDelegated = this.weaponAffix === 'unstable' && gearAttacker ? strikeAffix : null;
 		//`kineticTrackerHit` arms this swing's kill-storage (used below at the death check) -
@@ -445,7 +445,7 @@ export const attackSeamMethods = {
 			//only when the Cleric's own tracker cut above did not apply.
 			if (this.heroClass !== 'cleric' && this.talentRank('shield_of_light') > 0 && this.censerTarget === attacker
 				&& !(this.hero.buffs['shieldOfLight'] !== undefined && this.hero.shieldOfLightTarget === attacker.id)
-				&& Random.int(0, 6) < 1 + this.talentRank('shield_of_light')) damage = Math.max(0, damage - 1);
+				&& runProcRoll({ proc: 'shieldOfLightCut', rank: this.talentRank('shield_of_light') }, simulationRandom)) damage = Math.max(0, damage - 1);
 			//`Hero.damage()`: `CapeOfThorns.Thorns.proc()` runs before `super.damage()` (the
 			//`Char.damage()` shield-absorption/Tenacity/AntiMagic chain `absorbHeroDamage` models),
 			//so the cape sees the raw incoming hit, not what shields already reduced it to.
@@ -551,12 +551,11 @@ export const attackSeamMethods = {
 			//The `30% + 5% per LIFE_LINK rank` factor needs the `LifeLinkSpellBuff` on the defender; a plain PowerBuff is 25%.
 			damage = Math.round(damage * powerOfManyDamageFactor(defender.buffs['lifeLinkSpellBuff'] !== undefined ? this.talentRank('life_link') : 0));
 		}
-		//LifeLink distributes the incoming hit before each linked Char.damage() applies Doom;
-		//scale the defender's own share here, after the split and before every shield pool.
-		if (!Char.isHero(defender)) {
+		if (!defender.isHero) {
 			damage = doomDamage(damage, defender);
-			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`) halves FireElemental melee hits on FIERY targets, right after Doom like the dispatch.
-			damage = fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType,
+			//`Char.damage()`'s `resist(srcClass)` (`Char.java`, tag `v3.3.8`) halves an Elemental's own melee hit on the holder of the matching property - FireElemental on FIERY,
+			//FrostElemental on ICY, ShockElemental on ELECTRIC (`elementalMeleeSourceDamage`) - right after Doom like the dispatch.
+			damage = elementalMeleeSourceDamage(damage, attacker.kind, attacker.elementalType,
 				defender.kind, defender.elementalType, defender.yogFistType);
 		}
 		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging, `DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) applies here, at the
@@ -616,7 +615,7 @@ export const attackSeamMethods = {
 	 * `Brute.isAlive()` + `triggerEnrage()` / `ArmoredBrute.triggerEnrage()` (tag `v3.3.8`) as the one shared decision: a Brute at `HP <= 0` that has not raged yet
 	 * attaches `BruteRage` (`HT/2 + 4` shield) / `ArmoredRage` (`HT/2 + 1`), says so, and lives on. `hp` is pinned at `BRUTE_RAGE_ALIVE_HP` for as long as the pool
 	 * holds (see `Creature.rageShield`). Called by `resolveAttackDeath` for the melee/thrown tail and by `kill()` for every other lethal seam, so a bomb, a trap or a
-	 * wand no longer kills a fresh Brute outright. Java also `spend(TICK)`s the Brute on enrage; the port's mob turn has no per-actor spend seam (stated in the row).
+	 * wand no longer kills a fresh Brute outright. Java also `spend(TICK)`s the Brute on enrage: `rageSpendDebt` makes its next mob turn a lost one.
 	 */
 	enrageBrute(this: DungeonScene, defender: Creature): boolean {
 		const revival = runBruteRevival({ kind: defender.kind, maxHp: defender.maxHp, hp: defender.hp, hasRaged: defender.hasRaged === true });
@@ -626,6 +625,8 @@ export const attackSeamMethods = {
 		//`ShieldBuff.setShield()`: only ever raises the pool.
 		defender.rageShield = Math.max(defender.rageShield ?? 0, revival.shield);
 		defender.hp = BRUTE_RAGE_ALIVE_HP;
+		//`triggerEnrage()`'s `spend( TICK )`: the Brute pays one tick, i.e. skips its next turn (`takeMonsterTurn` consumes the flag).
+		defender.rageSpendDebt = true;
 		if (revival.armoredRageTicks !== null) defender.armoredRageTicks = revival.armoredRageTicks;
 		this.say(t('port.log.bruterage'), 'negative');
 		return true;
@@ -857,8 +858,8 @@ export const attackSeamMethods = {
  		//hit reignites Burning on a 1-in-2 (`Buff.affect(enemy, Burning.class).reignite(enemy)`
  		//- prolong, never a fresh overwrite - routed through the shared gate like every
  		//other fire source, so the holder-immunity and kind refusals still apply).
- 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !Char.isHero(defender) && !Char.isNPC(defender)) {
- 			if (Random.int(2) === 0) reigniteBuff(defender, 'burning');
+ 		if (attacker === this.hero && this.hero.buffs['fireImbue'] && defender.hp > 0 && !defender.isHero && !defender.isNPC) {
+ 			if (runProcRoll({ proc: 'fireImbue' }, simulationRandom)) reigniteBuff(defender, 'burning');
  		}
 		//Statue.damage() (Statue.java, tag v3.3.8): any damage flips PASSIVE to HUNTING.
 		//ArmoredStatue inherits it unchanged, so both kinds wake here - previously only

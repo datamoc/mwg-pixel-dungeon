@@ -8,9 +8,9 @@ import { readFileSync } from 'node:fs';
  * type-check plus browser verification instead.
  */
 export function verifyClericSpells(require, check) {
-	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL } = require('./simulation/clericSpells');
+	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, STASIS_COST, stasisCost, stasisDuration, stasisKeepsBuff, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL } = require('./simulation/clericSpells');
 	const { BUFF_DURATION } = require('./simulation/buffs');
-	const { setAllyBarrier, decayShieldPool, absorbCreatureShields } = require('./simulation/allyShields');
+	const { setCreatureBarrier, tickCreatureBarrier, absorbCreatureShields } = require('./simulation/allyShields');
 
 	check('the tome cap is min(level+3, 10)', () => {
 		assert.equal(tomeChargeCap(0), 3);
@@ -315,10 +315,30 @@ export function verifyClericSpells(require, check) {
 		assert.equal(BUFF_DURATION['beamingRayBoost'], 10);
 	});
 
+	check('Stasis (Stasis.java): 2 charges to start, free early-end recast, 30+30xrank turns, only POSITIVE/revivePersists buffs survive', () => {
+		assert.equal(STASIS_COST, 2);
+		assert.equal(stasisCost(false), 2);
+		assert.equal(stasisCost(true), 0);
+		assert.deepEqual([1, 2, 3, 4].map(stasisDuration), [60, 90, 120, 150]);
+		for (const kept of ['powerOfMany', 'lifeLink', 'lifeLinkSpellBuff', 'beamingRayBoost', 'holyWard', 'haste']) assert.equal(stasisKeepsBuff(kept), true, kept);
+		for (const dropped of ['burning', 'poison', 'paralysis', 'charm', 'cripple', 'doom', 'stasisBuff']) assert.equal(stasisKeepsBuff(dropped), false, dropped);
+		assert.equal(BUFF_DURATION['stasisBuff'], 60);
+	});
+
+	check('Stasis parks the powered ally (buff filter, LifeLink detach) and reappears it beside the hero; LifeLink/BeamingRay take the stored ally', () => {
+		const stasis = readFileSync(new URL('../src/scenes/dungeon/hero/stasis.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(stasis, /if \(!stasisKeepsBuff\(id\)\) delete ally\.buffs\[id\];/);
+		assert.match(stasis, /delete this\.hero\.buffs\['lifeLink'\];/);
+		assert.match(stasis, /parked\.buffs\['lifeLink'\]/);
+		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(flows.slice(flows.indexOf('resolveLifeLink(this'), flows.indexOf('resolveBeamingRay(this')), /const ally = powered \?\? this\.stasisAllyOf\(\);/);
+		assert.match(flows.slice(flows.indexOf('resolveBeamingRay(this'), flows.indexOf('resolveRadiance(this')), /this\.releaseStasisAlly\(landing\);/);
+	});
+
 	check('BeamingRay teleports the powered ally onto its mark and boosts it', () => {
 		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const body = flows.slice(flows.indexOf('resolveBeamingRay(this'), flows.indexOf('resolveRadiance(this'));
-		assert.match(body, /const ally = this\.poweredAlly\(\);/);
+		assert.match(body, /const ally = this\.poweredAlly\(\) \?\? stored;/);
 		assert.match(body, /tomeCastGate\(tome\.cursed === true,[\s\S]*?BEAMING_RAY_COST\) !== 'ok'/);
 		assert.match(body, /actors\.hero\.spells\.beamingray\.no_space/);
 		assert.match(body, /actors\.hero\.spells\.beamingray\.out_of_range/);
@@ -334,68 +354,56 @@ export function verifyClericSpells(require, check) {
 		assert.match(tome, /if \(spell === 'beamingRay'\) return BEAMING_RAY_COST;/);
 		assert.match(tome, /spell === 'beamingRay' \? 'beamingray'/);
 	});
-	check('ally Barrier keeps the higher pool and resets decay on a set (R029)', () => {
+	check('the creature Barrier keeps the higher pool and resets decay on a set (R029)', () => {
 		const fresh = {};
-		assert.equal(setAllyBarrier(fresh, 5), 5);
-		assert.equal(fresh.barrier, 5);
-		assert.equal(fresh.barrierPartial, 0);
-		assert.equal(setAllyBarrier(fresh, 3), 0);
-		assert.equal(fresh.barrier, 5);
-		fresh.barrierPartial = 0.7;
-		assert.equal(setAllyBarrier(fresh, 5), 0);
-		assert.equal(fresh.barrierPartial, 0);
-		fresh.barrierPartial = 0.7;
-		assert.equal(setAllyBarrier(fresh, 8), 3);
-		assert.equal(fresh.barrierPartial, 0);
-		assert.equal(setAllyBarrier(fresh, 0), 0);
-		assert.equal(setAllyBarrier(fresh, -2), 0);
+		setCreatureBarrier(fresh, 5);
+		assert.equal(fresh.powerOfManyBarrier, 5);
+		assert.equal(fresh.powerOfManyBarrierPartial, 0);
+		setCreatureBarrier(fresh, 3);
+		assert.equal(fresh.powerOfManyBarrier, 5);
+		fresh.powerOfManyBarrierPartial = 0.7;
+		setCreatureBarrier(fresh, 5);
+		assert.equal(fresh.powerOfManyBarrierPartial, 0);
+		fresh.powerOfManyBarrierPartial = 0.7;
+		setCreatureBarrier(fresh, 8);
+		assert.equal(fresh.powerOfManyBarrier, 8);
+		assert.equal(fresh.powerOfManyBarrierPartial, 0);
+		setCreatureBarrier(fresh, 0);
+		setCreatureBarrier(fresh, -2);
 	});
 
 	check('ally Barrier decays min(1, shielding/20) per actor turn (R029)', () => {
-		const small = { shield: 10, partial: 0 };
-		decayShieldPool(small);
-		assert.deepEqual(small, { shield: 10, partial: 0.5 });
-		decayShieldPool(small);
-		assert.deepEqual(small, { shield: 9, partial: 0 });
-		const big = { shield: 40, partial: 0 };
-		decayShieldPool(big);
-		assert.deepEqual(big, { shield: 39, partial: 0 });
+		const small = { powerOfManyBarrier: 10, powerOfManyBarrierPartial: 0 };
+		tickCreatureBarrier(small);
+		assert.deepEqual(small, { powerOfManyBarrier: 10, powerOfManyBarrierPartial: 0.5 });
+		tickCreatureBarrier(small);
+		assert.deepEqual(small, { powerOfManyBarrier: 9, powerOfManyBarrierPartial: 0 });
+		const big = { powerOfManyBarrier: 40, powerOfManyBarrierPartial: 0 };
+		tickCreatureBarrier(big);
+		assert.deepEqual(big, { powerOfManyBarrier: 39, powerOfManyBarrierPartial: 0 });
 	});
 
-	check('ally shields absorb divine, then spell Barrier, then PoM Barrier (R029)', () => {
-		const holder = { divineShield: 4, barrier: 5, barrierPartial: 0.5, powerOfManyBarrier: 6, powerOfManyBarrierPartial: 0.5 };
+	check('creature shields absorb block, divine, the boss pools, then the Barrier, then BruteRage (R001/R029)', () => {
+		const holder = { divineShield: 4, powerOfManyBarrier: 6, powerOfManyBarrierPartial: 0.5 };
 		const left = absorbCreatureShields(holder, 7, true);
 		assert.equal(left, 0);
 		assert.equal(holder.divineShield, undefined);
-		assert.equal(holder.barrier, 2);
-		assert.equal(holder.powerOfManyBarrier, 6);
-		const spent = { barrier: 2, barrierPartial: 0.5, powerOfManyBarrier: 6, powerOfManyBarrierPartial: 0.5 };
-		assert.equal(absorbCreatureShields(spent, 7, false), 0);
-		assert.equal(spent.barrier, undefined);
-		assert.equal(spent.barrierPartial, undefined);
-		assert.equal(spent.powerOfManyBarrier, 1);
-		assert.equal(spent.powerOfManyBarrierPartial, 0.5);
+		assert.equal(holder.powerOfManyBarrier, 3);
+		const noDivine = { divineShield: 4, powerOfManyBarrier: 6 };
+		assert.equal(absorbCreatureShields(noDivine, 7, false), 1);
+		assert.equal(noDivine.divineShield, 4);
+		assert.equal(noDivine.powerOfManyBarrier, undefined);
+		const king = { kind: 'king', kingShield: 5, powerOfManyBarrier: 6 };
+		assert.equal(absorbCreatureShields(king, 10, false), 0);
+		assert.equal(king.kingShield, 0);
+		assert.equal(king.powerOfManyBarrier, 1);
 	});
-
-	check('Satiated/Cleanse/Bless share Barrier with the powered ally (R029)', () => {
+	check('Satiated shares its Barrier through the LifeLinkSpellBuff ally (R029, merged design)', () => {
 		const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const satiated = resolution.slice(resolution.indexOf('consumeSatiatedSpells(this'), resolution.indexOf('mobOnHit(this: DungeonScene'));
-		assert.match(satiated, /const satiatedAlly = this\.poweredAlly\(\);/);
-		assert.match(satiated, /if \(satiatedAlly !== undefined && satiatedAlly\.hp > 0\) setAllyBarrier\(satiatedAlly, amount\);/);
-		const quickslot = readFileSync(new URL('../src/scenes/dungeon/hero/inventoryQuickslot.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-		const cleanse = quickslot.slice(quickslot.indexOf('resolveCleanse(this'), quickslot.indexOf('newMissileSetId(this'));
-		assert.match(cleanse, /const cleanseAlly = this\.poweredAlly\(\);/);
-		assert.match(cleanse, /if \(cleanseAlly !== undefined && cleanseAlly\.hp > 0 && !affected\.includes\(cleanseAlly\)\) affected\.push\(cleanseAlly\);/);
-		assert.match(cleanse, /} else setAllyBarrier\(target, shield\);/);
-		const bless = quickslot.slice(quickslot.indexOf('resolveBless(this'), quickslot.indexOf('resolveCleanse(this'));
-		assert.match(bless, /this\.affectBlessTarget\(target, rank\);/);
-		assert.match(bless, /const blessAlly = this\.poweredAlly\(\);/);
-		assert.match(bless, /if \(target === this\.hero && blessAlly !== target\) this\.affectBlessTarget\(blessAlly, rank\);/);
-		assert.match(bless, /else if \(blessAlly === target\) this\.affectBlessTarget\(this\.hero, rank\);/);
-		assert.match(bless, /if \(other\.heal - missing > 0\) setAllyBarrier\(target, other\.heal - missing\);/);
-		assert.match(bless, /if \(target !== this\.hero && !target\.isAlly && this\.subclass\(\) === 'priest'\) addBuff\(target, 'illuminated'\);/);
+		assert.match(satiated, /const linked = this\.lifeLinkedAlly\(\);/);
+		assert.match(satiated, /if \(linked !== undefined\) this\.setBarrierOn\(linked, amount\);/);
 	});
-
 	check('Sunray illuminates a surviving target for a Priest (R028)', () => {
 		const quickslot = readFileSync(new URL('../src/scenes/dungeon/hero/inventoryQuickslot.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const sunray = quickslot.slice(quickslot.indexOf('resolveSunray(this'), quickslot.indexOf('resolveDivineSense(this'));

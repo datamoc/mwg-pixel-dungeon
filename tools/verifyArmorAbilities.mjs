@@ -236,7 +236,7 @@ export function verifyArmorAbilities(require, check) {
 			'Entanglement can proc as worn armor or as the temporary Trinity glyph');
 		assert.match(mobOnHit, /armorGlyph\('potential'\) \|\| ctx\.trinityBodyGlyphIs\('potential'\)/,
 			'Potential can proc as worn armor or as the temporary Trinity glyph');
-		assert.match(mobOnHit, /\(\(level \+ 2\) \/ \(level \+ 12\)\) \* ctx\.armorProcMultiplier\(defender\)/,
+		assert.match(mobOnHit, /thornsProcChance\(level, ctx\.armorProcMultiplier\(defender\)\)/,
 			'Thorns uses Java\'s level chance with the armor-side multiplier');
 		assert.match(mobOnHit, /setBleeding\(attacker, Math\.round\(\(4 \+ level\) \* Math\.max\(1, procChance\)\)\)/,
 			'Thorns applies Java\'s level-scaled Bleeding value');
@@ -430,7 +430,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(source.includes('applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context)'),
 			'LightningBolt reuses applyBlastDamage with pierceArmor true (Electricity source)');
 		assert.ok(source.includes("if (Char.isHero(victim)) reigniteBuff(this.hero, 'recharging');"), 'LightningBolt grants Recharging to the hero additively');
-		assert.ok(source.includes("if (victim.hp > 0) reigniteBuff(victim, 'paralysis');"), 'LightningBolt paralyzes every non-allied survivor');
+		assert.ok(source.includes("if (victim.hp > 0) reigniteBuff(victim, 'paralysis', 5);"), 'LightningBolt paralyzes every non-allied survivor');
 	});
 	check('castCursedWandEffect dispatches all tiers, and castCursedWandRareEffect ports six Rare effects', () => {
 		const source = readSceneSource();

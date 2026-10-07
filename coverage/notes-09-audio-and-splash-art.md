@@ -4,7 +4,7 @@ Historical audit narrative (closed). Row tables live in `rows-*.md`. Closed poin
 
 ## Audio and splash art (`watabou.noosa.audio.Music`/`Sample`, `Assets.Splashes`)
 
-Found by the same asset audit as the UI-chrome gaps above (`interfaces/boss_hp.png` etc.):
+Found by the same asset audit as the UI-chrome gaps above (`interfaces/boss_hp.png` etc.; `boss_hp.png` itself is byte-exact v3.3.8 since 2026-10-05, see the `BossHealthBar` large-layout row):
 comparing what `core/src/main/assets/` actually contains against what `web-mwg/src/assets/`
 copies. `music/` (8.2 MB of `.ogg` tracks) and `sounds/` (581 KB of SFX) together dwarf every
 other asset category, and neither has a single byte copied into this port. `splashes/`

@@ -98,6 +98,8 @@ const ICON_TEXT_KIND: Partial<Record<BuffId | 'hungry' | 'starving' | 'sealShiel
 	//`LifeLink`/`LifeLinkSpellBuff` are `FlavourBuff`s with no `iconTextDisplay()` override (tag `v3.3.8`).
 	lifeLink: 'flavour',
 	lifeLinkSpellBuff: 'flavour',
+	//`StasisBuff` is a `FlavourBuff` with no `iconTextDisplay()` override (tag `v3.3.8`).
+	stasisBuff: 'flavour',
 	//`ShieldOfLightTracker`, `DivineSenseTracker` and `UsedItemTracker` are all
 	//`FlavourBuff`s with no `iconTextDisplay()` override (tag `v3.3.8`) - the standard
 	//+1 countdown on large icons.
@@ -113,6 +115,8 @@ const ICON_TEXT_KIND: Partial<Record<BuffId | 'hungry' | 'starving' | 'sealShiel
 	cleanseImmunity: 'flavour',
 	//`Talent.RejuvenatingStepsCooldown` extends FlavourBuff, as tagged in v3.3.8.
 	rejuvenatingStepsCooldown: 'flavour',
+	//`SnipersMark extends FlavourBuff` (tag `v3.3.8`): the standard `(int)visualcooldown()` countdown.
+	snipersMark: 'flavour',
 	burning: 'left',
 	//`Bleeding.iconTextDisplay()` is `(int)Math.round(level)`, not a cooldown.
 	//The port stores that intensity in the buff value, so it is the same direct number.
@@ -162,6 +166,9 @@ export function buffIconTextColor(id: BuffId | 'hungry' | 'starving' | 'sealShie
  */
 export function buffIconFade(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined): number {
 	if (turns === undefined) return 0;
+	//`SnipersMark.iconFadePercent()` = `max(0, (DURATION - visualcooldown()) / DURATION)` with `DURATION = 4`: a Shared Upgrades
+	//mark lasts longer than 4 turns and so shows no wash until its last 3.
+	if (id === 'snipersMark') return Math.min(1, Math.max(0, (4 - (turns + 1)) / 4));
 	const duration = (BUFF_DURATION as Partial<Record<string, number>>)[id] ?? 0;
 	if (!(duration > 0) || duration >= 9999) return 0;
 	if (id === 'burning' || id === 'ooze' || id === 'fireImbue' || id === 'toxicImbue') {

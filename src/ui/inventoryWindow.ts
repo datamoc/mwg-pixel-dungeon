@@ -97,6 +97,8 @@ export class InventoryWindow extends Container2D {
 	private wide = false;
 	/** Opened from the docked pane: only the item's detail card shows, and dismissing it closes. */
 	private detailOnly = false;
+	/** Height of the open detail card, for centring (`showItem` grows it past 120 for long descriptions). */
+	private detailHeight = 120;
 	/** Set while the toolbar waits for a slot's item (`ui.quickslotbutton.select_item`):
 	 * cell taps assign to that slot instead of opening the detail card. */
 	pickHandler: ((id: string, instanceId?: string) => void) | null = null;
@@ -315,7 +317,8 @@ export class InventoryWindow extends Container2D {
 		this.detail.visible = true;
 		this.panel.alpha = 0.35;
 		this.panel.eventMode = 'none';
-		this.detail.addChild(spdPanel(140, 120 + (item.verbs && (item.verbs.drop || item.verbs.throw) ? 18 : 0)));
+		const minHeight = 120 + (item.verbs && (item.verbs.drop || item.verbs.throw) ? 18 : 0);
+		this.detail.addChild(spdPanel(140, minHeight));
 		const sprite = this.icon(item.frame, item.glowColor); sprite.position.set(8, 9); this.detail.addChild(sprite);
 		const name = new Label({ text: item.name, size: 8, color: 0xffff44, wrapWidth: 102 }); name.position.set(28, 9); this.detail.addChild(name);
 		const tierRoman = item.wealthDropTier ? ({ 1: 'I', 2: 'II', 3: 'III', 4: 'IV' } as const)[item.wealthDropTier] : '';
@@ -364,6 +367,9 @@ export class InventoryWindow extends Container2D {
 		}
 		const back = new SpdButton({ width: 122, height: 16, text: t('port.window.close'), onClick: () => this.dismissDetail() });
 		back.position.set(9, y + (item.action || item.verbs ? 1 : 21)); this.detail.addChild(back);
+		//A long `Item.info()` (stats sentence, seal paragraph) must not spill out of the card: grow the frame to the close button.
+		this.detailHeight = Math.max(minHeight, back.y + 16 + 8);
+		if (this.detailHeight > minHeight) { this.detail.removeChildAt(0).destroy({ children: true }); this.detail.addChildAt(spdPanel(140, this.detailHeight), 0); }
 		this.layout(this.vw, this.vh);
 	}
 
@@ -407,6 +413,6 @@ export class InventoryWindow extends Container2D {
 		const zoom = Math.max(1, Math.min(3, Math.floor(Math.min((width - 16) / this.width_, (height - 16) / this.height_))));
 		this.dim.clear().rect(0, 0, width, height).fill({ color: 0x000000, alpha: 0.5 });
 		this.panel.scale.set(zoom); this.panel.position.set(Math.floor((width - this.width_ * zoom) / 2), Math.floor((height - this.height_ * zoom) / 2));
-		this.detail.scale.set(zoom); this.detail.position.set(Math.floor((width - 140 * zoom) / 2), Math.floor((height - 120 * zoom) / 2));
+		this.detail.scale.set(zoom); this.detail.position.set(Math.floor((width - 140 * zoom) / 2), Math.floor((height - this.detailHeight * zoom) / 2));
 	}
 }

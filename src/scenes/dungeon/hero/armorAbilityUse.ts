@@ -1,9 +1,12 @@
+import { branchAt, branchId } from '../../../branches';
 import { openAlchemyRecipes } from '../../../items/alchemy';
 import type { DungeonScene } from '../../dungeonScene';
 import { elementalStrikeAbilityMethods } from './elementalStrikeAbility';
 import { spawnBloodBurst } from '../bloodBurst';
 import { placeCharacterArt } from '../../../ui/characterPlacement';
 import { Random, Roguelike } from 'mwg';
+import { runPickElement } from '../../../adapters/gameSimulation';
+import { simulationRandom } from '../../../adapters/mwgRandom';
 import { AnimatedSprite } from 'mwg/two-d/render';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
 import { capitalize, has, t } from '../../../i18n/index';
@@ -33,6 +36,7 @@ import { beginSandalsRootFlow } from '../../../items/sandals';
 import { useTalismanFlow } from '../../../items/talisman';
 import { RING_DEFS, ringSharpshootingBonus } from '../../../items/ringModifiers';
 import { MWL_ARMOR_GLYPHS, MWL_MISSILE_BY_CLASS, MWL_WEAPON_ENCHANTS, mwlItemEffectValue } from '../../../mwlContent';
+import { missileSTRReq } from '../../../items/strReq';
 import { TIPPED_DART_BY_SEED, bolasCrippleTurns, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, tippedDartNameKey, tomahawkBleedRange } from '../../../items/missiles';
 import { parseMindEffect, reaimStoredMindForm, startMindFormFlow, type MindFormContext } from '../../../items/mindForm';
 import type { MindFormEffect } from '../../../simulation/mindFormCast';
@@ -397,14 +401,30 @@ export const armorAbilityUseMethods = {
 					//Java's `MissileWeapon.cast(hero, cell)` creates a `spawnedForEffect`
 					//missile: a bare-cell miss spends the cast but never drops an item.
 					this.spawnBoltTo(this.hero, targetCell, 0xffffff, undefined, missileFlightArt(missileClass, tippedSeed));
+					//`MissileWeapon.onThrow()`'s empty-cell branch: the metamorphed Seer Shot reveal (any class but Huntress).
+					if (this.heroClass !== 'huntress') this.procSeerShot(targetCell.x, targetCell.y);
 					if (missileClass === 'HeavyBoomerang') this.scheduleBoomerangReturn(targetCell.x, targetCell.y, false,
 						{ spawnedForEffect: true, level });
 					return true;
 				}
-				const [lo, hi] = missileDamageRange(missileClass, level);
+				//`MissileWeapon.min()/max()` read `buffedLvl() + RingOfSharpshooting.levelDamageBonus(hero)`
+				//(the bonus joins the LEVEL, so a tier-N missile's max gains N per bonus level), and
+				//`Hero.shoot()` runs `attackSkill()`/`damageRoll()` with the Freerunner Projectile Momentum
+				//factors and the missile's own `STRReq()` (R123: the conjured cast used to skip all three).
+				const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
+				const [lo, hi] = missileDamageRange(missileClass, level + sharpshooting);
 				const adjacent = Roguelike.chebyshevDistance(this.hero, target) === 1;
-				const acc = missileAdjacentAccFactor(adjacent, true, this.talentRank('point_blank'));
-				const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: [lo, hi] }, target, acc, 1, missileClass);
+				const acc = missileAdjacentAccFactor(adjacent, true, this.talentRank('point_blank')) * this.projectileMomentumAccFactor();
+				const thrownStrReq = missileSTRReq(MWL_MISSILE_BY_CLASS.get(missileClass)?.tier ?? 1, level);
+				const hit = this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage: [lo, hi], thrownStrReq,
+					damageRollMultiplier: this.projectileMomentumDmgFactor() }, target, acc, 1, missileClass);
+				//`Talent.onAttackProc()` arms FOLLOWUP_STRIKE / DEADLY_FOLLOWUP on a hostile hit by any
+				//MissileWeapon (a SpiritArrow is excluded from the latter; this is not one).
+				if (hit && !target.isAlly && !target.allyKind) {
+					const followup = this.talentRank('followup_strike');
+					if (followup > 0) { this.followupTarget = target; this.followupDamage = followup === 1 ? 2 : 3; }
+					if (this.talentRank('deadly_followup') > 0) this.deadlyFollowupTarget = target;
+				}
 				if (hit) {
 					//`TippedDart.proc()` runs the chosen concrete dart's seed effect on a hit
 					//(`TippedDart.java`, tag `v3.3.8`); the catalog's twelve class variants are
@@ -483,7 +503,7 @@ export const armorAbilityUseMethods = {
 	 * addition, not a Java-cited rule).
 	 */
 	commitTrinitySpiritRing(this: DungeonScene, ringId: string, baseCost: number): void {
-		if (this.equippedRing?.id === ringId) {
+		if (this.wearsRing(ringId)) {
 			this.say('Trinity cannot duplicate the equipped ring.', 'warning');
 			return;
 		}
@@ -815,7 +835,7 @@ export const armorAbilityUseMethods = {
 				//`damage = hero.attackProc(ch, damage)`: the real attack-proc chain, i.e. this port's
 				//`heroOnHit`, and the Gladiator's combo counter (`Shockwave.java` 130-132).
 				previousDelegation = this.unstableDelegated;
-				if (this.weaponAffix === 'unstable') this.unstableDelegated = Random.element(UNSTABLE_DELEGATES)!;
+				if (this.weaponAffix === 'unstable') this.unstableDelegated = runPickElement(UNSTABLE_DELEGATES, simulationRandom)!;
 				this.heroOnHit(this.hero, caught, damage);
 				//`attackProc` also runs `wep.proc` - every enchantment, not just the post-hit
 				//half `heroOnHit` owns. The five pre-damage branches are dedicated mirrors
@@ -1390,7 +1410,7 @@ export const armorAbilityUseMethods = {
 			this.say(t('actors.hero.abilities.mage.warpbeacon.invalid_beacon'), 'negative');
 			return false;
 		}
-		this.warpBeacon = { x: target.x, y: target.y, depth: this.depth, branch: this.miningBranchActive ? 1 : 0 };
+		this.warpBeacon = { x: target.x, y: target.y, depth: this.depth, branch: branchId(this.branch) };
 		this.say(t('actors.hero.abilities.mage.warpbeacon.name'), 'positive');
 		//Java dispels on placement too (`WarpBeacon.java`'s own `Invisibility.dispel()` - this
 		//is not one of the two abilities that skip it), which the recall halves already did.
@@ -1424,7 +1444,7 @@ export const armorAbilityUseMethods = {
 	 * the warp refuses with `no_tele`).
 	 */
 	warpToBeacon(this: DungeonScene, def: ArmorAbilityDef, beacon: { x: number; y: number; depth: number; branch: number }): void {
-		const branch = this.miningBranchActive ? 1 : 0;
+		const branch = branchId(this.branch);
 		const crossDepth = beacon.depth !== this.depth || beacon.branch !== branch;
 		const longrange = this.talentRank('longrange_warp');
 		if (crossDepth && longrange === 0) {
@@ -1515,8 +1535,8 @@ export const armorAbilityUseMethods = {
 			this.armorCharge = Math.max(0, this.armorCharge - cost);
 			delete this.hero.buffs['invisibility'];
 			this.beaconArrival = { x: beacon.x, y: beacon.y };
-			this.miningBranchActive = beacon.branch === 1;
 			this.depth = beacon.depth;
+			this.branch = beacon.branch === 1 ? branchAt(beacon.depth) : null;
 			this.enterLevel();
 		}
 	},

@@ -10,38 +10,39 @@ import { runState } from '../../runState';
 import { t } from '../../i18n/index';
 import { Char } from '../../simulation/charState';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
+import { runTrapBleed } from '../../adapters/gameSimulation';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { STARTING_WEAPON_CLASS } from './shared';
+import { findTrapTarget } from './targetedTraps';
 
 /**
- * `GrimTrap.activate()`'s visual half (`levels/traps/GrimTrap.java`, tag `v3.3.8`): when the trap
- * or its target is in the hero's FOV Java sends a `MagicMissile.SHADOW` bolt from the trap to the
- * target and, on arrival, plays CURSED for the hero or BURNING for anyone else with a ten-mote
- * `ShadowParticle.UP` burst on the target; with no target at all it bursts ten motes on the trap
- * cell and plays BURNING regardless of FOV. Simplified: the damage lands instantly (Java defers it
- * into a `VFX_PRIO` actor until the bolt arrives), so the bolt and burst are cosmetic and trail
- * the hit; the trap always fires from the stepper's own cell here (Java's closest-char retarget
- * within `max(6, viewDistance) + 0.5` stays unported), so the bolt is zero-length when the stepper
- * itself is the target and only the burst and cue play. The shadow burst is the port's purple-mote
- * kind (the particle atlas is absent).
+ * `GrimTrap.activate()`'s visual half (`levels/traps/GrimTrap.java`, tag `v3.3.8`): when the trap or its
+ * target is in the hero's FOV Java sends a `MagicMissile.SHADOW` bolt from the trap to the target and,
+ * on arrival, plays CURSED for the hero or BURNING for anyone else with a ten-mote `ShadowParticle.UP`
+ * burst on the target; with no target at all it bursts ten motes on the trap cell and plays BURNING
+ * regardless of FOV. The optional `landing` callback carries the deferred damage: it runs when the bolt
+ * arrives (or at once when nothing is in view, as in Java), before the cue and burst; the in-place stepper
+ * branches pass none (their trap cell is the target cell, a zero-length bolt, so their damage lands at once).
+ * The shadow burst is the port's purple-mote kind (the particle atlas is absent).
  */
-export function playGrimTrapVfx(scene: DungeonScene, x: number, y: number, target: { x: number; y: number; isHero?: boolean } | null): void {
+export function playGrimTrapVfx(scene: DungeonScene, x: number, y: number, target: { x: number; y: number; isHero?: boolean } | null, landing?: () => void): void {
 	if (!target) {
 		spawnShadowBurst(scene.effectLayer, scene.effectBursts, x, y, 10);
 		runState.audio.cue('burning', 0.7);
 		return;
 	}
-	if (!scene.fov.isVisible(x, y) && !scene.fov.isVisible(target.x, target.y)) return;
+	if (!scene.fov.isVisible(x, y) && !scene.fov.isVisible(target.x, target.y)) { landing?.(); return; }
 	const burst = (): void => {
+		//`landing` is Java's `finalTarget.damage(finalDmg, GrimTrap.this)` inside the bolt's callback.
+		landing?.();
 		spawnShadowBurst(scene.effectLayer, scene.effectBursts, target.x, target.y, 10);
 		runState.audio.cue(target.isHero ? 'cursed' : 'burning', 0.7);
 	};
 	if (target.x === x && target.y === y) burst();
 	else scene.spawnBoltFromCell({ x, y }, { x: target.x, y: target.y }, 0x663366, burst);
 }
-
 /**
  * `PoisonDartTrap`/`WornDartTrap`/`TenguDartTrap.activate()`'s flight (`MissileSprite.reset(pos,
  * target.sprite, dart, callback)`, tag `v3.3.8`): when the trap or its target is in the hero's FOV the
@@ -89,7 +90,7 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		//trap here it is spent once triggered (stated simplification, same as Gripping above).
 		const c = scene.creatureAt(x, y);
 		if (c && c.hp > 0) {
-			setBleeding(c, flashingTrapBleed(scene.depth, c.armor, simulationRandom));
+			setBleeding(c, runTrapBleed('flashing', scene.depth, c.armor, simulationRandom));
 			reigniteBuff(c, 'blindness');
 			reigniteBuff(c, 'cripple', Math.max(c.buffs['cripple'] ?? 0, 20));
 			if (!c.isHero && !c.isNPC) {

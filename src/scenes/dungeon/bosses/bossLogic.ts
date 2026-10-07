@@ -723,7 +723,7 @@ export const bossLogicMethods = {
 					})) {
 						heroDied = true;
 					} else if (challenge && !buffBlocked(this.hero, 'paralysis')) this.hero.buffs['paralysis'] = 5;
-					else addBuff(this.hero, 'paralysis');
+					else addBuff(this.hero, 'paralysis', 3); //DM300.java 697: 3 turns (5 under STRONGER_BOSSES); the table default is now Paralysis.DURATION = 10
 				} else {
 					//No armor: `FallingRockBuff.affectChar` calls `ch.damage(...)` directly, and
 					//`Char.damage()` subtracts no DR (that is an `attack()`-only step - see
@@ -741,7 +741,7 @@ export const bossLogicMethods = {
 					if (target.hp <= 0) this.kill(target);
 					//Same duration through the shared gate, so STATIC kinds (demonSpawner/rotHeart/
 					//pylon/yog) refuse the challenge-mode paralysis like Java's isImmune.
-					else addBuff(target, 'paralysis', challenge ? 5 : undefined);
+					else addBuff(target, 'paralysis', challenge ? 5 : 3);
 				}
 			}
 		}
@@ -1278,6 +1278,8 @@ if (monster.hp <= 0) {
 			//mob Doom/curves/shields, floater and the fatal `kill`).
 			this.applyCharacterDamage(target, Random.normalRange(stronger ? 30 : 20, stronger ? 50 : 30), {
 				pierceArmor: true, cause: 'foe', skipAura: true, magical: true,
+				//`Eye.java`: `resistances.add(DeathGaze.class)` - Yog's gaze (the same class) is halved on an Eye in the beam.
+				sourceClassResistHalf: target.kind === 'eye',
 			});
 			//`if (Dungeon.level.heroFOV[pos]) { ch.sprite.flash(); CellEmitter.center(pos).burst(PurpleParticle.BURST, Random.IntRange(1, 2)); }`
 			//- `pos` is Yog's own cell, not the target's (Java quirk kept): the flash is on the struck character, the 1-2 purple motes

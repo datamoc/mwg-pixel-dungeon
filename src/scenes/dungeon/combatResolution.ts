@@ -18,7 +18,7 @@ import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } fr
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
 import { noteHeroTarget, trinketLevelOf } from './trinkets';
-import { GUIDE_SURPRISE_ATKS, docPageTitleKey } from '../../journal/document';
+import { docPageTitleKey } from '../../journal/document';
 import { flashForDocument, noteSnakeDodge } from '../../journal/pageItems';
 import { newtVisionMultiplier } from '../../simulation/trinkets';
 import { planHiddenMimicContact } from '../../simulation/hiddenMimicContact';
@@ -30,7 +30,6 @@ import { fieryDamageHalved } from '../../simulation/buffs';
 import { shadowCloneArmorProc, shadowCloneBladeProc, shadowCloneViscosityDamage } from '../../simulation/rogueAbilities';
 import { ringArcanaMultiplier, ringTenacityMultiplier } from '../../items/ringModifiers';
 import { auraProcBonus, auraProtectedDamage, holyWardBlock, holyWeaponBonus, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, trinityBodyGlyphActive } from '../../simulation/clericSpells';
-import { setAllyBarrier } from '../../simulation/allyShields';
 import { capitalize, has, language, t } from '../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { rageEnchantFactor } from '../../simulation/berserkRage';
@@ -51,6 +50,10 @@ import { liveStats } from '../../monsters';
 import { imageSuperDefenseSkill } from '../../simulation/mirrorImage';
 import { POWER_OF_MANY_ATTACK_FACTOR, beamingRayBoostFactor, powerOfManyDamageFactor } from '../../simulation/clericSpells';
 import { addQuestScore } from '../../rankings';
+import { adventurersGuide, GUIDE_SURPRISE_ATKS } from '../../documents';
+
+/** `Snake.dodges` (a `private static int` in Java): shared by every snake. */
+let snakeDodges = 0;
 
 /**
  * True only while a *delegated* `ShadowAlly` swing resolves in `attack()`/`heroOnHit`:
@@ -104,11 +107,13 @@ export const combatResolutionMethods: Record<string, any> = {
 	 */
 	attack(this: DungeonScene, attacker: Creature, defender: Creature, accFactor = 1, damageMultiplier = 1, thrownSourceClass?: string): boolean {
 		if (attacker.isHero) noteHeroTarget(this, defender); //`QuickSlotButton.target(enemy)` (`Hero.actAttack`) - the Chaotic Censer aims at it
-		//A thrown missile is judged by its own `STRReq()` in Java. MindForm supplies that
-		//requirement on its synthetic attacker; ordinary throws still use the historical
-		//base-strength fallback until their item-instance path carries the missile level.
-		if (attacker.isHero && attacker.attackMode === 'throw' && attacker.strReq !== undefined && thrownSourceClass === undefined) {
-			attacker = { ...attacker, strReq: MWL_HERO_BASE_STATS.strength };
+		//A thrown missile is judged by its own `STRReq()` in Java (`MissileWeapon.STRReq(lvl)`,
+		//tag `v3.3.8`). Throw callers carry that per-missile requirement as `thrownStrReq` (the
+		//ordinary dart/knife/etc. throw and MindForm's conjured cast both do, R123); a throw
+		//without one (the SpiritBow arrow, whose requirement lives on the bow) keeps the
+		//historical base-strength fallback.
+		if (attacker.isHero && attacker.attackMode === 'throw' && attacker.strReq !== undefined) {
+			attacker = { ...attacker, strReq: attacker.thrownStrReq ?? MWL_HERO_BASE_STATS.strength };
 		}
 		//`DriedRose.GhostHero.weapon()`/`armor()` (DriedRose.java, tag v3.3.8) expose the ghost's
 		//own carried gear to the ordinary attack/defense proc pipeline. The port's mature proc hooks
@@ -410,6 +415,15 @@ export const combatResolutionMethods: Record<string, any> = {
 				});
 			}
 			this.presentAttackMiss(attacker, subject, object);
+			//`Snake.defenseVerb()` (tag `v3.3.8`): runs on every miss against a Snake; a second dodge with the Surprise Attacks page
+			//unread, or a fourth without the Goo badge, prints the guidebook hint and flashes the journal button (counter static).
+			if (defender.kind === 'snake') {
+				snakeDodges++;
+				if ((snakeDodges >= 2 && !adventurersGuide.isPageRead(GUIDE_SURPRISE_ATKS)) || (snakeDodges >= 4 && !this.badges.unlocked('boss1'))) {
+					this.flashForGuidePage(GUIDE_SURPRISE_ATKS);
+					snakeDodges = 0;
+				}
+			}
 			return false;
 		}
 		//`DwarfKing.damage()` (tag `v3.3.8`) checks the source only after a landed hit:
@@ -417,7 +431,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//that buff preserve the badge. This port has no Force-buff instance, so its equipped
 		//RingOfForce record is the available proxy. Other bosses do not use this weapon rule.
 		if (attacker.isHero && weaponHitDisqualifiesDwarfKingChallenge(defender.kind,
-			attacker.attackMode, this.weaponId, this.equippedRing?.id === 'ring_force')) {
+			attacker.attackMode, this.weaponId, this.wearsRing('ring_force'))) {
 			this.disqualifyBossChallenge(defender);
 		}
 		//Java's `Mimic.defenseProc()` reveals ordinary hits here; do not reveal on a miss.
@@ -705,7 +719,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * (tag `v3.3.8`) - i.e. after the hit lands, against the defender's surviving HP:
 	 * `(0.5 + .05*buffedWeaponLevel) * Arcana`, scaled by the square of the missing-HP
 	 * fraction, dealing `round(currentHP)` extra (halved for statues, never against
-	 * bosses or MagicImmune defenders - see the immunities/resistances below). Returns
+	 * MagicImmune defenders; a boss is halved like a statue - see the immunities/resistances below). Returns
 	 * the bonus execute damage WITHOUT applying it, so Shockwave can route it back
 	 * through `applyAbilityDamage` for presentation and death bookkeeping after the hit
 	 * lands (Java's deferred `GrimTracker` inside `Char.damage()`).
@@ -714,19 +728,19 @@ export const combatResolutionMethods: Record<string, any> = {
 		//`Grim` is one of `AntiMagic.RESISTS`' listed enchant classes: `Char.damage()` zeroes any
 		//hit whose source class is in that set for a MagicImmune defender (an AntiMagic champion),
 		//so the proc's bonus execute damage must not apply to one either.
-		//`Grim.proc()` returns early when the defender `isImmune(Grim.class)` (`Grim.java`, tag
-		//`v3.3.8`), and `Char.Property.BOSS` lists `Grim` in its immunities (`Char.java:1364`) -
-		//so bosses never suffer the execute (minibosses carry `MINIBOSS`, whose sets are empty,
-		//and stay eligible). The execute itself is `round(HP*resist(Grim.class))`
-		//(`Char.damage()`, tag `v3.3.8`), and `Statue` lists `Grim` in its resistances
-		//(`Statue.java`, tag `v3.3.8` - inherited by `ArmoredStatue`), each halving it - so a
-		//statue takes half the execute, not the full `round(currentHP)`.
+		//`Grim.proc()` returns early only when the defender `isImmune(Grim.class)` (`Grim.java`, tag `v3.3.8`). `Char.Property.BOSS`
+		//lists `Grim` in its RESISTANCES, not its immunities (`Property(resistances, immunities)`, `Char.java:1364-1365`: the
+		//immunities are `AllyBuff` and `Dread`), so a boss is not exempt; the old comment here (and its pin) misread the
+		//constructor's argument order and refused every boss. The execute is `round(HP*resist(Grim.class))` (`Char.damage()`),
+		//halved (`resist()` x0.5 per matching set) for a `Statue` (`Statue.java` `resistances.add(Grim.class)`, inherited by
+		//`ArmoredStatue`) and for a BOSS - so those take `round(HP/2)` instead of `round(HP)` (minibosses carry `MINIBOSS`, whose
+		//resistance set is empty).
 		//`GrimTracker` also needs `HP > 0` (`Char.damage()`): an enraged Brute's `HP` is 0 in Java while its `BruteRage` pool holds (`rageShield`; the port pins
 		//`hp` at 1 there), so it is never eligible. The bonus carries no Doom amp - the in-`damage()` execute is a bare `HP -= extraDmg` (the Shockwave route
 		//re-enters the blast seam and takes that seam's amp, the stated simplification at its call site).
-		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune && defender.boss !== true) {
+		if (gearAttacker && (this.weaponAffix === 'grim' || this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune) {
 			if (runProcRoll({ proc: 'grim', weaponLevel: Math.max(0, this.degradedLevel(this.weaponLevel)), multiplier: this.enchantProcMultiplier(), hp: defender.hp, maxHp: defender.maxHp }, simulationRandom)) {
-				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue';
+				const resisted = defender.kind === 'statue' || defender.kind === 'armoredStatue' || defender.boss === true;
 				return resisted ? Math.round(defender.hp * 0.5) : Math.round(defender.hp);
 			}
 		}
@@ -1432,12 +1446,9 @@ export const combatResolutionMethods: Record<string, any> = {
 		delete this.hero.buffs['satiatedSpells'];
 		const amount = satiatedShieldAmount(this.talentRank('satiated_spells'));
 		if (amount > this.heroBarrier.total) this.heroBarrier.add(amount - this.heroBarrier.total);
-		const satiatedAlly = this.poweredAlly();
-		//`onSpellCast`'s ally half: the powered ally shares the Barrier when it
-		//carries LifeLink - Java's explicit `LifeLinkSpellBuff` gate has no port
-		//buff to key on, so the `powerOfMany` buff stands in (the same read the
-		//BeamingRay and ShieldOfLight casts use).
-		if (satiatedAlly !== undefined && satiatedAlly.hp > 0) setAllyBarrier(satiatedAlly, amount);
+		//`ClericSpell.onSpellCast()` (tag `v3.3.8`): `ally.buff(LifeLinkSpellBuff) != null` -> `Buff.affect(ally, Barrier.class).setShield(amount)`.
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) this.setBarrierOn(linked, amount);
 	},
 
 	/** monster-side on-hit hooks (all pre-existing, now grouped) */

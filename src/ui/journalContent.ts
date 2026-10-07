@@ -3,6 +3,7 @@ import { RING_DEFS } from '../items/ringModifiers';
 import { MWL_CONSUMABLE_CLASS_ALIASES } from '../mwlContent';
 import { t, REGION_KEYS } from '../i18n/index';
 import { bestiary } from '../bestiary';
+import { adventurersGuide } from '../documents';
 import type { JournalPage, JournalTab } from './journalWindow';
 
 export interface JournalContentContext {
@@ -20,10 +21,11 @@ export function createJournalTabs(context: JournalContentContext): JournalTab[] 
 	const regionPages: JournalPage[] = (['sewers', 'prison', 'caves', 'city', 'halls'] as const).map(region => ({
 		title: t(REGION_KEYS[region]), body: t(`journal.document.intros.${region}.body`),
 	}));
-	const guideKeys = ['intro', 'food', 'identifying', 'searching', 'positioning', 'looting', 'strength', 'upgrades', 'magic', 'levelling', 'surprise_attacks', 'dieing'] as const;
-	const guidePages: JournalPage[] = guideKeys.map(key => ({
-		title: t(`journal.document.adventurers_guide.${key}.title`), body: t(`journal.document.adventurers_guide.${key}.body`),
-	}));
+	//`WndJournal.GuideTab.updateList` (tag `v3.3.8`): one row per `Document.ADVENTURERS_GUIDE.pageNames()`; an unfound page shows
+	//`guidetab.missing` with no body, a found one its title/body and is marked READ once opened (the window opens one page at a time here).
+	const guidePages: JournalPage[] = adventurersGuide.pageNames().map((page) => adventurersGuide.isPageFound(page)
+		? { title: t(adventurersGuide.pageTitleKey(page)), body: t(adventurersGuide.pageBodyKey(page)), onRead: () => { adventurersGuide.readPage(page); } }
+		: { title: t('windows.wndjournal$guidetab.missing'), body: '' });
 	const quests = [
 		['sadGhost', 'windows.wndsadghost.title'], ['wandmaker', 'windows.wndwandmaker.title'],
 		['blacksmith', 'windows.wndblacksmith.title'], ['imp', 'windows.wndimp.title'],

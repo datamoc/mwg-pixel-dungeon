@@ -90,7 +90,7 @@ export interface BeaconFlowContext {
 	onScrollUsed?(factor?: number, chance?: number): void;
 	readonly depth: number;
 	readonly heroPos: { x: number; y: number };
-	readonly miningBranchActive: boolean;
+	readonly inBranch: boolean;
 	beaconOf(instanceId?: string): BeaconItem | undefined;
 	beaconTitle(): string;
 	openPicker(title: string, entries: { id: string; instanceId?: string; identified: boolean; quantity: number }[], onPick: (entry: { id: string; instanceId?: string }) => void): void;
@@ -125,7 +125,7 @@ export interface BeaconFlowContext {
 /** `LloydsBeacon`'s travel block: boss depths, the mining branch, and carrying the amulet all
  *  forbid setting and returning alike. */
 export function beaconTeleportBlocked(ctx: BeaconFlowContext): boolean {
-	return ctx.isBossDepth() || ctx.miningBranchActive || ctx.hasAmulet();
+	return ctx.isBossDepth() || ctx.inBranch || ctx.hasAmulet();
 }
 
 /** The adjacency block Java shares between setting and returning: any hostile neighbour. */

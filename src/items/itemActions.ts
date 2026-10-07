@@ -37,11 +37,13 @@ export interface ItemActionContext {
 	useSkeletonKey(instanceId?: string): void;
 	useSpellbook(instanceId?: string): void;
 	useHolyTome(instanceId?: string): void;
-	wieldMissile(id: string, instanceId?: string): void;
+	/** A carried missile stack's use: wield it (classes whose special is a throw) or throw it from the bag (the rest, R129). */
+	useMissileStack(id: string, instanceId?: string): void;
 	useStoneById(id: string, instanceId?: string): void;
 	useCandle(instanceId?: string): void;
 	useTorch(instanceId?: string): void;
 	useAnkh(instanceId?: string): void;
+	useEscapeCrystal(instanceId?: string): void;
 	useBomb(id: string, instanceId?: string): void;
 	useHoneypot(instanceId?: string): void;
 	useBrew(id: string, instanceId?: string): void;
@@ -197,11 +199,12 @@ export function useItemById(scene: ItemActionContext, id: string, instanceId?: s
 		else if (id === 'skeletonkey') scene.useSkeletonKey(instanceId);
 		else if (id === 'spellbook') scene.useSpellbook(instanceId);
 		else if (id === 'holyTome') scene.useHolyTome(instanceId);
-		else if (id.startsWith('missile_')) scene.wieldMissile(id, instanceId);
+		else if (id.startsWith('missile_')) scene.useMissileStack(id, instanceId);
 		else if (id.startsWith('stoneOf')) scene.useStoneById(id, instanceId);
 		else if (id === 'candle') scene.useCandle(instanceId);
 		else if (id === 'torch') scene.useTorch(instanceId);
 		else if (id === 'ankh') scene.useAnkh(instanceId);
+		else if (id === 'escapeCrystal') scene.useEscapeCrystal(instanceId);
 		else if (id === 'bomb' || SPECIALTY_BOMB_IDS.has(id)) scene.useBomb(id, instanceId);
 		else if (id === 'honeypot') scene.useHoneypot(instanceId);
 		else if (id === 'shockingBrew' || id === 'causticBrew' || id === 'infernalBrew' || id === 'blizzardBrew') scene.useBrew(id, instanceId);

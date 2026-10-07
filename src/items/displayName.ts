@@ -1,8 +1,8 @@
 import { Actors } from 'mwg';
 import { ITEM_KEYS, RING_KEYS, WAND_KEYS, has, t } from '../i18n';
 import { wandTypeFromSource, type WandType } from './wands';
-import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, isClassArmorId, weaponCombat } from './catalog';
-import { tippedDartNameKey, missileDamageRange } from './missiles';
+import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, armorAugmentedRange, isClassArmorId, weaponCombat, type ArmorAugmentKind } from './catalog';
+import { tippedDartNameKey, missileDamageRange, crossbowDartRange } from './missiles';
 import { getCurse } from './itemCurses';
 import { appearanceKindOf, potionRegularCounterpart } from './alchemy';
 import { isTrinketId } from '../simulation/trinkets';
@@ -87,7 +87,9 @@ ${t('port.skeletonkey.desc_worn')}`;
  * `item.info()`, and `Wand.info()` is desc + class text - charges live in `status()`,
  * the quickslot line, which has no equivalent here). See `PORT_COVERAGE.md`'s shop row.
  */
-export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number } = {}): string | undefined {
+export function itemStatsLine(id: string, opts: { tier?: number; level?: number; sourceClass?: string; heroStr?: number; armorAugment?: ArmorAugmentKind; noArmor?: boolean; weaponAugment?: 'speed' | 'damage' | 'none' | null;
+	/** A wielded Crossbow (or a second-slot one): `Dart.info()` prices its damage with `Crossbow.dartMin/dartMax` - R125. `level` is the bow's `buffedLvl()`, already 0 for an unidentified bow (Java builds a temporary `new Crossbow()` for the text). */
+	crossbow?: { level: number; charged: boolean } } = {}): string | undefined {
 	const level = opts.level ?? 0;
 	const heavySuffix = (req: number, heavyKey: string, excessKey?: string): string => {
 		if (opts.heroStr === undefined) return '';
@@ -99,21 +101,32 @@ export function itemStatsLine(id: string, opts: { tier?: number; level?: number;
 		const tier = opts.tier ?? 1;
 		const { min, max } = weaponCombat(opts.sourceClass ?? '', tier, level);
 		const req = weaponSTRReq(tier, level);
-		return t('items.weapon.melee.meleeweapon.stats_known', { '0': tier, '1': min, '2': max, '3': req })
-			+ heavySuffix(req, 'items.weapon.weapon.too_heavy', 'items.weapon.weapon.excess_str');
+		//`MeleeWeapon.info()` prints `augment.damageFactor(min())` / `damageFactor(max())` (`Math.round(dmg * factor)`,
+		//SPEED 0.7, DAMAGE 1.5, `Weapon.Augment`) and `faster` / `stronger` after the strength sentence.
+		const dmgFactor = opts.weaponAugment === 'speed' ? 0.7 : opts.weaponAugment === 'damage' ? 1.5 : 1;
+		const augmentNote = opts.weaponAugment === 'speed' ? ` ${t('items.weapon.weapon.faster')}`
+			: opts.weaponAugment === 'damage' ? ` ${t('items.weapon.weapon.stronger')}` : '';
+		return t('items.weapon.melee.meleeweapon.stats_known', { '0': tier, '1': Math.round(min * dmgFactor), '2': Math.round(max * dmgFactor), '3': req })
+			+ heavySuffix(req, 'items.weapon.weapon.too_heavy', 'items.weapon.weapon.excess_str') + augmentNote;
 	}
 	if (id === 'armor' || id === 'armorReward' || id === 'clothArmor' || id === 'startingArmor' || isClassArmorId(id)) {
 		const tier = opts.tier ?? 1;
-		const drMin = level;
-		const drMax = tier * (2 + level);
+		//`Armor.info()` prints `DRMin()`/`DRMax()`, which include the DEFENSE/EVASION augment
+		//(`Armor.java` 289-322); `armorAugment` is the equipped slot's augment, shop and floor armor has none.
+		const [drMin, drMax] = armorAugmentedRange(tier, level, opts.armorAugment, opts.noArmor);
 		const req = armorSTRReq(tier, level);
+		const augmentNote = opts.armorAugment === 'evasion' ? ` ${t('items.armor.armor.evasion')}`
+			: opts.armorAugment === 'defense' ? ` ${t('items.armor.armor.defense')}` : '';
 		return t('items.armor.armor.curr_absorb', { '0': tier, '1': drMin, '2': drMax, '3': req })
-			+ heavySuffix(req, 'items.armor.armor.too_heavy');
+			+ heavySuffix(req, 'items.armor.armor.too_heavy') + augmentNote;
 	}
 	const missileClass = opts.sourceClass ? MWL_MISSILE_BY_CLASS.get(opts.sourceClass) : undefined;
 	if (missileClass || id.startsWith('missile_')) {
 		try {
-			const [min, max] = missileDamageRange(opts.sourceClass ?? 'ThrowingStone', level);
+			const isDart = opts.sourceClass === 'Dart' || opts.sourceClass === 'TippedDart';
+			const [min, max] = opts.crossbow && isDart
+				? crossbowDartRange(opts.crossbow.level, level, opts.crossbow.charged && opts.sourceClass === 'Dart')
+				: missileDamageRange(opts.sourceClass ?? 'ThrowingStone', level);
 			//Vintage note: this catalogue is v2.1.4-derived, where `MissileWeapon.info()`
 			//uses the single `stats` key (the known/unknown split postdates it).
 			const tier = opts.tier ?? 1;
@@ -217,7 +230,7 @@ export function itemDisplayName(scene: ItemDisplayContext, id: string, identifie
 			|| spell === 'radiance' || spell === 'holyLance' || spell === 'mnemonicPrayer'
 			|| spell === 'smite' || spell === 'layOnHands' || spell === 'auraOfProtection'
 			|| spell === 'hallowedGround' || spell === 'wallOfLight' || spell === 'divineIntervention'
-			|| spell === 'judgement' || spell === 'flash' || spell === 'beamingRay' || spell === 'lifeLink') {
+			|| spell === 'judgement' || spell === 'flash' || spell === 'beamingRay' || spell === 'lifeLink' || spell === 'stasis') {
 			return t(`port.spell.${tomeSpellKey(spell)}.name`);
 		}
 	}

@@ -37,3 +37,11 @@ const turns = src('scenes/dungeon/turnLoopAiming.ts');
 assert.ok(turns.includes("this.hero.buffs['hourglassStasis'] === undefined"), 'stasis pauses hunger');
 
 console.log(`TimeStasis rejects all ${NEGATIVE_BUFFS.size} represented negative buffs on the hero and leaves positive/non-hero applications alone.`);
+
+
+//R123 (chain): `Char.invisible`/`Char.paralysed` are counts that Invisibility/Paralysis/TimeStasis each bump,
+//so the predicate is 'any source live'; TimeStasis alone must satisfy both without the other two buffs.
+import { charInvisible, charParalysed } from '../src/simulation/buffs';
+assert.equal(charInvisible({ timeStasis: 100 }), true, 'TimeStasis alone makes the char invisible');
+assert.equal(charParalysed({ timeStasis: 100 }), true, 'TimeStasis alone paralyses the char');
+assert.equal(charInvisible({ invisibility: 3 }), true);

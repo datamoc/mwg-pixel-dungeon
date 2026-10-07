@@ -38,7 +38,7 @@ export function shadowCloneEvasion(heroLevel: number): number {
  * rolls `Random.Int(4)` for CLONED_ARMOR, then takes the maximum of the superclass
  * aura share and the hero's glyph level when the roll passes.
  */
-export function shadowCloneGlyphLevel(roll: number, clonedArmorPoints: number, heroGlyphLevel: number, auraGlyphLevel: number): number {
+export function shadowCloneGlyphLevel(roll: number, clonedArmorPoints: number, heroGlyphLevel: number, auraGlyphLevel = -1): number {
 	return Math.max(auraGlyphLevel, roll < clonedArmorPoints ? heroGlyphLevel : -1);
 }
 

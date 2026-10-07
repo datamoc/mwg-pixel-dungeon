@@ -1,13 +1,15 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
-import { runDartTrapDamage, runTrapTrigger } from '../../adapters/gameSimulation';
+import { runDartTrapDamage, runTrapBleed, runTrapCellEffects, runTrapHitDamage, runTrapTrigger } from '../../adapters/gameSimulation';
 import { grippingTrapBleed, trapHitDamage } from '../../simulation/trapDamage';
+import { initVaultActor } from './vaultActors';
 import type { DungeonScene } from '../dungeonScene';
 import { missileThrowConfirmationMethods } from './hero/missileThrowConfirmation';
 import { placeCharacterArt } from '../../ui/characterPlacement';
 import { Actors, Blob, Random, Roguelike } from 'mwg';
 import { missileBaseUses, missileBaseUsesOrDefault, tippedDartUseDivisor } from '../../items/missiles';
 import { collectDewdrop as collectConsumableDewdrop } from '../../items/consumables';
-import { rollUpgradeAffixLoss, upgradeGearFlow, type ScrollEffectsContext, type UpgradeGearContext } from '../../items/scrollEffects';
+import { rollUpgradeAffixLoss, type ScrollEffectsContext, type UpgradeGearContext } from '../../items/scrollEffects';
+import { startUpgradeScrollPick } from './upgradeScrollPick';
 import { detonateBomb } from '../../items/bombEffects';
 import { Char, CIRCLE8 } from '../../simulation/charState';
 import { HOLSTER_DURABILITY_FACTOR, ownsBag, type BagId } from '../../items/bags';
@@ -34,6 +36,7 @@ import { mwlTrapTable } from '../../spdLevelGen/mwlDungeonRules';
 import { runState } from '../../runState';
 import { applyPlantChallengeTerrain } from './plantChallenge';
 import { isChallengeEnabled } from '../../challenges';
+import { regrowthChargeLimit } from '../../items/wands';
 import { useFireblastWand as useFireblastWandEffect, useRegrowthWand as useRegrowthWandEffect, useTransfusionWand as useTransfusionWandEffect, useWardingWand as useWardingWandEffect } from '../../items/wandEffects';
 import { coneCells } from '../../mechanics/cone';
 import { traceRayToTarget } from '../../mechanics/rays';
@@ -59,7 +62,7 @@ import { DOOR, DOOR_CLOSED, EMBERS, FLOOR, GRASS, HIGH_GRASS, TILE, TRAP, WALL, 
 import { regionForDepth, type Region } from '../../genericDungeon';
 import { addBuff, applyElementalBacklash, buffBlocked, explosiveTrapBounds, grimTrapDamage, icyBuffImmune, reigniteBuff, resistedBuffDuration, rollDamage, setBleeding, type Creature, type GroundItem, type Step } from '../../combat';
 import { applyChillFreeze } from '../../simulation/buffs';
-import { BLOB_IMMUNE_KINDS, BOSSES, FLYING_KINDS, IMMATERIAL_KINDS, IMMOVABLE_KINDS, INORGANIC_KINDS, MONSTERS, UNDEAD_KINDS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
+import { BLOB_IMMUNE_KINDS, BOSSES, BOSS_KINDS, FLYING_KINDS, IMMATERIAL_KINDS, IMMOVABLE_KINDS, INORGANIC_KINDS, MONSTERS, UNDEAD_KINDS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { ETERNAL_FIRE_BURN, wardTexture, type BonesShape } from './shared';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
 import { trapNameKey } from '../../ui/cellObjects';
@@ -70,6 +73,7 @@ import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
 import { spawnShadowBurst } from '../../ui/effectBursts';
 import { activateCityHallsTrap, playDartTrapFlight, playGrimTrapVfx } from './cityHallsTraps';
+import { deferNonHeroTrapPress, fireTargetedTrap } from './targetedTraps';
 import { recordEncounter } from '../../bestiary';
 
 /** Java traps flood cells where `!level.solid`; this floor model exposes passability plus pit identity. */
@@ -172,6 +176,8 @@ export const environmentFireTrapsMethods = {
 			openItemPicker: (title, entries, onPick) => scene.openItemPicker(title, entries, onPick),
 			get equippedRing() { return scene.equippedRing; },
 			set equippedRing(ring: EquippedRing | null) { scene.equippedRing = ring; },
+			get equippedRing2() { return scene.equippedRing2; },
+			set equippedRing2(ring: EquippedRing | null) { scene.equippedRing2 = ring; },
 			get ringHtBonus() { return scene.ringHtBonus; },
 			set ringHtBonus(bonus: number) { scene.ringHtBonus = bonus; },
 			get missileThresholds() { return scene.missileThresholds; },
@@ -197,12 +203,10 @@ export const environmentFireTrapsMethods = {
 	 * (`openBlacksmithHarden`), and the loss roll it replaces is `rollUpgradeAffixLoss`'s own
 	 * hardened branch: `level() >= 6 && Random.Float(10) < 2^(level-6)` drops the *hardening*
 	 * instead of the enchant, which is the whole point of buying it. Still not modeled: the seal upgrade
-	 * (`Armor.upgrade` feeds a level-0 BrokenSeal - no seal exists here); RunicTransference
-	 * shifting the armor loss floor for non-warriors (the talent itself has no mechanics
-	 * yet, so the floor stays 4); `Degrade.detach` (no Degrade buff exists - Warlock decay
-	 * is applied directly, see below). Because this port has no item-picker modal,
-	 * `upgradeGear` auto-selects the lower-level equipped weapon/armor; that selection is
-	 * the documented simplification. The selected item's fixed tier is preserved and its
+	 * (`Armor.upgrade` feeds a level-0 BrokenSeal - no seal exists here); (RunicTransference's raised armor loss floor for non-warriors IS ported, 2026-10-05: `armorGlyphLossFloor`); `Degrade.detach` (no Degrade buff exists - Warlock decay
+	 * is applied directly, see below). `upgradeGear` now opens
+	 * the Java item picker (`upgradeScrollPick.ts`, 2026-10-05): worn gear, the wielded missile pile, rings and wands, carried
+	 * weapons and armor. The selected item's fixed tier is preserved and its
 	 * upgrade level advances by one, as in Java.
 	 */
 	/**
@@ -212,7 +216,8 @@ export const environmentFireTrapsMethods = {
 	 * builds the context here.
 	 */
 	upgradeGear(this: DungeonScene): boolean {
-		return upgradeGearFlow(this.upgradeGearContext());
+		//The Java item picker (`ScrollOfUpgrade`'s `InventoryScroll`); `upgradeGearFlow` stays as the headless auto-selection.
+		return startUpgradeScrollPick(this);
 	},
 
 	upgradeGearContext(this: DungeonScene): UpgradeGearContext {
@@ -246,6 +251,7 @@ export const environmentFireTrapsMethods = {
 			get armorCursed() { return scene.armorCursed; }, set armorCursed(cursed: boolean) { scene.armorCursed = cursed; }, get armorCursedKnown() { return scene.armorCursedKnown; },
 			get weaponHardened() { return scene.weaponHardened; }, set weaponHardened(hardened: boolean) { scene.weaponHardened = hardened; },
 			get armorHardened() { return scene.armorHardened; }, set armorHardened(hardened: boolean) { scene.armorHardened = hardened; },
+			get armorSealed() { return scene.armorSealed; }, get armorSealLevel() { return scene.armorSealLevel; }, set armorSealLevel(level: number) { scene.armorSealLevel = level; },
 			randomInt: (min, max) => Random.int(min, max),
 			randomFloat: (bound) => Random.float(bound),
 			onScrollUsed: (factor, chance) => scene.onScrollUsed(factor, chance),
@@ -611,9 +617,7 @@ export const environmentFireTrapsMethods = {
 	},
 	/** `WandOfRegrowth.chargeLimit()`: Java's level/hero-level degradation threshold. */
 	regrowthChargeLimit(this: DungeonScene): number {
-		if (this.weaponLevel >= 10) return Number.MAX_SAFE_INTEGER;
-		const level = this.weaponLevel;
-		return Math.round(20 + this.progression.level * (2 + level) * (1 + level / (50 - 5 * level)));
+		return regrowthChargeLimit(this.progression.level, this.weaponLevel);
 	},
 	/**
 	 * A real door (`DungeonTileSheet.FLAT_DOOR`) at every point a room's own generator carved
@@ -697,6 +701,13 @@ export const environmentFireTrapsMethods = {
 	adoptPortedFeatures(this: DungeonScene, floor: PortedFloor): void {
 		//The run-level quest type becomes known once the Blacksmith room is generated; later floors keep it.
 		if (this.blacksmithQuestType === 0) this.blacksmithQuestType = floor.blacksmithQuestType;
+		//`Imp.Quest.spawn()` ran during this floor's generation (the Imp itself arrives as a room mob): take its
+		//`alternative` flag (monks need 5 tokens, golems 4) and the ring it rolled. Once per run, like Java's `spawned`.
+		if (floor.impQuest && !this.impSpawned) {
+			this.impSpawned = true;
+			this.impNeed = floor.impQuest.alternative ? 5 : 4;
+			this.impReward = floor.impQuest.reward;
+		}
 		this.portedWellWater.clear();
 		//`ToxicGasRoom.paint()` seeds 30 ToxicGas on every interior EMPTY cell before its
 		//vents are placed. The room generator records those Java blob seeds separately from
@@ -759,6 +770,9 @@ export const environmentFireTrapsMethods = {
 			if (mob.kind === 'statue' || mob.kind === 'armoredStatue') this.level.set(mob.x, mob.y, FLOOR);
 		}
 		this.portedMobCells = new Set(this.portedMobSpawns.map((mob) => this.level.index(mob.x, mob.y)));
+		//`VaultLevel.VaultFlameTrap.setupTrap()`'s blob (R058e): fresh cooldowns on a first visit, `restoreFloor` overrides on a return.
+		this.vaultFlame = null;
+		if (floor.vaultFlameTraps?.length) this.setupVaultFlame(floor.vaultFlameTraps);
 		this.portedBranchExitCells = new Set(floor.branchExits.map((exit) => this.level.index(exit.x, exit.y)));
 		for (const door of floor.doors) {
 			this.doors.place(door.x, door.y, {
@@ -792,6 +806,8 @@ export const environmentFireTrapsMethods = {
 				? { id: 'gold', quantity: Number((remainsGold ?? fixedGold)![1]), stackable: true, identified: true }
 				: sourceInventoryItem(item.kind, item.sourceClass, (kind) => this.newItemInstanceId(kind));
 			if (payload && item.quantity !== undefined) payload.quantity = item.quantity;
+			//The vault's loot carries its rolled upgrade level and the "not true ID" `cursedKnown` mark (R058c-f).
+			if (payload && payload.id !== 'gold') Object.assign(payload, { ...(item.level === undefined ? {} : { level: item.level }), ...(item.cursedKnown ? { cursedKnown: true } : {}) });
 			if (!kind || this.groundItemAt(item.x, item.y)) continue;
 			//Java's Heap placement is guaranteed to target a valid level cell. A compact room
 			//adapter can retain the source cell after terrain reduction, which used to strand
@@ -830,6 +846,8 @@ export const environmentFireTrapsMethods = {
 		const candidates: Step[] = [];
 		for (const room of rooms) {
 			if (room.left <= 1 || room.top <= 1) continue;
+			//`AmbitiousImpRoom.canPlaceItem()` is false.
+			if ((room as { label?: string }).label === 'special:ambitiousImp') continue;
 			for (let y = room.top + 1; y < room.bottom; y++) for (let x = room.left + 1; x < room.right; x++) {
 				if (!this.level.passable(x, y) || this.creatureAt(x, y) || this.groundItemAt(x, y)) continue;
 				if (this.hero.x === x && this.hero.y === y) continue;
@@ -849,7 +867,7 @@ export const environmentFireTrapsMethods = {
 		if (!saved) return;
 		const matches = saved.branch === 1
 			? this.miningBranchActive && Math.floor(saved.depth / 5) === Math.floor(this.depth / 5)
-			: !this.miningBranchActive && saved.depth === this.depth;
+			: !this.inBranch && saved.depth === this.depth;
 		if (!matches) return;
 		if (this.miningBranchActive && this.miningBranchEntrance) {
 			// MiningLevel.createItems() uses the fixed cell directly above its entrance for Bones.get().
@@ -946,7 +964,12 @@ export const environmentFireTrapsMethods = {
 			//An unknown kind refuses cleanly (`spawnMonster` would crash reading `.frame` - the old section-10
 			//TypeError); the mine's quest actors, placed before their monster rows exist, skip without a warning.
 			if (!MONSTERS[mob.kind as AnyMonsterId]) { if (!MINE_QUEST_ACTOR_KINDS.has(mob.kind)) this.say(t('port.log.unknownmob', { kind: mob.kind }), 'negative'); continue; }
-			this.spawnMonster(mob.kind as AnyMonsterId, { x: mob.x, y: mob.y }, false, mob.loot, false, undefined, false, mob.initialWarmup);
+			const spawned = this.spawnMonster(mob.kind as AnyMonsterId, { x: mob.x, y: mob.y }, false, mob.loot, false, undefined, false, mob.initialWarmup);
+			//The vault's sentries, lasers and rats carry their painter-assigned scan/patrol state (R058e).
+			if (mob.vault) {
+				spawned.vault = initVaultActor(mob.vault);
+				if (mob.vault.kind === 'vaultRat') spawned.sleeping = !mob.vault.wandering;
+			}
 		}
 		this.linkMineQuestActors(this.portedMobSpawns); this.portedMobSpawns = [];
 		this.portedMobCells.clear();
@@ -1264,7 +1287,11 @@ export const environmentFireTrapsMethods = {
 			stormCloudBurn: (target) => {
 				const fiery = ((target.kind === 'elemental' || target.kind === 'newbornElemental') && target.elementalType === 'fire')
 					|| (target.kind === 'yogFist' && target.yogFistType === 'burning');
-				if (fiery) this.applyCharacterDamage(target, 1 + Math.floor(this.depth / 5), { pierceArmor: true, cause: 'trap' });
+				//`YogFist.BurningFist` (`YogFist.java` 283, tag `v3.3.8`) carries `resistances.add(StormCloud.class)`: the one FIERY holder that halves the cloud's hit
+				//(`Char.damage()`'s `resist(srcClass)`, one `Math.round`). `BlobImmunity` lists `StormCloud` in its immunities, so a holder skips the hit entirely.
+				if (fiery && target.buffs['blobImmunity'] === undefined) {
+					this.applyCharacterDamage(target, 1 + Math.floor(this.depth / 5), { pierceArmor: true, cause: 'trap', sourceClassResistHalf: target.kind === 'yogFist' });
+				}
 			},
 			clearFireCell: (x, y) => this.fire.clear(x, y),
 			fireAmountAt: (x, y) => this.fire.volumeAt(x, y),
@@ -1566,37 +1593,60 @@ export const environmentFireTrapsMethods = {
 		this.say(outcome.text);
 	},
 
-	triggerTrapAt(this: DungeonScene, x: number, y: number): void {
-		//`Level.pressCell` only fires a registered trap (`traps.get(cell)`, tag `v3.3.8`) -
-		//stepping on a trapless cell does nothing (without the registered guard the
-		//`?? 'poisonDart'` fallback below fired a phantom poison dart on EVERY hero step,
-		//found by the T52 bot dying to trapless darts, 2026-09-26). Char.flying is
-		//Levitation in SPD: it prevents pressure/ground traps from activating, and none
-		//of the traps modelled by this port are magical airborne effects, so levitation
-		//bypasses them all. The whole gate runs as the pure `trap-trigger` rule (R124);
-		//the cue, reveal, spent mark and Bestiary count below stay scene-side effects.
-		const cell = this.level.index(x, y);
-		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
-		const plan = runTrapTrigger({
-			levitating: this.hero.buffs['levitation'] !== undefined,
-			registered: this.trapKinds.has(cell),
-			spent: this.spentTrapCells.has(cell),
-			secret: this.secrets.isSecret(x, y),
-			kind,
+	/**
+	 * The cell-effect half of a trap trigger, shared by the hero step, the mob step and the unattended trigger: seeds the gas, fire or electricity of Toxic, Confusion, Corrosion,
+	 * Burning, Shocking and Storm traps from `simulation/trapCellEffects.ts` (dispatched through the `SimulationRuntime`), raises the corrosive strength, and marks the mobs a Storm flood
+	 * reaches. Returns false for a kind with no cell plan (the caller's own branch handles it).
+	 */
+	seedTrapCellEffects(this: DungeonScene, kind: string, x: number, y: number): boolean {
+		const plan = runTrapCellEffects(kind, this.depth, x, y, {
+			inside: (cx, cy) => this.level.inside(cx, cy),
+			passable: (cx, cy) => this.level.passable(cx, cy),
+			floodWithin: (fx, fy, radius) => {
+				const distances = this.pathfinder.distanceMap({ x: fx, y: fy });
+				const cells: { x: number; y: number }[] = [];
+				for (let cy = 0; cy < this.level.height; cy++) {
+					for (let cx = 0; cx < this.level.width; cx++) {
+						const steps = distances[this.level.index(cx, cy)] ?? -1;
+						if (steps >= 0 && steps <= radius) cells.push({ x: cx, y: cy });
+					}
+				}
+				return cells;
+			},
 		});
-		if (!plan.fire) return;
-		//Java hard press fires a revealed trap too (`Trap.trigger()` runs regardless of
-		//reveal state) - only the reveal itself needs the secret check. `Level.pressCell()`'s
-		//SECRET_TRAP + `hard` branch prints `GLog.i(hidden_trap, trap.name())` (tag `v3.3.8`).
-		if (plan.revealSecret) {
+		if (!plan) return false;
+		for (const seed of plan.seeds) this[seed.layer].seed(seed.x, seed.y, seed.amount);
+		if (plan.corrosiveStrength !== null) this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, plan.corrosiveStrength);
+		for (const cell of plan.markCells) {
+			const occupant = this.creatureAt(cell.x, cell.y);
+			if (occupant) this.markHazardMob(occupant);
+		}
+		return true;
+	},
+
+	triggerTrapAt(this: DungeonScene, x: number, y: number): void {
+		// Char.flying is Levitation in SPD. It prevents pressure/ground traps from
+		// activating; none of the small set of traps modelled by this port are magical
+		// airborne effects, so they are all safely bypassed here.
+		if (this.hero.buffs['levitation']) return;
+		//Java's `Level.pressCell` only fires a registered trap (`traps.get(cell)`,
+		//tag `v3.3.8`) - stepping on a trapless cell does nothing. Without this
+		//guard the `?? 'poisonDart'` fallback below fired a phantom poison dart on
+		//EVERY hero step (found by the T52 bot dying to trapless darts, 2026-09-26).
+		if (!this.trapKinds.has(this.level.index(x, y))) return;
+		if (this.spentTrapCells.has(this.level.index(x, y))) return;
+		//Java hard press fires a revealed trap too (Trap.trigger() runs regardless of
+		//reveal state, tag `v3.3.8`) - only the reveal itself needs the secret check.
+		const kind = this.trapKinds.get(this.level.index(x, y)) ?? 'poisonDart';
+		if (this.secrets.isSecret(x, y)) {
 			this.secrets.discover(x, y);
+			//`Level.pressCell()` SECRET_TRAP + `hard` (tag `v3.3.8`): `GLog.i(hidden_trap, trap.name())`.
 			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(kind)) }));
 		}
-		//`Trap.trigger()` marks disarmedByActivation before `activate()` - set first so a
-		//teleport trap landing on another active trap cannot recursively re-trigger the
-		//same cell before its activation returns. The gateway trap never marks (its cell
-		//stays live for the return trip).
-		if (plan.markSpent) this.spentTrapCells.add(cell);
+		//Trap.trigger() marks disarmedByActivation before activate() (Trap.java, tag v3.3.8).
+		//Set this first so a teleport trap landing on another active trap cannot recursively
+		//re-trigger the same cell before its activation returns.
+		if (kind !== 'gateway') this.spentTrapCells.add(this.level.index(x, y));
 		this.featuresMap?.setLayerData('features', this.featureFrames());
 		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
 		//before `activate()`; none of the three trigger seams did.
@@ -1608,18 +1658,17 @@ export const environmentFireTrapsMethods = {
 			//nothing else - no instant poison. The gas itself deals direct per-turn damage next
 			//turn via `spreadPlantBlobs`; the previous instant `poison` buff here was never real
 			//Java behavior, and reusing `plantGas` conflated this with Rotberry's own gas blob.
-			this.toxicGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'confusionGas') {
 			//ConfusionTrap.activate() (tag v3.3.8) seeds 300 + 20*depth ConfusionGas;
 			//the blob prolongs the real `vertigo` buff for 2 turns (not a daze stand-in).
-			this.confusionGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'corrosionGas') {
 			//CorrosionTrap.activate() (tag v3.3.8) seeds 80 + 5*depth CorrosiveGas and
 			//sets its strength to 1 + depth/4; the shared field applies the saved strength.
-			this.corrosiveGas.seed(x, y, 80 + 5 * this.depth);
-			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 1 + Math.floor(this.depth / 4));
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'burning') {
 			//`BurningTrap.activate()` (tag `v3.3.8`) seeds Fire 2 on every non-solid
@@ -1630,10 +1679,7 @@ export const environmentFireTrapsMethods = {
 			//burn and the single-cell fire 4 were all invented. Cells use passable
 			//where Java floods `!solid` (stated residual, same as the shock/storm
 			//branches below).
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = x + dx, ny = y + dy;
-				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'poisonDart' || kind === 'tenguDart') {
 			//`PoisonDartTrap.activate()` (tag `v3.3.8`): 4-8 minus a full `drRoll()`, plus
 			//depth-scaled poison. The old roll skipped armor entirely, which is why darts
@@ -1687,24 +1733,11 @@ export const environmentFireTrapsMethods = {
 				//ShockingTrap.activate() (tag `v3.3.8`): seeds Electricity 10 on every
 				//non-solid NEIGHBOURS9 cell. The LIGHTNING sound has no layer here (stated); the
 				//mob-marking tracker feeds the hazard-assists badge through `markHazardArea`.
-				for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-					const nx = x + dx, ny = y + dy;
-					if (this.level.passable(nx, ny)) this.electricity.seed(nx, ny, 10);
-				}
+				this.seedTrapCellEffects(kind, x, y);
 			} else if (kind === 'stormTrap') {
 				//StormTrap.activate(): a distance-2 flood seeding Electricity 20 and marking the
 				//flood's mobs like Java (same sound skip as above).
-				const stormDistances = this.pathfinder.distanceMap({ x, y });
-				for (let floodY = 0; floodY < this.level.height; floodY++) {
-					for (let floodX = 0; floodX < this.level.width; floodX++) {
-						const stormSteps = stormDistances[this.level.index(floodX, floodY)] ?? -1;
-						if (stormSteps >= 0 && stormSteps <= 2 && this.level.passable(floodX, floodY)) this.electricity.seed(floodX, floodY, 20);
-						if (stormSteps >= 0 && stormSteps <= 2) {
-							const stormMob = this.creatureAt(floodX, floodY);
-							if (stormMob) this.markHazardMob(stormMob);
-						}
-					}
-				}
+				this.seedTrapCellEffects(kind, x, y);
 			} else {
 			//`ExplosiveTrap` fires a verbatim stock `Bomb.explode()`: `4+d..12+3d`
 			//with no falloff and no fire seeding (only the fireBomb payload seeds
@@ -1712,7 +1745,7 @@ export const environmentFireTrapsMethods = {
 			//here, stated). The old `5+d..10+2d` underdealt past the early depths,
 			//and the fire 3 set the stepper burning for free.
 			//Java's dmg -= ch.drRoll() (Bomb.explode()): the old roll skipped armor.
-			let damage = trapHitDamage(...explosiveTrapBounds(this.depth), this.hero.armor, simulationRandom);
+			let damage = runTrapHitDamage(...explosiveTrapBounds(this.depth), this.hero.armor, simulationRandom);
 			const blastBefore = this.hero.hp;
 			this.applyCharacterDamage(this.hero, damage, { pierceArmor: true, cause: 'fire', skipAura: true, deferKill: true });
 			damage = blastBefore - this.hero.hp;
@@ -1893,7 +1926,7 @@ export const environmentFireTrapsMethods = {
 			//no sound; the port substitutes a short red mote burst because that sprite atlas is absent.
 			const c = this.creatureAt(x, y);
 			if (c && c.hp > 0 && !c.flying) {
-				setBleeding(c, grippingTrapBleed(this.depth, c.armor, simulationRandom));
+				setBleeding(c, runTrapBleed('gripping', this.depth, c.armor, simulationRandom));
 				reigniteBuff(c, 'cripple');
 				//Java marks a mob stepper (`c instanceof Mob`, non-flying branch only).
 				this.markHazardMob(c);
@@ -1931,7 +1964,7 @@ export const environmentFireTrapsMethods = {
 				//`RockfallTrap.activate()` marks each Mob immediately before `damage()`;
 				//the room-wide loop must mark every affected mob, including lethal hits.
 				if (!ch.isHero) this.markHazardMob(ch);
-				let damage = trapHitDamage(5 + this.depth, 10 + this.depth * 2, ch.armor, simulationRandom);
+				let damage = runTrapHitDamage(5 + this.depth, 10 + this.depth * 2, ch.armor, simulationRandom);
 				// Challenge.SpectatorFreeze keeps Java's damage/armor rolls but blocks HP damage.
 				if (ch.buffs['spectatorFreeze'] !== undefined) { /* no HP damage */
 				} else if (ch.isHero) {
@@ -1963,7 +1996,7 @@ export const environmentFireTrapsMethods = {
 			//otherwise the ground gives way around the trap. Java queues a one-turn `DelayedPit` on
 			//the hero and collapses every non-flying char and ordinary heap in NEIGHBOURS9 after
 			//automatic actors act; `pitfallCollapse.ts` carries the delayed effect.
-			if (this.depth in BOSSES || this.depth > 25 || this.miningBranchActive) {
+			if (this.depth in BOSSES || this.depth > 25 || this.inBranch) {
 				this.say(t('levels.traps.pitfalltrap.no_pit'), 'warning');
 				return;
 			}
@@ -2311,18 +2344,25 @@ export const environmentFireTrapsMethods = {
 	 * one gets the positional halves below. High grass tramples, a plant triggers,
 	 * and a hard press clears web - wells and chasms already take the flask as an
 	 * ordinary drop, so those halves need no press. Dart/grim traps with nobody on
-	 * them retarget Java's closest char through `strikeUnattendedTrapRetarget`. */
+	 * them retarget the closest shootable char (`fireTargetedTrap`). */
 	pressCellFromFlask(this: DungeonScene, x: number, y: number): void {
 		if (!this.level.inside(x, y)) return;
 		const cell = this.level.index(x, y);
 		if (this.trapKinds.has(cell) && !this.spentTrapCells.has(cell)) {
 			if (this.secrets.isSecret(x, y)) this.secrets.discover(x, y);
+			//A hard press under a TimeBubble/timeFreeze is delayed like any other (`Level.pressCell()`).
+			if (deferNonHeroTrapPress(this, x, y, true)) return this.pressCellRest(x, y);
 			const occupant = this.creatureAt(x, y);
 			//A levitating occupant does not veto the press (Java checks flight in `occupyCell`, never in `pressCell` itself): the trap spends through the unattended halves instead.
 			if (occupant !== null && occupant.isHero && occupant.buffs?.['levitation'] === undefined) this.triggerTrapAt(x, y);
 			else if (occupant !== null && !occupant.isHero && !occupant.isNPC && occupant.hp > 0) this.triggerMobTrapAt(occupant);
 			else this.triggerUnattendedTrapAt(x, y);
 		}
+		this.pressCellRest(x, y);
+	},
+
+	/** The tail of `pressCellFromFlask`: the positional halves that need no trap. */
+	pressCellRest(this: DungeonScene, x: number, y: number): void {
 		this.trampleHighGrass(x, y);
 		this.triggerPortedPlantAt(x, y);
 		if (this.web.volumeAt(x, y) > 0) this.web.clear(x, y);
@@ -2331,58 +2371,40 @@ export const environmentFireTrapsMethods = {
 	/** The positional halves of a trap trigger with nobody standing on it: gas, fire
 	 * and electricity seed where they always seed, an explosive blast still hits its
 	 * neighbours through `applyTrapBlast`, and utility traps run their shared
-	 * activator (a pitfall with no victim to drop simply spends). Grim and dart
-	 * traps with nobody on them retarget Java's closest char through the shared
-	 * `chooseTrapRetarget` rule below. Marking mirrors the mob branch. */
+	 * activator (a pitfall with no victim to drop simply spends). Dart and grim
+	 * traps retarget the closest shootable char through `fireTargetedTrap`.
+	 * Marking mirrors the mob branch. */
 	triggerUnattendedTrapAt(this: DungeonScene, x: number, y: number): void {
 		const cell = this.level.index(x, y);
+		if (this.spentTrapCells.has(cell)) return;
 		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
 		if (this.fov.isVisible(x, y)) runState.audio.cue('trap', 0.7);
 		recordEncounter(`trap:${kind}`);
 		if (kind === 'toxic') {
-			this.toxicGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'confusionGas') {
-			this.confusionGas.seed(x, y, 300 + 20 * this.depth);
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'corrosionGas') {
-			this.corrosiveGas.seed(x, y, 80 + 5 * this.depth);
-			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 1 + Math.floor(this.depth / 4));
+			this.seedTrapCellEffects(kind, x, y);
 			this.say(t('port.log.trap.toxic'), 'negative');
 		} else if (kind === 'burning') {
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = x + dx, ny = y + dy;
-				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'shockingTrap') {
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = x + dx, ny = y + dy;
-				if (this.level.passable(nx, ny)) this.electricity.seed(nx, ny, 10);
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'stormTrap') {
-			const stormDistances = this.pathfinder.distanceMap({ x, y });
-			for (let floodY = 0; floodY < this.level.height; floodY++) {
-				for (let floodX = 0; floodX < this.level.width; floodX++) {
-					const stormSteps = stormDistances[this.level.index(floodX, floodY)] ?? -1;
-					if (stormSteps >= 0 && stormSteps <= 2 && this.level.passable(floodX, floodY)) this.electricity.seed(floodX, floodY, 20);
-					if (stormSteps >= 0 && stormSteps <= 2) {
-						const floodMob = this.creatureAt(floodX, floodY);
-						if (floodMob) this.markHazardMob(floodMob);
-					}
-				}
-			}
+			this.seedTrapCellEffects(kind, x, y);
 		} else if (kind === 'explosive') {
 			this.applyTrapBlast(x, y);
-		} else if (kind === 'grim' || kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart') {
-			//Grim and dart traps fire with nobody on them: Java retargets the
-			//closest char in range (`GrimTrap.java`, `DisintegrationTrap.java`,
-			//`PoisonDartTrap.java`, tag `v3.3.8`), so these strike the retarget
-			//instead of only spending. Disintegration rides its own inline copy
-			//in `activateCityHallsTrap` until that seam's rewrite lands.
-			this.strikeUnattendedTrapRetarget(kind, x, y);
+		} else if (kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart' || kind === 'grim') {
+			//Nobody on the cell: Java's dart/Grim `Actor` retargets the closest char it can shoot
+			//(`fireTargetedTrap`, which also marks a Mob and defers the hit to the flight's landing).
+			fireTargetedTrap(this, kind, x, y);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		}
+		//PoisonDart/WornDart/Grim mark only the char they aim at (done inside `fireTargetedTrap`).
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
 	},
@@ -2491,7 +2513,7 @@ export const environmentFireTrapsMethods = {
 	 * hidden trap remains safe because Java's soft press ignores `SECRET_TRAP`. The hero
 	 * handler above owns player-specific Barrier/ring/anti-magic ordering; this companion
 	 * keeps the represented trap effects usable for ordinary monsters and summons. */
-	triggerMobTrapAt(this: DungeonScene, monster: Creature): void {
+	triggerMobTrapAt(this: DungeonScene, monster: Creature, allowDelay = true): void {
 		//No blanket flying skip: Java exempts flyers only per trap (`GrippingTrap`
 		//47, `OozeTrap` 47, `PitfallTrap` 106-108, tag v3.3.8) - darts, grim,
 		//explosive, gases, fire, electricity, frost, rockfall and storm all hit
@@ -2505,44 +2527,44 @@ export const environmentFireTrapsMethods = {
 		//`v3.3.8`): every other character makes a soft press that ignores a `SECRET_TRAP`, but a
 		//`Sheep` (flock-trap summon, Wand of Ratmogrify-style stand-ins) hard-presses like the hero -
 		//it reveals and fires a hidden trap (R071 `Char` subtype callback), printing the `hidden_trap`
-		//log line (`Level.pressCell()`'s SECRET_TRAP + `hard` branch, `GLog.i`; ported for the hero
-		//seam above and here). Java prints it whoever is the hard presser, FOV-ungated.
+		//log line (`Level.pressCell()`'s SECRET_TRAP + `hard` branch, `GLog.i`; ported 2026-10-05 for
+		//the hero seam above and here). Java prints it whoever is the hard presser, FOV-ungated.
 		if (this.secrets.isSecret(monster.x, monster.y)) {
 			if (monster.allyKind !== 'sheep') return;
 			this.secrets.discover(monster.x, monster.y);
 			this.say(t('levels.level.hidden_trap', { '0': t(trapNameKey(this.trapKinds.get(cell)!)) }));
 		}
+		//`Level.pressCell()` queues the press instead of firing it while the hero has a TimeBubble or
+		//timeFreeze (`deferNonHeroTrapPress`); `flushTimeBubblePresses` re-enters here with `allowDelay` off.
+		if (allowDelay && deferNonHeroTrapPress(this, monster.x, monster.y, true)) return;
 		const kind = this.trapKinds.get(cell)!;
 		if (kind === 'tenguDart' && monster.kind === 'tengu') {
 			//`TenguDartTrap.canTarget()` (`TenguDartTrap.java`, v3.3.8) excludes Tengu.
-			//This step-based trap seam spends the trap instead of Java's ranged retarget search.
+			//Java then retargets to the closest other char the trap can shoot (`fireTargetedTrap`).
 			this.spentTrapCells.add(cell);
+			if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
+			this.featuresMap?.setLayerData('features', this.featureFrames());
+			fireTargetedTrap(this, 'tenguDart', monster.x, monster.y);
 			return;
 		}
 		//Trap.trigger() disarms before activate() (Trap.java, tag v3.3.8); guard recursive
 		//destination presses before a teleport trap can return to this activation frame.
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
-		//`Trap.trigger()` (tag `v3.3.8`) plays TRAP when the trap's cell is in the hero's field of view,
-		//before `activate()`; none of the three trigger seams did.
-		if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
-		//`Trap.trigger()`'s `disarm()` + `discover(pos)` swap the tile to its spent/revealed art; the
-		//hero seam redraws the features layer, so a mob-sprung trap needs the same redraw or it
-		//keeps its armed (or hidden) sprite until some unrelated refresh (R071 sprite-side half).
-		this.featuresMap?.setLayerData('features', this.featureFrames());
 		recordEncounter(`trap:${kind}`);
-		if (kind === 'toxic') this.toxicGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
-		else if (kind === 'confusionGas') this.confusionGas.seed(monster.x, monster.y, 300 + 20 * this.depth);
+		//`Trap.trigger()` (tag `v3.3.8`): `Sample TRAP` when the cell is in the hero's FOV, then
+		//`disarm()` + `discover(pos)` swap the tile to its spent/revealed art. The hero seam
+		//redraws the features layer here; without the same redraw a mob-sprung trap kept its
+		//armed (or hidden) sprite until some unrelated refresh (R071 sprite-side half).
+		if (this.fov.isVisible(monster.x, monster.y)) runState.audio.cue('trap', 0.7);
+		this.featuresMap?.setLayerData('features', this.featureFrames());
+		if (kind === 'toxic' || kind === 'confusionGas') this.seedTrapCellEffects(kind, monster.x, monster.y);
 		else if (isUtilityTrap(kind)) this.activateUtilityTrap(kind, monster.x, monster.y);
 		else if (kind === 'corrosionGas') {
-			this.corrosiveGas.seed(monster.x, monster.y, 80 + 5 * this.depth);
-			this.corrosiveGasStrength = Math.max(this.corrosiveGasStrength, 1 + Math.floor(this.depth / 4));
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else if (kind === 'burning') {
 			//Same as the hero branch: Fire 2 on the non-solid NEIGHBOURS9, no direct
 			//damage, no instant burn - the old `Int(2,5)`-minus-armor hit was invented.
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = monster.x + dx, ny = monster.y + dy;
-				if (this.level.inside(nx, ny) && this.level.passable(nx, ny)) this.fire.seed(nx, ny, 2);
-			}
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else if (kind === 'poisonDart' || kind === 'tenguDart') {
 			const damage = runDartTrapDamage(monster.armor, simulationRandom);
 			this.markHazardMob(monster);
@@ -2591,37 +2613,31 @@ export const environmentFireTrapsMethods = {
 				this.markHazardMob(monster);
 				//Aura, Doom, the shield pools, the hooks and the `trap` death bucket all
 				//ride the shared dispatch; only the source-class gate above stays put.
+				//Per-source trap resistance (R071): `Char.damage()` runs
+				//`damage *= resist(GrimTrap.class)` and `Property.BOSS` lists `GrimTrap.class`
+				//among its resistances (`Char.java` 1364, tag `v3.3.8`), so a boss stepper takes
+				//half of the `HT/2 + HP/2` mix (one `Math.round`; no class registers GrimTrap in
+				//`immunities`). No other trap kind has a resistance row for a mob this port
+				//spawns: Eye/DisintegrationTrap (`activateCityHallsTrap`) and
+				//BurningFist/GeyserTrap (`simulation/geyserTrap.ts`) are the only other
+				//trap-class `resistances.add` sites.
 				this.applyCharacterDamage(monster, damage, {
 					pierceArmor: true,
 					cause: 'trap',
-					//`Char.Property.BOSS` lists `GrimTrap` in its resistances (`Char.java` 1364): a boss takes half.
-					sourceClassResistHalf: monster.boss === true,
+					sourceClassResistHalf: BOSS_KINDS.has(monster.kind as AnyMonsterId),
 					onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
 				});
 				playGrimTrapVfx(this, monster.x, monster.y, monster);
 			}
 		} else if (kind === 'shockingTrap') {
-			for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
-				const nx = monster.x + dx, ny = monster.y + dy;
-				if (this.level.passable(nx, ny)) this.electricity.seed(nx, ny, 10);
-			}
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else if (kind === 'stormTrap') {
-			const mobStormDistances = this.pathfinder.distanceMap({ x: monster.x, y: monster.y });
-			for (let mobFloodY = 0; mobFloodY < this.level.height; mobFloodY++) {
-				for (let mobFloodX = 0; mobFloodX < this.level.width; mobFloodX++) {
-					const mobStormSteps = mobStormDistances[this.level.index(mobFloodX, mobFloodY)] ?? -1;
-					if (mobStormSteps >= 0 && mobStormSteps <= 2 && this.level.passable(mobFloodX, mobFloodY)) this.electricity.seed(mobFloodX, mobFloodY, 20);
-					if (mobStormSteps >= 0 && mobStormSteps <= 2) {
-						const floodMob = this.creatureAt(mobFloodX, mobFloodY);
-						if (floodMob) this.markHazardMob(floodMob);
-					}
-				}
-			}
+			this.seedTrapCellEffects(kind, monster.x, monster.y);
 		} else {
 			//Same stock-`Bomb.explode()` numbers as the hero branch above
 			//(`4+d..12+3d`, armor-subtracted per Java's own `dmg -= drRoll()`), no
 			//fire seeding.
-			const damage = trapHitDamage(...explosiveTrapBounds(this.depth), monster.armor, simulationRandom);
+			const damage = runTrapHitDamage(...explosiveTrapBounds(this.depth), monster.armor, simulationRandom);
 			//`ExplosiveTrap.activate()` marks every Mob in NEIGHBOURS9 before the
 			//stock Bomb hits any of them, including this stepper in the centre cell.
 			this.markHazardArea(monster.x, monster.y);
@@ -2658,7 +2674,7 @@ export const environmentFireTrapsMethods = {
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const target = this.creatureAt(x + dx, y + dy);
 			if (!target || target.isHero || target.hp <= 0) continue;
-			const damage = trapHitDamage(...explosiveTrapBounds(this.depth), target.armor, simulationRandom);
+			const damage = runTrapHitDamage(...explosiveTrapBounds(this.depth), target.armor, simulationRandom);
 			//Java rolls `dmg -= drRoll()` at the caller and then calls `ch.damage(dmg, this)`,
 			//so the armor cut stays here while the shared dispatch runs the rest of
 			//`Char.damage()` for this source-less blast: aura, Doom, defender curves,

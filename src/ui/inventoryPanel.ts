@@ -3,7 +3,8 @@ import { SPECIALTY_BOMB_IDS } from '../items/itemKinds';
 import { generatorItemOrder } from '../items/generator';
 import { InventoryWindow, type InventoryEntry } from './inventoryWindow';
 import type { InventoryDock } from './inventoryDock';
-import { MWL_CONSUMABLE_DESCRIPTION_KEYS, MWL_EQUIPMENT_DESCRIPTION_KEYS, MWL_ITEM_ACTION_RULES, MWL_ITEM_FRAMES, MWL_ITEM_SPECIFIC_FRAMES, MWL_MISSILE_DESCRIPTION_KEYS } from '../mwlContent';
+import { MWL_CONSUMABLE_DESCRIPTION_KEYS, MWL_EQUIPMENT_DESCRIPTION_KEYS, MWL_ITEM_ACTION_RULES, MWL_ITEM_FRAMES, MWL_ITEM_SPECIFIC_FRAMES, MWL_MISSILE_BY_CLASS, MWL_MISSILE_DESCRIPTION_KEYS } from '../mwlContent';
+import { missileFlightArt } from '../items/missiles';
 import { getArtifact, getAllArtifactIds } from '../items/artifacts';
 import { isClassArmorId } from '../items/catalog';
 import { fruitGlowColor } from '../items/blandfruit';
@@ -47,6 +48,8 @@ export interface InventoryPanelContext {
 	 * `dungeonScene.ts`'s `refreshInventoryPanel` for the resolution. */
 	readonly weaponDescription?: string;
 	readonly equippedRing: InventoryItem | null;
+	/** `Belongings.misc` holding a ring (R131): drawn in the fourth equipment slot, the one Java keeps between the artifact and the ring. */
+	readonly equippedRing2?: InventoryItem | null;
 	readonly gold: number;
 	/** `SPDSettings.interfaceSize()`: large mode gets the wide 10-column bag grid. */
 	readonly wide: boolean;
@@ -72,6 +75,10 @@ export function quickslotItemFrame(id: string, appearanceFrame?: (id: string) =>
 	if (id.startsWith('potion')) frame = appearanceFrame?.(id) ?? MWL_ITEM_FRAMES.potion ?? frame;
 	else if (id.startsWith('scroll')) frame = appearanceFrame?.(id) ?? MWL_ITEM_FRAMES.scroll ?? frame;
 	else if (id.startsWith('ring_')) frame = MWL_ITEM_FRAMES.ring ?? frame;
+	//A carried missile stack shows its own item art (the same frame it flies with): no authored per-id frame exists, so it rendered as the unknown-item "?" (R129 made a bag stack usable from a quickslot).
+	else if (frame === 0 && id.startsWith('missile_')) {
+		for (const definition of MWL_MISSILE_BY_CLASS.values()) if (definition.id === id) frame = missileFlightArt(definition.sourceClass)?.frame ?? frame;
+	}
 	return frame;
 }
 
@@ -119,16 +126,18 @@ export function refreshInventoryPanel(context: InventoryPanelContext): void {
 	if (armor) Object.assign(armor, strain(context.armorStrReq));
 	const ring = context.equippedRing ? entry({ ...context.equippedRing, quantity: 1, identified: true }) : null;
 	if (ring) ring.action = undefined;
+	const misc = context.equippedRing2 ? entry({ ...context.equippedRing2, quantity: 1, identified: true }) : null;
+	if (misc) misc.action = undefined;
 	//Only the WORN instance leaves the carried list (scene start keeps the worn cloth armor in
 	//the bag as well, so its bag copy must stay hidden while equipped). Filtering by id alone,
 	//as this did, hid EVERY `armorReward` row while one was worn - a second generated armor was
 	//unreachable in the UI (Java lists both; the worn piece simply is not in the backpack).
 	const carried = rows.filter(item => item !== artifact
 		&& !(item.id === context.armorId && item.instanceId === context.armorInstanceId));
-	if (context.dock) context.dock.setItems([weapon, armor, artifact, null, ring], carried, context.gold);
+	if (context.dock) context.dock.setItems([weapon, armor, artifact, misc, ring], carried, context.gold);
 	if (context.open) {
 		panel.setWide(context.wide);
-		panel.setItems([weapon, armor, artifact, null, ring], carried, context.gold);
+		panel.setItems([weapon, armor, artifact, misc, ring], carried, context.gold);
 	}
 	context.addToStage(panel);
 	context.positionInterface();

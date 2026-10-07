@@ -46,7 +46,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "npc",
-								"set": "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper"
+								"set": "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper,vaultSentry,vaultLaser"
 							},
 							"children": [],
 							"location": {
@@ -116,7 +116,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "immovable",
-								"set": "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper"
+								"set": "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper,vaultSentry,vaultLaser"
 							},
 							"children": [],
 							"location": {
@@ -5633,6 +5633,21 @@ export const gameData = {
 				{
 					"tag": "object",
 					"attributes": {
+						"id": "asset-city-quest",
+						"name": "city-quest",
+						"image": "assets/city_quest.png"
+					},
+					"children": [],
+					"location": {
+						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
+						"line": 56,
+						"column": 9
+					},
+					"gettext": []
+				},
+				{
+					"tag": "object",
+					"attributes": {
 						"id": "asset-halls-special",
 						"name": "halls-special",
 						"image": "assets/halls_special.png"
@@ -5640,7 +5655,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 55,
+						"line": 62,
 						"column": 9
 					},
 					"gettext": []
@@ -5655,7 +5670,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 63,
+						"line": 70,
 						"column": 9
 					},
 					"gettext": []
@@ -5670,7 +5685,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 72,
+						"line": 79,
 						"column": 9
 					},
 					"gettext": []
@@ -5685,7 +5700,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 82,
+						"line": 89,
 						"column": 9
 					},
 					"gettext": []
@@ -5700,7 +5715,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 88,
+						"line": 95,
 						"column": 9
 					},
 					"gettext": []
@@ -5715,7 +5730,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 93,
+						"line": 100,
 						"column": 9
 					},
 					"gettext": []
@@ -5730,7 +5745,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 94,
+						"line": 101,
 						"column": 9
 					},
 					"gettext": []
@@ -5745,7 +5760,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 95,
+						"line": 102,
 						"column": 9
 					},
 					"gettext": []
@@ -5760,7 +5775,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 96,
+						"line": 103,
 						"column": 9
 					},
 					"gettext": []
@@ -5775,7 +5790,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 97,
+						"line": 104,
 						"column": 9
 					},
 					"gettext": []
@@ -5790,7 +5805,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 98,
+						"line": 105,
 						"column": 9
 					},
 					"gettext": []
@@ -5805,7 +5820,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 99,
+						"line": 106,
 						"column": 9
 					},
 					"gettext": []
@@ -5820,7 +5835,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 100,
+						"line": 107,
 						"column": 9
 					},
 					"gettext": []
@@ -5835,7 +5850,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 101,
+						"line": 108,
 						"column": 9
 					},
 					"gettext": []
@@ -5850,7 +5865,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 102,
+						"line": 109,
 						"column": 9
 					},
 					"gettext": []
@@ -5865,7 +5880,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 103,
+						"line": 110,
 						"column": 9
 					},
 					"gettext": []
@@ -5880,7 +5895,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 104,
+						"line": 111,
 						"column": 9
 					},
 					"gettext": []
@@ -5895,7 +5910,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 105,
+						"line": 112,
 						"column": 9
 					},
 					"gettext": []
@@ -5910,7 +5925,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 106,
+						"line": 113,
 						"column": 9
 					},
 					"gettext": []
@@ -5925,7 +5940,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 107,
+						"line": 114,
 						"column": 9
 					},
 					"gettext": []
@@ -5940,7 +5955,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 108,
+						"line": 115,
 						"column": 9
 					},
 					"gettext": []
@@ -5955,7 +5970,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 109,
+						"line": 116,
 						"column": 9
 					},
 					"gettext": []
@@ -5970,7 +5985,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 110,
+						"line": 117,
 						"column": 9
 					},
 					"gettext": []
@@ -5985,7 +6000,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 111,
+						"line": 118,
 						"column": 9
 					},
 					"gettext": []
@@ -6000,7 +6015,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 112,
+						"line": 119,
 						"column": 9
 					},
 					"gettext": []
@@ -6015,7 +6030,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 113,
+						"line": 120,
 						"column": 9
 					},
 					"gettext": []
@@ -6030,7 +6045,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 114,
+						"line": 121,
 						"column": 9
 					},
 					"gettext": []
@@ -6045,7 +6060,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 115,
+						"line": 122,
 						"column": 9
 					},
 					"gettext": []
@@ -6060,7 +6075,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 116,
+						"line": 123,
 						"column": 9
 					},
 					"gettext": []
@@ -6075,7 +6090,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 117,
+						"line": 124,
 						"column": 9
 					},
 					"gettext": []
@@ -6090,7 +6105,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 118,
+						"line": 125,
 						"column": 9
 					},
 					"gettext": []
@@ -6105,7 +6120,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 119,
+						"line": 126,
 						"column": 9
 					},
 					"gettext": []
@@ -6120,7 +6135,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 120,
+						"line": 127,
 						"column": 9
 					},
 					"gettext": []
@@ -6135,7 +6150,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 121,
+						"line": 128,
 						"column": 9
 					},
 					"gettext": []
@@ -6150,7 +6165,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 122,
+						"line": 129,
 						"column": 9
 					},
 					"gettext": []
@@ -6165,7 +6180,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 123,
+						"line": 130,
 						"column": 9
 					},
 					"gettext": []
@@ -6180,7 +6195,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 124,
+						"line": 131,
 						"column": 9
 					},
 					"gettext": []
@@ -6195,7 +6210,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 125,
+						"line": 132,
 						"column": 9
 					},
 					"gettext": []
@@ -6210,7 +6225,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 126,
+						"line": 133,
 						"column": 9
 					},
 					"gettext": []
@@ -6225,7 +6240,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 127,
+						"line": 134,
 						"column": 9
 					},
 					"gettext": []
@@ -6240,7 +6255,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 128,
+						"line": 135,
 						"column": 9
 					},
 					"gettext": []
@@ -6255,7 +6270,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 129,
+						"line": 136,
 						"column": 9
 					},
 					"gettext": []
@@ -6270,7 +6285,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 130,
+						"line": 137,
 						"column": 9
 					},
 					"gettext": []
@@ -6285,7 +6300,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 131,
+						"line": 138,
 						"column": 9
 					},
 					"gettext": []
@@ -6300,7 +6315,7 @@ export const gameData = {
 					"children": [],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 132,
+						"line": 139,
 						"column": 9
 					},
 					"gettext": []
@@ -6321,7 +6336,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 139,
+								"line": 146,
 								"column": 13
 							},
 							"gettext": []
@@ -6335,7 +6350,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 143,
+								"line": 150,
 								"column": 13
 							},
 							"gettext": []
@@ -6343,7 +6358,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 134,
+						"line": 141,
 						"column": 9
 					},
 					"gettext": []
@@ -6364,7 +6379,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 151,
+								"line": 158,
 								"column": 13
 							},
 							"gettext": []
@@ -6378,7 +6393,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 152,
+								"line": 159,
 								"column": 13
 							},
 							"gettext": []
@@ -6392,7 +6407,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 153,
+								"line": 160,
 								"column": 13
 							},
 							"gettext": []
@@ -6406,7 +6421,35 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 154,
+								"line": 161,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "vaultSentry",
+								"sprite": "wards"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
+								"line": 162,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "vaultLaser",
+								"sprite": "wards"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
+								"line": 163,
 								"column": 13
 							},
 							"gettext": []
@@ -6420,7 +6463,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 155,
+								"line": 164,
 								"column": 13
 							},
 							"gettext": []
@@ -6434,7 +6477,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 156,
+								"line": 165,
 								"column": 13
 							},
 							"gettext": []
@@ -6448,7 +6491,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 157,
+								"line": 166,
 								"column": 13
 							},
 							"gettext": []
@@ -6462,7 +6505,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 158,
+								"line": 167,
 								"column": 13
 							},
 							"gettext": []
@@ -6476,7 +6519,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 159,
+								"line": 168,
 								"column": 13
 							},
 							"gettext": []
@@ -6490,7 +6533,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 160,
+								"line": 169,
 								"column": 13
 							},
 							"gettext": []
@@ -6504,7 +6547,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 161,
+								"line": 170,
 								"column": 13
 							},
 							"gettext": []
@@ -6518,7 +6561,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 162,
+								"line": 171,
 								"column": 13
 							},
 							"gettext": []
@@ -6532,7 +6575,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 163,
+								"line": 172,
 								"column": 13
 							},
 							"gettext": []
@@ -6546,7 +6589,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 164,
+								"line": 173,
 								"column": 13
 							},
 							"gettext": []
@@ -6560,7 +6603,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 165,
+								"line": 174,
 								"column": 13
 							},
 							"gettext": []
@@ -6574,7 +6617,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 166,
+								"line": 175,
 								"column": 13
 							},
 							"gettext": []
@@ -6588,7 +6631,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 167,
+								"line": 176,
 								"column": 13
 							},
 							"gettext": []
@@ -6602,7 +6645,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 168,
+								"line": 177,
 								"column": 13
 							},
 							"gettext": []
@@ -6616,7 +6659,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 169,
+								"line": 178,
 								"column": 13
 							},
 							"gettext": []
@@ -6630,7 +6673,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 170,
+								"line": 179,
 								"column": 13
 							},
 							"gettext": []
@@ -6644,7 +6687,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 171,
+								"line": 180,
 								"column": 13
 							},
 							"gettext": []
@@ -6658,7 +6701,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 172,
+								"line": 181,
 								"column": 13
 							},
 							"gettext": []
@@ -6672,7 +6715,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 173,
+								"line": 182,
 								"column": 13
 							},
 							"gettext": []
@@ -6686,7 +6729,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 174,
+								"line": 183,
 								"column": 13
 							},
 							"gettext": []
@@ -6700,7 +6743,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 175,
+								"line": 184,
 								"column": 13
 							},
 							"gettext": []
@@ -6714,7 +6757,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 176,
+								"line": 185,
 								"column": 13
 							},
 							"gettext": []
@@ -6728,7 +6771,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 177,
+								"line": 186,
 								"column": 13
 							},
 							"gettext": []
@@ -6736,7 +6779,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 147,
+						"line": 154,
 						"column": 9
 					},
 					"gettext": []
@@ -6759,7 +6802,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 185,
+								"line": 194,
 								"column": 13
 							},
 							"gettext": []
@@ -6775,7 +6818,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 186,
+								"line": 195,
 								"column": 13
 							},
 							"gettext": []
@@ -6791,7 +6834,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 187,
+								"line": 196,
 								"column": 13
 							},
 							"gettext": []
@@ -6807,7 +6850,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 188,
+								"line": 197,
 								"column": 13
 							},
 							"gettext": []
@@ -6823,7 +6866,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 189,
+								"line": 198,
 								"column": 13
 							},
 							"gettext": []
@@ -6839,7 +6882,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 190,
+								"line": 199,
 								"column": 13
 							},
 							"gettext": []
@@ -6855,7 +6898,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 191,
+								"line": 200,
 								"column": 13
 							},
 							"gettext": []
@@ -6871,7 +6914,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 192,
+								"line": 201,
 								"column": 13
 							},
 							"gettext": []
@@ -6887,7 +6930,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 193,
+								"line": 202,
 								"column": 13
 							},
 							"gettext": []
@@ -6903,7 +6946,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 194,
+								"line": 203,
 								"column": 13
 							},
 							"gettext": []
@@ -6919,7 +6962,55 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 195,
+								"line": 204,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "vaultSentry",
+								"frame_width": "12",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
+								"line": 205,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "vaultLaser",
+								"frame_width": "12",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
+								"line": 206,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"monster": "vaultRat",
+								"frame_width": "16",
+								"frame_height": "15",
+								"idle": "0"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
+								"line": 207,
 								"column": 13
 							},
 							"gettext": []
@@ -6935,7 +7026,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 196,
+								"line": 208,
 								"column": 13
 							},
 							"gettext": []
@@ -6951,7 +7042,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 197,
+								"line": 209,
 								"column": 13
 							},
 							"gettext": []
@@ -6967,7 +7058,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 198,
+								"line": 210,
 								"column": 13
 							},
 							"gettext": []
@@ -6983,7 +7074,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 199,
+								"line": 211,
 								"column": 13
 							},
 							"gettext": []
@@ -6999,7 +7090,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 200,
+								"line": 212,
 								"column": 13
 							},
 							"gettext": []
@@ -7015,7 +7106,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 201,
+								"line": 213,
 								"column": 13
 							},
 							"gettext": []
@@ -7031,7 +7122,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 202,
+								"line": 214,
 								"column": 13
 							},
 							"gettext": []
@@ -7047,7 +7138,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 203,
+								"line": 215,
 								"column": 13
 							},
 							"gettext": []
@@ -7063,7 +7154,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 204,
+								"line": 216,
 								"column": 13
 							},
 							"gettext": []
@@ -7079,7 +7170,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 205,
+								"line": 217,
 								"column": 13
 							},
 							"gettext": []
@@ -7095,7 +7186,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 206,
+								"line": 218,
 								"column": 13
 							},
 							"gettext": []
@@ -7111,7 +7202,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 208,
+								"line": 220,
 								"column": 13
 							},
 							"gettext": []
@@ -7127,7 +7218,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 209,
+								"line": 221,
 								"column": 13
 							},
 							"gettext": []
@@ -7143,7 +7234,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 211,
+								"line": 223,
 								"column": 13
 							},
 							"gettext": []
@@ -7159,7 +7250,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 212,
+								"line": 224,
 								"column": 13
 							},
 							"gettext": []
@@ -7175,7 +7266,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 213,
+								"line": 225,
 								"column": 13
 							},
 							"gettext": []
@@ -7191,7 +7282,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 214,
+								"line": 226,
 								"column": 13
 							},
 							"gettext": []
@@ -7207,7 +7298,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 215,
+								"line": 227,
 								"column": 13
 							},
 							"gettext": []
@@ -7223,7 +7314,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 216,
+								"line": 228,
 								"column": 13
 							},
 							"gettext": []
@@ -7239,7 +7330,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 217,
+								"line": 229,
 								"column": 13
 							},
 							"gettext": []
@@ -7255,7 +7346,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 218,
+								"line": 230,
 								"column": 13
 							},
 							"gettext": []
@@ -7271,7 +7362,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 219,
+								"line": 231,
 								"column": 13
 							},
 							"gettext": []
@@ -7287,7 +7378,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 220,
+								"line": 232,
 								"column": 13
 							},
 							"gettext": []
@@ -7303,7 +7394,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 221,
+								"line": 233,
 								"column": 13
 							},
 							"gettext": []
@@ -7319,7 +7410,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 222,
+								"line": 234,
 								"column": 13
 							},
 							"gettext": []
@@ -7335,7 +7426,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 223,
+								"line": 235,
 								"column": 13
 							},
 							"gettext": []
@@ -7351,7 +7442,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 224,
+								"line": 236,
 								"column": 13
 							},
 							"gettext": []
@@ -7367,7 +7458,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 225,
+								"line": 237,
 								"column": 13
 							},
 							"gettext": []
@@ -7383,7 +7474,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 226,
+								"line": 238,
 								"column": 13
 							},
 							"gettext": []
@@ -7399,7 +7490,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 227,
+								"line": 239,
 								"column": 13
 							},
 							"gettext": []
@@ -7415,7 +7506,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 228,
+								"line": 240,
 								"column": 13
 							},
 							"gettext": []
@@ -7431,7 +7522,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 229,
+								"line": 241,
 								"column": 13
 							},
 							"gettext": []
@@ -7447,7 +7538,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 230,
+								"line": 242,
 								"column": 13
 							},
 							"gettext": []
@@ -7463,7 +7554,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 231,
+								"line": 243,
 								"column": 13
 							},
 							"gettext": []
@@ -7479,7 +7570,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 232,
+								"line": 244,
 								"column": 13
 							},
 							"gettext": []
@@ -7495,7 +7586,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 233,
+								"line": 245,
 								"column": 13
 							},
 							"gettext": []
@@ -7511,7 +7602,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 234,
+								"line": 246,
 								"column": 13
 							},
 							"gettext": []
@@ -7527,7 +7618,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 235,
+								"line": 247,
 								"column": 13
 							},
 							"gettext": []
@@ -7543,7 +7634,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 236,
+								"line": 248,
 								"column": 13
 							},
 							"gettext": []
@@ -7559,7 +7650,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 237,
+								"line": 249,
 								"column": 13
 							},
 							"gettext": []
@@ -7575,7 +7666,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 238,
+								"line": 250,
 								"column": 13
 							},
 							"gettext": []
@@ -7591,7 +7682,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 239,
+								"line": 251,
 								"column": 13
 							},
 							"gettext": []
@@ -7607,7 +7698,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 240,
+								"line": 252,
 								"column": 13
 							},
 							"gettext": []
@@ -7623,7 +7714,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 241,
+								"line": 253,
 								"column": 13
 							},
 							"gettext": []
@@ -7639,7 +7730,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 242,
+								"line": 254,
 								"column": 13
 							},
 							"gettext": []
@@ -7655,7 +7746,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 243,
+								"line": 255,
 								"column": 13
 							},
 							"gettext": []
@@ -7671,7 +7762,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 244,
+								"line": 256,
 								"column": 13
 							},
 							"gettext": []
@@ -7687,7 +7778,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 246,
+								"line": 258,
 								"column": 13
 							},
 							"gettext": []
@@ -7703,7 +7794,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 247,
+								"line": 259,
 								"column": 13
 							},
 							"gettext": []
@@ -7719,7 +7810,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 248,
+								"line": 260,
 								"column": 13
 							},
 							"gettext": []
@@ -7735,7 +7826,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 249,
+								"line": 261,
 								"column": 13
 							},
 							"gettext": []
@@ -7751,7 +7842,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 251,
+								"line": 263,
 								"column": 13
 							},
 							"gettext": []
@@ -7767,7 +7858,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 252,
+								"line": 264,
 								"column": 13
 							},
 							"gettext": []
@@ -7783,7 +7874,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 254,
+								"line": 266,
 								"column": 13
 							},
 							"gettext": []
@@ -7799,7 +7890,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 255,
+								"line": 267,
 								"column": 13
 							},
 							"gettext": []
@@ -7815,7 +7906,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 256,
+								"line": 268,
 								"column": 13
 							},
 							"gettext": []
@@ -7831,7 +7922,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 257,
+								"line": 269,
 								"column": 13
 							},
 							"gettext": []
@@ -7847,7 +7938,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 258,
+								"line": 270,
 								"column": 13
 							},
 							"gettext": []
@@ -7863,7 +7954,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 259,
+								"line": 271,
 								"column": 13
 							},
 							"gettext": []
@@ -7879,7 +7970,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 260,
+								"line": 272,
 								"column": 13
 							},
 							"gettext": []
@@ -7895,7 +7986,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 261,
+								"line": 273,
 								"column": 13
 							},
 							"gettext": []
@@ -7911,7 +8002,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 262,
+								"line": 274,
 								"column": 13
 							},
 							"gettext": []
@@ -7927,7 +8018,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 265,
+								"line": 277,
 								"column": 13
 							},
 							"gettext": []
@@ -7943,7 +8034,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 266,
+								"line": 278,
 								"column": 13
 							},
 							"gettext": []
@@ -7959,7 +8050,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 267,
+								"line": 279,
 								"column": 13
 							},
 							"gettext": []
@@ -7975,7 +8066,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 270,
+								"line": 282,
 								"column": 13
 							},
 							"gettext": []
@@ -7991,7 +8082,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 271,
+								"line": 283,
 								"column": 13
 							},
 							"gettext": []
@@ -8007,7 +8098,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-								"line": 272,
+								"line": 284,
 								"column": 13
 							},
 							"gettext": []
@@ -8015,7 +8106,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\asset-references.mwl",
-						"line": 181,
+						"line": 190,
 						"column": 9
 					},
 					"gettext": []
@@ -9020,7 +9111,7 @@ export const gameData = {
 							"tag": "row",
 							"attributes": {
 								"buff": "paralysis",
-								"duration": "3"
+								"duration": "10"
 							},
 							"children": [],
 							"location": {
@@ -9034,12 +9125,12 @@ export const gameData = {
 							"tag": "row",
 							"attributes": {
 								"buff": "roots",
-								"duration": "3"
+								"duration": "5"
 							},
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 166,
+								"line": 167,
 								"column": 13
 							},
 							"gettext": []
@@ -9053,7 +9144,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 171,
+								"line": 173,
 								"column": 13
 							},
 							"gettext": []
@@ -9067,7 +9158,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 176,
+								"line": 178,
 								"column": 13
 							},
 							"gettext": []
@@ -9081,7 +9172,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 181,
+								"line": 183,
 								"column": 13
 							},
 							"gettext": []
@@ -9095,7 +9186,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 186,
+								"line": 188,
 								"column": 13
 							},
 							"gettext": []
@@ -9109,7 +9200,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 191,
+								"line": 193,
 								"column": 13
 							},
 							"gettext": []
@@ -9123,7 +9214,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 196,
+								"line": 198,
 								"column": 13
 							},
 							"gettext": []
@@ -9137,7 +9228,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 202,
+								"line": 204,
 								"column": 13
 							},
 							"gettext": []
@@ -9151,7 +9242,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 209,
+								"line": 211,
 								"column": 13
 							},
 							"gettext": []
@@ -9165,7 +9256,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 214,
+								"line": 216,
 								"column": 13
 							},
 							"gettext": []
@@ -9179,7 +9270,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 224,
+								"line": 226,
 								"column": 13
 							},
 							"gettext": []
@@ -9193,7 +9284,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 229,
+								"line": 231,
 								"column": 13
 							},
 							"gettext": []
@@ -9207,7 +9298,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 237,
+								"line": 239,
 								"column": 13
 							},
 							"gettext": []
@@ -9221,7 +9312,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 244,
+								"line": 246,
 								"column": 13
 							},
 							"gettext": []
@@ -9235,7 +9326,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 249,
+								"line": 251,
 								"column": 13
 							},
 							"gettext": []
@@ -9249,7 +9340,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 254,
+								"line": 256,
 								"column": 13
 							},
 							"gettext": []
@@ -9263,7 +9354,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 260,
+								"line": 262,
 								"column": 13
 							},
 							"gettext": []
@@ -9277,7 +9368,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 265,
+								"line": 267,
 								"column": 13
 							},
 							"gettext": []
@@ -9291,7 +9382,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 270,
+								"line": 272,
 								"column": 13
 							},
 							"gettext": []
@@ -9305,7 +9396,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 275,
+								"line": 277,
 								"column": 13
 							},
 							"gettext": []
@@ -9319,7 +9410,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 280,
+								"line": 282,
 								"column": 13
 							},
 							"gettext": []
@@ -9333,7 +9424,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 286,
+								"line": 288,
 								"column": 13
 							},
 							"gettext": []
@@ -9347,7 +9438,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 292,
+								"line": 294,
 								"column": 13
 							},
 							"gettext": []
@@ -9361,7 +9452,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 298,
+								"line": 300,
 								"column": 13
 							},
 							"gettext": []
@@ -9375,7 +9466,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 304,
+								"line": 306,
 								"column": 13
 							},
 							"gettext": []
@@ -9389,7 +9480,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 310,
+								"line": 312,
 								"column": 13
 							},
 							"gettext": []
@@ -9403,7 +9494,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 315,
+								"line": 317,
 								"column": 13
 							},
 							"gettext": []
@@ -9417,7 +9508,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 320,
+								"line": 322,
 								"column": 13
 							},
 							"gettext": []
@@ -9431,7 +9522,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 325,
+								"line": 327,
 								"column": 13
 							},
 							"gettext": []
@@ -9445,7 +9536,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 334,
+								"line": 336,
 								"column": 13
 							},
 							"gettext": []
@@ -9459,7 +9550,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 339,
+								"line": 341,
 								"column": 13
 							},
 							"gettext": []
@@ -9473,7 +9564,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 344,
+								"line": 346,
 								"column": 13
 							},
 							"gettext": []
@@ -9487,7 +9578,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 349,
+								"line": 351,
 								"column": 13
 							},
 							"gettext": []
@@ -9501,7 +9592,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 354,
+								"line": 356,
 								"column": 13
 							},
 							"gettext": []
@@ -9515,7 +9606,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 368,
+								"line": 370,
 								"column": 13
 							},
 							"gettext": []
@@ -9529,7 +9620,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 378,
+								"line": 380,
 								"column": 13
 							},
 							"gettext": []
@@ -9543,7 +9634,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 387,
+								"line": 389,
 								"column": 13
 							},
 							"gettext": []
@@ -9557,7 +9648,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 396,
+								"line": 398,
 								"column": 13
 							},
 							"gettext": []
@@ -9571,7 +9662,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 404,
+								"line": 406,
 								"column": 13
 							},
 							"gettext": []
@@ -9585,7 +9676,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 411,
+								"line": 413,
 								"column": 13
 							},
 							"gettext": []
@@ -9599,7 +9690,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 420,
+								"line": 422,
 								"column": 13
 							},
 							"gettext": []
@@ -9613,7 +9704,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 432,
+								"line": 434,
 								"column": 13
 							},
 							"gettext": []
@@ -9627,7 +9718,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 440,
+								"line": 442,
 								"column": 13
 							},
 							"gettext": []
@@ -9641,7 +9732,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 445,
+								"line": 447,
 								"column": 13
 							},
 							"gettext": []
@@ -9655,7 +9746,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 453,
+								"line": 455,
 								"column": 13
 							},
 							"gettext": []
@@ -9669,7 +9760,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 462,
+								"line": 464,
 								"column": 13
 							},
 							"gettext": []
@@ -9683,7 +9774,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 469,
+								"line": 471,
 								"column": 13
 							},
 							"gettext": []
@@ -9697,7 +9788,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 478,
+								"line": 480,
 								"column": 13
 							},
 							"gettext": []
@@ -9711,7 +9802,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 487,
+								"line": 489,
 								"column": 13
 							},
 							"gettext": []
@@ -9725,7 +9816,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 495,
+								"line": 497,
 								"column": 13
 							},
 							"gettext": []
@@ -9739,7 +9830,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 504,
+								"line": 506,
 								"column": 13
 							},
 							"gettext": []
@@ -9753,7 +9844,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 512,
+								"line": 514,
 								"column": 13
 							},
 							"gettext": []
@@ -9767,7 +9858,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 521,
+								"line": 523,
 								"column": 13
 							},
 							"gettext": []
@@ -9781,7 +9872,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 529,
+								"line": 531,
 								"column": 13
 							},
 							"gettext": []
@@ -9795,7 +9886,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 537,
+								"line": 539,
 								"column": 13
 							},
 							"gettext": []
@@ -9809,7 +9900,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 544,
+								"line": 546,
 								"column": 13
 							},
 							"gettext": []
@@ -9823,7 +9914,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 553,
+								"line": 555,
 								"column": 13
 							},
 							"gettext": []
@@ -9837,7 +9928,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 561,
+								"line": 563,
 								"column": 13
 							},
 							"gettext": []
@@ -9851,7 +9942,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 568,
+								"line": 570,
 								"column": 13
 							},
 							"gettext": []
@@ -9865,7 +9956,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 579,
+								"line": 581,
 								"column": 13
 							},
 							"gettext": []
@@ -9879,7 +9970,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 586,
+								"line": 588,
 								"column": 13
 							},
 							"gettext": []
@@ -9893,7 +9984,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 592,
+								"line": 594,
 								"column": 13
 							},
 							"gettext": []
@@ -9907,7 +9998,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 598,
+								"line": 600,
 								"column": 13
 							},
 							"gettext": []
@@ -9921,7 +10012,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 604,
+								"line": 606,
 								"column": 13
 							},
 							"gettext": []
@@ -9935,7 +10026,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 612,
+								"line": 614,
 								"column": 13
 							},
 							"gettext": []
@@ -9949,7 +10040,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 621,
+								"line": 623,
 								"column": 13
 							},
 							"gettext": []
@@ -9963,7 +10054,21 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 627,
+								"line": 629,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"buff": "stasisBuff",
+								"duration": "60"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
+								"line": 637,
 								"column": 13
 							},
 							"gettext": []
@@ -9977,7 +10082,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\buff-rules.mwl",
-								"line": 636,
+								"line": 646,
 								"column": 13
 							},
 							"gettext": []
@@ -28162,13 +28267,27 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"item": "escapeCrystal",
+								"nameKey": "items.quest.escapecrystal.name"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 49,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"item": "stone",
 								"nameKey": "items.weapon.missiles.throwingstone.name"
 							},
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 49,
+								"line": 50,
 								"column": 13
 							},
 							"gettext": []
@@ -28182,7 +28301,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 50,
+								"line": 51,
 								"column": 13
 							},
 							"gettext": []
@@ -28196,7 +28315,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 51,
+								"line": 52,
 								"column": 13
 							},
 							"gettext": []
@@ -28210,7 +28329,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 52,
+								"line": 53,
 								"column": 13
 							},
 							"gettext": []
@@ -28224,7 +28343,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 53,
+								"line": 54,
 								"column": 13
 							},
 							"gettext": []
@@ -28238,7 +28357,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 54,
+								"line": 55,
 								"column": 13
 							},
 							"gettext": []
@@ -28252,7 +28371,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 55,
+								"line": 56,
 								"column": 13
 							},
 							"gettext": []
@@ -28266,7 +28385,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 56,
+								"line": 57,
 								"column": 13
 							},
 							"gettext": []
@@ -28280,7 +28399,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 57,
+								"line": 58,
 								"column": 13
 							},
 							"gettext": []
@@ -28294,7 +28413,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 58,
+								"line": 59,
 								"column": 13
 							},
 							"gettext": []
@@ -28308,7 +28427,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 59,
+								"line": 60,
 								"column": 13
 							},
 							"gettext": []
@@ -28322,7 +28441,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 60,
+								"line": 61,
 								"column": 13
 							},
 							"gettext": []
@@ -28336,7 +28455,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 61,
+								"line": 62,
 								"column": 13
 							},
 							"gettext": []
@@ -28350,7 +28469,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 62,
+								"line": 63,
 								"column": 13
 							},
 							"gettext": []
@@ -28364,7 +28483,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 63,
+								"line": 64,
 								"column": 13
 							},
 							"gettext": []
@@ -28378,7 +28497,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 67,
+								"line": 68,
 								"column": 13
 							},
 							"gettext": []
@@ -28392,7 +28511,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 68,
+								"line": 69,
 								"column": 13
 							},
 							"gettext": []
@@ -28406,7 +28525,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 69,
+								"line": 70,
 								"column": 13
 							},
 							"gettext": []
@@ -28420,7 +28539,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 70,
+								"line": 71,
 								"column": 13
 							},
 							"gettext": []
@@ -28434,7 +28553,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 71,
+								"line": 72,
 								"column": 13
 							},
 							"gettext": []
@@ -28448,7 +28567,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 72,
+								"line": 73,
 								"column": 13
 							},
 							"gettext": []
@@ -28477,7 +28596,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 81,
+								"line": 82,
 								"column": 13
 							},
 							"gettext": []
@@ -28491,7 +28610,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 82,
+								"line": 83,
 								"column": 13
 							},
 							"gettext": []
@@ -28505,7 +28624,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 83,
+								"line": 84,
 								"column": 13
 							},
 							"gettext": []
@@ -28519,7 +28638,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 84,
+								"line": 85,
 								"column": 13
 							},
 							"gettext": []
@@ -28533,7 +28652,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 85,
+								"line": 86,
 								"column": 13
 							},
 							"gettext": []
@@ -28547,7 +28666,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 86,
+								"line": 87,
 								"column": 13
 							},
 							"gettext": []
@@ -28561,7 +28680,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 87,
+								"line": 88,
 								"column": 13
 							},
 							"gettext": []
@@ -28575,7 +28694,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 88,
+								"line": 89,
 								"column": 13
 							},
 							"gettext": []
@@ -28589,7 +28708,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 89,
+								"line": 90,
 								"column": 13
 							},
 							"gettext": []
@@ -28603,7 +28722,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 90,
+								"line": 91,
 								"column": 13
 							},
 							"gettext": []
@@ -28617,7 +28736,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 91,
+								"line": 92,
 								"column": 13
 							},
 							"gettext": []
@@ -28631,7 +28750,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 92,
+								"line": 93,
 								"column": 13
 							},
 							"gettext": []
@@ -28645,7 +28764,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 93,
+								"line": 94,
 								"column": 13
 							},
 							"gettext": []
@@ -28659,7 +28778,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 94,
+								"line": 95,
 								"column": 13
 							},
 							"gettext": []
@@ -28673,7 +28792,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 95,
+								"line": 96,
 								"column": 13
 							},
 							"gettext": []
@@ -28687,7 +28806,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 96,
+								"line": 97,
 								"column": 13
 							},
 							"gettext": []
@@ -28701,7 +28820,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 97,
+								"line": 98,
 								"column": 13
 							},
 							"gettext": []
@@ -28715,7 +28834,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 98,
+								"line": 99,
 								"column": 13
 							},
 							"gettext": []
@@ -28729,7 +28848,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 101,
+								"line": 102,
 								"column": 13
 							},
 							"gettext": []
@@ -28743,7 +28862,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 102,
+								"line": 103,
 								"column": 13
 							},
 							"gettext": []
@@ -28757,7 +28876,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 103,
+								"line": 104,
 								"column": 13
 							},
 							"gettext": []
@@ -28771,7 +28890,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 104,
+								"line": 105,
 								"column": 13
 							},
 							"gettext": []
@@ -28785,7 +28904,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 105,
+								"line": 106,
 								"column": 13
 							},
 							"gettext": []
@@ -28799,7 +28918,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 106,
+								"line": 107,
 								"column": 13
 							},
 							"gettext": []
@@ -28813,7 +28932,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 107,
+								"line": 108,
 								"column": 13
 							},
 							"gettext": []
@@ -28827,7 +28946,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 108,
+								"line": 109,
 								"column": 13
 							},
 							"gettext": []
@@ -28841,7 +28960,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 109,
+								"line": 110,
 								"column": 13
 							},
 							"gettext": []
@@ -28855,7 +28974,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 110,
+								"line": 111,
 								"column": 13
 							},
 							"gettext": []
@@ -28869,7 +28988,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 111,
+								"line": 112,
 								"column": 13
 							},
 							"gettext": []
@@ -28883,7 +29002,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 112,
+								"line": 113,
 								"column": 13
 							},
 							"gettext": []
@@ -28897,7 +29016,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 113,
+								"line": 114,
 								"column": 13
 							},
 							"gettext": []
@@ -28911,7 +29030,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 114,
+								"line": 115,
 								"column": 13
 							},
 							"gettext": []
@@ -28925,7 +29044,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 115,
+								"line": 116,
 								"column": 13
 							},
 							"gettext": []
@@ -28939,7 +29058,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 116,
+								"line": 117,
 								"column": 13
 							},
 							"gettext": []
@@ -28953,7 +29072,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 117,
+								"line": 118,
 								"column": 13
 							},
 							"gettext": []
@@ -28967,7 +29086,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 118,
+								"line": 119,
 								"column": 13
 							},
 							"gettext": []
@@ -28981,7 +29100,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 119,
+								"line": 120,
 								"column": 13
 							},
 							"gettext": []
@@ -28995,7 +29114,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 122,
+								"line": 123,
 								"column": 13
 							},
 							"gettext": []
@@ -29009,7 +29128,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 123,
+								"line": 124,
 								"column": 13
 							},
 							"gettext": []
@@ -29023,7 +29142,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 124,
+								"line": 125,
 								"column": 13
 							},
 							"gettext": []
@@ -29037,7 +29156,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 125,
+								"line": 126,
 								"column": 13
 							},
 							"gettext": []
@@ -29051,7 +29170,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 126,
+								"line": 127,
 								"column": 13
 							},
 							"gettext": []
@@ -29065,7 +29184,21 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 127,
+								"line": 128,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"sourceClass": "EscapeCrystal",
+								"groundKind": "escapeCrystal"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 129,
 								"column": 13
 							},
 							"gettext": []
@@ -29073,7 +29206,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 76,
+						"line": 77,
 						"column": 9
 					},
 					"gettext": []
@@ -29094,7 +29227,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 135,
+								"line": 137,
 								"column": 13
 							},
 							"gettext": []
@@ -29108,7 +29241,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 136,
+								"line": 138,
 								"column": 13
 							},
 							"gettext": []
@@ -29122,7 +29255,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 137,
+								"line": 139,
 								"column": 13
 							},
 							"gettext": []
@@ -29136,7 +29269,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 138,
+								"line": 140,
 								"column": 13
 							},
 							"gettext": []
@@ -29150,7 +29283,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 139,
+								"line": 141,
 								"column": 13
 							},
 							"gettext": []
@@ -29164,7 +29297,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 140,
+								"line": 142,
 								"column": 13
 							},
 							"gettext": []
@@ -29178,7 +29311,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 141,
+								"line": 143,
 								"column": 13
 							},
 							"gettext": []
@@ -29192,7 +29325,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 142,
+								"line": 144,
 								"column": 13
 							},
 							"gettext": []
@@ -29206,7 +29339,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 147,
+								"line": 149,
 								"column": 13
 							},
 							"gettext": []
@@ -29220,7 +29353,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 148,
+								"line": 150,
 								"column": 13
 							},
 							"gettext": []
@@ -29234,7 +29367,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 149,
+								"line": 151,
 								"column": 13
 							},
 							"gettext": []
@@ -29248,7 +29381,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 150,
+								"line": 152,
 								"column": 13
 							},
 							"gettext": []
@@ -29262,7 +29395,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 151,
+								"line": 153,
 								"column": 13
 							},
 							"gettext": []
@@ -29276,7 +29409,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 152,
+								"line": 154,
 								"column": 13
 							},
 							"gettext": []
@@ -29290,7 +29423,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 153,
+								"line": 155,
 								"column": 13
 							},
 							"gettext": []
@@ -29304,7 +29437,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 154,
+								"line": 156,
 								"column": 13
 							},
 							"gettext": []
@@ -29318,7 +29451,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 155,
+								"line": 157,
 								"column": 13
 							},
 							"gettext": []
@@ -29332,7 +29465,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 156,
+								"line": 158,
 								"column": 13
 							},
 							"gettext": []
@@ -29346,7 +29479,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 157,
+								"line": 159,
 								"column": 13
 							},
 							"gettext": []
@@ -29360,7 +29493,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 158,
+								"line": 160,
 								"column": 13
 							},
 							"gettext": []
@@ -29374,7 +29507,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 159,
+								"line": 161,
 								"column": 13
 							},
 							"gettext": []
@@ -29388,7 +29521,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 160,
+								"line": 162,
 								"column": 13
 							},
 							"gettext": []
@@ -29402,7 +29535,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 161,
+								"line": 163,
 								"column": 13
 							},
 							"gettext": []
@@ -29416,7 +29549,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 162,
+								"line": 164,
 								"column": 13
 							},
 							"gettext": []
@@ -29430,7 +29563,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 163,
+								"line": 165,
 								"column": 13
 							},
 							"gettext": []
@@ -29444,7 +29577,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 164,
+								"line": 166,
 								"column": 13
 							},
 							"gettext": []
@@ -29458,7 +29591,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 165,
+								"line": 167,
 								"column": 13
 							},
 							"gettext": []
@@ -29472,7 +29605,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 166,
+								"line": 168,
 								"column": 13
 							},
 							"gettext": []
@@ -29486,7 +29619,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 167,
+								"line": 169,
 								"column": 13
 							},
 							"gettext": []
@@ -29500,7 +29633,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 168,
+								"line": 170,
 								"column": 13
 							},
 							"gettext": []
@@ -29514,7 +29647,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 169,
+								"line": 171,
 								"column": 13
 							},
 							"gettext": []
@@ -29528,7 +29661,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 170,
+								"line": 172,
 								"column": 13
 							},
 							"gettext": []
@@ -29542,7 +29675,21 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 171,
+								"line": 173,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"groundKind": "escapeCrystal",
+								"nameKey": "items.quest.escapecrystal.name"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 174,
 								"column": 13
 							},
 							"gettext": []
@@ -29556,7 +29703,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 173,
+								"line": 176,
 								"column": 13
 							},
 							"gettext": []
@@ -29570,7 +29717,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 174,
+								"line": 177,
 								"column": 13
 							},
 							"gettext": []
@@ -29584,7 +29731,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 176,
+								"line": 179,
 								"column": 13
 							},
 							"gettext": []
@@ -29598,7 +29745,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 177,
+								"line": 180,
 								"column": 13
 							},
 							"gettext": []
@@ -29612,7 +29759,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 178,
+								"line": 181,
 								"column": 13
 							},
 							"gettext": []
@@ -29626,7 +29773,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 179,
+								"line": 182,
 								"column": 13
 							},
 							"gettext": []
@@ -29640,7 +29787,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 181,
+								"line": 184,
 								"column": 13
 							},
 							"gettext": []
@@ -29654,7 +29801,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 182,
+								"line": 185,
 								"column": 13
 							},
 							"gettext": []
@@ -29668,7 +29815,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 183,
+								"line": 186,
 								"column": 13
 							},
 							"gettext": []
@@ -29682,7 +29829,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 184,
+								"line": 187,
 								"column": 13
 							},
 							"gettext": []
@@ -29696,7 +29843,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 185,
+								"line": 188,
 								"column": 13
 							},
 							"gettext": []
@@ -29710,7 +29857,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 186,
+								"line": 189,
 								"column": 13
 							},
 							"gettext": []
@@ -29718,7 +29865,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 131,
+						"line": 133,
 						"column": 9
 					},
 					"gettext": []
@@ -29740,7 +29887,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 194,
+								"line": 197,
 								"column": 13
 							},
 							"gettext": []
@@ -29755,7 +29902,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 195,
+								"line": 198,
 								"column": 13
 							},
 							"gettext": []
@@ -29770,7 +29917,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 196,
+								"line": 199,
 								"column": 13
 							},
 							"gettext": []
@@ -29785,7 +29932,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 197,
+								"line": 200,
 								"column": 13
 							},
 							"gettext": []
@@ -29800,7 +29947,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 198,
+								"line": 201,
 								"column": 13
 							},
 							"gettext": []
@@ -29815,7 +29962,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 199,
+								"line": 202,
 								"column": 13
 							},
 							"gettext": []
@@ -29830,7 +29977,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 200,
+								"line": 203,
 								"column": 13
 							},
 							"gettext": []
@@ -29845,7 +29992,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 201,
+								"line": 204,
 								"column": 13
 							},
 							"gettext": []
@@ -29860,7 +30007,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 202,
+								"line": 205,
 								"column": 13
 							},
 							"gettext": []
@@ -29875,7 +30022,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 203,
+								"line": 206,
 								"column": 13
 							},
 							"gettext": []
@@ -29890,7 +30037,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 204,
+								"line": 207,
 								"column": 13
 							},
 							"gettext": []
@@ -29905,7 +30052,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 205,
+								"line": 208,
 								"column": 13
 							},
 							"gettext": []
@@ -29920,7 +30067,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 206,
+								"line": 209,
 								"column": 13
 							},
 							"gettext": []
@@ -29935,7 +30082,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 207,
+								"line": 210,
 								"column": 13
 							},
 							"gettext": []
@@ -29950,7 +30097,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 208,
+								"line": 211,
 								"column": 13
 							},
 							"gettext": []
@@ -29965,7 +30112,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 209,
+								"line": 212,
 								"column": 13
 							},
 							"gettext": []
@@ -29980,7 +30127,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 210,
+								"line": 213,
 								"column": 13
 							},
 							"gettext": []
@@ -29995,7 +30142,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 211,
+								"line": 214,
 								"column": 13
 							},
 							"gettext": []
@@ -30010,7 +30157,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 212,
+								"line": 215,
 								"column": 13
 							},
 							"gettext": []
@@ -30025,7 +30172,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 213,
+								"line": 216,
 								"column": 13
 							},
 							"gettext": []
@@ -30040,7 +30187,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 214,
+								"line": 217,
 								"column": 13
 							},
 							"gettext": []
@@ -30055,7 +30202,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 215,
+								"line": 218,
 								"column": 13
 							},
 							"gettext": []
@@ -30070,7 +30217,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 216,
+								"line": 219,
 								"column": 13
 							},
 							"gettext": []
@@ -30085,7 +30232,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 217,
+								"line": 220,
 								"column": 13
 							},
 							"gettext": []
@@ -30100,7 +30247,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 218,
+								"line": 221,
 								"column": 13
 							},
 							"gettext": []
@@ -30115,7 +30262,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 219,
+								"line": 222,
 								"column": 13
 							},
 							"gettext": []
@@ -30130,7 +30277,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 222,
+								"line": 225,
 								"column": 13
 							},
 							"gettext": []
@@ -30145,7 +30292,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 226,
+								"line": 229,
 								"column": 13
 							},
 							"gettext": []
@@ -30160,7 +30307,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 227,
+								"line": 230,
 								"column": 13
 							},
 							"gettext": []
@@ -30175,7 +30322,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 228,
+								"line": 231,
 								"column": 13
 							},
 							"gettext": []
@@ -30190,7 +30337,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 229,
+								"line": 232,
 								"column": 13
 							},
 							"gettext": []
@@ -30205,7 +30352,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 230,
+								"line": 233,
 								"column": 13
 							},
 							"gettext": []
@@ -30220,7 +30367,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 231,
+								"line": 234,
 								"column": 13
 							},
 							"gettext": []
@@ -30235,7 +30382,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 232,
+								"line": 235,
 								"column": 13
 							},
 							"gettext": []
@@ -30250,7 +30397,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 233,
+								"line": 236,
 								"column": 13
 							},
 							"gettext": []
@@ -30265,7 +30412,22 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 234,
+								"line": 237,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"item": "escapeCrystal",
+								"actionKey": "items.quest.escapecrystal.ac_use",
+								"capitalize": "true"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 238,
 								"column": 13
 							},
 							"gettext": []
@@ -30280,7 +30442,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 235,
+								"line": 239,
 								"column": 13
 							},
 							"gettext": []
@@ -30295,7 +30457,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 236,
+								"line": 240,
 								"column": 13
 							},
 							"gettext": []
@@ -30310,7 +30472,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 237,
+								"line": 241,
 								"column": 13
 							},
 							"gettext": []
@@ -30325,7 +30487,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 241,
+								"line": 245,
 								"column": 13
 							},
 							"gettext": []
@@ -30340,7 +30502,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 242,
+								"line": 246,
 								"column": 13
 							},
 							"gettext": []
@@ -30355,7 +30517,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 243,
+								"line": 247,
 								"column": 13
 							},
 							"gettext": []
@@ -30370,7 +30532,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 244,
+								"line": 248,
 								"column": 13
 							},
 							"gettext": []
@@ -30385,7 +30547,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 247,
+								"line": 251,
 								"column": 13
 							},
 							"gettext": []
@@ -30400,7 +30562,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 248,
+								"line": 252,
 								"column": 13
 							},
 							"gettext": []
@@ -30415,7 +30577,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 249,
+								"line": 253,
 								"column": 13
 							},
 							"gettext": []
@@ -30430,7 +30592,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 250,
+								"line": 254,
 								"column": 13
 							},
 							"gettext": []
@@ -30445,7 +30607,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 251,
+								"line": 255,
 								"column": 13
 							},
 							"gettext": []
@@ -30460,7 +30622,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 252,
+								"line": 256,
 								"column": 13
 							},
 							"gettext": []
@@ -30468,7 +30630,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 190,
+						"line": 193,
 						"column": 9
 					},
 					"gettext": []
@@ -30489,7 +30651,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 260,
+								"line": 264,
 								"column": 13
 							},
 							"gettext": []
@@ -30503,7 +30665,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 261,
+								"line": 265,
 								"column": 13
 							},
 							"gettext": []
@@ -30517,7 +30679,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 262,
+								"line": 266,
 								"column": 13
 							},
 							"gettext": []
@@ -30531,7 +30693,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 263,
+								"line": 267,
 								"column": 13
 							},
 							"gettext": []
@@ -30539,7 +30701,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 256,
+						"line": 260,
 						"column": 9
 					},
 					"gettext": []
@@ -30562,7 +30724,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 271,
+								"line": 275,
 								"column": 13
 							},
 							"gettext": []
@@ -30578,7 +30740,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 272,
+								"line": 276,
 								"column": 13
 							},
 							"gettext": []
@@ -30594,7 +30756,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 273,
+								"line": 277,
 								"column": 13
 							},
 							"gettext": []
@@ -30610,7 +30772,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 274,
+								"line": 278,
 								"column": 13
 							},
 							"gettext": []
@@ -30626,7 +30788,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 275,
+								"line": 279,
 								"column": 13
 							},
 							"gettext": []
@@ -30642,7 +30804,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 276,
+								"line": 280,
 								"column": 13
 							},
 							"gettext": []
@@ -30658,7 +30820,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 277,
+								"line": 281,
 								"column": 13
 							},
 							"gettext": []
@@ -30674,7 +30836,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 278,
+								"line": 282,
 								"column": 13
 							},
 							"gettext": []
@@ -30690,7 +30852,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 279,
+								"line": 283,
 								"column": 13
 							},
 							"gettext": []
@@ -30706,7 +30868,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 280,
+								"line": 284,
 								"column": 13
 							},
 							"gettext": []
@@ -30722,7 +30884,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 281,
+								"line": 285,
 								"column": 13
 							},
 							"gettext": []
@@ -30738,7 +30900,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 282,
+								"line": 286,
 								"column": 13
 							},
 							"gettext": []
@@ -30754,7 +30916,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 283,
+								"line": 287,
 								"column": 13
 							},
 							"gettext": []
@@ -30770,7 +30932,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 284,
+								"line": 288,
 								"column": 13
 							},
 							"gettext": []
@@ -30786,7 +30948,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 285,
+								"line": 289,
 								"column": 13
 							},
 							"gettext": []
@@ -30802,7 +30964,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 286,
+								"line": 290,
 								"column": 13
 							},
 							"gettext": []
@@ -30818,7 +30980,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 287,
+								"line": 291,
 								"column": 13
 							},
 							"gettext": []
@@ -30834,7 +30996,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 288,
+								"line": 292,
 								"column": 13
 							},
 							"gettext": []
@@ -30850,7 +31012,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 289,
+								"line": 293,
 								"column": 13
 							},
 							"gettext": []
@@ -30866,7 +31028,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 290,
+								"line": 294,
 								"column": 13
 							},
 							"gettext": []
@@ -30882,7 +31044,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 291,
+								"line": 295,
 								"column": 13
 							},
 							"gettext": []
@@ -30898,7 +31060,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 292,
+								"line": 296,
 								"column": 13
 							},
 							"gettext": []
@@ -30914,7 +31076,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 293,
+								"line": 297,
 								"column": 13
 							},
 							"gettext": []
@@ -30930,7 +31092,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 294,
+								"line": 298,
 								"column": 13
 							},
 							"gettext": []
@@ -30946,7 +31108,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 295,
+								"line": 299,
 								"column": 13
 							},
 							"gettext": []
@@ -30962,7 +31124,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 296,
+								"line": 300,
 								"column": 13
 							},
 							"gettext": []
@@ -30978,7 +31140,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 297,
+								"line": 301,
 								"column": 13
 							},
 							"gettext": []
@@ -30994,7 +31156,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 298,
+								"line": 302,
 								"column": 13
 							},
 							"gettext": []
@@ -31010,7 +31172,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 299,
+								"line": 303,
 								"column": 13
 							},
 							"gettext": []
@@ -31026,7 +31188,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 300,
+								"line": 304,
 								"column": 13
 							},
 							"gettext": []
@@ -31042,7 +31204,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 301,
+								"line": 305,
 								"column": 13
 							},
 							"gettext": []
@@ -31058,7 +31220,23 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 302,
+								"line": 306,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"sourceClass": "EscapeCrystal",
+								"itemId": "escapeCrystal",
+								"identified": "true",
+								"cursed": "false"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 307,
 								"column": 13
 							},
 							"gettext": []
@@ -31066,7 +31244,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 267,
+						"line": 271,
 						"column": 9
 					},
 					"gettext": []
@@ -31087,7 +31265,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 310,
+								"line": 315,
 								"column": 13
 							},
 							"gettext": []
@@ -31101,7 +31279,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 311,
+								"line": 316,
 								"column": 13
 							},
 							"gettext": []
@@ -31115,7 +31293,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 312,
+								"line": 317,
 								"column": 13
 							},
 							"gettext": []
@@ -31129,7 +31307,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 313,
+								"line": 318,
 								"column": 13
 							},
 							"gettext": []
@@ -31143,7 +31321,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 314,
+								"line": 319,
 								"column": 13
 							},
 							"gettext": []
@@ -31157,7 +31335,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 315,
+								"line": 320,
 								"column": 13
 							},
 							"gettext": []
@@ -31171,7 +31349,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 316,
+								"line": 321,
 								"column": 13
 							},
 							"gettext": []
@@ -31185,7 +31363,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 317,
+								"line": 322,
 								"column": 13
 							},
 							"gettext": []
@@ -31199,7 +31377,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 318,
+								"line": 323,
 								"column": 13
 							},
 							"gettext": []
@@ -31213,7 +31391,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 319,
+								"line": 324,
 								"column": 13
 							},
 							"gettext": []
@@ -31227,7 +31405,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 320,
+								"line": 325,
 								"column": 13
 							},
 							"gettext": []
@@ -31241,7 +31419,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 321,
+								"line": 326,
 								"column": 13
 							},
 							"gettext": []
@@ -31249,7 +31427,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 306,
+						"line": 311,
 						"column": 9
 					},
 					"gettext": []
@@ -31270,7 +31448,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 329,
+								"line": 334,
 								"column": 13
 							},
 							"gettext": []
@@ -31284,7 +31462,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 330,
+								"line": 335,
 								"column": 13
 							},
 							"gettext": []
@@ -31298,7 +31476,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 331,
+								"line": 336,
 								"column": 13
 							},
 							"gettext": []
@@ -31312,7 +31490,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 332,
+								"line": 337,
 								"column": 13
 							},
 							"gettext": []
@@ -31326,7 +31504,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 333,
+								"line": 338,
 								"column": 13
 							},
 							"gettext": []
@@ -31340,7 +31518,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 334,
+								"line": 339,
 								"column": 13
 							},
 							"gettext": []
@@ -31354,7 +31532,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 335,
+								"line": 340,
 								"column": 13
 							},
 							"gettext": []
@@ -31368,7 +31546,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 336,
+								"line": 341,
 								"column": 13
 							},
 							"gettext": []
@@ -31382,7 +31560,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 337,
+								"line": 342,
 								"column": 13
 							},
 							"gettext": []
@@ -31396,7 +31574,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 338,
+								"line": 343,
 								"column": 13
 							},
 							"gettext": []
@@ -31410,7 +31588,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 339,
+								"line": 344,
 								"column": 13
 							},
 							"gettext": []
@@ -31424,7 +31602,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 340,
+								"line": 345,
 								"column": 13
 							},
 							"gettext": []
@@ -31438,7 +31616,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 341,
+								"line": 346,
 								"column": 13
 							},
 							"gettext": []
@@ -31452,7 +31630,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 342,
+								"line": 347,
 								"column": 13
 							},
 							"gettext": []
@@ -31466,7 +31644,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 343,
+								"line": 348,
 								"column": 13
 							},
 							"gettext": []
@@ -31480,7 +31658,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 344,
+								"line": 349,
 								"column": 13
 							},
 							"gettext": []
@@ -31494,7 +31672,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 345,
+								"line": 350,
 								"column": 13
 							},
 							"gettext": []
@@ -31508,7 +31686,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 346,
+								"line": 351,
 								"column": 13
 							},
 							"gettext": []
@@ -31522,7 +31700,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 347,
+								"line": 352,
 								"column": 13
 							},
 							"gettext": []
@@ -31536,7 +31714,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 348,
+								"line": 353,
 								"column": 13
 							},
 							"gettext": []
@@ -31550,7 +31728,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 349,
+								"line": 354,
 								"column": 13
 							},
 							"gettext": []
@@ -31564,7 +31742,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 350,
+								"line": 355,
 								"column": 13
 							},
 							"gettext": []
@@ -31578,7 +31756,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 351,
+								"line": 356,
 								"column": 13
 							},
 							"gettext": []
@@ -31592,7 +31770,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 352,
+								"line": 357,
 								"column": 13
 							},
 							"gettext": []
@@ -31606,7 +31784,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 353,
+								"line": 358,
 								"column": 13
 							},
 							"gettext": []
@@ -31620,7 +31798,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 354,
+								"line": 359,
 								"column": 13
 							},
 							"gettext": []
@@ -31634,7 +31812,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 355,
+								"line": 360,
 								"column": 13
 							},
 							"gettext": []
@@ -31648,7 +31826,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 356,
+								"line": 361,
 								"column": 13
 							},
 							"gettext": []
@@ -31662,7 +31840,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 357,
+								"line": 362,
 								"column": 13
 							},
 							"gettext": []
@@ -31676,7 +31854,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 358,
+								"line": 363,
 								"column": 13
 							},
 							"gettext": []
@@ -31690,7 +31868,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 359,
+								"line": 364,
 								"column": 13
 							},
 							"gettext": []
@@ -31704,7 +31882,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 360,
+								"line": 365,
 								"column": 13
 							},
 							"gettext": []
@@ -31718,7 +31896,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 361,
+								"line": 366,
 								"column": 13
 							},
 							"gettext": []
@@ -31732,7 +31910,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 362,
+								"line": 367,
 								"column": 13
 							},
 							"gettext": []
@@ -31746,7 +31924,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 363,
+								"line": 368,
 								"column": 13
 							},
 							"gettext": []
@@ -31760,7 +31938,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 364,
+								"line": 369,
 								"column": 13
 							},
 							"gettext": []
@@ -31774,7 +31952,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 365,
+								"line": 370,
 								"column": 13
 							},
 							"gettext": []
@@ -31788,7 +31966,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 366,
+								"line": 371,
 								"column": 13
 							},
 							"gettext": []
@@ -31802,7 +31980,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 367,
+								"line": 372,
 								"column": 13
 							},
 							"gettext": []
@@ -31816,7 +31994,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 368,
+								"line": 373,
 								"column": 13
 							},
 							"gettext": []
@@ -31830,7 +32008,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 369,
+								"line": 374,
 								"column": 13
 							},
 							"gettext": []
@@ -31844,7 +32022,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 370,
+								"line": 375,
 								"column": 13
 							},
 							"gettext": []
@@ -31858,7 +32036,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 371,
+								"line": 376,
 								"column": 13
 							},
 							"gettext": []
@@ -31872,7 +32050,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 372,
+								"line": 377,
 								"column": 13
 							},
 							"gettext": []
@@ -31886,7 +32064,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 373,
+								"line": 378,
 								"column": 13
 							},
 							"gettext": []
@@ -31900,7 +32078,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 374,
+								"line": 379,
 								"column": 13
 							},
 							"gettext": []
@@ -31914,7 +32092,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 375,
+								"line": 380,
 								"column": 13
 							},
 							"gettext": []
@@ -31928,7 +32106,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 376,
+								"line": 381,
 								"column": 13
 							},
 							"gettext": []
@@ -31942,7 +32120,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 377,
+								"line": 382,
 								"column": 13
 							},
 							"gettext": []
@@ -31956,7 +32134,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 378,
+								"line": 383,
 								"column": 13
 							},
 							"gettext": []
@@ -31970,7 +32148,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 379,
+								"line": 384,
 								"column": 13
 							},
 							"gettext": []
@@ -31984,7 +32162,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 382,
+								"line": 387,
 								"column": 13
 							},
 							"gettext": []
@@ -31998,7 +32176,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 383,
+								"line": 388,
 								"column": 13
 							},
 							"gettext": []
@@ -32012,7 +32190,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 384,
+								"line": 389,
 								"column": 13
 							},
 							"gettext": []
@@ -32026,7 +32204,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 385,
+								"line": 390,
 								"column": 13
 							},
 							"gettext": []
@@ -32040,7 +32218,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 386,
+								"line": 391,
 								"column": 13
 							},
 							"gettext": []
@@ -32054,7 +32232,21 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 387,
+								"line": 392,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"itemId": "escapeCrystal",
+								"groundKind": "escapeCrystal"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 393,
 								"column": 13
 							},
 							"gettext": []
@@ -32062,7 +32254,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 325,
+						"line": 330,
 						"column": 9
 					},
 					"gettext": []
@@ -32083,7 +32275,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 397,
+								"line": 403,
 								"column": 13
 							},
 							"gettext": []
@@ -32097,7 +32289,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 398,
+								"line": 404,
 								"column": 13
 							},
 							"gettext": []
@@ -32111,7 +32303,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 399,
+								"line": 405,
 								"column": 13
 							},
 							"gettext": []
@@ -32125,7 +32317,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 400,
+								"line": 406,
 								"column": 13
 							},
 							"gettext": []
@@ -32139,7 +32331,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 401,
+								"line": 407,
 								"column": 13
 							},
 							"gettext": []
@@ -32153,7 +32345,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 406,
+								"line": 412,
 								"column": 13
 							},
 							"gettext": []
@@ -32167,7 +32359,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 407,
+								"line": 413,
 								"column": 13
 							},
 							"gettext": []
@@ -32181,7 +32373,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 411,
+								"line": 417,
 								"column": 13
 							},
 							"gettext": []
@@ -32195,7 +32387,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 412,
+								"line": 418,
 								"column": 13
 							},
 							"gettext": []
@@ -32209,7 +32401,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 413,
+								"line": 419,
 								"column": 13
 							},
 							"gettext": []
@@ -32223,7 +32415,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 414,
+								"line": 420,
 								"column": 13
 							},
 							"gettext": []
@@ -32237,7 +32429,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 419,
+								"line": 425,
 								"column": 13
 							},
 							"gettext": []
@@ -32251,7 +32443,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 420,
+								"line": 426,
 								"column": 13
 							},
 							"gettext": []
@@ -32265,7 +32457,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 421,
+								"line": 427,
 								"column": 13
 							},
 							"gettext": []
@@ -32279,7 +32471,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 422,
+								"line": 428,
 								"column": 13
 							},
 							"gettext": []
@@ -32293,7 +32485,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 423,
+								"line": 429,
 								"column": 13
 							},
 							"gettext": []
@@ -32307,7 +32499,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 429,
+								"line": 435,
 								"column": 13
 							},
 							"gettext": []
@@ -32321,7 +32513,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 430,
+								"line": 436,
 								"column": 13
 							},
 							"gettext": []
@@ -32335,7 +32527,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 431,
+								"line": 437,
 								"column": 13
 							},
 							"gettext": []
@@ -32349,7 +32541,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 436,
+								"line": 442,
 								"column": 13
 							},
 							"gettext": []
@@ -32363,7 +32555,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 437,
+								"line": 443,
 								"column": 13
 							},
 							"gettext": []
@@ -32377,7 +32569,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 438,
+								"line": 444,
 								"column": 13
 							},
 							"gettext": []
@@ -32391,7 +32583,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 439,
+								"line": 445,
 								"column": 13
 							},
 							"gettext": []
@@ -32405,7 +32597,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 440,
+								"line": 446,
 								"column": 13
 							},
 							"gettext": []
@@ -32419,7 +32611,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 441,
+								"line": 447,
 								"column": 13
 							},
 							"gettext": []
@@ -32433,7 +32625,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 442,
+								"line": 448,
 								"column": 13
 							},
 							"gettext": []
@@ -32447,7 +32639,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 444,
+								"line": 450,
 								"column": 13
 							},
 							"gettext": []
@@ -32461,7 +32653,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 445,
+								"line": 451,
 								"column": 13
 							},
 							"gettext": []
@@ -32475,7 +32667,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 447,
+								"line": 453,
 								"column": 13
 							},
 							"gettext": []
@@ -32489,7 +32681,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 448,
+								"line": 454,
 								"column": 13
 							},
 							"gettext": []
@@ -32503,7 +32695,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 450,
+								"line": 456,
 								"column": 13
 							},
 							"gettext": []
@@ -32517,7 +32709,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 451,
+								"line": 457,
 								"column": 13
 							},
 							"gettext": []
@@ -32531,7 +32723,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 452,
+								"line": 458,
 								"column": 13
 							},
 							"gettext": []
@@ -32545,7 +32737,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 454,
+								"line": 460,
 								"column": 13
 							},
 							"gettext": []
@@ -32559,7 +32751,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 457,
+								"line": 463,
 								"column": 13
 							},
 							"gettext": []
@@ -32573,7 +32765,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 462,
+								"line": 468,
 								"column": 13
 							},
 							"gettext": []
@@ -32587,7 +32779,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 463,
+								"line": 469,
 								"column": 13
 							},
 							"gettext": []
@@ -32601,7 +32793,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 464,
+								"line": 470,
 								"column": 13
 							},
 							"gettext": []
@@ -32615,7 +32807,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 465,
+								"line": 471,
 								"column": 13
 							},
 							"gettext": []
@@ -32629,7 +32821,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 466,
+								"line": 472,
 								"column": 13
 							},
 							"gettext": []
@@ -32643,7 +32835,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 467,
+								"line": 473,
 								"column": 13
 							},
 							"gettext": []
@@ -32657,7 +32849,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 470,
+								"line": 476,
 								"column": 13
 							},
 							"gettext": []
@@ -32671,7 +32863,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 471,
+								"line": 477,
 								"column": 13
 							},
 							"gettext": []
@@ -32685,7 +32877,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 472,
+								"line": 478,
 								"column": 13
 							},
 							"gettext": []
@@ -32699,7 +32891,21 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 473,
+								"line": 479,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"kind": "escapeCrystal",
+								"frame": "457"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 482,
 								"column": 13
 							},
 							"gettext": []
@@ -32707,7 +32913,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 391,
+						"line": 397,
 						"column": 9
 					},
 					"gettext": []
@@ -32729,7 +32935,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 481,
+								"line": 490,
 								"column": 13
 							},
 							"gettext": []
@@ -32744,7 +32950,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 482,
+								"line": 491,
 								"column": 13
 							},
 							"gettext": []
@@ -32752,7 +32958,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 477,
+						"line": 486,
 						"column": 9
 					},
 					"gettext": []
@@ -32777,7 +32983,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 495,
+								"line": 504,
 								"column": 13
 							},
 							"gettext": []
@@ -32795,7 +33001,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 496,
+								"line": 505,
 								"column": 13
 							},
 							"gettext": []
@@ -32813,7 +33019,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 497,
+								"line": 506,
 								"column": 13
 							},
 							"gettext": []
@@ -32831,7 +33037,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 498,
+								"line": 507,
 								"column": 13
 							},
 							"gettext": []
@@ -32849,7 +33055,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 499,
+								"line": 508,
 								"column": 13
 							},
 							"gettext": []
@@ -32867,7 +33073,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 500,
+								"line": 509,
 								"column": 13
 							},
 							"gettext": []
@@ -32885,7 +33091,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 501,
+								"line": 510,
 								"column": 13
 							},
 							"gettext": []
@@ -32903,7 +33109,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 502,
+								"line": 511,
 								"column": 13
 							},
 							"gettext": []
@@ -32921,7 +33127,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 503,
+								"line": 512,
 								"column": 13
 							},
 							"gettext": []
@@ -32939,7 +33145,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 504,
+								"line": 513,
 								"column": 13
 							},
 							"gettext": []
@@ -32957,7 +33163,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 505,
+								"line": 514,
 								"column": 13
 							},
 							"gettext": []
@@ -32975,7 +33181,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 506,
+								"line": 515,
 								"column": 13
 							},
 							"gettext": []
@@ -32993,7 +33199,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 507,
+								"line": 516,
 								"column": 13
 							},
 							"gettext": []
@@ -33011,7 +33217,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 508,
+								"line": 517,
 								"column": 13
 							},
 							"gettext": []
@@ -33029,7 +33235,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 509,
+								"line": 518,
 								"column": 13
 							},
 							"gettext": []
@@ -33047,7 +33253,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 510,
+								"line": 519,
 								"column": 13
 							},
 							"gettext": []
@@ -33065,7 +33271,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 511,
+								"line": 520,
 								"column": 13
 							},
 							"gettext": []
@@ -33083,7 +33289,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 512,
+								"line": 521,
 								"column": 13
 							},
 							"gettext": []
@@ -33101,7 +33307,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 513,
+								"line": 522,
 								"column": 13
 							},
 							"gettext": []
@@ -33119,7 +33325,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 514,
+								"line": 523,
 								"column": 13
 							},
 							"gettext": []
@@ -33137,7 +33343,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 515,
+								"line": 524,
 								"column": 13
 							},
 							"gettext": []
@@ -33155,7 +33361,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 516,
+								"line": 525,
 								"column": 13
 							},
 							"gettext": []
@@ -33173,7 +33379,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 517,
+								"line": 526,
 								"column": 13
 							},
 							"gettext": []
@@ -33186,12 +33392,12 @@ export const gameData = {
 								"accuracy": "1",
 								"delay": "1",
 								"reach": "1",
-								"defenseFormula": "4"
+								"defenseFormula": "3"
 							},
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 518,
+								"line": 527,
 								"column": 13
 							},
 							"gettext": []
@@ -33209,7 +33415,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 519,
+								"line": 528,
 								"column": 13
 							},
 							"gettext": []
@@ -33227,7 +33433,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 520,
+								"line": 529,
 								"column": 13
 							},
 							"gettext": []
@@ -33245,7 +33451,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 521,
+								"line": 530,
 								"column": 13
 							},
 							"gettext": []
@@ -33263,7 +33469,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 522,
+								"line": 531,
 								"column": 13
 							},
 							"gettext": []
@@ -33281,7 +33487,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 523,
+								"line": 532,
 								"column": 13
 							},
 							"gettext": []
@@ -33299,7 +33505,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 524,
+								"line": 533,
 								"column": 13
 							},
 							"gettext": []
@@ -33317,7 +33523,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 525,
+								"line": 534,
 								"column": 13
 							},
 							"gettext": []
@@ -33325,7 +33531,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 486,
+						"line": 495,
 						"column": 9
 					},
 					"gettext": []
@@ -33346,7 +33552,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 536,
+								"line": 545,
 								"column": 13
 							},
 							"gettext": []
@@ -33360,7 +33566,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 537,
+								"line": 546,
 								"column": 13
 							},
 							"gettext": []
@@ -33374,7 +33580,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 538,
+								"line": 547,
 								"column": 13
 							},
 							"gettext": []
@@ -33388,7 +33594,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 539,
+								"line": 548,
 								"column": 13
 							},
 							"gettext": []
@@ -33396,7 +33602,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 529,
+						"line": 538,
 						"column": 9
 					},
 					"gettext": []
@@ -33417,7 +33623,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 550,
+								"line": 559,
 								"column": 13
 							},
 							"gettext": []
@@ -33431,7 +33637,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 551,
+								"line": 560,
 								"column": 13
 							},
 							"gettext": []
@@ -33445,7 +33651,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 552,
+								"line": 561,
 								"column": 13
 							},
 							"gettext": []
@@ -33459,7 +33665,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 553,
+								"line": 562,
 								"column": 13
 							},
 							"gettext": []
@@ -33473,7 +33679,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 554,
+								"line": 563,
 								"column": 13
 							},
 							"gettext": []
@@ -33487,7 +33693,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 555,
+								"line": 564,
 								"column": 13
 							},
 							"gettext": []
@@ -33501,7 +33707,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 556,
+								"line": 565,
 								"column": 13
 							},
 							"gettext": []
@@ -33515,7 +33721,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 557,
+								"line": 566,
 								"column": 13
 							},
 							"gettext": []
@@ -33529,7 +33735,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 558,
+								"line": 567,
 								"column": 13
 							},
 							"gettext": []
@@ -33543,7 +33749,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 559,
+								"line": 568,
 								"column": 13
 							},
 							"gettext": []
@@ -33557,7 +33763,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 560,
+								"line": 569,
 								"column": 13
 							},
 							"gettext": []
@@ -33571,7 +33777,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 561,
+								"line": 570,
 								"column": 13
 							},
 							"gettext": []
@@ -33585,7 +33791,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 562,
+								"line": 571,
 								"column": 13
 							},
 							"gettext": []
@@ -33599,7 +33805,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 563,
+								"line": 572,
 								"column": 13
 							},
 							"gettext": []
@@ -33613,7 +33819,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 564,
+								"line": 573,
 								"column": 13
 							},
 							"gettext": []
@@ -33627,7 +33833,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 565,
+								"line": 574,
 								"column": 13
 							},
 							"gettext": []
@@ -33641,7 +33847,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 566,
+								"line": 575,
 								"column": 13
 							},
 							"gettext": []
@@ -33655,7 +33861,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 567,
+								"line": 576,
 								"column": 13
 							},
 							"gettext": []
@@ -33669,7 +33875,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 568,
+								"line": 577,
 								"column": 13
 							},
 							"gettext": []
@@ -33683,7 +33889,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 571,
+								"line": 580,
 								"column": 13
 							},
 							"gettext": []
@@ -33697,7 +33903,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 574,
+								"line": 583,
 								"column": 13
 							},
 							"gettext": []
@@ -33711,7 +33917,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 575,
+								"line": 584,
 								"column": 13
 							},
 							"gettext": []
@@ -33725,7 +33931,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 576,
+								"line": 585,
 								"column": 13
 							},
 							"gettext": []
@@ -33739,7 +33945,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 577,
+								"line": 586,
 								"column": 13
 							},
 							"gettext": []
@@ -33753,7 +33959,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 578,
+								"line": 587,
 								"column": 13
 							},
 							"gettext": []
@@ -33767,7 +33973,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 579,
+								"line": 588,
 								"column": 13
 							},
 							"gettext": []
@@ -33781,7 +33987,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 580,
+								"line": 589,
 								"column": 13
 							},
 							"gettext": []
@@ -33795,7 +34001,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 582,
+								"line": 591,
 								"column": 3
 							},
 							"gettext": []
@@ -33809,7 +34015,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 583,
+								"line": 592,
 								"column": 3
 							},
 							"gettext": []
@@ -33823,7 +34029,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 584,
+								"line": 593,
 								"column": 13
 							},
 							"gettext": []
@@ -33837,7 +34043,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 585,
+								"line": 594,
 								"column": 13
 							},
 							"gettext": []
@@ -33851,7 +34057,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 586,
+								"line": 595,
 								"column": 13
 							},
 							"gettext": []
@@ -33865,7 +34071,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 587,
+								"line": 596,
 								"column": 13
 							},
 							"gettext": []
@@ -33879,7 +34085,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 589,
+								"line": 598,
 								"column": 13
 							},
 							"gettext": []
@@ -33893,7 +34099,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 590,
+								"line": 599,
 								"column": 13
 							},
 							"gettext": []
@@ -33907,7 +34113,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 591,
+								"line": 600,
 								"column": 13
 							},
 							"gettext": []
@@ -33921,7 +34127,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 595,
+								"line": 604,
 								"column": 13
 							},
 							"gettext": []
@@ -33935,7 +34141,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 596,
+								"line": 605,
 								"column": 13
 							},
 							"gettext": []
@@ -33949,7 +34155,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 597,
+								"line": 606,
 								"column": 13
 							},
 							"gettext": []
@@ -33963,7 +34169,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 598,
+								"line": 607,
 								"column": 13
 							},
 							"gettext": []
@@ -33977,7 +34183,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 599,
+								"line": 608,
 								"column": 13
 							},
 							"gettext": []
@@ -33991,7 +34197,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 600,
+								"line": 609,
 								"column": 13
 							},
 							"gettext": []
@@ -34005,7 +34211,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 601,
+								"line": 610,
 								"column": 13
 							},
 							"gettext": []
@@ -34019,7 +34225,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 602,
+								"line": 611,
 								"column": 13
 							},
 							"gettext": []
@@ -34033,7 +34239,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 603,
+								"line": 612,
 								"column": 13
 							},
 							"gettext": []
@@ -34047,7 +34253,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 604,
+								"line": 613,
 								"column": 13
 							},
 							"gettext": []
@@ -34061,7 +34267,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 605,
+								"line": 614,
 								"column": 13
 							},
 							"gettext": []
@@ -34075,7 +34281,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 606,
+								"line": 615,
 								"column": 13
 							},
 							"gettext": []
@@ -34089,7 +34295,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 607,
+								"line": 616,
 								"column": 13
 							},
 							"gettext": []
@@ -34103,7 +34309,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 608,
+								"line": 617,
 								"column": 13
 							},
 							"gettext": []
@@ -34117,7 +34323,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 609,
+								"line": 618,
 								"column": 13
 							},
 							"gettext": []
@@ -34131,7 +34337,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 613,
+								"line": 622,
 								"column": 13
 							},
 							"gettext": []
@@ -34145,7 +34351,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 614,
+								"line": 623,
 								"column": 13
 							},
 							"gettext": []
@@ -34159,7 +34365,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 615,
+								"line": 624,
 								"column": 13
 							},
 							"gettext": []
@@ -34173,7 +34379,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 616,
+								"line": 625,
 								"column": 13
 							},
 							"gettext": []
@@ -34187,7 +34393,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 617,
+								"line": 626,
 								"column": 13
 							},
 							"gettext": []
@@ -34201,7 +34407,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 618,
+								"line": 627,
 								"column": 13
 							},
 							"gettext": []
@@ -34215,7 +34421,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 619,
+								"line": 628,
 								"column": 13
 							},
 							"gettext": []
@@ -34229,7 +34435,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 624,
+								"line": 633,
 								"column": 13
 							},
 							"gettext": []
@@ -34243,7 +34449,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 625,
+								"line": 634,
 								"column": 13
 							},
 							"gettext": []
@@ -34257,7 +34463,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 626,
+								"line": 635,
 								"column": 13
 							},
 							"gettext": []
@@ -34271,7 +34477,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 627,
+								"line": 636,
 								"column": 13
 							},
 							"gettext": []
@@ -34285,7 +34491,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 629,
+								"line": 638,
 								"column": 13
 							},
 							"gettext": []
@@ -34299,7 +34505,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 630,
+								"line": 639,
 								"column": 13
 							},
 							"gettext": []
@@ -34313,7 +34519,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 631,
+								"line": 640,
 								"column": 13
 							},
 							"gettext": []
@@ -34327,7 +34533,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 632,
+								"line": 641,
 								"column": 13
 							},
 							"gettext": []
@@ -34341,7 +34547,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 635,
+								"line": 644,
 								"column": 13
 							},
 							"gettext": []
@@ -34355,7 +34561,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 636,
+								"line": 645,
 								"column": 13
 							},
 							"gettext": []
@@ -34369,7 +34575,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 637,
+								"line": 646,
 								"column": 13
 							},
 							"gettext": []
@@ -34383,7 +34589,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 638,
+								"line": 647,
 								"column": 13
 							},
 							"gettext": []
@@ -34397,7 +34603,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 639,
+								"line": 648,
 								"column": 13
 							},
 							"gettext": []
@@ -34411,7 +34617,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 640,
+								"line": 649,
 								"column": 13
 							},
 							"gettext": []
@@ -34425,7 +34631,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 641,
+								"line": 650,
 								"column": 13
 							},
 							"gettext": []
@@ -34439,7 +34645,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 642,
+								"line": 651,
 								"column": 13
 							},
 							"gettext": []
@@ -34453,7 +34659,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 643,
+								"line": 652,
 								"column": 13
 							},
 							"gettext": []
@@ -34467,7 +34673,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 644,
+								"line": 653,
 								"column": 13
 							},
 							"gettext": []
@@ -34481,7 +34687,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 646,
+								"line": 655,
 								"column": 13
 							},
 							"gettext": []
@@ -34495,7 +34701,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 647,
+								"line": 656,
 								"column": 13
 							},
 							"gettext": []
@@ -34509,7 +34715,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 648,
+								"line": 657,
 								"column": 13
 							},
 							"gettext": []
@@ -34523,7 +34729,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 649,
+								"line": 658,
 								"column": 13
 							},
 							"gettext": []
@@ -34537,7 +34743,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 650,
+								"line": 659,
 								"column": 13
 							},
 							"gettext": []
@@ -34551,7 +34757,21 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 651,
+								"line": 660,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"item": "escapeCrystal",
+								"frame": "457"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
+								"line": 661,
 								"column": 13
 							},
 							"gettext": []
@@ -34559,7 +34779,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 543,
+						"line": 552,
 						"column": 9
 					},
 					"gettext": []
@@ -34580,7 +34800,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 663,
+								"line": 673,
 								"column": 13
 							},
 							"gettext": []
@@ -34594,7 +34814,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 664,
+								"line": 674,
 								"column": 13
 							},
 							"gettext": []
@@ -34608,7 +34828,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 665,
+								"line": 675,
 								"column": 13
 							},
 							"gettext": []
@@ -34622,7 +34842,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 666,
+								"line": 676,
 								"column": 13
 							},
 							"gettext": []
@@ -34636,7 +34856,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 667,
+								"line": 677,
 								"column": 13
 							},
 							"gettext": []
@@ -34650,7 +34870,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 668,
+								"line": 678,
 								"column": 13
 							},
 							"gettext": []
@@ -34658,7 +34878,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 659,
+						"line": 669,
 						"column": 9
 					},
 					"gettext": []
@@ -34680,7 +34900,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 676,
+								"line": 686,
 								"column": 13
 							},
 							"gettext": []
@@ -34695,7 +34915,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 677,
+								"line": 687,
 								"column": 13
 							},
 							"gettext": []
@@ -34710,7 +34930,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 678,
+								"line": 688,
 								"column": 13
 							},
 							"gettext": []
@@ -34725,7 +34945,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 679,
+								"line": 689,
 								"column": 13
 							},
 							"gettext": []
@@ -34740,7 +34960,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 680,
+								"line": 690,
 								"column": 13
 							},
 							"gettext": []
@@ -34755,7 +34975,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 681,
+								"line": 691,
 								"column": 13
 							},
 							"gettext": []
@@ -34770,7 +34990,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 682,
+								"line": 692,
 								"column": 13
 							},
 							"gettext": []
@@ -34785,7 +35005,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 683,
+								"line": 693,
 								"column": 13
 							},
 							"gettext": []
@@ -34800,7 +35020,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 684,
+								"line": 694,
 								"column": 13
 							},
 							"gettext": []
@@ -34815,7 +35035,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 686,
+								"line": 696,
 								"column": 13
 							},
 							"gettext": []
@@ -34830,7 +35050,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 687,
+								"line": 697,
 								"column": 13
 							},
 							"gettext": []
@@ -34845,7 +35065,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 688,
+								"line": 698,
 								"column": 13
 							},
 							"gettext": []
@@ -34860,7 +35080,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 689,
+								"line": 699,
 								"column": 13
 							},
 							"gettext": []
@@ -34868,7 +35088,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 672,
+						"line": 682,
 						"column": 9
 					},
 					"gettext": []
@@ -34891,7 +35111,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 697,
+								"line": 707,
 								"column": 13
 							},
 							"gettext": []
@@ -34907,7 +35127,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 699,
+								"line": 709,
 								"column": 13
 							},
 							"gettext": []
@@ -34923,7 +35143,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 700,
+								"line": 710,
 								"column": 13
 							},
 							"gettext": []
@@ -34939,7 +35159,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 701,
+								"line": 711,
 								"column": 13
 							},
 							"gettext": []
@@ -34955,7 +35175,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 702,
+								"line": 712,
 								"column": 13
 							},
 							"gettext": []
@@ -34971,7 +35191,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 703,
+								"line": 713,
 								"column": 13
 							},
 							"gettext": []
@@ -34987,7 +35207,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 705,
+								"line": 715,
 								"column": 13
 							},
 							"gettext": []
@@ -35003,7 +35223,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 707,
+								"line": 717,
 								"column": 13
 							},
 							"gettext": []
@@ -35019,7 +35239,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 708,
+								"line": 718,
 								"column": 13
 							},
 							"gettext": []
@@ -35035,7 +35255,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 709,
+								"line": 719,
 								"column": 13
 							},
 							"gettext": []
@@ -35051,7 +35271,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 710,
+								"line": 720,
 								"column": 13
 							},
 							"gettext": []
@@ -35067,7 +35287,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 711,
+								"line": 721,
 								"column": 13
 							},
 							"gettext": []
@@ -35083,7 +35303,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 712,
+								"line": 722,
 								"column": 13
 							},
 							"gettext": []
@@ -35099,7 +35319,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 713,
+								"line": 723,
 								"column": 13
 							},
 							"gettext": []
@@ -35115,7 +35335,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 714,
+								"line": 724,
 								"column": 13
 							},
 							"gettext": []
@@ -35131,7 +35351,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 715,
+								"line": 725,
 								"column": 13
 							},
 							"gettext": []
@@ -35147,7 +35367,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 716,
+								"line": 726,
 								"column": 13
 							},
 							"gettext": []
@@ -35163,7 +35383,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 717,
+								"line": 727,
 								"column": 13
 							},
 							"gettext": []
@@ -35179,7 +35399,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 721,
+								"line": 731,
 								"column": 13
 							},
 							"gettext": []
@@ -35195,7 +35415,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 722,
+								"line": 732,
 								"column": 13
 							},
 							"gettext": []
@@ -35211,7 +35431,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 723,
+								"line": 733,
 								"column": 13
 							},
 							"gettext": []
@@ -35227,7 +35447,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 726,
+								"line": 736,
 								"column": 13
 							},
 							"gettext": []
@@ -35243,7 +35463,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 727,
+								"line": 737,
 								"column": 13
 							},
 							"gettext": []
@@ -35259,7 +35479,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 728,
+								"line": 738,
 								"column": 13
 							},
 							"gettext": []
@@ -35275,7 +35495,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 729,
+								"line": 739,
 								"column": 13
 							},
 							"gettext": []
@@ -35291,7 +35511,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 730,
+								"line": 740,
 								"column": 13
 							},
 							"gettext": []
@@ -35307,7 +35527,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 731,
+								"line": 741,
 								"column": 13
 							},
 							"gettext": []
@@ -35323,7 +35543,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 732,
+								"line": 742,
 								"column": 13
 							},
 							"gettext": []
@@ -35339,7 +35559,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 733,
+								"line": 743,
 								"column": 13
 							},
 							"gettext": []
@@ -35355,7 +35575,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 734,
+								"line": 744,
 								"column": 13
 							},
 							"gettext": []
@@ -35371,7 +35591,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 735,
+								"line": 745,
 								"column": 13
 							},
 							"gettext": []
@@ -35387,7 +35607,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 736,
+								"line": 746,
 								"column": 13
 							},
 							"gettext": []
@@ -35403,7 +35623,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 737,
+								"line": 747,
 								"column": 13
 							},
 							"gettext": []
@@ -35419,7 +35639,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 738,
+								"line": 748,
 								"column": 13
 							},
 							"gettext": []
@@ -35435,7 +35655,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 739,
+								"line": 749,
 								"column": 13
 							},
 							"gettext": []
@@ -35451,7 +35671,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 740,
+								"line": 750,
 								"column": 13
 							},
 							"gettext": []
@@ -35467,7 +35687,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 741,
+								"line": 751,
 								"column": 13
 							},
 							"gettext": []
@@ -35483,7 +35703,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 742,
+								"line": 752,
 								"column": 13
 							},
 							"gettext": []
@@ -35499,7 +35719,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 743,
+								"line": 753,
 								"column": 13
 							},
 							"gettext": []
@@ -35515,7 +35735,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 746,
+								"line": 756,
 								"column": 13
 							},
 							"gettext": []
@@ -35531,7 +35751,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 747,
+								"line": 757,
 								"column": 13
 							},
 							"gettext": []
@@ -35547,7 +35767,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 748,
+								"line": 758,
 								"column": 13
 							},
 							"gettext": []
@@ -35563,7 +35783,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 749,
+								"line": 759,
 								"column": 13
 							},
 							"gettext": []
@@ -35579,7 +35799,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 752,
+								"line": 762,
 								"column": 13
 							},
 							"gettext": []
@@ -35595,7 +35815,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 753,
+								"line": 763,
 								"column": 13
 							},
 							"gettext": []
@@ -35611,7 +35831,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 754,
+								"line": 764,
 								"column": 13
 							},
 							"gettext": []
@@ -35627,7 +35847,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 755,
+								"line": 765,
 								"column": 13
 							},
 							"gettext": []
@@ -35643,7 +35863,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 756,
+								"line": 766,
 								"column": 13
 							},
 							"gettext": []
@@ -35659,7 +35879,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 757,
+								"line": 767,
 								"column": 13
 							},
 							"gettext": []
@@ -35675,7 +35895,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 758,
+								"line": 768,
 								"column": 13
 							},
 							"gettext": []
@@ -35691,7 +35911,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 759,
+								"line": 769,
 								"column": 13
 							},
 							"gettext": []
@@ -35707,7 +35927,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 760,
+								"line": 770,
 								"column": 13
 							},
 							"gettext": []
@@ -35723,7 +35943,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 765,
+								"line": 775,
 								"column": 13
 							},
 							"gettext": []
@@ -35739,7 +35959,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 766,
+								"line": 776,
 								"column": 13
 							},
 							"gettext": []
@@ -35755,7 +35975,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 767,
+								"line": 777,
 								"column": 13
 							},
 							"gettext": []
@@ -35771,7 +35991,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 768,
+								"line": 778,
 								"column": 13
 							},
 							"gettext": []
@@ -35787,7 +36007,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 769,
+								"line": 779,
 								"column": 13
 							},
 							"gettext": []
@@ -35803,7 +36023,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 770,
+								"line": 780,
 								"column": 13
 							},
 							"gettext": []
@@ -35819,7 +36039,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 771,
+								"line": 781,
 								"column": 13
 							},
 							"gettext": []
@@ -35835,7 +36055,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 772,
+								"line": 782,
 								"column": 13
 							},
 							"gettext": []
@@ -35851,7 +36071,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 773,
+								"line": 783,
 								"column": 13
 							},
 							"gettext": []
@@ -35867,7 +36087,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 774,
+								"line": 784,
 								"column": 13
 							},
 							"gettext": []
@@ -35883,7 +36103,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 775,
+								"line": 785,
 								"column": 13
 							},
 							"gettext": []
@@ -35899,7 +36119,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 776,
+								"line": 786,
 								"column": 13
 							},
 							"gettext": []
@@ -35915,7 +36135,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 777,
+								"line": 787,
 								"column": 13
 							},
 							"gettext": []
@@ -35931,7 +36151,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 778,
+								"line": 788,
 								"column": 13
 							},
 							"gettext": []
@@ -35947,7 +36167,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 779,
+								"line": 789,
 								"column": 13
 							},
 							"gettext": []
@@ -35963,7 +36183,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 780,
+								"line": 790,
 								"column": 13
 							},
 							"gettext": []
@@ -35979,7 +36199,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 781,
+								"line": 791,
 								"column": 13
 							},
 							"gettext": []
@@ -35995,7 +36215,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 782,
+								"line": 792,
 								"column": 13
 							},
 							"gettext": []
@@ -36011,7 +36231,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 783,
+								"line": 793,
 								"column": 13
 							},
 							"gettext": []
@@ -36027,7 +36247,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 784,
+								"line": 794,
 								"column": 13
 							},
 							"gettext": []
@@ -36043,7 +36263,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 788,
+								"line": 798,
 								"column": 13
 							},
 							"gettext": []
@@ -36059,7 +36279,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 793,
+								"line": 803,
 								"column": 13
 							},
 							"gettext": []
@@ -36075,7 +36295,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 794,
+								"line": 804,
 								"column": 13
 							},
 							"gettext": []
@@ -36091,7 +36311,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 795,
+								"line": 805,
 								"column": 13
 							},
 							"gettext": []
@@ -36107,7 +36327,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 800,
+								"line": 810,
 								"column": 13
 							},
 							"gettext": []
@@ -36123,7 +36343,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 801,
+								"line": 811,
 								"column": 13
 							},
 							"gettext": []
@@ -36139,7 +36359,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 805,
+								"line": 815,
 								"column": 13
 							},
 							"gettext": []
@@ -36155,7 +36375,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 806,
+								"line": 816,
 								"column": 13
 							},
 							"gettext": []
@@ -36171,7 +36391,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 809,
+								"line": 819,
 								"column": 13
 							},
 							"gettext": []
@@ -36187,7 +36407,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 810,
+								"line": 820,
 								"column": 13
 							},
 							"gettext": []
@@ -36203,7 +36423,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 811,
+								"line": 821,
 								"column": 13
 							},
 							"gettext": []
@@ -36219,7 +36439,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 812,
+								"line": 822,
 								"column": 13
 							},
 							"gettext": []
@@ -36235,7 +36455,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 821,
+								"line": 831,
 								"column": 13
 							},
 							"gettext": []
@@ -36251,7 +36471,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 822,
+								"line": 832,
 								"column": 13
 							},
 							"gettext": []
@@ -36267,7 +36487,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 825,
+								"line": 835,
 								"column": 13
 							},
 							"gettext": []
@@ -36283,7 +36503,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 826,
+								"line": 836,
 								"column": 13
 							},
 							"gettext": []
@@ -36299,7 +36519,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 830,
+								"line": 840,
 								"column": 13
 							},
 							"gettext": []
@@ -36315,7 +36535,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 831,
+								"line": 841,
 								"column": 13
 							},
 							"gettext": []
@@ -36331,7 +36551,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 835,
+								"line": 845,
 								"column": 13
 							},
 							"gettext": []
@@ -36347,7 +36567,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 839,
+								"line": 849,
 								"column": 13
 							},
 							"gettext": []
@@ -36363,7 +36583,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 840,
+								"line": 850,
 								"column": 13
 							},
 							"gettext": []
@@ -36379,7 +36599,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 841,
+								"line": 851,
 								"column": 13
 							},
 							"gettext": []
@@ -36395,7 +36615,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 842,
+								"line": 852,
 								"column": 13
 							},
 							"gettext": []
@@ -36411,7 +36631,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 845,
+								"line": 855,
 								"column": 13
 							},
 							"gettext": []
@@ -36427,7 +36647,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 846,
+								"line": 856,
 								"column": 13
 							},
 							"gettext": []
@@ -36443,7 +36663,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 847,
+								"line": 857,
 								"column": 13
 							},
 							"gettext": []
@@ -36459,7 +36679,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 850,
+								"line": 860,
 								"column": 13
 							},
 							"gettext": []
@@ -36475,7 +36695,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 851,
+								"line": 861,
 								"column": 13
 							},
 							"gettext": []
@@ -36491,7 +36711,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 852,
+								"line": 862,
 								"column": 13
 							},
 							"gettext": []
@@ -36507,7 +36727,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 853,
+								"line": 863,
 								"column": 13
 							},
 							"gettext": []
@@ -36523,7 +36743,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 857,
+								"line": 867,
 								"column": 13
 							},
 							"gettext": []
@@ -36539,7 +36759,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 858,
+								"line": 868,
 								"column": 13
 							},
 							"gettext": []
@@ -36555,7 +36775,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 859,
+								"line": 869,
 								"column": 13
 							},
 							"gettext": []
@@ -36571,7 +36791,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 860,
+								"line": 870,
 								"column": 13
 							},
 							"gettext": []
@@ -36587,7 +36807,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 864,
+								"line": 874,
 								"column": 13
 							},
 							"gettext": []
@@ -36603,7 +36823,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 865,
+								"line": 875,
 								"column": 13
 							},
 							"gettext": []
@@ -36619,7 +36839,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 866,
+								"line": 876,
 								"column": 13
 							},
 							"gettext": []
@@ -36635,7 +36855,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 867,
+								"line": 877,
 								"column": 13
 							},
 							"gettext": []
@@ -36651,7 +36871,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 871,
+								"line": 881,
 								"column": 13
 							},
 							"gettext": []
@@ -36667,7 +36887,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 872,
+								"line": 882,
 								"column": 13
 							},
 							"gettext": []
@@ -36683,7 +36903,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 875,
+								"line": 885,
 								"column": 13
 							},
 							"gettext": []
@@ -36699,7 +36919,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 876,
+								"line": 886,
 								"column": 13
 							},
 							"gettext": []
@@ -36715,7 +36935,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 877,
+								"line": 887,
 								"column": 13
 							},
 							"gettext": []
@@ -36731,7 +36951,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 878,
+								"line": 888,
 								"column": 13
 							},
 							"gettext": []
@@ -36747,7 +36967,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 879,
+								"line": 889,
 								"column": 13
 							},
 							"gettext": []
@@ -36763,7 +36983,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 880,
+								"line": 890,
 								"column": 13
 							},
 							"gettext": []
@@ -36779,7 +36999,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 886,
+								"line": 896,
 								"column": 13
 							},
 							"gettext": []
@@ -36795,7 +37015,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 887,
+								"line": 897,
 								"column": 13
 							},
 							"gettext": []
@@ -36811,7 +37031,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 888,
+								"line": 898,
 								"column": 13
 							},
 							"gettext": []
@@ -36827,7 +37047,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 889,
+								"line": 899,
 								"column": 13
 							},
 							"gettext": []
@@ -36843,7 +37063,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 890,
+								"line": 900,
 								"column": 13
 							},
 							"gettext": []
@@ -36859,7 +37079,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 891,
+								"line": 901,
 								"column": 13
 							},
 							"gettext": []
@@ -36875,7 +37095,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 892,
+								"line": 902,
 								"column": 13
 							},
 							"gettext": []
@@ -36891,7 +37111,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 893,
+								"line": 903,
 								"column": 13
 							},
 							"gettext": []
@@ -36907,7 +37127,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 894,
+								"line": 904,
 								"column": 13
 							},
 							"gettext": []
@@ -36923,7 +37143,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 895,
+								"line": 905,
 								"column": 13
 							},
 							"gettext": []
@@ -36939,7 +37159,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 896,
+								"line": 906,
 								"column": 13
 							},
 							"gettext": []
@@ -36955,7 +37175,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 897,
+								"line": 907,
 								"column": 13
 							},
 							"gettext": []
@@ -36971,7 +37191,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 898,
+								"line": 908,
 								"column": 13
 							},
 							"gettext": []
@@ -36987,7 +37207,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 901,
+								"line": 911,
 								"column": 13
 							},
 							"gettext": []
@@ -37003,7 +37223,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 902,
+								"line": 912,
 								"column": 13
 							},
 							"gettext": []
@@ -37019,7 +37239,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 905,
+								"line": 915,
 								"column": 13
 							},
 							"gettext": []
@@ -37035,7 +37255,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 906,
+								"line": 916,
 								"column": 13
 							},
 							"gettext": []
@@ -37051,7 +37271,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 909,
+								"line": 919,
 								"column": 13
 							},
 							"gettext": []
@@ -37067,7 +37287,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 910,
+								"line": 920,
 								"column": 13
 							},
 							"gettext": []
@@ -37083,7 +37303,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 914,
+								"line": 924,
 								"column": 13
 							},
 							"gettext": []
@@ -37099,7 +37319,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 915,
+								"line": 925,
 								"column": 13
 							},
 							"gettext": []
@@ -37115,7 +37335,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 917,
+								"line": 927,
 								"column": 13
 							},
 							"gettext": []
@@ -37131,7 +37351,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 918,
+								"line": 928,
 								"column": 13
 							},
 							"gettext": []
@@ -37147,7 +37367,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 921,
+								"line": 931,
 								"column": 13
 							},
 							"gettext": []
@@ -37163,7 +37383,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 922,
+								"line": 932,
 								"column": 13
 							},
 							"gettext": []
@@ -37179,7 +37399,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 925,
+								"line": 935,
 								"column": 13
 							},
 							"gettext": []
@@ -37195,7 +37415,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 930,
+								"line": 940,
 								"column": 13
 							},
 							"gettext": []
@@ -37211,7 +37431,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 931,
+								"line": 941,
 								"column": 13
 							},
 							"gettext": []
@@ -37227,7 +37447,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 932,
+								"line": 942,
 								"column": 13
 							},
 							"gettext": []
@@ -37243,7 +37463,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 933,
+								"line": 943,
 								"column": 13
 							},
 							"gettext": []
@@ -37259,7 +37479,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 934,
+								"line": 944,
 								"column": 13
 							},
 							"gettext": []
@@ -37275,7 +37495,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 935,
+								"line": 945,
 								"column": 13
 							},
 							"gettext": []
@@ -37291,7 +37511,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 936,
+								"line": 946,
 								"column": 13
 							},
 							"gettext": []
@@ -37307,7 +37527,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 937,
+								"line": 947,
 								"column": 13
 							},
 							"gettext": []
@@ -37323,7 +37543,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 938,
+								"line": 948,
 								"column": 13
 							},
 							"gettext": []
@@ -37339,7 +37559,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 942,
+								"line": 952,
 								"column": 13
 							},
 							"gettext": []
@@ -37355,7 +37575,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 943,
+								"line": 953,
 								"column": 13
 							},
 							"gettext": []
@@ -37371,7 +37591,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 946,
+								"line": 956,
 								"column": 13
 							},
 							"gettext": []
@@ -37387,7 +37607,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 947,
+								"line": 957,
 								"column": 13
 							},
 							"gettext": []
@@ -37403,7 +37623,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 948,
+								"line": 958,
 								"column": 13
 							},
 							"gettext": []
@@ -37419,7 +37639,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 949,
+								"line": 959,
 								"column": 13
 							},
 							"gettext": []
@@ -37435,7 +37655,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 950,
+								"line": 960,
 								"column": 13
 							},
 							"gettext": []
@@ -37451,7 +37671,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 951,
+								"line": 961,
 								"column": 13
 							},
 							"gettext": []
@@ -37467,7 +37687,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 952,
+								"line": 962,
 								"column": 13
 							},
 							"gettext": []
@@ -37483,7 +37703,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 953,
+								"line": 963,
 								"column": 13
 							},
 							"gettext": []
@@ -37499,7 +37719,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 954,
+								"line": 964,
 								"column": 13
 							},
 							"gettext": []
@@ -37515,7 +37735,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 955,
+								"line": 965,
 								"column": 13
 							},
 							"gettext": []
@@ -37531,7 +37751,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 956,
+								"line": 966,
 								"column": 13
 							},
 							"gettext": []
@@ -37547,7 +37767,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 957,
+								"line": 967,
 								"column": 13
 							},
 							"gettext": []
@@ -37563,7 +37783,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 958,
+								"line": 968,
 								"column": 13
 							},
 							"gettext": []
@@ -37579,7 +37799,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 959,
+								"line": 969,
 								"column": 13
 							},
 							"gettext": []
@@ -37595,7 +37815,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 960,
+								"line": 970,
 								"column": 13
 							},
 							"gettext": []
@@ -37611,7 +37831,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 961,
+								"line": 971,
 								"column": 13
 							},
 							"gettext": []
@@ -37627,7 +37847,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 962,
+								"line": 972,
 								"column": 13
 							},
 							"gettext": []
@@ -37643,7 +37863,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 963,
+								"line": 973,
 								"column": 13
 							},
 							"gettext": []
@@ -37659,7 +37879,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 964,
+								"line": 974,
 								"column": 13
 							},
 							"gettext": []
@@ -37675,7 +37895,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 965,
+								"line": 975,
 								"column": 13
 							},
 							"gettext": []
@@ -37691,7 +37911,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 966,
+								"line": 976,
 								"column": 13
 							},
 							"gettext": []
@@ -37707,7 +37927,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 967,
+								"line": 977,
 								"column": 13
 							},
 							"gettext": []
@@ -37723,7 +37943,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 968,
+								"line": 978,
 								"column": 13
 							},
 							"gettext": []
@@ -37739,7 +37959,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 969,
+								"line": 979,
 								"column": 13
 							},
 							"gettext": []
@@ -37755,7 +37975,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 970,
+								"line": 980,
 								"column": 13
 							},
 							"gettext": []
@@ -37771,7 +37991,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 971,
+								"line": 981,
 								"column": 13
 							},
 							"gettext": []
@@ -37787,7 +38007,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 975,
+								"line": 985,
 								"column": 13
 							},
 							"gettext": []
@@ -37803,7 +38023,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 976,
+								"line": 986,
 								"column": 13
 							},
 							"gettext": []
@@ -37819,7 +38039,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 977,
+								"line": 987,
 								"column": 13
 							},
 							"gettext": []
@@ -37835,7 +38055,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 978,
+								"line": 988,
 								"column": 13
 							},
 							"gettext": []
@@ -37851,7 +38071,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 979,
+								"line": 989,
 								"column": 13
 							},
 							"gettext": []
@@ -37867,7 +38087,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 980,
+								"line": 990,
 								"column": 13
 							},
 							"gettext": []
@@ -37875,7 +38095,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 693,
+						"line": 703,
 						"column": 9
 					},
 					"gettext": []
@@ -37896,7 +38116,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 995,
+								"line": 1005,
 								"column": 13
 							},
 							"gettext": []
@@ -37910,7 +38130,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 996,
+								"line": 1006,
 								"column": 13
 							},
 							"gettext": []
@@ -37924,7 +38144,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 997,
+								"line": 1007,
 								"column": 13
 							},
 							"gettext": []
@@ -37938,7 +38158,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 998,
+								"line": 1008,
 								"column": 13
 							},
 							"gettext": []
@@ -37952,7 +38172,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 999,
+								"line": 1009,
 								"column": 13
 							},
 							"gettext": []
@@ -37966,7 +38186,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1000,
+								"line": 1010,
 								"column": 13
 							},
 							"gettext": []
@@ -37980,7 +38200,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1001,
+								"line": 1011,
 								"column": 13
 							},
 							"gettext": []
@@ -37994,7 +38214,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1002,
+								"line": 1012,
 								"column": 13
 							},
 							"gettext": []
@@ -38008,7 +38228,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1003,
+								"line": 1013,
 								"column": 13
 							},
 							"gettext": []
@@ -38022,7 +38242,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1004,
+								"line": 1014,
 								"column": 13
 							},
 							"gettext": []
@@ -38036,7 +38256,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1005,
+								"line": 1015,
 								"column": 13
 							},
 							"gettext": []
@@ -38050,7 +38270,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1006,
+								"line": 1016,
 								"column": 13
 							},
 							"gettext": []
@@ -38058,7 +38278,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 984,
+						"line": 994,
 						"column": 9
 					},
 					"gettext": []
@@ -38079,7 +38299,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1014,
+								"line": 1024,
 								"column": 13
 							},
 							"gettext": []
@@ -38093,7 +38313,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1015,
+								"line": 1025,
 								"column": 13
 							},
 							"gettext": []
@@ -38107,7 +38327,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1016,
+								"line": 1026,
 								"column": 13
 							},
 							"gettext": []
@@ -38121,7 +38341,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1017,
+								"line": 1027,
 								"column": 13
 							},
 							"gettext": []
@@ -38135,7 +38355,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1018,
+								"line": 1028,
 								"column": 13
 							},
 							"gettext": []
@@ -38149,7 +38369,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1019,
+								"line": 1029,
 								"column": 13
 							},
 							"gettext": []
@@ -38163,7 +38383,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1020,
+								"line": 1030,
 								"column": 13
 							},
 							"gettext": []
@@ -38177,7 +38397,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1021,
+								"line": 1031,
 								"column": 13
 							},
 							"gettext": []
@@ -38191,7 +38411,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1022,
+								"line": 1032,
 								"column": 13
 							},
 							"gettext": []
@@ -38205,7 +38425,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1023,
+								"line": 1033,
 								"column": 13
 							},
 							"gettext": []
@@ -38219,7 +38439,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1024,
+								"line": 1034,
 								"column": 13
 							},
 							"gettext": []
@@ -38233,7 +38453,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1025,
+								"line": 1035,
 								"column": 13
 							},
 							"gettext": []
@@ -38247,7 +38467,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1026,
+								"line": 1036,
 								"column": 13
 							},
 							"gettext": []
@@ -38261,7 +38481,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1027,
+								"line": 1037,
 								"column": 13
 							},
 							"gettext": []
@@ -38275,7 +38495,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1028,
+								"line": 1038,
 								"column": 13
 							},
 							"gettext": []
@@ -38289,7 +38509,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1029,
+								"line": 1039,
 								"column": 13
 							},
 							"gettext": []
@@ -38303,7 +38523,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1030,
+								"line": 1040,
 								"column": 13
 							},
 							"gettext": []
@@ -38317,7 +38537,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1031,
+								"line": 1041,
 								"column": 13
 							},
 							"gettext": []
@@ -38331,7 +38551,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1032,
+								"line": 1042,
 								"column": 13
 							},
 							"gettext": []
@@ -38345,7 +38565,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1033,
+								"line": 1043,
 								"column": 13
 							},
 							"gettext": []
@@ -38359,7 +38579,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1034,
+								"line": 1044,
 								"column": 13
 							},
 							"gettext": []
@@ -38373,7 +38593,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1035,
+								"line": 1045,
 								"column": 13
 							},
 							"gettext": []
@@ -38387,7 +38607,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1036,
+								"line": 1046,
 								"column": 13
 							},
 							"gettext": []
@@ -38401,7 +38621,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1037,
+								"line": 1047,
 								"column": 13
 							},
 							"gettext": []
@@ -38415,7 +38635,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1038,
+								"line": 1048,
 								"column": 13
 							},
 							"gettext": []
@@ -38429,7 +38649,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1039,
+								"line": 1049,
 								"column": 13
 							},
 							"gettext": []
@@ -38443,7 +38663,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1040,
+								"line": 1050,
 								"column": 13
 							},
 							"gettext": []
@@ -38457,7 +38677,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1041,
+								"line": 1051,
 								"column": 13
 							},
 							"gettext": []
@@ -38471,7 +38691,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1042,
+								"line": 1052,
 								"column": 13
 							},
 							"gettext": []
@@ -38485,7 +38705,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1043,
+								"line": 1053,
 								"column": 13
 							},
 							"gettext": []
@@ -38499,7 +38719,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1044,
+								"line": 1054,
 								"column": 13
 							},
 							"gettext": []
@@ -38513,7 +38733,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1045,
+								"line": 1055,
 								"column": 13
 							},
 							"gettext": []
@@ -38527,7 +38747,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1046,
+								"line": 1056,
 								"column": 13
 							},
 							"gettext": []
@@ -38541,7 +38761,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1047,
+								"line": 1057,
 								"column": 13
 							},
 							"gettext": []
@@ -38555,7 +38775,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1048,
+								"line": 1058,
 								"column": 13
 							},
 							"gettext": []
@@ -38569,7 +38789,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1049,
+								"line": 1059,
 								"column": 13
 							},
 							"gettext": []
@@ -38583,7 +38803,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1050,
+								"line": 1060,
 								"column": 13
 							},
 							"gettext": []
@@ -38597,7 +38817,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1051,
+								"line": 1061,
 								"column": 13
 							},
 							"gettext": []
@@ -38611,7 +38831,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1052,
+								"line": 1062,
 								"column": 13
 							},
 							"gettext": []
@@ -38625,7 +38845,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1053,
+								"line": 1063,
 								"column": 13
 							},
 							"gettext": []
@@ -38639,7 +38859,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1054,
+								"line": 1064,
 								"column": 13
 							},
 							"gettext": []
@@ -38653,7 +38873,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1055,
+								"line": 1065,
 								"column": 13
 							},
 							"gettext": []
@@ -38667,7 +38887,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1056,
+								"line": 1066,
 								"column": 13
 							},
 							"gettext": []
@@ -38681,7 +38901,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1057,
+								"line": 1067,
 								"column": 13
 							},
 							"gettext": []
@@ -38695,7 +38915,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1058,
+								"line": 1068,
 								"column": 13
 							},
 							"gettext": []
@@ -38709,7 +38929,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1059,
+								"line": 1069,
 								"column": 13
 							},
 							"gettext": []
@@ -38723,7 +38943,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1060,
+								"line": 1070,
 								"column": 13
 							},
 							"gettext": []
@@ -38737,7 +38957,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1061,
+								"line": 1071,
 								"column": 13
 							},
 							"gettext": []
@@ -38751,7 +38971,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1062,
+								"line": 1072,
 								"column": 13
 							},
 							"gettext": []
@@ -38765,7 +38985,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1063,
+								"line": 1073,
 								"column": 13
 							},
 							"gettext": []
@@ -38779,7 +38999,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1064,
+								"line": 1074,
 								"column": 13
 							},
 							"gettext": []
@@ -38793,7 +39013,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1065,
+								"line": 1075,
 								"column": 13
 							},
 							"gettext": []
@@ -38807,7 +39027,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1066,
+								"line": 1076,
 								"column": 13
 							},
 							"gettext": []
@@ -38821,7 +39041,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1067,
+								"line": 1077,
 								"column": 13
 							},
 							"gettext": []
@@ -38835,7 +39055,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1068,
+								"line": 1078,
 								"column": 13
 							},
 							"gettext": []
@@ -38849,7 +39069,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1069,
+								"line": 1079,
 								"column": 13
 							},
 							"gettext": []
@@ -38863,7 +39083,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1070,
+								"line": 1080,
 								"column": 13
 							},
 							"gettext": []
@@ -38877,7 +39097,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1071,
+								"line": 1081,
 								"column": 13
 							},
 							"gettext": []
@@ -38891,7 +39111,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1072,
+								"line": 1082,
 								"column": 13
 							},
 							"gettext": []
@@ -38905,7 +39125,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1073,
+								"line": 1083,
 								"column": 13
 							},
 							"gettext": []
@@ -38919,7 +39139,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1074,
+								"line": 1084,
 								"column": 13
 							},
 							"gettext": []
@@ -38933,7 +39153,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1075,
+								"line": 1085,
 								"column": 13
 							},
 							"gettext": []
@@ -38947,7 +39167,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1076,
+								"line": 1086,
 								"column": 13
 							},
 							"gettext": []
@@ -38961,7 +39181,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1077,
+								"line": 1087,
 								"column": 13
 							},
 							"gettext": []
@@ -38975,7 +39195,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1078,
+								"line": 1088,
 								"column": 13
 							},
 							"gettext": []
@@ -38989,7 +39209,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1079,
+								"line": 1089,
 								"column": 13
 							},
 							"gettext": []
@@ -39003,7 +39223,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1080,
+								"line": 1090,
 								"column": 13
 							},
 							"gettext": []
@@ -39017,7 +39237,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1081,
+								"line": 1091,
 								"column": 13
 							},
 							"gettext": []
@@ -39031,7 +39251,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1082,
+								"line": 1092,
 								"column": 13
 							},
 							"gettext": []
@@ -39045,7 +39265,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1083,
+								"line": 1093,
 								"column": 13
 							},
 							"gettext": []
@@ -39059,7 +39279,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1084,
+								"line": 1094,
 								"column": 13
 							},
 							"gettext": []
@@ -39073,7 +39293,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1085,
+								"line": 1095,
 								"column": 13
 							},
 							"gettext": []
@@ -39087,7 +39307,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1086,
+								"line": 1096,
 								"column": 13
 							},
 							"gettext": []
@@ -39101,7 +39321,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1087,
+								"line": 1097,
 								"column": 13
 							},
 							"gettext": []
@@ -39115,7 +39335,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1088,
+								"line": 1098,
 								"column": 13
 							},
 							"gettext": []
@@ -39129,7 +39349,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1089,
+								"line": 1099,
 								"column": 13
 							},
 							"gettext": []
@@ -39143,7 +39363,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1090,
+								"line": 1100,
 								"column": 13
 							},
 							"gettext": []
@@ -39157,7 +39377,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1091,
+								"line": 1101,
 								"column": 13
 							},
 							"gettext": []
@@ -39171,7 +39391,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1092,
+								"line": 1102,
 								"column": 13
 							},
 							"gettext": []
@@ -39185,7 +39405,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1093,
+								"line": 1103,
 								"column": 13
 							},
 							"gettext": []
@@ -39199,7 +39419,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1094,
+								"line": 1104,
 								"column": 13
 							},
 							"gettext": []
@@ -39213,7 +39433,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1095,
+								"line": 1105,
 								"column": 13
 							},
 							"gettext": []
@@ -39227,7 +39447,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1096,
+								"line": 1106,
 								"column": 13
 							},
 							"gettext": []
@@ -39241,7 +39461,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1097,
+								"line": 1107,
 								"column": 13
 							},
 							"gettext": []
@@ -39255,7 +39475,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1098,
+								"line": 1108,
 								"column": 13
 							},
 							"gettext": []
@@ -39269,7 +39489,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1099,
+								"line": 1109,
 								"column": 13
 							},
 							"gettext": []
@@ -39283,7 +39503,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1100,
+								"line": 1110,
 								"column": 13
 							},
 							"gettext": []
@@ -39297,7 +39517,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1101,
+								"line": 1111,
 								"column": 13
 							},
 							"gettext": []
@@ -39311,7 +39531,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1102,
+								"line": 1112,
 								"column": 13
 							},
 							"gettext": []
@@ -39325,7 +39545,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1103,
+								"line": 1113,
 								"column": 13
 							},
 							"gettext": []
@@ -39339,7 +39559,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1104,
+								"line": 1114,
 								"column": 13
 							},
 							"gettext": []
@@ -39353,7 +39573,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1105,
+								"line": 1115,
 								"column": 13
 							},
 							"gettext": []
@@ -39367,7 +39587,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1106,
+								"line": 1116,
 								"column": 13
 							},
 							"gettext": []
@@ -39381,7 +39601,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1107,
+								"line": 1117,
 								"column": 13
 							},
 							"gettext": []
@@ -39395,7 +39615,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1108,
+								"line": 1118,
 								"column": 13
 							},
 							"gettext": []
@@ -39409,7 +39629,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1109,
+								"line": 1119,
 								"column": 13
 							},
 							"gettext": []
@@ -39423,7 +39643,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1110,
+								"line": 1120,
 								"column": 13
 							},
 							"gettext": []
@@ -39437,7 +39657,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1111,
+								"line": 1121,
 								"column": 13
 							},
 							"gettext": []
@@ -39451,7 +39671,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1112,
+								"line": 1122,
 								"column": 13
 							},
 							"gettext": []
@@ -39465,7 +39685,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1113,
+								"line": 1123,
 								"column": 13
 							},
 							"gettext": []
@@ -39479,7 +39699,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1114,
+								"line": 1124,
 								"column": 13
 							},
 							"gettext": []
@@ -39493,7 +39713,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1115,
+								"line": 1125,
 								"column": 13
 							},
 							"gettext": []
@@ -39507,7 +39727,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1116,
+								"line": 1126,
 								"column": 13
 							},
 							"gettext": []
@@ -39521,7 +39741,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1117,
+								"line": 1127,
 								"column": 13
 							},
 							"gettext": []
@@ -39535,7 +39755,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1118,
+								"line": 1128,
 								"column": 13
 							},
 							"gettext": []
@@ -39549,7 +39769,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1119,
+								"line": 1129,
 								"column": 13
 							},
 							"gettext": []
@@ -39563,7 +39783,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1120,
+								"line": 1130,
 								"column": 13
 							},
 							"gettext": []
@@ -39577,7 +39797,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1121,
+								"line": 1131,
 								"column": 13
 							},
 							"gettext": []
@@ -39591,7 +39811,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1122,
+								"line": 1132,
 								"column": 13
 							},
 							"gettext": []
@@ -39605,7 +39825,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1123,
+								"line": 1133,
 								"column": 13
 							},
 							"gettext": []
@@ -39619,7 +39839,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1124,
+								"line": 1134,
 								"column": 13
 							},
 							"gettext": []
@@ -39627,7 +39847,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 1010,
+						"line": 1020,
 						"column": 9
 					},
 					"gettext": []
@@ -39648,7 +39868,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1132,
+								"line": 1142,
 								"column": 13
 							},
 							"gettext": []
@@ -39662,7 +39882,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1133,
+								"line": 1143,
 								"column": 13
 							},
 							"gettext": []
@@ -39676,7 +39896,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1134,
+								"line": 1144,
 								"column": 13
 							},
 							"gettext": []
@@ -39690,7 +39910,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1135,
+								"line": 1145,
 								"column": 13
 							},
 							"gettext": []
@@ -39704,7 +39924,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1136,
+								"line": 1146,
 								"column": 13
 							},
 							"gettext": []
@@ -39718,7 +39938,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1137,
+								"line": 1147,
 								"column": 13
 							},
 							"gettext": []
@@ -39732,7 +39952,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1138,
+								"line": 1148,
 								"column": 13
 							},
 							"gettext": []
@@ -39746,7 +39966,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1139,
+								"line": 1149,
 								"column": 13
 							},
 							"gettext": []
@@ -39760,7 +39980,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1140,
+								"line": 1150,
 								"column": 13
 							},
 							"gettext": []
@@ -39774,7 +39994,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1141,
+								"line": 1151,
 								"column": 13
 							},
 							"gettext": []
@@ -39788,7 +40008,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1142,
+								"line": 1152,
 								"column": 13
 							},
 							"gettext": []
@@ -39802,7 +40022,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1143,
+								"line": 1153,
 								"column": 13
 							},
 							"gettext": []
@@ -39816,7 +40036,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1144,
+								"line": 1154,
 								"column": 13
 							},
 							"gettext": []
@@ -39830,7 +40050,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1145,
+								"line": 1155,
 								"column": 13
 							},
 							"gettext": []
@@ -39844,7 +40064,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1146,
+								"line": 1156,
 								"column": 13
 							},
 							"gettext": []
@@ -39858,7 +40078,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1147,
+								"line": 1157,
 								"column": 13
 							},
 							"gettext": []
@@ -39872,7 +40092,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1148,
+								"line": 1158,
 								"column": 13
 							},
 							"gettext": []
@@ -39886,7 +40106,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1149,
+								"line": 1159,
 								"column": 13
 							},
 							"gettext": []
@@ -39900,7 +40120,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1150,
+								"line": 1160,
 								"column": 13
 							},
 							"gettext": []
@@ -39914,7 +40134,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1151,
+								"line": 1161,
 								"column": 13
 							},
 							"gettext": []
@@ -39928,7 +40148,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1152,
+								"line": 1162,
 								"column": 13
 							},
 							"gettext": []
@@ -39942,7 +40162,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1153,
+								"line": 1163,
 								"column": 13
 							},
 							"gettext": []
@@ -39956,7 +40176,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1154,
+								"line": 1164,
 								"column": 13
 							},
 							"gettext": []
@@ -39970,7 +40190,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1155,
+								"line": 1165,
 								"column": 13
 							},
 							"gettext": []
@@ -39984,7 +40204,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1156,
+								"line": 1166,
 								"column": 13
 							},
 							"gettext": []
@@ -39998,7 +40218,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1157,
+								"line": 1167,
 								"column": 13
 							},
 							"gettext": []
@@ -40012,7 +40232,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1158,
+								"line": 1168,
 								"column": 13
 							},
 							"gettext": []
@@ -40026,7 +40246,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1159,
+								"line": 1169,
 								"column": 13
 							},
 							"gettext": []
@@ -40040,7 +40260,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1160,
+								"line": 1170,
 								"column": 13
 							},
 							"gettext": []
@@ -40054,7 +40274,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1161,
+								"line": 1171,
 								"column": 13
 							},
 							"gettext": []
@@ -40068,7 +40288,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1162,
+								"line": 1172,
 								"column": 13
 							},
 							"gettext": []
@@ -40082,7 +40302,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1163,
+								"line": 1173,
 								"column": 13
 							},
 							"gettext": []
@@ -40096,7 +40316,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1164,
+								"line": 1174,
 								"column": 13
 							},
 							"gettext": []
@@ -40110,7 +40330,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1165,
+								"line": 1175,
 								"column": 13
 							},
 							"gettext": []
@@ -40124,7 +40344,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1166,
+								"line": 1176,
 								"column": 13
 							},
 							"gettext": []
@@ -40138,7 +40358,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1167,
+								"line": 1177,
 								"column": 13
 							},
 							"gettext": []
@@ -40152,7 +40372,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1168,
+								"line": 1178,
 								"column": 13
 							},
 							"gettext": []
@@ -40166,7 +40386,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1169,
+								"line": 1179,
 								"column": 13
 							},
 							"gettext": []
@@ -40180,7 +40400,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1170,
+								"line": 1180,
 								"column": 13
 							},
 							"gettext": []
@@ -40194,7 +40414,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1171,
+								"line": 1181,
 								"column": 13
 							},
 							"gettext": []
@@ -40208,7 +40428,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1172,
+								"line": 1182,
 								"column": 13
 							},
 							"gettext": []
@@ -40222,7 +40442,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1173,
+								"line": 1183,
 								"column": 13
 							},
 							"gettext": []
@@ -40236,7 +40456,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1174,
+								"line": 1184,
 								"column": 13
 							},
 							"gettext": []
@@ -40250,7 +40470,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1175,
+								"line": 1185,
 								"column": 13
 							},
 							"gettext": []
@@ -40264,7 +40484,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1176,
+								"line": 1186,
 								"column": 13
 							},
 							"gettext": []
@@ -40278,7 +40498,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1177,
+								"line": 1187,
 								"column": 13
 							},
 							"gettext": []
@@ -40292,7 +40512,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1178,
+								"line": 1188,
 								"column": 13
 							},
 							"gettext": []
@@ -40300,7 +40520,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 1128,
+						"line": 1138,
 						"column": 9
 					},
 					"gettext": []
@@ -40328,7 +40548,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1186,
+								"line": 1196,
 								"column": 13
 							},
 							"gettext": []
@@ -40349,7 +40569,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1187,
+								"line": 1197,
 								"column": 13
 							},
 							"gettext": []
@@ -40370,7 +40590,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1188,
+								"line": 1198,
 								"column": 13
 							},
 							"gettext": []
@@ -40391,7 +40611,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1189,
+								"line": 1199,
 								"column": 13
 							},
 							"gettext": []
@@ -40412,7 +40632,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1190,
+								"line": 1200,
 								"column": 13
 							},
 							"gettext": []
@@ -40433,7 +40653,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1191,
+								"line": 1201,
 								"column": 13
 							},
 							"gettext": []
@@ -40441,7 +40661,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 1182,
+						"line": 1192,
 						"column": 9
 					},
 					"gettext": []
@@ -40462,7 +40682,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-								"line": 1199,
+								"line": 1209,
 								"column": 13
 							},
 							"gettext": []
@@ -40470,7 +40690,7 @@ export const gameData = {
 					],
 					"location": {
 						"file": "C:\\tmp\\mistral-b7\\src\\content\\item-rules.mwl",
-						"line": 1195,
+						"line": 1205,
 						"column": 9
 					},
 					"gettext": []
@@ -47150,6 +47370,78 @@ export const gameData = {
 			"gettext": []
 		},
 		{
+			"tag": "monster",
+			"attributes": {
+				"id": "vaultSentry",
+				"name": "actors.mobs.npcs.vaultsentry.name",
+				"hp": "1000",
+				"accuracy": "0",
+				"evasion": "999999",
+				"damage_min": "0",
+				"damage_max": "0",
+				"armor_min": "0",
+				"armor_max": "0",
+				"experience": "0",
+				"max_level": "0",
+				"image": "assets/wards.png"
+			},
+			"children": [],
+			"location": {
+				"file": "C:\\tmp\\mistral-b7\\src\\content\\monsters.mwl",
+				"line": 1257,
+				"column": 5
+			},
+			"gettext": []
+		},
+		{
+			"tag": "monster",
+			"attributes": {
+				"id": "vaultLaser",
+				"name": "actors.mobs.npcs.vaultlaser.name",
+				"hp": "1000",
+				"accuracy": "0",
+				"evasion": "999999",
+				"damage_min": "0",
+				"damage_max": "0",
+				"armor_min": "0",
+				"armor_max": "0",
+				"experience": "0",
+				"max_level": "0",
+				"image": "assets/wards.png"
+			},
+			"children": [],
+			"location": {
+				"file": "C:\\tmp\\mistral-b7\\src\\content\\monsters.mwl",
+				"line": 1272,
+				"column": 5
+			},
+			"gettext": []
+		},
+		{
+			"tag": "monster",
+			"attributes": {
+				"id": "vaultRat",
+				"name": "actors.mobs.rat.name",
+				"hp": "8",
+				"accuracy": "8",
+				"evasion": "2",
+				"damage_min": "0",
+				"damage_max": "0",
+				"armor_min": "0",
+				"armor_max": "1",
+				"experience": "1",
+				"max_level": "-2",
+				"image": "assets/rat.png"
+			},
+			"children": [],
+			"location": {
+				"file": "C:\\tmp\\mistral-b7\\src\\content\\monsters.mwl",
+				"line": 1287,
+				"column": 5
+			},
+			"gettext": []
+		},
+		{
 			"tag": "game",
 			"attributes": {
 				"schema": "0.1"
@@ -48663,7 +48955,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "default_probs",
-								"set": "0,5,5,5,5,5,5,5,5,5,5,0"
+								"set": "0,2,2,2,2,2,2,2,2,2,2,0"
 							},
 							"children": [],
 							"location": {
@@ -49108,7 +49400,7 @@ export const gameData = {
 							"tag": "effect",
 							"attributes": {
 								"apply_to": "default_probs",
-								"set": "0,5,5,5,5,5,5,5,5,5,5,2"
+								"set": "0,2,2,2,2,2,2,2,2,2,2,1"
 							},
 							"children": [],
 							"location": {
@@ -50037,62 +50329,6 @@ export const gameData = {
 							"tag": "row",
 							"attributes": {
 								"item": "frostBomb",
-								"value": "15"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 86,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"item": "woollyBomb",
-								"value": "15"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 87,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"item": "fireBomb",
-								"value": "15"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 88,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"item": "noisemaker",
-								"value": "15"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 89,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"item": "flashbang",
 								"value": "50"
 							},
 							"children": [],
@@ -50106,8 +50342,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "smokeBomb",
-								"value": "60"
+								"item": "woollyBomb",
+								"value": "50"
 							},
 							"children": [],
 							"location": {
@@ -50120,8 +50356,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "regrowthBomb",
-								"value": "15"
+								"item": "fireBomb",
+								"value": "50"
 							},
 							"children": [],
 							"location": {
@@ -50134,8 +50370,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "holyBomb",
-								"value": "15"
+								"item": "noisemaker",
+								"value": "60"
 							},
 							"children": [],
 							"location": {
@@ -50148,8 +50384,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "arcaneBomb",
-								"value": "15"
+								"item": "flashbang",
+								"value": "50"
 							},
 							"children": [],
 							"location": {
@@ -50162,8 +50398,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "shrapnelBomb",
-								"value": "15"
+								"item": "smokeBomb",
+								"value": "60"
 							},
 							"children": [],
 							"location": {
@@ -50176,8 +50412,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "gooBlob",
-								"value": "30"
+								"item": "regrowthBomb",
+								"value": "50"
 							},
 							"children": [],
 							"location": {
@@ -50190,7 +50426,7 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "metalShard",
+								"item": "holyBomb",
 								"value": "50"
 							},
 							"children": [],
@@ -50204,8 +50440,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stone",
-								"value": "15"
+								"item": "arcaneBomb",
+								"value": "50"
 							},
 							"children": [],
 							"location": {
@@ -50218,8 +50454,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stoneOfAugmentation",
-								"value": "15"
+								"item": "shrapnelBomb",
+								"value": "70"
 							},
 							"children": [],
 							"location": {
@@ -50232,8 +50468,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stoneOfFear",
-								"value": "15"
+								"item": "gooBlob",
+								"value": "30"
 							},
 							"children": [],
 							"location": {
@@ -50246,8 +50482,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stoneOfDeepSleep",
-								"value": "15"
+								"item": "metalShard",
+								"value": "50"
 							},
 							"children": [],
 							"location": {
@@ -50260,7 +50496,7 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stoneOfShock",
+								"item": "stone",
 								"value": "15"
 							},
 							"children": [],
@@ -50274,22 +50510,8 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stoneOfBlast",
-								"value": "15"
-							},
-							"children": [],
-							"location": {
-								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 103,
-								"column": 13
-							},
-							"gettext": []
-						},
-						{
-							"tag": "row",
-							"attributes": {
-								"item": "stoneOfBlink",
-								"value": "15"
+								"item": "stoneOfAugmentation",
+								"value": "30"
 							},
 							"children": [],
 							"location": {
@@ -50302,7 +50524,7 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
-								"item": "stoneOfClairvoyance",
+								"item": "stoneOfFear",
 								"value": "15"
 							},
 							"children": [],
@@ -50316,13 +50538,83 @@ export const gameData = {
 						{
 							"tag": "row",
 							"attributes": {
+								"item": "stoneOfDeepSleep",
+								"value": "15"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
+								"line": 106,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"item": "stoneOfShock",
+								"value": "15"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
+								"line": 107,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"item": "stoneOfBlast",
+								"value": "15"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
+								"line": 108,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"item": "stoneOfBlink",
+								"value": "15"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
+								"line": 109,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
+								"item": "stoneOfClairvoyance",
+								"value": "15"
+							},
+							"children": [],
+							"location": {
+								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
+								"line": 110,
+								"column": 13
+							},
+							"gettext": []
+						},
+						{
+							"tag": "row",
+							"attributes": {
 								"item": "seed",
 								"value": "10"
 							},
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 106,
+								"line": 111,
 								"column": 13
 							},
 							"gettext": []
@@ -50336,7 +50628,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 107,
+								"line": 112,
 								"column": 13
 							},
 							"gettext": []
@@ -50350,7 +50642,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 108,
+								"line": 113,
 								"column": 13
 							},
 							"gettext": []
@@ -50364,7 +50656,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 109,
+								"line": 114,
 								"column": 13
 							},
 							"gettext": []
@@ -50378,7 +50670,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 110,
+								"line": 115,
 								"column": 13
 							},
 							"gettext": []
@@ -50392,7 +50684,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 112,
+								"line": 117,
 								"column": 13
 							},
 							"gettext": []
@@ -50406,7 +50698,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 113,
+								"line": 118,
 								"column": 13
 							},
 							"gettext": []
@@ -50420,7 +50712,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 114,
+								"line": 119,
 								"column": 13
 							},
 							"gettext": []
@@ -50434,7 +50726,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 115,
+								"line": 120,
 								"column": 13
 							},
 							"gettext": []
@@ -50448,7 +50740,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 116,
+								"line": 121,
 								"column": 13
 							},
 							"gettext": []
@@ -50462,7 +50754,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 117,
+								"line": 122,
 								"column": 13
 							},
 							"gettext": []
@@ -50476,7 +50768,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 118,
+								"line": 123,
 								"column": 13
 							},
 							"gettext": []
@@ -50490,7 +50782,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 119,
+								"line": 124,
 								"column": 13
 							},
 							"gettext": []
@@ -50504,7 +50796,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 120,
+								"line": 125,
 								"column": 13
 							},
 							"gettext": []
@@ -50518,7 +50810,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\tmp\\mistral-b7\\src\\content\\shop-rules.mwl",
-								"line": 121,
+								"line": 126,
 								"column": 13
 							},
 							"gettext": []
@@ -52314,6 +52606,7 @@ export const gameData = {
 		"assets/caves_boss.png",
 		"assets/caves_quest.png",
 		"assets/city_boss.png",
+		"assets/city_quest.png",
 		"assets/cleric.png",
 		"assets/crab.png",
 		"assets/crystal_guardian.png",

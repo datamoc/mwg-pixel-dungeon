@@ -21,14 +21,11 @@ export interface CreatureShields {
 	/** `DivineIntervention.DivineShield`, `shieldUsePriority = 1` (tag `v3.3.8`). */
 	divineShield?: number;
 	/**
-	 * A plain `Barrier` (`shieldUsePriority = 0`, tag `v3.3.8`) - the Satiated,
-	 * Cleanse and Bless spell shares, which Java grants to LifeLinked allies with
-	 * `Buff.affect(ally, Barrier.class).setShield(...)`. Kept separate from the
-	 * hero's `heroBarrier` pool and from `powerOfManyBarrier` below.
+	 * The creature's generic `Barrier` pool (`shieldUsePriority = 0`, tag `v3.3.8`). The field name is historical: `PowerOfMany.activate()` was its
+	 * first writer (`Buff.affect(ch, Barrier.class).setShield(25)`), but it is the plain `Barrier` buff, so every other source that shields a
+	 * non-hero character - Bless/Cleanse/LayOnHands/HallowedGround, the Satiated-Spells share, the linked ally - writes the same pool through
+	 * `setCreatureBarrier`/`incCreatureBarrier`, and `tickCreatureBarrier` decays it exactly as `Barrier.act()` does.
 	 */
-	barrier?: number;
-	barrierPartial?: number;
-	/** `PowerOfMany.Barrier`, `shieldUsePriority = 0` (tag `v3.3.8`). */
 	powerOfManyBarrier?: number;
 	powerOfManyBarrierPartial?: number;
 	/** `Brute.BruteRage` / `ArmoredBrute.ArmoredRage`, `shieldUsePriority = 0` (tag `v3.3.8`); see `BRUTE_RAGE_ALIVE_HP`. */
@@ -38,41 +35,10 @@ export interface CreatureShields {
 }
 
 /**
- * `Barrier.setShield()` (tag `v3.3.8`): keep the higher of the current pool and
- * the fresh amount, never additive. Returns the amount actually added.
- */
-export function setAllyBarrier(creature: CreatureShields, amount: number): number {
-	if (amount <= 0) return 0;
-	const current = creature.barrier ?? 0;
-	if (current > amount) return 0;
-	creature.barrier = amount;
-	//`Barrier.setShield()` resets `partialLostShield` whenever the pool reads
-	//back at the set amount afterwards - including an equal re-set - so an even
-	//top-up never spends the fraction already accrued toward decay.
-	creature.barrierPartial = 0;
-	return amount - current;
-}
-
-/**
- * One `Barrier.act()` decay step (tag `v3.3.8`): accumulate
- * `min(1, shielding/20)` (times the caller's `HoldFast.buffDecayFactor`, 1 for
- * a non-hero holder, which never carries HoldFast) and absorb one shield point
- * per full unit. Mutates the pool in place; clears both fields at zero.
- */
-export function decayShieldPool(pool: { shield: number; partial: number }): void {
-	pool.partial += Math.min(1, pool.shield / 20);
-	if (pool.partial >= 1) {
-		pool.shield -= 1;
-		pool.partial = 0;
-	}
-}
-
-/**
  * `ShieldBuff.processDamage()` (tag `v3.3.8`) for a non-hero character: every shield buff
  * absorbs in descending `shieldUsePriority` order before HP. Returns the damage left for HP.
  * `DivineShield.shielding()` reads zero without a live AscendBuff on the hero, hence the flag.
- * Lower-priority pools (the spell `Barrier` and `PowerOfMany`'s, both priority 0)
- * belong after DivineShield here.
+ * Lower-priority pools (`PowerOfMany`'s Barrier, priority 0) belong after DivineShield here.
  */
 export function absorbCreatureShields(creature: CreatureShields, damage: number, ascendedActive: boolean): number {
 	//BlockBuff (priority 2) first. The pool only drains here; its cliff-edge expiry lives with the owner's turn (`monsterAi.ts`).
@@ -87,19 +53,7 @@ export function absorbCreatureShields(creature: CreatureShields, damage: number,
 		damage = absorbed.damage;
 		if (creature.divineShield <= 0) delete creature.divineShield;
 	}
-	//All plain-`Barrier` pools below share `shieldUsePriority = 0`, where Java stable-sorts by
-	//attachment order; the port fixes one stated order instead (see the cleric coverage row):
-	//the Cleric spell-Barrier ahead of the empowerment Barrier, then the boss pools the dispatch
-	//owns since R001 (DKBarrier, DM-300's barrier), PowerOfMany's Barrier and BruteRage.
-	if ((creature.barrier ?? 0) > 0) {
-		const absorbed = absorbShield(creature.barrier ?? 0, damage);
-		creature.barrier = absorbed.shield;
-		damage = absorbed.damage;
-		if (creature.barrier <= 0) {
-			delete creature.barrier;
-			delete creature.barrierPartial;
-		}
-	}
+	//The priority-0 pools (DKBarrier, DM-300's barrier, PowerOfMany's Barrier, BruteRage) follow in that fixed order; Java ties break on buff-attach order, which this port does not track.
 	if (creature.kind === 'king' && (creature.kingShield ?? 0) > 0) {
 		const absorbed = absorbShield(creature.kingShield ?? 0, damage);
 		creature.kingShield = absorbed.shield;
@@ -160,4 +114,50 @@ export function tickBruteRage(creature: CreatureShields, amount: number): { deta
 export function shieldedDamagePreview(creature: CreatureShields, damage: number, ascendedActive: boolean): number {
 	const probe: CreatureShields = { ...creature };
 	return absorbCreatureShields(probe, damage, ascendedActive);
+}
+
+/** `Barrier.shielding()` for a non-hero character (the generic pool, see `CreatureShields.powerOfManyBarrier`). */
+export function creatureBarrier(creature: CreatureShields): number {
+	return creature.powerOfManyBarrier ?? 0;
+}
+
+/**
+ * `Buff.affect(ch, Barrier.class).setShield(shield)` (`Barrier.setShield`/`ShieldBuff.setShield`, tag `v3.3.8`): keeps the higher of the running pool and
+ * `shield` (never additive), and resets the fractional decay when the pool now equals `shield`.
+ */
+export function setCreatureBarrier(creature: CreatureShields, shield: number): void {
+	if (creatureBarrier(creature) <= shield) creature.powerOfManyBarrier = shield;
+	if (creatureBarrier(creature) === shield) creature.powerOfManyBarrierPartial = 0;
+	if (creatureBarrier(creature) <= 0) { delete creature.powerOfManyBarrier; delete creature.powerOfManyBarrierPartial; }
+}
+
+/** `Barrier.incShield(amt)` (tag `v3.3.8`): additive, and the fractional decay restarts. */
+export function incCreatureBarrier(creature: CreatureShields, amount: number): void {
+	creature.powerOfManyBarrier = creatureBarrier(creature) + amount;
+	creature.powerOfManyBarrierPartial = 0;
+	if (creatureBarrier(creature) <= 0) { delete creature.powerOfManyBarrier; delete creature.powerOfManyBarrierPartial; }
+}
+
+/**
+ * `Barrier.act()` (tag `v3.3.8`): `min(1, shielding/20) * HoldFast.buffDecayFactor` accrues per actor turn and one shield point is absorbed whenever the fraction
+ * reaches 1; an emptied pool detaches. `HoldFast.buffDecayFactor` is 1 for every non-hero character here (the hero's own pool decays in `spendHeroTurn`).
+ */
+export function tickCreatureBarrier(creature: CreatureShields): void {
+	if (creatureBarrier(creature) <= 0) return;
+	creature.powerOfManyBarrierPartial = (creature.powerOfManyBarrierPartial ?? 0) + Math.min(1, creatureBarrier(creature) / 20);
+	if ((creature.powerOfManyBarrierPartial ?? 0) >= 1) {
+		creature.powerOfManyBarrier = creatureBarrier(creature) - 1;
+		creature.powerOfManyBarrierPartial = 0;
+	}
+	if (creatureBarrier(creature) <= 0) { delete creature.powerOfManyBarrier; delete creature.powerOfManyBarrierPartial; }
+}
+
+/** `Char.shielding()` for a non-hero character: every live `ShieldBuff` pool summed (`DivineShield` reads zero without a live AscendBuff). */
+export function creatureShielding(creature: CreatureShields, ascendedActive: boolean): number {
+	return (creature.blockShield ?? 0)
+		+ (ascendedActive ? (creature.divineShield ?? 0) : 0)
+		+ (creature.kind === 'king' ? (creature.kingShield ?? 0) : 0)
+		+ (creature.kind === 'dm300' ? (creature.dmBarrier ?? 0) : 0)
+		+ creatureBarrier(creature)
+		+ (creature.rageShield ?? 0);
 }

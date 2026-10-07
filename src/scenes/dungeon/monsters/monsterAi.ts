@@ -15,6 +15,11 @@ import { missileFlightArt } from '../../../items/missiles';
 import { throwTenguBomb } from '../../../items/bombs';
 import { runAttackResolution } from '../../../adapters/attackSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
+import { runAiRoll, runPickElement, runDm200VentRoll } from '../../../adapters/gameSimulation';
+/** `Random.chance(p)` through the runtime (`ai-roll` `chance`): the statue enchantment proc coins. */
+const chanceRoll = (probability: number): boolean => (runAiRoll({ roll: 'chance', probability }, simulationRandom) as { hit: boolean }).hit;
+/** The succubus blink / ripper leap cooldown resets through the runtime (`ai-roll`, `simulation/aiRolls.ts`). */
+const cooldownRoll = (roll: 'succubusBlinkCooldown' | 'ripperLeapCooldown'): number => (runAiRoll({ roll }, simulationRandom) as { cooldown: number }).cooldown;
 import { simulationRoguelike } from '../../../adapters/mwgRoguelike';
 import { dustWraithScoresOnAttackNumber, wraithCombatStats } from '../../../simulation/wraith';
 import { stepTenguAbility, tenguAbilityCost } from '../../../simulation/tenguAbility';
@@ -34,8 +39,8 @@ import { mobOnHit } from '../../mobOnHit';
 import { type BossUnsealContext } from '../../bossUnseal';
 import { aggressionTarget as aggressionTargetFlow, amokTarget as amokTargetFlow, beeTarget as beeTargetFlow, pursueTarget as pursueTargetFlow, selectRangedTarget } from '../../../simulation/targeting';
 import { CIRCLE8_OFFSETS, fleeStep as fleeStepFlow, isPatrolTargetValid as isPatrolTargetValidFlow, wanderBlocked as wanderBlockedFlow, type FleeStepContext, type SummonCellContext, type WanderingContext } from '../../../simulation/wandering';
-import { canRipperLeap, chooseRipperBounceEnd, predictRipperLeapTarget, ripperLeapCooldown } from '../../../simulation/ripperLeap';
-import { chooseSuccubusBlinkCell, shouldSuccubusBlink, succubusBlinkCooldown } from '../../../simulation/succubusBlink';
+import { canRipperLeap, chooseRipperBounceEnd, predictRipperLeapTarget } from '../../../simulation/ripperLeap';
+import { chooseSuccubusBlinkCell, shouldSuccubusBlink } from '../../../simulation/succubusBlink';
 import { DOOR, DOOR_CLOSED, FLOOR, GAME_KIND_CODES, SOLID, TILE, WALL, WATER } from '../../../dungeonConstants';
 import { NEGATIVE_BUFFS, addBuff, isTerrified, applyElementalBacklash, buffBlocked, doomDamage, icyBuffImmune, reigniteBuff, resistedBuffDuration, rollDamage, rollHit, setBleeding, type BuffId, type Creature, type GroundItem, type Step } from '../../../combat';
 import { applyChillFreeze } from '../../../simulation/buffs';
@@ -135,7 +140,8 @@ export const monsterAiMethods = {
 				.map(([dx, dy]) => ({ x: bee.x + dx, y: bee.y + dy }))
 				.filter((cell) => this.level.inside(cell.x, cell.y) && this.level.passable(cell.x, cell.y)
 					&& !this.creatureAt(cell.x, cell.y));
-			if (steps.length > 0) this.moveTo(bee, steps[Random.int(steps.length)]!);
+			const stepTo = runPickElement(steps, simulationRandom);
+			if (stepTo) this.moveTo(bee, stepTo);
 			return;
 		}
 		if (Roguelike.chebyshevDistance(bee, target) === 1) {
@@ -205,10 +211,10 @@ export const monsterAiMethods = {
 		const chance = statueEnchantChance(enchant, level);
 		switch (enchant) {
 			case 'unstable':
-				this.statueEnchantProc(statue, defender, damage, Random.element(UNSTABLE_DELEGATES) ?? 'blazing');
+				this.statueEnchantProc(statue, defender, damage, runPickElement(UNSTABLE_DELEGATES, simulationRandom) ?? 'blazing');
 				return;
 			case 'blazing': {
-				if (!Random.chance(chance)) return;
+				if (!chanceRoll(chance)) return;
 				let power = Math.max(1, chance);
 				if (defender.buffs['burning'] === undefined) {
 					addBuff(defender, 'burning');
@@ -221,7 +227,7 @@ export const monsterAiMethods = {
 				return;
 			}
 			case 'chilling': {
-				if (!Random.chance(chance)) return;
+				if (!chanceRoll(chance)) return;
 				const power = Math.max(1, chance);
 				const existing = defender.buffs['chill'] ?? 0;
 				const added = Math.min(Math.round(3 * power), Math.round(6 * power) - existing);
@@ -231,13 +237,13 @@ export const monsterAiMethods = {
 				return;
 			}
 			case 'shocking':
-				if (Random.chance(chance)) this.shockingArc(statue, defender, damage, Math.max(1, chance));
+				if (chanceRoll(chance)) this.shockingArc(statue, defender, damage, Math.max(1, chance));
 				return;
 			case 'blooming':
-				if (Random.chance(chance)) this.applyBloomingGrass(statue, defender, level, chance);
+				if (chanceRoll(chance)) this.applyBloomingGrass(statue, defender, level, chance);
 				return;
 			case 'elastic': {
-				if (!Random.chance(chance)) return;
+				if (!chanceRoll(chance)) return;
 				const dx = Math.sign(defender.x - statue.x);
 				const dy = Math.sign(defender.y - statue.y);
 				const distance = Math.round(2 * Math.max(1, chance));
@@ -251,7 +257,7 @@ export const monsterAiMethods = {
 			case 'vampiric': {
 				const missing = statue.maxHp > 0 ? (statue.maxHp - statue.hp) / statue.maxHp : 0;
 				const healChance = 0.05 + 0.25 * missing;
-				if (!Random.chance(healChance) || statue.hp >= statue.maxHp) return;
+				if (!chanceRoll(healChance) || statue.hp >= statue.maxHp) return;
 				const heal = Math.min(Math.round(damage * 0.5 * Math.max(1, healChance)), statue.maxHp - statue.hp);
 				if (heal > 0) { statue.hp += heal; this.showHeal(statue, heal); }
 				return;
@@ -260,11 +266,11 @@ export const monsterAiMethods = {
 				//`GrimTracker`: `maxChance` scaled by the square of the defender's missing-HP fraction, and a
 				//success deals the defender's whole remaining HP.
 				const missing = (defender.maxHp - defender.hp) / defender.maxHp;
-				if (Random.chance(chance * missing * missing)) this.damageFromProc(defender, Math.round(defender.hp));
+				if (chanceRoll(chance * missing * missing)) this.damageFromProc(defender, Math.round(defender.hp));
 				return;
 			}
 			case 'blocking':
-				if (Random.chance(chance)) {
+				if (chanceRoll(chance)) {
 					statue.blockShield = Math.max(statue.blockShield ?? 0, Math.round(Math.max(1, chance) * (2 + level)));
 					statue.blockTurns = 5;
 				}
@@ -389,7 +395,7 @@ export const monsterAiMethods = {
 			creatures: this.creatures,
 			hero: this.hero,
 			blockExtraInto: (blocked) => this.eternalFireBlockedInto(blocked),
-			pickElement: (candidates) => Random.element(candidates) ?? undefined,
+			pickElement: (candidates) => runPickElement(candidates, simulationRandom) ?? undefined,
 		};
 	},
 
@@ -626,8 +632,7 @@ export const monsterAiMethods = {
 			if (Roguelike.chebyshevDistance(monster, c) < Roguelike.chebyshevDistance(monster, enemy)) enemy = c;
 		}
 		const distance = enemy === this.hero ? heroDistance : Roguelike.chebyshevDistance(monster, enemy);
-		if (distance >= 1
-			&& Random.int(Math.max(1, Math.floor(100 / distance))) === 0
+		if (runDm200VentRoll(distance, simulationRandom)
 			&& this.dm200CanVent(monster, enemy)) {
 			this.ventDM200(monster, enemy);
 			return true;
@@ -677,7 +682,10 @@ export const monsterAiMethods = {
 		if (victim.isHero) {
 			this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
 			if (victim.hp <= 0) this.kill(victim);
-		} else this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true });
+		} else {
+			//`Eye.java`: `resistances.add(DeathGaze.class)` - an Eye caught in another gaze takes half (`Char.damage()`'s `resist(srcClass)`, one `Math.round`).
+			this.applyCharacterDamage(victim, dmg, { pierceArmor: true, cause: 'foe', skipAura: true, sourceClassResistHalf: victim.kind === 'eye' });
+		}
 	},
 
 	/** `RipperDemon.Hunting.act()`'s leap trigger (`RipperDemon.java`, tag `v3.3.8`): off
@@ -730,7 +738,7 @@ export const monsterAiMethods = {
 		const landing = chooseSuccubusBlinkCell(ray, (cell) =>
 			this.level.passable(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y), simulationRandom,
 			(cell) => this.creatureAt(cell.x, cell.y) !== null, monster);
-		monster.blinkCooldown = succubusBlinkCooldown(simulationRandom);
+		monster.blinkCooldown = cooldownRoll('succubusBlinkCooldown');
 		if (!landing) return true;
 		const from = { x: monster.x, y: monster.y };
 		this.moveTo(monster, landing);
@@ -789,7 +797,7 @@ export const monsterAiMethods = {
 		if (monster.buffs['paralysis'] !== undefined || monster.buffs['frost'] !== undefined
 			|| monster.buffs['feintConfusion'] !== undefined || monster.sleeping === true
 			|| isTerrified(monster) || monster.fleeing) return false;
-		monster.leapCooldown = ripperLeapCooldown(simulationRandom);
+		monster.leapCooldown = cooldownRoll('ripperLeapCooldown');
 		if (monster.buffs['roots'] !== undefined) {
 			monster.leapTarget = null;
 			return true;
@@ -850,11 +858,16 @@ export const monsterAiMethods = {
 		setBleeding(victim, 0.75 * Random.normalRange(min, max));
 	},
 
+	/** `Shaman.zap()`/`Warlock.zap()`'s `Random.Int(2) == 0` debuff coin, drawn through the runtime (`simulation/aiRolls.ts`). */
+	aiCoin(this: DungeonScene): boolean {
+		return (runAiRoll({ roll: 'debuffCoin' }, simulationRandom) as { hit: boolean }).hit;
+	},
+
 	eyeBeamTurn(this: DungeonScene, monster: Creature): boolean {
 		if ((monster.beamCooldown ?? 0) > 0) monster.beamCooldown = (monster.beamCooldown ?? 0) - 1;
 		if (monster.beamCharged) {
 			monster.beamCharged = false;
-			monster.beamCooldown = 4 + Random.int(3);
+			monster.beamCooldown = (runAiRoll({ roll: 'eyeBeamCooldown' }, simulationRandom) as { cooldown: number }).cooldown;
 			delete monster.buffs['invisibility'];
 			//`Eye.deathGaze()` (`Eye.java`, tag `v3.3.8`): the beam strikes every
 			//char along its line (`beam.subPath(1, beam.dist)`), not just the hero
@@ -957,7 +970,7 @@ export const monsterAiMethods = {
 		//Shaman.zap() (Shaman.java, tag v3.3.8): on a landed magic bolt, the
 		//colour-specific debuff is applied on a 1-in-2 roll. The subtype selects the
 		//matching shared-sheet sprite block and the colour of the bolt above.
-		if (monster.kind === 'shaman' && Random.int(0, 2) === 0) {
+		if (monster.kind === 'shaman' && this.aiCoin()) {
 			if (monster.shamanType === 'red') addBuff(target, 'weakness');
 			else if (monster.shamanType === 'blue') addBuff(target, 'vulnerable');
 			else addBuff(target, 'hex');
@@ -969,7 +982,7 @@ export const monsterAiMethods = {
 		//decrement on any warlock hit, wrong trigger and wrong effect both. The buff only
 		//reduces EFFECTIVE levels (see `degradedLevel`); true levels are untouched, so no
 		//decrement happens here at all. No DEGRADE sound cue exists to play.
-		if (monster.kind === 'warlock' && target.isHero && target.hp > 0 && Random.int(0, 2) === 0) {
+		if (monster.kind === 'warlock' && target.isHero && target.hp > 0 && this.aiCoin()) {
 			addBuff(target, 'degrade');
 			this.syncHeroFromStats();
 			this.say(t('port.log.degrade'), 'negative');
@@ -1008,7 +1021,7 @@ export const monsterAiMethods = {
 				const cell = { x: x + dx, y: y + dy };
 				if (this.level.passable(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y)) candidates.push(cell);
 			}
-			at = Random.element(candidates) ?? null;
+			at = runPickElement(candidates, simulationRandom);
 		}
 		if (!at) return null;
 		const wraith = this.spawnMonster(kind, at);
@@ -1277,7 +1290,7 @@ export const monsterAiMethods = {
 			monster.rangedCooldown = 1;
 			return false;
 		}
-		monster.newbornTarget = Random.element(candidates)!;
+		monster.newbornTarget = runPickElement(candidates, simulationRandom)!;
 		this.say(t('port.log.newborncharging'), 'negative');
 		this.refreshTargetedCellsOverlay();
 		//Java's charge spends `GameMath.gate(attackDelay(), ceil(hero.cooldown()), 3*attackDelay())`.
@@ -1309,6 +1322,10 @@ export const monsterAiMethods = {
 		const color = highContrast() ? 0xff00ff : colorblind() ? 0xd55e00 : 0xff0000;
 		//The GNOLL mine's boulder trails and rockfall cells (`GnollGeomancer`/`GnollSapper`'s own `TargetedCell`s).
 		for (const at of this.gnollWarningCells()) overlay.rect(at.x * TILE, at.y * TILE, TILE, TILE).fill({ color, alpha: 0.3 });
+		//The vault sentries' `TargetedCell` warnings (red) and `CheckedCell` scan flashes (white), R058e.
+		const vaultCells = this.vaultOverlayCells();
+		for (const at of vaultCells.warning) overlay.rect(at.x * TILE, at.y * TILE, TILE, TILE).fill({ color, alpha: 0.3 });
+		for (const at of vaultCells.checked) overlay.rect(at.x * TILE, at.y * TILE, TILE, TILE).fill({ color: 0xffffff, alpha: 0.35 });
 		if (!pending) return;
 		for (let dy = -1; dy <= 1; dy++) {
 			for (let dx = -1; dx <= 1; dx++) {
@@ -1471,7 +1488,7 @@ export const monsterAiMethods = {
 		// Belongings.randomUnequipped() samples the whole backpack, then retries invalid
 		// unique/upgraded entries at most ten times. Keep that draw shape in the live bridge.
 		for (let tries = 0; tries <= 10; tries++) {
-			const candidate = Random.element(this.bag.items);
+			const candidate = runPickElement(this.bag.items, simulationRandom);
 			if (!candidate) break;
 			if (candidate.id !== 'gold' && candidate.id !== 'energyCrystal' && canBeStolen(candidate)) {
 				picked = candidate;
@@ -1561,7 +1578,8 @@ export const monsterAiMethods = {
 				this.say(t('port.log.tengudart'), 'negative');
 				this.attack({ ...tengu, kind: undefined, accuracy: 20 }, dartTarget);
 				//Java's `TenguShuriken`: a `MissileSprite` with shuriken art at 2160 spin.
-				this.spawnProjectile(tengu, dartTarget, missileFlightArt('Shuriken'));
+				//`TenguSprite.TenguShuriken` spins at 2160 like a Shuriken and flies at x1.5 `MissileSprite.SPEED`.
+				this.spawnProjectile(tengu, dartTarget, { ...missileFlightArt('Shuriken')!, speedMultiplier: 1.5 });
 			}
 			//else: Java waits here (see above) - no chase step, the turn simply ends.
 		} else {
@@ -1612,11 +1630,9 @@ export const monsterAiMethods = {
 		let abilityUsed = false;
 		let abilityToUse = -1;
 		for (let guard = 0; guard < 100 && !abilityUsed; guard++) {
-			if (used === 0) abilityToUse = 0;
-			else if (used === 1) abilityToUse = 2;
-			else if (stronger) abilityToUse = Random.int(2) * 2;
-			else abilityToUse = Random.int(3);
-			if (abilityToUse === last && Random.int(10) !== 0) continue;
+			const pick = runAiRoll({ roll: 'tenguAbility', used, last, stronger }, simulationRandom) as { ability: number; rerolled: boolean };
+			abilityToUse = pick.ability;
+			if (pick.rerolled) continue;
 			if (abilityToUse === 0) {
 				abilityUsed = this.tenguThrowBomb(tengu);
 				if (used === 0 && !abilityUsed) {
@@ -1734,7 +1750,7 @@ export const monsterAiMethods = {
 				.map(([dx, dy]) => ({ x: spawn.x + dx, y: spawn.y + dy }))
 				.filter((cell) => !this.creatureAt(cell.x, cell.y));
 			if (free.length === 0) return;
-			spawn = Random.element(free)!;
+			spawn = runPickElement(free, simulationRandom)!;
 		}
 		this.tenguFightStarted = true;
 		runState.audio.bossSealed('prison'); //`PrisonBossLevel` `FIGHT_START`: `Music.play(PRISON_BOSS, true)`

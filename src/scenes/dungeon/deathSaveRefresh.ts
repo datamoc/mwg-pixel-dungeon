@@ -1,3 +1,4 @@
+import { branchId } from '../../branches';
 import { idProgressFor } from './passiveId';
 import { dropMimicExtras } from './ebonyMimic';
 import { exoticConsumableChance } from '../../simulation/trinkets';
@@ -12,7 +13,7 @@ import { heroDisguiseSaveState } from './heroDisguiseSave';
 import { fallenItemStore } from './fallenItems';import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
 import { effectiveInterfaceSize } from '../../ui/interfaceMode';
 import { layoutBossBar, refreshBossBuffs, setBossPortrait, setSkullBleeding } from '../../ui/bossBar';
-import { Actors, AnimatedSprite, Bar, Game, Random, Roguelike,  theme } from 'mwg';
+import { Actors, AnimatedSprite, Bar, Game, Random, Roguelike, SaveSystem, theme } from 'mwg';
 import { groundKindForItem, portItemKind, sourceInventoryItem } from '../../items/itemKinds';
 import { REMAINS_IDS } from '../../items/remainsUse';
 import { applyMealEatenEffects } from '../../items/consumables';
@@ -155,7 +156,7 @@ export const deathSaveRefreshMethods = {
 		const cells = [{ x: creature.x, y: creature.y }, ...Roguelike.neighbourOffsets(8).map(([dx, dy]) => ({ x: creature.x + dx, y: creature.y + dy }))]
 			.filter((at) => this.level.inside(at.x, at.y) && this.level.passable(at.x, at.y) && !this.groundItemAt(at.x, at.y));
 		for (let i = 0; i < Math.min(creature.stuckAmmo, cells.length); i++) {
-			this.spawnGroundItem('stone', cells[i]!.x, cells[i]!.y);
+			this.spawnGroundItem('stone', cells[i]!.x, cells[i]!.y, this.thrownMissileHeapPayload());
 			const heap = this.groundItemAt(cells[i]!.x, cells[i]!.y);
 			if (heap) {
 				heap.missileLevel = this.missileLevel;
@@ -528,6 +529,10 @@ export const deathSaveRefreshMethods = {
 				addBossScore(this, 0, 1000);
 			}
 			if (creature.kind === 'tengu') {
+				//`PrisonBossLevel` `State.WON` (`PrisonBossLevel.java` 549-558): `Music.INSTANCE.fadeOut(5f, () -> end())`;
+				//the floor is then unsealed for the next entry's `playLevelMusic()` (region queue).
+				this.bossUnsealedDepths.add(10);
+				runState.audio.bossUnsealed('prison');
 				this.awardBadge('boss_tengu');
 				if (this.qualifiedForBossChallenge) this.awardBadge('boss_challenge_tengu');
 				//`Tengu.die()`: `bossScores[1] += 2000` (`Tengu.java`, tag `v3.3.8`).
@@ -1100,7 +1105,7 @@ export const deathSaveRefreshMethods = {
 				//tall) - including on a miss, which is why the miss branch above spreads
 				//grass instead of logging. `Invisibility.dispel(this)` needs no model:
 				//this port's monsters never turn invisible.
-				addBuff(target, 'roots');
+				addBuff(target, 'roots', 3); //YogFist.java 352: Roots 3f (the table default is Roots.DURATION = 5)
 				this.spreadFistGrass(target, () => Random.int(5) === 0);
 				break;
 			case 'rotting': this.toxicGas.seed(target.x, target.y, 100); break;
@@ -1246,7 +1251,7 @@ export const deathSaveRefreshMethods = {
 		const kind = portItemKind(item.id) ?? 'gold';
 		this.bones.save('pending', {
 			depth: Math.max(this.depth, this.deepestDepth - 5),
-			branch: this.miningBranchActive ? 1 : 0,
+			branch: branchId(this.branch),
 			kind,
 			item,
 			//`Bones.leave()` saves `HERO_CLASS` beside the item (Bones.java, tag `v3.3.8`),
@@ -1422,15 +1427,7 @@ export const deathSaveRefreshMethods = {
 			//The guard's buff-map value is a re-armed sentinel, not a duration: the
 			//status pane (icon text, info window) reads the pool instead, which is
 			//what Java's `iconTextDisplay()`/`desc()` show (`(int)HP`, `{0}/{1}`).
-			buffs: [...Object.entries(this.hero.buffs).map(([id, turns]) => ({ id: id as BuffId, turns: id === 'prismaticGuard' ? Math.floor(this.hero.prismaticGuardHp ?? 0) : turns })),
-				...(this.inscribedPowerZaps > 0 ? [{ id: 'scrollEmpower' as BuffId, turns: this.inscribedPowerZaps }] : []),
-				//`PhysicalEmpower` lives as the scene's own two bonus fields; while hits
-				//remain, show the same identity Java's buff icon does (`icon()`/`left`).
-				...(this.physicalBonusAttacks > 0 ? [{ id: 'physicalEmpower' as BuffId, turns: this.physicalBonusAttacks }] : []),
-				//`ArtifactRecharge` is a scene-owned timer here; expose the same buff identity the HUD uses in Java.
-				...(this.artifactRechargeTurns > 0 ? [{ id: 'artifactRecharge' as BuffId, turns: this.artifactRechargeTurns }] : []),
-				//`LockedFloor` has no `iconTextDisplay()` override: icon only.
-				...(this.regeneration.lockLeft !== null ? [{ id: 'lockedFloor' as BuffId, turns: undefined }] : [])],
+			buffs: this.heroBuffEntries(),
 			//`Berserk.iconTextDisplay()`/`iconFadePercent()` are driven by rage mode,
 			//not the buff's sentinel duration. Preserve the state needed by those formulas.
 			berserk: this.hero.buffs['berserk'] !== undefined ? {
@@ -1496,9 +1493,7 @@ export const deathSaveRefreshMethods = {
 		if (this.actionBar.setArmorAbility(this.armorAbilityLabel())) {
 			this.positionInterface(Game.current.width, Game.current.height);
 		}
-		if (this.actionBar.setSniperMark(this.sniperMarkLabel())) {
-			this.positionInterface(Game.current.width, Game.current.height);
-		}
+		this.sniperMarkSync();
 		if (this.actionBar.setBerserkAvailable(this.subclass() === 'berserker'
 			&& this.rageState.mode === 'normal' && this.rageState.power >= 1)) {
 			this.positionInterface(Game.current.width, Game.current.height);
@@ -1636,6 +1631,8 @@ export const deathSaveRefreshMethods = {
 		deepestDepth: this.deepestDepth,
 		mobsToChampion: this.mobsToChampion,
 		miningBranchActive: this.miningBranchActive,
+		branch: branchId(this.branch),
+		vaultStash: this.vaultStash,
 			heroCell: { x: this.hero.x, y: this.hero.y },
 			hp: this.hero.hp,
 			maxHp: this.hero.maxHp,
@@ -1764,7 +1761,7 @@ export const deathSaveRefreshMethods = {
 				availableUsesToIdentify: (i as typeof i & { availableUsesToIdentify?: number }).availableUsesToIdentify,
 				durability: (i as typeof i & { durability?: number }).durability,
 				maxDurability: (i as typeof i & { maxDurability?: number }).maxDurability,
-				seal: (i as typeof i & { seal?: boolean }).seal, blessed: (i as typeof i & { blessed?: boolean }).blessed,
+				seal: (i as typeof i & { seal?: boolean }).seal, sealLevel: (i as typeof i & { sealLevel?: number }).sealLevel, blessed: (i as typeof i & { blessed?: boolean }).blessed,
 				ghostWeapon: (i as typeof i & { ghostWeapon?: unknown }).ghostWeapon as SaveShape['bag'][number]['ghostWeapon'],
 				ghostArmor: (i as typeof i & { ghostArmor?: unknown }).ghostArmor as SaveShape['bag'][number]['ghostArmor'] })),
 			bagState: this.bag.toJSON(),
@@ -1791,6 +1788,7 @@ export const deathSaveRefreshMethods = {
 				durability: (item as typeof item & { durability?: number }).durability,
 				maxDurability: (item as typeof item & { maxDurability?: number }).maxDurability,
 				seal: (item as typeof item & { seal?: boolean }).seal,
+				sealLevel: (item as typeof item & { sealLevel?: number }).sealLevel,
 				blessed: (item as typeof item & { blessed?: boolean }).blessed,
 				returnDepth: (item as typeof item & { returnDepth?: number }).returnDepth,
 				returnBranch: (item as typeof item & { returnBranch?: number }).returnBranch,
@@ -1826,6 +1824,7 @@ export const deathSaveRefreshMethods = {
 			challengeIds: runChallengeIds(),
 			questStages: this.quests.toJSON().stageIndex,
 			equippedRing: this.equippedRing,
+			equippedRing2: this.equippedRing2,
 			ringTypesKnown: [...ringTypesKnownFor(this)],
 			mindFormDiscoveredTypes: [...mindFormDiscoveriesFor(this)],
 			potionKindsKnown: [...potionKindsKnownFor(this)],
@@ -1877,6 +1876,7 @@ export const deathSaveRefreshMethods = {
 			sealBarrierState: this.sealBarrier.toJSON(),
 			sealState: { ...this.sealState },
 			armorSealed: this.armorSealed,
+			armorSealLevel: this.armorSealLevel,
 			stealthTalentTicks: this.stealthTalentTicks,
 			empoweredZaps: this.empoweredZaps,
 			inscribedPowerZaps: this.inscribedPowerZaps,
@@ -1913,7 +1913,6 @@ export const deathSaveRefreshMethods = {
 				freerunCooldown: this.momentumState.freerunCooldown,
 			},
 			rageState: { ...this.rageState },
-			sniperMark: this.sniperMark ? { ...this.sniperMark } : null,
 			spiritBowAugment: this.spiritBowAugment,
 			rageBarrierState: this.rageBarrier.toJSON(),
 			alchemyEnergy: this.alchemyEnergy,
@@ -1922,6 +1921,8 @@ export const deathSaveRefreshMethods = {
 			weaponAugment: this.weaponAugment,
 			armorAugment: this.armorAugment,
 			qualifiedForRandomVictory: this.qualifiedForRandomVictory,
+			bowAugment: this.bowAugment,
+			sniperMark: this.sniperMark ? { ...this.sniperMark, cell: (({ x, y }) => ({ x, y }))(this.sniperMarkTarget() ?? this.hero) } : null,
 			charmTargets: [...this.charmTargets.entries()],
 			charmIgnoreNextHit: [...this.charmIgnoreNextHit],
 			armorGlyph: this.armorGlyph,

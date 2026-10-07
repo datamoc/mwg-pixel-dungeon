@@ -40,7 +40,7 @@ const aimingScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/turnLoo
 const dungeonScene = readFileSync(join(process.cwd(), 'src/scenes/dungeonScene.ts'), 'utf8');
 check('HeavyBoomerang CircleBack returns its item sprite and fades in with AlphaTweener progress',
 	/this\.spawnBoltFromCell\([\s\S]*?missileFlightArt\('HeavyBoomerang'\), 20 \* TILE, true\)/.test(quickslotScene)
-	&& /onArrive\?: \(\) => void, art\?: MissileFlightArt \| null, speed = 300, fadeIn = false/.test(aimingScene)
+	&& /onArrive\?: \(\) => void, art\?: MissileFlightArt \| null, speed = art \? MISSILE_SPRITE_SPEED : 300, fadeIn = false/.test(aimingScene)
 	&& /if \(fadeIn\) sprite\.alpha = 0;/.test(aimingScene)
 	&& /if \(thrown\.fadeIn\) thrown\.sprite\.alpha = thrown\.flight\.progress;/.test(dungeonScene));
 check('a blast breaks open plain chests and skeletons (flag cleared, contents stay) and leaves locked/crystal/remains/shop heaps untouched',

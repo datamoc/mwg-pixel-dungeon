@@ -3,7 +3,8 @@ import type { Inventory } from 'mwg/actors';
 import type { ClassId } from '../classes';
 import { t } from '../i18n';
 import { empoweringScrollsCharges } from '../talentEffects';
-import { RING_DEFS, ringDef, ringMightBonus, type EquippedRing } from './ringModifiers';
+import { RING_DEFS, ringDef, type EquippedRing } from './ringModifiers';
+import { refreshRingMight } from './equipment';
 import { MWL_CONSUMABLE_CLASS_ALIASES, MWL_MISSILE_DEFINITIONS, MWL_WAND_DEFINITIONS } from '../mwlContent';
 import { potionRegularCounterpart, scrollRegularCounterpart } from './alchemy';
 import { MISSILE_MAX_DURABILITY, TIPPED_DART_BY_SEED, missileStackId, recordMissileUpgrade } from './missiles';
@@ -296,6 +297,9 @@ export interface TransmuteFlowContext {
 	) => void;
 	get equippedRing(): EquippedRing | null;
 	set equippedRing(ring: EquippedRing | null);
+	/** The second ring slot (`Belongings.misc`, R131). */
+	get equippedRing2(): EquippedRing | null;
+	set equippedRing2(ring: EquippedRing | null);
 	get ringHtBonus(): number;
 	set ringHtBonus(bonus: number);
 	get missileThresholds(): Map<string, number>;
@@ -333,7 +337,7 @@ export function transmuteCandidates(scene: TransmuteFlowContext): TransmuteCandi
 			i.quantity > 0 &&
 			(transmuteEligible(scene, i) || (i.id === 'scrollTransmutation' && i.quantity > 1))
 	);
-	if (scene.equippedRing) candidates.push({ ...scene.equippedRing, quantity: 1, identified: true });
+	for (const ring of [scene.equippedRing, scene.equippedRing2]) if (ring) candidates.push({ ...ring, quantity: 1, identified: true });
 	return candidates;
 }
 
@@ -360,11 +364,9 @@ export function completeTransmutation(scene: TransmuteFlowContext, pick: { id: s
 			(i.instanceId ?? undefined) === (pick.instanceId ?? undefined) &&
 			(transmuteEligible(scene, i) || (i.id === 'scrollTransmutation' && i.quantity > 1))
 	);
-	const equipped = !live && scene.equippedRing
-		&& scene.equippedRing.id === pick.id
-		&& (scene.equippedRing.instanceId ?? undefined) === (pick.instanceId ?? undefined)
-		? { ...scene.equippedRing, quantity: 1, identified: true }
-		: undefined;
+	const equippedSlot = live ? undefined : ([['ring', scene.equippedRing], ['misc', scene.equippedRing2]] as const)
+		.find(([, ring]) => ring && ring.id === pick.id && (ring.instanceId ?? undefined) === (pick.instanceId ?? undefined));
+	const equipped = equippedSlot ? { ...equippedSlot[1]!, quantity: 1, identified: true } : undefined;
 	if (!live && !equipped) {
 		scene.say(t('items.scrolls.scrolloftransmutation.nothing'), 'negative');
 		return;
@@ -406,21 +408,14 @@ export function completeTransmutation(scene: TransmuteFlowContext, pick: { id: s
 		//Equipped rings are not bag entries: replace the live slot in place, then
 		//recompute Might's max-HP contribution exactly as equipRing does. Other ring
 		//effects are read from the slot by syncHeroFromStats.
-		scene.equippedRing = {
+		const transmuted = {
 			id: result.id,
 			level: result.level ?? 0,
 			cursed: result.cursed,
 			instanceId: result.instanceId,
 		};
-		const baseMaxHp = scene.hero.maxHp - scene.ringHtBonus;
-		const newRingHtBonus = ringDef(result.id)?.stat === 'strength'
-			? Math.round(baseMaxHp * (Math.pow(1.035, ringMightBonus({ id: result.id, level: result.level ?? 0, cursed: result.cursed }, scene.hero.magicImmune)) - 1))
-			: 0;
-		if (newRingHtBonus !== scene.ringHtBonus) {
-			scene.hero.maxHp = baseMaxHp + newRingHtBonus;
-			scene.hero.hp += newRingHtBonus - scene.ringHtBonus;
-			scene.ringHtBonus = newRingHtBonus;
-		}
+		if (equippedSlot![0] === 'ring') scene.equippedRing = transmuted; else scene.equippedRing2 = transmuted;
+		refreshRingMight(scene);
 		scene.syncHeroFromStats();
 	}
 	scene.say(t('items.scrolls.scrolloftransmutation.morph'), 'positive');

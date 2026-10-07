@@ -107,7 +107,7 @@ export function verifyCharState(require, check) {
 		const arena = readFileSync(new URL('../src/scenes/dungeon/challengeArena.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.trueDistance\(\{ x, y \}, hero\) <= 8/.test(arena), 'arena census shares the Char ruler');
 		const prayer = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
-		assert.ok(/Char\.trueDistance\(\{ x, y \}, ally\)/.test(prayer), 'prayer scans share the Char ruler');
+		assert.ok(/Char\.trueDistance\(\{ x, y \}, stored \? this\.hero : ally\)/.test(prayer), 'prayer scans share the Char ruler');
 		const necro = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.trueDistance\(necro, at\)/.test(necro), 'necro scans share the Char ruler');
 		assert.ok(!/Math\.hypot\(necro\.x - at\.x/.test(necro), 'no raw ruler in necro scans');
@@ -196,8 +196,8 @@ export function verifyCharState(require, check) {
 		const prayer = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8');
 		assert.ok(/if \(!Char\.isFoe\(victim\) \|\| victim\.hp <= 0/.test(prayer), 'judgement skip shares !isFoe');
 		const prayerLf = prayer.replace(/\r\n/g, '\n');
-		assert.ok(/const extend = prayerExtension\(rank\);\n\t\tif \(!Char\.isFoe\(target\)\) \{/.test(prayerLf), 'prayer ally branch shares !isFoe');
-		assert.ok(/chebyshevDistance\(target, cell\) > radius\) continue;\n\t\t\tif \(!Char\.isFoe\(target\)\) \{/.test(prayerLf), 'hallowed-ground heal branch shares !isFoe');
+		assert.ok(/const extend = prayerExtension\(rank\);\n\t\tthis\.prayerAffect\(target, extend\);/.test(prayerLf), 'prayer applies through the shared prayerAffect (its own hero/ally gate)');
+		assert.ok(/chebyshevDistance\(target, cell\) > radius\) continue;\n\t\t\taffected\.push\(target\);/.test(prayerLf), 'hallowed-ground heal branch collects through the shared affected list');
 		assert.ok(!/target === this\.hero \|\| target\.isAlly/.test(prayer), 'no hero-or-ally pair left in clericSpellFlows');
 		assert.ok(/\.filter\(\(c\) => Char\.isMob\(c\) && c\.kind !== 'crystalSpire'/.test(hazards), 'ally hostiles share isMob');
 		assert.ok(/if \(!Char\.isMob\(mob\)\) continue;/.test(hazards), 'ascension beckon shares isMob');

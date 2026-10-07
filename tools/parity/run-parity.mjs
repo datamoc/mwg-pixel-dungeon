@@ -8,6 +8,12 @@
  *   node tools/parity/run-parity.mjs --stage death       Mob.die() headless probe: draws consumed + where a boss death stops (R121, Java-only gates)
  *   node tools/parity/run-parity.mjs --stage loot        derived Mob.lootChance() drop chance, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage levelgen    floor generation RNG draws, checkout oracle + S6 deck backport vs TS
+ *   node tools/parity/run-parity.mjs --stage herogear	Char.attack() with a real equipped weapon + armor and STR bonus/penalty (scripts 6, 7), Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage death       Mob.die() headless probe: draws consumed + where a boss death stops (R121, Java-only gates)
+ *   node tools/parity/run-parity.mjs --stage loot       derived Mob.lootChance() drop chance, Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage gear        weapon/armor/missile stats, STRReq, shop value(), Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage generator   standalone Generator.random() / random(Category) item streams, Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage levelgen   floor generation RNG draws, checkout oracle + S6 deck backport vs TS
  *   node tools/parity/run-parity.mjs --stage mobdata     every Java mob class's stats/loot (v3.3.8) vs the port's monster tables
  *   node tools/parity/run-parity.mjs --stage quest       isolated Wandmaker.Quest.spawnRoom() gate/type, v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage quest-floor full floor-to-quest diagnostic (room-generation reductions can shift the gate)
@@ -87,11 +93,13 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
 	if (mobdata) { put('MobDataHarness.java', `${CORE}/actors/mobs/MobDataHarness.java`); put('MobDataHarnessLauncher.java', `${DESKTOP}/MobDataHarnessLauncher.java`); }
+	if (gear) { put('GearHarness.java', `${CORE}/items/GearHarness.java`); put('GearHarnessLauncher.java', `${DESKTOP}/GearHarnessLauncher.java`); }
+	if (generator) { put('GeneratorHarness.java', `${CORE}/items/GeneratorHarness.java`); put('GeneratorHarnessLauncher.java', `${DESKTOP}/GeneratorHarnessLauncher.java`); }
 	if (loot) { put('LootHarness.java', `${CORE}/actors/mobs/LootHarness.java`); put('LootHarnessLauncher.java', `${DESKTOP}/LootHarnessLauncher.java`); }
 	if (ghost) { put('GhostRewardHarness.java', `${CORE}/actors/mobs/npcs/GhostRewardHarness.java`); put('GhostRewardHarnessLauncher.java', `${DESKTOP}/GhostRewardHarnessLauncher.java`); }
 	if (imp) { put('ImpRewardHarness.java', `${CORE}/actors/mobs/npcs/ImpRewardHarness.java`); put('ImpRewardHarnessLauncher.java', `${DESKTOP}/ImpRewardHarnessLauncher.java`); }
@@ -122,7 +130,9 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (combat && !gradle.includes("'runCombatHarness'")) gradle += task('runCombatHarness', 'CombatHarnessLauncher');
 	if (levelgen && !/runHarness/.test(gradle)) gradle += task('runHarness', 'LevelGenHarnessLauncher');
 	if (mobdata && !gradle.includes("'runMobData'")) gradle += task('runMobData', 'MobDataHarnessLauncher');
+	if (generator && !gradle.includes("'runGeneratorHarness'")) gradle += task('runGeneratorHarness', 'GeneratorHarnessLauncher');
 	if (loot && !gradle.includes("'runLootHarness'")) gradle += task('runLootHarness', 'LootHarnessLauncher');
+	if (gear && !gradle.includes("'runGearHarness'")) gradle += task('runGearHarness', 'GearHarnessLauncher');
 	if (ghost && !gradle.includes("'runGhostReward'")) gradle += task('runGhostReward', 'GhostRewardHarnessLauncher');
 	if (imp && !gradle.includes("'runImpReward'")) gradle += task('runImpReward', 'ImpRewardHarnessLauncher');
 	if (blacksmith && !gradle.includes("'runBlacksmithReward'")) gradle += task('runBlacksmithReward', 'BlacksmithRewardHarnessLauncher');
@@ -216,6 +226,45 @@ function lootStage() {
 	const r = run(process.execPath, [tsRunner, '--java', javaOut, '--known', join(ROOT, 'tools', 'parity', 'loot-known.json'), '--report', join(outDir, 'loot-report.txt')]);
 	console.log(r.out.trim().split('\n').slice(0, 40).join('\n'));
 	gate('loot: every derived drop chance matches Java (within float32 rounding) or is documented in loot-known.json', r.status === 0, `report: ${join(outDir, 'loot-report.txt')}`);
+}
+
+/** ROADMAP R013, inventory/equipment/shop seam: real Java weapon/armor/missile stat methods, STRReq, value() and
+ * consumable value() against the port's authored tables and shared pure formulas. */
+function gearStage() {
+	console.log(`\n== gear: Java ${combatRef} weapon/armor/missile stats, STRReq and shop value() vs this port's tables ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { gear: true });
+	const outDir = join(work, 'gear'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'gear_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runGearHarness', { GEAR_OUT: javaOut });
+	if (!existsSync(javaOut)) { gate('gear Java dump produced', false, g.out.slice(-600)); return; }
+	gate('gear Java dump produced', true, `${readFileSync(javaOut, 'utf8').split('\n').filter(Boolean).length} lines`);
+	const tsRunner = tsBundle('tools/parityGearTrace.ts', 'parityGearTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut, '--known', join(ROOT, 'tools', 'parity', 'gear-known.json'), '--report', join(outDir, 'gear-report.txt')]);
+	console.log(r.out.trim().split('\n').slice(0, 60).join('\n'));
+	gate('gear: every Java stat/STRReq/value matches the port or is documented in gear-known.json', r.status === 0, `report: ${join(outDir, 'gear-report.txt')}`);
+}
+
+/** ROADMAP R013, item generation: a standalone `Generator` item stream. The real `Generator.random()` (category roll, per-category deck substream, `Item.random()` level /
+ * curse / enchantment draws) and `Generator.random(Category)` run from `Generator.fullReset()` on a freshly pushed seed at several depths; the port replays the same
+ * streams through `generatorFullReset()` / `generatorRandom()` / `randomCategory()`. */
+function generatorStage() {
+	console.log(`\n== generator: Java ${combatRef} Generator.random() item streams vs this port's generator ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { generator: true });
+	const outDir = join(work, 'generator'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'generator_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runGeneratorHarness', { GENERATOR_OUT: javaOut });
+	if (!existsSync(javaOut)) { gate('generator Java dump produced', false, g.out.slice(-600)); return; }
+	gate('generator Java dump produced', true, `${readFileSync(javaOut, 'utf8').split('\n').filter(Boolean).length} lines`);
+	const tsRunner = tsBundle('tools/parityGeneratorTrace.ts', 'parityGeneratorTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut, '--known', join(ROOT, 'tools', 'parity', 'generator-known.json'), '--report', join(outDir, 'generator-report.txt')]);
+	console.log(r.out.trim().split('\n').slice(0, 60).join('\n'));
+	gate('generator: every Java item stream matches the port or is documented in generator-known.json', r.status === 0, `report: ${join(outDir, 'generator-report.txt')}`);
 }
 
 function mobdataStage() {
@@ -501,6 +550,8 @@ try {
 	if (stage === 'all' || stage === 'death') combatStage(['8', '9', '10'], 'death');
 	if (stage === 'all' || stage === 'mobdata') mobdataStage();
 	if (stage === 'all' || stage === 'loot') lootStage();
+	if (stage === 'all' || stage === 'gear') gearStage();
+	if (stage === 'all' || stage === 'generator') generatorStage();
 	if (stage === 'all' || stage === 'quest') questStage();
 	if (stage === 'quest-floor') questFloorStage();
 	if (stage === 'all' || stage === 'ghost') ghostStage();

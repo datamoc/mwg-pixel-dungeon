@@ -58,7 +58,9 @@ export function showConfirmWindow(windows: WindowStack, title: string, body: str
 	//`Chasm.heroJump()`'s 0.2s anti-misclick guard (the window neither hides nor selects
 	//before it): clicks before the delay are ignored, not queued. Defaults to 0, which
 	//keeps the older missile confirmation exactly as it was.
-	minDelayMs = 0): void {
+	minDelayMs = 0,
+	/** Runs after "No" closes the window (R129: gives a borrowed missile stack back to the bag). */
+	onNo?: () => void): void {
 	const width = windowWidth(180);
 	const label = new Label({ text: body, size: 6, wrapWidth: width - 16, color: theme().color.text });
 	const window = new Window({ width, height: label.height + 70, title, anchor: 'center', blocker: true });
@@ -69,7 +71,7 @@ export function showConfirmWindow(windows: WindowStack, title: string, body: str
 	const yesButton = new Button({ width: half, height: 18, text: yes, onClick: () => { if (tooSoon()) return; window.close(); onYes(); } });
 	yesButton.position.set(0, label.height + 6);
 	window.content.addChild(yesButton);
-	const noButton = new Button({ width: half, height: 18, text: no, onClick: () => { if (tooSoon()) return; window.close(); } });
+	const noButton = new Button({ width: half, height: 18, text: no, onClick: () => { if (tooSoon()) return; window.close(); onNo?.(); } });
 	noButton.position.set(half + 6, label.height + 6);
 	window.content.addChild(noButton);
 	windows.push(window);

@@ -128,7 +128,7 @@ export function holyWardBlock(subclass: string | undefined): number {
  * pair (HolyIntuition, ShieldOfLight) then the tier-2 row (RecallInscription,
  * Sunray, DivineSense, BlessSpell), each gated on its talent and listed in
  * `getSpellList` order. */
-export type TalentSpellId = 'holyIntuition' | 'shieldOfLight' | 'recallInscription' | 'sunray' | 'divineSense' | 'bless' | 'cleanse' | 'beamingRay' | 'lifeLink';
+export type TalentSpellId = 'holyIntuition' | 'shieldOfLight' | 'recallInscription' | 'sunray' | 'divineSense' | 'bless' | 'cleanse' | 'beamingRay' | 'lifeLink' | 'stasis';
 export type SubclassSpellId = 'radiance' | 'holyLance' | 'hallowedGround' | 'mnemonicPrayer' | 'smite' | 'layOnHands' | 'auraOfProtection' | 'wallOfLight' | 'divineIntervention' | 'judgement' | 'flash';
 
 /** `HolyIntuition.chargeUse()`: `4 - points` (3 at rank 1, 2 at rank 2). */
@@ -251,6 +251,30 @@ export const LIFE_LINK_COST = 2;
 /** `LifeLinkSpell.onCast()`: both `LifeLink` buffs and the `LifeLinkSpellBuff` last `round(6.67 + 3.33*points)` turns (10 / 13 / 17 / 20). */
 export function lifeLinkDuration(talentRank: number): number {
 	return Math.round(6.67 + 3.33 * talentRank);
+}
+/** `Stasis.chargeUse()` (`actors/hero/spells/Stasis.java`, tag `v3.3.8`): 2 charges to begin, 0 for the early-end recast while a `StasisBuff` runs. */
+export const STASIS_COST = 2;
+export function stasisCost(stasisActive: boolean): number {
+	return stasisActive ? 0 : STASIS_COST;
+}
+/** `Stasis.onCast()`'s `Buff.prolong(hero, StasisBuff.class, 30 + 30*points)`: 60 / 90 / 120 / 150 turns. */
+export function stasisDuration(talentRank: number): number {
+	return 30 + 30 * Math.max(0, talentRank);
+}
+/**
+ * `Stasis.onCast()`'s buff filter: of the stored ally's buffs only `type == POSITIVE || revivePersists` survive (`ally.add(b)` after the level
+ * detached it). The port's positive-type buffs on an ally are the cleric set below plus the armor-ability trio; `lifeLink`/`lifeLinkSpellBuff`/
+ * `powerOfMany`/`beamingRayBoost` are Java POSITIVE `FlavourBuff`s. Every negative or tracker-only port buff is dropped, as Java drops its
+ * NEGATIVE/NEUTRAL ones (which is also how a Stasis'd ally sheds Burning/Poison - the documented difference to an unremoved ally).
+ */
+const STASIS_KEPT_BUFFS: ReadonlySet<string> = new Set([
+	'powerOfMany', 'lifeLink', 'lifeLinkSpellBuff', 'beamingRayBoost',
+	'adrenalineSurge', 'awareness', 'auraProtection', 'berserk', 'bless', 'blobImmunity', 'cleanseImmunity', 'divineSense', 'fireImbue',
+	'frostImbue', 'fury', 'haste', 'holyWard', 'holyWeapon', 'invisibility', 'levitation', 'light', 'mindvision', 'prismaticGuard',
+	'recharging', 'shieldOfLight', 'toxicImbue',
+]);
+export function stasisKeepsBuff(id: string): boolean {
+	return STASIS_KEPT_BUFFS.has(id);
 }
 export const BEAMING_RAY_BOOST_TURNS = 10;
 export function beamingRayRange(talentRank: number): number {

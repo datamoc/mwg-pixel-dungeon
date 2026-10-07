@@ -13,6 +13,9 @@ export interface StonePickerEntry {
 	affix?: string;
 	cursed?: boolean;
 	cursedKnown?: boolean;
+	/** Picker-row name / item-sheet frame for an equipped slot that is not a bag entry (`ItemPickerEntry`). */
+	label?: string;
+	frame?: number;
 }
 
 export interface StoneContext {
@@ -35,7 +38,10 @@ export interface StoneContext {
 		validate?: (cell: Step) => boolean;
 		onConfirm: (cell: Step) => void;
 	}) => void;
-	readonly openAugmentChoice: () => void;
+	/** `WndAugment` for one item; `target` names which of the Huntress's three augmentable items was picked (absent for the other classes' combined list). */
+	readonly openAugmentChoice: (target?: 'bow' | 'weapon' | 'armor') => void;
+	/** The Huntress's augmentable items (spirit bow, wielded melee weapon, worn armor) for the picker; `null` for every other class. */
+	readonly huntressAugmentEntries: () => StonePickerEntry[] | null;
 	readonly moveHero: (target: Step) => void;
 	readonly playTeleportAppear: (from: Step, to: Step, entity: Creature) => void;
 	readonly revealClairvoyance: (center: Step, distance: number) => void;
@@ -164,8 +170,26 @@ export function useStoneOfAggression(scene: StoneContext, instanceId?: string): 
 	});
 }
 
-/** StoneOfAugmentation: consume the stone and open the scene's augment-choice UI. */
+/**
+ * StoneOfAugmentation: `InventoryStone.execute` asks for the item first (`usableOnItem` = `ScrollOfEnchantment.enchantable`), then
+ * `onItemSelected` opens `WndAugment` for it. The port's other classes keep one combined list over the wielded weapon and worn
+ * armor; a Huntress has three augmentable items (her `SpiritBow` is a `Weapon` of its own, plus the melee weapon and armor), so she
+ * gets the real picker first. The stone is spent when an item is chosen, so cancelling the picker costs nothing (Java's
+ * `InventoryStone` detaches only in the apply step).
+ */
 export function useStoneOfAugmentation(scene: StoneContext, instanceId?: string): void {
+	const entries = scene.huntressAugmentEntries();
+	if (entries) {
+		scene.openItemPicker(t('items.stones.stoneofaugmentation.inv_title'), entries, (pick) => {
+			//The entries are always [spirit bow, melee weapon, armor], in that order.
+			const index = entries.findIndex((entry) => entry.id === pick.id && (entry.instanceId ?? undefined) === (pick.instanceId ?? undefined));
+			const target = (['bow', 'weapon', 'armor'] as const)[Math.max(0, index)];
+			scene.bag.remove('stoneOfAugmentation', 1, instanceId);
+			scene.armRecallInscription('StoneOfAugmentation');
+			scene.openAugmentChoice(target);
+		});
+		return;
+	}
 	scene.bag.remove('stoneOfAugmentation', 1, instanceId);
 	scene.armRecallInscription('StoneOfAugmentation');
 	scene.openAugmentChoice();

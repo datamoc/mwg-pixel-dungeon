@@ -19,6 +19,9 @@ import { capitalize, has, t } from '../../i18n/index';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
+import { tickCreatureBarrier } from '../../simulation/allyShields';
+import { charInvisible, charParalysed, corrosionTick } from '../../simulation/buffs';
+import { shadowCloneGlyphSpeed } from './hero/shadowCloneGlyphSpeed';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
 import { SPIRIT_HAWK_LIFESPAN, goForTheEyesEffect, spiritHawkSpeed, spiritHawkViewDistance } from '../../simulation/huntressAbilities';
@@ -41,7 +44,7 @@ import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
 import { NEGATIVE_BUFFS, addBuff, bruteRageDrain, isTerrified, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
-import { decayShieldPool, tickBruteRage } from '../../simulation/allyShields';
+import { tickBruteRage } from '../../simulation/allyShields';
 import { Char, NEIGHBOURS8 } from '../../simulation/charState';
 import { spawnBleedSplash } from './bloodBurst';
 import { observeWornGear } from './passiveId';
@@ -104,10 +107,7 @@ export const actorTurnsHazardsMethods = {
 		this.applyCharacterDamage(target, damage, {
 			pierceArmor: true, cause: 'poison', skipAura: true, deferKill: true,
 		});
-		const cap = Math.floor(this.depth / 2) + 2;
-		target.corrosionDamage = (target.corrosionDamage ?? 1) < cap
-			? (target.corrosionDamage ?? 1) + 1
-			: (target.corrosionDamage ?? 1) + 0.5;
+		target.corrosionDamage = corrosionTick(target.corrosionDamage ?? 1, this.depth).next;
 		target.corrosionTurns = turns - 1;
 		if (target.corrosionTurns <= 0) {
 			delete target.corrosionTurns;
@@ -309,8 +309,8 @@ export const actorTurnsHazardsMethods = {
 			if (this.miningBranchActive && this.miningBranchEntrance
 				&& target.x === this.miningBranchEntrance.x && target.y === this.miningBranchEntrance.y) {
 				this.tryLeaveMiningBranch();
-			} else if (!this.miningBranchActive && this.portedBranchExitCells.has(this.level.index(target.x, target.y))) {
-				this.tryEnterMiningBranch();
+			} else if (!this.inBranch && this.portedBranchExitCells.has(this.level.index(target.x, target.y))) {
+				this.tryEnterMiningBranch({ x: target.x, y: target.y });
 			}
 			if (this.hasStairs && target.x === this.stairs.x && target.y === this.stairs.y) {
 				this.depth++;
@@ -510,6 +510,7 @@ export const actorTurnsHazardsMethods = {
 			if (getCurse(this.weaponAffix ?? '')) this.weaponAffix = null;
 			if (getCurse(this.armorGlyph ?? '')) this.armorGlyph = null;
 			if (this.equippedRing?.cursed) this.equippedRing.cursed = false;
+			if (this.equippedRing2?.cursed) this.equippedRing2.cursed = false;
 			//`WaterOfHealth.affectHero()` (`actors/blobs/WaterOfHealth.java`, tag `v3.3.8`)
 			//satiates via `buff(Hunger).satisfy(STARVING)` - hunger minus 450 floored at
 			//zero. What stood here forced hunger UP to 300 (HUNGRY), so a satiated hero
@@ -695,7 +696,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 				//return, not merely being on a boss depth: before the fight starts and after the boss is
 				//dead the floor is free (R047). The mining branch is this port's own extra refusal.
 				//The Warden then takes Fadeleaf's ordinary teleport branch.
-				if (this.depth <= 1 || this.floorLocked() || this.miningBranchActive || this.bag.find('amulet')) return false;
+				if (this.depth <= 1 || this.floorLocked() || this.inBranch || this.bag.find('amulet')) return false;
 				this.disarmTimeBubblePresses();
 				this.depth = Math.max(1, this.depth - 1);
 				//Java returnPos = -2 means the target floor's regular exit, not the
@@ -856,6 +857,13 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 				//of a hero who may have walked away (`strikeUnattendedTrapRetarget`).
 				if (this.creatureAt(x, y)) this.triggerTrapAt(x, y);
 				else this.triggerUnattendedTrapAt(x, y);
+				//`Trap.trigger()` hits whoever stands on the cell when the queue flushes (the presser may have
+				//moved on, or a different char stepped there): the hero's own branch, a mob's, or nobody's.
+				const px = cell % this.level.width, py = Math.floor(cell / this.level.width);
+				const occupant = this.creatureAt(px, py);
+				if (occupant === null || occupant.hp <= 0) this.triggerUnattendedTrapAt(px, py);
+				else if (occupant.isHero) this.triggerTrapAt(px, py);
+				else this.triggerMobTrapAt(occupant, false);
 			}
 			this.portedFeatures.interact(cell, this);
 		}
@@ -905,7 +913,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	 * `Char.flying` (Levitation) makes `Char.move` skip the chasm interaction entirely in real
 	 * Java - the same bypass already applied to traps in `triggerTrapAt`. */
 	fallThroughChasm(this: DungeonScene, x: number, y: number): boolean {
-		if (!this.isChasmCell(x, y) || this.miningBranchActive || this.depth >= 26 || this.hero.buffs['levitation']) return false;
+		if (!this.isChasmCell(x, y) || this.inBranch || this.depth >= 26 || this.hero.buffs['levitation']) return false;
 		//`Chasm.heroFall()` resets `jumpConfirmed` first, before the feather check.
 		setChasmJumpLatched(this, false);
 		//`Chasm.heroFall()` plays `FALLING` as the hero drops; the bundled asset was
@@ -1056,6 +1064,9 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	takeMonsterTurn(this: DungeonScene, monster: Creature): void {
 		this.pendingMonsterTurnCost = null;
 		beginMonsterTurn(monster);
+		//`Barrier.act()` (tag `v3.3.8`) is a buff actor of its own: any non-hero character's generic Barrier decays on that character's turn schedule,
+		//ally, enemy or NPC alike (Bless/LayOnHands leftovers can shield an enemy), so it runs ahead of every dispatch below.
+		tickCreatureBarrier(monster);
 		monster.emote = undefined; //`Mob.act()`: `hideAlert()`/`hideLost()` unless it was just alerted again this turn
 		//The GNOLL mine quest's own `act()` prologue (queued boulder throws, the dormant geomancer) - `gnollMine.ts`.
 		if (monster.kind && GNOLL_MINE_KINDS.has(monster.kind) && this.gnollMinePreTurn(monster)) return;
@@ -1154,7 +1165,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		monster.seesHero = monster.buffs['blindness'] === undefined
 			&& monsterFov.isVisible(this.hero.x, this.hero.y)
 			&& !this.smokeBlocksSight(monster.x, monster.y, this.hero.x, this.hero.y)
-			&& (monster.kind === 'sentry' || !this.hero.buffs['invisibility']);
+			&& (monster.kind === 'sentry' || !charInvisible(this.hero.buffs));
 		//`Mob.findEnemy()`: a hostile mob may pursue a visible allied Char when the hero is not
 		//currently its enemy. `Mob.chooseEnemy()`'s ally branch lives in `simulation/targeting.ts`
 		// as `findEnemyAlly` - the file-size refactor's forty-third extraction, behavior-identical.
@@ -1398,6 +1409,8 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		//`delayChar`; the shared tick-then-skip here is the same observable. Same pre-tick
 		//capture as the paralysis/frost/feintConfusion gate above.
 		if (monsterWasFrozenSpectator) return;
+		//`Brute.triggerEnrage()`'s `spend( TICK )`: the turn right after the enrage is lost (its buffs above already ticked).
+		if (monster.rageSpendDebt) { delete monster.rageSpendDebt; return; }
 		if (monster.buffs['amok']) {
 			this.takeAmokTurn(monster);
 			return;
@@ -1439,7 +1452,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		// Invisibility makes monsters lose their target until the hero attacks or the
 		// effect expires. Adjacent monsters retain current awareness, which is the
 		// useful Char.canInteract behaviour without a separate target-memory system.
-		if (this.hero.buffs['invisibility'] && distance > 1 && monster.kind !== 'sentry') return;
+		if (charInvisible(this.hero.buffs) && distance > 1 && monster.kind !== 'sentry') return;
 		//Spinner.Fleeing.act(): a fleeing spider returns to HUNTING once it sees the hero
 		//again and the hero's Poison has worn off. Java also returns early on Terror/Dread,
 		//but this port's own generic terror override owns those two states. Checked for
@@ -1677,31 +1690,8 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			this.kill(ally);
 			return;
 		}
-		//`Barrier.act()` accumulates min(1, shielding/20) per actor turn and absorbs one
-		//shield point when the fractional loss reaches 1. HoldFast's decay multiplier is 1 here.
-		//Both ally pools share the pure `decayShieldPool` step (same Java `act()` body).
-		if ((ally.powerOfManyBarrier ?? 0) > 0) {
-			const pool = { shield: ally.powerOfManyBarrier ?? 0, partial: ally.powerOfManyBarrierPartial ?? 0 };
-			decayShieldPool(pool);
-			if (pool.shield <= 0) {
-				delete ally.powerOfManyBarrier;
-				delete ally.powerOfManyBarrierPartial;
-			} else {
-				ally.powerOfManyBarrier = pool.shield;
-				ally.powerOfManyBarrierPartial = pool.partial;
-			}
-		}
-		if ((ally.barrier ?? 0) > 0) {
-			const pool = { shield: ally.barrier ?? 0, partial: ally.barrierPartial ?? 0 };
-			decayShieldPool(pool);
-			if (pool.shield <= 0) {
-				delete ally.barrier;
-				delete ally.barrierPartial;
-			} else {
-				ally.barrier = pool.shield;
-				ally.barrierPartial = pool.partial;
-			}
-		}
+		//`Barrier.act()` decay is the generic `tickCreatureBarrier` at `takeMonsterTurn`'s top: an ally is a monster-turn creature routed into this branch, so its one Barrier pool decays there (the old per-pool blocks here duplicated it).
+
 		//`Buff.act()` for a non-hero char (tag `v3.3.8`): buffs are actors of their own, so an
 		//ally keeps burning/poisoning/bleeding on its own schedule whatever its own `act()`
 		//does. The port ticks the hero in `spendHeroTurn` and enemies in `takeMonsterTurn`,
@@ -1888,6 +1878,12 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//uncommanded and more than one tile away (`PowerOfMany.java`); the ghost and
 			//shadow clone share the shape (see each comment above).
 			if (returningFast) this.pendingMonsterTurnCost = 0.5;
+			//`ShadowAlly.glyphLevel()` + `Char.speed()` (R123): the clone may borrow the hero's Swiftness/Flow/Bulk
+			//for a move, at the clone's own cell; the turn cost is the inverse of the whole speed product.
+			if (ally.allyKind === 'shadowClone') {
+				const glyphSpeed = shadowCloneGlyphSpeed(this, ally);
+				if (glyphSpeed !== 1) this.pendingMonsterTurnCost = (returningFast ? 0.5 : 1) / glyphSpeed;
+			}
 		} else if (!target && defend && ally.allyMovingToDefend) {
 			//`DirectableAlly.Wandering.act()`: if it cannot move closer to the ordered post it
 			//gives up and defends where it stands (`defendingPos = pos; movingToDefendPos = false`).
@@ -2016,7 +2012,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			heroImmovable: false,
 			allyImmovable: ally.allyKind === 'ward' || ally.allyKind === 'lotus'
 				|| (ally.kind !== undefined && IMMOVABLE_KINDS.has(ally.kind)),
-			heroParalysed: (this.hero.buffs['paralysis'] ?? 0) > 0,
+			heroParalysed: charParalysed(this.hero.buffs),
 			allyParalysed: (ally.buffs['paralysis'] ?? 0) > 0,
 			heroRooted: (this.hero.buffs['roots'] ?? 0) > 0,
 			allyRooted: (ally.buffs['roots'] ?? 0) > 0,

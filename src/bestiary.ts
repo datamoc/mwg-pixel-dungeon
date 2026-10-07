@@ -5,8 +5,8 @@ import { SaveSystem } from 'mwg';
  * Java keeps one `seen` flag and one `encounterCount` per entity class, and writes them with the global journal; this port
  * keys entries `monster:<kind>`, `trap:<kind>` and `plant:<kind>` and persists them in their own `SaveSystem` namespace so
  * they outlive a run, like `Journal.saveGlobal()`. Producers (each calls `bestiary.setSeen` + `countEncounter` as the Java
- * site does): `Mob.die()` for an ENEMY-aligned kill, `Trap.trigger()` and `Plant.trigger()`. Not ported: the producers that
- * only mark an entity seen from the examine window (`GameScene.examineObject`), the catalogs other than the bestiary, and
+ * site does): `Mob.die()` for an ENEMY-aligned kill, `Trap.trigger()` and `Plant.trigger()`. The examine window's producers (`GameScene.examineObject`, plant and trap) are ported in `ui/cellObjects.ts`. Not ported: the other
+ * one-off producers (Ratmogrify, AllyBuff, Sheep, NPC, SentryRoom, ...), the catalogs other than the bestiary, and
  * the per-category tab layout - the journal lists every seen entry on one paged tab.
  */
 interface BestiaryShape { entries: [string, number][] }

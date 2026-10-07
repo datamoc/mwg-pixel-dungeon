@@ -151,6 +151,8 @@ export const BUFF_ICON: Record<string, number> = {
 	//`LifeLink.icon()` = HERB_HEALING (19), `LifeLinkSpellBuff.icon()` = HOLY_ARMOR (74) (`BuffIndicator.java`, tag `v3.3.8`).
 	lifeLink: 19,
 	lifeLinkSpellBuff: 74,
+	//`StasisBuff.icon()` = MANY_POWER (83), the same cell as `PowerOfMany.PowerBuff` (`BuffIndicator.java`, tag `v3.3.8`).
+	stasisBuff: 83,
 	//LOCKED_FLOOR = 35 - `LockedFloor.icon()`; shown from the scene's lock state, not `hero.buffs`.
 	lockedFloor: 35,
 	//GLYPH_RECALL = 78 (same file) - the recall tracker's icon. The sunray markers
@@ -165,6 +167,8 @@ export const BUFF_ICON: Record<string, number> = {
 	wandUseTracker: 72,
 	//THROWN_WEP = 85 (same file and tag) - `ShardOfOblivion.ThrownUseTracker`'s own icon, hardlit blue the same way.
 	thrownUseTracker: 85,
+	//MARK = 27 (`BuffIndicator.java`, tag `v3.3.8`) - `SnipersMark.icon()`; shown from the scene's mark state, not a `hero.buffs` entry.
+	snipersMark: 27,
 };
 
 /** buffs.png is 128x64 of 7x7 cells, so TextureFilm walks 18 to a row */

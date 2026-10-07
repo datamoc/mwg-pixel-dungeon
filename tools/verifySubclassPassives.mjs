@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -178,7 +178,8 @@ export function verifySubclassPassives(require, check) {
 		//`Hero.attackProc()`'s SNIPER case (`Hero.java:1504-1528`) plus the mark's own
 		//clock and `SnipersMark.doAction()` (`SnipersMark.java:110-141`, tag `v3.3.8`).
 		const aiming = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
-		assert.match(aiming, /if \(hit\) this\.applySniperMark\(target, thrownLevel, carried\);/,
+		const bow = readFileSync(new URL('../src/scenes/dungeon/hero/spiritBow.ts', import.meta.url), 'utf8');
+		assert.match(bow, /this\.sniperMark = applySniperMark\(this\.sniperMark, target\.id, this\.talentRank\('shared_upgrades'\)/,
 			'a landed pile-thrown hit prolongs the mark with the pile level');
 		assert.match(aiming, /this\.sniperMarkTurn\(\);/,
 			'the mark ticks in the hero buff phase');

@@ -407,7 +407,12 @@ export interface SaveShape {
 	depth: number;
 	deepestDepth?: number;
 	mobsToChampion?: number;
+	/** Legacy (pre-R058a) flag; still written, read only when `branch` is absent. */
 	miningBranchActive?: boolean;
+	/** `Dungeon.branch` of the saved position: 0 main dungeon, 1 side branch (kind re-derived from `depth`). */
+	branch?: number;
+	/** `EscapeCrystal.storedItems` (R058c): the belongings stashed while inside the Imp quest's vault. */
+	vaultStash?: import('./vaultBranch').VaultStash | null;
 	hp: number;
 	maxHp: number;
 	level: number;
@@ -556,12 +561,12 @@ export interface SaveShape {
 	 *  Absent on older saves, which restore a fresh journal on load. */
 	documents?: StoredDocuments;
 	bag: { id: string; quantity: number; instanceId?: string; identified?: boolean; level?: number; tier?: number; wealthDropTier?: 1 | 2 | 3 | 4; sourceClass?: string; sandBags?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; curseInfusionBonus?: boolean; ghostWeapon?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; ghostArmor?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; returnDepth?: number; returnBranch?: number; returnPos?: number; returnX?: number; returnY?: number;
-		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; hardened?: boolean; wandCur?: number; wandPartial?: number; wandMax?: number; imbuedElement?: 'fire' | 'frost' | 'shock' | 'chaos' }[];
+		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; sealLevel?: number; hardened?: boolean; wandCur?: number; wandPartial?: number; wandMax?: number; imbuedElement?: 'fire' | 'frost' | 'shock' | 'chaos' }[];
 	/** MWG actor inventory save; `bag` remains for loading pre-migration slots. */
 	bagState?: Actors.SavedInventory;
 	bagDefinitions?: [string, Actors.ItemDefinition][];
 		bagSources?: { id: string; instanceId?: string; sandBags?: number; charges?: number; wealthDropTier?: 1 | 2 | 3 | 4; sourceClass?: string; level?: number; tier?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; curseInfusionBonus?: boolean; hardened?: boolean; ghostWeapon?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; ghostArmor?: { id: string; instanceId?: string; sourceClass: string; tier: number; level: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; hardened?: boolean; curseInfusionBonus?: boolean }; returnDepth?: number; returnBranch?: number; returnPos?: number; returnX?: number; returnY?: number;
-		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; blessed?: boolean; beaconCharge?: number; beaconPartialCharge?: number; wandCur?: number; wandPartial?: number; wandMax?: number; tomeCharge?: number; tomePartialCharge?: number; tomeExp?: number; tomeLevel?: number; toolkitWarmUpDelay?: number;
+		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean; sealLevel?: number; blessed?: boolean; beaconCharge?: number; beaconPartialCharge?: number; wandCur?: number; wandPartial?: number; wandMax?: number; tomeCharge?: number; tomePartialCharge?: number; tomeExp?: number; tomeLevel?: number; toolkitWarmUpDelay?: number;
 		/** A carried missile stack's own set id - see `src/missiles.ts`. Its `level`/`durability`/
 		 * `maxDurability` ride `Actors.Inventory.toJSON` itself, so only this needs the side channel. */
 		missileSet?: string;
@@ -585,6 +590,8 @@ export interface SaveShape {
 	challengeIds?: string[];
 	questStages: [string, number][];
 	equippedRing?: EquippedRing | null;
+	/** `Belongings.misc` ring (R131); absent in saves from before the second slot. */
+	equippedRing2?: EquippedRing | null;
 	ringHtBonus?: number;
 	/** Ring ids whose type (not level/curse) stands revealed - Thief's Intuition or a full identify. */
 	ringTypesKnown?: string[];
@@ -620,6 +627,9 @@ export interface SaveShape {
 	/** `Armor.augment` (`StoneOfAugmentation`): EVASION / DEFENSE trade `(2 + level)` points between DR and evasion. */
 	armorAugment?: 'evasion' | 'defense' | 'none' | null;
 	qualifiedForRandomVictory?: boolean;
+	bowAugment?: 'speed' | 'damage' | 'none' | null;
+	/** `SnipersMark` (R051): the marked creature's id, the Shared Upgrades bonus and the turns left. */
+	sniperMark?: { object: string; targetId?: string; bonus: number; turns: number; cell?: { x: number; y: number } } | null;
 	charmTargets?: [string, string][];
 	charmIgnoreNextHit?: string[];
 	armorGlyph?: string | null;
@@ -702,6 +712,7 @@ export interface SaveShape {
 	sealBarrierState?: { layers: { amount: number; decayPerTick?: number }[] };
 	sealState?: { cooldown: number; turnsSinceEnemies: number; initialShield: number };
 	armorSealed?: boolean;
+	armorSealLevel?: number;
 	/** The hero's own cell at save time (`Hero.pos` in Java's bundle); older saves lack it and resume on the floor's arrival cell. */
 	heroCell?: { x: number; y: number };
 	weaponCurseInfusionBonus?: boolean;
@@ -743,8 +754,6 @@ export interface SaveShape {
 	deathlessFuryUsed?: boolean;
 	/** `Momentum` bundle fields; Java deliberately does not persist `movedLastTurn`. */
 	momentumState?: { attached: boolean; stacks: number; freerunTurns: number; freerunCooldown: number };
-	/** `SnipersMark` bundle (`SnipersMark.java`, tag `v3.3.8`): marked target id, damage bonus, turns left. */
-	sniperMark?: { targetId: string; bonus: number; turns: number } | null;
 	/** `SpiritBow.augment` (`SpiritBow.java`, tag `v3.3.8`): the bow's own augment for mark specials. */
 	spiritBowAugment?: 'none' | 'speed' | 'damage';
 	rageState?: { mode: 'normal' | 'berserk' | 'recovering'; power: number; powerLossBuffer: number; levelRecovery: number; turnRecovery: number; zeroHp: boolean };
@@ -815,6 +824,8 @@ export function wardTexture(texture: Texture, tier: number): Texture {
 export const EFFECT_MARK_RECTS = [
 { x: 16, y: 8, width: 16, height: 8 },
 { x: 0, y: 16, width: 6, height: 9 },
+//`Effects.Type.RIPPLE` (`uvRect(0, 0, 16, 16)`), the `BlastWave` ring frame (index 2).
+{ x: 0, y: 0, width: 16, height: 16 },
 ] as const;
 
 export const effectMarkSheets = new WeakMap<Texture, SpriteSheet>();

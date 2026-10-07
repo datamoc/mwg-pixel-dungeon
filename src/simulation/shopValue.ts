@@ -40,7 +40,12 @@ export function shopItemValue(tables: ShopTables, itemId: string, quantity = 1, 
 		if (meta.affix && !meta.affix.toLowerCase().includes('curse')) price *= 1.5;
 		if (meta.cursedKnown && (meta.cursed || meta.affix?.toLowerCase().includes('curse'))) price /= 2;
 		if (identified && (meta.level ?? 0) > 0) price *= meta.level! + 1;
-		return Math.max(1, Math.floor(price));
+		price = Math.max(1, Math.floor(price));
+		//`ThrowingStone.value()` is `Math.round(super.value()/2f)` - half the normal missile value, rounded half up (v3.3.8). Java
+		//halves the already-clamped total, so a lone +0 stone is round(5/2) = 3. The port priced it as a plain tier-1 missile (5)
+		//until the R013 gear parity stage caught it.
+		if (itemId === 'missile_throwingstone') price = Math.round(price / 2);
+		return price;
 	}
 	// Ring/Wand ids are runtime-specific, so their family value is the authored fallback.
 	const unitValue = itemId.startsWith('ring_') ? tables.unitValues.ring : tables.unitValues[itemId];

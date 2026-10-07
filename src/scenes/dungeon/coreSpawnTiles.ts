@@ -1,3 +1,5 @@
+import { branchAt, branchFloorKey } from '../../branches';
+import { buildImpShrineTiles } from './impShrineTiles';
 import { passiveIdGainExperience } from './passiveId';
 import { Char } from '../../simulation/charState';
 import type { DungeonScene } from '../dungeonScene';
@@ -22,7 +24,7 @@ import { GUIDE_FOOD, docPageTitleKey, isPageRead } from '../../journal/document'
 import { flashForDocument } from '../../journal/pageItems';
 import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { SpdJavaRandom, spdScramble, spdSeedForDepth } from '../../spdRng';
-import { isPortedDepth, miningBranchFloor, portedFloor, toGameTerrain } from '../../spdLevelGen/gameBridge';
+import { isPortedDepth, miningBranchFloor, portedFloor, toGameTerrain, vaultBranchFloor } from '../../spdLevelGen/gameBridge';
 import { CITY_BOTTOM_DOOR, CITY_TOP_DOOR, HALLS_EXIT_CELL } from '../../spdLevelGen/bossLevels';
 import { hallsCenterPieceLayer, hallsCenterWallLayer } from '../../spdLevelGen/hallsBossVisuals';
 import { cityGroundLayer, cityWallLayer } from '../../spdLevelGen/cityBossVisuals';
@@ -50,7 +52,7 @@ import { gridFrames } from '../dungeonGridFrames';
 import { cameraFollowDeadzone, visualGrid } from '../../settings';
 import { mineTileFrames, foregroundGrassFrames as buildForegroundGrassFrames, terrainFrameAt as buildTerrainFrameAt, terrainFrames as buildTerrainFrames, wallFrameAt as buildWallFrameAt, wallFrames as buildWallFrames, waterFrames as buildWaterFrames, type DungeonTileFrameContext } from '../dungeonTileFrames';
 import { bindZoomShortcuts } from './zoomShortcuts';
-import { STARTING_WEAPON_CLASS, armorReductionRange, isClassArmorId, weaponCombat } from '../../items/catalog';
+import { STARTING_WEAPON_CLASS, armorAugmentedRange, isClassArmorId, weaponCombat } from '../../items/catalog';
 import { MWL_HERO_BASE_STATS, MWL_HERO_LEVEL_GROWTH, MWL_SCENARIO_CHAPTERS } from '../../mwlContent';
 import { dungeonRegion } from '../regions';
 import { applyArmbandGainCharge, applyChainsGainExp, applyHornGainCharge, applyToolkitGainCharge } from '../../items/artifactActions';
@@ -69,7 +71,7 @@ import { applyTrinketStats, markHeapHidden, trinketLevelOf, withLevelGenTrinkets
 import { ratSkullMultiplier } from '../../simulation/trinkets';
 import { BRUTE_RAGE_ALIVE_HP } from '../../simulation/allyShields';
 import { armorDrPenalty, heroArmorEncumbrance, heroWeaponStrReq } from './strengthGear';
-import { evasionDivisor } from '../../items/strReq';
+import { armorAugmentEvasionTerm, heroDefenseSkill } from '../../simulation/heroSkills';
 
 /** DungeonScene methods, moved verbatim from `dungeonScene.ts` (group `coreSpawnTiles`). Each takes the scene as 	his`;
  * `dungeonScene.ts` merges them back onto the class prototype. */
@@ -369,7 +371,7 @@ export const coreSpawnTilesMethods = {
 			hp: MWL_HERO_BASE_STATS.hp,
 			maxHp: MWL_HERO_BASE_STATS.maxHp,
 			accuracy: this.heroStats.get('accuracy'),
-			evasion: this.heroStats.get('evasion') + (this.heroClass === 'rogue' ? 3 : 0),
+			evasion: this.heroStats.get('evasion'), //no Rogue bonus: `Hero.java` (v3.3.8) has `defenseSkill = 5 + level` for every class (R130)
 			damage: def.damage,
 			armor: [0, 2],
 			isHero: true,
@@ -407,27 +409,28 @@ export const coreSpawnTilesMethods = {
 		this.hero.str = this.heroStr + ringMightBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 		if (this.hero.buffs['adrenalineSurge']) this.hero.str += 1;
 		this.hero.str += Math.floor(this.heroStr * (0.03 + 0.05 * this.talentRank('strongman')));
-		//`Armor.evasionFactor()`: an under-strength armor divides the hero's evasion by `1.5^encumbrance` before the Momentum
-		//bonus and the other additive terms (`items/strReq.ts`). Armor evasion, the one place the port has no armor-evasion
-		//model, is this single divisor.
-		const armorEvasionDivisor = evasionDivisor(heroArmorEncumbrance(this));
-		this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus();
-		//`Armor.evasionFactor()` ends with `+ augment.evasionFactor(buffedLvl())` (tag `v3.3.8`), after the Strength divisor and the Momentum
-		//bonus: EVASION adds `round((2 + lvl) * 2)`, DEFENSE subtracts the same.
-		{
-			const augmentLevel = this.degradedLevel(this.effectiveArmorLevel());
-			if (this.armorAugment === 'evasion') this.hero.evasion += Math.round((2 + augmentLevel) * 2);
-			else if (this.armorAugment === 'defense') this.hero.evasion -= Math.round((2 + augmentLevel) * 2);
-		}
-		//`Quarterstaff` defensive stance: triples evasion while up (`ability_desc`).
-		if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
+		//`Hero.defenseSkill()` (tag `v3.3.8`): `defenseSkill * RingOfEvasion` -> Quarterstaff stance x3 -> `Armor.evasionFactor()`
+		//(`/1.5^armorEnc`, `+ Momentum.evasionBonus`, `+ Armor.Augment.evasionFactor(buffedLvl())`) -> `Math.max(1, Math.round(evasion))`.
+		//One shared definition (`simulation/heroSkills.ts`, pinned against the real Java by `--stage gear`) for both places this
+		//method sets `hero.evasion`; before 2026-10-06 the result stayed a float (Java rounds it before `Random.Float(defenseSkill)`),
+		//the stance tripled the armor-adjusted value instead of the base, and the ring branch below dropped the augment term.
+		//`Talent.LiquidAgilEVATracker` (`Hero.defenseSkill()`): x3 at one point, applied to the base skill after the ring
+		//multiplier and before the stance and the armor (two points return INFINITE_EVASION, set below). R130 2026-10-06:
+		//this used to multiply the finished, armor-adjusted value by 4, which Java never does.
+		const armorEvasion = (): number => heroDefenseSkill({
+			evasion: this.heroStats.get('evasion') * (this.healingEvasionTurns > 0 && this.talentRank('restored_agility') === 1 ? 3 : 1) * (this.defensiveStanceTurns > 0 ? 3 : 1),
+			armorEncumbrance: heroArmorEncumbrance(this),
+			momentumBonus: this.momentumEvasionBonus(),
+			augmentTerm: armorAugmentEvasionTerm(this.armorAugment, this.degradedLevel(this.effectiveArmorLevel())),
+		});
+		this.hero.evasion = armorEvasion();
 		//Guard (`Hero.defenseSkill`, tag `v3.3.8`): infinite evasion while the tracker
 		//runs - every incoming attack misses, not just the first. The old one-negated-
 		//hit model in `takeHeroDamage` is gone with it.
 		if (this.guardTurns > 0) this.hero.evasion = 1000000;
 		//`Combo.ParryTracker` (`Hero.defenseSkill`): infinite evasion while the Parry window is up.
 		if (this.comboParryTurns > 0) this.hero.evasion = 1000000;
-		if (this.healingEvasionTurns > 0) this.hero.evasion = this.talentRank('restored_agility') >= 2 ? 1000000 : this.hero.evasion * 4;
+		if (this.healingEvasionTurns > 0 && this.talentRank('restored_agility') >= 2) this.hero.evasion = 1000000;
 		applyTrinketStats(this);
 		//Strongman and dynamic STR were resolved above before Momentum's Evasive Armor bonus.
 		//MeleeWeapon: min = tier+lvl, max = 5*(tier+1)+lvl*(tier+1). Tier affects scaling:
@@ -459,16 +462,10 @@ export const coreSpawnTilesMethods = {
 		//`Armor.DRMax(lvl)` / `DRMin(lvl)` with an augment (tag `v3.3.8`): `max = tier * (2 + lvl) + augment.defenseFactor(lvl)` (DEFENSE adds
 		//`2 + lvl`, EVASION subtracts it; the NO_ARMOR branch adds it to `1 + tier + lvl`), a max below the level collapses to
 		//`((lvl - max) + 1) / 2`, and `min = lvl >= max ? lvl - max : lvl`. Unaugmented armor keeps the authored range below.
-		const defenseFactor = this.armorAugment === 'defense' ? 2 + effArmor : this.armorAugment === 'evasion' ? -(2 + effArmor) : 0;
-		const augmentedDr = (): [number, number] => {
-			let max = this.armorTier * (2 + effArmor) + defenseFactor;
-			if (effArmor > max) max = Math.trunc((effArmor - max + 1) / 2);
-			return [effArmor >= max ? effArmor - max : effArmor, max];
-		};
 		this.hero.armor = isChallengeEnabled('no_armor')
-			? [bark > 0 ? 1 : 0, 1 + this.armorTier + effArmor + defenseFactor + bark]
+			? [bark > 0 ? 1 : 0, armorAugmentedRange(this.armorTier, effArmor, this.armorAugment, true)[1] + bark]
 			: (() => {
-				const reduction = defenseFactor === 0 ? armorReductionRange(this.armorTier, effArmor) : augmentedDr();
+				const reduction = armorAugmentedRange(this.armorTier, effArmor, this.armorAugment);
 				return [reduction[0] + (bark > 0 ? 1 : 0), reduction[1] + bark];
 			})();
 		//`Talent.HOLD_FAST`: `HoldFast.armorBonus()` is Java's own separate
@@ -514,7 +511,7 @@ export const coreSpawnTilesMethods = {
 			//Accuracy ring and a spirit Evasion ring (or vice versa) both apply at once, since
 			//they are different stats; two of the same stat never do (the fallback, not a sum).
 			const spiritRing = this.trinitySpiritRing();
-			const equippedDef = this.equippedRing ? ringDef(this.equippedRing.id) : undefined;
+			const equippedDefs = this.wornRings().map((ring) => ringDef(ring.id));
 			const spiritDef = spiritRing ? ringDef(spiritRing.id) : undefined;
 			//Stats applied outside this StatBlock loop (direct damage/turn-cost reads) are
 			//marker-only here: Might (str), Tenacity (incoming-damage curve), Haste/Energy
@@ -522,7 +519,7 @@ export const coreSpawnTilesMethods = {
 			//proc-chance, flat damage bonuses), Elements (elemental-damage multiplier) and
 			//Furor (attack-only turn-cost divisor). A Set, not an OR-chain (see ROADMAP Â§11).
 			const relevantStats = new Set(
-				[equippedDef, spiritDef]
+				[...equippedDefs, spiritDef]
 					.filter((def): def is NonNullable<typeof def> => def !== undefined && !NON_STATBLOCK_RING_STATS.has(def.stat))
 					.map((def) => def.stat),
 			);
@@ -536,11 +533,9 @@ export const coreSpawnTilesMethods = {
 			if (relevantStats.size > 0) {
 				// Rebuild every cached evasion term after ring modifiers. The previous assignment
 				// dropped Momentum, stance, guard, and healing bonuses whenever a ring affected stats.
-				this.hero.evasion = this.heroStats.get('evasion') / armorEvasionDivisor + this.momentumEvasionBonus()
-					+ (this.heroClass === 'rogue' ? 3 : 0);
-				if (this.defensiveStanceTurns > 0) this.hero.evasion *= 3;
+				this.hero.evasion = armorEvasion();
 				if (this.guardTurns > 0) this.hero.evasion = 1000000;
-				if (this.healingEvasionTurns > 0) this.hero.evasion = this.talentRank('restored_agility') >= 2 ? 1000000 : this.hero.evasion * 4;
+				if (this.healingEvasionTurns > 0 && this.talentRank('restored_agility') >= 2) this.hero.evasion = 1000000;
 			}
 		}
 		//`Weapon.accuracyFactor(this, target)`: while the cursed weapon's own
@@ -553,7 +548,8 @@ export const coreSpawnTilesMethods = {
 		this.hero.accuracy = this.weaponAffix === 'wayward' && this.hero.buffs['wayward'] !== undefined
 			? Math.max(1, Math.round(this.heroStats.get('accuracy') / 5))
 			: this.heroStats.get('accuracy');
-		if (subclass === 'freerunner' && !this.creatures.some((c) => !c.isHero && !c.isNPC && Roguelike.chebyshevDistance(this.hero, c) <= 1)) { this.hero.evasion += 2; }
+		//No flat Freerunner evasion here (R130): Java's Freerunner evasion is `Momentum.evasionBonus()`, already folded
+		//into `armorEvasion()` through `momentumEvasionBonus()`; `Hero.java` v3.3.8 has no "+2 with nobody adjacent".
 		this.refreshHeroArmorSprite();
 	},
 
@@ -926,7 +922,7 @@ export const coreSpawnTilesMethods = {
 	 */
 	snapshotFloorExplored(this: DungeonScene): void {
 		const depth = this.activeFloorDepth ?? this.depth;
-		if (this.miningBranchActive) return;
+		if (this.inBranch) return;
 		if (MWL_SCENARIO_CHAPTERS.some((chapter) => chapter.bossDepth === depth)) return;
 		if (depth === 5 || depth === 10 || depth === 15 || depth === 20 || depth === 25) return;
 		noteFloorExplored(this, depth, this.levelExplorePercent(depth));
@@ -994,7 +990,7 @@ export const coreSpawnTilesMethods = {
 	 * load brings back its mined rock, broken crystals and live actors instead of regenerating from the seed.
 	 */
 	floorStateKey(this: DungeonScene): number {
-		return this.miningBranchActive ? this.depth + 100 : this.depth;
+		return branchFloorKey(this.branch, this.depth);
 	},
 
 	captureActiveFloor(this: DungeonScene): void {
@@ -1005,9 +1001,12 @@ export const coreSpawnTilesMethods = {
 		for (const creature of this.creatures) {
 			if (!Char.isHero(creature) && creature.kind) savedIndex.set(creature, savedIndex.size);
 		}
-		for (const creature of this.creatures) {
-			if (Char.isHero(creature) || !creature.kind) continue;
+		//The Cleric's Stasis ally is out of the level but travels with the hero: it is appended last (never in `savedIndex`/the turn queue, so every
+		//other creature's index is unchanged) and flagged, and `restoreFloor` re-stores it as `stasisAlly` (or drops it, if the buff is gone).
+		for (const creature of this.stasisAlly ? [...this.creatures, this.stasisAlly] : this.creatures) {
+			if (creature.isHero || !creature.kind) continue;
 			creatures.push({
+				inStasis: creature === this.stasisAlly ? true : undefined,
 				kind: creature.kind,
 				x: creature.x, y: creature.y, hp: creature.hp, maxHp: creature.maxHp,
 				accuracy: creature.accuracy, evasion: creature.evasion,
@@ -1070,7 +1069,7 @@ export const coreSpawnTilesMethods = {
 				leapPrevEnemy: creature.leapPrevEnemy ? { ...creature.leapPrevEnemy } : undefined,
 				pylonActive: creature.pylonActive, pylonTargetNeighbor: creature.pylonTargetNeighbor,
 				rangedCooldown: creature.rangedCooldown, newbornTarget: creature.newbornTarget ? { ...creature.newbornTarget } : undefined,
-				stuckAmmo: creature.stuckAmmo, sentryWarmup: creature.sentryWarmup, divineShield: creature.divineShield,
+				stuckAmmo: creature.stuckAmmo, vault: creature.vault ? structuredClone(creature.vault) : undefined, sentryWarmup: creature.sentryWarmup, divineShield: creature.divineShield,
 				sentryInitialWarmup: creature.sentryInitialWarmup,
 				dmAbilityTurns: creature.dmAbilityTurns, dmAbilityCd: creature.dmAbilityCd, dmLastAbility: creature.dmLastAbility,
 				dmSupercharged: creature.dmSupercharged, dmPylonsActivated: creature.dmPylonsActivated, dmBarrier: creature.dmBarrier,
@@ -1133,6 +1132,7 @@ export const coreSpawnTilesMethods = {
 			blizzard: this.blizzard.toJSON(),
 			stormCloud: this.stormCloud.toJSON(),
 			portedFeatures: this.portedFeatures.toJSON(),
+			vaultFlame: this.vaultFlame ? structuredClone(this.vaultFlame) : undefined,
 			ritualPos: this.ritualPos,
 			ritualCandles: [...this.ritualCandles],
 			eternalFire: this.eternalFire.toJSON(),
@@ -1193,6 +1193,7 @@ export const coreSpawnTilesMethods = {
 		this.fallingRocks = (state.fallingRocks ?? []).map((v) => ({ cells: v.cells.map((c) => ({ ...c })), turns: v.turns }));
 		this.cavesBossEnergyCells = new Set(state.cavesBossEnergyCells ?? []);
 		this.restorePortedFeatures(state.portedFeatures);
+		if (state.vaultFlame) this.vaultFlame = structuredClone(state.vaultFlame);
 		for (const [cell, kind] of this.manualPlants) this.placePortedFeature(cell, kind);
 		this.eternalFire = state.eternalFire ? Blob.fromJSON(state.eternalFire) : new Blob(this.level.width, this.level.height);
 		this.ritualPos = state.ritualPos ?? -1;
@@ -1270,7 +1271,7 @@ export const coreSpawnTilesMethods = {
 				leapPrevEnemy: saved.leapPrevEnemy ? { ...saved.leapPrevEnemy } : undefined,
 				pylonActive: saved.pylonActive, pylonTargetNeighbor: saved.pylonTargetNeighbor,
 				rangedCooldown: saved.rangedCooldown, newbornTarget: saved.newbornTarget ? { ...saved.newbornTarget } : undefined,
-				stuckAmmo: saved.stuckAmmo, sentryWarmup: saved.sentryWarmup, divineShield: saved.divineShield,
+				stuckAmmo: saved.stuckAmmo, vault: saved.vault ? structuredClone(saved.vault) : undefined, sentryWarmup: saved.sentryWarmup, divineShield: saved.divineShield,
 				sentryInitialWarmup: saved.sentryInitialWarmup,
 				dmAbilityTurns: saved.dmAbilityTurns, dmAbilityCd: saved.dmAbilityCd, dmLastAbility: saved.dmLastAbility,
 				dmSupercharged: saved.dmSupercharged ?? false, dmPylonsActivated: saved.dmPylonsActivated ?? 0, dmBarrier: saved.dmBarrier ?? 0,
@@ -1321,6 +1322,15 @@ export const coreSpawnTilesMethods = {
 			if (skeletonIndex !== undefined) restored[i].skeleton = restored[skeletonIndex] ?? null;
 			const partnerIndex = state.creatures[i].gnollPartnerIndex;
 			if (partnerIndex !== undefined && restored[partnerIndex]) restored[i].gnollPartnerId = restored[partnerIndex]!.id;
+		}
+		//A flagged creature is the Cleric's Stasis ally (see `captureActiveFloor`): it was rebuilt like any other, so take it back out of the level. A live
+		//`stasisAlly` (floor travel) or a hero without the `StasisBuff` (it ended since this floor was captured) means the copy is stale: drop it.
+		//(Flagged entries are always last, so removing them from `restored` leaves every other index - the turn queue's keys - untouched.)
+		for (let i = state.creatures.length - 1; i >= 0; i--) {
+			if (!state.creatures[i].inStasis) continue;
+			const copy = restored.splice(i, 1)[0]!;
+			if (this.stasisAlly === undefined && this.hero.buffs['stasisBuff'] !== undefined) this.parkStasisAlly(copy);
+			else this.destroyAlly(copy);
 		}
 		// `DriedRose.storeInBundle()` re-finds its `GhostHero` through `ghostID` after restore.
 		// The floor snapshot's creature index is this port's equivalent actor reference.
@@ -1413,6 +1423,8 @@ export const coreSpawnTilesMethods = {
 		this.mineOverhangs = null;
 		this.branchQuestEntrance?.destroy();
 		this.branchQuestEntrance = null;
+		this.impBarrier?.destroy();
+		this.impBarrier = null;
 		this.demonSpawnerFloor?.destroy();
 		this.demonSpawnerFloor = null;
 		this.wellRipples?.destroy({ children: true });
@@ -1510,7 +1522,9 @@ export const coreSpawnTilesMethods = {
 		//leak into this floor's adoption below - `restoreFloor` supplies the persisted value
 		//on revisits instead.
 		ritualSiteState.ritualPos = -1;
-		const ported = this.miningBranchActive
+		const ported = this.inVault()
+			? vaultBranchFloor(this.runSeedLong, this.depth)
+			: this.miningBranchActive
 			? miningBranchFloor(this.runSeedLong, this.depth, this.blacksmithQuestType, isChallengeEnabled('darkness'))
 			: isPortedDepth(this.depth) ? withLevelGenTrinkets(this, () => portedFloor(this.runSeedLong, this.depth, isChallengeEnabled('stronger_bosses'), isChallengeEnabled('no_scrolls'))) : null;
 		this.portedFloorActive = ported !== null;
@@ -1636,7 +1650,7 @@ export const coreSpawnTilesMethods = {
 		//start if this port ever grew one.
 		this.entranceCell = { ...start };
 		//depth 26 (LastLevel) has no down staircase - the Amulet is the only way out
-		this.hasStairs = !this.miningBranchActive && !(this.depth in BOSSES) && this.depth < 26;
+		this.hasStairs = !this.inBranch && !(this.depth in BOSSES) && this.depth < 26;
 		if (this.hasStairs) {
 			if (ported?.exit) {
 				this.stairs = ported.exit;
@@ -1729,7 +1743,9 @@ export const coreSpawnTilesMethods = {
 				this.refreshMineTiles();
 			}
 		}
-		if (!this.miningBranchActive && this.portedBranchExitCells.size > 0) {
+		if (!this.inBranch && this.portedBranchExitCells.size > 0 && branchAt(this.depth)?.kind === 'vault') {
+			buildImpShrineTiles(this);
+		} else if (!this.inBranch && this.portedBranchExitCells.size > 0) {
 			// BlacksmithRoom.QuestEntrance is a one-cell CustomTilemap using atlas tile 0.
 			const quest = new Array(this.level.cellCount).fill(-1);
 			for (const cell of this.portedBranchExitCells) quest[cell] = 0;
@@ -1968,9 +1984,8 @@ export const coreSpawnTilesMethods = {
 				this.maybeSpawnShopkeeper();
 				this.maybeSpawnBlacksmith();
 			}
-			this.maybeSpawnImp();
 			if (!ported) this.maybeSpawnDemonSpawner();
-			if (!this.miningBranchActive) this.placeGroundItems();
+			if (!this.inBranch) this.placeGroundItems();
 		}
 		//items that fell from the floor above land on every arrival, new floor or revisit
 		this.landFallenItems();

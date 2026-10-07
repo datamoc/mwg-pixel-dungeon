@@ -14,7 +14,8 @@ import { WAND_TYPES } from '../../../items/wands';
 import { WATER } from '../../../dungeonConstants';
 import { t } from '../../../i18n/index';
 import { runState } from '../../../runState';
-import { spawnTrapSpecks } from '../../../ui/effectBursts';
+import { spawnBlastWave, spawnTrapSpecks } from '../../../ui/effectBursts';
+import { effectMarkSheet } from '../shared';
 import { BOSSES, BOSS_KINDS, FLYING_KINDS, IMMOVABLE_KINDS, MINIBOSS_KINDS } from '../../../monsters';
 import { coneCells } from '../../../mechanics/cone';
 import { Cat, randomUsingDefaults } from '../../../items/generator';
@@ -203,7 +204,7 @@ export const cursedWandCastMethods = {
 		//exact origin Wand to remain in the bag; `HeroShapeShift` passes because this caster is the hero.
 		//Java's `user` (see the slot at the top of this file) decides the last two gates below.
 		const user = cursedEffectUser ?? this.hero;
-		const sinkHoleAllowed = !(this.depth in BOSSES) && this.depth <= 25 && !this.miningBranchActive;
+		const sinkHoleAllowed = !(this.depth in BOSSES) && this.depth <= 25 && !this.inBranch;
 		let effect;
 		do effect = pickCursedVeryRareEffect((bound) => Random.int(bound));
 		while ((effect === 'sinkHole' && !sinkHoleAllowed)
@@ -629,9 +630,9 @@ export const cursedWandCastMethods = {
 			//from damage/paralysis but retains the hero's Recharging grant), so every eligible character takes
 			//armor-piercing `NormalIntRange(5 + depth/4, 10 + depth/4)` Electricity damage
 			//(`applyBlastDamage`'s `pierceArmor` covers the same boss-hook/shield edge cases
-			//Explosion already reuses) plus Paralysis at this port's own reduced duration
-			//(matching the FlashBangBomb payload's identical `reigniteBuff(target, 'paralysis')`
-			//call with no explicit override, the same documented global simplification).
+			//Explosion already reuses) plus Paralysis for `Paralysis.DURATION / 2` = 5 (`CursedWand.java` 580). Before R013's
+			//`duration` parity rows (2026-10-06) the table default was a reduced 3 shared with the FlashBangBomb payload; that default is now
+			//Java's real 10, so this site passes its own 5.
 			const context = this.bombEffectsContext();
 			const affected: Creature[] = [];
 			for (const center of [{ x: user.x, y: user.y }, cell]) {
@@ -648,7 +649,7 @@ export const cursedWandCastMethods = {
 				if (Char.isHero(victim)) reigniteBuff(this.hero, 'recharging');
 				if (victim.hp <= 0 || (positiveOnly && !Char.isFoe(victim))) continue;
 				applyBlastDamage(victim, Math.max(0, Random.normalRange(lo, hi)), true, context);
-				if (victim.hp > 0) reigniteBuff(victim, 'paralysis');
+				if (victim.hp > 0) reigniteBuff(victim, 'paralysis', 5); //CursedWand.java 580: Paralysis.DURATION / 2
 			}
 		}
 	},
@@ -755,13 +756,13 @@ export const cursedWandCastMethods = {
 			//boss-specific unsealing. The mining branch, depth 1 and a carried Amulet also bar
 			//inter-floor travel.
 			const allowed = !positiveOnly && this.depth > 1 && !this.floorLocked()
-				&& user === this.hero && !this.miningBranchActive && !this.bag.find('amulet');
+				&& user === this.hero && !this.inBranch && !this.bag.find('amulet');
 			const weights = allowed ? cursedInterfloorDepthWeights(this.depth) : [];
 			const destinationIndex = weights.length > 0 ? Random.weighted(weights) : null;
 			if (destinationIndex !== null) {
 				this.disarmTimeBubblePresses();
 				this.depth = destinationIndex + 1;
-				this.miningBranchActive = false;
+				this.branch = null;
 				//Java returnPos=-1 selects the destination entrance. Null uses this port's
 				//default entrance cell; {-1,-1} is reserved for Java's distinct returnPos=-2 exit.
 				this.beaconArrival = null;
@@ -778,15 +779,16 @@ export const cursedWandCastMethods = {
 		}
 		if (effect === 'petrify') {
 			//`Petrify.effect()` (`CursedWand.java`, tag `v3.3.8`) only accepts Hero and applies
-			//TimeStasis for 100 actor turns. This port represents its held action lock and
-			//invisibility with timed states and pauses hunger while `timeStasis` is active.
-			//Unlike Java's ref-counted buffs this max-duration mapping cannot preserve
-			//overlap counts, but it does preserve longer pre-existing control states. Its
-			//TELEPORT cue, ten STEAM specks, and warning line are retained with shared audio
-			//and a white-pixel approximation for Java's film art.
-			this.hero.buffs['paralysis'] = Math.max(this.hero.buffs['paralysis'] ?? 0, 100);
-			this.hero.buffs['invisibility'] = Math.max(this.hero.buffs['invisibility'] ?? 0, 100);
-			this.hero.buffs['timeStasis'] = Math.max(this.hero.buffs['timeStasis'] ?? 0, 100);
+			//TimeStasis for 100 actor turns via `Buff.affect(user, TimeStasis.class, 100f)`, which
+			//is a FlavourBuff `spend(100)`: a second Petrify while stasis runs ADDS 100 turns.
+			//(R123) Java's `TimeStasis.attachTo` bumps the `target.paralysed`/`invisible` counters
+			//that the Paralysis and Invisibility buffs share; this port keeps `timeStasis` as its
+			//own timed buff and derives both predicates from it (`charParalysed`/`charInvisible`
+			//and the hero turn gate), so the unrelated `paralysis`/`invisibility` buffs are left
+			//alone and each source ends on its own clock - the same outcome as the counters.
+			//Hunger pauses while `timeStasis` is active. Its TELEPORT cue, ten STEAM specks,
+			//and warning line are retained with shared audio and a white-pixel approximation.
+			this.hero.buffs['timeStasis'] = (this.hero.buffs['timeStasis'] ?? 0) + 100;
 			spawnTrapSpecks(this.effectLayer, this.effectBursts, this.hero.x, this.hero.y, 'steam');
 			runState.audio.cue('teleport', 0.7);
 			this.say(t('items.wands.cursedwand.petrify'), 'warning');
@@ -796,7 +798,8 @@ export const cursedWandCastMethods = {
 			this.applyCursedWandProc(target ?? this.creatureAt(cell.x, cell.y), cursedProcWandLevel);
 			//`FireBall.effect()` (`CursedWand.java`, tag `v3.3.8`): radius-3 shadowcast from
 			//the bolt collision cell, damage/ignite visible non-solid cells, then a radius-6
-			//BlastWave used only for its visual ripple (no knockback or damage); FlameParticle,
+			//BlastWave used only for its visual ripple (no knockback or damage); the ripple is the
+			//real `Effects.Type.RIPPLE` frame (`spawnBlastWave`, 0.2s, radius 6, R123); FlameParticle,
 			//BLAST and BURNING presentation use white-pixel stand-ins and the shipped sound clips.
 			//The generic FOV consumes `transparent`, so the port inherits its terrain opacity mapping.
 			const fov = new Roguelike.FieldOfView(this.level);
@@ -814,6 +817,7 @@ export const cursedWandCastMethods = {
 				}
 				if (this.isFireFlammableTerrain(x, y)) this.fire.seed(x, y, 4);
 			}
+			spawnBlastWave(this.effectLayer, this.effectBursts, effectMarkSheet(runState.sprites.effects).get(2), cell.x, cell.y, 6);
 			runState.audio.cue('blast', 0.7);
 			runState.audio.cue('burning', 0.7);
 			return;

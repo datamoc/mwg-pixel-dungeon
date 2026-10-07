@@ -10,6 +10,9 @@ import effectSpecksSpd338Url from './assets/effect_specks_spd338.png';
 import terrainFeaturesUrl from './assets/terrain_features.png';
 // `levels/MiningLevel.BorderDarken`'s exact 4-tile custom atlas.
 import cavesQuestUrl from './assets/caves_quest.png';
+// `AmbitiousImpRoom.QuestEntrance`/`EntranceBarrier` (`Assets.Environment.CITY_QUEST`), byte-for-byte
+// `environment/custom_tiles/city_quest.png` from tag `v3.3.8`.
+import cityQuestUrl from './assets/city_quest.png';
 import visualGridUrl from './assets/visual_grid.png';
 // `Assets.Environment.TILES_CAVES_CRYSTAL`/`TILES_CAVES_GNOLL` (`MiningLevel.tilesTex()`), byte-for-byte
 // from tag `v3.3.8`. They follow v3.3.8's sheet layout, not the v2.1.4 one `tiles_caves.png` does, so
@@ -191,6 +194,7 @@ const MWL_ASSET_URLS: Record<string, string> = {
 	'assets/banner_game_over.png': bannerGameOverUrl,
 	'assets/banners.png': bannersUrl,
 	'assets/caves_quest.png': cavesQuestUrl,
+	'assets/city_quest.png': cityQuestUrl,
 	'assets/visual_grid.png': visualGridUrl,
 	'assets/cleric.png': clericUrl,
 	'assets/duelist.png': duelistUrl,
@@ -430,6 +434,7 @@ export interface SpdSprites {
 	effectSpecksSpd338: Texture;
 	terrainFeatures: Texture;
 	cavesQuest: Texture;
+	cityQuest: Texture;
 	/** `environment/visual_grid.png` (`GridTileMap`, v3.3.8, byte-for-byte): 4x4 frames of 16px. */
 	visualGrid: Texture;
 	cavesCrystal: Texture;
@@ -542,6 +547,11 @@ export interface SpdSprites {
  * that same cell (verified empty in the old sheet first); the Skeleton Key's `item-rules.mwl` frame row
  * is 264. Every other cell is untouched.
  *
+ * A third cell is v3.3.8's too: `ESCAPE` (`QUEST+9`, cell 473 at the tag - `QUEST = xy(1, 30)`) is the Imp vault's escape
+ * crystal. This sheet's quest row sits one row higher than the tag's (the dust/candle/embers/pickaxe/ore/token/blob/shard art
+ * is on row 28 here), so the tag's 16x16 crystal pixels were pasted byte-for-byte into the empty cell 457 (verified empty
+ * first); the `escapeCrystal` frame in `item-rules.mwl` is 457. Every other cell is untouched.
+ *
  * `red_sentry.png` is likewise pulled from tag `v3.3.8`
  * (`git show v3.3.8:core/src/main/assets/sprites/red_sentry.png`) - the SentryRoom turret
  * postdates this checkout's own sprite set, and its 8x15 film is cut in `main.ts` from
@@ -642,6 +652,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		effectSpecksSpd338,
 		terrainFeatures,
 		cavesQuest,
+		cityQuest,
 		visualGrid,
 		cavesCrystal,
 		cavesGnoll,
@@ -767,6 +778,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		loadImage(effectSpecksSpd338Url),
 		loadImage(terrainFeaturesUrl),
 		loadImage(cavesQuestUrl),
+		loadImage(cityQuestUrl),
 		loadImage(visualGridUrl),
 		loadImage(cavesCrystalUrl),
 		loadImage(cavesGnollUrl),
@@ -895,6 +907,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		effectSpecksSpd338: Texture.from(effectSpecksSpd338),
 		terrainFeatures: Texture.from(terrainFeatures),
 		cavesQuest: Texture.from(cavesQuest),
+		cityQuest: Texture.from(cityQuest),
 		visualGrid: Texture.from(visualGrid),
 		cavesCrystal: Texture.from(cavesCrystal),
 		cavesGnoll: Texture.from(cavesGnoll),

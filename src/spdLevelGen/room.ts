@@ -106,7 +106,36 @@ export type StandardRoomKind =
 	// `MiningLevel.initRooms()`'s four `CaveRoom` subclasses (`rooms/quest/Mine*.java`, tag
 	// `v3.3.8`), placed directly like `blacksmith` above. `mineEntrance` is also the level's
 	// entrance (`MineEntrance.isEntrance()`), which the builder reads - see `isEntranceRoom`.
-	| 'mineEntrance' | 'mineGiant' | 'mineLarge' | 'mineSmall';
+	| 'mineEntrance' | 'mineGiant' | 'mineLarge' | 'mineSmall'
+	| VaultStandardRoomKind;
+
+/**
+ * `VaultLevel.initRooms()`'s rooms (`rooms/quest/vault/*.java`, tag `v3.3.8`; ROADMAP R058d/f), placed directly like
+ * `blacksmith` above and never reachable through `StandardRoom.chances[]`. `vaultEntrance` is the vault's
+ * `isEntrance()` room. `vaultBookcaseTreasure`..`vaultSingleEnemyTreasure` (but not `vaultSimpleEnemyTreasure`)
+ * extend `VaultTreasureRoom` (single-connection, fixed 11x11).
+ */
+export type VaultStandardRoomKind =
+	| 'vaultEntrance' | 'vaultRing' | 'vaultCircle' | 'vaultCross' | 'vaultQuadrants' | 'vaultRings' | 'vaultLong'
+	| 'vaultEnemyCenter' | 'vaultSimpleEnemyTreasure' | 'alternatingTraps' | 'vaultLasers'
+	| 'vaultBookcaseTreasure' | 'vaultFlamePath' | 'vaultLaserTreasure' | 'vaultManyScans'
+	| 'vaultMultipleEnemyTreasure' | 'vaultSingleEnemyTreasure';
+
+const VAULT_STANDARD_KIND_SET: ReadonlySet<string> = new Set<VaultStandardRoomKind>([
+	'vaultEntrance', 'vaultRing', 'vaultCircle', 'vaultCross', 'vaultQuadrants', 'vaultRings', 'vaultLong',
+	'vaultEnemyCenter', 'vaultSimpleEnemyTreasure', 'alternatingTraps', 'vaultLasers',
+	'vaultBookcaseTreasure', 'vaultFlamePath', 'vaultLaserTreasure', 'vaultManyScans',
+	'vaultMultipleEnemyTreasure', 'vaultSingleEnemyTreasure',
+]);
+export function isVaultStandardKind(kind: string | undefined): kind is VaultStandardRoomKind {
+	return kind !== undefined && VAULT_STANDARD_KIND_SET.has(kind);
+}
+
+/** The `VaultTreasureRoom` subclasses: `maxConnections()` is 1 in every direction and the size is a fixed 11x11. */
+export const VAULT_TREASURE_KINDS: readonly StandardRoomKind[] = [
+	'vaultBookcaseTreasure', 'vaultFlamePath', 'vaultLaserTreasure', 'vaultManyScans',
+	'vaultMultipleEnemyTreasure', 'vaultSingleEnemyTreasure',
+];
 
 interface StandardRoomMeta {
 	/** `sizeCatProbs()` - defaults to StandardRoom's own `[1,0,0]` (always NORMAL) when omitted. */
@@ -117,6 +146,8 @@ interface StandardRoomMeta {
 	/** `CircleBasinRoom` alone overrides to `sizeCat.minDim+1` (not a flat floor) on both axes,
 	 *  with no matching `maxWidth()`/`maxHeight()` override. */
 	minDimPlusOne?: boolean;
+	/** `VaultTreasureRoom`: `minWidth()`/`maxWidth()`/`minHeight()`/`maxHeight()` all return this one number. */
+	fixedDim?: number;
 }
 export const STANDARD_ROOM_META: Record<StandardRoomKind, StandardRoomMeta> = {
 	empty: {},
@@ -176,11 +207,35 @@ export const STANDARD_ROOM_META: Record<StandardRoomKind, StandardRoomMeta> = {
 	mineGiant: { sizeCatProbs: [0, 0, 1], minDimFloor: 5 },
 	mineLarge: { sizeCatProbs: [0, 1, 0], minDimFloor: 11 },
 	mineSmall: { sizeCatProbs: [1, 0, 0], minDimFloor: 6 },
+	// Every vault room but `VaultLongRoom` returns `{0, 1, 0}` (always LARGE) and keeps LARGE's own 10-14 bounds;
+	// `GridBuilder` then forces them to 11x11. `VaultLongRoom` is `{0, 0, 1}` with a fixed 21x11 or 11x21 (`vaultWide`).
+	vaultEntrance: { sizeCatProbs: [0, 1, 0] },
+	vaultRing: { sizeCatProbs: [0, 1, 0] },
+	vaultCircle: { sizeCatProbs: [0, 1, 0] },
+	vaultCross: { sizeCatProbs: [0, 1, 0] },
+	vaultQuadrants: { sizeCatProbs: [0, 1, 0] },
+	vaultRings: { sizeCatProbs: [0, 1, 0] },
+	vaultLong: { sizeCatProbs: [0, 0, 1] },
+	vaultEnemyCenter: { sizeCatProbs: [0, 1, 0] },
+	vaultSimpleEnemyTreasure: { sizeCatProbs: [0, 1, 0] },
+	alternatingTraps: { sizeCatProbs: [0, 1, 0] },
+	vaultLasers: { sizeCatProbs: [0, 1, 0] },
+	vaultBookcaseTreasure: { sizeCatProbs: [0, 1, 0], fixedDim: 11 },
+	vaultFlamePath: { sizeCatProbs: [0, 1, 0], fixedDim: 11 },
+	vaultLaserTreasure: { sizeCatProbs: [0, 1, 0], fixedDim: 11 },
+	vaultManyScans: { sizeCatProbs: [0, 1, 0], fixedDim: 11 },
+	vaultMultipleEnemyTreasure: { sizeCatProbs: [0, 1, 0], fixedDim: 11 },
+	vaultSingleEnemyTreasure: { sizeCatProbs: [0, 1, 0], fixedDim: 11 },
 };
 
-/** `Room.isEntrance()`: an `EntranceRoom`, or a `MineEntrance` (a `CaveRoom` that answers true). */
+/** `Room.isEntrance()`: an `EntranceRoom`, a `MineEntrance` (a `CaveRoom` that answers true) or the vault's `VaultEntranceRoom`. */
 export function isEntranceRoom(r: Room): boolean {
-	return r.kind === 'entrance' || (r.kind === 'standard' && r.standardKind === 'mineEntrance');
+	return r.kind === 'entrance' || (r.kind === 'standard' && (r.standardKind === 'mineEntrance' || r.standardKind === 'vaultEntrance'));
+}
+
+/** `Room.isExit()`: an `ExitRoom`, or the vault's `VaultFinalRoom`. */
+export function isExitRoom(r: Room): boolean {
+	return r.kind === 'exit' || (r.kind === 'special' && r.specialKind === 'vaultFinal');
 }
 
 /**
@@ -207,7 +262,12 @@ export type SpecialRoomKind =
 	// `DemonSpawnerRoom` also extends `SpecialRoom`, but like `massGrave`/`rotGarden` is never
 	// selected through `SpecialRoom.createRoom()`'s run-level queue - `HallsLevel.initRooms()`
 	// appends it directly, unconditionally, on every Halls floor (see `regularLevel.ts`).
-	| 'demonSpawner';
+	| 'demonSpawner'
+	// AmbitiousImpRoom (levels/rooms/quest/, a SpecialRoom): appended directly by
+	// Imp.Quest.spawn() on the City floor that rolls the Imp quest (imp.ts), never via the queue.
+	| 'ambitiousImp'
+	// `VaultFinalRoom` (levels/rooms/quest/vault/, a SpecialRoom, `isExit()` true): `VaultLevel.initRooms()` adds it last.
+	| 'vaultFinal';
 
 interface SpecialRoomMeta {
 	minWidth?: number; maxWidth?: number; minHeight?: number; maxHeight?: number;
@@ -233,6 +293,10 @@ export const SPECIAL_ROOM_META: Record<SpecialRoomKind, SpecialRoomMeta> = {
 	rotGarden: { minWidth: 7, minHeight: 7 },
 	// `DemonSpawnerRoom` has no minWidth()/minHeight() override at all - base `SpecialRoom` 5/10.
 	demonSpawner: {},
+	// AmbitiousImpRoom overrides all four to 9 (a fixed 9x9 room).
+	ambitiousImp: { minWidth: 9, maxWidth: 9, minHeight: 9, maxHeight: 9 },
+	// VaultFinalRoom overrides all four to 21 (two grid cells square).
+	vaultFinal: { minWidth: 21, maxWidth: 21, minHeight: 21, maxHeight: 21 },
 };
 
 /**
@@ -308,6 +372,8 @@ export class Room {
 	readonly secretKind?: SecretRoomKind;
 	/** Only set when `kind === 'connection'` - which of the 6 reachable concrete classes this is. */
 	readonly connectionKind?: ConnectionRoomKind;
+	/** `VaultLongRoom.wide`, rolled by its field initializer (`Random.Int(2) == 0`) right after `StandardRoom`'s `setSizeCat()`. */
+	vaultWide = false;
 	/**
 	 * `PatchRoom.patch` - the room's own scorched/overgrown cell mask, stored on the instance the
 	 * same way Java's `PatchRoom` field is, so `RegularPainter`'s `canPlaceWater`/`canPlaceGrass`/
@@ -437,6 +503,9 @@ export class Room {
 			}
 			case 'standard': {
 				const meta = this.standardKind ? STANDARD_ROOM_META[this.standardKind] : undefined;
+				//`VaultLongRoom.minWidth()`: `wide ? 21 : 11`; `VaultTreasureRoom.minWidth()`: 11.
+				if (this.standardKind === 'vaultLong') return this.vaultWide ? 21 : 11;
+				if (meta?.fixedDim) return meta.fixedDim;
 				if (meta?.minDimPlusOne) return this.sizeCat!.minDim + 1;
 				if (meta?.minDimFloor) return Math.max(this.sizeCat!.minDim, meta.minDimFloor);
 				return this.sizeCat!.minDim;
@@ -464,16 +533,22 @@ export class Room {
 	}
 	maxWidth(): number {
 		switch (this.kind) {
-			case 'entrance': case 'exit': case 'standard': return this.sizeCat!.maxDim;
+			case 'standard': {
+				if (this.standardKind === 'vaultLong') return this.minWidth();
+				const fixed = this.standardKind ? STANDARD_ROOM_META[this.standardKind].fixedDim : undefined;
+				return fixed ?? this.sizeCat!.maxDim;
+			}
+			case 'entrance': case 'exit': return this.sizeCat!.maxDim;
 			case 'special': return this.specialKind ? (SPECIAL_ROOM_META[this.specialKind].maxWidth ?? 10) : 10;
 			case 'secret': return this.secretKind ? (SECRET_ROOM_META[this.secretKind].maxWidth ?? 10) : 10;
 			case 'shop': return 10;
 			case 'connection': case 'mazeConnection': return 10;
 		}
 	}
-	/** All ported kinds use the same min/max on both axes (dims are symmetric per-kind in Java too). */
-	minHeight(): number { return this.minWidth(); }
-	maxHeight(): number { return this.maxWidth(); }
+	/** All ported kinds use the same min/max on both axes (dims are symmetric per-kind in Java too),
+	 *  except `VaultLongRoom`, whose height is the width's complement: `wide ? 11 : 21`. */
+	minHeight(): number { return this.standardKind === 'vaultLong' ? (this.vaultWide ? 11 : 21) : this.minWidth(); }
+	maxHeight(): number { return this.standardKind === 'vaultLong' ? this.minHeight() : this.maxWidth(); }
 
 	setSize(): boolean {
 		return this.setSizeBounded(this.minWidth(), this.maxWidth(), this.minHeight(), this.maxHeight());
@@ -518,6 +593,10 @@ export class Room {
 		return direction === ALL ? 1 : 0;
 	}
 	maxConnections(_direction: Direction): number {
+		//`VaultEntranceRoom.maxConnections()`: "max of two connections" overall, the per-side limit stays StandardRoom's.
+		if (this.standardKind === 'vaultEntrance' && _direction === ALL) return 2;
+		//`VaultTreasureRoom.maxConnections()`: 1 in every direction.
+		if (this.standardKind && VAULT_TREASURE_KINDS.includes(this.standardKind)) return 1;
 		switch (this.kind) {
 			case 'mazeConnection': return 2; // overridden for every direction, including ALL
 			case 'special': case 'shop': case 'secret': return 1;
@@ -566,6 +645,41 @@ export class Room {
 		if (this.kind === 'special' && (this.specialKind === 'sentry' || this.specialKind === 'crystalPath')) {
 			if (this.width() % 2 === 1 && p.x === this.center().x) return false;
 			if (this.height() % 2 === 1 && p.y === this.center().y) return false;
+		}
+		//The vault rooms' `canConnect(Point)` overrides (tag `v3.3.8`): doors only where a room's feature leaves a gap.
+		if (this.kind === 'standard') {
+			switch (this.standardKind) {
+				case 'vaultCross': {
+					//VaultCrossRoom: (|c.x - p.x| <= 1 || |c.y - p.y| <= 1)
+					const c = this.center();
+					if (!(Math.abs(c.x - p.x) <= 1 || Math.abs(c.y - p.y) <= 1)) return false;
+					break;
+				}
+				case 'vaultQuadrants': {
+					//VaultQuadrantsRoom: c.x != p.x && c.y != p.y (no door on the walled cross)
+					const c = this.center();
+					if (!(c.x !== p.x && c.y !== p.y)) return false;
+					break;
+				}
+				case 'vaultFlamePath': {
+					//VaultFlamePathRoom: (|c.x - p.x| > 1 && |c.y - p.y| > 1)
+					const c = this.center();
+					if (!(Math.abs(c.x - p.x) > 1 && Math.abs(c.y - p.y) > 1)) return false;
+					break;
+				}
+				case 'vaultMultipleEnemyTreasure': {
+					//VaultMultipleEnemyTreasureRoom: (|c.x - p.x| <= 3 || |c.y - p.y| <= 3)
+					const c = this.center();
+					if (!(Math.abs(c.x - p.x) <= 3 || Math.abs(c.y - p.y) <= 3)) return false;
+					break;
+				}
+				case 'vaultSingleEnemyTreasure': {
+					//VaultSingleEnemyTreasureRoom: (|c.x - p.x| <= 2 || |c.y - p.y| <= 2)
+					const c = this.center();
+					if (!(Math.abs(c.x - p.x) <= 2 || Math.abs(c.y - p.y) <= 2)) return false;
+					break;
+				}
+			}
 		}
 		// Divergence (deliberate, B2 close-vs-checkout): the condition above covers
 		// CrystalPathRoom with the checkout HEAD's rule ("don't place door in the exact

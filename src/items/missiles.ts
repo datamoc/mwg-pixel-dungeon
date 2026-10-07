@@ -41,15 +41,17 @@
 import { MWL_DEFAULT_MISSILE_BASE_USES, MWL_MISSILE_BY_CLASS, MWL_MISSILE_UPGRADE_RULES } from '../mwlContent';
 import { missileSTRReq } from './strReq';
 
-/** Resolves `MissileWeapon.min()`/`max()` from the authored missile identity and live level. */
-export function missileDamageRange(sourceClass: string, level: number, flatBonus = 0): [number, number] {
+/** Resolves `MissileWeapon.min(lvl)`/`max(lvl)` from the authored missile identity and a level. A caller
+ * applying `RingOfSharpshooting.levelDamageBonus` passes `level + bonus`: Java's `min()`/`max()` add the
+ * bonus to the LEVEL (`min(buffedLvl() + bonus)`), never as a flat amount on the result (R128). */
+export function missileDamageRange(sourceClass: string, level: number): [number, number] {
 	const definition = MWL_MISSILE_BY_CLASS.get(sourceClass);
 	if (!definition) throw new Error(`MWL missile definition is missing for ${sourceClass}`);
 	const upgrade = MWL_MISSILE_UPGRADE_RULES[sourceClass];
 	if (!upgrade) throw new Error(`MWL missile upgrade rule is missing for ${sourceClass}`);
 	return [
-		definition.minDamage + upgrade.minPerLevel * level + flatBonus,
-		definition.maxDamage + upgrade.maxPerLevel * level + flatBonus,
+		definition.minDamage + upgrade.minPerLevel * level,
+		definition.maxDamage + upgrade.maxPerLevel * level,
 	];
 }
 
@@ -65,6 +67,17 @@ export function missileStrengthRequirement(sourceClass: string, level: number, m
 /** Stable `masteryPotionBonus` key for a missile stack whose UI instance id changes with level. */
 export function missileMasteryKey(setId: string): string {
 	return `missile-set:${setId}`;
+}
+
+/**
+ * `Dart.min()`/`max()` while a `Crossbow` is wielded (v3.3.8, `Dart.updateCrossbow()` + `Crossbow.dartMin/dartMax`): the dart's
+ * damage is `4 + bowLvl + lvl` to `12 + 3*bowLvl + 2*lvl` instead of the plain `1 + lvl` to `2 + 2*lvl`, where `lvl` is the dart's
+ * level (already including the Sharpshooting bonus) and `bowLvl` the crossbow's `buffedLvl()`. An armed `Crossbow.ChargedShot` adds
+ * `4 + bowLvl` to both ends of an untipped dart (`!(this instanceof TippedDart)`).
+ */
+export function crossbowDartRange(bowLevel: number, dartLevel: number, chargedUntipped: boolean): [number, number] {
+	const charged = chargedUntipped ? 4 + bowLevel : 0;
+	return [4 + bowLevel + dartLevel + charged, 12 + 3 * bowLevel + 2 * dartLevel + charged];
 }
 
 /** `MissileWeapon.baseUses` (tag `v3.3.8`): durability uses before Java's `1.5^level` scaling.
@@ -189,15 +202,24 @@ export const TIPPED_DART_FRAMES: Readonly<Record<string, number>> = {
 	starflower: 170,
 };
 
+/**
+ * `MissileSprite.ANGULAR_SPEEDS` (tag `v3.3.8`): the darts, knives, spikes, spears, kunai, javelin, trident and the
+ * spirit arrow fly straight (0); the boomerang and bolas spin at 1440 and the shuriken at 2160; every other class
+ * (`ThrowingStone`, `ThrowingClub`, `Tomahawk`, `ThrowingHammer`, `ForceCube`) takes `DEFAULT_ANGULAR_SPEED` 720.
+ */
 const MISSILE_SPIN: Readonly<Record<string, number>> = {
+	Dart: 0, ThrowingKnife: 0, ThrowingSpike: 0, FishingSpear: 0, ThrowingSpear: 0, Kunai: 0, Javelin: 0, Trident: 0, SpiritArrow: 0,
 	HeavyBoomerang: 1440,
 	Bolas: 1440,
 	Shuriken: 2160,
 };
+const DEFAULT_ANGULAR_SPEED = 720;
 
 export interface MissileFlightArt {
 	frame: number;
 	spin: number;
+	/** `MissileSprite.setup`'s speed factor on its 240 px/s base: x3 for a crossbow dart, x1.5 for `SpiritArrow`/`TenguShuriken`. */
+	speedMultiplier?: number;
 }
 
 /**
@@ -212,7 +234,8 @@ export function missileFlightArt(sourceClass: string, tippedSeed?: string): Miss
 	}
 	const frame = MISSILE_ITEM_FRAMES[sourceClass];
 	if (frame === undefined) return null;
-	return { frame, spin: MISSILE_SPIN[sourceClass] ?? 0 };
+	const spin = MISSILE_SPIN[sourceClass] ?? DEFAULT_ANGULAR_SPEED;
+	return sourceClass === 'SpiritArrow' ? { frame, spin, speedMultiplier: 1.5 } : { frame, spin };
 }
 
 /**

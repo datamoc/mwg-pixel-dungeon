@@ -6,6 +6,7 @@ import { TILE } from '../../../dungeonConstants';
 import { runState } from '../../../runState';
 import { t } from '../../../i18n';
 import type { ArmorAbilityDef } from '../../../armorAbilities';
+import { creatureBarrier, creatureShielding, incCreatureBarrier, setCreatureBarrier } from '../../../simulation/allyShields';
 
 /** `PowerOfMany.activate()` (`PowerOfMany.java`, tag `v3.3.8`) and its owned-ally lookup. */
 export const powerOfManyMethods = {
@@ -21,6 +22,11 @@ export const powerOfManyMethods = {
 		}
 		// Java refuses another cast while any non-LightAlly actor already carries PowerBuff.
 		if (powered) {
+			this.say(t('port.ally.already_powered'), 'warning');
+			return true;
+		}
+		//`PowerOfMany.activate()`: a Stasis-stored ally counts as an existing powered ally (`Stasis.getStasisAlly() != null` -> `ally_exists`).
+		if (this.stasisAllyOf()) {
 			this.say(t('port.ally.already_powered'), 'warning');
 			return true;
 		}
@@ -71,5 +77,46 @@ export const powerOfManyMethods = {
 	poweredLightAlly(this: DungeonScene): Creature | undefined {
 		const ally = this.poweredAlly();
 		return ally?.allyKind === 'lightAlly' ? ally : undefined;
+	},
+
+	/**
+	 * `PowerOfMany.getPoweredAlly()` gated on `LifeLinkSpellBuff` - the test every "beneficial T3-or-below Cleric spell
+	 * also applies to the linked ally" clause in Java opens with (`ally != null && ally.buff(LifeLinkSpellBuff.class) != null`,
+	 * tag `v3.3.8`). A Stasis ally is out of the level and never matches, exactly as in Java (`getPoweredAlly()` walks `Actor.chars()`).
+	 */
+	lifeLinkedAlly(this: DungeonScene): Creature | undefined {
+		const ally = this.poweredAlly();
+		return ally !== undefined && ally.buffs['lifeLinkSpellBuff'] !== undefined ? ally : undefined;
+	},
+
+	/** `ch.buff(Barrier.class).shielding()` for the hero or any other character (the hero's pool is `heroBarrier`, everyone else's the generic creature pool). */
+	barrierOf(this: DungeonScene, ch: Creature): number {
+		return ch.isHero ? this.heroBarrier.total : creatureBarrier(ch);
+	},
+
+	/** `ch.shielding()`: every shield pool on the character (the hero's Blocking/Ascended pools included). */
+	totalShieldingOf(this: DungeonScene, ch: Creature): number {
+		if (!ch.isHero) return creatureShielding(ch, this.ascendedTurns > 0);
+		return this.heroBarrier.total + this.blockingBarrier.total + (this.ascendedTurns > 0 ? this.ascendedBarrier.total : 0);
+	},
+
+	/** `Buff.affect(ch, Barrier.class).setShield(amount)` on the hero or any other character: the higher of the running pool and `amount`, never additive. */
+	setBarrierOn(this: DungeonScene, ch: Creature, amount: number): void {
+		if (!ch.isHero) { setCreatureBarrier(ch, amount); return; }
+		if (amount > this.heroBarrier.total) this.heroBarrier.add(amount - this.heroBarrier.total);
+		if (this.heroBarrier.total === amount) this.barrierPartialLoss = 0;
+	},
+
+	/** `Buff.affect(ch, Barrier.class).incShield(amount)`: additive, and the fractional decay restarts. */
+	incBarrierOn(this: DungeonScene, ch: Creature, amount: number): void {
+		if (amount <= 0) return;
+		if (!ch.isHero) { incCreatureBarrier(ch, amount); return; }
+		this.heroBarrier.add(amount);
+		this.barrierPartialLoss = 0;
+	},
+
+	/** `showStatusWithIcon(CharSprite.POSITIVE, n, FloatingText.SHIELDING)`: the port's floating number is the shared positive one (no shield icon). */
+	showShield(this: DungeonScene, ch: Creature, amount: number): void {
+		this.showHeal(ch, amount);
 	},
 };

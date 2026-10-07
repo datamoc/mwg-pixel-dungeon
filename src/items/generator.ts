@@ -40,7 +40,8 @@
  * `Wand`, `Artifact`, `Gold` are the only ones that exist.
  */
 import { SpdRandom } from '../spdRng';
-import { MWL_TABLE_ROWS, MWL_TRAIT_NODES } from '../mwlContent';
+import { MWL_CONTENT, MWL_TRAIT_NODES } from '../mwlContent';
+import { floorSetTierProbsRows } from '../generated/mwlTableTypes';
 
 /** `Generator.Category`'s declaration order - load-bearing, since `categoryProbs` is a
  *  `LinkedHashMap` populated by iterating `Category.values()`, so `Random.chances()` sees the
@@ -114,8 +115,8 @@ const FOOD_DECK = mwlDeck('foodGeneratorDeck');
 const SEED_DECK = mwlDeck('seedDeck');
 const ARMOR_DECK = mwlDeck('armorGeneratorDeck');
 
-function mwlMatrix(id: string): number[][] {
-	return MWL_TABLE_ROWS(id).map((row) => (Array.isArray(row.chances) ? row.chances.map(Number) : []));
+function mwlMatrix(rows: readonly { chances?: string[] }[]): number[][] {
+	return rows.map((row) => (row.chances ?? []).map(Number));
 }
 
 function mwlList(id: string, key: string): string[] {
@@ -133,7 +134,7 @@ function mwlNumbers(id: string, key: string): number[] {
 	return values;
 }
 
-const FLOOR_SET_TIER_PROBS = mwlMatrix('floorSetTierProbs');
+const FLOOR_SET_TIER_PROBS = mwlMatrix(floorSetTierProbsRows(MWL_CONTENT));
 
 /** Exactly `Generator.java`'s static initializer. Weights and class order both matter: the
  *  weights drive `Random.chances`, and the order decides which class an index maps to. */
@@ -487,9 +488,11 @@ function burnSpellbookConstruction(): void {
 /**
  * `Generator.random(Category)` / `randomUsingDefaults(Category)` (`Generator.java:728-765`, tag `v3.3.8`): a rolled
  * regular potion or scroll class becomes its exotic counterpart with `ExoticCrystals.consumableExoticChance()`. Java
- * draws that `Float()` on every such roll even at chance 0; here only while crystals are carried, so the existing
- * streams are untouched without them. Only the exotics this port has as items are produced - the rest keep the
- * regular class (the draw is still made), a stated reduction until their items land.
+ * draws that `Float()` on every such roll even at chance 0 (`regToExo` holds all 12 regular potions and all 12 regular
+ * scrolls), and so does this port since the standalone Generator parity stage (2026-10-06) showed the old
+ * crystals-only draw desynchronised the level stream from the second deck-rolled consumable of every stream. Only
+ * the exotics this port has as items are produced - the rest keep the regular class (the draw is still made), a
+ * stated reduction until their items land.
  */
 const EXOTIC_OF: Readonly<Record<string, string>> = {
 	PotionOfHealing: 'PotionOfShielding', PotionOfInvisibility: 'PotionOfShroudingFog', PotionOfParalyticGas: 'PotionOfEarthenArmor',
@@ -509,8 +512,8 @@ const EXOTIC_OF: Readonly<Record<string, string>> = {
  ScrollOfTeleportation: 'ScrollOfPassage',
 };
 function exoticSwap(cat: Cat, cls: string): string {
-	if (generatorTrinkets.exoticChance <= 0 || (cat !== Cat.POTION && cat !== Cat.SCROLL)) return cls;
-	return SpdRandom.float() < generatorTrinkets.exoticChance ? (EXOTIC_OF[cls] ?? cls) : cls;
+	if ((cat !== Cat.POTION && cat !== Cat.SCROLL) || !(cls in EXOTIC_OF)) return cls;
+	return SpdRandom.float() < generatorTrinkets.exoticChance ? EXOTIC_OF[cls] : cls;
 }
 
 /** `Weapon.random()` / `Armor.random()` - identical except the enchant threshold (0.9 vs 0.85)

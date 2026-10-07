@@ -23,8 +23,8 @@ export const BUFF_DURATION_DATA = {
   "poison": 6,
   "bleeding": 0,
   "cripple": 10,
-  "paralysis": 3,
-  "roots": 3,
+  "paralysis": 10,
+  "roots": 5,
   "levitation": 20,
   "featherFall": 50,
   "invisibility": 20,
@@ -91,6 +91,7 @@ export const BUFF_DURATION_DATA = {
   "beamingRayBoost": 10,
   "lifeLink": 10,
   "lifeLinkSpellBuff": 10,
+  "stasisBuff": 60,
   "momentum": 9999
 } as const;
 export const NEGATIVE_BUFF_DATA = [

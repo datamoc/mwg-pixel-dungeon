@@ -1,22 +1,22 @@
 import type { Creature, GroundItem } from '../combat';
 import { bestiary } from '../bestiary';
 import { Char } from '../simulation/charState';
+import { heapTitle } from '../items/heapInfo';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
-import { CLASS_KEYS, MOB_KEYS, TRAP_KEYS, capitalize, has, language, t, titleCase } from '../i18n';
-import { GUIDE_SURPRISE_ATKS, docPageTitleKey, isPageRead } from '../journal/document';
-import { flashForDocument } from '../journal/pageItems';
-import { SPD_STATUS_COLOR } from './spdTheme';
-import { itemDescription, itemStatsLine } from '../items/displayName';
-import { heapContainer, heapTitle, heapTitleColor } from '../items/heapInfo';
-import { showObjectInfoWindow } from './objectInfoWindow';
-import { itemInfoTexture } from './itemInfoTexture';
+import { CLASS_KEYS, GROUND_ITEM_KEYS, MOB_KEYS, TRAP_KEYS, WAND_KEYS, capitalize, has, t, titleCase } from '../i18n';
+import { itemDisplayName } from '../items/displayName';
+import { ARMOR_NAME_BY_CLASS, WEAPON_NAME_BY_CLASS } from '../items/catalog';
+import { wandTypeFromSource } from '../items/wands';
 import { plantDesc, plantName } from '../items/plantText';
-import { potionKindKnown } from '../items/potionKnow';
-import { InfoWindow } from './infoWindow';
-import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
-import type { Texture } from 'mwg/two-d/pixi-interop';
+import { getShopPrice } from '../items/shopPricing';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
+import { itemInfoBody, itemTitleColor } from './itemInfoText';
+import { adventurersGuide, GUIDE_SURPRISE_ATKS } from '../documents';
+import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
+import { buildMobInfoPortrait } from '../scenes/monsterSpawn';
+import { wardTexture } from '../scenes/dungeon/shared';
+import type { Texture } from 'mwg/two-d/pixi-interop';
 
 export type CellObject =
 	| { kind: 'hero' }
@@ -46,6 +46,21 @@ export function getCellObjects(scene: DungeonScene, x: number, y: number): CellO
 	return objects;
 }
 
+/**
+ * `Mob.info()` (tag `v3.3.8`): `description()` plus, for each ChampionEnemy buff, a paragraph of its title-cased name and desc.
+ * Growing's desc interpolates `(int)(100*(multiplier-1))` and `(int)(100*(1-1/multiplier))` from its live multiplier
+ * (the port's `championPower`, start 1.19). Java wraps the name in `_x_` highlight markup, which this port's plain label
+ * does not render, so the name line is emitted without underscores.
+ */
+function championInfo(mob: Creature): string {
+	const champion = mob.champion;
+	if (!champion) return '';
+	const base = `actors.buffs.championenemy$${champion}`;
+	const m = mob.championPower ?? 1.19;
+	const desc = t(`${base}.desc`, { '0': Math.trunc(100 * (m - 1)), '1': Math.trunc(100 * (1 - 1 / m)) });
+	return `\n\n${titleCase(t(`${base}.name`))}\n${desc}`;
+}
+
 export function trapNameKey(trap: TrapKind): string {
 	// TenguDartTrap inherits PoisonDartTrap.name (v3.3.8 Messages superclass lookup).
 	if (trap === 'tenguDart') return 'levels.traps.poisondarttrap.name';
@@ -54,20 +69,46 @@ export function trapNameKey(trap: TrapKind): string {
 	return `levels.traps.${trap.toLowerCase()}${trap.endsWith('Trap') ? '' : 'trap'}.name`;
 }
 
-/**
- * `Mob.info()` (tag `v3.3.8`): `description()` plus, for each ChampionEnemy buff, a paragraph of its
- * title-cased name and desc. Growing's desc interpolates `(int)(100*(multiplier-1))` and
- * `(int)(100*(1-1/multiplier))` from its live multiplier (the port's `championPower`, start 1.19).
- * Java wraps the name in `_x_` highlight markup, which this port's plain label does not render,
- * so the name line is emitted without underscores.
- */
-function championInfo(mob: Creature): string {
-	const champion = mob.champion;
-	if (!champion) return '';
-	const base = 'actors.buffs.championenemy$' + champion;
-	const m = mob.championPower ?? 1.19;
-	const desc = t(base + '.desc', { '0': Math.trunc(100 * (m - 1)), '1': Math.trunc(100 * (1 - 1 / m)) });
-	return '\n\n' + titleCase(t(base + '.name')) + '\n' + desc;
+function heapContainer(heap: GroundItem): string | undefined {
+	if (heap.tomb) return 'items.heap.tomb';
+	switch (heap.chest) {
+		case 'normal': return 'items.heap.chest';
+		case 'locked': return 'items.heap.locked_chest';
+		case 'crystal': return 'items.heap.crystal_chest';
+		case 'skeleton': return 'items.heap.skeleton';
+		case 'remains': return 'items.heap.remains';
+	}
+	return undefined;
+}
+
+function heapName(scene: DungeonScene, heap: GroundItem): string {
+	const container = heapContainer(heap);
+	if (container !== undefined) return t(container);
+	const item = heap.item;
+	if (!item) return t(GROUND_ITEM_KEYS[heap.kind] ?? 'scenes.gamescene.dont_know');
+	// Item.name/trueName (v3.3.8) expose equipment type even before identification.
+	// Resolve minted classes without revealing their level, affix or curse state.
+	if (!item.identified && item.sourceClass) {
+		const wand = item.id === 'wand' ? wandTypeFromSource(item.sourceClass) : undefined;
+		const key = item.id === 'weaponReward' ? WEAPON_NAME_BY_CLASS[item.sourceClass.toLowerCase()]
+			: item.id === 'armorReward' ? ARMOR_NAME_BY_CLASS[item.sourceClass.toLowerCase()]
+			: wand == null ? undefined : WAND_KEYS[wand];
+		if (key) return t(key);
+	}
+	// Reuse bag naming with the ground payload, without inserting it in the bag or
+	// revealing hidden identity/level. Java Heap.title uses the top item's title().
+	const bag = new Proxy(scene.bag, { get(target, key, receiver) {
+		if (key === 'find') return (id: string, instanceId?: string) =>
+			id === item.id && instanceId === item.instanceId ? item : target.find(id, instanceId);
+		return Reflect.get(target, key, receiver);
+	} });
+	const name = itemDisplayName({ ...scene.itemDisplayContext(), bag }, item.id, item.identified ?? false, item.instanceId);
+	//`Item.title()` (tag `v3.3.8`): TXT_TO_STRING_X (`%s x%d`) is appended for a stack above one; the level suffix is
+	//already in `itemDisplayName` for identified gear. `Heap.title()` FOR_SALE (single-item stand) prefixes
+	//`items.heap.for_sale` (`%1$dg: %2$s`) with `Shopkeeper.sellPrice(item)`, priced by the shop's own `getShopPrice`.
+	const titled = item.quantity > 1 ? `${name} x${item.quantity}` : name;
+	if (!heap.forSale) return titled;
+	return t('items.heap.for_sale', { '0': getShopPrice(item.id, scene.depth, item.quantity, item.identified ?? false), '1': titled });
 }
 
 function objectName(scene: DungeonScene, object: CellObject): string {
@@ -82,58 +123,44 @@ function objectName(scene: DungeonScene, object: CellObject): string {
 
 export function inspectObject(scene: DungeonScene, object: CellObject): void {
 	const title = objectName(scene, object);
-	// GameScene.examineObject (v3.3.8) discovers plants/traps. This port also
-	// discovers examined hostile mobs; Java discovers them from encounter state.
-	if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
+	//`GameScene.examineObject` (tag `v3.3.8`) marks only a plant or trap seen in the Bestiary. Marking an examined enemy too is a
+	//deliberate divergence (Java marks mobs from their own sites, e.g. `Mob.java:848`): a mob you can look at is a mob you have met.
+	if (object.kind === 'mob' && object.mob.kind !== undefined && Char.isMob(object.mob) && !object.mob.vault) bestiary.setSeen(`monster:${object.mob.kind}`);
+	else if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);
 	else if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);
 	switch (object.kind) {
-		case 'hero': {
-			// Java opens WndHero's three tabs; use the port's existing stats window.
-			const window = new InfoWindow();
-			window.show(title, [
-				[t('windows.wndhero$statstab.health'), `${Math.max(0, scene.hero.hp)}/${scene.hero.maxHp}`],
-				[t('windows.wndhero$statstab.str'), String(scene.heroStr)],
-				[t('windows.wndhero$statstab.exp'), String(scene.progression.experience)],
-				[t('windows.wndhero$statstab.gold'), String(scene.heroStats.base('gold'))],
-				[t('windows.wndhero$statstab.depth'), String(scene.depth)],
-				[t('windows.wndhero$statstab.dungeon_seed'), scene.runSeedLabel],
-			], scene.windowViewport().width, scene.windowViewport().height);
-			scene.gameWindows.push(window);
+		case 'hero':
+			//`GameScene.examineObject` opens `new WndHero()` for the hero (tag `v3.3.8`): the tabbed window in `ui/heroWindow.ts`.
+			scene.showHeroWindow();
 			return;
-		}
 		case 'mob': {
-			if (object.mob.hp <= 0 || !scene.creatures.includes(object.mob)) return;
-			if (object.mob.kind !== undefined && Char.isMob(object.mob)) bestiary.setSeen(`monster:${object.mob.kind}`);
-			const name = object.mob.kind === undefined ? undefined : MOB_KEYS[object.mob.kind];
-			const desc = name?.replace(/\.name$/, '.desc');
-			// Java WndInfoMob also shows subtype-specific buff descriptions, its sprite
-			// and health bar/buff icons. Those are not represented by this text window.
-			//`WndInfoMob`/`MobTitle` (tag `v3.3.8`): the mob's sprite beside its title-cased name, a 2px `HealthBar`
-			//(`level(Char)`: hp, shielding, max(hp+shield, HT)) and the small `BuffIndicator` icons right of the
-			//name, then `Mob.info()`. The sprite is a still of the live sprite's current frame (Java adds the
-			//animated CharSprite); the shield sums the port's per-creature pools (block/divine/king/dm/rock) and
-			//buff icons are the creature's buffs that have a `BuffIndicator` icon in this port.
 			const mob = object.mob;
-			const shield = (mob.blockShield ?? 0) + (mob.divineShield ?? 0) + (mob.kingShield ?? 0)
-				+ (mob.dmBarrier ?? 0) + (mob.rockArmor ?? 0);
+			if (mob.hp <= 0 || !scene.creatures.includes(mob)) return;
+			const name = mob.kind === undefined ? undefined : MOB_KEYS[mob.kind];
+			const desc = name?.replace(/\.name$/, '.desc');
+			//`WndInfoMob`/`MobTitle` (tag `v3.3.8`): the mob's sprite beside its title-cased name, a 2px `HealthBar` under it
+			//(`level(Char)`: hp, shielding, max(hp+shield, HT)) and the small `BuffIndicator` icons right of the name, then
+			//`Mob.info()`. The sprite is a still of the live sprite's current frame (Java adds the animated CharSprite);
+			//the shield sums the port's per-creature pools (block/divine/rage/king shield) and buff icons are the creature's
+			//buffs that have a `BuffIndicator` icon in this port.
+			const shield = (mob.blockShield ?? 0) + (mob.divineShield ?? 0) + (mob.rageShield ?? 0) + (mob.kingShield ?? 0);
 			const buffIcons = Object.entries(mob.buffs).filter(([, turns]) => Boolean(turns))
-				.map(([id]) => smallBuffTexture(id)).filter((tex): tex is Texture => tex !== undefined);
-			showTitledInfoWindow(scene.gameWindows, {
-				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture,
+				.map(([id]) => smallBuffTexture(id)).filter((texture): texture is Texture => texture !== undefined);
+			//The sprite itself is Java's `mob.sprite()`: a fresh idle-playing `CharSprite` (`buildMobInfoPortrait`), ticked by
+			//the scene while the window is up; a kind without a catalogue entry keeps the still of the live frame.
+			const portrait = buildMobInfoPortrait(mob, wardTexture);
+			const window = showTitledInfoWindow(scene.gameWindows, {
+				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture, animatedIcon: portrait ?? undefined,
 				healthBar: { hp: Math.max(0, mob.hp), shield, max: mob.maxHp }, buffIcons,
-				body: (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
+				body: (mob.kind === 'vaultRat' ? `${t('actors.mobs.rat.desc')}\n\n${t('actors.mobs.vaultrat.desc')}` : desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
 			});
-			//`GameScene.examineObject`'s snake branch (`GameScene.java`, tag `v3.3.8`):
-			//examining a snake flashes the surprise-attacks guide page while it is unread.
-			if (object.mob.kind === 'snake' && !isPageRead('adventurersGuide', GUIDE_SURPRISE_ATKS)) {
-				flashForDocument('adventurersGuide', GUIDE_SURPRISE_ATKS, {
-					say: (key, level, args) => scene.say(t(key, args), level),
-					sayText: (text, level) => scene.say(text, level),
-					showStatus: (key) => { if (language().code === 'en') scene.showStatus(scene.hero, t(key), SPD_STATUS_COLOR.neutral); },
-					interfaceSize: scene.interfaceSize,
-					journalKeyName: t('windows.wndkeybindings.journal'),
-					pageTitle: (doc, page) => t(docPageTitleKey(doc, page)),
-				});
+			//`GameScene.examineObject` (tag `v3.3.8`): examining a Snake while the Surprise Attacks page is unread prints the guidebook
+			//hint and flashes the journal button for that page.
+			if (mob.kind === 'snake' && !adventurersGuide.isPageRead(GUIDE_SURPRISE_ATKS)) scene.flashForGuidePage(GUIDE_SURPRISE_ATKS);
+			if (portrait) {
+				const tick = (dt: number): void => portrait.update(dt);
+				scene.infoPortraits.add(tick);
+				window.onClose.add(() => scene.infoPortraits.delete(tick));
 			}
 			return;
 		}
@@ -147,20 +174,18 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 				const category = item?.id === 'wand' ? t('items.heap.wand')
 					: item?.id.startsWith('ring') ? t('items.heap.ring') : t('items.heap.artifact');
 				body = t(`${container}_desc`, { '0': category });
-			} else if (item && (item.identified || potionKindKnown(scene.itemDisplayContext().potionKindsKnown, item.id))) {
-				body = itemDescription(item.id, item.sourceClass, { warden: scene.subclass() === 'warden', level: item.level, heroMaxHp: scene.hero.maxHp }) ?? '';
-				const stats = itemStatsLine(item.id, { ...item, heroStr: scene.heroStr });
-				if (stats) body += `\n\n${stats}`;
-			}
-			// Java includes class-specific unknown/stats paragraphs. Unknown payloads
-			// stay undescribed until those identity-safe paragraphs are ported. The header
-			// uses the class/appearance art and tight crops from the v3.3.8 atlas.
-			showObjectInfoWindow(scene.gameWindows, title, body, heapTitleColor(object.heap),
-				itemInfoTexture(scene, object.heap), (container !== undefined || object.heap.forSale) && object.heap.hidden);
+			} else if (item) body = itemInfoBody(scene, item);
+			//`WndInfoItem(Heap)` (tag `v3.3.8`): `IconTitle(heap)` draws the heap's own sprite (a chest/bones picture or the top
+			//item's frame, reused here from the live ground sprite) and `fillFields(Item)` recolours the title UPGRADED/DEGRADED
+			//from a known level; a container heap keeps TITLE_COLOR.
+			showTitledInfoWindow(scene.gameWindows, {
+				title, icon: scene.spriteFor.get(object.heap.id)?.texture,
+				titleColor: container === undefined ? itemTitleColor(item) : undefined, body,
+			});
 			return;
 		}
 		case 'plant':
-			// Java additionally renders the plant sprite; this remains a text window.
+			// Bestiary.setSeen for the plant is already done at the top of inspectObject.
 			showInfoWindow(scene.gameWindows, title, plantDesc(object.plant, scene.subclass() === 'warden')
 				?? (object.plant === 'blandfruitbush' ? t('plants.blandfruitbush.desc') : t('scenes.gamescene.dont_know')));
 			return;

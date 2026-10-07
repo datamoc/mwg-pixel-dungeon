@@ -139,27 +139,33 @@ export const clericSpellFlowsMethods = {
 	 * `LifeLinkSpell.onCast()` (`actors/hero/spells/LifeLinkSpell.java`, tag `v3.3.8`), powered-ally arm: the hero and the powered ally each `prolong` a `LifeLink`
 	 * for `round(6.67 + 3.33*points)` turns (their partner is implicit, see `spellLifeLinkPartner`), the ally also gets the `LifeLinkSpellBuff`; then the turn and the
 	 * 2-charge spend with the shared Satiated barrier / Ascended shield tail. Presentation follows BeamingRay's precedent: the `Beam.HealthRay` is the shared
-	 * zap overlay (a green-tinted one) plus the `zap` cue standing in for `Assets.Sounds.RAY`. Java's stasis arm is unported with the Stasis spell.
+	 * zap overlay (a green-tinted one) plus the `zap` cue standing in for `Assets.Sounds.RAY`. The stasis arm (no powered ally, `Stasis.getStasisAlly()`) links the stored ally only.
 	 */
 	resolveLifeLink(this: DungeonScene, instanceId?: string): void {
 		const tome = findHolyTome(this.bag, instanceId);
 		const rank = this.talentRank('life_link');
-		const ally = this.poweredAlly();
+		const powered = this.poweredAlly();
+		//`ally = Stasis.getStasisAlly()` when no ally carries the PowerBuff.
+		const ally = powered ?? this.stasisAllyOf();
 		if (!tome || rank <= 0 || !ally
 			|| tomeCastGate(tome.cursed === true, this.hero.magicImmune === true, tome.charge ?? tomeChargeCap(tome.level ?? 0), LIFE_LINK_COST) !== 'ok') {
 			this.say(t('port.log.tomenospell'), 'negative');
 			return;
 		}
 		const duration = lifeLinkDuration(rank);
-		const sprite = this.sprite(ally);
-		this.zapBeams.push({
-			x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-			x2: sprite.x + sprite.width / 2, y2: sprite.y + sprite.height / 2,
-			timeLeft: 1, duration: 1, color: 0x44ff66,
-		});
+		if (powered) {
+			const sprite = this.sprite(ally);
+			this.zapBeams.push({
+				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
+				x2: sprite.x + sprite.width / 2, y2: sprite.y + sprite.height / 2,
+				timeLeft: 1, duration: 1, color: 0x44ff66,
+			});
+		}
+		//The stasis arm's `Beam.HealthRay` runs from the hero to itself (`hero.sprite.operate`): a zero-length ray has no overlay here, only the cue.
 		runState.audio.cue('zap');
-		//`Buff.prolong` keeps the longer of the running clock and the new duration.
-		for (const target of [this.hero, ally]) addBuff(target, 'lifeLink', Math.max(duration, target.buffs['lifeLink'] ?? 0));
+		//`Buff.prolong` keeps the longer of the running clock and the new duration. The hero's half exists only for a powered ally: a stored ally gets
+		//both buffs (frozen with it - `clearTime()`) and hands the link to the hero when it reappears (`releaseStasisAlly`).
+		for (const target of powered ? [this.hero, ally] : [ally]) addBuff(target, 'lifeLink', Math.max(duration, target.buffs['lifeLink'] ?? 0));
 		addBuff(ally, 'lifeLinkSpellBuff', Math.max(duration, ally.buffs['lifeLinkSpellBuff'] ?? 0));
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
@@ -170,8 +176,8 @@ export const clericSpellFlowsMethods = {
 
 	/**
 	 * `BeamingRay.onCast()` (`actors/hero/spells/BeamingRay.java`, tag `v3.3.8`):
-	 * the powered ally (Java also accepts a Cleric `Stasis` ally - that spell is
-	 * unported, so the stasis arm and its LifeLink prolong stay closed) teleports
+	 * the powered ally (or the Cleric `Stasis` ally, which reappears on the landing
+	 * cell and hands its `LifeLink` back to the hero) teleports
 	 * beside the target cell, acquires the cell enemy (or the farthest enemy within
 	 * 4 of the landing, measured from the ally), and gains the 10-turn
 	 * `BeamingRayBoost` carrying that
@@ -186,7 +192,9 @@ export const clericSpellFlowsMethods = {
 	resolveBeamingRay(this: DungeonScene, cell: Step, instanceId?: string): void {
 		const tome = findHolyTome(this.bag, instanceId);
 		const rank = this.talentRank('beaming_ray');
-		const ally = this.poweredAlly();
+		//`ally = getPoweredAlly()`, else the Stasis-stored ally (`Stasis.getStasisAlly()`, which Java first stands in for with the hero for the fallback-cell distance).
+		const stored = this.poweredAlly() === undefined ? this.stasisAllyOf() : undefined;
+		const ally = this.poweredAlly() ?? stored;
 		if (!tome || rank <= 0 || !ally
 			|| tomeCastGate(tome.cursed === true, this.hero.magicImmune === true, tome.charge ?? tomeChargeCap(tome.level ?? 0), BEAMING_RAY_COST) !== 'ok') {
 			this.say(t('port.log.tomenospell'), 'negative');
@@ -210,7 +218,7 @@ export const clericSpellFlowsMethods = {
 				const x = cell.x + dx, y = cell.y + dy;
 				if (!this.level.inside(x, y) || this.creatureAt(x, y)
 					|| !this.fov.isVisible(x, y) || !this.level.passable(x, y)) continue;
-				const d = Char.trueDistance({ x, y }, ally);
+				const d = Char.trueDistance({ x, y }, stored ? this.hero : ally);
 				if (d < bestDist) { bestDist = d; best = { x, y }; }
 			}
 			landing = best;
@@ -248,20 +256,32 @@ export const clericSpellFlowsMethods = {
 		}
 		//`Beam.SunRay` plus `Assets.Sounds.RAY`: the port's beam overlay, with the
 		//shared `zap` cue standing in (no ray asset exists here).
-		const sprite = this.sprite(ally);
-		this.zapBeams.push({
-			x1: sprite.x + sprite.width / 2, y1: sprite.y + sprite.height / 2,
-			x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
-			timeLeft: 1, duration: 1, color: 0xffff44,
-		});
-		runState.audio.cue('zap');
-		const from = { x: ally.x, y: ally.y };
-		ally.x = landing.x;
-		ally.y = landing.y;
-		sprite.x = landing.x * TILE;
-		sprite.y = landing.y * TILE;
-		this.playTeleportAppear(from, landing, ally);
-		this.occupyTeleportedCharacter(ally);
+		//The stored ally's stasis arm: the `StasisBuff` detaches and the ally is added on the landing cell (`releaseStasisAlly` does the appear and the
+		//hero's `LifeLink` hand-back); the ray runs from the hero instead of the ally.
+		if (stored) {
+			this.zapBeams.push({
+				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
+				x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
+				timeLeft: 1, duration: 1, color: 0xffff44,
+			});
+			runState.audio.cue('zap');
+			this.releaseStasisAlly(landing);
+		} else {
+			const sprite = this.sprite(ally);
+			this.zapBeams.push({
+				x1: sprite.x + sprite.width / 2, y1: sprite.y + sprite.height / 2,
+				x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
+				timeLeft: 1, duration: 1, color: 0xffff44,
+			});
+			runState.audio.cue('zap');
+			const from = { x: ally.x, y: ally.y };
+			ally.x = landing.x;
+			ally.y = landing.y;
+			sprite.x = landing.x * TILE;
+			sprite.y = landing.y * TILE;
+			this.playTeleportAppear(from, landing, ally);
+			this.occupyTeleportedCharacter(ally);
+		}
 		//Direct the ally onto its mark: the four orderable kinds take the standing
 		//attack order (Java `DirectableAlly.targetChar`); any other empowered mob
 		//is aggroed onto the mark instead (Java `Mob.aggro`, the R103 `lastSeen`
@@ -386,7 +406,9 @@ export const clericSpellFlowsMethods = {
 	 * line, spending nothing, otherwise). An ally (or the hero) has every
 	 * present buff in `MNEMONIC_POSITIVE_BUFFS` extended by `2+points`
 	 * (3/4/5) turns; an enemy instead gains `Illuminated` and has every
-	 * present negative buff extended the same amount. Java's
+	 * present negative buff extended the same amount. With a `LifeLinkSpellBuff`
+	 * ally the extension is duplicated (cast on the hero it also lands on the ally,
+	 * cast on the ally it also lands on the hero). Java's
 	 * `b.mnemonicExtended` flag - one cast per *buff instance*, resetting only
 	 * when that buff itself detaches - has a port model for the hero's own
 	 * buffs only (`this.mnemonicExtended`, the one target the save format
@@ -409,7 +431,21 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const extend = prayerExtension(rank);
-		if (!Char.isFoe(target)) {
+		this.prayerAffect(target, extend);
+		//`ally != null && LifeLinkSpellBuff`: `ch == hero ? affectChar(ally) : ch == ally ? affectChar(hero)`.
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) {
+			if (target === this.hero) this.prayerAffect(linked, extend);
+			else if (target === linked) this.prayerAffect(this.hero, extend);
+		}
+		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
+		this.consumeSatiatedSpells();
+		this.spendTomeForCast(tome, PRAYER_COST, 'mnemonicPrayer');
+	},
+
+	/** `MnemonicPrayer.affectChar(ch, extension)` (tag `v3.3.8`), see `resolvePrayer`. */
+	prayerAffect(this: DungeonScene, target: Creature, extend: number): void {
+		if (target === this.hero || Char.isAlly(target)) {
 			//Drop any stale mark whose buff has since detached, matching Java's
 			//flag living on the buff instance rather than the target.
 			if (target === this.hero) this.mnemonicExtended = this.mnemonicExtended.filter((id) => this.hero.buffs[id] !== undefined);
@@ -428,9 +464,6 @@ export const clericSpellFlowsMethods = {
 			addBuff(target, 'wasIlluminated');
 			Char.extendNegativeBuffs(target.buffs, extend);
 		}
-		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
-		this.consumeSatiatedSpells();
-		this.spendTomeForCast(tome, PRAYER_COST, 'mnemonicPrayer');
 	},
 
 	/**
@@ -469,36 +502,11 @@ export const clericSpellFlowsMethods = {
 	},
 
 	/**
-	 * The direct-hit tail shared by the two `TargetedClericSpell`s that resolve onto a
-	 * character (`HolyLance.onTargetSelected`/`Smite.onTargetSelected`): the boss-challenge
-	 * disqualification Java's `Char.damage()` call carries, `GreatCrab.damage()`'s parry
-	 * (log line plus `questScores[0] -= 50` instead of the hit) or the pierce-armor hit,
-	 * and the wake-up - Java clears `sleeping` either way, parried or not.
-	 */
-	applyTargetedSpellHit(this: DungeonScene, victim: Creature, damage: number): void {
-		if (damage > 0) this.disqualifyBossChallenge(victim);
-		const parried = victim.kind === 'greatCrab' && !victim.sleeping && victim.seesHero
-			&& victim.buffs['paralysis'] === undefined;
-		if (parried) {
-			this.say(t('port.log.crabparries'), 'negative');
-			//`GreatCrab.damage()` (tag `v3.3.8`): the parried bolt scores `questScores[0] -= 50`.
-			addQuestScore(this, 0, -50);
-		} else {
-			//`Char.damage()` seam: Doom, defender overrides, shields, hooks, wake and death.
-			this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'foe', skipAura: true });
-		}
-		victim.sleeping = false;
-	},
-
-	/**
-	 * `LayOnHands.onCast()` (tag `v3.3.8`): Paladin plus the lay talent, the
-	 * purse re-check, then an adjacent target (`no_target` line otherwise,
-	 * spending nothing). `affectChar()`'s `10+5*points` (15/20/25) heals the
-	 * missing HP first; any leftover spills into shielding, capped at three
-	 * casts' worth on one holder. The port has no per-mob Barrier pool (the
-	 * Bless full-heal leftover is dropped the same way, stated at
-	 * `resolveBless`), so only the hero's own overflow banks into
-	 * `heroBarrier` - an ally target's leftover is dropped. The cast is free.
+	 * `LayOnHands.onTargetSelected()` (tag `v3.3.8`): Paladin plus the lay talent, the
+	 * purse re-check, then an adjacent target (`no_target` line otherwise, spending
+	 * nothing). With a `LifeLinkSpellBuff` ally the effect is duplicated (cast on the
+	 * hero it also lands on the ally, cast on the ally it also lands on the hero).
+	 * The cast is free.
 	 */
 	resolveLayOnHands(this: DungeonScene, cell: { x: number; y: number }, instanceId?: string): void {
 		const tome = findHolyTome(this.bag, instanceId);
@@ -515,22 +523,49 @@ export const clericSpellFlowsMethods = {
 			this.say(t('port.log.clericnotarget'), 'warning');
 			return;
 		}
-		const heal = layOnHandsHeal(rank);
-		const missing = Math.max(0, target.maxHp - target.hp);
-		const healed = Math.min(missing, heal);
-		if (healed > 0) {
-			target.hp += healed;
-			this.showHeal(target, healed);
-		}
-		const overflow = heal - healed;
-		if (overflow > 0 && target === this.hero) {
-			const cap = LAY_ON_HANDS_SHIELD_CASTS * heal;
-			const shield = Math.min(this.heroBarrier.total + overflow, cap);
-			if (shield > this.heroBarrier.total) this.heroBarrier.add(shield - this.heroBarrier.total);
+		this.layOnHandsAffect(target, rank);
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) {
+			if (target === this.hero) this.layOnHandsAffect(linked, rank);
+			else if (target === linked) this.layOnHandsAffect(this.hero, rank);
 		}
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, LAY_ON_HANDS_COST, 'layOnHands');
+	},
+
+	/**
+	 * `LayOnHands.affectChar(hero, ch)` (tag `v3.3.8`), `totalHeal = 10+5*points`. The hero takes no heal at all - the whole
+	 * amount is Barrier, capped so the pool never passes three casts' worth. Any other character is healed first; a heal that
+	 * overshoots max HP turns the leftover into Barrier under the same cap, and only a cast that fits inside the missing HP
+	 * skips the pool.
+	 */
+	layOnHandsAffect(this: DungeonScene, ch: Creature, rank: number): void {
+		const totalHeal = layOnHandsHeal(rank);
+		const cap = LAY_ON_HANDS_SHIELD_CASTS * totalHeal;
+		if (ch === this.hero) {
+			const barrier = Math.max(0, Math.min(cap - this.barrierOf(ch), totalHeal));
+			this.incBarrierOn(ch, barrier);
+			this.showShield(ch, barrier);
+			return;
+		}
+		if (ch.maxHp - ch.hp < totalHeal) {
+			let barrier = totalHeal - (ch.maxHp - ch.hp);
+			if (ch.hp !== ch.maxHp) {
+				ch.hp = ch.maxHp;
+				this.showHeal(ch, totalHeal - barrier);
+			}
+			if (barrier > 0) {
+				barrier = Math.max(0, Math.min(cap - this.barrierOf(ch), barrier));
+				if (barrier > 0) {
+					this.incBarrierOn(ch, barrier);
+					this.showShield(ch, barrier);
+				}
+			}
+		} else {
+			ch.hp += totalHeal;
+			this.showHeal(ch, totalHeal);
+		}
 	},
 
 	/**
@@ -588,27 +623,52 @@ export const clericSpellFlowsMethods = {
 			return;
 		}
 		const radius = hallowedGroundRadius(rank);
+		const affected: Creature[] = [];
 		for (const target of this.creatures) {
 			if (target.hp <= 0) continue;
 			if (Roguelike.chebyshevDistance(target, cell) > radius) continue;
-			if (!Char.isFoe(target)) {
-				const missing = target.maxHp - target.hp;
-				if (missing > 0) {
-					const healed = Math.min(missing, HALLOWED_GROUND_HEAL);
-					target.hp += healed;
-					this.showHeal(target, healed);
-				} else if (target === this.hero && HALLOWED_GROUND_HEAL > this.heroBarrier.total) {
-					this.heroBarrier.add(HALLOWED_GROUND_HEAL - this.heroBarrier.total);
-				}
-			} else if (!Char.isNPC(target)) {
-				addBuff(target, 'roots', HALLOWED_GROUND_ROOTS_TURNS);
-			}
+			affected.push(target);
 		}
+		//`ally != null && LifeLinkSpellBuff`: the hero's presence pulls the ally in, the ally's presence pulls the hero in (a pair counts once).
+		const linked = this.lifeLinkedAlly();
+		if (linked !== undefined) {
+			const heroIn = affected.includes(this.hero);
+			const allyIn = affected.includes(linked);
+			if (heroIn && !allyIn) affected.push(linked);
+			else if (!heroIn && allyIn) affected.push(this.hero);
+		}
+		for (const target of affected) this.hallowedAffect(target);
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, HALLOWED_GROUND_COST, 'hallowedGround');
+	},
+
+	/**
+	 * `HallowedGround.affectChar(ch)` (tag `v3.3.8`) for the cast's one-shot burst. An ally (the hero included) at full HP, or the hero at any HP,
+	 * gains `min(15, 30 - shielding)` Barrier; a wounded ally heals 15 with the overshoot past max HP becoming Barrier. A non-ally ground-walker is
+	 * illuminated and rooted for 2 turns (flyers are untouched, and so are NPCs here - the port has no neutral-alignment model).
+	 */
+	hallowedAffect(this: DungeonScene, ch: Creature): void {
+		if (ch === this.hero || ch.isAlly) {
+			if (ch === this.hero || ch.hp === ch.maxHp) {
+				const give = Math.min(HALLOWED_GROUND_HEAL, 2 * HALLOWED_GROUND_HEAL - this.totalShieldingOf(ch));
+				this.incBarrierOn(ch, give);
+				this.showShield(ch, give);
+			} else {
+				const barrier = Math.max(HALLOWED_GROUND_HEAL - (ch.maxHp - ch.hp), 0);
+				ch.hp += HALLOWED_GROUND_HEAL - barrier;
+				this.showHeal(ch, HALLOWED_GROUND_HEAL - barrier);
+				if (barrier > 0) {
+					this.incBarrierOn(ch, barrier);
+					this.showShield(ch, barrier);
+				}
+			}
+		} else if (!ch.isNPC && !ch.flying) {
+			addBuff(ch, 'illuminated');
+			addBuff(ch, 'roots', HALLOWED_GROUND_ROOTS_TURNS);
+		}
 	},
 
 	/**

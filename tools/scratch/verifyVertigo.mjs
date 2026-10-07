@@ -6,12 +6,198 @@ function chebyshevDistance(a, b) {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }
 
-// src/simulation/vertigo.ts
-function canDefaultPlaceSwap(state) {
-  if (!state.allyCellPassable && !state.heroFlying) return false;
-  if (state.heroImmovable || state.allyImmovable) return false;
-  return !(state.heroParalysed || state.allyParalysed || state.heroRooted || state.allyRooted || state.heroVertigo || state.allyVertigo);
-}
+// src/simulation/mwlBuffDurations.ts
+var NEGATIVE_BUFF_DATA = [
+  "poison",
+  "burning",
+  "bleeding",
+  "cripple",
+  "weakness",
+  "vulnerable",
+  "paralysis",
+  "roots",
+  "terror",
+  "dread",
+  "amok",
+  "aggression",
+  "ooze",
+  "charm",
+  "degrade",
+  "daze",
+  "vertigo",
+  "chill",
+  "frost",
+  "hex",
+  "wayward",
+  "blindness",
+  "feintConfusion",
+  "soulmark",
+  "illuminated",
+  "doom"
+];
+
+// src/simulation/charState.ts
+var Char = class _Char {
+  constructor(state) {
+    this.state = state;
+  }
+  static {
+    /** `Terror`/`Dread` recovery per damaging hit (see `recoverFear`). */
+    this.FEAR_RECOVERY = 5;
+  }
+  /** Shared HP application for every kind: subtract and report, never clamp, so callers
+   * emit their own damage/death events in Java's order (damage first, death gate after). */
+  static damage(char, damage) {
+    const hp = char.hp - damage;
+    return { hp, died: hp <= 0 };
+  }
+  /** `Terror.recover()` / `Dread.recover()` (`actors/buffs/Terror.java`, `Dread.java`, tag
+   * `v3.3.8`), called from `Char.damage()` for every damaging hit: each lowers the fear's
+   * remaining time by `FEAR_RECOVERY` and ends it at 0. (`Terror.ignoreNextHit`, which
+   * `Succubus` and the Friendly curse set so their own hit does not shorten it, has no
+   * seam here and is not ported.) */
+  static recoverFear(buffs) {
+    for (const id of ["terror", "dread"]) {
+      const left = buffs[id];
+      if (left === void 0) continue;
+      if (left - _Char.FEAR_RECOVERY <= 0) delete buffs[id];
+      else buffs[id] = left - _Char.FEAR_RECOVERY;
+    }
+  }
+  /** The port's hero-side atom: Java spells these branches on the `Hero` type
+   * (the clover alter lives in `Hero.heroDamageIntRange`, `Hero.java:699-705`,
+   * tag `v3.3.8`) where this port reads the projected `isHero` flag. Strict
+   * `=== true` so the optional flag normalizes to a boolean at the class
+   * boundary instead of leaking `boolean | undefined` into every gate.
+   * Family: `isFoe`/`isMob` compose this atom with the ally (and NPC) flags;
+   * single-flag hero gates read it directly so the flag itself can narrow
+   * away with Combatant. */
+  static isHero(state) {
+    return state.isHero === true;
+  }
+  /** The port's boss-side atom: Java pairs `Char.hasProp(ch, Property.BOSS)`
+   * with `Property.MINIBOSS` wherever bosshood gates a rule
+   * (`StoneOfAggression`, tag `v3.3.8`, checks both). Strict, like `isHero`,
+   * so the optional flags normalize at the class boundary. Family: the
+   * aggression halve (both paths) and the corruption-immunity gate read it;
+   * the Dread-immunity set stays wider (STATIC kinds, wards, clones ride
+   * along), so that rule keeps its own shape. */
+  static isBoss(state) {
+    return state.boss === true || state.miniboss === true;
+  }
+  /** The port's NPC-side atom: Java spells these branches on the `NPC` type
+   * (`NPC.java`, tag `v3.3.8`) where this port reads the projected `isNPC`
+   * flag. Strict, like `isHero`, so the optional flag normalizes at the
+   * class boundary. Family: `isMob` composes this atom with the hero and
+   * ally flags; single-flag NPC gates (brew/targeting eligibility, the
+   * shocker spare) read it directly so the flag itself can narrow away
+   * with Combatant. */
+  static isNPC(state) {
+    return state.isNPC === true;
+  }
+  /** The port's ally-side atom: Java spells these branches on `Alignment.ALLY`
+   * (`Alignment.java`, tag `v3.3.8`) where this port reads the projected `isAlly`
+   * flag. Strict, like `isHero`, so the optional flag normalizes at the
+   * class boundary. Family: `isFoe`/`isMob` compose this atom with the hero
+   * (and NPC) flags; single-flag ally gates (targeting candidacy, wand
+   * eligibility, the bee-conversion check) read it directly so the flag
+   * itself can narrow away with Combatant. */
+  static isAlly(state) {
+    return state.isAlly === true;
+  }
+  /** The port's kind-gate composite for an ordinary enemy: not the hero, not an ally,
+   * not an NPC (the three non-`Mob` cases of the `Hero`/`Mob`/`NPC` tree above).
+   * Forty-two gates share it across items, simulation and the scene pipeline
+   * (respawn counts, targeting filters, proc/conversion gates, adjacency and censer
+   * rules, death/beckon sweeps, challenge refusals, time-stasis rejection,
+   * feint/corrupting/kinetic gates, combo victim, endure count, thorns attacker,
+   * unstable-spell census, ally hostiles, armor/aura alignment, ascension beckon,
+   * vulnerable targeting);
+   * pairs like the swarm beckon
+   * (no ally check) are deliberately different rules. Reads the flags so the hot
+   * scene-pipeline sites can follow without changing shape; the flags themselves
+   * go away with Combatant narrowing. */
+  static isMob(state) {
+    return !state.isHero && !state.isAlly && !state.isNPC;
+  }
+  static {
+    /** The negative-buff kind list, canonical home: every buff Java files as
+     * `buffType.NEGATIVE` (checked against each buff's own Java class at tag `v3.3.8`:
+     * `Poison`/`Burning`/`Cripple`/`Weakness`/`Vulnerable`/`Doom`/`Paralysis`/`Roots`/
+     * `Terror`/`Ooze`/`Charm`/`Degrade`/`Daze`/`Hex` all set `type = buffType.NEGATIVE`).
+     * Drives `Mob.Sleeping.act()`'s "debuffs cause mobs to wake as well" check and
+     * `Hero.add(Buff)`'s TimeStasis rejection. `focus`/`cloak`/`lethalHasteCooldown`
+     * are this port's own invented stand-ins with no real monster-facing negative
+     * equivalent, so they're excluded; `frostImbue`/`fireImbue` are real Java buffs
+     * (`FrostImbue.java`/`FireImbue.java`) but hero-side-only positives, excluded for
+     * the same reason. Authored in MWL (`NEGATIVE_BUFF_DATA`); `buffs.ts` keeps the
+     * historical `NEGATIVE_BUFFS` path as an alias. */
+    this.negativeBuffs = new Set(
+      NEGATIVE_BUFF_DATA
+    );
+  }
+  /** The enemy side of the port's `Alignment.ALLY` pair check: not the hero and not
+   * an ally. Neutrals/NPCs read as foes here - none of the sharing rules excludes
+   * them; the stricter enemy set is `isFoe && !isNPC` (see `isMob`, which folds
+   * that third flag in, and `elementalStrikeAbility.ts`' own `foeInCone`/`foeIsEnemy`
+   * split). Family: aggression same-alignment, elemental cone, ratsistance gate,
+   * ooze, warding local, eye beam, terror/judgement hero-side skips (as `!isFoe`)
+   * (the unstable-spell census adds the NPC flag too, so it reads `isMob`). */
+  static isFoe(state) {
+    return !state.isHero && !state.isAlly;
+  }
+  /** `Level.trueDistance` (tag `v3.3.8`): plain Euclidean distance between two
+   * cells. Only orderings ever read it (targeting, knockback rings, aura radii);
+   * the Chebyshev ruler used elsewhere is the separate `chebyshevDistance`. */
+  static trueDistance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  /** Whether Java files this buff as `buffType.NEGATIVE` (same set as above). */
+  static isNegativeBuff(id) {
+    return _Char.negativeBuffs.has(id);
+  }
+  /** Remove every negative-type buff (same set as above) - the Corrupting
+   * conversion's "clear negative buffs" step beside the full heal and ally mark.
+   * Returns whether anything detached (the Cleanse flare fires only then). */
+  static removeNegativeBuffs(buffs) {
+    let removed = false;
+    for (const id of _Char.negativeBuffs) {
+      if (buffs[id] !== void 0) {
+        delete buffs[id];
+        removed = true;
+      }
+    }
+    return removed;
+  }
+  /** Whether any negative-type buff is active (same set as above) - the
+   * `Mob.Sleeping` debuff wake check. */
+  static hasAnyNegativeBuff(buffs) {
+    for (const id of _Char.negativeBuffs) {
+      if (buffs[id] !== void 0) return true;
+    }
+    return false;
+  }
+  /** Extend every *active* negative-type buff by the given turns, leaving
+   * absent ones absent - Mnemonic Prayer's enemy branch re-extends the
+   * target's running debuffs instead of granting new ones. */
+  static extendNegativeBuffs(buffs, turns) {
+    for (const id of _Char.negativeBuffs) {
+      const remaining = buffs[id];
+      if (remaining !== void 0) buffs[id] = remaining + turns;
+    }
+  }
+  get alive() {
+    return this.state.hp > 0;
+  }
+  damage(amount) {
+    const outcome = _Char.damage(this.state, amount);
+    this.state.hp = outcome.hp;
+    return outcome;
+  }
+  recoverFear(buffs) {
+    _Char.recoverFear(buffs);
+  }
+};
 var NEIGHBOURS8 = [
   [-1, -1],
   [0, -1],
@@ -22,6 +208,13 @@ var NEIGHBOURS8 = [
   [0, 1],
   [1, 1]
 ];
+
+// src/simulation/vertigo.ts
+function canDefaultPlaceSwap(state) {
+  if (!state.allyCellPassable && !state.heroFlying) return false;
+  if (state.heroImmovable || state.allyImmovable) return false;
+  return !(state.heroParalysed || state.allyParalysed || state.heroRooted || state.allyRooted || state.heroVertigo || state.allyVertigo);
+}
 function vertigoStep(from2, intended, roll, passable, occupied) {
   if (chebyshevDistance(intended, from2) !== 1) return intended;
   const [dx, dy] = NEIGHBOURS8[roll];

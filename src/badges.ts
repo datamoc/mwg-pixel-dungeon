@@ -1,6 +1,7 @@
 import { Achievements, SaveSystem } from 'mwg';
 import { CLASS_BADGE, type ClassId } from './classes';
-import { MWL_TABLE_ROWS } from './mwlContent';
+import { cell, MWL_CONTENT, uniqueRows } from './mwlContent';
+import { badgeCatalogueRows } from './generated/mwlTableTypes';
 
 /**
  * Badges (`Badges.java`) as `mwg/core` Achievements: one boss badge per chapter, victory, plus
@@ -9,12 +10,12 @@ import { MWL_TABLE_ROWS } from './mwlContent';
  * weapon at +2); the Cleric has no Java unlock (predates it), so first victory opens it -
  * a stated port rule, not a Java one.
  */
-const BADGE_ROWS = MWL_TABLE_ROWS('badgeCatalogue', 'id');
+const BADGE_ROWS = uniqueRows('badgeCatalogue', 'id', badgeCatalogueRows(MWL_CONTENT));
 export const BADGE_DEFS: { id: string; counter: string; target: number; description: string }[] = BADGE_ROWS.map((row) => ({
-	id: String(row.id),
-	counter: String(row.counter),
-	target: Number(row.target),
-	description: String(row.description),
+	id: cell('badgeCatalogue', 'id', row.id),
+	counter: cell('badgeCatalogue', 'counter', row.counter),
+	target: cell('badgeCatalogue', 'target', row.target),
+	description: cell('badgeCatalogue', 'description', row.description),
 }));
 //`Badge.VICTORY_RANDOM` (`Badges.validateVictory`, tag `v3.3.8`): the amulet with a Randomize-picked hero whose talents, subclass and armor ability were all
 //chosen at random. Not in `badgeCatalogue` yet - added here with Java's own description (`badges$badge.victory_random.desc`).

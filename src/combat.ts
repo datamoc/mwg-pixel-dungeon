@@ -7,14 +7,14 @@ import type { MultiTurnBeamSave } from 'mwg/roguelike';
 import type { GroundItemKind } from './dungeonConstants';
 import type { Combatant, Step } from './simulation/combatState';
 import type { BuffId } from './simulation/buffs';
-import { BUFF_DURATION, NEGATIVE_BUFFS, doomDamage, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, heroTimeStasisBlocksNegativeBuff, icyBuffImmune, monsterBuffImmune } from './simulation/buffs';
+import { BUFF_DURATION, NEGATIVE_BUFFS, doomDamage, elementalBacklashApplies, elementalMeleeSourceDamage, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, heroTimeStasisBlocksNegativeBuff, icyBuffImmune, monsterBuffImmune } from './simulation/buffs';
 import { nextEntityId } from './simulation/entityId';
 import { Char } from './simulation/charState';
 import { createCombatAdapter } from './adapters/combatSimulation';
 import { simulationRandom } from './adapters/mwgRandom';
 import { STATUS_IMMUNITIES } from './simulation/mwlStatusImmunities';
 export { INFINITE_ACCURACY, INFINITE_EVASION, ASCENSION_MOD, accRollMulti, bruteRageDrain, setAscensionActive, stoneGlyphReduction, grimTrapDamage, explosiveTrapBounds } from './simulation/combat';
-export { BUFF_DURATION, NEGATIVE_BUFFS, absorbShield, doomDamage, electricDamageHalved, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, icyBuffImmune, icyDamageHalved, type BuffId } from './simulation/buffs';
+export { BUFF_DURATION, NEGATIVE_BUFFS, absorbShield, doomDamage, electricDamageHalved, elementalBacklashApplies, fieryDamageHalved, fieryElementalSourceDamage, fieryResistedDamage, icyBuffImmune, icyDamageHalved, type BuffId, elementalMeleeSourceDamage } from './simulation/buffs';
 
 const combat = createCombatAdapter(simulationRandom);
 export const rollHit = combat.rollHit;
@@ -30,6 +30,10 @@ export interface Creature extends Combatant {
 	summonedByElementalSpell?: boolean;
 	/** Internal combat provenance; thrown missiles use the Sniper shared-enchantment gate. */
 	attackMode?: 'melee' | 'throw';
+	/** `MissileWeapon.STRReq()` of the individual missile being thrown (`STRReq(tier, level()) - 1`),
+	 * carried per throw so excess-strength damage and the under-strength accuracy penalty read the
+	 * missile's own level, not the wielded pile's or the hero's base strength (R123). */
+	thrownStrReq?: number;
 	/** Derived from the equipped Brimstone glyph; Java's `Char.isImmune(Burning)` path. */
 	fireImmune?: boolean;
 	/** Derived from AntiMagic; blocks the ported magical status applications. */
@@ -227,7 +231,9 @@ export interface Creature extends Combatant {
 	/** `WandOfLivingEarth.EarthGuardian`'s persistent wand level and hero-derived defense. */
 	earthGuardianWandLevel?: number;
 	earthGuardianDefense?: number;
-	npcKind?: 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper';
+	npcKind?: 'ghost' | 'wandmaker' | 'shopkeeper' | 'blacksmith' | 'imp' | 'ratKing' | 'impShopkeeper' | 'vaultSentry' | 'vaultLaser';
+	/** The Imp vault actors' per-creature AI state (`VaultSentry`/`VaultLaser`/`VaultMob` fields); see `vaultActors.ts`. JSON-safe. */
+	vault?: import('./scenes/dungeon/vaultActors').VaultActorState;
 	/** `ImpShopkeeper.seenBefore`: the first-sight greeting yell fires once. Persisted like
 	 *  every other creature flag below (see `captureActiveFloor`). */
 	impShopkeeperGreeted?: boolean;
@@ -325,6 +331,8 @@ export interface Creature extends Combatant {
 	 * (Java keeps HP at 0 and answers "alive" from `rage.shielding() > 0`, which the port's `hp <= 0` death checks cannot ask).
 	 */
 	rageShield?: number;
+	/** `Brute.triggerEnrage()`'s `spend(TICK)`: the enraged Brute's next turn is lost (consumed in `takeMonsterTurn`). Transient: not saved. */
+	rageSpendDebt?: boolean;
 	/** `Guard.chainsUsed`: a Guard may only pull the hero with its chains once, ever. */
 	chainUsed?: boolean;
 	/** `DM200.ventCooldown`: turns until it may seed toxic gas along a line to the hero again. */
@@ -509,7 +517,7 @@ export interface GroundItem extends Step {
 	/** `Heap.hidden` (`Heap.java:80`): drawn at 15% alpha (`ItemSprite.java:236`) - the Cracked Spyglass's extra loot. */
 	hidden?: boolean;
 	/** Concrete inventory payload; absent only for legacy scripted/cosmetic drops. */
-	item?: { id: string; quantity: number; level?: number; tier?: number; sandBags?: number; charges?: number; warmUpDelay?: number; affix?: string; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; instanceId?: string; sourceClass?: string; depth?: number;
+	item?: { id: string; quantity: number; level?: number; tier?: number; sandBags?: number; charges?: number; warmUpDelay?: number; affix?: string; hardened?: boolean; cursed?: boolean; cursedKnown?: boolean; identified?: boolean; instanceId?: string; sourceClass?: string; depth?: number;
 		/** Ring of Wealth's presentation-only bonus tier, retained through pickup/save for its item-detail tag. */
 		wealthDropTier?: 1 | 2 | 3 | 4;
 		usesLeftToIdentify?: number; availableUsesToIdentify?: number; durability?: number; maxDurability?: number; seal?: boolean;

@@ -7,12 +7,15 @@ import type { DungeonScene } from '../../dungeonScene';
 import { potionExoticResult, potionRegularCounterpart, scrollExoticResult } from '../../../items/alchemy';
 import { EXOTIC_CLASS_TO_ID } from '../../../items/itemKinds';
 import { appearanceKindOf } from '../../../items/alchemy';
-import { itemDescription as describeInventoryItem } from '../../../items/displayName';
+import { inventoryItemInfo } from '../../../ui/inventoryItemInfo';
+import { detachWornSeal, offerSealTransferFlow, startAffixSeal } from './sealActions';
 import { markPotionKindsKnown } from '../../../items/potionKnow';
 import { markMindFormItemDiscovered } from '../../../items/mindFormDiscovery';
 import { refreshInventoryPanel as refreshInventoryPanelView, type InventoryPanelContext } from '../../../ui/inventoryPanel';
 import { createJournalWindow } from '../../../ui/journalWindow';
 import { createJournalTabs } from '../../../ui/journalContent';
+import { adventurersGuide } from '../../../documents';
+import { showTitledInfoWindow } from '../../../ui/titledInfoWindow';
 import { inventoryDocked } from '../../../ui/interfaceMode';
 import { uiMode } from '../../../settings';
 import { toolkitWarmupPercent } from '../../../simulation/toolkitWarmup';
@@ -52,14 +55,15 @@ import { ClassSelectScene } from '../../../scenes/classSelectScene';
 import { openGameMenu as openGameMenuWindow } from '../../../ui/gameMenu';
 import { showConfirmWindow } from '../../../ui/portWindows';
 import { teleportAppearPlan } from '../../../simulation/teleportAppear';
-import { BLESS_COST, CLEANSE_COST, DIVINE_SENSE_COST, GUIDING_LIGHT_DAMAGE, JUDGEMENT_COST, SHIELD_OF_LIGHT_COST, SHIELD_OF_LIGHT_TURNS, SUNRAY_COST, TOME_SPELL_COST, blessOtherDurations, blessSelfDurations, cleanseImmunityTurns, cleanseShield, flashCost, guidingLightCost, holyIntuitionCost, paladinImbueExtension, paladinImbueTotal, recallInscriptionCost, spendTomeCharge, sunrayBlindDuration, sunrayDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../../../simulation/clericSpells';
-import { setAllyBarrier } from '../../../simulation/allyShields';
+import { BLESS_COST, CLEANSE_COST, DIVINE_SENSE_COST, GUIDING_LIGHT_DAMAGE, JUDGEMENT_COST, SHIELD_OF_LIGHT_COST, SHIELD_OF_LIGHT_TURNS, SUNRAY_COST, TOME_SPELL_COST, blessOtherDurations, blessSelfDurations, cleanseImmunityTurns, cleanseShield, flashCost, guidingLightCost, holyIntuitionCost, paladinImbueExtension, paladinImbueTotal, recallInscriptionCost, spendTomeCharge, sunrayBlindDuration, sunrayDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId, stasisCost } from '../../../simulation/clericSpells';
+
 import { findHolyTome, isHolyIntuitionCandidate, tomePickerCost, tomeSpellKey, useHolyTomeFlow, type HolyTomeBagPick, type HolyTomeContext, type TomeBagItem } from '../../../items/holyTome';
 import { type DeathBurstSpec } from '../../../simulation/deathBursts';
 import { useTorchFlow, type TorchContext } from '../../../items/selfUse';
 import { WEAPON_NAME_BY_CLASS, armorReductionRange, isClassArmorId, weaponCombat } from '../../../items/catalog';
 import { getCurse } from '../../../items/itemCurses';
 import { Cat, generatorItemOrder, randomArmor, randomArtifact, randomGold, randomUsingDefaults, randomWeapon } from '../../../items/generator';
+import { missileSTRReq } from '../../../items/strReq';
 import { MWL_ITEM_SLOTS, MWL_ITEM_SPECIFIC_FRAMES, MWL_MISSILE_BY_CLASS, MWL_STARTING_WEAPON_FRAMES, mwlItemEffectValue } from '../../../mwlContent';
 import { useItemById as routeItemAction, type ItemActionContext } from '../../../items/itemActions';
 import { appearanceItemFrame } from '../../../items/appearanceFrames';
@@ -320,13 +324,9 @@ export const inventoryQuickslotMethods = {
 			open: this.inventoryOpen,
 			items: this.bag.items,
 			itemDescription: (id, _identified, instanceId) => {
-				if (id !== 'toolkit') {
-					// `Blandfruit.desc()` (v3.3.8) belongs to the selected imbued stack:
-					// different brews share an item id, so the bag must retain the instance.
-					const item = this.bag.items.find((entry) => entry.id === id && entry.instanceId === instanceId) as
-						(typeof this.bag.items[number] & { sourceClass?: string; potionAttrib?: string }) | undefined;
-					return describeInventoryItem(id, item?.sourceClass, { warden: this.subclass() === 'warden', potionAttrib: item?.potionAttrib });
-				}
+				// `Blandfruit.desc()` (v3.3.8) belongs to the selected imbued stack, so the bag instance is kept;
+				// `inventoryItemInfo` adds the `Item.info()` stats sentence (augment note, seal paragraph).
+				if (id !== 'toolkit') return inventoryItemInfo(this, id, instanceId);
 				const toolkit = this.bag.find('toolkit') as (typeof this.bag.items[number] & { warmUpDelay?: number; cursed?: boolean }) | undefined;
 				if (!toolkit || toolkit.cursed || (toolkit.warmUpDelay ?? 0) <= 0) return undefined;
 				return `${t('items.artifacts.alchemiststoolkit.desc')}\n\n${t('items.artifacts.alchemiststoolkit.desc_warming')}\n${toolkitWarmupPercent(toolkit.warmUpDelay!)}%`;
@@ -346,14 +346,15 @@ export const inventoryQuickslotMethods = {
 			//`!(this instanceof MagesStaff)` (no port item, so never excludes anything here) -
 			//its real `.ability_desc`, the T-key ability text Java shows nowhere else. Both keys
 			//are derived from the same class name `weaponName` above already resolved.
-			weaponDescription: weaponNameKey
-				? [
-					has(weaponDescKey) ? t(weaponDescKey) : undefined,
-					this.heroClass === 'duelist' && has(weaponAbilityDescKey) ? t(weaponAbilityDescKey) : undefined,
-				].filter((part): part is string => part !== undefined).join('\n\n') || undefined
-				: undefined,
+			//Java order: desc, the stats sentence (with the worn augment note), then the Duelist ability text.
+			weaponDescription: [
+				weaponNameKey && has(weaponDescKey) ? t(weaponDescKey) : undefined,
+				inventoryItemInfo(this, 'weaponReward', this.weaponInstanceId, 'weapon')?.trim(),
+				weaponNameKey && this.heroClass === 'duelist' && has(weaponAbilityDescKey) ? t(weaponAbilityDescKey) : undefined,
+			].filter((part): part is string => part !== undefined && part !== '').join('\n\n') || undefined,
 			weaponFrame,
 			equippedRing: this.equippedRing,
+			equippedRing2: this.equippedRing2,
 			gold: this.heroStats.base('gold'),
 			wide: this.interfaceSize === 1,
 			itemDisplayName: (id, identified, instanceId) => this.itemDisplayName(id, identified, instanceId),
@@ -384,8 +385,25 @@ export const inventoryQuickslotMethods = {
 		});
 	},
 
+	/**
+	 * `Guidebook`'s hint plus `GameScene.flashForDocument(ADVENTURERS_GUIDE, page)` (tag `v3.3.8`): the green hint line and the
+	 * journal button blinking until it is clicked. Java prints `items.journal.guidebook.hint` (`_desktop` carries the journal
+	 * key name, `_mobile` does not); this port has no key-label lookup so it always prints the `_mobile` text.
+	 */
+	flashForGuidePage(this: DungeonScene, page: string): void {
+		this.say(t('items.journal.guidebook.hint_mobile'), 'positive');
+		this.dungeonHud?.flashForPage(page);
+	},
+
 	openJournal(this: DungeonScene): void {
 		if (this.journalOpen) return;
+		//`MenuPane.JournalButton.onClick()` while a page flashes: `WndStory` for that page (marked READ) instead of the journal.
+		const flashed = this.dungeonHud?.takeFlash() ?? null;
+		if (flashed !== null && adventurersGuide.pageNames().includes(flashed)) {
+			showTitledInfoWindow(this.gameWindows, { title: t(adventurersGuide.pageTitleKey(flashed)), body: t(adventurersGuide.pageBodyKey(flashed)) });
+			adventurersGuide.readPage(flashed);
+			return;
+		}
 		this.inventoryOpen = false;
 		if (this.inventoryPanel) this.inventoryPanel.visible = false;
 		const tabs = createJournalTabs({
@@ -533,10 +551,11 @@ export const inventoryQuickslotMethods = {
 			useArmband: this.useArmband.bind(this), useSandals: this.useSandals.bind(this),
 			useTalisman: this.useTalisman.bind(this), useSkeletonKey: this.useSkeletonKey.bind(this), useSpellbook: this.useSpellbook.bind(this),
 			useHolyTome: this.useHolyTome.bind(this),
-			wieldMissile: this.wieldMissile.bind(this),
+			useMissileStack: this.useMissileStack.bind(this),
 			useStoneById: this.useStoneById.bind(this), useCandle: this.useCandle.bind(this),
 			useTorch: this.useTorch.bind(this),
 			useAnkh: this.useAnkh.bind(this),
+			useEscapeCrystal: this.useEscapeCrystal.bind(this),
 			useBomb: this.useBomb.bind(this), useHoneypot: this.useHoneypot.bind(this), useBrew: this.useBrew.bind(this), useUnstableBrew: this.useUnstableBrew.bind(this), useStylus: this.useStylus.bind(this),
 			useBrokenSeal: this.useBrokenSeal.bind(this),
 			useAlchemize: this.useAlchemize.bind(this), useKingsCrown: this.useKingsCrown.bind(this), useTengusMask: this.useTengusMask.bind(this),
@@ -739,7 +758,7 @@ export const inventoryQuickslotMethods = {
 				onScrollUsed: (factor, chance) => scene.onScrollUsed(factor, chance),
 				get depth() { return scene.depth; },
 				get heroPos() { return { x: scene.hero.x, y: scene.hero.y }; },
-				get miningBranchActive() { return scene.miningBranchActive; },
+				get inBranch() { return scene.inBranch; },
 				beaconOf: (instanceId?: string) => scene.beaconArtifactItem(instanceId),
 				beaconTitle: () => t('items.artifacts.lloydsbeacon.name'),
 				openPicker: (title, entries, onPick) => scene.openItemPicker(title, entries, onPick),
@@ -789,7 +808,7 @@ export const inventoryQuickslotMethods = {
 				travelToDepth: (returnDepth, arrival) => {
 					scene.beaconArrival = arrival;
 					scene.depth = returnDepth;
-					scene.miningBranchActive = false;
+					scene.branch = null;
 					scene.enterLevel();
 				},
 				returningBeaconOf: (instanceId?: string) => scene.bag.find('beaconOfReturning', instanceId) as (typeof scene.bag.items[number] & BeaconItem) | undefined,
@@ -975,7 +994,8 @@ export const inventoryQuickslotMethods = {
 						const liveCost = row.spell === 'guidingLight'
 							? guidingLightCost(scene.subclass(), scene.hero.buffs['guidingPriestCooldown'] !== undefined)
 							: row.spell === 'wallOfLight' ? wallOfLightCost(scene.lightWallActive())
-							: row.spell === 'flash' ? flashCost(scene.ascendedFlashCasts) : undefined;
+							: row.spell === 'flash' ? flashCost(scene.ascendedFlashCasts)
+							: row.spell === 'stasis' ? stasisCost(scene.hero.buffs['stasisBuff'] !== undefined) : undefined;
 						return {
 						id: 'holyTome',
 						instanceId: `tome-${row.spell}`,
@@ -992,7 +1012,7 @@ export const inventoryQuickslotMethods = {
 							|| spell === 'cleanse' || spell === 'radiance' || spell === 'holyLance'
 							|| spell === 'hallowedGround' || spell === 'mnemonicPrayer' || spell === 'smite'
 							|| spell === 'layOnHands' || spell === 'auraOfProtection'
-							|| spell === 'wallOfLight' || spell === 'divineIntervention' || spell === 'judgement' || spell === 'flash' || spell === 'beamingRay' || spell === 'lifeLink') onPick(spell as TomeSpellId | TalentSpellId | SubclassSpellId);
+							|| spell === 'wallOfLight' || spell === 'divineIntervention' || spell === 'judgement' || spell === 'flash' || spell === 'beamingRay' || spell === 'lifeLink' || spell === 'stasis') onPick(spell as TomeSpellId | TalentSpellId | SubclassSpellId);
 					});
 				},
 				//`TargetedClericSpell.onCast()` opens the same `MAGIC_BOLT` selector for
@@ -1041,6 +1061,8 @@ export const inventoryQuickslotMethods = {
 				ascendedFlashCasts: () => scene.ascendedFlashCasts, resolveFlash: (cell, instanceId) => scene.resolveFlash(cell, instanceId),
 				resolveBeamingRay: (cell, instanceId) => scene.resolveBeamingRay(cell, instanceId),
 				resolveLifeLink: (instanceId) => scene.resolveLifeLink(instanceId),
+				resolveStasis: (instanceId) => scene.resolveStasis(instanceId),
+				stasisActive: () => scene.stasisAllyOf() !== undefined,
 				say: scene.say.bind(scene),
 				t,
 			};
@@ -1214,18 +1236,14 @@ export const inventoryQuickslotMethods = {
 			}
 				addBuff(this.hero, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS);
 				this.hero.shieldOfLightTarget = target.id;
-				if (this.subclass() === 'priest') {
-					//`ShieldOfLight.onTargetSelected()`'s Priest half (tag `v3.3.8`):
-					//the target is illuminated, and the powered ally tracks it too for
-					//one turn less (3f). The port's powered-ally signal is the
-					//`powerOfMany` buff - the same read the BeamingRay cast uses, since
-					//Java's explicit `LifeLinkSpellBuff` gate has no port buff to key on.
-					addBuff(target, 'illuminated');
-					const shieldAlly = this.poweredAlly();
-					if (shieldAlly !== undefined) {
-						addBuff(shieldAlly, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS - 1);
-						shieldAlly.shieldOfLightTarget = target.id;
-					}
+				//`ShieldOfLight.onTargetSelected()` (tag `v3.3.8`): the Priest illuminates the target; the ally half is its own, subclass-free clause -
+				//a `LifeLinkSpellBuff` ally tracks the target too for one turn less (3f). Both used to hang off the Priest branch keyed on any powered
+				//ally (the unlinked one included), which Java never does.
+				if (this.subclass() === 'priest') addBuff(target, 'illuminated');
+				const shieldAlly = this.lifeLinkedAlly();
+				if (shieldAlly !== undefined) {
+					addBuff(shieldAlly, 'shieldOfLight', SHIELD_OF_LIGHT_TURNS - 1);
+					shieldAlly.shieldOfLightTarget = target.id;
 				}
 				if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 				this.consumeSatiatedSpells();
@@ -1383,7 +1401,9 @@ export const inventoryQuickslotMethods = {
 		 * the visibility pass (`refresh()` consults the buff); the explicit refresh is
 		 * Java's `Dungeon.observe()` - the pick range (`4+4*points`) pins only the desc
 		 * text, since the port's reveal channel is range-unbounded (stated at its site).
-		 * The PowerOfMany/LifeLink ally share needs systems that do not exist here yet.
+		 * The LifeLink ally share (`Buff.prolong(ally, DivineSenseTracker, 50)`) is ported; the tracker's only
+		 * effect (`Level.updateVisibility()` also senses mobs near a tracked ally) is vacuous while the reveal
+		 * is range-unbounded (stated above), so the buff lands on the ally without a visible difference.
 		 */
 		resolveDivineSense(this: DungeonScene, instanceId?: string): void {
 			const tome = findHolyTome(this.bag, instanceId);
@@ -1395,6 +1415,8 @@ export const inventoryQuickslotMethods = {
 				return;
 			}
 			addBuff(this.hero, 'divineSense', BUFF_DURATION['divineSense']);
+			const senseAlly = this.lifeLinkedAlly();
+			if (senseAlly !== undefined) addBuff(senseAlly, 'divineSense', Math.max(BUFF_DURATION['divineSense'], senseAlly.buffs['divineSense'] ?? 0));
 			if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 			this.consumeSatiatedSpells();
 			this.spendTomeForCast(tome, DIVINE_SENSE_COST, 'divineSense');
@@ -1402,14 +1424,14 @@ export const inventoryQuickslotMethods = {
 		},
 
 		/**
-		 * `BlessSpell.onTargetSelected()` (tag `v3.3.8`): a missing or unseen target
-		 * refuses with the spell's `no_target` line and spends nothing. Anyone else -
-		 * ally, enemy or the hero - is blessed through `affectBlessTarget` (hero:
-		 * `2+4*points` Bless plus a keep-higher `5+5*points` Barrier; anyone else:
-		 * `5+5*points` Bless plus a full heal whose leftover past max HP becomes
-		 * Barrier in the ally `barrier` pool, and a Priest illuminates a non-ally
-		 * target). A powered ally duplicates the cast both ways when it carries
-		 * LifeLink (same `powerOfMany` stand-in as the Satiated share).
+		 * `BlessSpell.onTargetSelected()`/`affectChar()` (tag `v3.3.8`): a missing or unseen
+		 * target refuses with the spell's `no_target` line and spends nothing. Anyone else -
+		 * ally, enemy or the hero - is blessed: the hero gains `2+4*points` Bless plus a
+		 * max-semantics Barrier of `5+5*points`, anyone else gains `5+5*points` Bless plus
+		 * a full heal whose leftover past max HP becomes Barrier (the creature's generic
+		 * Barrier pool, enemies included). A non-ally target under a Priest is illuminated.
+		 * With a `LifeLinkSpellBuff` ally the blessing is duplicated: cast on the hero it
+		 * also lands on the ally, cast on the ally it also lands on the hero.
 		 */
 		resolveBless(this: DungeonScene, cell: { x: number; y: number }, instanceId?: string): void {
 			const tome = findHolyTome(this.bag, instanceId);
@@ -1426,23 +1448,52 @@ export const inventoryQuickslotMethods = {
 				this.say(t('port.log.clericnotarget'), 'warning');
 				return;
 			}
-			//`BlessSpell.castSpell()`'s own `Flare(6, 32).color(0xFFFF00, true)` fires over
-			//`ch` (the resolved target) in both branches below, self included.
-			this.affectBlessTarget(target, rank);
-			//`BlessSpell.onTargetSelected()`'s LifeLink duplication (same
-			//`powerOfMany` stand-in as the Satiated share): cast on the hero
-			//duplicates onto the powered ally, cast on the powered ally
-			//duplicates onto the hero.
-			const blessAlly = this.poweredAlly();
-			if (blessAlly !== undefined && blessAlly.hp > 0) {
-				if (target === this.hero && blessAlly !== target) this.affectBlessTarget(blessAlly, rank);
-				else if (blessAlly === target) this.affectBlessTarget(this.hero, rank);
+			this.blessAffect(target, rank);
+			//`Char ally = PowerOfMany.getPoweredAlly(); if linked: ch == hero ? affectChar(hero, ally) : ally == ch ? affectChar(hero, hero)`.
+			const linked = this.lifeLinkedAlly();
+			if (linked !== undefined) {
+				if (target === this.hero) this.blessAffect(linked, rank);
+				else if (target === linked) this.blessAffect(this.hero, rank);
 			}
 			if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 			this.actionSpentTurn = true;
 			this.spendHeroTurn(1);
 			this.consumeSatiatedSpells();
 			this.spendTomeForCast(tome, BLESS_COST, 'bless');
+		},
+
+		/** `BlessSpell.affectChar(hero, ch)` (tag `v3.3.8`). */
+		blessAffect(this: DungeonScene, ch: Creature, rank: number): void {
+			//`BlessSpell.castSpell()`'s own `Flare(6, 32).color(0xFFFF00, true)` fires over `ch` in both branches below, self included.
+			this.burstBlessFlare(ch);
+			if (ch === this.hero) {
+				const self = blessSelfDurations(rank);
+				addBuff(this.hero, 'bless', self.bless);
+				this.setBarrierOn(this.hero, self.shield);
+				this.say(t('port.log.shield', { amount: self.shield }), 'positive');
+			} else {
+				const other = blessOtherDurations(rank);
+				addBuff(ch, 'bless', other.bless);
+				const missing = ch.maxHp - ch.hp;
+				if (missing < other.heal) {
+					const barrier = Math.max(other.heal - missing, 0);
+					if (ch.hp !== ch.maxHp) {
+						ch.hp = ch.maxHp;
+						this.showHeal(ch, other.heal - barrier);
+					}
+					if (barrier > 0) {
+						this.setBarrierOn(ch, barrier);
+						this.showShield(ch, barrier);
+					}
+				} else {
+					ch.hp += other.heal;
+					this.showHeal(ch, other.heal);
+				}
+			}
+			if (!ch.isHero && !ch.isAlly && this.subclass() === 'priest') {
+				addBuff(ch, 'illuminated');
+				addBuff(ch, 'wasIlluminated');
+			}
 		},
 
 		/**
@@ -1475,7 +1526,7 @@ export const inventoryQuickslotMethods = {
 				}
 				//Java's `barrier = max(totalHeal - (HT-HP), 0)`: everything past a
 				//full heal lands as Barrier instead of overhealing.
-				if (other.heal - missing > 0) setAllyBarrier(target, other.heal - missing);
+				if (other.heal - missing > 0) this.setBarrierOn(target, other.heal - missing);
 			} else {
 				target.hp += other.heal;
 				this.showHeal(target, other.heal);
@@ -1486,17 +1537,14 @@ export const inventoryQuickslotMethods = {
 		/**
 		 * `Cleanse.onCast()` (tag `v3.3.8`): the hero plus every visible ally mob
 		 * (`heroFOV` + `Alignment.ALLY` - the port's `isAlly` flag, the same read the
-		 * combat half uses) sheds every negative buff, gains the rank's immunity
-		 * (`0/2/4`, prolonged only above rank 1 - "1 less than displayed as spell
-		 * is instant") and the pink `Flare(6, 32)` fires over each of them. The
-		 * every affected character takes the `10*points` Barrier with `setShield`
-		 * keep-higher semantics - the hero through `heroBarrier`, allies through
-		 * their own `barrier` pool (`setAllyBarrier`). A powered ally outside hero
-		 * FOV joins the affected list too when it carries LifeLink: Java's explicit
-		 * `LifeLinkSpellBuff` gate has no port buff to key on, so the `powerOfMany`
-		 * buff stands in (the same read the BeamingRay and ShieldOfLight casts
-		 * use). Like Bless the cast spends the turn, dispels invisibility and runs
-		 * the shared `onSpellCast` tail.
+		 * combat half uses) plus the `LifeLinkSpellBuff` ally even out of sight sheds every
+		 * negative buff, gains the rank's immunity (`0/2/4`, prolonged only above rank 1 -
+		 * "1 less than displayed as spell is instant"), takes the `10*points` Barrier
+		 * (max-semantics `setShield`, each character's own pool) and the pink `Flare(6, 32)`
+		 * fires over each of them. Like Bless the cast spends the turn, dispels
+		 * invisibility and runs the shared `onSpellCast` tail. Java skips `AllyBuff` and
+		 * `LostInventory` instances while detaching - neither has a port model (see the
+		 * non-Cleric shed above), so the detach is the whole negative set.
 		 */
 		resolveCleanse(this: DungeonScene, instanceId?: string): void {
 			const tome = findHolyTome(this.bag, instanceId);
@@ -1520,12 +1568,13 @@ export const inventoryQuickslotMethods = {
 			for (const target of affected) {
 				Char.removeNegativeBuffs(target.buffs);
 				if (rank > 1) addBuff(target, 'cleanseImmunity', cleanseImmunityTurns(rank));
+				this.setBarrierOn(target, shield);
 				this.burstCleanseFlare({ x: target.x, y: target.y });
 				//`Buff.affect(ch, Barrier.class).setShield(10*points)` on every
 				//affected character, hero included.
 				if (target === this.hero) {
 					if (shield > this.heroBarrier.total) this.heroBarrier.add(shield - this.heroBarrier.total);
-				} else setAllyBarrier(target, shield);
+				} else this.setBarrierOn(target, shield);
 			}
 			this.say(t('port.log.shield', { amount: shield }), 'positive');
 			if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
@@ -1552,15 +1601,25 @@ export const inventoryQuickslotMethods = {
 		 */
 		stashWieldedMissile(this: DungeonScene): void {
 			if (this.ammo <= 0) return;
+			this.bag.add(this.wieldedMissilePayload(this.ammo));
+			this.ammo = 0;
+		},
+
+		/**
+		 * The wielded pile as a stack of `quantity` units under its own identity - set, level, wear and class. Shared by the
+		 * write-back to the bag above and by the single units a non-throw class's thrown missile leaves on the floor (R129),
+		 * so a Huntress picks a thrown dart up as the same stack and not as a classless `stone`.
+		 */
+		wieldedMissilePayload(this: DungeonScene, quantity: number): NonNullable<GroundItem['item']> {
 			const definition = MWL_MISSILE_BY_CLASS.get(this.ammoSourceClass);
 			//`sourceClass`/`missileSet` are this port's own minted-payload fields, which `Actors.InventoryItem`
-			//does not declare (only `bagSources` and `toJSON` know about them) - hence the widened local.
-			const stack: (typeof this.bag.items[number] & { sourceClass?: string; missileSet?: string; tippedSeed?: string }) = {
+			//does not declare (only `bagSources` and `toJSON` know about them) - hence the widened type.
+			return {
 				//The *wieldable* id for the class - `missile_<class>`, which is what `useItemById`
-				//dispatches `wieldMissile` on. A pile of unknown class falls back to the plain `stone`
+				//dispatches `useMissileStack` on. A pile of unknown class falls back to the plain `stone`
 				//id, exactly what a scattered heap picked up as a bag item already gets.
 				id: definition?.id ?? 'stone',
-				quantity: this.ammo, stackable: true, identified: true,
+				quantity, stackable: true, identified: true,
 				sourceClass: this.ammoSourceClass || undefined,
 				...(this.ammoTippedSeed !== undefined ? { tippedSeed: this.ammoTippedSeed } : {}),
 				level: this.missileLevel,
@@ -1568,9 +1627,7 @@ export const inventoryQuickslotMethods = {
 				maxDurability: MISSILE_MAX_DURABILITY,
 				missileSet: this.ammoSetId || undefined,
 				instanceId: this.ammoSetId ? missileStackId(this.ammoSetId, this.missileLevel, this.ammoTippedSeed) : undefined,
-			};
-			this.bag.add(stack);
-			this.ammo = 0;
+			} as NonNullable<GroundItem['item']>;
 		},
 
 		/**
@@ -1613,7 +1670,7 @@ export const inventoryQuickslotMethods = {
 			stack.instanceId = missileStackId(stack.missileSet, item.level ?? 0, stack.tippedSeed);
 		},
 
-		wieldMissile(this: DungeonScene, id: string, instanceId?: string): void {
+		wieldMissile(this: DungeonScene, id: string, instanceId?: string, quiet = false): void {
 			const missile = this.bag.find(id, instanceId) as (typeof this.bag.items[number] & { missileSet?: string; sourceClass?: string; tippedSeed?: string }) | undefined;
 			if (!missile) return;
 			//The class the ammo now *is*: Java's `thrownWeapon` switch. Everything class-specific -
@@ -1645,25 +1702,12 @@ export const inventoryQuickslotMethods = {
 			this.ammoSetId = missile.missileSet ?? this.newMissileSetId();
 			this.ammoDurability = missile.durability ?? MISSILE_MAX_DURABILITY;
 			this.bag.remove(id, missile.quantity, instanceId);
-			this.say(t('port.log.pickup', { item: this.itemDisplayName(id, true, instanceId) }), 'positive');
+			if (!quiet) this.say(t('port.log.pickup', { item: this.itemDisplayName(id, true, instanceId) }), 'positive');
 		},
 
+		/** `BrokenSeal.execute(AC_AFFIX)`: the armor picker and the affix rules live in `sealActions.ts`. */
 		useBrokenSeal(this: DungeonScene, instanceId?: string): void {
-			const seal = this.bag.find('brokenSeal', instanceId);
-			if (!seal) return;
-			const sealGlyph = (seal as typeof seal & { affix?: string }).affix ?? null;
-			// `BrokenSeal.affixToArmor()` permits cursed armor only when the seal carries
-			// a curse glyph, then `Armor.affixSeal()` inscribes that glyph (`BrokenSeal.java`
-			// 126-135 / `Armor.java` 306-315, tag `v3.3.8`).
-			if (this.armorCursed && !getCurse(sealGlyph ?? '')) {
-				this.say(t('items.brokenseal.cursed_armor'), 'negative');
-				return;
-			}
-			this.bag.remove('brokenSeal', 1, instanceId);
-			this.armorSealed = true;
-			if (sealGlyph) this.setArmorGlyph(sealGlyph);
-			this.say(t('items.brokenseal.affix'), 'positive');
-			this.refreshInventoryPanel();
+			startAffixSeal(this, instanceId);
 		},
 
 		cancelBoomerangReturn(this: DungeonScene): void {
@@ -1672,22 +1716,8 @@ export const inventoryQuickslotMethods = {
 			this.boomerangReturns = [];
 		},
 
-		offerSealTransfer(this: DungeonScene, outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null): void {
-			if (this.heroClass !== 'warrior' || !outgoingWasSealed) return;
-			// `Armor.doEquip()` allows a cursed target only when the outgoing seal's own
-			// glyph is a curse (`Armor.java:261-264`, tag `v3.3.8`).
-			if (incomingCursed && !getCurse(sealGlyph ?? '')) {
-				this.say(t('items.brokenseal.cursed_armor'), 'negative');
-				return;
-			}
-			showConfirmWindow(
-				this.gameWindows,
-				t('items.brokenseal.name'),
-				t('port.confirm.sealtransfer.desc'),
-				t('port.confirm.sealtransfer.yes'),
-				t('port.confirm.sealtransfer.no'),
-				() => { this.armorSealed = true; this.refreshInventoryPanel(); },
-			);
+		offerSealTransfer(this: DungeonScene, outgoingWasSealed: boolean, incomingCursed: boolean, sealGlyph: string | null, outgoingId = '', outgoingInstanceId?: string): void {
+			offerSealTransferFlow(this, outgoingWasSealed, incomingCursed, sealGlyph, outgoingInstanceId, outgoingId);
 		},
 
 		applyArtifactRecharge(this: DungeonScene, amount: number): void {
@@ -2035,14 +2065,14 @@ export const inventoryQuickslotMethods = {
 				level: options?.level ?? this.missileLevel,
 				setId: spawnedForEffect ? '' : this.ammoSetId,
 				depth: this.depth,
-				branch: this.miningBranchActive,
+				branch: this.inBranch,
 				spawnedForEffect,
 			});
 		},
 
 		tickBoomerangReturn(this: DungeonScene): void {
 			for (const pending of [...this.boomerangReturns]) {
-				if (pending.inFlight || this.depth !== pending.depth || this.miningBranchActive !== (pending.branch ?? false)) continue;
+				if (pending.inFlight || this.depth !== pending.depth || this.inBranch !== (pending.branch ?? false)) continue;
 				pending.left--;
 				if (pending.left > 0) continue;
 				pending.inFlight = true;
@@ -2053,7 +2083,7 @@ export const inventoryQuickslotMethods = {
 				this.spawnBoltFromCell({ x: pending.fromX, y: pending.fromY }, { x: pending.returnX, y: pending.returnY },
 					0xffffff, () => {
 						const index = this.boomerangReturns.indexOf(pending);
-						if (index < 0 || this.depth !== pending.depth || this.miningBranchActive !== (pending.branch ?? false)) return;
+						if (index < 0 || this.depth !== pending.depth || this.inBranch !== (pending.branch ?? false)) return;
 						this.boomerangReturns.splice(index, 1);
 						const occupant = this.creatureAt(pending.returnX, pending.returnY);
 						if (occupant !== null && Char.isHero(occupant)) {
@@ -2062,14 +2092,17 @@ export const inventoryQuickslotMethods = {
 								this.ammo++;
 								this.ammoDurability = Math.max(this.ammoDurability, 0);
 								this.say(t('port.log.boomerangreturn'), 'positive');
+								//A class whose special is not a throw keeps no wielded pile between throws (R129): the returned unit goes back to its bag stack.
+								if (CLASSES[this.heroClass].special.kind !== 'throw') this.stashWieldedMissile();
 							}
 							return;
 						}
 						if (occupant) {
 							//`Hero.shoot()` uses HeavyBoomerang's flat 1.5 adjacent accuracy factor on the return.
 							const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
-							const damage = missileDamageRange('HeavyBoomerang', pending.level, sharpshooting);
-							this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage }, occupant, BOOMERANG_RETURN_ACC_FACTOR);
+							const damage = missileDamageRange('HeavyBoomerang', pending.level + sharpshooting);
+							this.attack({ ...this.hero, kind: undefined, attackMode: 'throw', damage,
+								thrownStrReq: missileSTRReq(MWL_MISSILE_BY_CLASS.get('HeavyBoomerang')?.tier ?? 4, pending.level) }, occupant, BOOMERANG_RETURN_ACC_FACTOR);
 						}
 						if (pending.spawnedForEffect) return;
 						//Ordinary boomerangs drop at the return cell when the hero moved or another
@@ -2285,12 +2318,7 @@ export const inventoryQuickslotMethods = {
 		},
 
 		detachSeal(this: DungeonScene): void {
-			if (!this.armorSealed) return;
-			this.armorSealed = false;
-			this.bag.add({ id: 'brokenSeal', quantity: 1, identified: true });
-			this.say(t('items.armor.armor.detach_seal'));
-			this.syncHeroFromStats();
-			this.refreshInventoryPanel();
+			detachWornSeal(this);
 		},
 
 		randomPetalCell(this: DungeonScene): Step | null {
@@ -2463,7 +2491,20 @@ export const inventoryQuickslotMethods = {
 			//`StoneOfFlock`: every sheep gets `initialize(8)`.
 			spawnSheep: (at) => this.spawnSheep(at, 8),
 			beginAiming: this.beginAiming.bind(this),
-			openAugmentChoice: () => { this.augmentChoiceOpen = true; this.talentOpen = true; this.refreshTalentPanel(); },
+			openAugmentChoice: (target) => { this.augmentTarget = target ?? null; this.augmentChoiceOpen = true; this.talentOpen = true; this.refreshTalentPanel(); },
+			//A Huntress's three augmentable items (R051): `SpiritBow` is a `Weapon` of its own in Java, so `ScrollOfEnchantment.enchantable`
+			//accepts it next to the wielded melee weapon and the worn armor. The equipped weapon/armor are slot state here (the starting
+			//ones are not bag entries at all), so they are offered as entries named by their slot ids.
+			huntressAugmentEntries: () => {
+				if (this.heroClass !== 'huntress') return null;
+				const bow = this.bag.find('spiritBow');
+				if (!bow) return null;
+				return [
+					{ id: bow.id, instanceId: bow.instanceId, quantity: 1, identified: true, label: t('items.weapon.spiritbow.name') },
+					{ id: this.weaponId, instanceId: this.weaponInstanceId, quantity: 1, identified: true, frame: this.weaponId === 'startingWeapon' ? MWL_STARTING_WEAPON_FRAMES[this.heroClass] : this.bagItemFrame('weaponReward') },
+					{ id: this.armorId, instanceId: this.armorInstanceId, quantity: 1, identified: true },
+				];
+			},
 			moveHero: (target) => this.moveTo(this.hero, target),
 			playTeleportAppear: (from, to, entity) => this.playTeleportAppear(from, to, entity),
 			revealClairvoyance: (center, distance) => {
