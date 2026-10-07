@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { shimHeadlessMwg } from './headlessShims.mjs';
 
 // R088: generic floors retain Java's LARGE feeling (`Level`, tag `v3.3.8` - past depth 1,
 // `Random.Int(14) === 4`), so the Torch count and the mob-count ceiling follow it the way
@@ -47,8 +48,8 @@ try {
 	mkdirSync(join(out, 'node_modules/mwg'), { recursive: true });
 	writeFileSync(join(out, 'node_modules/mwg/index.js'),
 		`exports.Actors = require(${JSON.stringify(join(dist, 'actors', 'index.js'))}); exports.Random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
-	shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.js'));
-	shim(join('node_modules', 'mwg', 'mwl', 'index.js'), join(dist, 'mwl', 'index.js'));
+	//P29: the mwg subpath shims derive from the headless entry's own membership
+	shimHeadlessMwg(out, dist);
 
 	const check = (name, fn) => { fn(); console.log(`PASS ${name}`); };
 	const require = createRequire(join(out, 'check.cjs'));

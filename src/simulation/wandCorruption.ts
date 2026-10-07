@@ -1,5 +1,5 @@
 import type { BuffId } from './buffs';
-import { Random } from 'mwg';
+import { Random } from 'mwg/core';
 import type { FloatSource } from 'mwg';
 
 /**

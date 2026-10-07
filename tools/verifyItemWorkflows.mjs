@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { shimHeadlessMwg } from './headlessShims.mjs';
 import { readSceneSource } from './sceneSource.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -250,10 +251,8 @@ compile(join(root, 'src/items/appearanceFrames.ts'), 'items/appearanceFrames.js'
 	}
 	shim(join('actors', 'Inventory.js'), join(dist, 'actors', 'Inventory.js'));
 	shim(join('actors', 'Appearances.js'), join(dist, 'actors', 'Appearances.js'));
-	shim(join('node_modules', 'mwg', 'actors.js'), join(dist, 'actors', 'index.js'));
-	shim(join('core', 'Random.js'), join(dist, 'core', 'Random.js'));
-	shim(join('node_modules', 'mwg', 'mwl', 'index.js'), join(dist, 'mwl', 'index.js'));
-shim(join('node_modules', 'mwg', 'core', 'index.js'), join(dist, 'core', 'index.js'));
+	//P29: the mwg subpath shims derive from the headless entry's own membership
+	shimHeadlessMwg(out, dist);
 	//The workflow module imports only actors and Random from the package, so provide a tiny local barrel.
 	mkdirSync(join(out, 'node_modules/mwg'), { recursive: true });
 	writeFileSync(join(out, 'node_modules/mwg/index.js'),
