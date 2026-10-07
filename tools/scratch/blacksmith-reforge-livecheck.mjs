@@ -83,7 +83,7 @@ const result = await page.evaluate(async (phase) => {
 	const high = s['itemPickerEntries'].findIndex((e) => e.instanceId === 'rf-high');
 	s['chooseItemPicker'](high);
 	await sleep(300);
-	const logs = (s['gameLog']?.['blocks'] ?? []).map((b) => b.text ?? b.label?.text ?? '').join(' | ');
+	const logs = (s['gameLog']?.['lastEntries'](200) ?? []).map((e) => e['text']).join(' | ');
 	return {
 		...phase,
 		favorAfter: s['blacksmithFavor'],

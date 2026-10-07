@@ -53,7 +53,7 @@ const result = await page.evaluate(async () => {
 	s['depth'] = 6;
 	s['enterLevel']();
 	await sleep(3500);
-	const logText = () => (s['gameLog']?.['blocks'] ?? []).map((block) => block.text ?? block.label?.text ?? '').join('\n');
+	const logText = () => (s['gameLog']?.['lastEntries'](200) ?? []).map((entry) => entry['text']).join('\n');
 
 	// refusal first: a thirsty hero cannot bless
 	s['bag'].add({ id: 'ankh', quantity: 1 });
