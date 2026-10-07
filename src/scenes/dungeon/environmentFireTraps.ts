@@ -454,6 +454,8 @@ export const environmentFireTrapsMethods = {
 		//wielded wand's persistent furrow/total books.
 		const conjured = levelOverride !== undefined;
 		useRegrowthWandEffect({
+			//`WandOfRegrowth.onZap()`'s per-char `wandProc(ch, chargesPerCast())` (tag `v3.3.8`): the shared talent tail ahead of the Roots prolong.
+			wandProc: (creature) => this.wandZapProc(creature, level, charges),
 			target,
 			hero: this.hero,
 			level,
@@ -513,6 +515,8 @@ export const environmentFireTrapsMethods = {
 	 */
 	useFireblastWand(this: DungeonScene, target: Step, chargesPerCast: number, levelOverride?: number): void {
 		useFireblastWandEffect({
+			//`WandOfFireblast.onZap()`'s per-char `wandProc(ch, chargesPerCast())` (tag `v3.3.8`): the shared talent tail, ahead of the damage roll.
+			wandProc: (victim) => this.wandZapProc(victim, levelOverride ?? this.effectiveZapLevel(), chargesPerCast),
 			target,
 			hero: this.hero,
 			charges: chargesPerCast,
@@ -563,6 +567,8 @@ export const environmentFireTrapsMethods = {
 		//replaces the wielded wand's degraded level outright, never stacked with it.
 		const level = levelOverride ?? Math.max(0, this.degradedLevel(this.effectiveZapLevel()));
 		useTransfusionWandEffect({
+			//`WandOfTransfusion.onZap()`'s `wandProc(ch, chargesPerCast())` (tag `v3.3.8`): the shared talent tail on the Mob target, before the heal/damage branches (Java charges one).
+			wandProc: (target) => this.wandZapProc(target, level, 1),
 			target,
 			hero: this.hero,
 			level,

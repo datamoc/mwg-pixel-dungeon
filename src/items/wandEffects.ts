@@ -12,6 +12,9 @@ export interface TransfusionWandContext {
 	target: Creature;
 	hero: Creature;
 	level: number;
+	/** `Wand.wandProc(ch, chargesPerCast())` (`WandOfTransfusion.onZap()`, tag `v3.3.8`): the
+	 *  shared talent tail, run for every non-hero target ahead of the heal/damage branches. */
+	wandProc?: (target: Creature) => void;
 	isUndead: (target: Creature) => boolean;
 	grantHeroShield: (amount: number, cap: number) => number;
 	/** `curUser.damage(selfDamage, this)`: the scene's shared `Char.damage()` dispatch, hero branch (absorb, HP write, fatal `kill`). */
@@ -31,6 +34,11 @@ export interface TransfusionWandContext {
 /** `WandOfTransfusion.onZap()`: the scene supplies only world effects and presentation. */
 export function useTransfusionWand(context: TransfusionWandContext): void {
 	const { target, hero, level } = context;
+	//`WandOfTransfusion.onZap()` (tag `v3.3.8`): `if (ch instanceof Mob) wandProc(ch, chargesPerCast())`
+	//runs the shared talent tail on every non-hero target - ally or enemy alike - before the
+	//heal/damage branches. The plan's own ally gate suppresses the Searing/Sunray marks for
+	//allied targets, exactly as Java's `alignment != ALLY` conjunct does.
+	context.wandProc?.(target);
 	//Java heals an ally OR an already-charmed enemy (`ch.buff(Charm) != null`) -
 	//the old `isAlly`-only test re-shielded a charmed target instead of healing it.
 	//Found by the 17th monster-analysis matrix.
@@ -161,6 +169,9 @@ export interface FireblastWandContext {
 	setColorAdd: (target: Creature, red: number, green: number, blue: number) => void;
 	kill: (target: Creature) => void;
 	rollDamage: (min: number, max: number) => number;
+	/** `Wand.wandProc(ch, chargesPerCast())` (`WandOfFireblast.onZap()`, tag `v3.3.8`): the
+	 *  shared talent tail, run per affected char ahead of the damage roll, exactly Java's order. */
+	wandProc?: (target: Creature) => void;
 	addBuff: (target: Creature, id: 'burning' | 'cripple' | 'paralysis') => void;
 	reigniteBuff: (target: Creature, id: 'burning' | 'cripple' | 'paralysis', duration?: number) => void;
 	say: (message: string, level?: 'info' | 'positive' | 'negative' | 'warning') => void;
@@ -195,7 +206,7 @@ export function useFireblastWand(context: FireblastWandContext): void {
 			context.seedFire(cell.x, cell.y, rule.fireVolume);
 		}
 		const occupant = context.creatureAt(cell.x, cell.y);
-		if (occupant && !Char.isHero(occupant) && !Char.isNPC(occupant)) affected.push(occupant);
+		if (occupant && !occupant.isHero && !occupant.isNPC) affected.push(occupant);
 	}
 	if (cone.cells.length === 0) heldBack.push({ x: hero.x, y: hero.y });
 	const closeness = (a: Step, b: Step): number => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
@@ -212,6 +223,12 @@ export function useFireblastWand(context: FireblastWandContext): void {
 	const minimum = rule.minLevelFactor * (1 + context.weaponLevel);
 	const maximum = rule.maxBase + rule.maxPerLevel * context.weaponLevel;
 	for (const victim of affected) {
+		//`WandOfFireblast.onZap()` (tag `v3.3.8`) runs `wandProc(ch, chargesPerCast())`
+		//ahead of the damage roll, even for a MagicImmune char (the proc is not the
+		//damage); the detonate inside the tail can land its own `lvl+5` first.
+		context.wandProc?.(victim);
+		if (victim.hp <= 0) continue;
+		//AntiMagic.RESISTS lists WandOfFireblast: `Char.damage()` zeroes any hit whose source
 		//AntiMagic.RESISTS lists WandOfFireblast: `Char.damage()` zeroes any hit whose source
 		//class is in that set for a target with the immunity (an AntiMagic champion, via
 		//`ChampionEnemy.AntiMagic`'s `immunities.addAll(RESISTS)`) - no damage, no burn/cripple/
@@ -265,6 +282,9 @@ export interface RegrowthWandContext {
 	chargeLimit: () => number;
 	getTotalCharges: () => number;
 	getChargesOverLimit: () => number;
+	/** `Wand.wandProc(ch, chargesPerCast())` (`WandOfRegrowth.onZap()`, tag `v3.3.8`): the
+	 *  shared talent tail, run for the char occupying each grassed cell before its Roots. */
+	wandProc?: (target: Creature) => void;
 	setChargeState: (total: number, overLimit: number) => void;
 	say: (message: string, level?: 'info' | 'positive' | 'negative' | 'warning') => void;
 	message: string;
@@ -299,7 +319,14 @@ export function useRegrowthWand(context: RegrowthWandContext): void {
 			context.setTerrain(x, y, GRASS);
 			context.restitchAround(x, y);
 		}
-		if (creature && !buffBlocked(creature, 'roots')) creature.buffs['roots'] = Math.max(creature.buffs['roots'] ?? 0, rule.rootsPerCharge * charges);
+		if (creature) {
+			//`WandOfRegrowth.onZap()` (tag `v3.3.8`): grass the cell, then `wandProc(ch,
+			//chargesPerCast())` ahead of the `Roots` prolong - the tail's detonate can
+			//kill before the roots land, and Java's own `Buff.prolong` on the corpse is
+			//the no-op this port's hp gate states.
+			context.wandProc?.(creature);
+			if (creature.hp > 0 && !buffBlocked(creature, 'roots')) creature.buffs['roots'] = Math.max(creature.buffs['roots'] ?? 0, rule.rootsPerCharge * charges);
+		}
 	}
 	Random.shuffle(eligible);
 	if (charges >= rule.lotusMinCharges) {

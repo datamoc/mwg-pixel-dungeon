@@ -159,6 +159,29 @@ export function verifyClericSpells(require, check) {
 			'the zap tail rolls the 15/25% sunray blind');
 	});
 
+	check('the specialized wand paths run the shared proc tail too (R029-c)', () => {
+		const effects = readFileSync(new URL('../src/items/wandEffects.ts', import.meta.url), 'utf8');
+		const traps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		const hazards = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
+		const aiming = readFileSync(new URL('../src/scenes/dungeon/turnLoopAiming.ts', import.meta.url), 'utf8');
+		assert.match(aiming, /wandZapProc\(this: DungeonScene, victim: Creature, wandLevel: number, chargesUsed: number\)/,
+			'the shared Wand.wandProc seam exists');
+		assert.match(effects, /wandProc\?\.\(victim\);/,
+			'fireblast procs each affected char ahead of the damage roll');
+		assert.match(effects, /wandProc\?\.\(creature\);/,
+			'regrowth procs each grassed cell\'s char ahead of the roots');
+		assert.match(effects, /context\.wandProc\?\.\(target\);/,
+			'transfusion procs its mob target before the heal/damage branches');
+		assert.match(traps, /wandProc: \(creature\) => this\.wandZapProc\(creature, level, charges\)/,
+			'the regrowth adapter wires the tail');
+		assert.match(traps, /wandProc: \(victim\) => this\.wandZapProc\(victim, levelOverride \?\? this\.effectiveZapLevel\(\), chargesPerCast\)/,
+			'the fireblast adapter wires the tail');
+		assert.match(traps, /wandProc: \(target\) => this\.wandZapProc\(target, level, 1\)/,
+			'the transfusion adapter wires the tail');
+		assert.match(hazards, /if \(target\.hp > 0\) this\.wandZapProc\(target, ward\.wardWandLevel \?\? 0, 1\)/,
+			'the ward zap procs the survivor');
+	});
+
 	check('shield of light illuminates and tracks the powered ally for 3 turns (R029-b)', () => {
 		const quickslot = readFileSync(new URL('../src/scenes/dungeon/hero/inventoryQuickslot.ts', import.meta.url), 'utf8');
 		assert.match(quickslot, /resolveShieldOfLight[\s\S]*?if \(this\.subclass\(\) === 'priest'\)/,

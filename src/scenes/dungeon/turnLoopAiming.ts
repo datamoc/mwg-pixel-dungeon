@@ -505,6 +505,55 @@ export const turnLoopAimingMethods = {
 		return true;
 	},
 
+
+	/**
+	 * `Wand.wandProc(Char, int, int)` - the static talent tail (`Wand.java:210-244`, tag
+	 * `v3.3.8`): Arcane Vision awareness, the Warlock SoulMark, the Priest's GuidingLight
+	 * detonation, then the metamorph SearingLight/Sunray marks, in Java's own order. The
+	 * main zap loop keeps its own inline copy interleaved with the zap flow (pinned by
+	 * `verifyClericSpells`); this method is the shared seam for the wand effects that
+	 * Java also procs - Fireblast's cone, Regrowth's grassed cells, Transfusion's target
+	 * and the Ward's zap - which previously skipped the tail entirely (R029's open
+	 * SearingLightCooldown zap arming).
+	 */
+	wandZapProc(this: DungeonScene, victim: Creature, wandLevel: number, chargesUsed: number): void {
+		//The corpse gate is this port's, the same one the inline zap tail states: Java
+		//procs the dying target too, observably a no-op once `kill()` has run.
+		if (victim.hp <= 0) return;
+		if (this.talentRank('arcane_vision') > 0) {
+			this.awareCreatures.set(victim, Math.max(this.awareCreatures.get(victim) ?? 0,
+				arcaneVisionDuration(this.talentRank('arcane_vision'))));
+		}
+		if (victim !== this.hero && this.subclass() === 'warlock'
+			&& Random.float() > soulMarkProcThreshold(wandLevel, chargesUsed)) {
+			addBuff(victim, 'soulmark', soulMarkDuration(wandLevel));
+		}
+		const zapPlan = talismanArtifactProcPlan({
+			heroClass: this.heroClass,
+			heroSubclass: this.subclass() ?? undefined,
+			heroLevel: this.progression.level,
+			targetIsAlly: !Char.isFoe(victim),
+			targetIlluminated: victim.buffs['illuminated'] !== undefined,
+			searingLightRank: this.talentRank('searing_light'),
+			searingLightCooldown: this.hero.buffs['searingLightCooldown'] !== undefined,
+			sunrayRank: this.talentRank('sunray'),
+		});
+		if (zapPlan.consumeIlluminated) {
+			delete victim.buffs['illuminated'];
+			this.applyCharacterDamage(victim, zapPlan.illuminatedDamage, {
+				pierceArmor: true, cause: 'foe',
+				onNonWeaponBossDamage: (v) => this.disqualifyBossChallenge(v),
+			});
+		}
+		if (victim.hp > 0) {
+			if (zapPlan.applyIlluminated) addBuff(victim, 'illuminated');
+			if (zapPlan.armSearingLightCooldown) addBuff(this.hero, 'searingLightCooldown', BUFF_DURATION.searingLightCooldown);
+			if (zapPlan.sunrayChance > 0 && Random.int(20) < zapPlan.sunrayChance) {
+				addBuff(victim, 'blindness', zapPlan.sunrayBlindTurns);
+			}
+		}
+	},
+
 	/**
 	 * The class's real day-one ranged action (see the file header) against the nearest
 	 * visible, in-range, in-sight target - `mwg/roguelike`'s `canTarget`/`chebyshevDistance`

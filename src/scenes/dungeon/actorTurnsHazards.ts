@@ -2333,6 +2333,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 				});
 				target.sleeping = false;
 				if (target.hp <= 0) this.kill(target);
+			//`Ward.zap()` (tag `v3.3.8`): `if (enemy.isAlive()) Wand.wandProc(enemy, wandLevel, 1)` -
+			//the shared talent tail runs on the surviving target, a MagicImmune one included
+			//(its zeroed damage still leaves it alive in Java).
+			if (target.hp > 0) this.wandZapProc(target, ward.wardWandLevel ?? 0, 1);
 			}
 			ward.wardTotalZaps = (ward.wardTotalZaps ?? 0) + 1;
 			//`WardSprite.zap()`'s own-sprite burst + RAY sample (see
