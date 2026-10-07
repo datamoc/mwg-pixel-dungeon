@@ -26,6 +26,7 @@
  *   node tools/parity/run-parity.mjs --stage brute       Brute/ArmoredBrute rage shield, decay cadence and heal-detach, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage dot         Burning/Poison/Bleeding act() tick traces, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage dm300      DM300 damage/charge/finale + pylon energy, Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage herogear   hero gear formulas' extremes: the STRReq/mastery grid, armor-DR augments, encumbrance powers, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage yog        YogDzewa.damage() phase edges + processFistDeath(), Java v3.3.8 vs TS
  *   options: --spd <SPD checkout>   (default $SPD_CHECKOUT or ~/dev/shattered-pixel-dungeon; a git repo with the tags/commits)
  *            --work <dir>           scratch dir for the Java trees (default <os tmp>/mwg-parity; reused between runs)
@@ -93,13 +94,14 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
 	if (mobdata) { put('MobDataHarness.java', `${CORE}/actors/mobs/MobDataHarness.java`); put('MobDataHarnessLauncher.java', `${DESKTOP}/MobDataHarnessLauncher.java`); }
 	if (gear) { put('GearHarness.java', `${CORE}/items/GearHarness.java`); put('GearHarnessLauncher.java', `${DESKTOP}/GearHarnessLauncher.java`); }
 	if (generator) { put('GeneratorHarness.java', `${CORE}/items/GeneratorHarness.java`); put('GeneratorHarnessLauncher.java', `${DESKTOP}/GeneratorHarnessLauncher.java`); }
+	if (herogear) { put('HeroGearHarness.java', `${CORE}/items/HeroGearHarness.java`); put('HeroGearHarnessLauncher.java', `${DESKTOP}/HeroGearHarnessLauncher.java`); }
 	if (loot) { put('LootHarness.java', `${CORE}/actors/mobs/LootHarness.java`); put('LootHarnessLauncher.java', `${DESKTOP}/LootHarnessLauncher.java`); }
 	if (ghost) { put('GhostRewardHarness.java', `${CORE}/actors/mobs/npcs/GhostRewardHarness.java`); put('GhostRewardHarnessLauncher.java', `${DESKTOP}/GhostRewardHarnessLauncher.java`); }
 	if (imp) { put('ImpRewardHarness.java', `${CORE}/actors/mobs/npcs/ImpRewardHarness.java`); put('ImpRewardHarnessLauncher.java', `${DESKTOP}/ImpRewardHarnessLauncher.java`); }
@@ -133,6 +135,7 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (generator && !gradle.includes("'runGeneratorHarness'")) gradle += task('runGeneratorHarness', 'GeneratorHarnessLauncher');
 	if (loot && !gradle.includes("'runLootHarness'")) gradle += task('runLootHarness', 'LootHarnessLauncher');
 	if (gear && !gradle.includes("'runGearHarness'")) gradle += task('runGearHarness', 'GearHarnessLauncher');
+	if (herogear && !gradle.includes("'runHeroGear'")) gradle += task('runHeroGear', 'HeroGearHarnessLauncher');
 	if (ghost && !gradle.includes("'runGhostReward'")) gradle += task('runGhostReward', 'GhostRewardHarnessLauncher');
 	if (imp && !gradle.includes("'runImpReward'")) gradle += task('runImpReward', 'ImpRewardHarnessLauncher');
 	if (blacksmith && !gradle.includes("'runBlacksmithReward'")) gradle += task('runBlacksmithReward', 'BlacksmithRewardHarnessLauncher');
@@ -545,6 +548,27 @@ function levelgenStage() {
 	gate('levelgen structural parity on the deterministic set', /\(28\/28 on depths 3\+/.test(summary), summary);
 }
 
+function herogearStage() {
+	console.log(`
+== herogear: Java ${combatRef} hero-gear formula extremes (STRReq/mastery grid, armor-DR augments, encumbrance powers) vs this port's pure gear seams ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { herogear: true });
+	const outDir = join(work, 'herogear'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'herogear_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runHeroGear', { HEROGEAR_OUT: javaOut });
+	if (!existsSync(javaOut)) { gate('herogear Java dump produced', false, g.out.slice(-400)); return; }
+	const cases = (readFileSync(javaOut, 'utf8').match(/"kind":/g) || []).length;
+	gate('herogear Java dump produced', true, `${cases} cases`);
+	const tsRunner = tsBundle('tools/parityHeroGearTrace.ts', 'parityHeroGearTrace.mjs');
+	const self = run(process.execPath, [tsRunner, 'check']);
+	gate('herogear TS self-checks (hand-computed pins)', self.status === 0, self.status === 0 ? '' : self.out.slice(-300));
+	const r = run(process.execPath, [tsRunner, '--java', javaOut, '--report', join(outDir, 'herogear-report.txt')]);
+	console.log(r.out.trim().split('\n').slice(0, 40).join('\n'));
+	gate('herogear: every STRReq/armor-DR/encumbrance value matches Java (integers exact, pow within 1e-9)', r.status === 0, `report: ${join(outDir, 'herogear-report.txt')}`);
+}
+
 try {
 	if (stage === 'all' || stage === 'combat') combatStage();
 	if (stage === 'all' || stage === 'death') combatStage(['8', '9', '10'], 'death');
@@ -552,6 +576,7 @@ try {
 	if (stage === 'all' || stage === 'loot') lootStage();
 	if (stage === 'all' || stage === 'gear') gearStage();
 	if (stage === 'all' || stage === 'generator') generatorStage();
+	if (stage === 'all' || stage === 'herogear') herogearStage();
 	if (stage === 'all' || stage === 'quest') questStage();
 	if (stage === 'quest-floor') questFloorStage();
 	if (stage === 'all' || stage === 'ghost') ghostStage();
