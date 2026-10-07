@@ -125,7 +125,8 @@ export function paintVaultCrossRoom(level: VaultPaintLevel, room: VaultRoomLike)
 }
 
 /** `VaultQuadrantsRoom.paint()`: four 3-long wall stubs from the edge midpoints toward a central `STATUE`. Java also
- *  builds an unused `VaultLaser` here ("TODO 4x laser?"); it is never added to the level and makes no draws. */
+ *  builds an unused `VaultLaser` here (Java's own "TODO 4x laser?" comment, `VaultQuadrantsRoom.paint()` v3.3.8);
+ *  it is never added to the level and makes no draws. */
 export function paintVaultQuadrantsRoom(level: VaultPaintLevel, room: VaultRoomLike): void {
 	fillAll(level, room, Terrain.WALL);
 	fillInset(level, room, 1, Terrain.EMPTY);
