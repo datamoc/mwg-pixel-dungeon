@@ -1,4 +1,5 @@
 import { CharacterEffects } from '../ui/characterEffects';
+import type { BossBarSkin, BossStrip } from '../ui/bossBar';
 import { FogOfWar } from '../ui/fogOfWar';import { InfoWindow } from '../ui/infoWindow';import { WaterSurface } from '../ui/waterSurface';
 import { InventoryWindow } from '../ui/inventoryWindow';import { Container,  Graphics,   Texture, TilingSprite } from 'mwg/two-d/pixi-interop';
 import { Bar, Blob, FloatingTextStack, Game, Scene2D, Input, Random, SaveSystem, Achievements, ReactionTable } from 'mwg';
@@ -1250,9 +1251,12 @@ export class DungeonScene extends Scene2D {
 	/** While a GAME_OVER banner lives, the defeat panel tracks its alpha squared - Java's two
 	 * buttons do `alpha(pow(gameOver.am, 2))`, and the panel is this port's stand-in for them. */
 	bannerPanelFollow = false;
+	/** both `BossHealthBar` layouts (`ui/bossBar.ts`); the `boss*` fields below alias the active `bossSkin` */
+	bossSkins!: { small: BossBarSkin; large: BossBarSkin };
+	bossSkin!: BossBarSkin;
 	bossChrome!: Container;
-	bossHealthBar!: Bar;
-	bossShieldBar!: Bar;
+	bossHealthBar!: BossStrip;
+	bossShieldBar!: BossStrip;
 	bossNameLabel!: Label;
 	/** the boss `bossHealthBar` currently tracks, read by its click-to-inspect handler */
 	currentBoss: Creature | null = null;

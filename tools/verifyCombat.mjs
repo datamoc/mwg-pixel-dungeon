@@ -697,8 +697,13 @@ export function verifyCombat(require, check) {
 					//attack seams reuse runtime-pure `talentEffects` (@9cb44a0b,
 					//its only import is a type), and `toolkitWarmup` reads its
 					//one tuning value from generated `mwlContent` (@59eea61a).
+						//A third exception mirrors the audit gate's `simulationRuntimeImportExceptions`:
+						//`wandCorruption.ts` draws through MWG 0.26's `Random.weighted` (f291541b)
+						//and no CommonJS temp tree ever requires it - the esbuild-bundled test:pins
+						//harness is its only loader.
 					const confined = /^\.\/[\w]+$/.test(spec)
-						|| spec === '../talentEffects' || spec === '../mwlContent';
+						|| spec === '../talentEffects' || spec === '../mwlContent'
+							|| (file === 'wandCorruption.ts' && spec === 'mwg');
 					assert.ok(confined, `${file} imports outside simulation: ${spec}`);
 				}
 			}

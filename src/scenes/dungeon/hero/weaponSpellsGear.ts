@@ -43,6 +43,7 @@ import { rollUnstableSpellScroll, useCurseInfusionFlow, useFeatherFallFlow, useM
 import { equipArmor as equipInventoryArmor, equipRing as equipInventoryRing, equipWeapon as equipInventoryWeapon, type GearEquipmentContext, type RingEquipmentContext } from '../../../items/equipment';
 import { itemDisplayName as resolveItemDisplayName, type ItemDisplayContext } from '../../../items/displayName';
 import { canSurpriseAttack } from '../../../items/strReq';
+import { layoutBossBar } from '../../../ui/bossBar';
 import { FLOOR, TILE, TRAP, WALL, type TrapKind } from '../../../dungeonConstants';
 import { addBuff, reigniteBuff, type Creature, type GroundItem } from '../../../combat';
 import { BOSS_KINDS, MINIBOSS_KINDS, type AnyMonsterId, type MonsterId } from '../../../monsters';
@@ -1502,13 +1503,7 @@ export const weaponSpellsGearMethods = {
 		if (this.bossHealthBar) {
 			this.bossChrome.x = 12 + (width - this.bossChrome.width) / 2;
 			this.bossChrome.y = 40;
-			this.bossHealthBar.x = this.bossChrome.x + 15 * 2;
-			this.bossHealthBar.y = this.bossChrome.y + 3 * 2;
-			this.bossShieldBar.x = this.bossHealthBar.x;
-			this.bossShieldBar.y = this.bossHealthBar.y;
-			this.bossNameLabel.x = this.bossHealthBar.x + 2;
-			this.bossNameLabel.y = this.bossHealthBar.y;
-			this.bossNameLabel.anchor.set(0, 0);
+			layoutBossBar(this.bossSkin);
 		}
 		this.badgeBanner?.resize(width, height);
 	},

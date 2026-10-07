@@ -39,7 +39,7 @@ import { sealIconFade, sealIconText, sealIconTint, type SealIconState } from '..
  */
 
 /** `BuffIndicator`'s own icon indices, into `buffs.png`'s 7x7 grid */
-const BUFF_ICON: Record<string, number> = {
+export const BUFF_ICON: Record<string, number> = {
 	//BuffIndicator.MIND_VISION = 0 - Monk's Focus uses this icon (tinted green in Java)
 	focus: 0,
 	mindvision: 0,
@@ -165,11 +165,11 @@ const BUFF_ICON: Record<string, number> = {
 };
 
 /** buffs.png is 128x64 of 7x7 cells, so TextureFilm walks 18 to a row */
-const BUFF_SIZE_SMALL = 7;
-const BUFF_COLUMNS_SMALL = 18;
+export const BUFF_SIZE_SMALL = 7;
+export const BUFF_COLUMNS_SMALL = 18;
 /** large_buffs.png is 256x128 of 16x16 cells, so TextureFilm walks 16 to a row */
-const BUFF_SIZE_LARGE = 16;
-const BUFF_COLUMNS_LARGE = 16;
+export const BUFF_SIZE_LARGE = 16;
+export const BUFF_COLUMNS_LARGE = 16;
 
 const SCALE = 2;
 const PANE_WIDTH = 128;
