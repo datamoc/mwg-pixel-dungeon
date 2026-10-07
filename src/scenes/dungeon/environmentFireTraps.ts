@@ -2377,14 +2377,49 @@ export const environmentFireTrapsMethods = {
 			//Grim and dart traps fire with nobody on them: Java retargets the
 			//closest char in range (`GrimTrap.java`, `DisintegrationTrap.java`,
 			//`PoisonDartTrap.java`, tag `v3.3.8`), so these strike the retarget
-			//instead of only spending. Disintegration rides its own inline copy
-			//in `activateCityHallsTrap` until that seam's rewrite lands.
+			//instead of only spending. Disintegration shares the same
+			//`pickTrapRetargetAt` seam from `activateCityHallsTrap`.
 			this.strikeUnattendedTrapRetarget(kind, x, y);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		}
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
+	},
+
+	/**
+	 * The shared closest-char retarget (`GrimTrap.java`,
+	 * `DisintegrationTrap.java`, `PoisonDartTrap.java`, tag `v3.3.8`): the
+	 * occupant takes the hit, else the closest living char the trap can
+	 * shoot within `max(6, viewDistance) + 0.5` (an invisible one counted at
+	 * that range, ties to the hero). `viewRadius()` is the shared
+	 * `Dungeon.level.viewDistance` (Darkness minimum and level caps
+	 * included). Only `TenguDartTrap.canTarget()` gates a kind out
+	 * (`TenguDartTrap.java`, tag `v3.3.8`); every other kind takes anyone
+	 * standing there. The hero scans with everyone else (Java's
+	 * `Actor.chars()` holds hero and mobs alike); hero-first order only
+	 * settles non-hero ties, which Java leaves to hash order anyway.
+	 */
+	pickTrapRetargetAt(this: DungeonScene, x: number, y: number, excludeTengu: boolean): Creature | null {
+		const range = trapRetargetRange(this.viewRadius());
+		const occupant = this.creatureAt(x, y);
+		const gated = (c: Creature): boolean => !excludeTengu || c.kind !== 'tengu';
+		//The occupant's own index, not a fixed slot: a non-hero occupant used
+		//to resolve to order[0] (the hero), handing a mob- or NPC-stepped hit
+		//to the hero standing elsewhere.
+		const order = [this.hero, ...this.creatures.filter((c) => c !== this.hero)];
+		const occupantIdx = occupant === null ? -1 : order.indexOf(occupant);
+		const occupantKey = occupant !== null && occupant.hp > 0 && gated(occupant) && occupantIdx >= 0 ? occupantIdx : null;
+		const pick = chooseTrapRetarget(range, occupantKey, order.map((c, key) => ({
+			key,
+			hero: c.isHero === true,
+			alive: c.hp > 0,
+			dist: Char.trueDistance(c, { x, y }),
+			invisible: c.buffs['invisibility'] !== undefined,
+			reachable: Roguelike.canTarget(this.level, { x, y }, c, { range: Math.ceil(range) }),
+			gated: gated(c),
+		})));
+		return pick === null ? null : order[pick]!;
 	},
 
 	/** An unattended grim/dart trap's retargeted strike: whoever
@@ -2398,36 +2433,14 @@ export const environmentFireTrapsMethods = {
 	 * no-target burst on the trap cell.
 	 */
 	strikeUnattendedTrapRetarget(this: DungeonScene, kind: 'grim' | 'poisonDart' | 'tenguDart' | 'wornDart', x: number, y: number): void {
-		//`viewRadius()` is the shared `Dungeon.level.viewDistance` (Darkness
-		//minimum and level caps included); the occupant takes the hit when the
-		//flask lands on someone standing there.
-		const range = trapRetargetRange(this.viewRadius());
-		const occupant = this.creatureAt(x, y);
-		//`TenguDartTrap.canTarget()` excludes Tengu (`TenguDartTrap.java`, tag
-		//`v3.3.8`); the other three kinds take anyone standing there.
-		const gated = (c: Creature): boolean => kind !== 'tenguDart' || c.kind !== 'tengu';
-		const occupantKey = occupant !== null && occupant.hp > 0 && gated(occupant) ? 0 : null;
-		//The hero scans with everyone else (Java's `Actor.chars()` holds hero
-		//and mobs alike); hero-first order only settles non-hero ties, which
-		//Java leaves to hash order anyway.
-		const order = [this.hero, ...this.creatures.filter((c) => c !== this.hero)];
-		const pick = chooseTrapRetarget(range, occupantKey, order.map((c, key) => ({
-			key,
-			hero: c.isHero === true,
-			alive: c.hp > 0,
-			dist: Char.trueDistance(c, { x, y }),
-			invisible: c.buffs['invisibility'] !== undefined,
-			reachable: Roguelike.canTarget(this.level, { x, y }, c, { range: Math.ceil(range) }),
-			gated: gated(c),
-		})));
-		if (pick === null) {
+		const victim = this.pickTrapRetargetAt(x, y, kind === 'tenguDart');
+		if (victim === null) {
 			if (kind === 'grim') {
 				spawnShadowBurst(this.effectLayer, this.effectBursts, x, y, 10);
 				runState.audio.cue('burning', 0.7);
 			}
 			return;
 		}
-		const victim = order[pick]!;
 		if (kind === 'grim') {
 			if (this.fov.isVisible(x, y) || this.fov.isVisible(victim.x, victim.y)) {
 				this.spawnBoltFromCell({ x, y }, { x: victim.x, y: victim.y }, 0x663366, () => {

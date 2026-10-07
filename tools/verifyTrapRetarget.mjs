@@ -57,6 +57,14 @@ for (const name of ['chooseTrapRetarget', 'trapRetargetRange']) {
 	assert.ok(table.includes(name), `unattended trigger delegates to ${name}`);
 }
 assert.ok(table.includes('strikeUnattendedTrapRetarget'), 'unattended grim/dart hits route through the retarget strike');
+assert.ok(table.includes('pickTrapRetargetAt'), 'shared occupant-or-closest picker exists');
+assert.ok(!table.includes('? 0 : null'), 'no fixed-slot occupant key beside the picker');
 assert.ok(!table.includes('no seam for (see PORT_COVERAGE.md)'), 'stale no-seam comments updated');
+
+// Disintegration shares the same picker: no inline closest-char copy remains.
+const halls = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8');
+assert.ok(halls.includes('pickTrapRetargetAt(x, y, false)'), 'disintegration selects through the shared picker');
+assert.ok(!halls.includes('closestDist'), 'disintegration keeps no inline closest scan');
+assert.ok(!halls.includes('Math.max(6, 8)'), 'disintegration keeps no fixed-range copy');
 
 console.log('trap retarget: all checks pass');
