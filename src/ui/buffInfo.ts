@@ -80,6 +80,9 @@ const BUFF_MESSAGE_KEY: Partial<Record<BuffId, string>> = {
 	//`BeamingRayBoost` keeps its real bundle strings (present in every locale),
 	//so unlike the Cleric buffs above it needs no `port.*` carry.
 	beamingRayBoost: 'actors.hero.spells.beamingray$beamingrayboost',
+	//`LifeLink` and `LifeLinkSpellBuff` keep their real bundle strings (present in every locale).
+	lifeLink: 'actors.buffs.lifelink',
+	lifeLinkSpellBuff: 'actors.hero.spells.lifelinkspell$lifelinkspellbuff',
 	divineSense: 'port.buff.divinesense',
 	recallUsed: 'port.buff.recallused',
 	//The Cleric's `Cleanse` prolongs `PotionOfCleansing.Cleanse` itself, whose

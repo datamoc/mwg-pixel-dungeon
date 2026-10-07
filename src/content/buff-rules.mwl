@@ -614,6 +614,21 @@
             duration: 10,
           },
           {
+            // `LifeLink` (`actors/buffs/LifeLink.java`, tag `v3.3.8`): a `FlavourBuff`
+            // the Cleric's `LifeLinkSpell` prolongs on the hero and the powered ally for
+            // `round(6.67 + 3.33*LIFE_LINK)` turns (callers pass the explicit duration; this
+            // is the rank-1 class default). The link partner is implicit (hero <-> powered ally).
+            tag: "row",
+            buff: "lifeLink",
+            duration: 10,
+          },
+          {
+            // `LifeLinkSpell.LifeLinkSpellBuff` (tag `v3.3.8`): same duration rule, on the ally only.
+            tag: "row",
+            buff: "lifeLinkSpellBuff",
+            duration: 10,
+          },
+          {
             // The Freerunner's `Momentum` (`Momentum.java`, tag `v3.3.8`) is a state
             // carrier like `berserk`/`cloak`: the live stacks/freerun/cooldown counters
             // ride the scene, and the icon attaches while either counter is non-zero

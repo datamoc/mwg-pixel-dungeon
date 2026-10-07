@@ -148,6 +148,9 @@ export const BUFF_ICON: Record<string, number> = {
 	divineSense: 77,
 	//`PowerOfMany.PowerBuff` uses `BuffIndicator.MANY_POWER = 83`.
 	powerOfMany: 83,
+	//`LifeLink.icon()` = HERB_HEALING (19), `LifeLinkSpellBuff.icon()` = HOLY_ARMOR (74) (`BuffIndicator.java`, tag `v3.3.8`).
+	lifeLink: 19,
+	lifeLinkSpellBuff: 74,
 	//LOCKED_FLOOR = 35 - `LockedFloor.icon()`; shown from the scene's lock state, not `hero.buffs`.
 	lockedFloor: 35,
 	//GLYPH_RECALL = 78 (same file) - the recall tracker's icon. The sunray markers

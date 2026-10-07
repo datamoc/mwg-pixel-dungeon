@@ -5,7 +5,7 @@
  * so they cover these seams wherever the methods live. */
 import { capeRetaliationApplies, kingCooldownAfterHit } from '../../simulation/deathResolution';
 import { passiveIdOnHit } from './passiveId';
-import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runSoakPools, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
+import { runBruteRevival, runCharmRecover, runOnHitDamage, runDamageModifiers, runLifeLinkShare, runPostCurveAbsorbs, runProcRoll, runRepulsionDecision, runShoveStep, runDefenseCuts, runExecuteDecision, runGlyphDecision, runTalentBonuses, runWeaponAffixes } from '../../adapters/gameSimulation';
 import { spawnBloodBurst } from './bloodBurst';
 import { holyWeaponBonus } from '../../simulation/clericSpells';
 import { recoverFromFear } from '../../simulation/fear';
@@ -32,7 +32,8 @@ import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { applyCapeOfThornsProc } from '../../items/artifactActions';
 import { EMBERS, FLOOR, GRASS, HIGH_GRASS, VIEW_RADIUS, WATER } from '../../dungeonConstants';
 import { BUFF_DURATION, doomDamage, fieryElementalSourceDamage, INFINITE_ACCURACY, INFINITE_EVASION, NEGATIVE_BUFFS, absorbShield, addBuff, applyElementalBacklash, buffBlocked, electricDamageHalved, reigniteBuff, rollDamage, rollHit, setBleeding, type Creature } from '../../combat';
-import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP } from '../../simulation/allyShields';
+import { absorbCreatureShields, BRUTE_RAGE_ALIVE_HP, shieldedDamagePreview } from '../../simulation/allyShields';
+import { applyDefenderDamageCurves } from '../../simulation/defenderDamageCurves';
 import { liveStats, IMMOVABLE_KINDS } from '../../monsters';
 import { powerOfManyDamageFactor } from '../../simulation/clericSpells';
 
@@ -376,9 +377,9 @@ export const attackSeamMethods = {
 	},
 
 	/**
-	 * T61 slice 9: the post-curve defender absorbs of a landed `attack()` - the
-	 * Endure counter, mob Earthroot armor, and the PhantomPiranha remote half.
-	 * Verbatim move; runs after the defender curves, before the hero-defense block.
+	 * T61 slice 9: the defenseProc-stage absorbs of a landed `attack()` - the
+	 * Endure counter and mob Earthroot armor (the PhantomPiranha remote half moved to
+	 * `applyBossSoaks`, R001). Runs before the hero-defense block and the `damage()` sequence.
 	 */
 	applyPostCurveAbsorbs(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): number {
 		//`Char.attack()`'s "friendly endure": the hero's own banked counter-attack adds to each
@@ -401,9 +402,8 @@ export const attackSeamMethods = {
 			earthroot: !Char.isHero(defender) && defender.earthrootArmorLevel !== undefined
 				? { level: defender.earthrootArmorLevel, blocking: this.earthrootBlocking(), moved: this.level.index(defender.x, defender.y) !== defender.earthrootArmorPos }
 				: undefined,
-			//`PhantomPiranha.damage()` halves damage when its source is not adjacent; this is after the attack's defense/curve work, matching Java's override
-			//boundary, and it triggers the post-hit relocation while still alive.
-			phantomRemote: this.isPhantomRemoteHit(attacker, defender),
+			//The PhantomPiranha remote half moved to `applyBossSoaks` (after the `damage()` curves and overrides, where `applyCharacterDamage` has it).
+			phantomRemote: false,
 		});
 		if (absorbed.earthroot) {
 			if (absorbed.earthroot.level === null) {
@@ -454,6 +454,8 @@ export const attackSeamMethods = {
 				say: this.say.bind(this),
 				onRetaliate: (deflected) => { capeRetaliation += deflected; },
 			}, damage);
+			//`Char.damage()`'s LifeLink block precedes its shield chain: the hero's `LifeLinkSpell` share leaves before `absorbHeroDamage` (R001).
+			damage = this.applyLifeLinkSplit(defender, damage).damage;
 			damage = this.absorbHeroDamage(damage, false, true);
 		}
 		return { damage, capeRetaliation };
@@ -467,9 +469,22 @@ export const attackSeamMethods = {
 	 * the King's P2 DKBarrier, Viscosity deferral, the phase-1 `taken/8` cooldown accel, the boss-lock hooks and the death tail all run in the partner's own
 	 * `damage()` instead of a hand-rolled HP write. Shares carry no DR (`pierceArmor`) and `cause: 'foe'` (the link is not a Char source). Both damage routes call
 	 * this: `applyCharacterDamage` for every source and `applyBossSoaks` for `attack()`. Returns the defender's own share and whether a lethal share took the King down.
-	 * The Cleric's `LifeLinkSpell` links (hero and ally) are not ported, so only the King's links exist here.
+	 * The Cleric's `LifeLinkSpell` links (R001, 2026-10-05) are the same `LifeLink` buff on the hero and the powered ally, each pointing at the other (`Buff.prolong(hero,
+	 * LifeLink.class, d).object = ally.id()` and the reverse), so a hit on either divides `ceil(dmg/2)` onto its single partner; the partner is implicit here (hero <->
+	 * `poweredAlly()`) and a link whose partner is gone detaches lazily, as `LifeLink`'s own `Actor.findById(object) == null` pass does. A lethal share to the hero says
+	 * `actors.buffs.lifelink.ondeath` and counts as friendly magic, like Java's `Badges.validateDeathFromFriendlyMagic()` + `GLog.n(...)`.
 	 */
 	applyLifeLinkSplit(this: DungeonScene, defender: Creature, damage: number): { damage: number; kingDown: boolean } {
+		const partner = this.spellLifeLinkPartner(defender);
+		if (partner) {
+			//One partner, so `ceil(dmg / (links + 1))` is the subject share.
+			const share = runLifeLinkShare('subject', damage, 0);
+			this.applyCharacterDamage(partner, share, {
+				pierceArmor: true, cause: partner.isHero ? 'friendlyMagic' : 'foe', lifeLink: true, magical: true,
+				onHeroDeath: () => this.say(t('actors.buffs.lifelink.ondeath'), 'negative'),
+			});
+			return { damage: share, kingDown: false };
+		}
 		if (defender.kind !== 'king' && !defender.isHero) {
 			const linkKing = this.creatures.find((c) => c.kind === 'king' && c.hp > 0 && this.kingLinkedAdds.has(defender));
 			if (linkKing) {
@@ -490,6 +505,19 @@ export const attackSeamMethods = {
 	},
 
 	/**
+	 * The other end of a `LifeLinkSpell` link (see `applyLifeLinkSplit`): the hero's partner is the powered ally, the ally's is the hero. `undefined` when `c` carries no
+	 * link or the partner is gone (the stale link is dropped here, mirroring `LifeLink.detach()`'s mutual cleanup).
+	 */
+	spellLifeLinkPartner(this: DungeonScene, c: Creature): Creature | undefined {
+		if (c.buffs['lifeLink'] === undefined) return undefined;
+		const partner = c.isHero ? this.poweredAlly() : (c.buffs['powerOfMany'] !== undefined && c.hp > 0 ? this.hero : undefined);
+		if (partner && partner.hp > 0 && partner.buffs['lifeLink'] !== undefined) return partner;
+		delete c.buffs['lifeLink'];
+		if (partner) delete partner.buffs['lifeLink'];
+		return undefined;
+	},
+
+	/**
 	 * T61 slice 11: the boss soak pools and link splits of a landed `attack()` -
 	 * Viscosity deferral, PowerOfMany taken, the LifeLink split both ways, Doom,
 	 * FIERY source halving, the ally ShieldOfLight cut, the DKBarrier/statue/DM-300
@@ -497,59 +525,53 @@ export const attackSeamMethods = {
 	 * King share reports `finished` instead of returning out of `attack()` directly.
 	 */
 	applyBossSoaks(this: DungeonScene, attacker: Creature, defender: Creature, damage: number): { damage: number; finished: boolean } {
-		//`DwarfKing.damage()` (phase 3) and `RustedFist.damage()` both bank every hit into the same
-		//`Viscosity.DeferedDamage` pool the glyph uses instead of losing HP, paying it out on their
-		//own turns. Checked here, before the linked-add split below, so the King's LifeLink share
-		//is deferred the same way.
-		//
-		//These are `damage()` overrides and so are source-independent: `applyBlastDamage` carries the
-		//same guards (Viscosity, DKBarrier, DM-300's barrier, the inactive-pylon refusal, plus the
-		//fist overrides - Rotting conversion, Soiled grass cut, Bright/Dark half-HP) for bombs and
-		//armor abilities, which never come through `attack()`. If one of them changes here, it
-		//changes there too - the two copies exist because this tail also carries attack-only work
-		//(LifeLink, the execute mechanics, Grim) that the shared seam must not run.
-		if (this.deferMonsterDamage(defender, damage)) return { damage, finished: true };
-		//LifeLink (`Char.damage()`, ahead of PowerBuff/Doom in Java's order): see `applyLifeLinkSplit`. A share lethal to the King ends the swing here
-		//(the boss-death transition owns the rest).
-		const link = this.applyLifeLinkSplit(defender, damage);
-		if (link.kingDown) return { damage, finished: true };
-		damage = link.damage;
+		//ORDER (R001, 2026-10-05): this tail now runs `Char.damage()`'s own sequence in the SAME order as `applyCharacterDamage` (panelsSingleUse.ts), so the two
+		//routes can no longer drift: [defenseProc cut] -> LifeLink split -> PowerBuff -> Doom -> source element -> `damage()` curves -> sapper quarter ->
+		//Viscosity/DKP3/Rusted deferral -> Rotting/Soiled fist overrides -> PhantomPiranha half. The shield pools (Block, DivineShield, DKBarrier, DM-300 barrier,
+		//PowerOfMany Barrier, BruteRage) are `commitCharacterHp`'s `absorbCreatureShields`, shared by both routes. Before this, `attack()` ran curves and absorbs
+		//ahead of the link/Doom chain (and the deferral ahead of the link), so a Doomed Slime or a linked Pylon rounded differently from the same hit by a bomb.
+		//`Char.defenseProc()`'s ShieldOfLight half on the ally side (tag `v3.3.8`): the Priest's cast tracks the powered ally too for one turn less (3f), and a
+		//hit on it from the tracked enemy loses the same `NormalIntRange(min, 2*min)` (`min = 1 + points`), clamped at zero. It is a pre-armor `defenseProc`,
+		//so it leads the `damage()` sequence below, mirroring the hero-side cut in `applyHeroDefense`. Attack path only: other sources have no attacker to track.
+		if (!defender.isHero) {
+			damage = runDefenseCuts({ damage, skeletonWard: false, shieldOfLight: defender.buffs['shieldOfLight'] !== undefined && defender.shieldOfLightTarget === attacker.id, shieldOfLightRank: this.talentRank('shield_of_light') }, simulationRandom);
+		}
+		//LifeLink (`Char.damage()`): see `applyLifeLinkSplit`. A share lethal to the King ends the swing here (the boss-death transition owns the rest).
+		//The hero's own link split runs in `applyHeroDefense`, ahead of `absorbHeroDamage` (Java's `Char.damage()` splits before its shield chain), so it is skipped here.
+		if (!defender.isHero) {
+			const link = this.applyLifeLinkSplit(defender, damage);
+			if (link.kingDown) return { damage, finished: true };
+			damage = link.damage;
+		}
 		// `Char.damage()` (tag `v3.3.8`): PowerOfMany reduces damage taken by 25%, or
 		// by `30% + 5% per LIFE_LINK rank` while the powered ally has that talent.
 		// This scene seam represents the attack() path; every other source shares the
 		// same reduction through `applyCharacterDamage` (R105).
 		if (defender.buffs['powerOfMany'] !== undefined) {
-			damage = Math.round(damage * powerOfManyDamageFactor(this.talentRank('life_link')));
+			//The `30% + 5% per LIFE_LINK rank` factor needs the `LifeLinkSpellBuff` on the defender; a plain PowerBuff is 25%.
+			damage = Math.round(damage * powerOfManyDamageFactor(defender.buffs['lifeLinkSpellBuff'] !== undefined ? this.talentRank('life_link') : 0));
 		}
 		//LifeLink distributes the incoming hit before each linked Char.damage() applies Doom;
 		//scale the defender's own share here, after the split and before every shield pool.
 		if (!Char.isHero(defender)) {
-			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`)
-			//halves FireElemental melee hits on FIERY targets before Char.damage() rounds.
+			damage = doomDamage(damage, defender);
+			//`Char.Property.FIERY.resist(FireElemental.class)` (`Char.java`, tag `v3.3.8`) halves FireElemental melee hits on FIERY targets, right after Doom like the dispatch.
 			damage = fieryElementalSourceDamage(damage, attacker.kind, attacker.elementalType,
 				defender.kind, defender.elementalType, defender.yogFistType);
-			damage = doomDamage(damage, defender);
-			//`Char.defenseProc()`'s ShieldOfLight half on the ally side (tag
-			//`v3.3.8`): the Priest's cast tracks the powered ally too for one
-			//turn less (3f), and a hit on it from the tracked enemy loses the
-			//same `NormalIntRange(min, 2*min)` (`min = 1 + points`), clamped at
-			//zero. Mirrors the hero-side cut above: attack path only, ahead of
-			//the pools, where Java's pre-armor `defenseProc` sits.
-			damage = runDefenseCuts({ damage, skeletonWard: false, shieldOfLight: defender.buffs['shieldOfLight'] !== undefined && defender.shieldOfLightTarget === attacker.id, shieldOfLightRank: this.talentRank('shield_of_light') }, simulationRandom);
 		}
-		//DKBarrier: the P2 shield pool absorbs before HP (no per-turn regen here - the
-		//`incShield` half of `DKBarrior.act()` has no modeled trigger to hang it on).
-		//The King's DKBarrier, a statue's `BlockBuff` and DM-300's PylonEnergy barrier absorb before HP, in that order (`soakPools`, `simulation/attackSoaks.ts`).
-		const pools = runSoakPools({ kind: defender.kind, kingShield: defender.kingShield ?? 0, blockShield: defender.blockShield ?? 0, dmBarrier: defender.dmBarrier ?? 0, damage });
-		if ((defender.kingShield ?? 0) > 0) defender.kingShield = pools.kingShield;
-		if ((defender.blockShield ?? 0) > 0) defender.blockShield = pools.blockShield;
-		if (defender.kind === 'dm300' && (defender.dmBarrier ?? 0) > 0) defender.dmBarrier = pools.dmBarrier;
-		damage = pools.damage;
-		//`RottingFist.damage()` converts the blow to Bleeding instead of HP damage, and
-		//`SoiledFist.damage()` blunts it by the grass cut (see both helpers). Burning itself
-		//does no damage to a soiled fist - see the DoT tick, which skips it.
+		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging, `DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) applies here, at the
+		//dispatch's point: after Doom and the element, before the deferral and the shields. The attacker's own multipliers and procs all ran upstream.
+		damage = applyDefenderDamageCurves(defender.kind, damage, { beamCharged: defender.beamCharged === true });
+		damage = this.gnollMineDamageTaken(defender, damage);
+		//`DwarfKing.damage()` (phase 3) and `RustedFist.damage()` both bank every hit into the same `Viscosity.DeferedDamage` pool the glyph uses instead of
+		//losing HP, paying it out on their own turns - source-independent `damage()` overrides, so `applyCharacterDamage` runs the same call at the same point.
+		if (this.deferMonsterDamage(defender, damage)) return { damage, finished: true };
+		//`RottingFist.damage()` converts the blow to Bleeding instead of HP damage, and `SoiledFist.damage()` blunts it by the grass cut (see both helpers).
+		//Burning itself does no damage to a soiled fist - see the DoT tick, which skips it.
 		damage = this.rottingBleedConvert(defender, damage, attacker === this.hero && this.abilityHarvestNext > 0);
 		damage = this.soiledGrassCut(defender, damage);
+		//`PhantomPiranha.damage()` halves a non-adjacent hit, then teleports the surviving fish (`commitCharacterHp` carries the teleport).
+		if (this.isPhantomRemoteHit(attacker, defender)) damage = Math.round(damage / 2);
 		return { damage, finished: false };
 	},
 
@@ -912,7 +934,8 @@ export const attackSeamMethods = {
 		//this port spawns as an ally). The tracker detaches unconditionally once the gate
 		//holds, whether or not the threshold fired - Java's `combinedLethality.detach()`.
 		//An execute sets `enemy.HP = 0` and detaches a BruteRage that EXISTS (`Char.attack()`, tag `v3.3.8`): see the execute block below.
-		const predictedHp = defender.hp - damage;
+		//The HP the hit leaves is read after every shield pool (Block, DivineShield, DKBarrier, DM-300's barrier, PowerOfMany, BruteRage), as Java's post-`damage()` `isAlive()`/`HP` reads are.
+		const predictedHp = defender.hp - shieldedDamagePreview(defender, damage, this.ascendedTurns > 0);
 		const clStoredWeapon = this.clAbilityWeaponInstanceId ?? this.clAbilityWeaponClass;
 		const clSwingWeapon = this.weaponInstanceId ?? this.weaponId;
 		//`attackingWeapon() instanceof MeleeWeapon`: a hero melee swing with a wielded

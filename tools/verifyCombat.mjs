@@ -422,7 +422,7 @@ export function verifyCombat(require, check) {
 			'no second ally copy may live on the T61 seam tail (it would double-apply once wired)');
 		//`Char.damage()` cuts a powered defender AFTER Aura and BEFORE Doom, on every
 		//source - the shared dispatch carries it, not just the two attack tails.
-		assert.match(blastSource, /auraProtectedDamage\(c, damage\)[\s\S]*?c\.buffs\['powerOfMany'\] !== undefined[\s\S]*?powerOfManyDamageFactor\(this\.talentRank\('life_link'\)\)[\s\S]*?doomDamage\(damage, c\)/,
+		assert.match(blastSource, /auraProtectedDamage\(c, damage\)[\s\S]*?c\.buffs\['powerOfMany'\] !== undefined[\s\S]*?powerOfManyDamageFactor\(c\.buffs\['lifeLinkSpellBuff'\] !== undefined \? this\.talentRank\('life_link'\) : 0\)[\s\S]*?doomDamage\(damage, c\)/,
 			'shared dispatch reduces powered defenders between Aura and Doom');
 	});
 	check('the shared Char.damage dispatch applies champion damageTakenFactor to every source (T63)', () => {

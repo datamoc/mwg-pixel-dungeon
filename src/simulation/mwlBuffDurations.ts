@@ -89,6 +89,8 @@ export const BUFF_DURATION_DATA = {
   "burningActed": 9999,
   "oozeActed": 9999,
   "beamingRayBoost": 10,
+  "lifeLink": 10,
+  "lifeLinkSpellBuff": 10,
   "momentum": 9999
 } as const;
 export const NEGATIVE_BUFF_DATA = [

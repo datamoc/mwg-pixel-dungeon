@@ -1,41 +1,6 @@
-import { absorbShield } from './buffs';
 import { absorbEarthrootArmor } from './plantPools';
 
-/** The boss-local damage pools a landed hit meets after the LifeLink split (tag `v3.3.8`): the Dwarf King's DKBarrier, a statue's `BlockBuff`, and DM-300's PylonEnergy barrier. */
-export interface SoakInputs {
-	kind: string | undefined;
-	kingShield: number;
-	blockShield: number;
-	dmBarrier: number;
-	damage: number;
-}
-
-export interface SoakResult { damage: number; kingShield: number; blockShield: number; dmBarrier: number }
-
-/**
- * Each pool absorbs before HP, in this order and only for its owner: the King's phase-2 shield (`DwarfKing.damage()`), any creature's `Blocking` shield
- * (`BlockBuff`, a short-lived pool), then DM-300's barrier while it is charged (`DM300.move()`/`PylonEnergy`). Pools only ever drain here; their regen and expiry
- * live with their owners' turns.
- */
-export function soakPools(i: SoakInputs): SoakResult {
-	let { damage, kingShield, blockShield, dmBarrier } = i;
-	if (i.kind === 'king' && kingShield > 0) {
-		const a = absorbShield(kingShield, damage);
-		kingShield = a.shield;
-		damage = a.damage;
-	}
-	if (blockShield > 0) {
-		const a = absorbShield(blockShield, damage);
-		blockShield = a.shield;
-		damage = a.damage;
-	}
-	if (i.kind === 'dm300' && dmBarrier > 0) {
-		const blocked = Math.min(dmBarrier, damage);
-		dmBarrier -= blocked;
-		damage -= blocked;
-	}
-	return { damage, kingShield, blockShield, dmBarrier };
-}
+// The DKBarrier / statue BlockBuff / DM-300 barrier pools used to be `soakPools` here, attack-only; they are now `ShieldBuff` pools in `allyShields.ts`'s `absorbCreatureShields`, shared with every damage source (R001).
 
 export interface BruteRevivalInputs { kind: string | undefined; maxHp: number; hp: number; hasRaged: boolean }
 /** `shield` is the `BruteRage`/`ArmoredRage` pool the enrage grants (`ShieldBuff.setShield`); `armoredRageTicks` seeds the ArmoredRage every-third-turn clock. */

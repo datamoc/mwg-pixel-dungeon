@@ -9,7 +9,7 @@ import { TILE } from '../../../dungeonConstants';
 import { Char } from '../../../simulation/charState';
 import { CIRCLE8_OFFSETS } from '../../../simulation/wandering';
 import { findHolyTome } from '../../../items/holyTome';
-import { AURA_COST, DIVINE_INTERVENTION_COST, HALLOWED_GROUND_COST, HALLOWED_GROUND_HEAL, HALLOWED_GROUND_ROOTS_TURNS, HOLY_LANCE_COST, JUDGEMENT_COST, LAY_ON_HANDS_COST, LAY_ON_HANDS_SHIELD_CASTS, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, MNEMONIC_POSITIVE_BUFFS, PRAYER_COST, RADIANCE_COST, RADIANCE_LIGHT_DARKNESS_TURNS, RADIANCE_LIGHT_TURNS, RADIANCE_PARALYSIS_TURNS, SMITE_COST, WALL_OF_LIGHT_COST, WALL_OF_LIGHT_PARALYSIS_TURNS, WALL_OF_LIGHT_TURNS, beamingRayRange, flashCost, flashRange, hallowedGroundRadius, holyLanceDamage, judgementDamageBase, layOnHandsHeal, prayerExtension, radianceBonusDamage, smiteBonusDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, wallOfLightWidth, divineInterventionShield, divineInterventionExtension } from '../../../simulation/clericSpells';
+import { AURA_COST, DIVINE_INTERVENTION_COST, HALLOWED_GROUND_COST, HALLOWED_GROUND_HEAL, HALLOWED_GROUND_ROOTS_TURNS, HOLY_LANCE_COST, JUDGEMENT_COST, LAY_ON_HANDS_COST, LAY_ON_HANDS_SHIELD_CASTS, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, LIFE_LINK_COST, lifeLinkDuration, MNEMONIC_POSITIVE_BUFFS, PRAYER_COST, RADIANCE_COST, RADIANCE_LIGHT_DARKNESS_TURNS, RADIANCE_LIGHT_TURNS, RADIANCE_PARALYSIS_TURNS, SMITE_COST, WALL_OF_LIGHT_COST, WALL_OF_LIGHT_PARALYSIS_TURNS, WALL_OF_LIGHT_TURNS, beamingRayRange, flashCost, flashRange, hallowedGroundRadius, holyLanceDamage, judgementDamageBase, layOnHandsHeal, prayerExtension, radianceBonusDamage, smiteBonusDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, wallOfLightWidth, divineInterventionShield, divineInterventionExtension } from '../../../simulation/clericSpells';
 import { addQuestScore } from '../../../rankings';
 
 /**
@@ -133,6 +133,39 @@ export const clericSpellFlowsMethods = {
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, cost, 'flash');
 		this.ascendedFlashCasts++;
+	},
+
+	/**
+	 * `LifeLinkSpell.onCast()` (`actors/hero/spells/LifeLinkSpell.java`, tag `v3.3.8`), powered-ally arm: the hero and the powered ally each `prolong` a `LifeLink`
+	 * for `round(6.67 + 3.33*points)` turns (their partner is implicit, see `spellLifeLinkPartner`), the ally also gets the `LifeLinkSpellBuff`; then the turn and the
+	 * 2-charge spend with the shared Satiated barrier / Ascended shield tail. Presentation follows BeamingRay's precedent: the `Beam.HealthRay` is the shared
+	 * zap overlay (a green-tinted one) plus the `zap` cue standing in for `Assets.Sounds.RAY`. Java's stasis arm is unported with the Stasis spell.
+	 */
+	resolveLifeLink(this: DungeonScene, instanceId?: string): void {
+		const tome = findHolyTome(this.bag, instanceId);
+		const rank = this.talentRank('life_link');
+		const ally = this.poweredAlly();
+		if (!tome || rank <= 0 || !ally
+			|| tomeCastGate(tome.cursed === true, this.hero.magicImmune === true, tome.charge ?? tomeChargeCap(tome.level ?? 0), LIFE_LINK_COST) !== 'ok') {
+			this.say(t('port.log.tomenospell'), 'negative');
+			return;
+		}
+		const duration = lifeLinkDuration(rank);
+		const sprite = this.sprite(ally);
+		this.zapBeams.push({
+			x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
+			x2: sprite.x + sprite.width / 2, y2: sprite.y + sprite.height / 2,
+			timeLeft: 1, duration: 1, color: 0x44ff66,
+		});
+		runState.audio.cue('zap');
+		//`Buff.prolong` keeps the longer of the running clock and the new duration.
+		for (const target of [this.hero, ally]) addBuff(target, 'lifeLink', Math.max(duration, target.buffs['lifeLink'] ?? 0));
+		addBuff(ally, 'lifeLinkSpellBuff', Math.max(duration, ally.buffs['lifeLinkSpellBuff'] ?? 0));
+		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
+		this.actionSpentTurn = true;
+		this.spendHeroTurn(1);
+		this.consumeSatiatedSpells();
+		this.spendTomeForCast(tome, LIFE_LINK_COST, 'lifeLink');
 	},
 
 	/**
