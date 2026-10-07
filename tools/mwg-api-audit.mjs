@@ -493,7 +493,7 @@ export const classification = [
 	{
 		modules: ['tools/*', 'api-surface.json'],
 		reason:
-			'MWG\'s shipped build and release tooling (`mwg-emit`, `mwg-smoke`, `mwg-bundle-size`, `mwg-sbom`, the browser driver, ...) and the P28 `api-surface.json` manifest itself. This port has its own vite build, its own page emit (`tools/emit.mjs`) and its own gates; nothing imports a shipped tool. The one it does use is the adoption auditor (`mwg/tools/audit-adoptions`, P30) - imported by `tools/audit-mwg-api.mjs`, which the audit excludes from adoption scanning as one of its own decision files. P28: these subpaths ship as bare strings in the export map, so the old object-with-types enumeration never saw them at all - the complaint the manifest was written for.',
+			'MWG\'s shipped build and release tooling (`mwg-emit`, `mwg-smoke`, `mwg-bundle-size`, `mwg-sbom`, ...) and the P28 `api-surface.json` manifest itself. This port has its own vite build, its own page emit (`tools/emit.mjs`) and its own gates. The shipped tools it does use are the adoption auditor (`mwg/tools/audit-adoptions`, P30 - imported by `tools/audit-mwg-api.mjs`, which the audit excludes from adoption scanning as one of its own decision files) and the browser driver (`mwg/tools/browser-driver`, P32 - `tools/browserTest.mjs` is a thin consumer over it, keeping only the game choreography: the start sequence, label-driven button lookup and the eval bridge). P28: these subpaths ship as bare strings in the export map, so the old object-with-types enumeration never saw them at all - the complaint the manifest was written for.',
 	},
 ];
 
