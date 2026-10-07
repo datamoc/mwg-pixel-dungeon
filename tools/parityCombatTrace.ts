@@ -26,7 +26,7 @@
  * traces start from the identical generator state. `compare` diffs them.
  *
  * Modes (`npm run parity:combat` runs `check`):
- * - `emit --seed <n> --script <1|2|3|4> --out <file>`: run one script, write the JSONL trace.
+ * - `emit --seed <n> --script <1|2|3|4|5> --out <file>`: run one script, write the JSONL trace.
  * - `check`: determinism gates for both scripts (same seed twice is byte-identical) plus
  *   the comparator's positive control (a trace compares clean against itself) and negative
  *   control (one mutated round is reported at exactly that round). No Java checkout needed.
@@ -60,6 +60,12 @@ const SCRIPT_VERSION_4 = 4;
  * `CombatHarness` (real `Buff.append` on both chars, durations frozen, reset each round).
  * Buff rounds are the least-verified combat path, hence their own version. */
 const SCRIPT_VERSION_3 = 3;
+/** Script 5 (ROADMAP R121): script 4's bout against the Dwarf King - the generic `Char.attack()`
+ * hit/defense/damage exchange of a `Property.BOSS` mob (acc 26, eva 22, damage `NormalIntRange(15, 25)`,
+ * `drRoll` `NormalIntRange(0, 10)`, HP 300 at tag `v3.3.8`), in both directions. Mirrored by the Java
+ * `CombatHarness` (real `DwarfKing`, phase 1, full HP every round). Excludes the King's phase logic, which the
+ * `king` stage traces, and every presentation branch (sprite/audio/bar). */
+const SCRIPT_VERSION_5 = 5;
 
 const hero: Combatant = {
 	id: 'hero-1', x: 1, y: 1, hp: 20, maxHp: 20,
@@ -73,8 +79,8 @@ const rat: Combatant = {
 };
 
 interface ScriptRound {
-	attacker: 'hero' | 'rat' | 'crab';
-	defender: 'hero' | 'rat' | 'crab';
+	attacker: 'hero' | 'rat' | 'crab' | 'king';
+	defender: 'hero' | 'rat' | 'crab' | 'king';
 	magic?: boolean;
 	surprise?: boolean;
 	attackerPatch?: Partial<Combatant>;
@@ -120,6 +126,14 @@ const crabNatural: Combatant = {
 	id: 'crab-1', x: 2, y: 1, hp: 15, maxHp: 15,
 	accuracy: 12, evasion: 5, damage: [1, 7], armor: [0, 4],
 	buffs: {}, isHero: false,
+};
+
+/** Script 5's hero: the Java harness raises HT to 100 so a 15-25 King hit cannot kill (see `CombatHarness`). */
+const heroForKing: Combatant = { ...heroNatural, hp: 100, maxHp: 100 };
+const kingNatural: Combatant = {
+	id: 'king-1', x: 2, y: 1, hp: 300, maxHp: 300,
+	accuracy: 26, evasion: 22, damage: [15, 25], armor: [0, 10],
+	buffs: {}, isHero: false, boss: true,
 };
 
 /** The Java `CombatHarness` round list, in order: plain exchanges, one magic (accMulti 2),
@@ -169,6 +183,9 @@ const SCRIPT_V4: ScriptRound[] = [
 	{ attacker: 'crab' },
 ];
 
+/** King bout: script 4's round list against the Dwarf King. */
+const SCRIPT_V5: ScriptRound[] = SCRIPT_V4.map((step) => (step.attacker === 'crab' ? { ...step, attacker: 'king' as const } : step));
+
 /** `Random.java` formulas over one seeded `SpdJavaRandom`, so the draw stream - not just the
  * outcome distribution - matches what the Java build would burn for the same script. The
  * seed goes through the same MX3 scramble `pushGenerator(seed)` applies, so a TS trace and
@@ -217,13 +234,14 @@ interface TraceRound {
 function runScript(seed: bigint, scriptVersion: number): { header: object; rounds: TraceRound[] } {
 	const { random, nextRound } = seededRandom(seed);
 	const header = { tool: 'parityCombatTrace', scriptVersion, seed: seed.toString() };
-	const script = scriptVersion === SCRIPT_VERSION_4 ? SCRIPT_V4
+	const script = scriptVersion === SCRIPT_VERSION_5 ? SCRIPT_V5
+		: scriptVersion === SCRIPT_VERSION_4 ? SCRIPT_V4
 		: scriptVersion === SCRIPT_VERSION_3 ? SCRIPT_V3
 		: scriptVersion === SCRIPT_VERSION_2 ? SCRIPT_V2 : SCRIPT;
-	const foe = scriptVersion === SCRIPT_VERSION_4 ? 'crab' : 'rat';
-	const fighter = (side: 'hero' | 'rat' | 'crab'): Combatant => scriptVersion === SCRIPT_VERSION_1
+	const foe = scriptVersion === SCRIPT_VERSION_5 ? 'king' : scriptVersion === SCRIPT_VERSION_4 ? 'crab' : 'rat';
+	const fighter = (side: 'hero' | 'rat' | 'crab' | 'king'): Combatant => scriptVersion === SCRIPT_VERSION_1
 		? (side === 'rat' ? rat : hero)
-		: (side === 'crab' ? crabNatural : side === 'rat' ? ratNatural : heroNatural);
+		: scriptVersion === SCRIPT_VERSION_5 && side === 'hero' ? heroForKing : (side === 'king' ? kingNatural : side === 'crab' ? crabNatural : side === 'rat' ? ratNatural : heroNatural);
 	const rounds: TraceRound[] = script.map((step, i) => {
 		// Script 2's hero is always unarmed (Java `CombatHarness` uses a bare Warrior), so its
 		// damage rolls burn the clover-check float; every other shape burns nothing extra.
@@ -326,7 +344,7 @@ const mode = process.argv[2];
 function scriptArg(): number {
 	const raw = arg('--script') ?? '1';
 	const version = parseInt(raw, 10);
-	if (version !== SCRIPT_VERSION_1 && version !== SCRIPT_VERSION_2 && version !== SCRIPT_VERSION_3 && version !== SCRIPT_VERSION_4) fail(`unknown script version: ${raw}`);
+	if (version !== SCRIPT_VERSION_1 && version !== SCRIPT_VERSION_2 && version !== SCRIPT_VERSION_3 && version !== SCRIPT_VERSION_4 && version !== SCRIPT_VERSION_5) fail(`unknown script version: ${raw}`);
 	return version;
 }
 
@@ -341,7 +359,7 @@ if (mode === 'emit') {
 	console.log(`emitted ${rounds} rounds (script ${version}) to ${out}`);
 } else if (mode === 'check') {
 	const seed = BigInt(arg('--seed') ?? '123456789');
-	for (const version of [SCRIPT_VERSION_1, SCRIPT_VERSION_2, SCRIPT_VERSION_3, SCRIPT_VERSION_4]) {
+	for (const version of [SCRIPT_VERSION_1, SCRIPT_VERSION_2, SCRIPT_VERSION_3, SCRIPT_VERSION_4, SCRIPT_VERSION_5]) {
 		const first = toJsonl(runScript(seed, version));
 		const second = toJsonl(runScript(seed, version));
 		if (first !== second) fail(`determinism gate FAILED (script ${version}): same seed produced different traces`);

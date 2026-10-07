@@ -26,7 +26,7 @@
  *            --combat-ref v3.3.8    Java ref for the combat oracle
  *            --levelgen-ref 0fdcf2b2b   Java ref for the levelgen oracle (B2 decision 2026-09-26: the checkout's own tables; S6 2026-09-30: v3.3.8 deck draw-sequence backported at build time by tools/parity/patchOracleDecks.mjs)
  *            --quest-ref v3.3.8     Java ref for the Wandmaker quest oracle (target-version source)
- *            --scripts 2,3,4  --seeds 123456789,1,42   combat matrix
+ *            --scripts 2,3,4,5  --seeds 123456789,1,42   combat matrix
  *            --levelgen-tree <dir>  use an already-prepared Java tree instead of exporting one (skips export + hook install)
  *
  * What it does, per stage: `git archive <ref>` of the SPD checkout into the work dir (nothing in the checkout is modified),
@@ -51,7 +51,7 @@ const work = resolve(arg('--work', join(tmpdir(), 'mwg-parity')));
 const combatRef = arg('--combat-ref', 'v3.3.8');
 const levelgenRef = arg('--levelgen-ref', '0fdcf2b2b');
 const questRef = arg('--quest-ref', 'v3.3.8');
-const scripts = arg('--scripts', '2,3,4').split(',');
+const scripts = arg('--scripts', '2,3,4,5').split(',');
 const seeds = arg('--seeds', '123456789,1,42').split(',');
 const prebuiltLevelgenTree = arg('--levelgen-tree', null);
 const isWin = process.platform === 'win32';
