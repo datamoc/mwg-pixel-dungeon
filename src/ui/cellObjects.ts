@@ -3,7 +3,10 @@ import { bestiary } from '../bestiary';
 import { Char } from '../simulation/charState';
 import type { DungeonScene } from '../scenes/dungeonScene';
 import type { TrapKind } from '../dungeonConstants';
-import { CLASS_KEYS, MOB_KEYS, TRAP_KEYS, capitalize, has, t } from '../i18n';
+import { CLASS_KEYS, MOB_KEYS, TRAP_KEYS, capitalize, has, language, t, titleCase } from '../i18n';
+import { GUIDE_SURPRISE_ATKS, docPageTitleKey, isPageRead } from '../journal/document';
+import { flashForDocument } from '../journal/pageItems';
+import { SPD_STATUS_COLOR } from './spdTheme';
 import { itemDescription, itemStatsLine } from '../items/displayName';
 import { heapContainer, heapTitle, heapTitleColor } from '../items/heapInfo';
 import { showObjectInfoWindow } from './objectInfoWindow';
@@ -49,6 +52,22 @@ export function trapNameKey(trap: TrapKind): string {
 	return `levels.traps.${trap.toLowerCase()}${trap.endsWith('Trap') ? '' : 'trap'}.name`;
 }
 
+/**
+ * `Mob.info()` (tag `v3.3.8`): `description()` plus, for each ChampionEnemy buff, a paragraph of its
+ * title-cased name and desc. Growing's desc interpolates `(int)(100*(multiplier-1))` and
+ * `(int)(100*(1-1/multiplier))` from its live multiplier (the port's `championPower`, start 1.19).
+ * Java wraps the name in `_x_` highlight markup, which this port's plain label does not render,
+ * so the name line is emitted without underscores.
+ */
+function championInfo(mob: Creature): string {
+	const champion = mob.champion;
+	if (!champion) return '';
+	const base = 'actors.buffs.championenemy$' + champion;
+	const m = mob.championPower ?? 1.19;
+	const desc = t(base + '.desc', { '0': Math.trunc(100 * (m - 1)), '1': Math.trunc(100 * (1 - 1 / m)) });
+	return '\n\n' + titleCase(t(base + '.name')) + '\n' + desc;
+}
+
 function objectName(scene: DungeonScene, object: CellObject): string {
 	switch (object.kind) {
 		case 'hero': return t(CLASS_KEYS[scene.heroClass]!).toUpperCase();
@@ -87,7 +106,20 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			const desc = name?.replace(/\.name$/, '.desc');
 			// Java WndInfoMob also shows subtype-specific buff descriptions, its sprite
 			// and health bar/buff icons. Those are not represented by this text window.
-			showInfoWindow(scene.gameWindows, title, desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know'));
+			showInfoWindow(scene.gameWindows, title,
+				(desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(object.mob));
+			//`GameScene.examineObject`'s snake branch (`GameScene.java`, tag `v3.3.8`):
+			//examining a snake flashes the surprise-attacks guide page while it is unread.
+			if (object.mob.kind === 'snake' && !isPageRead('adventurersGuide', GUIDE_SURPRISE_ATKS)) {
+				flashForDocument('adventurersGuide', GUIDE_SURPRISE_ATKS, {
+					say: (key, level, args) => scene.say(t(key, args), level),
+					sayText: (text, level) => scene.say(text, level),
+					showStatus: (key) => { if (language().code === 'en') scene.showStatus(scene.hero, t(key), SPD_STATUS_COLOR.neutral); },
+					interfaceSize: scene.interfaceSize,
+					journalKeyName: t('windows.wndkeybindings.journal'),
+					pageTitle: (doc, page) => t(docPageTitleKey(doc, page)),
+				});
+			}
 			return;
 		}
 		case 'heap': {
