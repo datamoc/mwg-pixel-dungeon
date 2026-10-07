@@ -40,8 +40,8 @@ import { Cat, randomUsingDefaults } from '../../items/generator';
 import { MWL_WAND_WARD_RULES } from '../../mwlContent';
 import { FLOOR, SOLID, TILE, WALL, WATER } from '../../dungeonConstants';
 import { STARVING } from '../../simulation/hunger';
-import { addBuff, isTerrified, bruteRageDrain, doomDamage, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type Creature, type Step } from '../../combat';
-import { decayShieldPool } from '../../simulation/allyShields';
+import { NEGATIVE_BUFFS, addBuff, bruteRageDrain, isTerrified, reigniteBuff, rollHit, setAscensionActive, setBleeding, tickBuffs, type BuffId, type Creature, type Step } from '../../combat';
+import { decayShieldPool, tickBruteRage } from '../../simulation/allyShields';
 import { Char, NEIGHBOURS8 } from '../../simulation/charState';
 import { spawnBleedSplash } from './bloodBurst';
 import { observeWornGear } from './passiveId';
@@ -1363,31 +1363,27 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			}
 			if (this.level.get(monster.x, monster.y) === WATER && !monster.flying) delete monster.buffs['ooze'];
 		}
-		//Brute.BruteRage.act(): while active it drains `round(4*statModifier)`/turn
-		//(`Brute.java:142`, tag `v3.3.8`; `bruteRageDrain` - 4 flat, 9 on an ascended
-		//run), on top of whatever combat damage also lands on it (both drain the same
-		//pool). Once it actually reaches 0 this time, the Brute stays dead - `hasRaged`
-		//was already set true at the revival, so there is no second one. Java drains
-		//the shield via `absorbDamage`, outside `Char.damage()`, so Doom never
-		//scales the decay (the HP-held pool itself stays the accepted stand-in).
-		if (monster.kind === 'brute' && monster.raged) {
-			monster.hp -= bruteRageDrain(monster);
-			if (monster.hp <= 0) {
-				this.kill(monster);
-				return;
+		//Brute.BruteRage.act() (tag `v3.3.8`): the buff drains its own `ShieldBuff` pool (`rageShield`) by a flat
+		//`round(4 * AscensionChallenge.statModifier)` every turn - 4, the modifier being 1 with no ascension-challenge
+		//UI - through `absorbDamage`, so on top of whatever combat damage also lands on it (both drain the same pool), and
+		//with no Doom amp (it is not `Char.damage()`). A Brute healed back above 0 HP loses the buff instead. When the pool is
+		//spent the Brute dies for good: `hasRaged` was already set at the enrage, so there is no second one.
+		//ArmoredBrute.ArmoredRage.act(): the same pool, but `round(statModifier)` = 1 only every 3rd turn (`spend(3*TICK)`)
+		//instead of 4 every turn - "similar rate...much slower" per Java's own comment.
+		if ((monster.kind === 'brute' || monster.kind === 'armoredBrute') && monster.raged && monster.rageShield !== undefined) {
+			//`round(4 * AscensionChallenge.statModifier)`/`round(statModifier)` through the shared drain helper
+			//(4/1 flat, 9/2 on an ascended run - this port models the challenge, unlike the chain's flat take).
+			let amount = bruteRageDrain(monster);
+			if (monster.kind === 'armoredBrute') {
+				monster.armoredRageTicks = (monster.armoredRageTicks ?? 0) + 1;
+				amount = monster.armoredRageTicks >= 3 ? bruteRageDrain(monster) : 0;
+				if (amount > 0) monster.armoredRageTicks = 0;
 			}
-		}
-		//ArmoredBrute.ArmoredRage.act(): `round(statModifier)` (`ArmoredBrute.java:82`)
-		//every 3rd turn (`spend(3*TICK)`) instead - "similar rate...much slower" per
-		//Java's own comment. 1 flat, 2 ascended.
-		if (monster.kind === 'armoredBrute' && monster.raged) {
-			monster.armoredRageTicks = (monster.armoredRageTicks ?? 0) + 1;
-			if (monster.armoredRageTicks >= 3) {
-				monster.armoredRageTicks = 0;
-				//Same Doom-free decay as the base Brute above
-				//(`ArmoredBrute.java:82`, tag `v3.3.8`).
-				monster.hp -= bruteRageDrain(monster);
-				if (monster.hp <= 0) {
+			if (amount > 0) {
+				const tick = tickBruteRage(monster, amount);
+				//`damageRoll()` reads `buff(BruteRage.class) != null`, so a detached buff also ends the 15-40 damage.
+				if (tick.detached) monster.raged = false;
+				if (tick.died) {
 					this.kill(monster);
 					return;
 				}

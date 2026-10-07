@@ -67,6 +67,7 @@ import { BOSSES, MONSTERS, heroSheet, type AnyMonsterId } from '../../monsters';
 import { HERO_SCHEDULER_ID, MOB_SCHEDULER_ID_PREFIX, NON_STATBLOCK_RING_STATS, SPD_LEVEL_CURVE, SUBCLASS_OPTIONS, wardTexture } from './shared';
 import { applyTrinketStats, markHeapHidden, trinketLevelOf, withLevelGenTrinkets } from './trinkets';
 import { ratSkullMultiplier } from '../../simulation/trinkets';
+import { BRUTE_RAGE_ALIVE_HP } from '../../simulation/allyShields';
 import { armorDrPenalty, heroArmorEncumbrance, heroWeaponStrReq } from './strengthGear';
 import { evasionDivisor } from '../../items/strReq';
 
@@ -1060,7 +1061,7 @@ export const coreSpawnTilesMethods = {
 				timeBubbleTurns: creature.timeBubbleTurns,
 				mimicRevealed: creature.mimicRevealed,
 				hasteTurns: creature.hasteTurns, hasteBaseSpeed: creature.hasteBaseSpeed,
-				hasRaged: creature.hasRaged, raged: creature.raged, chainUsed: creature.chainUsed,
+				hasRaged: creature.hasRaged, raged: creature.raged, rageShield: creature.rageShield, chainUsed: creature.chainUsed,
 				ventCooldown: creature.ventCooldown, webCooldown: creature.webCooldown, golemTeleCooldown: creature.golemTeleCooldown,
 				golemSelfTeleCooldown: creature.golemSelfTeleCooldown,
 				beamCharged: creature.beamCharged, beamCooldown: creature.beamCooldown, armoredRageTicks: creature.armoredRageTicks, blinkCooldown: creature.blinkCooldown,
@@ -1259,6 +1260,8 @@ export const coreSpawnTilesMethods = {
 				mimicRevealed: saved.mimicRevealed ?? (saved.kind === 'mimic' ? true : Boolean(saved.stolen)),
 				hasteTurns: saved.hasteTurns, hasteBaseSpeed: saved.hasteBaseSpeed,
 				hasRaged: saved.hasRaged, raged: saved.raged, chainUsed: saved.chainUsed,
+				//A save from before the shield model kept a raged Brute's shield in `hp`: lift it into the pool and pin `hp` (see `Creature.rageShield`).
+				rageShield: saved.rageShield ?? (saved.raged && (saved.kind === 'brute' || saved.kind === 'armoredBrute') && saved.hp > 0 ? saved.hp : undefined),
 				ventCooldown: saved.ventCooldown, webCooldown: saved.webCooldown, golemTeleCooldown: saved.golemTeleCooldown,
 				golemSelfTeleCooldown: saved.golemSelfTeleCooldown,
 				beamCharged: saved.beamCharged, beamCooldown: saved.beamCooldown, armoredRageTicks: saved.armoredRageTicks, blinkCooldown: saved.blinkCooldown,
@@ -1301,6 +1304,7 @@ export const coreSpawnTilesMethods = {
 				spiritHawkTime: saved.spiritHawkTime, spiritHawkDodges: saved.spiritHawkDodges,
 				speed: saved.hasteTurns ? (saved.hasteBaseSpeed ?? 1) * 2 : undefined,
 			});
+			if (creature.rageShield !== undefined && saved.rageShield === undefined) creature.hp = BRUTE_RAGE_ALIVE_HP;
 			this.sprite(creature);
 			this.syncMimicVisual(creature);
 			this.syncLightAllyVisual(creature);

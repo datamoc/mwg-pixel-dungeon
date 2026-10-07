@@ -1,8 +1,10 @@
 // Pins the Brute/ArmoredBrute rage shield drains (`Brute.BruteRage.act()` /
 // `ArmoredBrute.ArmoredRage.act()`, tag `v3.3.8`) and that the scene routes them
-// through the shared helper. Java drains the shield via `absorbDamage`, outside
-// `Char.damage()`, so the decay never scales with Doom - the HP-held pool itself
-// stays the accepted stand-in. Run through `npm run test:brute-rage`.
+// through the shared helpers. The pool is a real ShieldBuff stand-in since R001b
+// (`Creature.rageShield` in `absorbCreatureShields`, drained by `tickBruteRage`,
+// `hp` pinned at `BRUTE_RAGE_ALIVE_HP` while it holds); Java drains it via
+// `absorbDamage`, outside `Char.damage()`, so the decay never scales with Doom.
+// Run through `npm run test:brute-rage`.
 import { readFileSync } from 'node:fs';
 import { setAscensionActive, bruteRageDrain } from '../src/simulation/combat';
 import { bruteRevival } from '../src/simulation/attackSoaks';
@@ -27,22 +29,27 @@ check('an unlisted kind refuses instead of draining wrong', (() => {
 })());
 setAscensionActive(false);
 
-check('revival grants HT/2+4 (HT/2+1 armored), once, never on an execute', (() => {
-	const fresh = bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: false, heroExecuted: false });
-	const armored = bruteRevival({ kind: 'armoredBrute', maxHp: 40, hp: 0, hasRaged: false, heroExecuted: false });
-	return fresh.revive && fresh.hp === 24
-		&& armored.revive && armored.hp === 21 && armored.armoredRageTicks === 0
-		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: true, heroExecuted: false }).revive
-		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: false, heroExecuted: true }).revive
-		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 1, hasRaged: false, heroExecuted: false }).revive;
+check('revival grants an HT/2+4 shield (HT/2+1 armored), once; a hero execute no longer vetoes a fresh Brute (corrected)', (() => {
+	const fresh = bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: false });
+	const armored = bruteRevival({ kind: 'armoredBrute', maxHp: 40, hp: 0, hasRaged: false });
+	return fresh.revive && fresh.shield === 24
+		&& armored.revive && armored.shield === 21 && armored.armoredRageTicks === 0
+		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 0, hasRaged: true }).revive
+		&& !bruteRevival({ kind: 'brute', maxHp: 40, hp: 1, hasRaged: false }).revive;
 })());
 
 const seam = readFileSync(new URL('../../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8');
-check('the monster-turn decay routes through the shared helper, Doom-free',
-	(seam.match(/monster\.hp -= bruteRageDrain\(monster\);/g) ?? []).length === 2
-	&& !/bruteRageDrain\(monster\), monster\)/.test(seam));
+check('the monster-turn decay drains the real pool through tickBruteRage with the statModifier drain, Doom-free',
+	seam.includes('const tick = tickBruteRage(monster, amount);')
+		&& /amount = bruteRageDrain\(monster\);/.test(seam)
+		&& !/monster\.hp -= bruteRageDrain\(monster\);/.test(seam));
 check('the armored decay body runs every third monster turn (spend 3*TICK)',
 	/armoredRageTicks >= 3/.test(seam));
+
+const pools = readFileSync(new URL('../../src/simulation/allyShields.ts', import.meta.url), 'utf8');
+check('the rage pool absorbs through absorbCreatureShields ahead of HP and detaches on a heal above the pinned alive-HP',
+	/creature\.rageShield = absorbed\.shield;/.test(pools) && /BRUTE_RAGE_ALIVE_HP/.test(pools)
+		&& /if \(tick\.detached\) monster\.raged = false;/.test(seam));
 
 if (failed > 0) { console.error(`${failed} brute-rage check(s) failed`); process.exit(1); }
 console.log('brute-rage drains: all checks pass');

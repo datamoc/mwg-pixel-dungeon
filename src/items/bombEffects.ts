@@ -86,6 +86,8 @@ export interface CharacterDamageOptions {
 	 * `sourceElement`, at the same post-Doom position. */
 	readonly sourceClassResistHalf?: boolean;
 	readonly deferKill?: boolean;
+	/** The hit is itself a `LifeLink` share (`ch.damage(dmg, link)`): `Char.damage()` skips the link split for `src instanceof LifeLink`, which is what ends the recursion. */
+	readonly lifeLink?: boolean;
 	/** Hero-side `Hero.damage()` pieces the caller already applied (`Skeleton.die()`'s Earthroot/HolyWard folding). */
 	readonly heroAbsorb?: { skipEarthroot?: boolean; skipHolyWard?: boolean };
 	/** Fired when `MirrorImage.damage()` / `PrismaticImage.die()` consumed the hit (the victim

@@ -37,18 +37,21 @@ export function soakPools(i: SoakInputs): SoakResult {
 	return { damage, kingShield, blockShield, dmBarrier };
 }
 
-export interface BruteRevivalInputs { kind: string | undefined; maxHp: number; hp: number; hasRaged: boolean; heroExecuted: boolean }
-export interface BruteRevival { revive: boolean; hp: number; armoredRageTicks: number | null }
+export interface BruteRevivalInputs { kind: string | undefined; maxHp: number; hp: number; hasRaged: boolean }
+/** `shield` is the `BruteRage`/`ArmoredRage` pool the enrage grants (`ShieldBuff.setShield`); `armoredRageTicks` seeds the ArmoredRage every-third-turn clock. */
+export interface BruteRevival { revive: boolean; shield: number; armoredRageTicks: number | null }
 
 /**
- * `Brute.isAlive()`/`triggerEnrage()` (tag `v3.3.8`): the first time a Brute would die it survives instead with a shield of `HT/2 + 4`, an ArmoredBrute with `HT/2 + 1` and a
- * fresh decay counter; a hero execute (Combined Lethality or the Assassin's KO) suppresses it, as `Char.java` detaches `BruteRage` first. The port stores the shield in `hp`.
+ * `Brute.isAlive()`/`triggerEnrage()` (tag `v3.3.8`): the first time a Brute reads as dead (`HP <= 0` with `hasRaged` still false) it enrages instead - `BruteRage` with a
+ * `ShieldBuff` pool of `HT/2 + 4` (integer division; `ArmoredBrute.triggerEnrage()` overrides it to `HT/2 + 1` with a fresh `ArmoredRage` decay clock) - and stays alive while
+ * that pool holds. Nothing here asks who dealt the blow: a hero execute (Preparation KO, Combined Lethality) sets `HP = 0` and detaches a BruteRage that EXISTS, so it ends an
+ * already-enraged Brute but still enrages a fresh one (`Char.attack()`'s `enemy.isAlive()` re-asks and `triggerEnrage()` runs) - the old `heroExecuted` veto was a misreading.
  */
 export function bruteRevival(i: BruteRevivalInputs): BruteRevival {
-	if (i.hp > 0 || (i.kind !== 'brute' && i.kind !== 'armoredBrute') || i.hasRaged || i.heroExecuted) return { revive: false, hp: i.hp, armoredRageTicks: null };
+	if (i.hp > 0 || (i.kind !== 'brute' && i.kind !== 'armoredBrute') || i.hasRaged) return { revive: false, shield: 0, armoredRageTicks: null };
 	return i.kind === 'armoredBrute'
-		? { revive: true, hp: Math.round(i.maxHp / 2 + 1), armoredRageTicks: 0 }
-		: { revive: true, hp: Math.round(i.maxHp / 2 + 4), armoredRageTicks: null };
+		? { revive: true, shield: Math.floor(i.maxHp / 2) + 1, armoredRageTicks: 0 }
+		: { revive: true, shield: Math.floor(i.maxHp / 2) + 4, armoredRageTicks: null };
 }
 
 /**

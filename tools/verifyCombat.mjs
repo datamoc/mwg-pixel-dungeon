@@ -457,8 +457,8 @@ export function verifyCombat(require, check) {
 			'paladin gate is computed for the holy proc seam');
 		assert.match(attack, /&& !paladin && !\(typeof rawAffix === 'string' && getCurse\(rawAffix\)\) \? null : rawAffix;/,
 			'paladin and cursed enchants survive the holy suppression');
-		assert.match(attack, /doomDamage\(holyWeaponHitDamage\(holyWeaponBonus\(this\.subclass\(\)\), this\.genericProcMultiplier\(\)\), defender\)/,
-			'wielded holy flat routes Paladin 6 : 2 through the affix seam');
+		assert.match(attack, /const holy = holyWeaponHitDamage\(holyWeaponBonus\(this\.subclass\(\)\), this\.genericProcMultiplier\(\)\);\s*if \(holy > 0\) this\.applyCharacterDamage\(defender, holy, \{ pierceArmor: true, cause: 'foe', deferKill: true \}\)/,
+			'wielded holy flat routes Paladin 6 : 2 through the affix seam into the shared Char.damage dispatch');
 		assert.match(readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8'), /rule: 'mirrorHoly', bonus: holyWeaponBonus\(this\.subclass\(\)\)/,
 			'mirror-image holy flat is Paladin ? 6 : 2');
 		assert.match(attack, /holyWardCut: [^\n]*Math\.round\(holyWardBlock\(this\.subclass\(\)\) \* this\.armorProcMultiplier\(this\.hero\)\)/,
@@ -1082,7 +1082,7 @@ export function verifyCombat(require, check) {
 		// consumables and gold only, never equipment. Keep these source-level pins beside
 		// the pure combat checks because the scene owns the actual HP writes and heap spawns.
 		const scene = readSceneSource();
-		assert.ok(scene.includes("this.unstableDelegated === 'grim') && defender.hp > 0 && !defender.magicImmune && defender.boss !== true"),
+		assert.ok(scene.includes("this.unstableDelegated === 'grim') && defender.hp > 0 && defender.rageShield === undefined && !defender.magicImmune && defender.boss !== true"),
 			'grim execute refuses bosses (BOSS-property immunity)');
 		assert.ok(scene.includes("Math.round(defender.hp * 0.5)"),
 			'grim execute halves against statues (Grim resistance)');

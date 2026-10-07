@@ -318,6 +318,13 @@ export interface Creature extends Combatant {
 	hasRaged?: boolean;
 	/** Currently past that revival, boosting `damageRoll()` to 15-40 (`Brute.BruteRage` active). */
 	raged?: boolean;
+	/**
+	 * `Brute.BruteRage` / `ArmoredBrute.ArmoredRage` as a real `ShieldBuff` pool (`ShieldBuff.shielding()`, tag `v3.3.8`):
+	 * `HT/2 + 4` (`+ 1` armored) on the enrage, absorbed by `absorbCreatureShields` ahead of HP and drained by the buff's own
+	 * `act()`. While it is up `hp` is pinned at `BRUTE_RAGE_ALIVE_HP` as the stand-in for Java's `Brute.isAlive()` override
+	 * (Java keeps HP at 0 and answers "alive" from `rage.shielding() > 0`, which the port's `hp <= 0` death checks cannot ask).
+	 */
+	rageShield?: number;
 	/** `Guard.chainsUsed`: a Guard may only pull the hero with its chains once, ever. */
 	chainUsed?: boolean;
 	/** `DM200.ventCooldown`: turns until it may seed toxic gas along a line to the hero again. */
