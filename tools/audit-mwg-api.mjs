@@ -285,8 +285,17 @@ for (const [sample, wantTypeOnly, label] of CLASSIFIER_CASES) {
 // values - `verifySimulation`/`verifySubclassPassives` transpile those files into a bare
 // CommonJS temp tree that shims only a handful of runtime entries, and a type-only import
 // is erased before the harness ever sees it.
+//The wall exists because the CommonJS temp-tree harnesses shim only a handful of runtime
+//entries; these are the documented exceptions - files no temp-tree harness ever requires,
+//each with why the wall cannot bite it (the collision pattern: every decision carries its
+//reason, and the entry goes the moment the decision changes).
+const simulationRuntimeImportExceptions = new Map([
+	['src/simulation/wandCorruption.ts',
+		'loaded only by the esbuild-bundled test:pins harness (tools/verifyWandCorruption.ts) and the vite build - no CommonJS temp-tree harness requires it, so the MODULE_NOT_FOUND wall cannot bite. MWG 0.26 P33: the corruption zap draws through Random.weighted with the injected RandomSource. Revisit if a temp tree ever adopts this file; the P29 mwg/headless switch would lift the wall outright.'],
+]);
 for (const [path, text] of sources) {
 	if (!path.startsWith('src/simulation/')) continue;
+	if (simulationRuntimeImportExceptions.has(path)) continue;
 	for (const m of text.matchAll(/\bimport\s+([^;]*?)\s+from\s+'(mwg[^']*)'/gs)) {
 		if (isTypeOnlyClause(m[1].trim())) continue;
 		failures.push(`philosophy (renderer-free logic): ${path} imports a value from '${m[2]}' - simulation may import MWG types only`);

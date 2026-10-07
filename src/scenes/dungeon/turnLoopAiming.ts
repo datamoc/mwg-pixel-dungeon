@@ -417,7 +417,9 @@ export const turnLoopAimingMethods = {
 					alreadyDoomed: victim.buffs['doom'] !== undefined,
 					corruptionImmune: corruptionImmune(victim),
 					immune: (id) => buffBlocked(victim, id),
-					rolls: { float: () => Random.float() },
+					//MWG 0.26 `RandomSource`: only the float half is drawn today, but the stream
+					//carries the framework's shape so a future int draw needs no interface change.
+					rolls: { float: () => Random.float(), int: (bound) => Random.int(bound) },
 				});
 				if (outcome.kind === 'refuse') {
 					this.say(t('items.wands.wandofcorruption.already_corrupted'), 'warning');

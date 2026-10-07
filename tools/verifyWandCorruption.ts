@@ -15,7 +15,12 @@ check('a MAJOR debuff halves, a MINOR (or other negative) costs a quarter, posit
 check('mimic/statue use 1+depth; piranha/bee 1+depth/2; wraith (1+depth/4)/5', near(corruptionResistance(target({ kind: 'statue' }), 8, neg), 9 * 5) && near(corruptionResistance(target({ kind: 'piranha' }), 8, neg), 5 * 5) && near(corruptionResistance(target({ kind: 'wraith' }), 8, neg), 3 / 5 * 5));
 check('an EXP-less swarm resists as 1+3', near(corruptionResistance(target({ kind: 'swarm', exp: 0 }), 5, neg), 4 * 5));
 
-const rolls = (...values: number[]) => { let i = 0; return { float: () => values[i++ % values.length]! }; };
+const rolls = (...values: number[]) => {
+	let i = 0;
+	//`RandomSource`'s int half: the corruption zap draws floats only, so a draw past this
+	//throw is a contract change the pins must catch, not silently accept.
+	return { float: () => values[i++ % values.length]!, int: () => { throw new Error('corruption rolls never draw an int'); } };
+};
 const zap = (over: Partial<Parameters<typeof resolveCorruptionZap>[0]> = {}) => resolveCorruptionZap({
 	power: 3, resistance: 15, buffs: {}, alreadyDoomed: false, corruptionImmune: false, immune: () => false, rolls: rolls(0.5), ...over,
 });

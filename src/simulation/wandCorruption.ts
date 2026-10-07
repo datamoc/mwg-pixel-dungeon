@@ -1,4 +1,6 @@
 import type { BuffId } from './buffs';
+import { Random } from 'mwg';
+import type { RandomSource } from 'mwg';
 
 /**
  * `WandOfCorruption.onZap()` (`items/wands/WandOfCorruption.java`, tag `v3.3.8`): the resistance
@@ -71,23 +73,7 @@ export type CorruptionOutcome =
 	| { kind: 'refuse' }
 	| { kind: 'debuff'; id: BuffId };
 
-export interface CorruptionRolls {
-	/** `Random.Float()` in [0, 1). */
-	float(): number;
-}
-
-/** `Random.chances`: one pick weighted by `weight`, or `undefined` when every weight is 0. */
-function pickWeighted(entries: ReadonlyArray<readonly [BuffId, number]>, float: () => number): BuffId | undefined {
-	const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-	if (total <= 0) return undefined;
-	let roll = float() * total;
-	for (const [id, weight] of entries) {
-		if (weight <= 0) continue;
-		if (roll < weight) return id;
-		roll -= weight;
-	}
-	return undefined;
-}
+export interface CorruptionRolls extends RandomSource {}
 
 /**
  * The whole zap decision. `immune(id)` is `Char.isImmune` for a debuff, `corruptionImmune` says
@@ -111,7 +97,12 @@ export function resolveCorruptionZap(args: {
 		const table = major ? MAJOR_DEBUFF_WEIGHTS : MINOR_DEBUFF_WEIGHTS;
 		//Buffs already on the target, and ones it is immune to, drop out of the draw.
 		const usable = table.map(([id, weight]) => [id, buffs[id] !== undefined || immune(id) ? 0 : weight] as const);
-		const id = pickWeighted(usable, rolls.float);
+		//`Random.chances`' walk through MWG 0.26's injectable-source `Random.weighted`
+		//(`RandomSource`): one `float()` over the cumulative weights, draw-identical to the
+		//inline walk this used to spell out (same single draw, same cumulative cut).
+		const ids = usable.map(([id]) => id);
+		const index = Random.weighted(usable.map(([, weight]) => weight), rolls);
+		const id = index === null ? undefined : ids[index];
 		if (id !== undefined) return { kind: 'debuff', id };
 		//Nothing left in the tier: go up one (MINOR -> MAJOR -> corrupt).
 		return major ? corruptEnemy() : debuffEnemy(true);

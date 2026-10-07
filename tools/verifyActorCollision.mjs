@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+//MWG 0.26.1: the shared square-grid ruler and offset table (`core.Grid`) replace the
+//hand-rolled locals - same king-move arithmetic, same row-major ring.
+import { chebyshev, NEIGHBOURS8 } from 'mwg/core';
 
 /**
  * `src/simulation/actorCollision.ts` plus the occupancy gates it records: no
@@ -22,8 +25,6 @@ export function verifyActorCollision(require, check) {
 		);
 	});
 
-	const neighbours8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
-	const chebyshev = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 	check('wanderBlocked holds every other creature, hero gated by the pursuit flag', () => {
 		const monster = { x: 5, y: 5 };
@@ -57,7 +58,7 @@ export function verifyActorCollision(require, check) {
 		const ctx = {
 			passable: () => true,
 			creatureAt: (x, y) => (occupied.has(`${x},${y}`) ? { x, y } : null),
-			neighbourOffsets: neighbours8,
+			neighbourOffsets: NEIGHBOURS8,
 			chebyshev,
 			hero,
 			isChasm: () => false,
@@ -90,7 +91,7 @@ export function verifyActorCollision(require, check) {
 		const ctx = {
 			inside: () => true, passable: () => true, isChasm: () => false,
 			creatureAt: (x, y) => (occupied.has(`${x},${y}`) ? { x, y } : null),
-			neighbourOffsets: neighbours8,
+			neighbourOffsets: NEIGHBOURS8,
 			chebyshev,
 			hero,
 		};

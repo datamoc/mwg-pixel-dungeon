@@ -71,7 +71,7 @@ export function verifyRipperLeap(require, check) {
 		// cells (killed to make room), else no spawn. Yog (5,5), hero (5,8).
 		const yog = { x: 5, y: 5 };
 		const hero = { x: 5, y: 8 };
-		const board = (free, sheep = []) => {
+		const leapBoard = (free, sheep = []) => {
 			const freeSet = new Set(free);
 			const sheepSet = new Set(sheep);
 			return {
@@ -83,15 +83,15 @@ export function verifyRipperLeap(require, check) {
 		const all = ['4,4', '5,4', '6,4', '4,5', '6,5', '4,6', '5,6', '6,6'];
 		// all free: (5,6) is Euclidean-nearest (squared 4); Chebyshev ties it with
 		// (4,6)/(6,6) at 2, so this also pins the metric, not just the anchor.
-		assert.deepEqual(chooseYogSpawnCell(board(all)), { x: 5, y: 6, killSheep: false });
+		assert.deepEqual(chooseYogSpawnCell(leapBoard(all)), { x: 5, y: 6, killSheep: false });
 		// tie on distance ((4,6) and (6,6) both squared 5): row-major W wins.
-		assert.deepEqual(chooseYogSpawnCell(board(['4,6', '6,6'])), { x: 4, y: 6, killSheep: false });
+		assert.deepEqual(chooseYogSpawnCell(leapBoard(['4,6', '6,6'])), { x: 4, y: 6, killSheep: false });
 		// a free cell beats a nearer sheep: free (4,4) wins over sheep (5,6).
-		assert.deepEqual(chooseYogSpawnCell(board(['4,4'], ['5,6'])), { x: 4, y: 4, killSheep: false });
+		assert.deepEqual(chooseYogSpawnCell(leapBoard(['4,4'], ['5,6'])), { x: 4, y: 4, killSheep: false });
 		// no free cell: the nearest sheep cell is taken and flagged for the kill.
-		assert.deepEqual(chooseYogSpawnCell(board([], ['4,4', '5,6'])), { x: 5, y: 6, killSheep: true });
+		assert.deepEqual(chooseYogSpawnCell(leapBoard([], ['4,4', '5,6'])), { x: 5, y: 6, killSheep: true });
 		// nothing free, no sheep: no spawn.
-		assert.equal(chooseYogSpawnCell(board([])), null);
+		assert.equal(chooseYogSpawnCell(leapBoard([])), null);
 	});
 
 	check('the pounce is bleed-only: no direct damage, no melee-hit tail', () => {

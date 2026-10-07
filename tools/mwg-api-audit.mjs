@@ -496,6 +496,12 @@ export const interopBudget = 38;
  */
 export const collisions = [
 	{
+		name: 'distance',
+		where: 'src/mechanics/cone.ts',
+		reason:
+			"Java's `PointF.distance` (the cone geometry's own ruler, `MagicMissile`/`coneSector` calls in tag `v3.3.8`), ported at FLOAT precision: every step rounds through `Math.fround`, because Java computes `float dx/dy` and the cone's cell membership flips on that rounding at the edges. MWG 0.26's `core.distance`/`core.euclidean` are double-precision rulers - adopting one would silently change which cells a cone covers, so the float-faithful local stays."
+	},
+	{
 		name: 'clamp',
 		where: 'src/simulation/subclassPassives.ts (a local copy); src/ui/inventoryDock.ts adopts mwg/core',
 		reason:

@@ -2595,6 +2595,16 @@ one.
       `SpdJavaRandom`; `Roguelike.neighbourOffsets(8)` now supplies both Patch smoothing scans,
       while the force-fill loops keep their order-sensitive game-owned flat offsets.
       `npm run mwg:check` confirms pin, installed package, and published latest are all 0.25.0.
+      **Update 2026-10-07 against installed and published 0.26.1:** the pin moved deliberately to
+      `^0.26.1` (both the `mwg` alias and the direct `@datamoc/mw_games` dep, which the tools import by real
+      name). Adopted from the 0.26 surface: `core.chebyshev`/`core.NEIGHBOURS8` (verifyActorCollision), the
+      corruption zap's draws through `Random.weighted` with the injected `RandomSource` (P33; the audit's
+      one runtime-import exception carries its reason), and the shipped `./api-manifest` behind a new
+      compatibility check. Documented as a deliberate collision: `cone.ts`'s float-precision
+      `PointF.distance`. Not adopted, with reasons: `mwg/headless` (temp-tree shims not switched - P29 stays
+      open), the shipped adoption auditor (P30) and browser driver (P32) - the port's own audit gate and
+      `browserTest.mjs` carry port-specific governance and choreography. `npm run mwg:check` confirms pin,
+      installed package, and published latest are all 0.26.1.
 - [x] Re-check `mwg`'s exports on every version bump for the plan's remaining assumed primitives
       (raw 2D primitive re-exports, the Semantic Messaging shape). Re-checked at 0.4.2, 0.5.0 and
       0.5.1; `Types2D` arrived but remains type-only, so Phase 0's exit criterion still cannot be

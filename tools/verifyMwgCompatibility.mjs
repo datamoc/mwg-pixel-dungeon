@@ -23,6 +23,7 @@ import { contentCatalog, validateCatalog, compileSources } from 'mwg/mwl';
 import { craft } from 'mwg/actors';
 import { has as hasAssetPath, isCompiled as hasCompiledAssets, paths as assetPaths, resolve as resolveAssetPath, setAssetMap } from 'mwg/assets/paths';
 import { readFileSync } from 'node:fs';
+import manifest from 'mwg/api-manifest' with { type: 'json' };
 
 const checks = [];
 const pass = (label, condition) => {
@@ -37,6 +38,21 @@ pass('MWG setAssetMap resolves a consumer-owned compiled asset map', hasCompiled
 	&& hasAssetPath('assets/mwg-probe.png')
 	&& assetPaths().includes('assets/mwg-probe.png')
 	&& resolveAssetPath('assets/mwg-probe.png') === assetMapProbe['assets/mwg-probe.png']);
+
+//MWG 0.26's machine-readable API surface (the `./api-manifest` subpath): one row per export
+//per subpath. A future bump that ships a stale manifest, or renames a subpath out of the
+//package's export map, fails here instead of silently drifting the adoption audits.
+const pkgExports = JSON.parse(readFileSync(new URL('../node_modules/mwg/package.json', import.meta.url), 'utf8')).exports;
+const manifestSubpaths = new Set(manifest.map((row) => row.subpath));
+pass('adopted: the shipped api-manifest agrees with the installed package and names the 0.26 adoption set',
+	manifest.length > 2000
+		&& manifest.every((row) => typeof row.name === 'string' && typeof row.kind === 'string' && typeof row.subpath === 'string' && typeof row.declaringModule === 'string')
+		&& [...manifestSubpaths].every((subpath) => subpath === '.' || subpath in pkgExports)
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'chebyshev')
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'NEIGHBOURS8')
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'euclidean')
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'distance')
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'RandomSource'));
 setAssetMap(undefined);
 
 const statusTarget = { colorAdd: 0 };
