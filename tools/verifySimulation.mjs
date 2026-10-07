@@ -2171,13 +2171,15 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.ok(/elmo: \{[\s\S]*?count: 10/.test(bursts), 'elmo bursts ten per cell');
 	});
 	check('deferring a plant press under the bubble plays TRAMPLE', () => {
-		//`Level.pressCell()` (tag `v3.3.8`, R070): a plant stepped on or landed on
-		//while the TimeBubble holds plays TRAMPLE at volume 1 with a 0.96-1.05 pitch
-		//wobble. Trap deferrals play TRAP instead (out of scope); the wobble rides
-		//Math.random so cosmetic audio stays out of the seeded sim stream.
+		//`Level.pressCell()` (tag `v3.3.8`, R070/R071): a plant pressed by ANY
+		//character while the TimeBubble holds plays TRAMPLE at volume 1 with a
+		//0.96-1.05 pitch wobble - the hero's step and teleport halves plus the mob
+		//press half (R071's non-hero deferral). Trap deferrals play TRAP instead;
+		//the wobble rides Math.random so cosmetic audio stays out of the seeded
+		//sim stream.
 		const scene = readSceneSource();
-		assert.equal((scene.match(/cue\('trample', 1, 0\.96 \+ Math\.random\(\) \* 0\.09\)/g) ?? []).length, 2,
-			'step and teleport plant deferrals both cue trample');
+		assert.equal((scene.match(/cue\('trample', 1, 0\.96 \+ Math\.random\(\) \* 0\.09\)/g) ?? []).length, 3,
+			'step, teleport and mob-press plant deferrals all cue trample');
 	});
 	check('burning sewer barrels burst shards and become water', () => {
 		//`SewerLevel.destroy()` (tag `v3.3.8`, R010): barrels become WATER, alts

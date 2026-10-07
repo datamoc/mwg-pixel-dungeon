@@ -752,7 +752,10 @@ export function verifyArmorAbilities(require, check) {
 			'ShadowClone speed glyphs divide its spent actor time at the scheduler seam');
 		assert.match(allyTurns, /const swiftnessLevel = sharedLevel\('swiftness'\)[\s\S]*?Random\.float\(1 \+ swiftnessLevel \/ 5\)[\s\S]*?const flowLevel = sharedLevel\('flow'\)[\s\S]*?Random\.float\(1 \+ flowLevel \/ 2\)[\s\S]*?const bulkLevel = sharedLevel\('bulk'\)/,
 			'ShadowClone evaluates speed glyphs and their particle-count draws in Java order');
-		assert.match(allyTurns, /shadowCloneStealth\(allyTarget\)[\s\S]*?Random\.float\(detectionRange\)[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\)/,
+		//e2b6d618's mob-notice rule moved the detection draw behind a callback - the seam now
+		//reads `mobDetectionNoticed(..., this.shadowCloneStealth(allyTarget), (range) =>
+		//Random.float(range))`; the stealth share is still evaluated before the detection roll.
+		assert.match(allyTurns, /shadowCloneStealth\(allyTarget\)[\s\S]*?Random\.float\(range\)\)\) allyTarget = null;[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\)/,
 			'ShadowClone Obfuscation shares glyphLevel before the first-notice stealth roll');
 		assert.match(allyTurns, /shadowCloneBrimstoneImmune\(this: DungeonScene, clone: Creature\): boolean \{[\s\S]*?Random\.int\(0, 4\)[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\) >= 0/,
 			'ShadowClone Brimstone immunity queries the shared Brimstone glyph and consumes its per-query roll');
