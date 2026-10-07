@@ -17,6 +17,7 @@
  *   node tools/parity/run-parity.mjs --stage king        DwarfKing.damage() phase-2 clamp + phase-3 low-HP edge, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage goo         Goo pump, amplified slam, water heal and attackProc, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage brute       Brute/ArmoredBrute rage shield, decay cadence and heal-detach, Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage dot         Burning/Poison/Bleeding act() tick traces, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage dm300      DM300 damage/charge/finale + pylon energy, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage yog        YogDzewa.damage() phase edges + processFistDeath(), Java v3.3.8 vs TS
  *   options: --spd <SPD checkout>   (default $SPD_CHECKOUT or ~/dev/shattered-pixel-dungeon; a git repo with the tags/commits)
@@ -85,7 +86,7 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
@@ -132,6 +133,8 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (yog && !gradle.includes("'runYogDamage'")) gradle += task('runYogDamage', 'YogDamageHarnessLauncher');
 	if (brute) { put('BruteRageHarness.java', `${CORE}/actors/mobs/BruteRageHarness.java`); put('BruteRageHarnessLauncher.java', `${DESKTOP}/BruteRageHarnessLauncher.java`); }
 	if (brute && !gradle.includes("'runBruteRage'")) gradle += task('runBruteRage', 'BruteRageHarnessLauncher');
+	if (dot) { put('DotTickHarness.java', `${CORE}/actors/mobs/DotTickHarness.java`); put('DotTickHarnessLauncher.java', `${DESKTOP}/DotTickHarnessLauncher.java`); }
+	if (dot && !gradle.includes("'runDotTick'")) gradle += task('runDotTick', 'DotTickHarnessLauncher');
 	writeFileSync(gradleFile, gradle);
 }
 
@@ -391,6 +394,24 @@ function bruteStage() {
 	console.log(r.out.trim());
 	gate('Brute actual Java rage shields/drains match the production seams', r.status === 0, `report: ${javaOut}`);
 }
+
+/** R013 DoT ticks: actual v3.3.8 Burning/Poison/Bleeding act() ticks vs production advanceBuffs. */
+function dotTickStage() {
+	console.log(`\n== dot: Java ${combatRef} Burning/Poison/Bleeding act() ticks vs production TypeScript ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { dot: true });
+	const outDir = join(work, 'dot'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'dot_tick_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runDotTick', { DOT_TICK_OUT: javaOut });
+	if (!existsSync(javaOut) || readFileSync(javaOut, 'utf8').trim().length === 0) { gate('DoT Java dump produced', false, g.out.slice(-2500)); return; }
+	const tsRunner = tsBundle('tools/parityDotTrace.ts', 'parityDotTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut]);
+	console.log(r.out.trim());
+	gate('DoT actual Java act() ticks match the production seams', r.status === 0, `report: ${javaOut}`);
+}
+
 /** B3, DM-300: actual v3.3.8 damage thresholds and pylon-energy activation vs production rules. */
 function dm300Stage() {
 	console.log(`\n== dm300: Java ${combatRef} damage thresholds and pylon-energy activation vs production TypeScript ==`);
@@ -465,6 +486,7 @@ try {
 	if (stage === 'all' || stage === 'king') kingStage();
 	if (stage === 'all' || stage === 'goo') gooStage();
 	if (stage === 'all' || stage === 'brute') bruteStage();
+	if (stage === 'all' || stage === 'dot') dotTickStage();
 	if (stage === 'all' || stage === 'dm300') dm300Stage();
 	if (stage === 'all' || stage === 'yog') yogStage();
 	if (stage === 'all' || stage === 'levelgen') levelgenStage();
