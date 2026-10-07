@@ -14,6 +14,8 @@ import { itemInfoTexture } from './itemInfoTexture';
 import { plantDesc, plantName } from '../items/plantText';
 import { potionKindKnown } from '../items/potionKnow';
 import { InfoWindow } from './infoWindow';
+import { showTitledInfoWindow, smallBuffTexture } from './titledInfoWindow';
+import type { Texture } from 'mwg/two-d/pixi-interop';
 import { showChoiceWindow, showInfoWindow } from './portWindows';
 
 export type CellObject =
@@ -106,8 +108,21 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 			const desc = name?.replace(/\.name$/, '.desc');
 			// Java WndInfoMob also shows subtype-specific buff descriptions, its sprite
 			// and health bar/buff icons. Those are not represented by this text window.
-			showInfoWindow(scene.gameWindows, title,
-				(desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(object.mob));
+			//`WndInfoMob`/`MobTitle` (tag `v3.3.8`): the mob's sprite beside its title-cased name, a 2px `HealthBar`
+			//(`level(Char)`: hp, shielding, max(hp+shield, HT)) and the small `BuffIndicator` icons right of the
+			//name, then `Mob.info()`. The sprite is a still of the live sprite's current frame (Java adds the
+			//animated CharSprite); the shield sums the port's per-creature pools (block/divine/king/dm/rock) and
+			//buff icons are the creature's buffs that have a `BuffIndicator` icon in this port.
+			const mob = object.mob;
+			const shield = (mob.blockShield ?? 0) + (mob.divineShield ?? 0) + (mob.kingShield ?? 0)
+				+ (mob.dmBarrier ?? 0) + (mob.rockArmor ?? 0);
+			const buffIcons = Object.entries(mob.buffs).filter(([, turns]) => Boolean(turns))
+				.map(([id]) => smallBuffTexture(id)).filter((tex): tex is Texture => tex !== undefined);
+			showTitledInfoWindow(scene.gameWindows, {
+				title: titleCase(mob.name), icon: scene.spriteFor.get(mob.id)?.texture,
+				healthBar: { hp: Math.max(0, mob.hp), shield, max: mob.maxHp }, buffIcons,
+				body: (desc && has(desc) ? t(desc) : t('scenes.gamescene.dont_know')) + championInfo(mob),
+			});
 			//`GameScene.examineObject`'s snake branch (`GameScene.java`, tag `v3.3.8`):
 			//examining a snake flashes the surprise-attacks guide page while it is unread.
 			if (object.mob.kind === 'snake' && !isPageRead('adventurersGuide', GUIDE_SURPRISE_ATKS)) {
