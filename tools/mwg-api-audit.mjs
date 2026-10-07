@@ -476,9 +476,24 @@ export const classification = [
 			'`TextureRegion`/`rectOf` (MWG\'s texture-region and rect-extraction helpers) and `TextModel`/`TextModelOptions` (the wrapped-text model behind MWG\'s markup labels). The port works with Pixi `Texture`/`Rectangle` values directly and lays its text out through its own SPD text path, so neither helper is named.',
 	},
 	{
-		modules: ['external/*'],
+		modules: ['two-d/pixi-interop.d.ts'],
 		reason:
-			'Pixi\'s own declarations that MWG re-exports through its barrels (`SpriteOptions` from `pixi.js` and its render-pipe init modules). The port names the Pixi symbols it needs through the adopted interop imports (`mwg/two-d/pixi-interop`); it never names these option types or the pipe classes, which `registerBuiltinPipes`/`TintedSprite` register at module scope.',
+			'Pixi\'s own declarations that MWG re-exports through the interop door (`SpriteOptions`, `TilingSpritePipe`, `NineSliceSpritePipe`, whose P28 manifest declaringModule is pixi-interop itself - the old `external/*` key never matched because the hand-rolled gate matched entries against raw absolute homes these never began with). The port names the Pixi symbols it needs through the adopted interop imports (`mwg/two-d/pixi-interop`); it never names these option types or the pipe classes, which `registerBuiltinPipes`/`TintedSprite` register at module scope.',
+	},
+	{
+		modules: ['index.d.ts'],
+		reason:
+			'MWG\'s root-barrel namespace re-exports (`export * as Battle/Board/Mwl/Resources/Simulation from ...`). This port imports the same barrel\'s named exports directly (`import { Window } from \'mwg\'`) or through the specific subpaths (`mwg/core`), never through a namespace door, so the namespace aliases themselves have no call site. P28: the manifest lists them under the root subpath with declaringModule index.d.ts, which the old .d.ts enumeration matched to no entry.',
+	},
+	{
+		modules: ['headless/index.d.ts'],
+		reason:
+			'The `mwg/headless` entry\'s own namespace members. P29 uses the entry\'s membership at runtime (`tools/headlessShims.mjs` requires the entry file to enumerate it), which is a require of the module, not an import of an export - the members are the same modules this port imports through their own subpaths where it uses them, and `rpg` (a genre this port is not) through none.',
+	},
+	{
+		modules: ['tools/*', 'api-surface.json'],
+		reason:
+			'MWG\'s shipped build and release tooling (`mwg-emit`, `mwg-smoke`, `mwg-bundle-size`, `mwg-sbom`, the browser driver, ...) and the P28 `api-surface.json` manifest itself. This port has its own vite build, its own page emit (`tools/emit.mjs`) and its own gates; nothing imports a shipped tool. The one it does use is the adoption auditor (`mwg/tools/audit-adoptions`, P30) - imported by `tools/audit-mwg-api.mjs`, which the audit excludes from adoption scanning as one of its own decision files. P28: these subpaths ship as bare strings in the export map, so the old object-with-types enumeration never saw them at all - the complaint the manifest was written for.',
 	},
 ];
 
@@ -493,6 +508,10 @@ export const classification = [
  * 0c2d7273/9ed8a978) - each new panel builds its Pixi chrome through the interop imports
  * like the rest of the pixel-exact rendering below.
  * bundles scene code to exercise the rendering APIs). SPD's rendering is pixel-exact (per-channel tint through
+ * P30 (2026-10-07): the shipped auditor counts RUNTIME importers - a type-only interop import erases at
+ * transpile and is not an escape-hatch use - so the live count is 40 runtime importers (41 including
+ * `src/ui/cellObjects.ts`, whose one interop import is type-only). The audit's per-symbol histogram is printed
+ * every run (P31), so the next raise names its driver the commit it happens in.
  * `ColorTransform`, `Graphics` path fills for window frames, `Texture` blitting for the
  * tilemap atlas) and those paths are verified visually against the real game, so
  * converting them is a rendering-regression project rather than a rename - each file has
