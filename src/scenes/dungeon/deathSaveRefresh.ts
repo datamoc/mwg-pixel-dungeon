@@ -580,6 +580,10 @@ export const deathSaveRefreshMethods = {
 				//has no pickup path of its own here. The hero must still wear it (`useTengusMask`).
 				this.bag.add({ id: 'tengusMask', quantity: 1, stackable: true, identified: true });
 				this.say(t('port.log.pickup', { item: t('items.tengusmask.name') }), 'positive');
+				//`PrisonBossLevel` `State.WON` (`PrisonBossLevel.java` 549-558): `Music.INSTANCE.fadeOut(5f, () -> end())`;
+				//the floor is then unsealed for the next entry's `playLevelMusic()` (region queue).
+				this.bossUnsealedDepths.add(10);
+				runState.audio.bossUnsealed('prison');
 				this.applyTenguDeathTransition();
 				return;
 			}

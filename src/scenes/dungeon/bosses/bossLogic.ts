@@ -277,6 +277,7 @@ export const bossLogicMethods = {
 		);
 		if (!nearPylon) return;
 		this.cavesBossSealed = true;
+		runState.audio.bossSealed('caves'); //`CavesBossLevel.seal()`: `Music.play(CAVES_BOSS, true)`
 		this.qualifiedForBossChallenge = true;
 		//`CavesBossLevel.seal()`'s do/while over `Random.element(mainArena.getPoints())`: an open,
 		//unoccupied cell that is not an `EMPTY_SP` special-floor tile. `openSpace`/`EMPTY_SP` come
@@ -331,7 +332,7 @@ export const bossLogicMethods = {
 		if (!this.creatures.some((c) => c.kind === 'dm300' && c.hp > 0)) {
 			if (spots.length > 0) this.spawnMonster('dm300', Random.element(spots)!);
 			this.say(t('port.log.dm300arrives'), 'warning');
-		} else if (!this.cavesBossSealed) this.cavesBossSealed = true;
+		} else if (!this.cavesBossSealed) { this.cavesBossSealed = true; runState.audio.bossSealed('caves'); }
 	},
 
 	/** `CityBossLevel.occupyCell()`/`seal()` (`CityBossLevel.java`, tag `v3.3.8`): the
@@ -352,6 +353,7 @@ export const bossLogicMethods = {
 		if (!this.portedPaint || this.portedPaint.map[CITY_TOP_DOOR.y * this.level.width + CITY_TOP_DOOR.x] !== Terrain.LOCKED_DOOR) return;
 		if (this.level.index(this.hero.x, this.hero.y) >= CITY_BOTTOM_DOOR.y * this.level.width + CITY_BOTTOM_DOOR.x) return;
 		this.cityBossSealed = true;
+		runState.audio.bossSealed('city'); //`CityBossLevel.seal()`: `Music.play(CITY_BOSS, true)`
 		this.qualifiedForBossChallenge = true;
 		this.portedPaint.map[CITY_BOTTOM_DOOR.y * this.level.width + CITY_BOTTOM_DOOR.x] = Terrain.LOCKED_DOOR;
 		this.doors.place(CITY_BOTTOM_DOOR.x, CITY_BOTTOM_DOOR.y, { open: DOOR, closed: DOOR_CLOSED, locked: 'ironKey', startOpen: false });
@@ -448,6 +450,7 @@ export const bossLogicMethods = {
 		if (this.depth !== 5 || this.sewerBossSealed) return;
 		if (!this.creatures.some((c) => c.kind === 'goo' && c.hp > 0)) return;
 		this.sewerBossSealed = true;
+		runState.audio.bossSealed('sewers'); //`SewerBossLevel.seal()`: `Music.play(SEWERS_BOSS, true)`
 		this.qualifiedForBossChallenge = true;
 		const entrance = this.entranceCell;
 		if (entrance && this.portedPaint) {
@@ -1144,6 +1147,7 @@ if (monster.hp <= 0) {
 				yog.yogSummonCd = Random.normalRange(10, 15);
 				yog.yogBeamCd = Random.normalRange(10, 15);
 				this.say(t('actors.mobs.yogdzewa.notice'), 'warning');
+				runState.audio.bossSealed('halls'); //`YogDzewa.notice()`: `Music.play(HALLS_BOSS, true)` - the Halls loop starts here, not at the seal
 			}
 			return;
 		}

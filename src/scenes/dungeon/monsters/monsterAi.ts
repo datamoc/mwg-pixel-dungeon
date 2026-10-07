@@ -1,4 +1,5 @@
 import { canBeStolen } from '../../../simulation/thiefSteal';
+import { regionForDepth } from '../../../genericDungeon';
 import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
 import { releaseBeeFromPot } from '../../../items/honeypot';
 import { potPickedUp } from '../shatteredPot';
@@ -1736,6 +1737,7 @@ export const monsterAiMethods = {
 			spawn = Random.element(free)!;
 		}
 		this.tenguFightStarted = true;
+		runState.audio.bossSealed('prison'); //`PrisonBossLevel` `FIGHT_START`: `Music.play(PRISON_BOSS, true)`
 		//`Statistics.qualifiedForBossChallengeBadge = true` (`PrisonBossLevel` seal).
 		this.qualifiedForBossChallenge = true;
 		//`set(pointToCell(tenguCellDoor), Terrain.LOCKED_DOOR)` + `GameScene.updateMap` - this
@@ -1845,7 +1847,9 @@ export const monsterAiMethods = {
 			paint: this.portedPaint,
 			entrance: this.entranceCell,
 			inside: (x, y) => this.level.inside(x, y),
-			markUnsealed: (depth) => { this.bossUnsealedDepths.add(depth); },
+			//each boss `unseal()` fades the loop out over five seconds and ends it (`Music.INSTANCE.fadeOut(5f, () -> end())`);
+			//`HallsBossLevel.unseal()`'s same-length fade lands on `THEME_FINALE`, which `bossUnsealed` picks up by region.
+			markUnsealed: (depth) => { this.bossUnsealedDepths.add(depth); runState.audio.bossUnsealed(regionForDepth(depth)); },
 			wasUnsealed: (depth) => this.bossUnsealedDepths.has(depth),
 			makeFloor: (x, y) => this.level.set(x, y, FLOOR),
 			restitch: (x, y) => this.restitchTilesAround(x, y),
