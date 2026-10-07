@@ -769,6 +769,20 @@ export const panelsSingleUseMethods = {
 	},
 
 	/** `BuffIndicator` click -> `WndInfoBuff`: shows the clicked icon's real name/description. */
+	/** A boss-bar `BuffIndicator` icon click -> `WndInfoBuff` (`BuffIndicator.BuffButton.onClick`): the same
+	 * window the hero's row opens, resolved from the boss's own turns - the boss carries none of the hero's
+	 * state-dependent contexts, so `buffInfo` gets just the id and the turns left. */
+	showBossBuffInfo(this: DungeonScene, id: string, turns: number | undefined): void {
+		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
+		const info = buffInfo(id as BuffId, turns);
+		if (!info) return;
+		const window = showBuffInfoWindow(info);
+		this.buffInfoOpen = window;
+		window.onClose.add(() => { if (this.buffInfoOpen === window) this.buffInfoOpen = undefined; });
+		window.place(this.windowViewport().width, this.windowViewport().height);
+		this.gameWindows.push(window);
+	},
+
 	showBuffInfo(this: DungeonScene, buff: string): void {
 		if (this.buffInfoOpen && !this.buffInfoOpen.closed) this.buffInfoOpen.close();
 		const turns = buff === 'hungry' || buff === 'starving' ? undefined

@@ -1,6 +1,8 @@
 import { Label, TintedSprite, theme } from 'mwg';
-import { Container, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
+import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
 import { BUFF_COLUMNS_LARGE, BUFF_COLUMNS_SMALL, BUFF_ICON, BUFF_SIZE_LARGE, BUFF_SIZE_SMALL } from './statusPane';
+import type { BuffId } from '../simulation/buffs';
+import { buffIconFade, buffIconText, buffIconTextColor } from './buffOverlays';
 
 /**
  * `ui/BossHealthBar.java` (tag `v3.3.8`), both layouts. `SPDSettings.interfaceSize() != 0` builds
@@ -145,12 +147,15 @@ export function layoutBossBar(skin: BossBarSkin): void {
  * wrapping to a second row when `rowTop + 2*size + 2 <= height` and the row is full, at most 12, and the
  * last row squished (never by more than half an icon) when it overflows the width; icons still past the
  * right edge are hidden. A buff Java gives `NONE` as its icon has no `BUFF_ICON` entry and is skipped.
- * Simplified: no click-to-`WndInfoBuff`, no `iconTextDisplay`/`iconFadePercent` overlays and no fade-out
- * tween on removal (the hero's row has the first two; see PORT_COVERAGE).
+ * Overlays follow `BuffButton.updateIcon()` exactly as the hero's row does (`StatusPane.layoutBuffs`): a large icon
+ * whose buff has an `iconTextDisplay()` countdown gets the bottom-right text, every other icon gets the
+ * `iconFadePercent()` grey wash growing down from the top; `onClick` is the icon's `WndInfoBuff` (the scene
+ * resolves the name and description). Simplified: no fade-in/out tween on appearance or removal (Java's
+ * `AlphaTweener`; the row is rebuilt whenever a buff id or its turns change).
  */
-export function refreshBossBuffs(skin: BossBarSkin, buffs: Readonly<Record<string, number>> | undefined, small: Texture, large: Texture): void {
+export function refreshBossBuffs(skin: BossBarSkin, buffs: Readonly<Record<string, number>> | undefined, small: Texture, large: Texture, onClick?: (id: string, turns: number | undefined) => void): void {
 	const ids = Object.keys(buffs ?? {}).filter((id) => BUFF_ICON[id] !== undefined);
-	const key = ids.join(',');
+	const key = ids.map((id) => `${id}:${buffs?.[id] ?? ''}`).join(',');
 	if (key === skin.buffKey) return;
 	skin.buffKey = key;
 	skin.buffs.removeChildren().forEach((child) => child.destroy());
@@ -159,7 +164,7 @@ export function refreshBossBuffs(skin: BossBarSkin, buffs: Readonly<Record<strin
 	const sheet = skin.large ? large : small;
 	const columns = skin.large ? BUFF_COLUMNS_LARGE : BUFF_COLUMNS_SMALL;
 	const { w: width, h: height } = spec.buffRect;
-	const icons: { sprite: Sprite; x: number; y: number; row: number }[] = [];
+	const icons: { sprite: Sprite; x: number; y: number; row: number; extras: { node: Container; dx: number; dy: number }[] }[] = [];
 	let row = 1, rowTop = 0, pos = 0, lastRight = 0;
 	for (const id of ids.slice(0, MAX_BOSS_BUFFS)) {
 		const index = BUFF_ICON[id]!;
@@ -170,8 +175,39 @@ export function refreshBossBuffs(skin: BossBarSkin, buffs: Readonly<Record<strin
 		const x = pos * (size + 1);
 		sprite.scale.set(BOSS_BAR_SCALE);
 		sprite.position.set(x * BOSS_BAR_SCALE, rowTop * BOSS_BAR_SCALE);
-		icons.push({ sprite, x, y: rowTop, row });
+		const turns = buffs?.[id];
+		if (onClick) {
+			sprite.eventMode = 'static';
+			sprite.cursor = 'pointer';
+			sprite.on('pointertap', (event) => { event.stopPropagation(); onClick(id, turns); });
+		}
+		//`StatusPane.layoutBuffs`' two overlay branches in this row's own (unscaled, device-pixel) space; neither takes the
+		//icon's click. They are siblings of the icon, so the squish below moves them with it (`extras`).
+		const displayed = size * BOSS_BAR_SCALE;
+		const extras: { node: Container; dx: number; dy: number }[] = [];
+		const text = skin.large ? buffIconText(id as BuffId, turns) : null;
+		if (text !== null) {
+			const overlay = new Label({ text, size: 7 });
+			overlay.setColor(buffIconTextColor(id as BuffId));
+			overlay.alpha = 0.7;
+			overlay.eventMode = 'none';
+			if (overlay.width > displayed) overlay.scale.set(0.5);
+			extras.push({ node: overlay, dx: displayed - overlay.width - 1, dy: displayed - overlay.height - 2 });
+		} else {
+			const fadeHeight = buffIconFade(id as BuffId, turns) * size;
+			const snapped = fadeHeight <= 0 ? 0
+				: fadeHeight < size / 2 ? Math.ceil(BOSS_BAR_SCALE * fadeHeight) / BOSS_BAR_SCALE
+					: Math.floor(BOSS_BAR_SCALE * fadeHeight) / BOSS_BAR_SCALE;
+			if (snapped > 0) {
+				const wash = new Graphics().rect(0, 0, displayed, snapped * BOSS_BAR_SCALE).fill({ color: 0x666666, alpha: 0.8 });
+				wash.eventMode = 'none';
+				extras.push({ node: wash, dx: 0, dy: 0 });
+			}
+		}
+		icons.push({ sprite, x, y: rowTop, row, extras });
 		skin.buffs.addChild(sprite);
+		for (const extra of extras) skin.buffs.addChild(extra.node);
+		placeExtras(sprite, extras);
 		pos++;
 		lastRight = x + size;
 		if (rowTop + 2 * size + 2 <= height && pos * (size + 1) + size > width) {
@@ -189,7 +225,16 @@ export function refreshBossBuffs(skin: BossBarSkin, buffs: Readonly<Record<strin
 		for (const icon of last.reverse()) {
 			icon.sprite.x = (icon.x - cumulative) * BOSS_BAR_SCALE;
 			icon.sprite.visible = icon.x - cumulative + size <= width + 1;
+			placeExtras(icon.sprite, icon.extras);
 			cumulative -= adjust;
 		}
+	}
+}
+
+/** Put an icon's overlay siblings on the icon's current position and visibility. */
+function placeExtras(sprite: Sprite, extras: readonly { node: Container; dx: number; dy: number }[]): void {
+	for (const extra of extras) {
+		extra.node.position.set(sprite.x + extra.dx, sprite.y + extra.dy);
+		extra.node.visible = sprite.visible;
 	}
 }
