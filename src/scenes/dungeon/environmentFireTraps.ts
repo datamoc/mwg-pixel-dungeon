@@ -1723,7 +1723,14 @@ export const environmentFireTrapsMethods = {
 		//PoisonDart and WornDart only ever mark their aimed target (here, the hero), so they mark nothing.
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		this.sprite(this.hero).setColorAdd(1, 0.2, 0.2);
-		if (this.hero.hp <= 0) this.kill(this.hero, kind === 'burning' || kind === 'explosive' ? 'fire' : 'trap');
+		if (this.hero.hp <= 0) {
+			//`GrimTrap`/`DisintegrationTrap` print their own ondeath line on a hero kill
+			//(`GrimTrap.java` 118, `DisintegrationTrap.java` 97, tag `v3.3.8`); the badge
+			//itself rides the generic `death_trap` award in `kill()`.
+			if (kind === 'grim') this.say(t('levels.traps.grimtrap.ondeath'), 'negative');
+			else if (kind === 'disintegration') this.say(t('levels.traps.disintegrationtrap.ondeath'), 'negative');
+			this.kill(this.hero, kind === 'burning' || kind === 'explosive' ? 'fire' : 'trap');
+		}
 	},
 
 	/**
@@ -2454,6 +2461,12 @@ export const environmentFireTrapsMethods = {
 				this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
 				damage = grimBefore - victim.hp;
 				this.say(t('port.log.trap.grim', { damage }), 'negative');
+				//The retargeted strike keeps no tail kill, so a 0-HP hero never died here -
+				//`deferKill` left the death unbooked (Java kills through `damage()`).
+				if (victim.hp <= 0) {
+					this.say(t('levels.traps.grimtrap.ondeath'), 'negative');
+					this.kill(victim, 'trap');
+				}
 			} else if (!victim.magicImmune) {
 				this.markHazardMob(victim);
 				const damage = grimTrapDamage(victim.hp, victim.maxHp);
@@ -2484,6 +2497,8 @@ export const environmentFireTrapsMethods = {
 					addBuff(victim, 'poison');
 					if (!buffBlocked(victim, 'poison')) victim.buffs['poison'] = poisonAmount;
 				}
+				//Same unbooked-death gap as the grim half above (Java has no dart ondeath line).
+				if (victim.hp <= 0) this.kill(victim, 'trap');
 			} else {
 				this.markHazardMob(victim);
 				this.applyCharacterDamage(victim, damage, {

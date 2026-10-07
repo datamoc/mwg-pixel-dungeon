@@ -66,5 +66,9 @@ const halls = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', im
 assert.ok(halls.includes('pickTrapRetargetAt(x, y, false)'), 'disintegration selects through the shared picker');
 assert.ok(!halls.includes('closestDist'), 'disintegration keeps no inline closest scan');
 assert.ok(!halls.includes('Math.max(6, 8)'), 'disintegration keeps no fixed-range copy');
+assert.ok(halls.includes("target.isHero && target.hp <= 0 && !steppedOn"), 'retargeted disint hero deaths say ondeath');
+assert.ok(table.includes("levels.traps.grimtrap.ondeath"), 'stepper and strike grim deaths say ondeath');
+assert.ok(table.includes("levels.traps.disintegrationtrap.ondeath"), 'stepper disint deaths say ondeath');
+assert.ok(table.includes("if (victim.hp <= 0) this.kill(victim, 'trap')"), 'retargeted 0-HP hero deaths are booked');
 
 console.log('trap retarget: all checks pass');

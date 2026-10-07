@@ -150,6 +150,9 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 				sourceClassResistHalf: target.kind === 'eye',
 				onNonWeaponBossDamage: (boss) => scene.disqualifyBossChallenge(boss),
 			});
+			//A retargeted hero dies inside the dispatch (`deferKill` is only for the
+			//stepper, whose death the trigger tail books with the same line).
+			if (target.isHero && target.hp <= 0 && !steppedOn) scene.say(t('levels.traps.disintegrationtrap.ondeath'), 'negative');
 		}
 	} else if (kind === 'cursing') {
 		//`CursingTrap.activate()` (tag `v3.3.8`): a FOV-gated five-mote `ShadowParticle.UP` burst and the
