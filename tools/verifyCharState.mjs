@@ -347,7 +347,12 @@ export function verifyCharState(require, check) {
 		const bestiary = readFileSync(new URL('../src/ui/cellObjects.ts', import.meta.url), 'utf8');
 		assert.ok(/Char\.isMob\(object\.mob\)/.test(bestiary), 'bestiary gate shares isMob');
 		const halls = readFileSync(new URL('../src/scenes/dungeon/cityHallsTraps.ts', import.meta.url), 'utf8');
-		assert.ok(/Char\.trueDistance\(ch, \{ x, y \}\)/.test(halls), 'disintegration range shares the Char ruler');
+		//`cf9c3afe` converged disintegration onto the shared retarget seam: the range check
+		//moved from an inline `Char.trueDistance` here into `pickTrapRetargetAt` (one ruler
+		//for the trap strikes) - pin both halves of that route instead of the old call site.
+		assert.ok(/scene\.pickTrapRetargetAt\(x, y, false\)/.test(halls), 'disintegration range rides the shared retarget picker');
+		const envTraps = readFileSync(new URL('../src/scenes/dungeon/environmentFireTraps.ts', import.meta.url), 'utf8');
+		assert.ok(/dist: Char\.trueDistance\(c, \{ x, y \}\)/.test(envTraps), 'disintegration range shares the Char ruler');
 	});
 }
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 
@@ -21,7 +21,14 @@ assert.equal(weaponHitDisqualifiesDwarfKingChallenge('goo', 'melee', 'longSword'
 assert.equal(weaponHitDisqualifiesDwarfKingChallenge('tengu', 'shoot', 'spiritBow', false), false);
 
 const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
-const aim = readFileSync(new URL('../src/scenes/dungeon/hero/spiritBow.ts', import.meta.url), 'utf8'); // the Spirit Bow shot moved out of turnLoopAiming.ts
+// The Spirit Bow shot's landed-hit path: on main it still lives in `turnLoopAiming.ts`
+// (its `Hero.shoot()` SpiritBow branch); the R124 bucket-1 branch (`roadmap/r124e`,
+// 614b8578) moves it out into `hero/spiritBow.ts`. Follow whichever file is present -
+// the old hard path ENOENT'd after that move was committed to the verifier without its file.
+const bowPath = ['src/scenes/dungeon/hero/spiritBow.ts', 'src/scenes/dungeon/turnLoopAiming.ts']
+	.find((p) => existsSync(new URL(`../${p}`, import.meta.url)));
+assert.ok(bowPath, 'the Spirit Bow shot path exists (hero/spiritBow.ts or turnLoopAiming.ts)');
+const aim = readFileSync(new URL(`../${bowPath}`, import.meta.url), 'utf8');
 const hitGate = resolution.indexOf('if (!attackRoll.hit)');
 const kingCheck = resolution.indexOf('weaponHitDisqualifiesDwarfKingChallenge(defender.kind');
 assert.ok(hitGate >= 0 && kingCheck > hitGate, 'Dwarf King weapon challenge runs only after an attack lands');
