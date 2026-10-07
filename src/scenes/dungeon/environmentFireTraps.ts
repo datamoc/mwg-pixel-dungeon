@@ -65,8 +65,10 @@ import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
 import { trapNameKey } from '../../ui/cellObjects';
 import { nonSolidDistanceMap } from '../../simulation/trapAreas';
 import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
+import { chooseTrapRetarget, trapRetargetRange } from '../../simulation/trapRetarget';
 import { addBossScore, addQuestScore } from '../../rankings';
 import { spawnBloodBurst } from './bloodBurst';
+import { spawnShadowBurst } from '../../ui/effectBursts';
 import { activateCityHallsTrap, playGrimTrapVfx } from './cityHallsTraps';
 import { recordEncounter } from '../../bestiary';
 
@@ -2285,8 +2287,7 @@ export const environmentFireTrapsMethods = {
 	 * one gets the positional halves below. High grass tramples, a plant triggers,
 	 * and a hard press clears web - wells and chasms already take the flask as an
 	 * ordinary drop, so those halves need no press. Dart/grim traps with nobody on
-	 * them only spend: Java retargets the nearest visible char, which this port has
-	 * no seam for (see PORT_COVERAGE.md). */
+	 * them retarget Java's closest char through `strikeUnattendedTrapRetarget`. */
 	pressCellFromFlask(this: DungeonScene, x: number, y: number): void {
 		if (!this.level.inside(x, y)) return;
 		const cell = this.level.index(x, y);
@@ -2306,9 +2307,9 @@ export const environmentFireTrapsMethods = {
 	/** The positional halves of a trap trigger with nobody standing on it: gas, fire
 	 * and electricity seed where they always seed, an explosive blast still hits its
 	 * neighbours through `applyTrapBlast`, and utility traps run their shared
-	 * activator (a pitfall with no victim to drop simply spends). Dart and grim
-	 * traps only spend: their Java retarget needs a victim-choosing seam this port
-	 * does not have. Marking mirrors the mob branch. */
+	 * activator (a pitfall with no victim to drop simply spends). Grim and dart
+	 * traps with nobody on them retarget Java's closest char through the shared
+	 * `chooseTrapRetarget` rule below. Marking mirrors the mob branch. */
 	triggerUnattendedTrapAt(this: DungeonScene, x: number, y: number): void {
 		const cell = this.level.index(x, y);
 		const kind = this.trapKinds.get(cell) ?? 'poisonDart';
@@ -2348,15 +2349,116 @@ export const environmentFireTrapsMethods = {
 			}
 		} else if (kind === 'explosive') {
 			this.applyTrapBlast(x, y);
+		} else if (kind === 'grim' || kind === 'poisonDart' || kind === 'tenguDart' || kind === 'wornDart') {
+			//Grim and dart traps fire with nobody on them: Java retargets the
+			//closest char in range (`GrimTrap.java`, `DisintegrationTrap.java`,
+			//`PoisonDartTrap.java`, tag `v3.3.8`), so these strike the retarget
+			//instead of only spending. Disintegration rides its own inline copy
+			//in `activateCityHallsTrap` until that seam's rewrite lands.
+			this.strikeUnattendedTrapRetarget(kind, x, y);
 		} else if (isUtilityTrap(kind)) {
 			this.activateUtilityTrap(kind, x, y);
 		}
-		//PoisonDart/WornDart/Grim with no victim mark nothing (their branches only ever
-		//mark the aimed target) and only spend - see above.
 		if (kind !== 'stormTrap' && !isUnmarkedTrap(kind) && !PRE_DAMAGE_HAZARD_TRAPS.has(kind)) this.markHazardArea(x, y);
 		if (kind !== 'gateway') this.spentTrapCells.add(cell);
 	},
 
+	/** An unattended grim/dart trap's retargeted strike: whoever
+	 * `chooseTrapRetarget` picks takes the same hit the stepper branches deal -
+	 * the capped hero mix (or the uncapped mob mix with the hazard mark) for
+	 * grim, the armor-cut dart with its poison and depth-10 foul for darts.
+	 * Java draws the bolt trap-to-victim and defers grim's damage into its
+	 * arrival; here the shadow bolt flies the same path but the damage lands
+	 * at once like the stepper branches (rowed with the dart flight). A miss
+	 * (nobody in range) keeps the old spend-only behavior plus Java's
+	 * no-target burst on the trap cell.
+	 */
+	strikeUnattendedTrapRetarget(this: DungeonScene, kind: 'grim' | 'poisonDart' | 'tenguDart' | 'wornDart', x: number, y: number): void {
+		//`viewRadius()` is the shared `Dungeon.level.viewDistance` (Darkness
+		//minimum and level caps included); the occupant takes the hit when the
+		//flask lands on someone standing there.
+		const range = trapRetargetRange(this.viewRadius());
+		const occupant = this.creatureAt(x, y);
+		//`TenguDartTrap.canTarget()` excludes Tengu (`TenguDartTrap.java`, tag
+		//`v3.3.8`); the other three kinds take anyone standing there.
+		const gated = (c: Creature): boolean => kind !== 'tenguDart' || c.kind !== 'tengu';
+		const occupantKey = occupant !== null && occupant.hp > 0 && gated(occupant) ? 0 : null;
+		//The hero scans with everyone else (Java's `Actor.chars()` holds hero
+		//and mobs alike); hero-first order only settles non-hero ties, which
+		//Java leaves to hash order anyway.
+		const order = [this.hero, ...this.creatures.filter((c) => c !== this.hero)];
+		const pick = chooseTrapRetarget(range, occupantKey, order.map((c, key) => ({
+			key,
+			hero: c.isHero === true,
+			alive: c.hp > 0,
+			dist: Char.trueDistance(c, { x, y }),
+			invisible: c.buffs['invisibility'] !== undefined,
+			reachable: Roguelike.canTarget(this.level, { x, y }, c, { range: Math.ceil(range) }),
+			gated: gated(c),
+		})));
+		if (pick === null) {
+			if (kind === 'grim') {
+				spawnShadowBurst(this.effectLayer, this.effectBursts, x, y, 10);
+				runState.audio.cue('burning', 0.7);
+			}
+			return;
+		}
+		const victim = order[pick]!;
+		if (kind === 'grim') {
+			if (this.fov.isVisible(x, y) || this.fov.isVisible(victim.x, victim.y)) {
+				this.spawnBoltFromCell({ x, y }, { x: victim.x, y: victim.y }, 0x663366, () => {
+					spawnShadowBurst(this.effectLayer, this.effectBursts, victim.x, victim.y, 10);
+					runState.audio.cue(victim.isHero ? 'cursed' : 'burning', 0.7);
+				});
+			}
+			if (victim.isHero) {
+				let damage = Math.min(Math.round(victim.maxHp * 0.9), grimTrapDamage(victim.hp, victim.maxHp));
+				const grimBefore = victim.hp;
+				this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, magical: true, deferKill: true });
+				damage = grimBefore - victim.hp;
+				this.say(t('port.log.trap.grim', { damage }), 'negative');
+			} else if (!victim.magicImmune) {
+				this.markHazardMob(victim);
+				const damage = grimTrapDamage(victim.hp, victim.maxHp);
+				this.applyCharacterDamage(victim, damage, {
+					pierceArmor: true,
+					cause: 'trap',
+					magical: true,
+					skipAura: true,
+					sourceClassResistHalf: victim.boss === true,
+					onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
+				});
+			}
+		} else {
+			const damage = runDartTrapDamage(victim.armor, simulationRandom);
+			const poisonAmount = kind === 'tenguDart'
+				? tenguDartPoisonAmount(isChallengeEnabled('stronger_bosses'))
+				: 8 + Math.round((2 * this.depth) / 3);
+			if (victim.isHero) {
+				const dartBefore = victim.hp;
+				this.applyCharacterDamage(victim, damage, { pierceArmor: true, cause: 'trap', skipAura: true, deferKill: true });
+				const dealt = dartBefore - victim.hp;
+				this.say(t(kind === 'wornDart' ? 'port.log.trap.worndart' : 'port.log.trap.poisondart', { damage: dealt }), 'negative');
+				if (this.depth === 10 && kind !== 'wornDart') {
+					this.foulBossChallenge();
+					addBossScore(this, 1, -100);
+				}
+				if (kind !== 'wornDart') {
+					addBuff(victim, 'poison');
+					if (!buffBlocked(victim, 'poison')) victim.buffs['poison'] = poisonAmount;
+				}
+			} else {
+				this.markHazardMob(victim);
+				this.applyCharacterDamage(victim, damage, {
+					pierceArmor: true,
+					cause: 'trap',
+					onNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),
+				});
+				spawnBloodBurst(this, victim, victim, damage);
+				if (kind !== 'wornDart') reigniteBuff(victim, 'poison', poisonAmount);
+			}
+		}
+	},
 	/** `Level.occupyCell()`'s soft `pressCell` path and the concrete trap activators in
 	 * `traps/` (tag v3.3.8): a mob activates a trap only after it has been revealed, while a
 	 * hidden trap remains safe because Java's soft press ignores `SECRET_TRAP`. The hero
