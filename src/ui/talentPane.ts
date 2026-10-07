@@ -5,6 +5,8 @@ import { t } from '../i18n';
 import { SpdRedButton } from './spdButton';
 import { SPD_TITLE_COLOR } from './spdTheme';
 import { talentIconIndex } from './talentIconIndex';
+import { talentStarTexture } from './talentUpgradeEffects';
+import { TALENT_TIERS } from '../talents';
 
 /**
  * `ui/TalentButton.java`, `ui/TalentIcon.java`, `ui/TalentsPane.TalentTierPane` and
@@ -17,8 +19,8 @@ import { talentIconIndex } from './talentIconIndex';
  * `WndInfoTalent` - icon, title (`+points` once ranked), the description and, while a point can be spent,
  * an "Upgrade Talent" red button; the point is spent only from that button.
  *
- * Simplified (`PORT_COVERAGE.md`): stars are drawn as small plus shapes rather than `Speck.STAR`; the upgrade has
- * no star burst or level-up sound. The random shuffle action is ported, with its safety guard documented there.
+ * Stars use `Speck.STAR`; the scene owns the upgrade burst and sound so they survive the pane refresh.
+ * The random shuffle action is ported, with its safety guard documented in the coverage row.
  */
 export const TALENT_TILE_W = 20;
 export const TALENT_TILE_H = 26;
@@ -59,9 +61,12 @@ export function talentTile(tile: TalentTile, onClick: () => void): Container {
 	return button;
 }
 
-/** A 5x5 plus-shaped star, standing in for `Speck.STAR`. */
-function star(color: number, alpha: number): Graphics {
-	return new Graphics().rect(2, 0, 1, 5).rect(0, 2, 5, 1).fill({ color, alpha });
+/** `TalentsPane.setupStars()`: open white, spent grey, future black. */
+function star(color: number, alpha: number): Sprite {
+	const sprite = new Sprite(talentStarTexture(runState.sprites.effectSpecksSpd338));
+	sprite.tint = color;
+	sprite.alpha = alpha;
+	return sprite;
 }
 
 export interface TalentTierPaneSpec {
@@ -71,6 +76,9 @@ export interface TalentTierPaneSpec {
 	/** `Hero.talentPointsAvailable(tier)` and the points already spent in the tier. */
 	readonly open: number;
 	readonly spent: number;
+	/** Threshold difference plus bonus points, including points not earned yet. */
+	readonly capacity?: number;
+	readonly regularCapacity?: number;
 	readonly onSelect: (id: string) => void;
 	readonly onShuffle?: () => void;
 	/** `Statistics.qualifiedForRandomVictoryBadge` at hero level 3+: the shuffle icon then pulses (`TalentsPane.java` 220-226). */
@@ -78,22 +86,23 @@ export interface TalentTierPaneSpec {
 }
 
 /** `TalentsPane.TalentTierPane`: title, stars, then the tile row; returns the pane and its height. */
-export function talentTierPane(spec: TalentTierPaneSpec): { pane: Container; height: number } {
+export function talentTierPane(spec: TalentTierPaneSpec): { pane: Container; height: number; buttons: ReadonlyMap<string, Container> } {
 	const pane = new Container();
+	const buttons = new Map<string, Container>();
 	const heading = t('ui.talentspane.tier', { 0: spec.tier });
 	const title = new Label({ text: heading.charAt(0).toUpperCase() + heading.slice(1), size: 9, color: SPD_TITLE_COLOR, resolution: 6, roundPixels: true });
-	const total = spec.open + spec.spent;
-	const starsWidth = 2 + Math.min(total, 6) * 6;
+	const regular = spec.regularCapacity ?? TALENT_TIERS[spec.tier + 1] - TALENT_TIERS[spec.tier];
+	const total = spec.capacity ?? regular;
+	const starsWidth = 2 + Math.min(total, regular) * 6;
 	title.position.set(Math.round((spec.width - title.width - starsWidth) / 2), 0);
 	pane.addChild(title);
 	let left = title.x + title.width + 2;
 	for (let i = 0; i < total; i++) {
-		//`setupStars()`: open points stay white, spent ones grey.
-		const s = i < spec.open ? star(0xffffff, 1) : star(0xbfbfbf, 0.9);
-		s.position.set(left, Math.round((title.height - 5) / 2) + (i >= 6 ? 6 : 0));
+		const s = i < spec.open ? star(0xffffff, 1) : i < spec.open + spec.spent ? star(0xbfbfbf, 0.9) : star(0, 0.9);
+		s.position.set(left, (total > regular ? -2 : 0) + (i >= regular ? 6 : 0));
 		pane.addChild(s);
 		left += 6;
-		if (i === 5) left = title.x + title.width + 2;
+		if (i === regular - 1) left = title.x + title.width + 2;
 	}
 	if (spec.open > 0 && spec.onShuffle) {
 		//`Icons.SHUFFLE` (`ui/Icons.java`, tag `v3.3.8`) is the 15x12 sprite at
@@ -104,7 +113,7 @@ export function talentTierPane(spec: TalentTierPaneSpec): { pane: Container; hei
 		icon.position.set(0, 1);
 		shuffle.addChild(icon);
 		shuffle.onRender = () => { icon.alpha = spec.qualified?.() ? Math.abs(Math.cos(1.5 * Math.PI * performance.now() / 1000) / 2) : 1; };
-		shuffle.position.set(spec.width - 16, 0);
+		shuffle.position.set(spec.width - 16, -2);
 		shuffle.hitArea = new Rectangle(0, 0, 16, 14);
 		shuffle.eventMode = 'static';
 		shuffle.cursor = 'pointer';
@@ -122,9 +131,10 @@ export function talentTierPane(spec: TalentTierPaneSpec): { pane: Container; hei
 		const button = talentTile(tile, () => spec.onSelect(tile.id));
 		button.position.set(Math.round(x), top);
 		pane.addChild(button);
+		buttons.set(tile.id, button);
 		x += TALENT_TILE_W + gap;
 	}
-	return { pane, height: top + TALENT_TILE_H };
+	return { pane, height: top + TALENT_TILE_H, buttons };
 }
 
 export interface TalentInfoSpec {

@@ -1,5 +1,7 @@
 import { Container, Graphics, Texture } from 'mwg/two-d/pixi-interop';
 import { ParticleEmitter } from 'mwg';
+import { SpriteGroup } from 'mwg/two-d/render';
+import type { Camera } from 'mwg/two-d/render';
 
 const TILE = 16;
 
@@ -44,17 +46,17 @@ export type WallDecoKind = 'sink' | 'torch' | 'smoke' | 'ore';
  * Graphics squares; the remaining difference is only that MWG owns the pool and physics now.
  */
 export class WallDecorationLayer extends Container {
-	private readonly kind: WallDecoKind;
 	private readonly spots: Spot[];
+	private readonly emitterUpdates = new SpriteGroup();
 
 	constructor(kind: WallDecoKind, cells: { x: number; y: number }[]) {
 		super();
-		this.kind = kind;
 		this.spots = cells.map((cell) => {
 			const emitter = new ParticleEmitter(decorationOptions(kind));
 			emitter.eventMode = 'none';
 			emitter.position.set(cell.x * TILE + TILE / 2, cell.y * TILE + TILE / 2 + (kind === 'sink' ? 3 : kind === 'torch' ? 2 : 0));
 			this.addChild(emitter);
+			this.emitterUpdates.add(emitter);
 			return { ...cell, emitter, glow: null, visible: false };
 		});
 
@@ -72,7 +74,7 @@ export class WallDecorationLayer extends Container {
 	}
 
 	/** @param isVisible reports whether a cell is in the hero's current field of view */
-	update(dt: number, isVisible: (x: number, y: number) => boolean): void {
+	update(camera: Camera, dt: number, isVisible: (x: number, y: number) => boolean): void {
 		for (const spot of this.spots) {
 			spot.visible = isVisible(spot.x, spot.y);
 			if (spot.glow) spot.glow.visible = spot.visible;
@@ -83,8 +85,13 @@ export class WallDecorationLayer extends Container {
 				spot.emitter.stop();
 				spot.emitter.clear();
 			}
-			spot.emitter.update(dt);
 		}
+		//Deliberate presentation divergence from SPD v3.3.8: `GameScene.update()` advances
+		//the whole scene tree, while `SewerLevel.Sink.update()` only gates on hero FOV. So
+		//Java continues advancing FOV-visible emitters beyond the viewport. These are cosmetic
+		//wall effects; MWG `SpriteGroup` pauses their particles outside the camera view, with a
+		//one-tile margin for sparks and smoke. The FOV start/stop/clear rules above stay intact.
+		this.emitterUpdates.update(camera, dt, TILE);
 	}
 }
 function decorationOptions(kind: WallDecoKind) {

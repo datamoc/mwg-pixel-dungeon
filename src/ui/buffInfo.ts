@@ -153,8 +153,11 @@ function hungerInfo(state: 'hungry' | 'starving'): BuffInfo {
  * @param itemName only for `recallUsed`: `UsedItemTracker.desc()` names the tracked
  * item (`%1$s`), which the scene maps back from its Java class. `undefined` prints
  * `?` - reachable only if the tracker lapsed without detaching.
+ * @param physicalEmpowerBoost only for `physicalEmpower`: the damage bonus
+ * (`PhysicalEmpower.desc()`'s `{0}`); `turns` holds its remaining hits (`{1}`), since this
+ * port keeps the buff as scene fields rather than in `hero.buffs`.
  */
-export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined, maxHp?: number, itemName?: string, berserk?: BerserkBuffInfoState, momentum?: MomentumBuffInfoState, seal?: SealIconState, comboCount?: number): BuffInfo | null {
+export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turns: number | undefined, maxHp?: number, itemName?: string, berserk?: BerserkBuffInfoState, momentum?: MomentumBuffInfoState, seal?: SealIconState, comboCount?: number, physicalEmpowerBoost?: number): BuffInfo | null {
 	if (id === 'hungry' || id === 'starving') return hungerInfo(id);
 	//`BrokenSeal.WarriorShield.desc()` picks active / negative-cooldown / cooldown text from the live seal state (BrokenSeal.java 306-315, tag `v3.3.8`).
 	if (id === 'sealShield') {
@@ -167,6 +170,13 @@ export function buffInfo(id: BuffId | 'hungry' | 'starving' | 'sealShield', turn
 	if (id === 'scrollEmpower') {
 		return { name: titleCase(t('actors.buffs.scrollempower.name')),
 			desc: t('actors.buffs.scrollempower.desc', { 0: 2, 1: Math.max(0, Math.trunc(turns ?? 0)) }) };
+	}
+	//`PhysicalEmpower.desc()` takes the damage boost and the remaining hits
+	//(actors/buffs/PhysicalEmpower.java, tag `v3.3.8`); the boost arrives as state the way
+	//`berserk`'s rage numbers do, because this port stores the buff as scene fields.
+	if (id === 'physicalEmpower') {
+		return { name: titleCase(t('actors.buffs.physicalempower.name')),
+			desc: t('actors.buffs.physicalempower.desc', { 0: physicalEmpowerBoost ?? 0, 1: Math.max(0, Math.trunc(turns ?? 0)) }) };
 	}
 	//`Berserk.desc()` selects Angry, Berserking or Recovering text from live state
 	//(actors/buffs/Berserk.java, tag v3.3.8); its buff-map sentinel is not a duration.

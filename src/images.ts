@@ -4,6 +4,8 @@ import water2Url from './assets/water2.png';
 import water1Url from './assets/water1.png';
 import water0Url from './assets/water0.png';
 import effectsUrl from './assets/effects.png';
+// Byte-exact v3.3.8 `effects/specks.png`, kept separate from the older bundled film.
+import effectSpecksSpd338Url from './assets/effect_specks_spd338.png';
 // Byte-for-byte environment/terrain_features.png from this Java checkout.
 import terrainFeaturesUrl from './assets/terrain_features.png';
 // `levels/MiningLevel.BorderDarken`'s exact 4-tile custom atlas.
@@ -194,6 +196,7 @@ const MWL_ASSET_URLS: Record<string, string> = {
 	'assets/duelist.png': duelistUrl,
 	'assets/effect_fireball.png': effectFireballUrl,
 	'assets/effects.png': effectsUrl,
+	'assets/effect_specks_spd338.png': effectSpecksSpd338Url,
 	'assets/huntress.png': huntressUrl,
 	'assets/halls_special.png': hallsSpecialUrl,
 	'assets/caves_boss.png': cavesBossUrl,
@@ -423,6 +426,8 @@ export interface SpdSprites {
 	/** `interfaces/chrome.png` - window frames, cut by `Chrome.Type` */
 	uiToolbar: Texture;
 	effects: Texture;
+	/** Byte-exact v3.3.8 7px Speck film, including STAR at frame 1. */
+	effectSpecksSpd338: Texture;
 	terrainFeatures: Texture;
 	cavesQuest: Texture;
 	/** `environment/visual_grid.png` (`GridTileMap`, v3.3.8, byte-for-byte): 4x4 frames of 16px. */
@@ -634,6 +639,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		guardian,
 		uiToolbar,
 		effects,
+		effectSpecksSpd338,
 		terrainFeatures,
 		cavesQuest,
 		visualGrid,
@@ -758,6 +764,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		loadImage(guardianUrl),
 		loadImage(uiToolbarUrl),
 		loadImage(effectsUrl),
+		loadImage(effectSpecksSpd338Url),
 		loadImage(terrainFeaturesUrl),
 		loadImage(cavesQuestUrl),
 		loadImage(visualGridUrl),
@@ -885,6 +892,7 @@ export async function loadSpdSprites(): Promise<SpdSprites> {
 		guardian: Texture.from(guardian),
 		uiToolbar: Texture.from(uiToolbar),
 		effects: Texture.from(effects),
+		effectSpecksSpd338: Texture.from(effectSpecksSpd338),
 		terrainFeatures: Texture.from(terrainFeatures),
 		cavesQuest: Texture.from(cavesQuest),
 		visualGrid: Texture.from(visualGrid),
