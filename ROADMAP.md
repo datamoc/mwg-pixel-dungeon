@@ -28,7 +28,7 @@ header). Its parser keys on `## ` headings and `- [ ]`/`- [x]` lines only: keep 
 
 The ascent loop, its badges and its live verification are closed (history in `CLOSED.md`, section 13). Still open:
 
-- [ ] **`Badge.HAPPY_END_REMAINS`** stays unfillable until the remains family is modelled. **Complexity: M.**
+- [x] **`Badge.HAPPY_END_REMAINS`** Closed 2026-10-07: the remains family is modelled (batch-1/2 landed the RemainsItem data, `items/remainsUse.ts`'s six signature items and the trample tail), and `showVictoryPanel` awards the badge at the surface win while a `RemainsItem` is carried with Java's own gates (`Badges.java` 1138, tag `v3.3.8`) - `PACIFIST_ASCENT` rides the same panel, and `boss_slain_remains`/`happy_end_remains` carry their real translated catalogue text. The row had stayed open after the remains work landed.
 - [ ] **Unassisted floor-by-floor clear for Mage, Rogue, Huntress, Duelist and Cleric** (only Warrior has one; the other classes
   were verified start-to-victory with injected state, not turn by turn). Owned by the cross-class playthrough task (coord T52).
   **Complexity: L.**
