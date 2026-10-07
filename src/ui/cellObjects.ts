@@ -8,7 +8,7 @@ import { GUIDE_SURPRISE_ATKS, docPageTitleKey, isPageRead } from '../journal/doc
 import { flashForDocument } from '../journal/pageItems';
 import { SPD_STATUS_COLOR } from './spdTheme';
 import { itemDescription, itemStatsLine } from '../items/displayName';
-import { heapContainer, heapTitle, heapTitleColor } from '../items/heapInfo';
+import { heapContainer, heapLevelKnown, heapTitle, heapTitleColor } from '../items/heapInfo';
 import { showObjectInfoWindow } from './objectInfoWindow';
 import { itemInfoTexture } from './itemInfoTexture';
 import { plantDesc, plantName } from '../items/plantText';
@@ -147,14 +147,28 @@ export function inspectObject(scene: DungeonScene, object: CellObject): void {
 				const category = item?.id === 'wand' ? t('items.heap.wand')
 					: item?.id.startsWith('ring') ? t('items.heap.ring') : t('items.heap.artifact');
 				body = t(`${container}_desc`, { '0': category });
-			} else if (item && (item.identified || potionKindKnown(scene.itemDisplayContext().potionKindsKnown, item.id))) {
-				body = itemDescription(item.id, item.sourceClass, { warden: scene.subclass() === 'warden', level: item.level, heroMaxHp: scene.hero.maxHp }) ?? '';
-				const stats = itemStatsLine(item.id, { ...item, heroStr: scene.heroStr });
-				if (stats) body += `\n\n${stats}`;
+			} else if (item) {
+				//`WndInfoItem.fillFields` prints `heap.info()` (which is `peek().info()`) for
+				//every heap - Java never blanks the body. Two identity gates shape what it says:
+				//`Potion.desc()`/`Scroll.desc()`/`Ring.desc()` swap in the family `unknown_desc`
+				//while unidentified (`known: false`), and every other family keeps its real
+				//`Item.desc()` plus the `levelKnown`-gated stats paragraph below it.
+				const ctx = scene.itemDisplayContext();
+				const known = (item.identified ?? false)
+					|| potionKindKnown(ctx.potionKindsKnown, item.id)
+					|| ctx.ringTypesKnown.has(item.id);
+				//Divergence: Java's `Wand` overrides neither `name()` nor `desc()`, so an
+				//unidentified floor wand's window would spell out its class - which is why the
+				//port's own name gate reads a bare "wand" until identify. A body quoting the
+				//hidden class would contradict that, so wands keep their empty body here
+				//(`Wand.info()`'s class text + `stats_desc` stay unported; R125 row).
+				if (item.id !== 'wand' || known) {
+					body = itemDescription(item.id, item.sourceClass, { warden: scene.subclass() === 'warden', level: item.level, heroMaxHp: scene.hero.maxHp, known }) ?? '';
+					const stats = itemStatsLine(item.id, { ...item, heroStr: scene.heroStr, levelKnown: heapLevelKnown(item) });
+					if (stats) body += `\n\n${stats}`;
+				}
 			}
-			// Java includes class-specific unknown/stats paragraphs. Unknown payloads
-			// stay undescribed until those identity-safe paragraphs are ported. The header
-			// uses the class/appearance art and tight crops from the v3.3.8 atlas.
+			// The header uses the class/appearance art and tight crops from the v3.3.8 atlas.
 			showObjectInfoWindow(scene.gameWindows, title, body, heapTitleColor(object.heap),
 				itemInfoTexture(scene, object.heap), (container !== undefined || object.heap.forSale) && object.heap.hidden);
 			return;

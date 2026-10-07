@@ -52,10 +52,14 @@ function heapItemName(scene: DungeonScene, item: NonNullable<GroundItem['item']>
 	return name;
 }
 
-function levelKnown(item: NonNullable<GroundItem['item']>): boolean {
-	// Java tracks levelKnown independently of cursedKnown/isIdentified. The port's
-	// payload currently has one identified flag; always-known Trinket levels are
-	// preserved, but partially discovered equipment levels remain a stated gap.
+/**
+ * `Item.levelKnown` for a floor payload (tag `v3.3.8`): Java tracks it independently of
+ * `cursedKnown`/`isIdentified` - it is what hides an upgrade level in `Item.title()` and picks
+ * `stats_known` vs `stats_unknown` in `info()`. The port's payload still carries one
+ * `identified` flag, so it doubles as `levelKnown`; always-known Trinket levels are preserved,
+ * and partially discovered equipment levels remain a stated gap.
+ */
+export function heapLevelKnown(item: NonNullable<GroundItem['item']>): boolean {
 	return item.identified === true || isTrinketId(item.id);
 }
 
@@ -66,7 +70,7 @@ export function heapTitle(scene: DungeonScene, heap: GroundItem): string {
 	const item = heap.item;
 	if (!item) return t(GROUND_ITEM_KEYS[heap.kind] ?? 'scenes.gamescene.dont_know');
 	let name = heapItemName(scene, item);
-	const level = levelKnown(item) ? item.level ?? 0 : 0;
+	const level = heapLevelKnown(item) ? item.level ?? 0 : 0;
 	// Artifact.java scales the internal level to a visible +0..+10. The three
 	// artifacts without authored level-cap rows use their v3.3.8 class constants.
 	const cap = MWL_ITEM_EFFECT_VALUES[`${item.id}.levelCap`]
@@ -82,7 +86,7 @@ export function heapTitle(scene: DungeonScene, heap: GroundItem): string {
 
 /** WndInfoItem.fillFields: container and FOR_SALE titles stay gold. */
 export function heapTitleColor(heap: GroundItem): number {
-	if (heap.forSale || heapContainer(heap) !== undefined || !heap.item || !levelKnown(heap.item)) return SPD_TITLE_COLOR;
+	if (heap.forSale || heapContainer(heap) !== undefined || !heap.item || !heapLevelKnown(heap.item)) return SPD_TITLE_COLOR;
 	const level = heap.item.level ?? 0;
 	return level > 0 ? 0x44ff44 : level < 0 ? 0xff4444 : SPD_TITLE_COLOR;
 }

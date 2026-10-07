@@ -30,7 +30,7 @@
     "test:vaultrooms": "esbuild ./tools/verifyVaultRooms.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVaultRooms.mjs && node tools/scratch/verifyVaultRooms.mjs",
     "test:blood": "esbuild ./tools/verifyBloodSplash.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBloodSplash.mjs && node tools/scratch/verifyBloodSplash.mjs",
     "test:dm300-phase": "esbuild ./tools/verifyDM300Phase.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyDM300Phase.mjs && node tools/scratch/verifyDM300Phase.mjs",
-    "test:items": "node tools/verifyItemWorkflows.mjs && node tools/verifyPotionKnowledge.mjs",
+    "test:items": "node tools/verifyItemWorkflows.mjs && node tools/verifyPotionKnowledge.mjs && esbuild tools/verifyLookInfo.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyLookInfo.mjs && node tools/scratch/verifyLookInfo.mjs",
     "test:journal": "node tools/verifyJournalDocs.mjs",
     "test:wandid": "esbuild tools/verifyWandId.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyWandId.mjs && node tools/scratch/verifyWandId.mjs",
     "test:missileid": "esbuild tools/verifyMissileId.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyMissileId.mjs && node tools/scratch/verifyMissileId.mjs",
