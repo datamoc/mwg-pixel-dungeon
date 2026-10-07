@@ -12,7 +12,7 @@ import {    MISSILE_MAX_DURABILITY,            } from '../items/missiles';import
 	SpriteSheet,
 	TileMap,
 	Camera,
-	Projectile,
+	Flights,
 	
 } from 'mwg';
 import { Label,   Window, WindowStack } from 'mwg';
@@ -471,7 +471,12 @@ export class DungeonScene extends Scene2D {
 	 * bag stack it came from are the same stack, so this is what travels when it is stashed back
 	 * (see `wieldMissile`). A projectile breaks only at 0. */
 	ammoDurability = MISSILE_MAX_DURABILITY;
-	projectiles: Array<{ flight: Projectile; sprite: TintedSprite; spin: number; fadeIn?: boolean; onArrive?: () => void }> = [];
+	/** MWG 0.27's `Flights` owns the live projectile flights - thrown weapons, wand bolts,
+	 * monster zaps. The spawners in `turnLoopAiming.ts` hand it caller-owned sprites
+	 * (parented to `creatureLayer` there, destroyed in each flight's own `onArrive`), so this
+	 * scene no longer keeps the flight list, spin, fade and arrival dispatch it used to
+	 * spell out by hand - the update loop below is one `flights.update(dt)`. */
+	flights = new Flights();
 	/** A thrown item flies its own item sprite (`MissileSprite.view(item)`); anything
 	 * without flight art - wand bolts, monster zaps - keeps the plain dot, which is
 	 * what those effects approximate here rather than a stand-in for a real sprite. */
@@ -1303,7 +1308,7 @@ export class DungeonScene extends Scene2D {
 	floaters = new FloatingTextStack();
 
 	/** One-shot particle bursts (currently only the curse infusion's shadow motes), ticked and
-	 * destroyed by `updateEffectBursts` - the same self-removing-list shape `projectiles` uses. */
+	 * destroyed by `updateEffectBursts` - the same self-removing-list shape `flights` owns. */
 	effectBursts: LiveBurst[] = [];
 	/** Pending `ScrollOfTeleportation.appear` alpha fades (`AlphaTweener(ch.sprite, 1,
 	 * 0.4f)`): transient visual state like `effectBursts`, never persisted. */
@@ -2356,9 +2361,10 @@ export class DungeonScene extends Scene2D {
 	/** Releases the scene-owned generated projectile texture in addition to Scene2D's stage. */
 	protected override teardown(): void {
 		super.teardown();
-		//The projectile sprites are stage children and are already destroyed above; clear these
-		//references so a discarded scene cannot retain the old flight list through its closures.
-		this.projectiles.length = 0;
+		//The projectile sprites are stage children and are already destroyed above; destroying
+		//the flight manager drops its list and the arrival closures it holds, so a discarded
+		//scene cannot retain either.
+		this.flights.destroy();
 		//Unlike atlas textures in runState, this texture came from this scene's private canvas and
 		//its source is not shared, so destroying the source is correct here.
 		this.dotTexture?.destroy(true);
@@ -2532,17 +2538,7 @@ export class DungeonScene extends Scene2D {
 			}
 		}
 
-		for (let i = this.projectiles.length - 1; i >= 0; i--) {
-			const thrown = this.projectiles[i];
-			if (thrown.spin) thrown.sprite.angle = (thrown.sprite.angle + thrown.spin * dt) % 360;
-			const arrived = thrown.flight.update(dt);
-			if (thrown.fadeIn) thrown.sprite.alpha = thrown.flight.progress;
-			if (arrived) {
-				thrown.sprite.destroy();
-				this.projectiles.splice(i, 1);
-				thrown.onArrive?.();
-			}
-		}
+		this.flights.update(dt);
 
 		this.floaters.update(dt);
 		this.updateEffectBursts(dt);

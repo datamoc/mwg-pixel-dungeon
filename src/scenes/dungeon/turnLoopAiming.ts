@@ -1,7 +1,7 @@
 import type { DungeonScene } from '../dungeonScene';
 import { Char } from '../../simulation/charState';
 import { examineCell } from '../../ui/cellObjects';
-import {   Projectile, Random, Roguelike, TintedSprite, } from 'mwg';
+import {   Random, Roguelike, TintedSprite, } from 'mwg';
 import { dispatchHeroAction } from '../../adapters/heroActions';
 import { MISSILE_MAX_DURABILITY, NON_STICKY_MISSILES, takePickupTimeOwed, missileAdjacentAccFactor, missileDamageRange, missileFlightArt, missileMasteryKey, missileStrengthRequirement, type MissileFlightArt } from '../../items/missiles';
 import { isMastered } from '../../items/mastery';
@@ -417,9 +417,9 @@ export const turnLoopAimingMethods = {
 					alreadyDoomed: victim.buffs['doom'] !== undefined,
 					corruptionImmune: corruptionImmune(victim),
 					immune: (id) => buffBlocked(victim, id),
-					//MWG 0.26 `RandomSource`: only the float half is drawn today, but the stream
-					//carries the framework's shape so a future int draw needs no interface change.
-					rolls: { float: () => Random.float(), int: (bound) => Random.int(bound) },
+					//MWG 0.27 `FloatSource`: the zap draws floats only, and the narrowed type now
+					//says so - the dead `int` half the wide `RandomSource` shape forced is gone.
+					rolls: { float: () => Random.float() },
 				});
 				if (outcome.kind === 'refuse') {
 					this.say(t('items.wands.wandofcorruption.already_corrupted'), 'warning');
@@ -910,10 +910,13 @@ export const turnLoopAimingMethods = {
 
 		const [fx, fy] = this.worldOf(from);
 		const [tx, ty] = this.worldOf(to);
-		this.projectiles.push({
-			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed: 300 }),
-			sprite,
-			spin: art?.spin ?? 0,
+		//MWG 0.27 `Flights` owns the flight list (the scene's old `projectiles` bookkeeping);
+		//the sprite stays caller-owned - parented to `creatureLayer` above, destroyed here on
+		//arrival. `ANGULAR_SPEEDS` is degrees/second, `Flights` spins radians/second.
+		this.flights.add(sprite, { x: fx, y: fy }, { x: tx, y: ty }, {
+			speed: 300,
+			spin: ((art?.spin ?? 0) * Math.PI) / 180,
+			onArrive: () => { sprite.destroy(); },
 		});
 	},
 
@@ -937,16 +940,18 @@ export const turnLoopAimingMethods = {
 		onArrive?: () => void, art?: MissileFlightArt | null, speed = 300, fadeIn = false): void {
 		const sprite = new TintedSprite(art ? this.itemsSheet.get(art.frame) : this.dotTexture);
 		if (!art) sprite.tint = tint;
-		if (fadeIn) sprite.alpha = 0;
 		this.creatureLayer.addChild(sprite);
 		const fx = (from.x + 0.5) * TILE, fy = (from.y + 0.5) * TILE;
 		const tx = (to.x + 0.5) * TILE, ty = (to.y + 0.5) * TILE;
-		this.projectiles.push({
-			flight: new Projectile(sprite, { x: fx, y: fy }, { x: tx, y: ty }, { speed }),
-			sprite,
-			spin: art?.spin ?? 0,
-			fadeIn,
-			onArrive,
+		//MWG 0.27 `Flights` owns the flight list; the sprite stays caller-owned (destroyed here
+		//on arrival, before the caller's own callback runs - the old loop's order). `fadeIn` used
+		//to walk `alpha` along the flight's own progress; `Flights` fades over seconds, so the
+		//flight's duration (distance/speed) reproduces it exactly.
+		this.flights.add(sprite, { x: fx, y: fy }, { x: tx, y: ty }, {
+			speed,
+			spin: ((art?.spin ?? 0) * Math.PI) / 180,
+			fadeIn: fadeIn ? Math.hypot(tx - fx, ty - fy) / speed : 0,
+			onArrive: () => { sprite.destroy(); onArrive?.(); },
 		});
 	},
 

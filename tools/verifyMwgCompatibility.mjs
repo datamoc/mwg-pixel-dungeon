@@ -1,4 +1,4 @@
-import { SaveSystem, Settings } from 'mwg';
+import { Random, SaveSystem, Settings } from 'mwg';
 import { registerBuiltinPipes } from 'mwg/two-d/pixi-interop';
 import { QualityScaler } from 'mwg/two-d';
 import {
@@ -15,7 +15,7 @@ import {
 	Camera,
 	PresentationQueue,
 } from 'mwg';
-import { SpriteSheet, ScreenEffects, StatusVisuals } from 'mwg/two-d/render';
+import { Flights, SpriteSheet, ScreenEffects, StatusVisuals } from 'mwg/two-d/render';
 import { SimulationRuntime, EventPresentation, Scheduler, advanceToInput } from 'mwg/simulation';
 import { TargetingController, MultiTurnBeam, coneSector } from 'mwg/roguelike';
 import { EntityRegistry } from 'mwg/core';
@@ -44,7 +44,7 @@ pass('MWG setAssetMap resolves a consumer-owned compiled asset map', hasCompiled
 //package's export map, fails here instead of silently drifting the adoption audits.
 const pkgExports = JSON.parse(readFileSync(new URL('../node_modules/mwg/package.json', import.meta.url), 'utf8')).exports;
 const manifestSubpaths = new Set(manifest.map((row) => row.subpath));
-pass('adopted: the shipped api-manifest agrees with the installed package and names the 0.26 adoption set',
+pass('adopted: the shipped api-manifest agrees with the installed package and names the 0.27 adoption set',
 	manifest.length > 2000
 		&& manifest.every((row) => typeof row.name === 'string' && typeof row.kind === 'string' && typeof row.subpath === 'string' && typeof row.declaringModule === 'string')
 		&& [...manifestSubpaths].every((subpath) => subpath === '.' || subpath in pkgExports)
@@ -52,7 +52,45 @@ pass('adopted: the shipped api-manifest agrees with the installed package and na
 		&& manifest.some((row) => row.subpath === './core' && row.name === 'NEIGHBOURS8')
 		&& manifest.some((row) => row.subpath === './core' && row.name === 'euclidean')
 		&& manifest.some((row) => row.subpath === './core' && row.name === 'distance')
-		&& manifest.some((row) => row.subpath === './core' && row.name === 'RandomSource'));
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'RandomSource')
+		&& manifest.some((row) => row.subpath === './core' && row.name === 'FloatSource')
+		&& manifest.some((row) => row.subpath === './two-d/render' && row.name === 'Flights'));
+//MWG 0.27's `core.FloatSource` - the float-only half of `RandomSource`. The corruption
+//zap's rolls (`src/simulation/wandCorruption.ts`) draw floats only, so its injected stream
+//narrows to exactly this shape: a scripted float-only source drives the float helpers
+//with no dead `int` stub beside it.
+const scriptedFloats = { float: () => 0.25 };
+pass('adopted: MWG 0.27 FloatSource drives the float helpers without an int half',
+	Math.abs(Random.float(0, 10, scriptedFloats) - 2.5) < 1e-12
+		&& Random.chance(0.5, scriptedFloats) === true
+		&& Random.weighted([3, 2, 1], scriptedFloats) === 0);
+
+//MWG 0.27's `Flights`, adopted in `src/scenes/dungeonScene.ts` for the scene's projectile
+//flights: caller-owned sprites are positioned but never parented or destroyed, arrival
+//dispatches `onArrive` exactly once after the flight left the list, and `cancel()` forgets
+//without dispatching.
+{
+	let arrivals = 0;
+	let countWhenArrived = -1;
+	const sprite = { x: 0, y: 0, rotation: 0, alpha: 1 };
+	const flights = new Flights();
+	const handle = flights.add(sprite, { x: 0, y: 0 }, { x: 30, y: 0 }, { speed: 30, onArrive: () => { arrivals++; countWhenArrived = flights.count; } });
+	flights.add({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { speed: 30 });
+	flights.update(1.01);
+	pass('adopted: MWG 0.27 Flights drives a caller-owned sprite and dispatches arrival exactly once',
+		sprite.x === 30 && sprite.y === 0
+			&& arrivals === 1
+			&& countWhenArrived === 0
+			&& handle.done
+			&& flights.count === 0);
+	let cancelled = 0;
+	const dropped = flights.add({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }, { speed: 10, onArrive: () => { cancelled++; } });
+	dropped.cancel();
+	flights.update(10);
+	pass('adopted: MWG 0.27 Flights cancel() forgets a flight without dispatching onArrive',
+		cancelled === 0 && flights.count === 0);
+	flights.destroy();
+}
 setAssetMap(undefined);
 
 const statusTarget = { colorAdd: 0 };

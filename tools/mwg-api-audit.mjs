@@ -126,9 +126,9 @@ export const classification = [
 			'MWG\'s feedback RPC, news feed and telemetry clients. The port talks to nothing: no analytics, no changelog feed, no server-side feedback endpoint.',
 	},
 	{
-		modules: ['core/Replay.d.ts', 'core/ActionJournal.d.ts', 'core/RunHistory.d.ts', 'core/UndoHistory.d.ts'],
+		modules: ['core/Replay.d.ts', 'core/ReplayFile.d.ts', 'core/ActionJournal.d.ts', 'core/RunHistory.d.ts', 'core/UndoHistory.d.ts'],
 		reason:
-			'MWG\'s replay recorder, action journal and undo history. SPD has no replay and no undo; its post-run record is its own rankings/score path (`test:score`), not an input journal. (`RunHistory` itself is imported at root but these entry/options types are not named.)',
+			'MWG\'s replay recorder, action journal and undo history. SPD has no replay and no undo; its post-run record is its own rankings/score path (`test:score`), not an input journal, and its saves already restore a run mid-dungeon through the adopted `SaveSystem`, so the 0.27 durable-run envelope around them (`exportReplayFile`/`importReplayFile`, `downloadReplayFile`/`pickReplayFile`/`readReplayFile`, `LastRun`, `runCheckpoint`/`resumeRunPlayer`) has no call site. (`RunHistory` itself is imported at rootnot an input journal. (`RunHistory` itself is imported at root but these entry/options types are not named.)',
 	},
 	{
 		modules: ['core/Stats.d.ts', 'core/Achievements.d.ts'],
@@ -408,8 +408,23 @@ export const classification = [
 		reason:
 			'MWG\'s projectile tween helper types (`ProjectileOptions`, `ProjectilePoint`). The class `Projectile` is adopted at root; the port animates thrown items along SPD\'s `Ballistica` cells with its own timing.',
 	},
+	{
+		modules: ['two-d/render/Flights.d.ts'],
+		reason:
+			'Option/handle types of the adopted `Flights` manager (`FlightSprite`, `FlightOptions`, `FlightHandle`): the spawners in `scenes/dungeon/turnLoopAiming.ts` pass literals and never retain the returned handle, so none of the three is named.',
+	},
+	{
+		modules: ['two-d/render/Beam.d.ts'],
+		reason:
+			'MWG 0.27 one-shot beam (`Beam`/`Beams`, `BeamPoint`/`BeamOptions`): a fixed-width fading line or a repeating tiled strip, additive by default. The port zapBeams primitive (`scenes/dungeonScene.ts`) is the Java-parity beam instead - `Beam.update()` transform (alpha and line width both scale by `timeLeft/duration`, the `DEATH_RAY` texture stretched non-repeating with origin at its left-middle, per-subclass durations, plain non-additive wand trails) - so the generic beam fixed width, tiling texture and additive default would each regress that rendering.',
+	},
 
 	// --- two-d/ui --------------------------------------------------------------------------
+	{
+		modules: ['two-d/ui/TextPrompt.d.ts'],
+		reason:
+			'MWG 0.27 single-line text prompt (`TextPrompt`, `TextPromptOptions`), with IME composition and screen-reader announcement. SPD gathers no free text anywhere - Java UI is buttons, menus and a terminal-free journal - so there is no call site.',
+	},
 	{
 		modules: ['two-d/ui/markup.d.ts', 'two-d/ui/markdown.d.ts', 'two-d/ui/MarkupText.d.ts', 'two-d/ui/RichLabel.d.ts', 'two-d/ui/markdown.d.ts'],
 		reason:
@@ -473,7 +488,10 @@ export const classification = [
  * number may go down when a file moves onto `Sprite2D`/`Shape2D`/`Text2D`/`TiledSprite`;
  * it may only go up with a reason written here, in the commit that raises it.
  *
- * 2026-10-06: 38 files (37 in `src/`, plus `tools/verifyMwgCompatibility.mjs`, which
+ * 2026-10-07: 41 files (40 in `src/`, plus `tools/verifyMwgCompatibility.mjs`, which
+ * grew past 38 with the boss-bar UI slices (`src/ui/bossBar.ts` and the buff-row overlays,
+ * 0c2d7273/9ed8a978) - each new panel builds its Pixi chrome through the interop imports
+ * like the rest of the pixel-exact rendering below.
  * bundles scene code to exercise the rendering APIs). SPD's rendering is pixel-exact (per-channel tint through
  * `ColorTransform`, `Graphics` path fills for window frames, `Texture` blitting for the
  * tilemap atlas) and those paths are verified visually against the real game, so
@@ -481,7 +499,7 @@ export const classification = [
  * to be looked at in a browser after the swap, per the same document's "verify visually"
  * rule. The budget stops the count from creeping meanwhile.
  */
-export const interopBudget = 38;
+export const interopBudget = 41;
 
 /**
  * Local definitions that share a name with an MWG export this file never imports.
@@ -495,6 +513,12 @@ export const interopBudget = 38;
  * source, adopted.
  */
 export const collisions = [
+	{
+		name: 'validateHookReferences',
+		where: 'tools/compile-mwl.mjs',
+		reason:
+			'The port MWL compile gate: every `monsterAiProfiles` row must name a hook declared in the `hookManifest` effect set, throwing on the first violation. MWG 0.27 mwl `validateHookReferences(references, available)` is a different shape - generic diagnostics over parsed `HookReference` values - so neither can stand in for the other; the same-named local stays until the table-reference form of this check replaces it.',
+	},
 	{
 		name: 'distance',
 		where: 'src/mechanics/cone.ts',

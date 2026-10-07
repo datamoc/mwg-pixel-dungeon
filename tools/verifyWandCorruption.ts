@@ -17,9 +17,9 @@ check('an EXP-less swarm resists as 1+3', near(corruptionResistance(target({ kin
 
 const rolls = (...values: number[]) => {
 	let i = 0;
-	//`RandomSource`'s int half: the corruption zap draws floats only, so a draw past this
-	//throw is a contract change the pins must catch, not silently accept.
-	return { float: () => values[i++ % values.length]!, int: () => { throw new Error('corruption rolls never draw an int'); } };
+	//MWG 0.27's `FloatSource`: the rolls interface is the float half only, so the type
+	//itself now carries the contract the old throwing `int` stub used to guard at runtime.
+	return { float: () => values[i++ % values.length]! };
 };
 const zap = (over: Partial<Parameters<typeof resolveCorruptionZap>[0]> = {}) => resolveCorruptionZap({
 	power: 3, resistance: 15, buffs: {}, alreadyDoomed: false, corruptionImmune: false, immune: () => false, rolls: rolls(0.5), ...over,
