@@ -207,7 +207,12 @@ export type SpecialRoomKind =
 	// `DemonSpawnerRoom` also extends `SpecialRoom`, but like `massGrave`/`rotGarden` is never
 	// selected through `SpecialRoom.createRoom()`'s run-level queue - `HallsLevel.initRooms()`
 	// appends it directly, unconditionally, on every Halls floor (see `regularLevel.ts`).
-	| 'demonSpawner';
+	| 'demonSpawner'
+	// `AmbitiousImpRoom` also extends `SpecialRoom`, like `demonSpawner` never selected
+	// through `SpecialRoom.createRoom()`'s queue - `Imp.Quest.spawn()` appends it directly,
+	// once per run on a City floor 17-19 (see `impQuest.ts`). `minWidth()`/`maxWidth()`/
+	// `minHeight()`/`maxHeight()` all override to 9, so the room is a fixed 9x9.
+	| 'impVault';
 
 interface SpecialRoomMeta {
 	minWidth?: number; maxWidth?: number; minHeight?: number; maxHeight?: number;
@@ -228,6 +233,9 @@ export const SPECIAL_ROOM_META: Record<SpecialRoomKind, SpecialRoomMeta> = {
 	crystalPath: { minWidth: 7, minHeight: 7 },
 	laboratory: {},
 	pit: { minWidth: 6, maxWidth: 9, minHeight: 6, maxHeight: 9 },
+	// `AmbitiousImpRoom`'s four dimension overrides are all 9 (`SpecialRoom` base draws
+	// nothing - no `setSizeCat()` initializer to mirror).
+	impVault: { minWidth: 9, maxWidth: 9, minHeight: 9, maxHeight: 9 },
 	// Wandmaker quest rooms: both hard-override min to 7 (no `Math.max(super, ...)`).
 	massGrave: { minWidth: 7, minHeight: 7 },
 	rotGarden: { minWidth: 7, minHeight: 7 },

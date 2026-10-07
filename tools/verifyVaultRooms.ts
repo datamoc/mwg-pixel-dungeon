@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { Room, Door, DoorType } from '../src/spdLevelGen/room';
-import { Terrain } from '../src/spdLevelGen/paintLevel';
+import { PaintLevel, Terrain } from '../src/spdLevelGen/paintLevel';
+import { SPECIAL_ROOM_META } from '../src/spdLevelGen/room';
+import { impQuestSpawnRooms, resetImpQuestRunState } from '../src/spdLevelGen/impQuest';
+import { paintImpVaultRoom } from '../src/spdLevelGen/rooms/special/impRoom';
+import { portedFloor, primeRunState } from '../src/spdLevelGen/gameBridge';
 import { SpdRandom } from '../src/spdRng';
 import { VaultPaintLevel, firstDoor } from '../src/spdLevelGen/rooms/quest/vault/vaultTypes';
 import {
@@ -605,5 +609,72 @@ for (const seed of seeds) for (const [w, h] of [[10, 10], [11, 12], [14, 14]]) {
 			assert.notEqual(item.sourceClass, 'WandOfRegrowth', 'no regrowth loot hits the floor');
 		}
 	}
+}
+// ---------------------------------------------------------------------------------------------------------------
+// R058 wiring, step 1: the AmbitiousImpRoom - the vault branch's city-side portal
+// (`Imp.Quest.spawn`'s append + `AmbitiousImpRoom.paint`, tag `v3.3.8`)
+// ---------------------------------------------------------------------------------------------------------------
+{
+	//`AmbitiousImpRoom`'s four dimension overrides are all 9: a fixed 9x9 SpecialRoom.
+	assert.deepEqual(
+		[SPECIAL_ROOM_META.impVault.minWidth, SPECIAL_ROOM_META.impVault.maxWidth, SPECIAL_ROOM_META.impVault.minHeight, SPECIAL_ROOM_META.impVault.maxHeight],
+		[9, 9, 9, 9], 'fixed 9x9');
+
+	//The paint: WALL_DECO ring, EMPTY interior, the four REGION_DECO and four WALL_DECO corner
+	//marks, the REGULAR door + drawInside, and the portal - EXIT cell at the centre with the
+	//branch transition carrying to: 'vault' (the mine's own portals leave `to` unset).
+	const impLevel = new PaintLevel(32, 32, Terrain.WALL);
+	const impRoom = new Room('special', undefined, 'impVault');
+	impRoom.left = 4; impRoom.top = 4; impRoom.right = 12; impRoom.bottom = 12;
+	const neighbour = new Room('special');
+	neighbour.left = 20; neighbour.top = 4; neighbour.right = 28; neighbour.bottom = 12;
+	const impDoor = new Door();
+	impRoom.connected.set(neighbour, impDoor);
+	neighbour.connected.set(impRoom, impDoor);
+	SpdRandom.pushGenerator(99n);
+	try { paintImpVaultRoom(impLevel, impRoom); } finally { SpdRandom.popGenerator(); }
+	const impAt = (x: number, y: number) => impLevel.map[y * impLevel.w + x];
+	const c = { x: 8, y: 8 };
+	assert.equal(impAt(c.x, c.y), Terrain.EXIT, 'portal cell is EXIT');
+	assert.equal(impLevel.transitions.length, 1, 'one branch transition');
+	assert.deepEqual(impLevel.transitions[0], { pos: c.y * impLevel.w + c.x, type: 'branchExit', branch: 1, to: 'vault' },
+		'the vault-branch transition carries its to marker');
+	assert.equal(impAt(4, 4), Terrain.WALL_DECO, 'WALL_DECO ring');
+	assert.equal(impAt(7, 7), Terrain.EMPTY, 'EMPTY interior between the corner marks');
+	assert.equal(impAt(c.x - 2, c.y - 2), Terrain.REGION_DECO, 'REGION_DECO corner mark');
+	assert.equal(impAt(c.x - 3, c.y - 3), Terrain.WALL_DECO, 'WALL_DECO corner mark');
+	assert.equal(impDoor.type, DoorType.REGULAR, 'REGULAR door');
+
+	//`Imp.Quest.spawn`'s gate: `!spawned && depth > 16 && Int(20-depth) == 0` - Int(1) is
+	//always 0 at depth 19, so exactly one room appears per run by 19 at the latest, and
+	//depth 16 (the shop floor) never rolls. `reset()` clears the spawned flag.
+	resetImpQuestRunState();
+	const spawnedRooms: number[] = [];
+	for (const depth of [16, 17, 18, 19, 17, 18, 19]) {
+		const rooms = impQuestSpawnRooms([new Room('standard')], depth);
+		spawnedRooms.push(rooms.length - 1);
+	}
+	assert.equal(spawnedRooms.reduce((a, b) => a + b, 0), 1, 'exactly one room spawns per run');
+	assert.equal(spawnedRooms[0], 0, 'depth 16 (the shop floor) never rolls');
+	resetImpQuestRunState();
+
+	//End to end through the port pipeline: some City floor of 17-19 carries the impVault room
+	//and its portal flows out as the branchExit with to: 'vault' (the mine's stay 'mine').
+	const seen: { impVault: boolean; vaultPortal: boolean; minePortal: boolean } = { impVault: false, vaultPortal: false, minePortal: false };
+	primeRunState(123456789n);
+	for (const depth of [17, 18, 19]) {
+		const floor = portedFloor(123456789n, depth);
+		if (floor.rooms.some((r) => r.label === 'special:impVault')) {
+			seen.impVault = true;
+			assert.ok(floor.branchExits.some((e) => e.to === 'vault'), 'the floor with the room carries its vault portal');
+		}
+		for (const e of floor.branchExits) {
+			if (e.to === 'vault') seen.vaultPortal = true;
+			if (e.to === 'mine') seen.minePortal = true;
+		}
+	}
+	assert.ok(seen.impVault, 'some City floor of 17-19 places the AmbitiousImpRoom');
+	assert.ok(seen.vaultPortal, 'the vault portal reaches the live bridge');
+	assert.ok(!seen.minePortal, 'City floors carry no mine portal');
 }
 console.log('Vault room checks passed.');

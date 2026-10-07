@@ -2387,7 +2387,9 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		//PORT_COVERAGE.md's VaultSentry row: the mob only spawns from the
 		//unported crystal-key VaultLevel branch, so porting it alone would be
 		//dead code. This pins the absence - no spawn kind, room table, or
-		//quest state may mention it - so a half-port fails loudly.
+		//quest state may mention it - so a half-port fails loudly. (R058's city-side
+		//AmbitiousImpRoom portal room is TypeScript levelgen (`spdLevelGen/impQuest.ts`),
+		//not an MWL room table or spawn kind, so it is outside this ban by design.)
 		//(`crystalVault`/`crystalChoice` rooms are the ported crystal-key queue,
 		//not this branch, so the ban names the sentry and the quest branch only.)
 		for (const file of ['monsters.mwl', 'dungeon-rosters.mwl', 'room-rules.mwl', 'actor-rules.mwl']) {

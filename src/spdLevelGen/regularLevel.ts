@@ -18,6 +18,7 @@ import { createSpecialRoom, initSpecialRoomFloor } from './rooms/special/registr
 import { createSecretRoom, secretsForFloor } from './rooms/secret/registry';
 import { wandmakerSpawnRoom } from './wandmaker';
 import { blacksmithSpawnRooms } from './blacksmith';
+import { impQuestSpawnRooms } from './impQuest';
 import { randomGooBossKind } from './rooms/sewerBoss/gooBossRoom';
 
 /**
@@ -171,6 +172,13 @@ function initRooms(depth: number, feelingLarge: boolean, feelingSecrets: boolean
 	// `PrisonLevel.initRooms()` is `return Wandmaker.Quest.spawnRoom(super.initRooms())` - the
 	// quest room is appended AFTER everything above, so its own draws come last in initRooms().
 	if (region === 'prison') return wandmakerSpawnRoom(rooms, depth);
+
+	// `CityLevel.initRooms()` is `return Imp.Quest.spawn(super.initRooms())` - the quest room
+	// is appended AFTER everything above, same pattern as Wandmaker's Prison and Blacksmith's
+	// Caves hooks. The room carries the CrystalKey vault branch's city-side portal
+	// (`impQuest.ts`/`rooms/special/impRoom.ts`, ROADMAP R058); the imp NPC's own City
+	// placement is not ported with it (the port's imp story stays at the depth-20 shop).
+	if (region === 'city') return impQuestSpawnRooms(rooms, depth);
 
 	// `CavesLevel.initRooms()` is `return Blacksmith.Quest.spawn(super.initRooms())` - the quest
 	// room is appended AFTER everything above, same as Wandmaker's Prison-side hook. Unlike

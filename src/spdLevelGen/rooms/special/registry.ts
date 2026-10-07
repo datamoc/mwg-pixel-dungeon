@@ -1,7 +1,7 @@
 /**
  * Port of `levels/rooms/special/SpecialRoom.java`'s run-level selection queue
  * (`EQUIP_SPECIALS`/`CONSUMABLE_SPECIALS`/`CRYSTAL_KEY_SPECIALS`/`POTION_SPAWN_ROOMS`,
- * `initForRun`/`initForFloor`/`useType`/`createRoom`), plus the paint dispatch table for all 21
+ * `initForRun`/`initForFloor`/`useType`/`createRoom`), plus the paint dispatch table for all 22
  * reachable classes (see room.ts's `SpecialRoomKind` census comment for what's excluded and why).
  *
  * Unlike `StandardRoom`'s depth-keyed `chances[]` table, `SpecialRoom` selection is queue-order
@@ -27,6 +27,7 @@ import { paintWeakFloorRoom } from './weakFloorRoom';
 import { paintMassGraveRoom } from './massGraveRoom';
 import { paintRotGardenRoom } from './rotGardenRoom';
 import { paintDemonSpawnerRoom } from './demonSpawnerRoom';
+import { paintImpVaultRoom } from './impRoom';
 import { paintCryptRoom } from './cryptRoom';
 import { paintPoolRoom } from './poolRoom';
 import { paintArmoryRoom } from './armoryRoom';
@@ -157,6 +158,7 @@ const PAINTERS: Record<SpecialRoomKind, PaintFn> = {
 	// below, but they paint through this same `'special'` dispatch.
 	massGrave: (l, r) => paintMassGraveRoom(l, r),
 	rotGarden: (l, r) => paintRotGardenRoom(l, r),
+	impVault: (l, r) => paintImpVaultRoom(l, r),
 	demonSpawner: (l, r) => paintDemonSpawnerRoom(l, r),
 };
 

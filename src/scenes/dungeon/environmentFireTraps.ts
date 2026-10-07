@@ -759,7 +759,11 @@ export const environmentFireTrapsMethods = {
 			if (mob.kind === 'statue' || mob.kind === 'armoredStatue') this.level.set(mob.x, mob.y, FLOOR);
 		}
 		this.portedMobCells = new Set(this.portedMobSpawns.map((mob) => this.level.index(mob.x, mob.y)));
-		this.portedBranchExitCells = new Set(floor.branchExits.map((exit) => this.level.index(exit.x, exit.y)));
+		//`to: 'vault'` (R058's `AmbitiousImpRoom` portal) is NOT a mine entrance - the mine's
+		//step-on detection below must leave it alone until the vault branch seam wires its own
+		//entry flow. Unset `to` is the Blacksmith mine, the only wired branch.
+		this.portedBranchExitCells = new Set(floor.branchExits.filter((exit) => exit.to !== 'vault')
+			.map((exit) => this.level.index(exit.x, exit.y)));
 		for (const door of floor.doors) {
 			this.doors.place(door.x, door.y, {
 				open: DOOR,
