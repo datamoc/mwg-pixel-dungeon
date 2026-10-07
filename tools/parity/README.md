@@ -85,3 +85,5 @@ Nothing here modifies your SPD checkout. For each stage the runner:
 - Known limits: draws are bit-exact but outcomes run in float64 where Java computes float32, so last-ulp flips are what this hunts, not noise; the hero is unarmed (the extracted seam models flat damage only, no weapon rolls).
 
 Licensing: the harness classes are part of this GPL-3.0-or-later port; the exported SPD tree is a build input only and is never stored in the repo.
+
+The `death` stage (`--stage death`, R121) runs `CombatHarness` scripts 8-10 through the real `Mob.die()`: a Crab (script 8) must finish with exactly one RNG draw (`rollToDropLoot`'s float), a Dwarf King with a live hero (9) must stop in `GameScene.bossSlain()` before any draw, and one with the hero at 0 HP (10) must pass `super.die()` with the same single draw. Java-only gates (no TS twin); see ROADMAP R121.

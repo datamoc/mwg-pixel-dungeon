@@ -5,6 +5,7 @@
  *
  *   node tools/parity/run-parity.mjs                     both stages
  *   node tools/parity/run-parity.mjs --stage combat      Char.attack() rounds, Java v3.3.8 vs TS (~4 min)
+ *   node tools/parity/run-parity.mjs --stage death       Mob.die() headless probe: draws consumed + where a boss death stops (R121, Java-only gates)
  *   node tools/parity/run-parity.mjs --stage loot        derived Mob.lootChance() drop chance, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage levelgen    floor generation RNG draws, checkout oracle + S6 deck backport vs TS
  *   node tools/parity/run-parity.mjs --stage mobdata     every Java mob class's stats/loot (v3.3.8) vs the port's monster tables
@@ -153,8 +154,27 @@ const tsBundle = (entry, outName) => {
 	return out;
 };
 
-function combatStage() {
-	console.log(`\n== combat: Java ${combatRef} Char.attack() vs this port's resolveAttack (scripts ${scripts}, seeds ${seeds}) ==`);
+/** R121 death probe (`CombatHarness` scripts 8-10): what the real `Mob.die()` chain consumes headlessly and where it stops.
+ * 8 = Crab, a full plain death in the bare harness level: exactly one RNG draw, `Mob.rollToDropLoot()`'s `Random.Float()`
+ *     against the loot chance, no other (the experience award, `Char.die()` and the sprite are draw-free).
+ * 9 = DwarfKing, live hero: stops in `GameScene.bossSlain()` before any draw (`GameScene.scene` is null; it shows the banner).
+ * 10 = DwarfKing, hero at 0 HP (`bossSlain()` skips its banner): passes `super.die()` with the same single loot draw, then stops
+ *     at the first presentation-bound call (`Level.drop` of the `KingsCrown` onto a heap sprite) - everything `DwarfKing.die()`
+ *     does after that point (`Badges`, `Statistics`, `Level.unseal()`, the `LloydsBeacon` upgrade, the Degrade cleanse, the yell) is read
+ *     from source as draw-free, and each subject `Mob.die(null)` adds that mob's own single loot float. */
+function deathProbeGate(script, seed, javaOut) {
+	const lines = readFileSync(javaOut, 'utf8').trim().split('\n');
+	const death = JSON.parse(lines[lines.length - 1]);
+	const oneFloat = Array.isArray(death.draws) && death.draws.length === 1 && /^24:/.test(death.draws[0]);
+	let ok = false;
+	if (script === '8') ok = death.stoppedAt === 'none' && death.mobAlive === false && oneFloat;
+	else if (script === '9') ok = /GameScene\.bossSlain/.test(death.stoppedAt) && death.draws.length === 0;
+	else if (script === '10') ok = death.stoppedAt !== 'none' && oneFloat;
+	gate(`death probe script ${script} seed ${seed}`, ok, `${death.death}: stopped ${death.stoppedAt}, ${death.draws.length} draw(s)`);
+}
+
+function combatStage(stageScripts = scripts, label = 'combat') {
+	console.log(`\n== ${label}: Java ${combatRef} Char.attack() vs this port's resolveAttack (scripts ${stageScripts}, seeds ${seeds}) ==`);
 	const dir = join(work, `spd-${combatRef}`);
 	exportTree(dir, combatRef);
 	installHarness(dir, { combat: true });
@@ -162,11 +182,14 @@ function combatStage() {
 	const out = join(work, 'combat-traces'); mkdirSync(out, { recursive: true });
 	const det = run(process.execPath, [tsRunner, 'check']);
 	gate('TS harness self-checks (determinism, positive and negative controls)', det.status === 0, det.status === 0 ? '' : det.out.slice(-300));
-	for (const script of scripts) for (const seed of seeds) {
+	for (const script of stageScripts) for (const seed of seeds) {
 		const javaOut = join(out, `java-s${script}-${seed}.txt`), tsOut = join(out, `ts-s${script}-${seed}.txt`);
 		rmSync(javaOut, { force: true });
 		const g = gradle(dir, 'runCombatHarness', { COMBAT_SCRIPT: script, COMBAT_SEED: seed, COMBAT_OUT: javaOut });
 		if (!existsSync(javaOut)) { gate(`combat script ${script} seed ${seed}`, false, `Java side produced no trace: ${g.out.slice(-300)}`); continue; }
+		//Scripts 8-10 (R121 boss death probe) have no TS twin: the port's `kill()` funnel is scene-bound and does not run on the
+		//Java-seeded generator, so only the Java side is gated, against what the 2026-10-06 probe established (see ROADMAP R121).
+		if (Number(script) >= 8) { deathProbeGate(script, seed, javaOut); continue; }
 		const e = run(process.execPath, [tsRunner, 'emit', '--seed', seed, '--script', script, '--out', tsOut]);
 		if (e.status !== 0) { gate(`combat script ${script} seed ${seed}`, false, `TS emit failed: ${e.out.slice(-200)}`); continue; }
 		const c = run(process.execPath, [tsRunner, 'compare', '--a', tsOut, '--b', javaOut]);
@@ -475,6 +498,7 @@ function levelgenStage() {
 
 try {
 	if (stage === 'all' || stage === 'combat') combatStage();
+	if (stage === 'all' || stage === 'death') combatStage(['8', '9', '10'], 'death');
 	if (stage === 'all' || stage === 'mobdata') mobdataStage();
 	if (stage === 'all' || stage === 'loot') lootStage();
 	if (stage === 'all' || stage === 'quest') questStage();

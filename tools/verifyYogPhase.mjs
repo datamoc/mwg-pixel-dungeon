@@ -120,4 +120,14 @@ if (process.argv[2]) {
 assert.ok(kill.includes('yogFinalPhase'), 'kill flow delegates to yogFinalPhase');
 assert.ok(!kill.includes("=== 4 && !this.creatures.some"), 'no duplicated final-phase gate remains in the kill flow');
 
+//R121: the presentation half of `YogDzewa.act()`'s firing turn and `damage()`'s phase edge (source-level; live-checked 2026-10-06).
+{
+	const fire = scene.slice(scene.indexOf('fireYogDeathGaze('), scene.indexOf('fistNearYog('));
+	assert.ok(fire.includes('this.zapBeams.push('), 'every painted cell draws its DeathRay');
+	assert.ok(fire.includes("runState.audio.cue('ray'"), 'the RAY sample plays once per firing turn');
+	assert.ok(fire.includes("t('actors.char.def_verb')"), 'a miss shows the dodge verb');
+	assert.ok(fire.includes('spawnShadowBurst(this.effectLayer, this.effectBursts, yog.x, yog.y'), 'the hit burst rises from Yog (Java emits at its own pos)');
+	assert.ok(scene.includes("t('actors.char.invulnerable')"), 'the phase edge shows the invulnerable status');
+}
+
 console.log('yog phase seam: all checks pass');

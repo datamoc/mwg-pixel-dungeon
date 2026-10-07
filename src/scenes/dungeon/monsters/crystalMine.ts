@@ -320,7 +320,7 @@ export const crystalMineMethods = {
 		this.faceAndSwing(wisp, this.hero);
 		delete wisp.buffs['invisibility'];
 		if (!rollHit(wisp, this.hero, true)) {
-			this.showStatus(this.hero, t('port.log.dodged'), 0xffffff);
+			this.showStatus(this.hero, t('actors.char.def_verb'), 0xffffff);
 			return;
 		}
 		//`CrystalWisp.zap()` -> `Char.damage()`: shared dispatch hero branch (magical absorb, HP write,
