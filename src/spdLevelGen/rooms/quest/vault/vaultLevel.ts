@@ -61,8 +61,9 @@ export const VAULT_LEVEL_LOOT_ONE_OF: Cat[] = [
  * Whether a rolled wand is dropped from the loot: regrowth is disallowed as
  * it can be used to farm HP regen (`VaultLevel.java` 77-80). Java rolls the
  * item first and `continue`s the loop, so a banned roll leaves its slot
- * empty rather than re-rolling. Takes the rolled wand kind id.
+ * empty rather than re-rolling. Takes the rolled deck class (`GenItem.cls`,
+ * Java class names like the wand deck's `WandOfRegrowth`).
  */
-export function isVaultLevelLootBanned(wandKind: string): boolean {
-	return wandKind === 'regrowth';
+export function isVaultLevelLootBanned(wandClass: string): boolean {
+	return wandClass === 'WandOfRegrowth';
 }

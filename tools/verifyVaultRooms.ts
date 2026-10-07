@@ -573,7 +573,7 @@ for (const seed of seeds) for (const [w, h] of [[10, 10], [11, 12], [14, 14]]) {
 	}, 'Java room multiset');
 	assert.equal(VAULT_LEVEL_LOOT_DRAWS, 10, 'ten loot draws');
 	assert.deepEqual(VAULT_LEVEL_LOOT_ONE_OF, [Cat.WEP_T2, Cat.WEP_T2, Cat.ARMOR, Cat.ARMOR, Cat.WAND, Cat.RING], 'oneOf weights');
-	assert.equal(isVaultLevelLootBanned('regrowth'), true, 'regrowth dropped');
-	assert.equal(isVaultLevelLootBanned('fireblast'), false, 'other wands kept');
+	assert.equal(isVaultLevelLootBanned('WandOfRegrowth'), true, 'regrowth dropped');
+	assert.equal(isVaultLevelLootBanned('WandOfFireblast'), false, 'other wands kept');
 }
 console.log('Vault room checks passed.');
