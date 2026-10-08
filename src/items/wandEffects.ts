@@ -1,6 +1,6 @@
 import { Roguelike, Random } from 'mwg';
 import { isChallengeEnabled } from '../challenges';
-import { buffBlocked, doomDamage, fieryResistedDamage, type Creature, type Step } from '../combat';
+import { buffBlocked, doomDamage, fieryResistedDamage, resistedBuffDuration, type Creature, type Step } from '../combat';
 import { coneCells } from '../mechanics/cone';
 import { Char } from '../simulation/charState';
 import { FLOOR, GRASS, HIGH_GRASS } from '../dungeonConstants';
@@ -325,7 +325,9 @@ export function useRegrowthWand(context: RegrowthWandContext): void {
 			//kill before the roots land, and Java's own `Buff.prolong` on the corpse is
 			//the no-op this port's hp gate states.
 			context.wandProc?.(creature);
-			if (creature.hp > 0 && !buffBlocked(creature, 'roots')) creature.buffs['roots'] = Math.max(creature.buffs['roots'] ?? 0, rule.rootsPerCharge * charges);
+			//`Buff.prolong` applies `Char.resist()`'s factor (Buff.java:193, tag `v3.3.8`) -
+			//DM300's Roots resistance halves this prolong.
+			if (creature.hp > 0 && !buffBlocked(creature, 'roots')) creature.buffs['roots'] = Math.max(creature.buffs['roots'] ?? 0, resistedBuffDuration(creature, 'roots', rule.rootsPerCharge * charges));
 		}
 	}
 	Random.shuffle(eligible);

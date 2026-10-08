@@ -1064,6 +1064,17 @@ export function verifyCombat(require, check) {
 		assert.ok(scene.includes("creature.yogFistType === 'bright' && !buffBlocked(this.hero, 'daze')"),
 			'death daze is bright-only and honors the shared immunity gate');
 	});
+	check('DM300 halves its eight resisted buff durations (T63/R001)', () => {
+		// `Char.resist()` (Char.java 1306-1326, tag `v3.3.8`) halves each matching class's
+		// buff duration; DM300.java 676-683 is the one v3.3.8 mob with buff-class
+		// resistances. The clause rides the shared resistedBuffDuration boundary.
+		const psu = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8');
+		assert.ok(psu.includes("creature.kind === 'dm300' && DM300_RESISTED_BUFFS.has(effect)"),
+			'the DM300 duration clause is installed in the buff-duration modifier');
+		assert.ok(psu.includes("'terror', 'charm', 'vertigo', 'cripple', 'chill', 'frost', 'roots', 'slow'"),
+			'all eight of DM300.java 676-683 resisted classes are listed');
+	});
+	
 	check("Cudgel's 1.4 accuracy is the class's weapon row, applied per swing (R160)", () => {
 		// `Cudgel.ACC = 1.40` (Cudgel.java, tag v3.3.8) is a weapon factor applied in
 		// `Hero.attackSkill()` - a Cleric wielding anything else attacks at unmodified

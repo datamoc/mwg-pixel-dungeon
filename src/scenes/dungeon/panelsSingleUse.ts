@@ -104,6 +104,9 @@ import { addBossScore, scoreStateFor } from '../../rankings';
  */
 const PORTED_REMAINS_IDS: readonly string[] = REMAINS_IDS;
 
+/** `DM300`'s buff-class duration resistances (`DM300.java` 676-683, tag `v3.3.8`): `Char.resist()`'s static 50% per matching class, at the shared `resistedBuffDuration` boundary. */
+const DM300_RESISTED_BUFFS: ReadonlySet<string> = new Set(['terror', 'charm', 'vertigo', 'cripple', 'chill', 'frost', 'roots', 'slow']);
+
 /**
  * `WndEnergizeItem.energize()`'s identify tail (`windows/WndEnergizeItem.java:168`, tag `v3.3.8`), shared by the
  * two ways an item gets scrapped here: the Alchemize cast (`energize()`'s GameScene branch, which runs
@@ -618,10 +621,19 @@ export const panelsSingleUseMethods = {
 		//(`Buff.java:168-193`, tag `v3.3.8`), including RingOfElements' 0.825^bonus factor.
 		//This port keeps buff durations as turns-left values on each creature, so apply the ring's
 		//factor at the shared attach boundary for represented resisted classes; only the
-		//hero can wear a ring here, while mob-specific duration resistances remain unmodelled.
-		setBuffDurationModifier((creature, effect, duration) => Char.isHero(creature)
-			? duration * ringElementsBuffDurationMultiplier(effect, this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())
-			: duration);
+		//hero can wear a ring here. `DM300`'s own buff-duration resistances complete the
+		//mob half: `Char.resist()` (Char.java 1306-1326, tag v3.3.8) halves each matching
+		//class, and DM300.java 676-683 is the one v3.3.8 mob with buff-class resistances
+		//(the Statue/Eye/YogFist halves are damage-source resistances and ride the
+		//dispatch's sourceClassResistHalf/sourceElement options instead).
+		setBuffDurationModifier((creature, effect, duration) => {
+			if (!Char.isHero(creature) && creature.kind === 'dm300' && DM300_RESISTED_BUFFS.has(effect)) {
+				return duration * 0.5;
+			}
+			return Char.isHero(creature)
+				? duration * ringElementsBuffDurationMultiplier(effect, this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())
+				: duration;
+		});
 		//`Elemental.add()` calls `Char.damage(NormalIntRange(HT/2, HT*3/5), buff)` for
 		//opposite-element attaches (tag `v3.3.8`). Route the already-rolled amount through
 		//the shared damage boundary so Doom, invulnerability, shields, damage hooks and
