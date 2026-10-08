@@ -50,6 +50,10 @@ function fakeScene(opts: { scholars?: number; shardLevel?: number; lines?: strin
 			itemDisplayName: () => 'wand',
 			say: (line: string) => { lines.push(line); },
 			hero: { buffs: {} as Record<string, number> },
+			//The two-rings refactor reads `scene.wornRings()` (`passiveId.ts`'s
+			//`wornRingGears`); this fake wears none.
+			wornRings: () => [],
+			equippedRing: undefined,
 			procIdentifyTalents: () => {},
 			syncHeroFromStats: () => {},
 			refreshInventoryPanel: () => {},

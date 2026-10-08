@@ -61,7 +61,9 @@ for (const seed of seeds) for (const type of [CRYSTAL, GNOLL] as const) {
 //trying to resolve the source-inspection paths while bundling this verifier.
 const scene = readFileSync('src/scenes/dungeon/npcShopBlacksmith.ts', 'utf8').replace(/\r\n/g, '\n');
 const hazards = readFileSync('src/scenes/dungeon/actorTurnsHazards.ts', 'utf8').replace(/\r\n/g, '\n');
-assert.match(hazards, /this\.tryLeaveMiningBranch\(\);[\s\S]{0,200}this\.tryEnterMiningBranch\(\);/, 'the ladders go through the quest gates');
+//`tryEnterMiningBranch` grew its exit-cell argument ({ x, y }) after this pin was
+//written; the gates order is what is pinned, not the call's arity.
+assert.match(hazards, /this\.tryLeaveMiningBranch\(\);[\s\S]{0,200}this\.tryEnterMiningBranch\(/, 'the ladders go through the quest gates');
 assert.match(scene, /gold < 10 \? 'port\.blacksmith\.exit_warn_none' : gold < 20 \? 'port\.blacksmith\.exit_warn_low'\s*: gold < 30 \? 'port\.blacksmith\.exit_warn_med' : gold < 40 \? 'port\.blacksmith\.exit_warn_high' : 'port\.blacksmith\.exit_warn_full'/, 'exit warnings grade 10/20/30/40');
 assert.match(scene, /completeBlacksmithQuest\(\);\s*this\.leaveMiningBranch\(\);/, 'confirming the exit completes the quest first');
 
@@ -83,7 +85,9 @@ assert.match(rockStrike[1] ?? '', /if \(Char\.isHero\(target\)\) \{\s*(?:\/\/[^\
 const tiles = readFileSync('src/scenes/dungeon/coreSpawnTiles.ts', 'utf8').replace(/\r\n/g, '\n');
 const refresh = readFileSync('src/scenes/dungeon/deathSaveRefresh.ts', 'utf8').replace(/\r\n/g, '\n');
 const panels = readFileSync('src/scenes/dungeon/panelsSingleUse.ts', 'utf8').replace(/\r\n/g, '\n');
-assert.match(tiles, /floorStateKey\(this: DungeonScene\): number \{\s*return this\.miningBranchActive \? this\.depth \+ 100 : this\.depth;\s*\}/, 'the mine snapshot stores under depth + 100');
+//The branch key generalized into `branches.ts`'s `branchFloorKey` (branch ? depth + 100*id :
+//depth - the single mining branch, id 1, keeps the same depth+100 key); the pin follows the delegation.
+assert.match(tiles, /floorStateKey\(this: DungeonScene\): number \{\s*return branchFloorKey\(this\.branch, this\.depth\);\s*\}/, 'the mine snapshot stores under its branch floor key');
 assert.match(tiles, /if \(!savedFloor\) \{\s*this\.populate\(\);\s*this\.spawnPortedMobs\(\);/, 'a saved floor (mine included) never repopulates or respawns quest actors');
 assert.match(tiles, /gnollPartnerIndex: creature\.gnollPartnerId/, 'capture re-keys the gnoll partner link');
 assert.match(tiles, /gnollSpawnCell: creature\.gnollSpawnCell, gnollAbilityCd: creature\.gnollAbilityCd/, 'capture carries the gnoll spawn cell and cooldown');
@@ -95,6 +99,9 @@ assert.match(gnoll, /if \(this\.blacksmithBossBeaten\) \{ this\.destroyAlly\(cre
 assert.match(refresh, /floors: \[\.\.\.this\.floorStates\],/, 'saveRun persists every floor snapshot');
 assert.match(refresh, /miningBranchActive: this\.miningBranchActive,/, 'saveRun persists the mine flag');
 assert.match(panels, /this\.floorStates = new Map\(s\.floors \?\? \[\]\);/, 'loadRun restores the snapshots');
-assert.match(panels, /this\.miningBranchActive = s\.miningBranchActive \?\? false;/, 'loadRun restores the mine flag');
+//The branch refactor saves/loads the generalized branch id (`branch: branchId(this.branch)`)
+//with the old `miningBranchActive` kept as the legacy fallback for older saves.
+assert.match(refresh, /branch: branchId\(this\.branch\),/, 'saveRun persists the branch id');
+assert.match(panels, /this\.branch = \(s\.branch \?\? \(s\.miningBranchActive \? 1 : 0\)\) === 1 \? branchAt\(this\.depth\) : null;/, 'loadRun restores the branch (the legacy mine flag as fallback)');
 
 console.log(`Mining branch checks passed (${seeds.length} seeds x 2 quest types).`);

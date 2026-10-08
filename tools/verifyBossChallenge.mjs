@@ -25,7 +25,9 @@ const resolution = readFileSync(new URL('../src/scenes/dungeon/combatResolution.
 // (its `Hero.shoot()` SpiritBow branch); the R124 bucket-1 branch (`roadmap/r124e`,
 // 614b8578) moves it out into `hero/spiritBow.ts`. Follow whichever file is present -
 // the old hard path ENOENT'd after that move was committed to the verifier without its file.
-const bowPath = ['src/scenes/dungeon/hero/spiritBow.ts', 'src/scenes/dungeon/turnLoopAiming.ts']
+// Since then the landed-hit extraction moved it again, into `hero/sniperMark.ts` (2026-10-08),
+// so the candidate list follows the pattern rather than one path.
+const bowPath = ['src/scenes/dungeon/hero/spiritBow.ts', 'src/scenes/dungeon/hero/sniperMark.ts', 'src/scenes/dungeon/turnLoopAiming.ts']
 	.find((p) => existsSync(new URL(`../${p}`, import.meta.url)));
 assert.ok(bowPath, 'the Spirit Bow shot path exists (hero/spiritBow.ts or turnLoopAiming.ts)');
 const aim = readFileSync(new URL(`../${bowPath}`, import.meta.url), 'utf8');

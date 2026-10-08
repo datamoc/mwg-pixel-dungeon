@@ -896,6 +896,7 @@ export const PORT_STRINGS_FR: Record<string, string> = {
 	'port.spell.charge_cost': 'Coût de charges : {cost}',
 
 	'port.spell.cast_title': 'lancer un sort',
+	'port.spell.quickcast_assign': 'sort rapide...',
 	'port.talent.satiated_spells.title': 'Sorts à satiété',
 	'port.talent.satiated_spells.desc': '_+1 :_ Manger permet au Clerc de gagner _3 protections_ la prochaine fois qu\'iel lance un sort.\\n\\n_+2 :_ Manger permet au Clerc de gagner _5 protections_ la prochaine fois qu\'iel lance un sort.',
 
@@ -1604,6 +1605,7 @@ export const PORT_STRINGS_DE: Record<string, string> = {
 	'port.spell.charge_cost': 'Ladungskosten: {cost}',
 
 	'port.spell.cast_title': 'einen Zauber sprechen',
+	'port.spell.quickcast_assign': 'Schnellzauber...',
 	'port.talent.satiated_spells.title': 'verstärkte Zauber',
 	'port.talent.satiated_spells.desc': '_+1:_ Durch Essen erhält der Kleriker _3 Abschirmung_, wenn er das nächste Mal einen Zauber wirkt.\\n\\n_+2:_ Durch Essen erhält der Kleriker _5 Abschirmung_, wenn er das nächste Mal einen Zauber wirkt.',
 
@@ -2300,6 +2302,7 @@ export const PORT_STRINGS_ES: Record<string, string> = {
 	'port.spell.charge_cost': 'Coste de carga: {cost}',
 
 	'port.spell.cast_title': 'usar un hechizo',
+	'port.spell.quickcast_assign': 'hechizo rápido...',
 	'port.talent.satiated_spells.title': 'Hechizos Saciados',
 	'port.talent.satiated_spells.desc': '_+1:_ Comer hace que el Clérigo gane _3 de blindaje_ la próxima vez que use un hechizo.\\n\\n_+2:_ Comer hace que el Clérigo gane _5 de blindaje_ la próxima vez que use un hechizo.',
 
@@ -2994,6 +2997,7 @@ export const PORT_STRINGS_PT: Record<string, string> = {
 	'port.spell.charge_cost': 'Custo de carga: {cost}',
 
 	'port.spell.cast_title': 'Lançar um feitiço',
+	'port.spell.quickcast_assign': 'feitiço rápido...',
 	'port.talent.satiated_spells.title': 'Magias Saciadas',
 	'port.talent.satiated_spells.desc': '_+1:_ Comer faz com que o Clérigo ganhe _3 de blindagem_ na próxima vez que lançar uma magia.\\n\\n_+2:_ Comer faz com que o Clérigo ganhe _5 de blindagem_ na próxima vez que lançar uma magia.',
 
@@ -3687,6 +3691,7 @@ export const PORT_STRINGS_IT: Record<string, string> = {
 	'port.spell.charge_cost': 'Costo: {cost}',
 
 	'port.spell.cast_title': 'lancia un incantesimo',
+	'port.spell.quickcast_assign': 'incantesimo rapido...',
 	'port.talent.satiated_spells.title': 'Incantesimi Finiti',
 	'port.talent.satiated_spells.desc': '_+1_ Mangiare cibo fa si che il Chierico ottiene _3 punti scudo_ la prossima volta che lancia un incantesimo.\\n\\n_+2_ Mangiare cibo fa si che il Chierico ottiene _5 punti scudo_ la prossima volta che lancia un incantesimo.',
 
@@ -4380,6 +4385,7 @@ export const PORT_STRINGS_PL: Record<string, string> = {
 	'port.spell.charge_cost': 'Liczba używanych ładunków: _{cost}_',
 
 	'port.spell.cast_title': 'rzuć zaklęcie',
+	'port.spell.quickcast_assign': 'szybkie zaklęcie...',
 	'port.talent.satiated_spells.title': 'Odżywione Zaklęcia',
 	'port.talent.satiated_spells.desc': '_+1:_ Spożywanie jedzenia sprawi, że Kleryk otrzyma _3 punkty osłony_ przy następnym rzuceniu czaru.\\n\\n_+2:_ Spożywanie jedzenia sprawia, że Kleryk otrzyma _5 punktów osłony_ przy następnym rzuceniu czaru.',
 
@@ -5075,6 +5081,7 @@ export const PORT_STRINGS_RU: Record<string, string> = {
 	'port.spell.charge_cost': 'Стоимость заряда: {cost}',
 
 	'port.spell.cast_title': 'применить заклинание',
+	'port.spell.quickcast_assign': 'быстрое заклинание...',
 	'port.talent.satiated_spells.title': 'Пресыщающие заклинания',
 	'port.talent.satiated_spells.desc': '_+1:_ Перекус даёт Клирику _3 щита_ при следующем использовании заклинания.\\n\\n_+2:_ Перекус даёт Клирику _5 щита_ при следующем использовании заклинания.',
 
@@ -5746,6 +5753,7 @@ export const PORT_STRINGS_TR: Record<string, string> = {
 	'port.spell.charge_cost': 'Şarj maliyeti: {cost}',
 
 	'port.spell.cast_title': 'büyü yap',
+	'port.spell.quickcast_assign': 'hızlı büyü...',
 	'port.talent.satiated_spells.title': 'Doymuş Büyüler',
 	'port.talent.satiated_spells.desc': '_+1:_ Yemek yemek, Ruhban\'ın bir sonraki büyü yapışında _3 kalkan_ kazanmasına neden olur.\\n\\n_+2:_ Yemek yemek, Ruhban\'ın bir sonraki büyü yapışında _5 kalkan_ kazanmasına neden olur.',
 
@@ -6417,6 +6425,7 @@ export const PORT_STRINGS_UK: Record<string, string> = {
 	'port.spell.charge_cost': 'Вартість заряду: {cost}',
 
 	'port.spell.cast_title': 'накласти закляття',
+	'port.spell.quickcast_assign': 'швидке закляття...',
 	'port.talent.satiated_spells.title': 'Заклинання насичення',
 	'port.talent.satiated_spells.desc': '_+1:_ Вживання їжі призводить до того, що священник отримує _3 захисту_ при наступному використанні заклинання.\\n\\n_+2:_ Вживання їжі призводить до того, що священник отримує _5 захисту_ при наступному використанні заклинання.',
 
@@ -7086,6 +7095,7 @@ export const PORT_STRINGS_HU: Record<string, string> = {
 	'port.spell.charge_cost': '{cost} töltésbe kerül',
 
 	'port.spell.cast_title': 'varázsige mondása',
+	'port.spell.quickcast_assign': 'gyors varázslat...',
 	'port.talent.satiated_spells.title': 'Laktató varázsigék',
 	'port.talent.satiated_spells.desc': '_+1:_ Miután a térítő evett, a következő varázsige elmondásakor _3 védőburkot_ kap.\\n\\n_+2:_ Miután a térítő evett, a következő varázsige elmondásakor _5 védőburkot_ kap.',
 
@@ -7754,6 +7764,7 @@ export const PORT_STRINGS_NL: Record<string, string> = {
 	'port.spell.charge_cost': 'Oplaadkosten: {cost}',
 
 	'port.spell.cast_title': 'spreek een spreuk uit',
+	'port.spell.quickcast_assign': 'snelspreuk...',
 	'port.talent.satiated_spells.title': 'Verzadigde spreuken',
 	'port.talent.satiated_spells.desc': '_+1:_ Het eten van voedsel zorgt ervoor dat de Geestelijke _3 bescherming_ krijgt de volgende keer dat hij een spreuk uitspreekt.\\n\\n_+2:_ Het eten van voedsel zorgt ervoor dat de Geestelijke _5 bescherming_ krijgt de volgende keer dat hij een spreuk uitspreekt.',
 
@@ -8422,6 +8433,7 @@ export const PORT_STRINGS_IN: Record<string, string> = {
 	'port.spell.charge_cost': 'Biaya daya: {cost}',
 
 	'port.spell.cast_title': 'baca mantra',
+	'port.spell.quickcast_assign': 'mantra cepat...',
 	'port.talent.satiated_spells.title': 'Mantra Pemuas',
 	'port.talent.satiated_spells.desc': '_+1:_ Memakan makanan menyebabkan Ulama memperoleh _3 perisai_ berikutnya saat mereka merapal mantra.\\n\\n_+2:_ Memakan makanan menyebabkan Ulama memperoleh _5 perisai_ berikutnya saat mereka merapal mantra.',
 
@@ -9089,6 +9101,7 @@ export const PORT_STRINGS_JA: Record<string, string> = {
 	'port.spell.charge_cost': '充填消費量: {cost}',
 
 	'port.spell.cast_title': '呪文の詠唱',
+	'port.spell.quickcast_assign': 'クイックキャスト…',
 	'port.talent.satiated_spells.title': '満足の呪文',
 	'port.talent.satiated_spells.desc': '_+1:_ 食ベ物を食べると、聖職者は次に呪文を唱える際に_3のシールド_を得る。\\n\\n_+2:_ 食ベ物を食べると、聖職者は次に呪文を唱える際に_5のシールド_を得る。',
 
@@ -9756,6 +9769,7 @@ export const PORT_STRINGS_CS: Record<string, string> = {
 	'port.spell.charge_cost': 'Stojí nabití: {cost}',
 
 	'port.spell.cast_title': 'Seslat kouzlo',
+	'port.spell.quickcast_assign': 'rychlé seslání...',
 	'port.talent.satiated_spells.title': 'Nasycená kouzla',
 	'port.talent.satiated_spells.desc': '_+1:_ Jídlo poskytne Klerikovi _3 body dodatečné ochrany_, když příště sešle kouzlo.\\n\\n_+2:_ Jídlo poskytne Klerikovi _5 bodů dodatečné ochrany_, když příště sešle kouzlo.',
 
@@ -10423,6 +10437,7 @@ export const PORT_STRINGS_VI: Record<string, string> = {
 	'port.spell.charge_cost': 'Chi phí năng lượng: {cost}',
 
 	'port.spell.cast_title': 'sử dụng thần chú',
+	'port.spell.quickcast_assign': 'thần chú nhanh...',
 	'port.talent.satiated_spells.title': 'Thần chú no đủ',
 	'port.talent.satiated_spells.desc': '_+1:_ Ăn thức ăn giúp Giáo sĩ nhận được _3 khiên chắn_ vào lần tiếp theo anh sử dụng một thần chú.\\n\\n_+2:_ Ăn thức ăn giúp Giáo sĩ nhận được _5 khiên chắn_ vào lần tiếp theo anh sử dụng một thần chú.',
 
@@ -11090,6 +11105,7 @@ export const PORT_STRINGS_EL: Record<string, string> = {
 	'port.spell.charge_cost': 'Κόστος φορτίου: {cost}',
 
 	'port.spell.cast_title': 'Εκτέλεση ξορκιού',
+	'port.spell.quickcast_assign': 'γρήγορο ξόρκι...',
 	'port.talent.satiated_spells.title': 'Σιτισμένα ξόρκια',
 	'port.talent.satiated_spells.desc': '_+1:_ Η κατανάλωση τροφής κάνει τον Κληρικό να λάβει _3 ασπίδα προστασίας_ την επόμενη φορά που θα εκτελέσει ξόρκι.\\n\\n_+2:_ Η κατανάλωση τροφής κάνει τον Κληρικό να λάβει _5 ασπίδα προστασίας_ την επόμενη φορά που θα εκτελέσει ξόρκι.',
 
@@ -11757,6 +11773,7 @@ export const PORT_STRINGS_KO: Record<string, string> = {
 	'port.spell.charge_cost': '충전 소모량: {cost}',
 
 	'port.spell.cast_title': '시전할 주문을 선택',
+	'port.spell.quickcast_assign': '빠른 시전...',
 	'port.talent.satiated_spells.title': '포만한 주문',
 	'port.talent.satiated_spells.desc': '_+1:_ 식사 후 다음 주문 시전 시 _3의 방어막_을 얻습니다.\\n\\n_+1:_ 식사 후 다음 주문 시전 시 _5의 방어막_을 얻습니다.',
 
@@ -12424,6 +12441,7 @@ export const PORT_STRINGS_ZH: Record<string, string> = {
 	'port.spell.charge_cost': '充能消耗：{cost}',
 
 	'port.spell.cast_title': '施放一个法术',
+	'port.spell.quickcast_assign': '快速施法…',
 	'port.talent.satiated_spells.title': '圣餐礼文',
 	'port.talent.satiated_spells.desc': '_+1：_进食会使牧师在下一次施法时为其提供_3点护盾_。\\n\\n_+2：_进食会使牧师在下一次施法时为其提供_5点护盾_。',
 

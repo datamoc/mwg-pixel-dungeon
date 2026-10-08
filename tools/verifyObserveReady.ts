@@ -37,6 +37,10 @@ function fakeScene(opts: { shardLevel?: number; lines?: string[] } = {}) {
 		armorInstanceId: 'a1',
 		armorIdentified: false,
 		equippedRing: ring,
+		//The two-rings refactor reads `scene.wornRings()` (`passiveId.ts`'s
+		//`wornRingGears`/`observeWornGear`); this fake wears exactly the one ring above,
+		//matching the single-`equippedRing` shape this verifier has always exercised.
+		wornRings: () => [ring],
 		wandType: 'fireblast',
 		talentRank: () => 0,
 		itemDisplayName: () => 'gear',

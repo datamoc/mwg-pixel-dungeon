@@ -38,11 +38,13 @@ const blobSim = readFileSync(join(process.cwd(), 'src/simulation/environmentalBl
 const quickslotScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/hero/inventoryQuickslot.ts'), 'utf8');
 const aimingScene = readFileSync(join(process.cwd(), 'src/scenes/dungeon/turnLoopAiming.ts'), 'utf8');
 const dungeonScene = readFileSync(join(process.cwd(), 'src/scenes/dungeonScene.ts'), 'utf8');
-check('HeavyBoomerang CircleBack returns its item sprite and fades in with AlphaTweener progress',
+check('HeavyBoomerang CircleBack returns its item sprite and fades in along its flight progress',
 	/this\.spawnBoltFromCell\([\s\S]*?missileFlightArt\('HeavyBoomerang'\), 20 \* TILE, true\)/.test(quickslotScene)
 	&& /onArrive\?: \(\) => void, art\?: MissileFlightArt \| null, speed = art \? MISSILE_SPRITE_SPEED : 300, fadeIn = false/.test(aimingScene)
-	&& /if \(fadeIn\) sprite\.alpha = 0;/.test(aimingScene)
-	&& /if \(thrown\.fadeIn\) thrown\.sprite\.alpha = thrown\.flight\.progress;/.test(dungeonScene));
+	//MWG 0.27's `Flights` owns the fade (`fadeIn: 'progress'` over the flight's
+	//duration) - the scene no longer walks `alpha` itself, so the old
+	//`if (thrown.fadeIn) thrown.sprite.alpha = thrown.flight.progress;` line is gone.
+	&& /fadeIn: fadeIn \? 'progress' : undefined,/.test(aimingScene));
 check('a blast breaks open plain chests and skeletons (flag cleared, contents stay) and leaves locked/crystal/remains/shop heaps untouched',
 	dropScene.includes("if ((ground.chest === 'normal' || ground.chest === 'skeleton') && !ground.forSale) {")
 	&& dropScene.includes('ground.chest = undefined;')
