@@ -364,13 +364,24 @@ export const attackSeamMethods = {
 		//thrown hero hits bypass it (`MissileWeapon` never calls `Char.attack()` in Java,
 		//hence the `attackMode` gate, the file's melee precedent), and Berserk/Fury do not
 		//multiply it (they scale the roll upstream in `simulation/combat.ts`, where the
-		//defender's illuminated state is not visible). The Priest ally strike needs the
-		//subclass and stays unported.
+		//defender's illuminated state is not visible). The Priest ally strike is
+		//ported alongside it (the non-hero-attacker detonation below).
 		if (defender.buffs['illuminated'] !== undefined) {
 			delete defender.buffs['illuminated'];
 			if (Char.isHero(attacker) && attacker.attackMode !== 'throw' && this.heroClass === 'cleric') {
 				const searing = this.talentRank('searing_light');
 				if (searing > 0) damage += searingLightBonus(searing);
+			}
+			//`Char.attack()`'s Priest half (`Char.java` 424-426, tag `v3.3.8`): when anyone but
+			//the hero lands the hit, a Priest hero detonates the freshly detached mark for
+			//`5 + lvl` GuidingLight damage - a separate `Char.damage()` call, so it rides the
+			//shared dispatch (Doom, shields, the boss-challenge clear, death) and the attack's
+			//own damage continues onto whatever is left, exactly Java's order.
+			if (!Char.isHero(attacker) && this.subclass() === 'priest') {
+				this.disqualifyBossChallenge(defender);
+				this.applyCharacterDamage(defender, 5 + this.progression.level, {
+					pierceArmor: true, cause: 'foe', skipAura: true,
+				});
 			}
 		}
 		return damage;

@@ -1,6 +1,6 @@
 import type { Actors } from 'mwg';
 import type { Creature, Step } from '../combat';
-import { AURA_COST, BLESS_COST, CLEANSE_COST, DIVINE_INTERVENTION_COST, DIVINE_SENSE_COST, HALLOWED_GROUND_COST, HOLY_LANCE_COST, BEAMING_RAY_COST, LIFE_LINK_COST, STASIS_COST, stasisCost, BODY_FORM_COST, MIND_FORM_COST, SPIRIT_FORM_COST, type TrinityFormSpellId, JUDGEMENT_COST, LAY_ON_HANDS_COST, PRAYER_COST, RADIANCE_COST, SHIELD_OF_LIGHT_COST, SMITE_COST, SUNRAY_COST, TOME_SPELL_COST, WALL_OF_LIGHT_COST, flashCost, guidingLightCost, holyIntuitionCost, recallInscriptionCost, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../simulation/clericSpells';
+import { AURA_COST, BLESS_COST, CLEANSE_COST, DIVINE_INTERVENTION_COST, DIVINE_SENSE_COST, HALLOWED_GROUND_COST, HOLY_LANCE_COST, BEAMING_RAY_COST, LIFE_LINK_COST, STASIS_COST, stasisCost, BODY_FORM_COST, MIND_FORM_COST, SPIRIT_FORM_COST, type TrinityFormSpellId, JUDGEMENT_COST, LAY_ON_HANDS_COST, PRAYER_COST, RADIANCE_COST, SHIELD_OF_LIGHT_COST, SMITE_COST, SUNRAY_COST, TOME_SPELL_COST, WALL_OF_LIGHT_COST, flashCost, guidingLightCost, holyIntuitionCost, recallInscriptionCost, tomeCastGate, tomeChargeCap, wallOfLightCost, type SubclassSpellId, type TalentSpellId, type TomeSpellId , quickSpellToggle} from '../simulation/clericSpells';
 
 /** The `HolyTome` fields the cast flows read and write on the bag entry. */
 export interface TomeBagItem {
@@ -9,6 +9,8 @@ export interface TomeBagItem {
 	level?: number;
 	exp?: number;
 	cursed?: boolean;
+	/** `HolyTome.QUICK_CLS` (`storeInBundle`, tag `v3.3.8`): the assigned quick-cast spell id, null/absent when none. */
+	quickSpell?: string | null;
 }
 
 export function findHolyTome(bag: Actors.Inventory, instanceId?: string): (Actors.InventoryItem & TomeBagItem) | undefined {
@@ -172,6 +174,10 @@ export interface HolyTomeContext {
 	resolveTrinityFormSpell(form: 'body' | 'mind' | 'spirit', instanceId?: string): void;
 	/** `Stasis.getStasisAlly() != null`: a stored ally is held in the hero's `StasisBuff` (the cast's recast price and the LifeLink/BeamingRay arms read it). */
 	stasisActive(): boolean;
+	/** `HolyTome.QUICK_CLS`: the assigned quick-cast spell id, or null when none is assigned. */
+	quickSpell: () => string | null;
+	/** `HolyTome.setQuickSpell(ClericSpell)` (`HolyTome.java`, tag `v3.3.8`): assign the spell (null clears). The re-assign-same-clears rule lives in `assignQuickSpellFlow`. */
+	setQuickSpell: (spell: string | null) => void;
 	say(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;
 	t(key: string, params?: Record<string, string | number>): string;
 }
@@ -190,7 +196,16 @@ export function useHolyTomeFlow(ctx: HolyTomeContext, instanceId?: string): void
 		return;
 	}
 	if (ctx.magicImmune) return;
-	const charge = tome.charge ?? 0;
+	ctx.openSpellPicker(buildSpellRows(ctx), (spell) => castPickedSpell(ctx, spell, instanceId));
+}
+
+/**
+ * `WndClericSpells`' row list (`ClericSpell.getSpellList()` tiers 1-4, tag `v3.3.8`),
+ * in the window's own order - shared by the cast window and the quick-cast
+ * assignment picker.
+ */
+export function buildSpellRows(ctx: HolyTomeContext): HolyTomePickerRow[] {
+	const charge = findHolyTome(ctx.bag)?.charge ?? 0;
 	//`GuidingLight.chargeUse()`'s Priest half: the row prices the live cost (0 on a
 	//fresh cooldown), so the picker and the purse re-check below agree.
 	const guidingCost = guidingLightCost(ctx.subclass(), ctx.hasBuff('guidingPriestCooldown'));
@@ -248,7 +263,15 @@ if (ctx.talentRank('beaming_ray') > 0) rows.push({ spell: 'beamingRay', affordab
 	if (ctx.talentRank('life_link') > 0) rows.push({ spell: 'lifeLink', affordable: charge >= LIFE_LINK_COST });
 	//`Stasis.canCast()` needs a powered ally or a running `StasisBuff`; the recast is free (`chargeUse()` 0). Like LifeLink the row shows regardless and refuses at cast time.
 	if (ctx.talentRank('stasis') > 0) rows.push({ spell: 'stasis', affordable: charge >= stasisCost(ctx.stasisActive()) });
-	ctx.openSpellPicker(rows, (spell) => {
+	return rows;
+}
+
+/**
+ * `WndClericSpells`' pick routing, shared by the cast window and the quick-cast
+ * button (`TomeRecharge.doAction()` casts the assigned spell through the same
+ * per-spell flow a window pick reaches, tag `v3.3.8`).
+ */
+export function castPickedSpell(ctx: HolyTomeContext, spell: TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId, instanceId?: string): void {
 		if (spell === 'guidingLight') castGuidingLightFlow(ctx, instanceId);
 		else if (spell === 'holyIntuition') castHolyIntuitionFlow(ctx, instanceId);
 		else if (spell === 'shieldOfLight') castShieldOfLightFlow(ctx, instanceId);
@@ -275,8 +298,8 @@ else if (spell === 'bodyForm') ctx.resolveTrinityFormSpell('body', instanceId);
 		else if (spell === 'lifeLink') castLifeLinkFlow(ctx, instanceId);
 		else if (spell === 'stasis') castStasisFlow(ctx, instanceId);
 		else ctx.castHolyBuff(spell, instanceId);
-	});
 }
+
 
 /**
  * `HolyIntuition.usableOnItem()` (`actors/hero/spells/HolyIntuition.java`, tag `v3.3.8`):
@@ -634,4 +657,19 @@ export function castWallOfLightFlow(ctx: HolyTomeContext, instanceId?: string): 
 		return;
 	}
 	ctx.beginSpellAim((cell) => ctx.resolveWallOfLight(cell, instanceId), ctx.levelSpan());
+}
+
+/**
+ * `HolyTome.setQuickSpell(ClericSpell)` (`HolyTome.java`, tag `v3.3.8`): assign the
+ * quick-cast spell. Java assigns from a spell row's long-press; this port has no
+ * long-press, so the assignment is its own picker over the same rows - reached from
+ * the quick-cast toolbar button while nothing is assigned (the stated UX reduction,
+ * recorded in the coverage row). Re-assigning the same spell clears the assignment,
+ * exactly Java's own `quickSpell == spell` toggle.
+ */
+export function assignQuickSpellFlow(ctx: HolyTomeContext, instanceId?: string): void {
+	const tome = findHolyTome(ctx.bag, instanceId);
+	if (!tome || tome.cursed === true || ctx.magicImmune) return;
+	const current = ctx.quickSpell();
+	ctx.openSpellPicker(buildSpellRows(ctx), (spell) => ctx.setQuickSpell(quickSpellToggle(current, spell)));
 }

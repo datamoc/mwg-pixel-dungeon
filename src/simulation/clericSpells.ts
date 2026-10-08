@@ -581,3 +581,13 @@ export function spendTomeCharge(state: TomeChargeState, spent: number, heroLevel
 	}
 	return false;
 }
+
+/**
+ * `HolyTome.setQuickSpell(ClericSpell)` (`HolyTome.java`, tag `v3.3.8`): assigning the
+ * spell that is already assigned clears the quick-cast slot instead - `quickSpell ==
+ * spell` toggles off. The assignment flow (`assignQuickSpellFlow` in
+ * `items/holyTome.ts`) delegates here.
+ */
+export function quickSpellToggle(current: string | null, picked: string): string | null {
+	return picked === current ? null : picked;
+}

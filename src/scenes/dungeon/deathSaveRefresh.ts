@@ -1494,6 +1494,7 @@ export const deathSaveRefreshMethods = {
 			this.positionInterface(Game.current.width, Game.current.height);
 		}
 		this.sniperMarkSync();
+		this.quickCastSync();
 		if (this.actionBar.setBerserkAvailable(this.subclass() === 'berserker'
 			&& this.rageState.mode === 'normal' && this.rageState.power >= 1)) {
 			this.positionInterface(Game.current.width, Game.current.height);
@@ -1810,6 +1811,7 @@ export const deathSaveRefreshMethods = {
 				tomePartialCharge: (item as typeof item & { partialCharge?: number }).partialCharge,
 				tomeExp: (item as typeof item & { exp?: number }).exp,
 				tomeLevel: (item as typeof item & { level?: number }).level,
+				tomeQuickSpell: (item as typeof item & { quickSpell?: string | null }).quickSpell ?? null,
 				//`AlchemistsToolkit.storeInBundle()` (`warm_up`, tag `v3.3.8`): the
 				//framework inventory intentionally serializes only declared item fields.
 				toolkitWarmUpDelay: item.id === 'toolkit' ? (item as typeof item & { warmUpDelay?: number }).warmUpDelay : undefined,

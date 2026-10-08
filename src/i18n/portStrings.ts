@@ -124,6 +124,8 @@ export const PORT_STRINGS_EN: Record<string, string> = {
 	'port.spell.mindform.short_desc': 'Assigns Trinity to a wand or thrown weapon.',
 	'port.spell.spiritform.name': 'spirit form',
 	'port.spell.spiritform.short_desc': 'Assigns Trinity to a ring or artifact.',
+	//Port-authored: Java assigns the quick spell by long-pressing a row; this port's toolbar button opens the assignment picker instead.
+	'port.spell.quickcast_assign': 'quick-cast...',
 	'port.spell.stasis.short_desc': 'Removes ally from dungeon and preserves them.',
 	// Cleric tier-1 talents + talent spells - SPD's own v3.3.8 text and SPD's own
 	// translations of it (the live checkout this extractor reads predates the Cleric,

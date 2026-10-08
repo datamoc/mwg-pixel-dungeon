@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
  * type-check plus browser verification instead.
  */
 export function verifyClericSpells(require, check) {
-	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, STASIS_COST, stasisCost, stasisDuration, stasisKeepsBuff, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL, BODY_FORM_COST, MIND_FORM_COST, SPIRIT_FORM_COST } = require('./simulation/clericSpells');
+	const { tomeChargeCap, tomeCastGate, spendTomeCharge, TOME_SPELL_COST, holyIntuitionCost, SHIELD_OF_LIGHT_COST, satiatedShieldAmount, searingLightBonus, shieldOfLightRange, SHIELD_OF_LIGHT_TURNS, recallTrackerDuration, recallInscriptionCost, sunrayDamage, sunrayBlindDuration, SUNRAY_COST, DIVINE_SENSE_COST, divineSenseRange, BLESS_COST, blessSelfDurations, blessOtherDurations, enlighteningMealCharge, CLEANSE_COST, cleanseImmunityTurns, cleanseShield, JUDGEMENT_COST, judgementDamageBase, DIVINE_INTERVENTION_COST, divineInterventionShield, divineInterventionExtension, flashCost, flashRange, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, STASIS_COST, stasisCost, stasisDuration, stasisKeepsBuff, beamingRayRange, beamingRayBoostFactor, auraDamageFactor, auraProtectedDamage, auraProcBonus, holyWeaponBonus, holyWardBlock, HOLY_LANCE_COST, holyLanceDamage, PRAYER_COST, prayerExtension, HALLOWED_GROUND_COST, hallowedGroundSide, HALLOWED_GROUND_HEAL, BODY_FORM_COST, MIND_FORM_COST, SPIRIT_FORM_COST, quickSpellToggle } = require('./simulation/clericSpells');
 	const { BUFF_DURATION } = require('./simulation/buffs');
 	const { setCreatureBarrier, tickCreatureBarrier, absorbCreatureShields } = require('./simulation/allyShields');
 
@@ -450,6 +450,49 @@ export function verifyClericSpells(require, check) {
 		assert.match(satiated, /const linked = this\.lifeLinkedAlly\(\);/);
 		assert.match(satiated, /if \(linked !== undefined\) this\.setBarrierOn\(linked, amount\);/);
 	});
+	check('the quick-cast assignment toggle is Java\'s re-assign-same-clears rule (R028-e)', () => {
+		// `HolyTome.setQuickSpell` (tag `v3.3.8`): assigning the assigned spell clears
+		// the slot. The rule is a pure clericSpells function so both the standalone run
+		// and verifySimulation\'s temp tree exercise it; the flow delegates to it.
+		assert.equal(quickSpellToggle('sunray', 'sunray'), null, 're-assigning the current spell clears the assignment');
+		assert.equal(quickSpellToggle(null, 'sunray'), 'sunray', 'a fresh assignment sticks');
+		assert.equal(quickSpellToggle('sunray', 'bless'), 'bless', 'a different spell switches the assignment');
+		const tome = readFileSync(new URL('../src/items/holyTome.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(tome, /ctx\.setQuickSpell\(quickSpellToggle\(current, spell\)\)/, 'the assignment flow delegates to the pure toggle');
+	}),
+
+	check('the quick-cast button, dispatch and persistence are wired (R028-e)', () => {
+		const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		const tome = read('../src/items/holyTome.ts');
+		const flows = read('../src/scenes/dungeon/hero/clericSpellFlows.ts');
+		const bar = read('../src/ui/toolbar.ts');
+		const save = read('../src/scenes/dungeon/deathSaveRefresh.ts');
+		const load = read('../src/scenes/dungeon/panelsSingleUse.ts');
+		assert.match(flows, /castQuickSpell\(this: DungeonScene\)/, 'the quick-cast scene flow exists');
+		assert.match(flows, /castPickedSpell\(this\.holyTomeContext\(\), quick/, 'doAction casts the assigned spell through the shared routing');
+		assert.match(flows, /assignQuickSpellFlow\(this\.holyTomeContext\(\)\)/, 'an unassigned button opens the assignment picker');
+		assert.match(bar, /onAction\('quickCast'\)/, 'the toolbar button dispatches the quickCast action');
+		assert.match(bar, /setQuickCast\(label: string \| null\)/, 'the button has its sync setter');
+		assert.match(save, /tomeQuickSpell: \(item as typeof item & \{ quickSpell\?: string \| null \}\)\.quickSpell \?\? null/, 'the assignment is saved');
+		assert.match(load, /tome\.quickSpell = source\.tomeQuickSpell/, 'the assignment is loaded');
+		assert.match(tome, /quickSpellToggle\(current, spell\)/, 'the pure flow carries the same-clears toggle');
+	}),
+
+	check('Judgement illuminates its victims for a Priest (R028-e)', () => {
+		const flows = readFileSync(new URL('../src/scenes/dungeon/hero/clericSpellFlows.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		const judgement = flows.slice(flows.indexOf('resolveJudgement(this'), flows.indexOf('resolveFlash(this'));
+		assert.match(judgement, /if \(this\.subclass\(\) === 'priest'\) addBuff\(victim, 'illuminated'\);/,
+			'the Priest branch adds the plain Illuminated mark');
+	}),
+
+	check('a non-hero attacker detonates the mark for a Priest (R028-e)', () => {
+		const seams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+		assert.match(seams, /if \(!Char\.isHero\(attacker\) && this\.subclass\(\) === 'priest'\)/,
+			'the Char.attack() Priest half is keyed on the non-hero attacker');
+		assert.match(seams, /applyCharacterDamage\(defender, 5 \+ this\.progression\.level/,
+			'the detonation deals 5+lvl GuidingLight damage');
+	}),
+
 	check('Sunray illuminates a surviving target for a Priest (R028)', () => {
 		const quickslot = readFileSync(new URL('../src/scenes/dungeon/hero/inventoryQuickslot.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 		const sunray = quickslot.slice(quickslot.indexOf('resolveSunray(this'), quickslot.indexOf('resolveDivineSense(this'));

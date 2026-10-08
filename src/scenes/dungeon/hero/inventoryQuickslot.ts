@@ -1063,6 +1063,15 @@ export const inventoryQuickslotMethods = {
 				resolveLifeLink: (instanceId) => scene.resolveLifeLink(instanceId),
 				resolveStasis: (instanceId) => scene.resolveStasis(instanceId),
 				resolveTrinityFormSpell: (form, instanceId) => scene.resolveTrinityFormSpell(form, instanceId),
+				//`HolyTome.QUICK_CLS`/`setQuickSpell` (tag `v3.3.8`): the quick-cast assignment.
+				quickSpell: () => { const tome = findHolyTome(scene.bag); return tome?.quickSpell ?? null; },
+				setQuickSpell: (spell) => {
+					const tome = findHolyTome(scene.bag);
+					if (!tome) return;
+					if (spell === null) delete tome.quickSpell;
+					else tome.quickSpell = spell;
+					scene.quickCastSync();
+				},
 				stasisActive: () => scene.stasisAllyOf() !== undefined,
 				say: scene.say.bind(scene),
 				t,

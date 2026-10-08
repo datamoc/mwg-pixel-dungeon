@@ -40,6 +40,8 @@ export class SpdToolbar extends Container {
 	private readonly berserkButton: SpdButton;
 	private readonly momentumButton: SpdButton;
 	private readonly sniperMarkButton: SpdButton;
+	/** Java's `TomeRecharge` `ActionIndicator.Action`: the HolyTome quick-cast entry. */
+	private readonly quickCastButton: SpdButton;
 	private readonly slotCells: { root: Container; base: Sprite; icon: Sprite | null; qty: Label }[] = [];
 	private readonly rowWidth = 218;
 	private zoom = 2;
@@ -52,7 +54,7 @@ export class SpdToolbar extends Container {
 	 *  would land underneath the armor button. */
 	get occupiedHeight(): number {
 		let contextual = 0;
-		for (const button of [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperMarkButton]) {
+		for (const button of [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperMarkButton, this.quickCastButton]) {
 			if (button.visible) contextual = Math.max(contextual, -button.y);
 		}
 		return (this.extras.visible ? 143 : 26) * this.zoom + contextual * this.zoom;
@@ -96,6 +98,13 @@ export class SpdToolbar extends Container {
 		this.sniperMarkButton.position.set(this.rowWidth - 110, -103);
 		this.sniperMarkButton.visible = false;
 		this.actions.addChild(this.sniperMarkButton);
+		//Java's `TomeRecharge.doAction()` (`HolyTome.java`, tag `v3.3.8`): the quick-cast
+		//button, labeled with the assigned spell's name (`actionName()`) or the assignment
+		//label while none is set - this port's stand-in for Java's long-press assignment.
+		this.quickCastButton = new SpdButton({ width: 110, height: 19, text: '', onClick: () => onAction('quickCast') });
+		this.quickCastButton.position.set(this.rowWidth - 110, -124);
+		this.quickCastButton.visible = false;
+		this.actions.addChild(this.quickCastButton);
 		//Contextual buttons live in one container so `occupiedHeight` moves the interface above
 		//the toolbar once, whichever of them appears.
 		this.actions.visible = false;
@@ -236,6 +245,14 @@ export class SpdToolbar extends Container {
 		return changed;
 	}
 	/** `SnipersMark.actionName()`'s label for the contextual button; `null` hides it. */
+	setQuickCast(label: string | null): boolean {
+		const changed = this.quickCastButton.visible !== (label !== null) || this.quickCastLabel !== label;
+		if (label !== null) this.quickCastButton.setText(label);
+		this.quickCastLabel = label;
+		this.quickCastButton.visible = label !== null;
+		this.syncActionsVisible();
+		return changed;
+	}
 	setSniperMark(label: string | null): boolean {
 		const changed = this.sniperMarkButton.visible !== (label !== null) || this.sniperMarkLabel !== label;
 		if (label !== null) this.sniperMarkButton.setText(label);
@@ -245,9 +262,10 @@ export class SpdToolbar extends Container {
 		return changed;
 	}
 	private syncActionsVisible(): void {
-		this.actions.visible = [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperMarkButton].some((b) => b.visible);
+		this.actions.visible = [this.preparationButton, this.armorAbilityButton, this.berserkButton, this.momentumButton, this.sniperMarkButton, this.quickCastButton].some((b) => b.visible);
 	}
 	private sniperMarkLabel: string | null = null;
+	private quickCastLabel: string | null = null;
 	private momentumLabel: string | null = null;
 	private armorAbilityLabel: string | null = null;
 

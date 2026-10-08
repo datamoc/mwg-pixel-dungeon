@@ -24,7 +24,7 @@ export const TURN_COSTS: Record<string, number> = {
 };
 
 export type AttemptAction = 'special' | 'eat' | 'quaff' | 'read' | 'upgrade';
-export type FreeAction = 'examine' | 'talents' | 'buyHeal' | 'buyId' | 'sellFood' | 'buyback' | 'save' | 'load' | 'preparation' | 'armorAbility' | 'berserk' | 'freerun' | 'sniper' | 'sniperMark';
+export type FreeAction = 'examine' | 'talents' | 'buyHeal' | 'buyId' | 'sellFood' | 'buyback' | 'save' | 'load' | 'preparation' | 'armorAbility' | 'berserk' | 'freerun' | 'sniper' | 'sniperMark' | 'quickCast';
 export type HeroActionPlan =
 	| { kind: 'paralysed' | 'search' | 'unknown'; turnCost?: number }
 	| { kind: 'attempt'; action: AttemptAction; turnCost: number }
@@ -62,7 +62,7 @@ export function planHeroAction(action: string, paralysed: boolean, turnCostMod: 
 		//`Momentum.doAction()` (Momentum.java 234-245, tag `v3.3.8`) spends no turn of its own -
 		//like `berserk` and the armor ability, activating freerunning is a free action that the
 		//hero can take while awaiting input (R115).
-		case 'examine': case 'talents': case 'buyHeal': case 'buyId': case 'sellFood': case 'buyback': case 'save': case 'load': case 'preparation': case 'armorAbility': case 'freerun': case 'sniperMark':
+		case 'examine': case 'talents': case 'buyHeal': case 'buyId': case 'sellFood': case 'buyback': case 'save': case 'load': case 'preparation': case 'armorAbility': case 'freerun': case 'sniperMark': case 'quickCast':
 			return { kind: 'free', action };
 		default: return Object.hasOwn(MOVES, action) ? { kind: 'move', step: { ...MOVES[action] }, turnCost: TURN_COSTS.move * turnCostMod } : { kind: 'unknown', turnCost: TURN_COSTS.move * turnCostMod };
 	}

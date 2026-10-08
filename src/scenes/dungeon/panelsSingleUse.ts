@@ -508,11 +508,12 @@ export const panelsSingleUseMethods = {
 				//`HolyTome` charge/exp/level (see the save site's comment); only the tome
 				//reads these back, so a horn's `charge` saved under the same key is ignored.
 				if (item.id === 'holyTome') {
-					const tome = item as typeof item & { charge?: number; partialCharge?: number; exp?: number; level?: number };
+					const tome = item as typeof item & { charge?: number; partialCharge?: number; exp?: number; level?: number; quickSpell?: string | null };
 					if (source?.tomeCharge !== undefined) tome.charge = source.tomeCharge;
 					if (source?.tomePartialCharge !== undefined) tome.partialCharge = source.tomePartialCharge;
 					if (source?.tomeExp !== undefined) tome.exp = source.tomeExp;
 					if (source?.tomeLevel !== undefined) tome.level = source.tomeLevel;
+					if (source?.tomeQuickSpell !== undefined && source.tomeQuickSpell !== null) tome.quickSpell = source.tomeQuickSpell;
 				}
 				if (item.id === 'toolkit' && source?.toolkitWarmUpDelay !== undefined) {
 					(item as typeof item & { warmUpDelay?: number }).warmUpDelay = source.toolkitWarmUpDelay;

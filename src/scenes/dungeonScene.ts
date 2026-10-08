@@ -357,6 +357,8 @@ export class DungeonScene extends Scene2D {
 			sniper: () => this.fireSniperSpecial(),
 			//`SnipersMark.doAction()` spends its own time (0/1/2 turns by the bow's augment) - R051.
 			sniperMark: () => this.sniperMarkAction(),
+			//`TomeRecharge.doAction()` (HolyTome.java, tag v3.3.8): the HolyTome quick-cast.
+			quickCast: () => this.castQuickSpell(),
 			talents: () => {
 				this.talentOpen = this.subclassChoiceOpen || this.armorChoiceOpen || this.augmentChoiceOpen || this.itemPickerOpen || !this.talentOpen;
 				this.refreshTalentPanel();

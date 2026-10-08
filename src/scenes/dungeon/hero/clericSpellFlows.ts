@@ -1,5 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
-import { Random, Roguelike } from 'mwg';
+import { Game, Random, Roguelike } from 'mwg';
 import { addBuff, BUFF_DURATION, doomDamage, type BuffId, type Creature, type Step } from '../../../combat';
 import { IMMOVABLE_KINDS, isUndeadOrDemonic, type MonsterId } from '../../../monsters';
 import { isChallengeEnabled } from '../../../challenges';
@@ -8,7 +8,8 @@ import { runState } from '../../../runState';
 import { TILE } from '../../../dungeonConstants';
 import { Char } from '../../../simulation/charState';
 import { CIRCLE8_OFFSETS } from '../../../simulation/wandering';
-import { findHolyTome } from '../../../items/holyTome';
+import { assignQuickSpellFlow, castPickedSpell, findHolyTome, tomeSpellKey } from '../../../items/holyTome';
+import type { TomeSpellId, TalentSpellId, SubclassSpellId, TrinityFormSpellId } from '../../../simulation/clericSpells';
 import { AURA_COST, DIVINE_INTERVENTION_COST, HALLOWED_GROUND_COST, HALLOWED_GROUND_HEAL, HALLOWED_GROUND_ROOTS_TURNS, HOLY_LANCE_COST, JUDGEMENT_COST, LAY_ON_HANDS_COST, LAY_ON_HANDS_SHIELD_CASTS, BEAMING_RAY_COST, BEAMING_RAY_BOOST_TURNS, LIFE_LINK_COST, lifeLinkDuration, MNEMONIC_POSITIVE_BUFFS, PRAYER_COST, RADIANCE_COST, RADIANCE_LIGHT_DARKNESS_TURNS, RADIANCE_LIGHT_TURNS, RADIANCE_PARALYSIS_TURNS, SMITE_COST, WALL_OF_LIGHT_COST, WALL_OF_LIGHT_PARALYSIS_TURNS, WALL_OF_LIGHT_TURNS, beamingRayRange, flashCost, flashRange, hallowedGroundRadius, holyLanceDamage, judgementDamageBase, layOnHandsHeal, prayerExtension, radianceBonusDamage, smiteBonusDamage, tomeCastGate, tomeChargeCap, wallOfLightCost, wallOfLightWidth, divineInterventionShield, divineInterventionExtension } from '../../../simulation/clericSpells';
 import { addQuestScore } from '../../../rankings';
 
@@ -62,8 +63,8 @@ export const clericSpellFlowsMethods = {
 	 * area spell damages every visible hostile character for a normal roll in
 	 * `[base, 2*base]`, where base is talent-scaled and increased by prior
 	 * Ascended spell casts. The Java Priest branch also applies GuidingLight's
-	 * `Illuminated` effect; this port deliberately leaves that add-on out until
-	 * the shared illumination tracker is available, while preserving the damage,
+	 * `Illuminated` effect; the Priest branch illuminates every
+	 * damaged victim (the plain mark, no tracker - Java's own `Buff.affect`), preserving the damage,
 	 * visibility, turn, charge, and cast-counter reset behavior.
 	 */
 	resolveJudgement(this: DungeonScene, instanceId?: string): void {
@@ -91,7 +92,11 @@ export const clericSpellFlowsMethods = {
 			const rawDamage = Random.normalRange(base, base * 2);
 			this.disqualifyBossChallenge(victim);
 			this.applyCharacterDamage(victim, rawDamage, { pierceArmor: true, cause: 'foe', skipAura: true });
-		}
+			//`Judgement.onCast()`'s Priest half (`Judgement.java` 77-78, tag `v3.3.8`): every
+			//damaged victim gains the plain `Illuminated` mark (Java's `Buff.affect` - no
+			//WasIlluminatedTracker, which only GuidingLight's own path attaches).
+			if (this.subclass() === 'priest') addBuff(victim, 'illuminated');
+			}
 		if (this.hero.buffs['invisibility']) delete this.hero.buffs['invisibility'];
 		this.actionSpentTurn = true;
 		this.spendHeroTurn(1);
@@ -732,4 +737,44 @@ export const clericSpellFlowsMethods = {
 		this.consumeSatiatedSpells();
 		this.spendTomeForCast(tome, WALL_OF_LIGHT_COST, 'wallOfLight');
 	},
+	/**
+	 * `HolyTome.TomeRecharge.doAction()` (`HolyTome.java`, tag `v3.3.8`): the quick-cast
+	 * action - casts the tome's assigned spell through the same per-spell flow a window
+	 * pick reaches. Java's gates map onto the port's own refusal lines: a cursed tome
+	 * warns with the tome's own line, and every per-spell canCast gate (the purse, the
+	 * powered-ally arms, the Ascended window) is the flow's own refusal. Java's
+	 * quickslot auto-aim arm has no port quickslot equivalent - the aimed spells begin
+	 * their own aim, exactly like a window pick. With nothing assigned the button is
+	 * this port's assignment entry point (see `assignQuickSpellFlow`'s doc).
+	 */
+	castQuickSpell(this: DungeonScene): void {
+		const tome = findHolyTome(this.bag);
+		if (!tome) return;
+		if (tome.cursed === true) {
+			this.say(t('port.log.tomecursed'), 'negative');
+			return;
+		}
+		const quick = tome.quickSpell ?? null;
+		if (quick === null) {
+			assignQuickSpellFlow(this.holyTomeContext());
+			return;
+		}
+		castPickedSpell(this.holyTomeContext(), quick as TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId, tome.instanceId);
+	},
+
+	/** `TomeRecharge.actionName()`: the assigned spell's own name, or the assignment label while none is set. */
+	quickCastButtonLabel(this: DungeonScene): string | null {
+		const tome = findHolyTome(this.bag);
+		if (!tome) return null;
+		const quick = tome.quickSpell ?? null;
+		return quick === null ? t('port.spell.quickcast_assign') : t(`port.spell.${tomeSpellKey(quick as TomeSpellId | TalentSpellId | SubclassSpellId | TrinityFormSpellId)}.name`);
+	},
+
+	/** Mirrors the quick-cast button onto the toolbar (the `SnipersMark` sync precedent). */
+	quickCastSync(this: DungeonScene): void {
+		if (this.actionBar?.setQuickCast(this.quickCastButtonLabel())) {
+			this.positionInterface(Game.current.width, Game.current.height);
+		}
+	},
+
 };
