@@ -63,7 +63,7 @@ assert.equal(R.lockedFloorBossTime('rat', 20, 20, false), 0, 'non-boss buys no t
 
 //`naturalRegenerationTurn`: the heal and the LockedFloor clock in one tick, in the scene's old order.
 const turn = (over = {}) => R.naturalRegenerationTurn({ hp: 5, maxHp: 20, partial: 0, regenOn: true, starving: false, delay: plain, ticks: 1, lockLeft: null, lockCarry: 0, floorLocked: false, strongerBosses: false, ...over });
-assert.deepEqual([turn().hp, turn().partial], [5, 0.1], 'one tick at delay 10 banks 0.1 of a point');
+assert.deepEqual([turn().hp, turn().partial], [5, 0.10000000149011612], 'one tick at delay 10 banks 1/10 of a point - Java float32 (0.1f), per the heroturn parity stage');
 assert.equal(turn({ partial: 0.95 }).hp, 6, 'a whole point lands');
 assert.equal(turn({ regenOn: false, partial: 0.95 }).hp, 5, 'regen off: no heal');
 assert.equal(turn({ starving: true, partial: 0.95 }).hp, 5, 'starving: no heal');

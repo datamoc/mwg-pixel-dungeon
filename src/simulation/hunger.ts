@@ -60,11 +60,17 @@ export function advanceWellFed(previous: number, hp: number, maxHp: number): { r
 export function advanceHunger(previous: Readonly<HungerState>, step = STEP, hungerDelay = 1): HungerResult {
 	const state = { ...previous };
 	const events: HungerEvent[] = [];
+	//Both accumulations are Java's own float32 arithmetic (`private float level`,
+	//`private float partialDamage`, `Hunger.java`, tag `v3.3.8`), mirrored with `Math.fround`:
+	//the level climb with the default delay is exact (integral floats), but the starvation
+	//curve drifts in the last ulps between float32 and float64 accumulation, and its
+	//`(int)partialDamage` truncation tick can land one turn early or late. Found by the
+	//`heroturn` Java parity stage (ROADMAP R013, 2026-10-08).
 	if (state.hunger >= STARVING) {
-		state.partialDamage += (step * state.maxHp) / 1000;
+		state.partialDamage = Math.fround(Math.fround(state.partialDamage) + Math.fround((step * state.maxHp) / 1000));
 		if (state.partialDamage > 1) {
 			const rawDamage = Math.trunc(state.partialDamage);
-			state.partialDamage -= rawDamage;
+			state.partialDamage = Math.fround(state.partialDamage - rawDamage);
 			const damage = doomDamage(rawDamage, { hasDoom: state.doom });
 			const outcome = Char.damage(state, damage);
 			state.hp = outcome.hp;
@@ -72,7 +78,7 @@ export function advanceHunger(previous: Readonly<HungerState>, step = STEP, hung
 			if (outcome.died) events.push({ type: 'starvation-death' });
 		}
 	} else {
-		const newLevel = state.hunger + step / hungerDelay;
+		const newLevel = Math.fround(Math.fround(state.hunger) + Math.fround(step / hungerDelay));
 		if (newLevel >= STARVING) {
 			events.push({ type: 'starving' });
 			const damage = doomDamage(1, { hasDoom: state.doom });
@@ -102,14 +108,15 @@ export function advanceHunger(previous: Readonly<HungerState>, step = STEP, hung
 export function exertHunger(previous: Readonly<HungerState>, amount: number): HungerResult {
 	const state = { ...previous };
 	const events: HungerEvent[] = [];
-	const newLevel = state.hunger + amount;
+	//`affectHunger`'s float32 arithmetic, mirrored like `advanceHunger` above.
+	const newLevel = Math.fround(Math.fround(state.hunger) + Math.fround(amount));
 	if (newLevel > STARVING) {
-		const excess = newLevel - STARVING;
+		const excess = Math.fround(newLevel - STARVING);
 		state.hunger = STARVING;
-		state.partialDamage += (excess * state.maxHp) / 1000;
+		state.partialDamage = Math.fround(Math.fround(state.partialDamage) + Math.fround((excess * state.maxHp) / 1000));
 		if (state.partialDamage > 1) {
 			const rawDamage = Math.trunc(state.partialDamage);
-			state.partialDamage -= rawDamage;
+			state.partialDamage = Math.fround(state.partialDamage - rawDamage);
 			const damage = doomDamage(rawDamage, { hasDoom: state.doom });
 			const outcome = Char.damage(state, damage);
 			state.hp = outcome.hp;

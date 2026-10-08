@@ -26,6 +26,7 @@
  *   node tools/parity/run-parity.mjs --stage brute       Brute/ArmoredBrute rage shield, decay cadence and heal-detach, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage cleric  ClericSpell chargeUse + Trinity statics, Java v3.3.8 vs TS (~2 min)
  *   node tools/parity/run-parity.mjs --stage dot         Burning/Poison/Bleeding act() tick traces, Java v3.3.8 vs TS
+ *   node tools/parity/run-parity.mjs --stage heroturn    Hunger/WellFed/Regeneration act() state curves, Java v3.3.8 vs TS (no RNG)
  *   node tools/parity/run-parity.mjs --stage dm300      DM300 damage/charge/finale + pylon energy, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage herogear   hero gear formulas' extremes: the STRReq/mastery grid, armor-DR augments, encumbrance powers, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage yog        YogDzewa.damage() phase edges + processFistDeath(), Java v3.3.8 vs TS
@@ -95,7 +96,7 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
@@ -151,6 +152,8 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (cleric) { put('ClericSpellHarness.java', `${CORE}/actors/hero/spells/ClericSpellHarness.java`); put('ClericSpellHarnessLauncher.java', `${DESKTOP}/ClericSpellHarnessLauncher.java`); }
 	if (dot) { put('DotTickHarness.java', `${CORE}/actors/mobs/DotTickHarness.java`); put('DotTickHarnessLauncher.java', `${DESKTOP}/DotTickHarnessLauncher.java`); }
 	if (dot && !gradle.includes("'runDotTick'")) gradle += task('runDotTick', 'DotTickHarnessLauncher');
+	if (heroturn) { put('HeroTurnHarness.java', `${CORE}/actors/buffs/HeroTurnHarness.java`); put('HeroTurnHarnessLauncher.java', `${DESKTOP}/HeroTurnHarnessLauncher.java`); }
+	if (heroturn && !gradle.includes("'runHeroTurn'")) gradle += task('runHeroTurn', 'HeroTurnHarnessLauncher');
 	if (cleric && !gradle.includes("'runClericSpell'")) gradle += task('runClericSpell', 'ClericSpellHarnessLauncher');
 	writeFileSync(gradleFile, gradle);
 }
@@ -507,6 +510,26 @@ function dotTickStage() {
 	gate('DoT actual Java act() ticks match the production seams', r.status === 0, `report: ${javaOut}`);
 }
 
+/** R013, the hero turn-end: real `Hunger.act()`/`WellFed.act()`/`Regeneration.act()` state curves on a bare
+ *  v3.3.8 hero (no RNG - the matrix is deterministic) vs the port's pure seams `advanceHunger`/
+ *  `advanceWellFed`/`tickRegeneration`, the rules the scene's hunger step and natural-regeneration
+ *  turn call. */
+function heroTurnStage() {
+	console.log(`\n== heroturn: Java ${combatRef} Hunger/WellFed/Regeneration act() curves vs the port's pure turn-end seams ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { heroturn: true });
+	const outDir = join(work, 'heroturn'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'heroturn_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runHeroTurn', { HEROTURN_OUT: javaOut });
+	if (!existsSync(javaOut) || readFileSync(javaOut, 'utf8').trim().length === 0) { gate('heroturn Java dump produced', false, g.out.slice(-2500)); return; }
+	const tsRunner = tsBundle('tools/parityHeroTurnTrace.ts', 'parityHeroTurnTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut]);
+	console.log(r.out.trim());
+	gate('heroturn: every per-turn hunger/wellfed/regeneration figure matches the pure seams', r.status === 0, `dump: ${javaOut}`);
+}
+
 /** B3, DM-300: actual v3.3.8 damage thresholds and pylon-energy activation vs production rules. */
 function dm300Stage() {
 	console.log(`\n== dm300: Java ${combatRef} damage thresholds and pylon-energy activation vs production TypeScript ==`);
@@ -608,6 +631,7 @@ try {
 	if (stage === 'all' || stage === 'brute') bruteStage();
 	if (stage === 'all' || stage === 'cleric') clericStage();
 	if (stage === 'all' || stage === 'dot') dotTickStage();
+	if (stage === 'all' || stage === 'heroturn') heroTurnStage();
 	if (stage === 'all' || stage === 'dm300') dm300Stage();
 	if (stage === 'all' || stage === 'yog') yogStage();
 	if (stage === 'all' || stage === 'levelgen') levelgenStage();

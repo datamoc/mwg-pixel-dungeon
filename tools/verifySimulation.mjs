@@ -1385,7 +1385,9 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.deepEqual(bulk.events, [{ type: 'starving' }, { type: 'starvation-damage', damage: 1 }]);
 		//Java's `1f/hungerDelay`: cloak stealth (delay 1.5) climbs two-thirds as fast.
 		assert.equal(advanceHunger(initial({ hunger: 0 }), 3, 1.5).state.hunger, 2);
-		assert.equal(advanceHunger(initial({ hunger: 0 }), 1, 1.5).state.hunger, 1 / 1.5);
+		//The addend is Java's float32 `1f/1.5f` (mirrored with Math.fround, per the
+		//heroturn parity stage), not the float64 quotient.
+		assert.equal(advanceHunger(initial({ hunger: 0 }), 1, 1.5).state.hunger, Math.fround(1 / 1.5));
 		//Search exertion mirrors affectHunger with negative energy: direct bump
 		//with crossing lines, STARVING clamp, and excess into partialDamage.
 		const exert = exertHunger(initial({ hunger: 296, hp: 20 }), 4);
@@ -1399,10 +1401,12 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 			'search-exertion starvation damage also passes through Doom');
 	});
 	check('once starving, level freezes and partialDamage accrues HT/1000 per turn (Hunger.act isStarving branch)', () => {
-		//Java accrues a flat HT/1000 per act with no STEP factor: at HT 20 the strict
-		//`> 1` gate trips on the 50th turn (float accumulation lands just above 1.0).
+		//Java accrues a flat HT/1000f per act: at HT 20 the float32 accumulation reaches
+		//0.9999996 by turn 50 and the strict `> 1` gate trips on the 51st (the float64
+		//approximation landed just above 1.0 one turn earlier - corrected against the
+		//real act() by the heroturn parity stage, 2026-10-08).
 		let state = initial({ hunger: 450, hp: 20, maxHp: 20 });
-		for (let i = 0; i < 49; i++) {
+		for (let i = 0; i < 50; i++) {
 			const result = advanceHunger(state);
 			assert.deepEqual(result.events, []);
 			state = result.state;
@@ -1412,7 +1416,9 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		const result = advanceHunger(state);
 		assert.deepEqual(result.events, [{ type: 'starvation-damage', damage: 1 }]);
 		assert.equal(result.state.hp, 19);
-		assert.ok(Math.abs(result.state.partialDamage) < 1e-9);
+		//The truncation carries the float32 leftover (Java's own remainder after turn 51:
+		//1.0199996 - 1 = 0.019999623), not the float64 dust the old pin expected.
+		assert.ok(Math.abs(result.state.partialDamage - 0.019999623) < 1e-6);
 	});
 	check('high max HP can deal multiple damage per turn, and death follows the damage event', () => {
 		//HT 250 accrues 0.25/turn: a seeded 1.9 crosses 2.0 for double damage.

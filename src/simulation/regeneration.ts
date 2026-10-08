@@ -128,16 +128,24 @@ export interface RegenerationTickResult {
  * One `Regeneration.act()`: while alive, regen is on, below `regencap()` (= `HT`) and not
  * starving, `partialRegen += 1/delay` and whole points move onto HP, capped at HT. `ticks`
  * scales the gain for a multi-turn or fractional action (Java acts once per 1.0 of actor time).
+ *
+ * The accumulation is Java's own **float32** arithmetic (`private float partialRegen`,
+ * `Regeneration.java`, tag `v3.3.8`), mirrored with `Math.fround` - not float64: at the plain
+ * 10-turn delay ten 0.1f additions reach 1.0000000149 and heal on turn 10, while ten float64
+ * 0.1 additions sum to 0.9999999999999999 and would heal a turn late. Found by the `heroturn`
+ * Java parity stage (ROADMAP R013, 2026-10-08): the real act() healed at turn 10 where this
+ * float64 accumulation reached 1 only at turn 11.
  */
 export function tickRegeneration(hp: number, maxHp: number, partial: number, input: {
 	regenOn: boolean; starving: boolean; delay: number; ticks: number;
 }): RegenerationTickResult {
 	if (hp <= 0 || !input.regenOn || hp >= maxHp || input.starving) return { hp, partial, healed: 0 };
-	let next = partial + input.ticks / input.delay;
+	// `partialRegen += 1f / delay`: the addend and each running sum are float32.
+	let next = Math.fround(Math.fround(partial) + Math.fround(input.ticks / input.delay));
 	let healed = 0;
 	if (next >= 1) {
 		healed = Math.floor(next);
-		next -= healed;
+		next = Math.fround(next - healed);
 		if (hp + healed >= maxHp) healed = maxHp - hp;
 	}
 	return { hp: hp + healed, partial: next, healed };
