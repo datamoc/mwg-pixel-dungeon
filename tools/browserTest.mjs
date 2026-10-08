@@ -153,9 +153,13 @@ async function pollText(game, pattern, timeout) {
  * Opens the built game in a real browser. `dist` defaults to `<repo>/dist`; pass `url` to test an
  * already-running server instead. Returns the session described at the top of this file.
  */
-export async function openGame({ browser = 'chrome', dist = join(ROOT, 'dist'), url, width = 1568, height = 779, headed = false } = {}) {
-	const server = url ? null : await serveDir(dist);
-	const target = url ?? server.url;
+export async function openGame({ browser = 'chrome', driver, dist = join(ROOT, 'dist'), url, width = 1568, height = 779, headed = false } = {}) {
+	//`driver` supplies an already-running page - the artifact smoke tools build one with
+	//tools/cdpAttach.mjs against a shipped app's own web view (WebView2, Android WebView), so the
+	//whole choreography below runs unchanged there; only an internally spawned browser needs a
+	//server of its own.
+	const server = driver || url ? null : await serveDir(dist);
+	const target = url ?? server?.url;
 	//The class-select hero-slot fractions and the visual baselines are measured against the default
 	//1568x779 window. P41 (MWG 0.30): the driver's own `viewport` option applies the inner size
 	//through the protocol (CDP Emulation.setDeviceMetricsOverride / BiDi browsingContext.setViewport)
@@ -171,10 +175,12 @@ export async function openGame({ browser = 'chrome', dist = join(ROOT, 'dist'), 
 	//above ride in a consumer-written user.js.
 	const profile = browser === 'firefox' ? mkdtempSync(join(tmpdir(), 'mwgpd-firefox-')) : undefined;
 	if (profile) writeFileSync(join(profile, 'user.js'), FIREFOX_PREFS.join('\n'));
-	const b = await (browser === 'firefox'
+	const b = driver ?? await (browser === 'firefox'
 		? driveFirefox({ profileDir: profile, firefoxArgs, viewport: { width, height }, ...(headed ? { headed: true } : {}) })
 		: driveChrome({ chromeArgs, viewport: { width, height }, ...(headed ? { headed: true } : {}) }));
-	await b.goto(target);
+	//an injected driver's page is the host app's own and already loading where it means to; a
+	//spawned browser still needs the goto it was built for
+	if (!driver) await b.goto(target);
 	//The shipped readiness gate: `window.__MWG__` and a sized canvas (browser-smoke's contract).
 	await b.waitReady(target, 60000);
 	const viewport = await b.evaluate('[window.innerWidth, window.innerHeight]');

@@ -31,7 +31,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # 22 rather than 20: the browser smoke below drives the game over CDP through Node's
+          # built-in `WebSocket`, which 20 only ships behind a flag - and 22 is what release.yml
+          # uses everywhere (see the note in its verify job).
+          node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
@@ -44,6 +47,10 @@ jobs:
           cp release/spd-on-mwg-*-standalone.html dist/
           rm -f dist/game.js
           ls -la dist
+      # The deploy gate: boot the very page Pages will serve (dist/index.html, the standalone
+      # page) served over HTTP and start a game - the same choreography as `npm run browser:test`
+      # locally. A deploy that would black-screen never goes out.
+      - run: npm run browser:test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

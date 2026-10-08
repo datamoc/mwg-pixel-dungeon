@@ -14,6 +14,8 @@ tools/scratch/*.py
 tools/scratch/dump-*.mjs
 tools/scratch/find-invisible.mjs
 tools/scratch/probe*.mjs
+# release-artifact smoke screenshots (tools/smokeWeb.mjs, smokeDesktop.mjs, smokeAndroid.mjs)
+tools/scratch/smoke/
 # esbuild outputs that `npm run verify` rebuilds on every run (test:bossunseal, test:mining)
 tools/scratch/verifyBossUnseal.mjs
 tools/scratch/verifyMiningBranch.mjs

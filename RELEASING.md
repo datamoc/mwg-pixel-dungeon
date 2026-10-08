@@ -2,7 +2,8 @@
 
 Every release target this project can build, and how to cut one. The workflow is
 `.github/workflows/release.yml`; the packaging scripts are `tools/pack-web.mjs` and
-`tools/pack-desktop.mjs`.
+`tools/pack-desktop.mjs`; the artifact smoke tests that gate every upload are
+`tools/smokeWeb.mjs`, `tools/smokeAndroid.mjs` and `tools/smokeDesktop.mjs`.
 
 ## Cutting a release
 
@@ -55,6 +56,34 @@ The version step is not optional for a release: `cap add android` writes `versio
 `versionName "1.0"` into the generated `app/build.gradle` and never revises them, so without it
 every APK this project publishes claims to be 1.0 - and Android refuses to update an installed app
 whose `versionCode` has not increased. `tools/stamp-android-version.mjs` derives both from the tag.
+
+## Smoke-testing the artifacts
+
+Every packaging job smoke-tests the artifact it is about to upload, and the gate is**mandatory**: each smoke runs *before* `actions/upload-artifact`, the release job `needs:` all
+three packaging jobs, and a failing smoke fails its job - so a broken artifact never reaches the
+release, not even as an asset on a partial one. `deploy.yml` gates the Pages upload the same way.
+
+| Gate (where) | Command | What it proves |
+| --- | --- | --- |
+| web (release job) | `node tools/smokeWeb.mjs --release release --zip <selfhost zip> --version <tag>` | Both standalone pages' embedded payloads unpack with Node's zlib to **byte-identical copies of the self-host tree's files**, with the bootstrap `FORMAT` matching the artifact (`gzip`/`br`). The brotli page gets this browser-free proof instead of a boot: no engine accepts the `DecompressionStream('br')` string it passes (probed 2026-10-08: Chrome 155 rejects both `br` and `brotli`; Firefox 157 accepts only the non-standard `brotli`, which the page does not send - mwg's own note in `tools/single-file.mjs` agrees). The gzip standalone additionally **boots from `file://` in Chrome and plays** - the emailed-attachment case. The self-host tree **extracted from the very zip the release attaches** boots over HTTP, with `.gz`/`.br` sidecars verified byte-identical. |
+| android (release job) | `node tools/smokeAndroid.mjs --apk <apk> --version <tag>`, then the same with `--boot` | Static: `aapt dump badging` (appId from `capacitor.config.json`, launcher activity, and `versionCode`/`versionName` checked against the tag through `deriveVersion` - the same derivation that stamped them), the embedded `assets/public/` web build, `apksigner verify`. Boot, on an emulator (`reactivecircus/android-emulator-runner`, KVM-enabled): install, launch, **play through the WebView's own DevTools socket** (a debug APK gets one because Capacitor defaults WebView debugging to `isDebug`), no crash in the launch log window, non-blank framebuffer, process still alive. |
+| desktop (release job) | `node tools/smokeDesktop.mjs --zip <desktop zip>` | Structure (exe, self-contained .NET runtime, WebView2 assemblies, `web/`), then a **real boot of the exe** with the game probed over the WebView2 DevTools port (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port`, a documented WebView2 flag) and the host tree-killed afterwards. Windows-only by nature - the artifact is win-x64 and the job pins `windows-latest`. The host honours `MWG_DESKTOP_USER_DATA` for the smoke's throwaway WebView2 profile. |
+| deploy (Pages) | `npm run browser:test` | The very page Pages will serve (`dist/index.html`, the standalone page) **boots over HTTP and plays** before the artifact is uploaded. |
+
+All of them reuse the `openGame` + `smoke` choreography from `tools/browserTest.mjs` - title
+screen to level 1, no console errors, non-blank pixels - so "the packaged artifact plays" means
+the same thing everywhere, and every tool exits non-zero on any failed check. Locally:
+
+```sh
+npm run build && npm run release:web && npm run smoke:web -- --version v0.2.4   # no --zip: boots release/selfhost directly
+npm run build && npm run release:desktop && npm run smoke:desktop              # Windows
+npm run build && npm run android:apk && npm run smoke:android -- --boot        # needs a connected device/emulator
+```
+
+The Android boot checks need an SDK (`ANDROID_SDK_ROOT`/`ANDROID_HOME` or `--sdk`) for
+`aapt`/`apksigner`, and a running device or emulator for `--boot`; the desktop boot needs Windows
+and the WebView2 Evergreen Runtime. Missing prerequisites fail the affected checks loudly rather
+than being skipped - a release gate that could not check must not report success.
 
 ## Notes and limits
 

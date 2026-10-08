@@ -22,10 +22,10 @@ jobs:
   # The gate: a tag that cannot pass this project's own bar produces no artifacts at all, rather
   # than a release whose web build is fine and whose type-check is not.
   #
-  # Node 22 rather than the 20 `deploy.yml` uses: the suites (`tools/verifySimulation.mjs` and the
-  # rest) require the framework's ESM dist from a CommonJS tree, which needs `require(esm)` - Node
-  # >= 22.12, by that harness's own note. `npm run build` alone does not, which is why the deploy
-  # workflow is fine on 20.
+  # Node 22: the suites (`tools/verifySimulation.mjs` and the rest) require the framework's ESM
+  # dist from a CommonJS tree, which needs `require(esm)` - Node >= 22.12, by that harness's own
+  # note - and the browser smoke `deploy.yml` runs (`npm run browser:test`) drives the game over
+  # CDP through Node's built-in `WebSocket`, which Node 20 only ships behind a flag.
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -54,6 +54,14 @@ jobs:
       # The self-host tree is the one artifact that needs a container, and the runner's own `zip`
       # supplies it rather than this repository carrying archive code.
       - run: cd release && zip -r "spd-on-mwg-$GITHUB_REF_NAME-web-selfhost.zip" selfhost
+      # Smoke-test the packaged artifacts before anything can be uploaded: the standalone
+      # pages' payloads unpacked byte-identical to the self-host sources (the brotli page
+      # cannot boot live - no engine accepts the DecompressionStream('br') string it passes,
+      # see tools/smokeWeb.mjs), the gzip standalone booted from file:// in Chrome, and the
+      # self-host tree extracted from the very zip the release will attach, booted over
+      # HTTP. A failing smoke fails this job; the release job needs all three, so a red
+      # smoke here blocks the release.
+      - run: node tools/smokeWeb.mjs --release release --zip "release/spd-on-mwg-$GITHUB_REF_NAME-web-selfhost.zip" --version "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         with:
           name: web
@@ -99,6 +107,27 @@ jobs:
       # config and a keystore secret - see RELEASING.md, which names what that requires.
       - run: cd android && ./gradlew assembleDebug --no-daemon
       - run: mv android/app/build/outputs/apk/debug/app-debug.apk "spd-on-mwg-$GITHUB_REF_NAME-debug.apk"
+      # Static packaging gate: badging (package identity, the stamped versionCode/versionName
+      # against the tag, launcher), the embedded web build, and the signature - before any device
+      # is involved (tools/smokeAndroid.mjs).
+      - run: node tools/smokeAndroid.mjs --apk "spd-on-mwg-$GITHUB_REF_NAME-debug.apk" --version "$GITHUB_REF_NAME"
+      # KVM for the hardware-accelerated emulator, per the emulator action's own docs:
+      # https://github.com/ReactiveCircus/android-emulator-runner#running-hardware-accelerated-emulators-on-linux-runners
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Boot gate: install the APK on an emulator and probe the live game through the WebView's
+      # DevTools socket. API 35 rather than the build's 36 - the APK only needs its minSdk (23)
+      # to install, and the API 35 google_apis x86_64 image is the battle-tested CI combination.
+      - name: Boot the APK on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          script: node tools/smokeAndroid.mjs --apk "spd-on-mwg-$GITHUB_REF_NAME-debug.apk" --version "$GITHUB_REF_NAME" --boot
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -120,6 +149,9 @@ jobs:
       # The runner's own archiver, for the same reason the web job uses `zip`.
       - shell: pwsh
         run: Compress-Archive -Path release/desktop/* -DestinationPath "spd-on-mwg-$env:GITHUB_REF_NAME-desktop.zip"
+      # Smoke-test the zip the release will carry: structure, then a real boot of the exe with the
+      # game probed over the WebView2 DevTools port (tools/smokeDesktop.mjs).
+      - run: node tools/smokeDesktop.mjs --zip "spd-on-mwg-$GITHUB_REF_NAME-desktop.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: desktop

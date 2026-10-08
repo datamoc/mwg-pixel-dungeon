@@ -60,8 +60,13 @@ internal static class Program
 		{
 			//A per-user data folder rather than the default beside the executable: WebView2 needs a
 			//writable profile, and an installed copy under `Program Files` is not writable.
-			var userData = Path.Combine(
-				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mwg-desktop-host");
+			//`MWG_DESKTOP_USER_DATA` overrides the location so the artifact smoke test
+			//(tools/smokeDesktop.mjs) can run the host against a throwaway profile: a host the
+			//developer left open holds the shared one (WebView2 locks it), and the smoke must not
+			//write its half-finished game into a real profile either.
+			var userData = Environment.GetEnvironmentVariable("MWG_DESKTOP_USER_DATA")
+				?? Path.Combine(
+					Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mwg-desktop-host");
 			var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: userData);
 			await web.EnsureCoreWebView2Async(environment);
 
