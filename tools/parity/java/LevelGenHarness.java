@@ -99,6 +99,9 @@ public class LevelGenHarness {
 			// placeItems(). What does matter is the velvet-pouch flag, which initHero() always
 			// drops, so it is set explicitly here.
 			Dungeon.LimitedDrops.reset();
+			// v3.3.8's item-queue once-per-run flags (see the queue block in the depth loop):
+			// harness locals, reset per seed.
+			boolean enchStoneDropped = false, intStoneDropped = false, trinketCataDropped = false;
 			Dungeon.LimitedDrops.VELVET_POUCH.drop();
 			Dungeon.hero = new com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero();
 
@@ -136,6 +139,40 @@ public class LevelGenHarness {
 if (System.getenv("PLACE_DEBUG") != null) System.err.println("FLOOR seed=" + seed + " depth=" + depth);
 Random.pushGenerator(Dungeon.seedCurDepth());
 
+				// Level.create()'s leading item queue (Level.java, tag v3.3.8): the queue runs on
+				// the level stream ahead of the feeling roll - one Generator.random(FOOD) (its deck
+				// pick burns the FOOD substream's fast-forward longs, plus one chances Float there;
+				// the level stream itself sees nothing from it) and the LimitedDrops gates whose
+				// internal Random.Int draws DO come from the level stream. The TS port models this
+				// whole block (src/spdLevelGen/levelCreationQueue.ts); the harness used to skip it,
+				// which left the port's trace drawing the queue ahead of Java's first Int on every
+				// non-boss floor (ROADMAP R161). The queued items are dropped here: addItemToSpawn
+				// only stores into a list this harness never reads, and the dump has no item data.
+				// The real block's gate is !Dungeon.bossLevel() && branch == 0 (branch set above);
+				// the feeling roll below keeps the harness's own depth > 1 convention, which the
+				// port matches on boss floors too.
+				if (!Dungeon.bossLevel()) {
+					Generator.random(Generator.Category.FOOD);
+					if (Dungeon.posNeeded()) Dungeon.LimitedDrops.STRENGTH_POTIONS.count++;
+					if (Dungeon.souNeeded()) Dungeon.LimitedDrops.UPGRADE_SCROLLS.count++;
+					if (Dungeon.asNeeded()) Dungeon.LimitedDrops.ARCANE_STYLI.count++;
+					// v3.3.8's three later gates (Dungeon.enchStoneNeeded/intStoneNeeded/
+					// trinketCataNeeded, Level.java tag v3.3.8) do not exist at this oracle ref,
+					// where the stones place deterministically from the seed; their v3.3.8
+					// draws are backported inline, the same like-for-like philosophy as
+					// patchOracleDecks.mjs. The TS port models them (levelCreationQueue.ts);
+					// the once-per-run flags are harness locals, reset per seed below.
+					if (!enchStoneDropped) {
+						int region = 1 + depth / 5;
+						if (region > 1) {
+							int floorsVisited = depth - 5;
+							if (floorsVisited > 4) floorsVisited--; //skip floor 10
+							if (Random.Int(9 - floorsVisited) == 0) enchStoneDropped = true;
+						}
+					}
+					if (depth < 5 && !intStoneDropped && Random.Int(4 - depth) == 0) intStoneDropped = true;
+					if (depth < 5 && !trinketCataDropped && Random.Int(4 - depth) == 0) trinketCataDropped = true;
+				}
 
 				int feelingRoll = -1;
 				if (depth > 1) {
