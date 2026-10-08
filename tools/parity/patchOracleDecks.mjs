@@ -18,6 +18,12 @@
  *     (flat bare-hero thresholds - the oracle tree has no ParchmentScrap, and neither
  *     does any harness hero). Without it every oracle missile burns the wrong draws and
  *     desyncs the stream past it.
+ *   SpecialRoom.java (R161 layer 2, 2026-10-08): the checkout's seed-formula lab gate
+ *     (`depth%5 == seed%3+2`, draw-free) is replaced with v3.3.8's `Dungeon.labRoomNeeded()`
+ *     shape - one lab per region, floor 3 rolls `Random.Int(2)`, floor 4 guaranteed
+ *     (`SpecialRoom.java`/`Dungeon.java`, tag `v3.3.8`) - plus the per-run `labRoomCount`
+ *     field/reset. Without it the port (v3.3.8-faithful) draws an Int the oracle never
+ *     makes, desyncing every floor 3/8 of a run from the room-graph stage on.
  * Deliberately NOT touched: ARTIFACT table (port already matches oracle there),
  *   bundle persistence (harness never saves), undoDrop (draw-free), the exotic-swap
  *   Float branch (dead in practice - potions/scrolls always take the Total path).
@@ -44,6 +50,7 @@ const WEP = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/w
 const ARM = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/armor/Armor.java';
 const MIS = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/missiles/MissileWeapon.java';
 const RND = 'SPD-classes/src/main/java/com/watabou/utils/Random.java';
+const SPL = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/SpecialRoom.java';
 
 /** Deck tables, parsed from the port's own MWL (never hardcoded from Java). */
 function getTables() {
@@ -79,6 +86,7 @@ function edit(file, anchor, replacement, { count = 1, mode = 'after', label = ''
 const MIS_MARKER = 'v3.3.8 missile draw sequence (oracle backport)';
 const RND_MARKER = 'v3.3.8 chances backport';
 const EXO_MARKER = 'v3.3.8 exotic-swap draw backport';
+const LAB_MARKER = 'v3.3.8 lab-gate backport';
 
 function applyAll() {
 	const genPath = join(dir, root(GEN));
@@ -86,11 +94,12 @@ function applyAll() {
 	const misDone = readFileSync(join(dir, root(MIS)), 'utf8').includes(MIS_MARKER);
 	const rndDone = readFileSync(join(dir, root(RND)), 'utf8').includes(RND_MARKER);
 	const exoDone = readFileSync(genPath, 'utf8').includes(EXO_MARKER);
-	if (genDone && misDone && rndDone && exoDone) {
+	const labDone = readFileSync(join(dir, root(SPL)), 'utf8').includes(LAB_MARKER);
+	if (genDone && misDone && rndDone && exoDone && labDone) {
 		console.log('already patched, skipping');
 		return getTables();
 	}
-	for (const e of edits) e.skip = e.group === 'exo' ? exoDone : e.file === MIS ? misDone : e.file === RND ? rndDone : genDone;
+	for (const e of edits) e.skip = e.group === 'exo' ? exoDone : e.file === MIS ? misDone : e.file === RND ? rndDone : e.file === SPL ? labDone : genDone;
 	const T = getTables();
 	const trinketClasses = `new Class<?>[]{ ${new Array(T.trinketN).fill('Item.class').join(', ')} }`;
 	const files = {};
@@ -193,6 +202,28 @@ function buildEdits() {
 		'\t\t//v3.3.8 chances backport (oracle): a non-positive total returns -1 before any draw, negatives count as 0\n' +
 		'\t\tif (sum <= 0) return -1;\n', { mode: 'before', label: 'chances early return' });
 	edit(RND, '\t\t\tsum += chances[i];\n', '\t\t\tsum += Math.max(0, chances[i]);\n', { count: 2, mode: 'replace', label: 'chances negative clamp' });
+	// ---- SpecialRoom.java: v3.3.8's lab gate (the checkout's seed-formula gate is draw-free) ----
+	edit(SPL, '\tprivate static int pitNeededDepth = -1;',
+		'\n\tprivate static int labRoomCount = 0;', { label: 'labRoomCount field' });
+	edit(SPL, '\t\tpitNeededDepth = -1;\n\t}',
+		'\t\tpitNeededDepth = -1;\n\t\tlabRoomCount = 0; //per-run, reset like the port\'s resetSpecialRoomRunState\n\t}',
+		{ mode: 'replace', label: 'lab count per-run reset' });
+	edit(SPL,
+		'\t\t//laboratory rooms spawn at set intervals every chapter\n' +
+		'\t\tif (Dungeon.depth%5 == (Dungeon.seed%3 + 2)){\n' +
+		'\t\t\tfloorSpecials.add(0, LaboratoryRoom.class);\n' +
+		'\t\t}',
+		'\t\t//v3.3.8 lab-gate backport (oracle): the checkout\'s seed-formula gate predates\n' +
+		'\t\t//the port\'s target - v3.3.8 allows one lab per region; floor 3 rolls\n' +
+		'\t\t//Random.Int(2) and floor 4 is guaranteed (Dungeon.labRoomNeeded(), tag v3.3.8)\n' +
+		'\t\tif (labRoomCount < 1 + Dungeon.depth/5){\n' +
+		'\t\t\tint floorThisRegion = Dungeon.depth%5;\n' +
+		'\t\t\tif (floorThisRegion >= 4 || (floorThisRegion == 3 && Random.Int(2) == 0)){\n' +
+		'\t\t\t\tlabRoomCount++;\n' +
+		'\t\t\t\tfloorSpecials.add(0, LaboratoryRoom.class);\n' +
+		'\t\t\t}\n' +
+		'\t\t}',
+		{ mode: 'replace', label: 'lab gate v3.3.8' });
 }
 
 function run() {
