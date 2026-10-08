@@ -380,12 +380,11 @@ export function advanceBuffs(previous: Readonly<BuffState>, random: SimulationRa
 		if (id === 'burning') {
 			//`Burning.act()` removes `Chill` before ticking damage (Burning.java:100, tag `v3.3.8`).
 			delete buffs.chill;
-			//`Random.NormalIntRange(1, 3 + Dungeon.scalingDepth()/4)` (`Burning.java:99`): two
-			//`Float()` draws averaged over the inclusive range - not the uniform `int()` this
-			//used, which matched the bounds but flattened the distribution and burned one draw
-			//instead of two. float32-vs-float64 can flip the truncation in the last ulp.
-			const burnMax = 3 + Math.floor(scalingDepth / 4);
-			damage += 1 + Math.trunc(((random.float(1) + random.float(1)) * burnMax) / 2);
+			//`Random.NormalIntRange(1, 3 + Dungeon.scalingDepth()/4)` (`Burning.java:99`): the shared
+			//`burningTickDamage` rule (two `Float()` draws averaged over the inclusive range - not the
+			//uniform `int()` this used, which matched the bounds but flattened the distribution and burned
+			//one draw instead of two. float32-vs-float64 can flip the truncation in the last ulp.
+			damage += burningTickDamage(scalingDepth, () => random.float(1));
 			//`Burning.act()` sets acted before damage (`Burning.java`, tag `v3.3.8`).
 			buffs.burningActed = 1;
 		}
@@ -468,6 +467,20 @@ export function tickMonsterTurnEnd(monster: TurnEndMonsterView, attachFocus: (mo
 			delete monster.hasteBaseSpeed;
 		}
 	}
+}
+
+/**
+ * `Burning.act()`'s damage roll (tag `v3.3.8`): `Random.NormalIntRange(1, 3 + Dungeon.scalingDepth()/4)`
+ * (`Random.java:138-140`: two `Float()` draws averaged over the inclusive spread - triangular, two draws,
+ * not a uniform one). `Level.occupyCell()` (Level.java, tag `v3.3.8`) forces the real `Burning.act()` on a
+ * grounded landing in water, so the scene's occupancy tick shares this rule too - it used to roll a uniform
+ * single-int `int(1, 4 + depth/4)`, which matched the bounds but flattened the distribution and burned one
+ * stream draw instead of two (found by the R124 ooze/burning consolidation pass). `float01` is one `Float()`
+ * draw in [0, 1); the float32-vs-float64 last-ulp caveat applies as everywhere this shape is mirrored.
+ */
+export function burningTickDamage(scalingDepth: number, float01: () => number): number {
+	const burnMax = 3 + Math.floor(scalingDepth / 4);
+	return 1 + Math.trunc(((float01() + float01()) * burnMax) / 2);
 }
 
 /**

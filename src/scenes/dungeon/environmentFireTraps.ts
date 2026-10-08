@@ -61,7 +61,7 @@ import { petrifiedGrassLootMultiplier, petrifiedStoneInsteadOfSeedChance } from 
 import { DOOR, DOOR_CLOSED, EMBERS, FLOOR, GRASS, HIGH_GRASS, TILE, TRAP, WALL, WATER, modeledTrapTable, sewerTrapTable, type TrapKind } from '../../dungeonConstants';
 import { regionForDepth, type Region } from '../../genericDungeon';
 import { addBuff, applyElementalBacklash, buffBlocked, explosiveTrapBounds, grimTrapDamage, icyBuffImmune, reigniteBuff, resistedBuffDuration, rollDamage, setBleeding, type Creature, type GroundItem, type Step } from '../../combat';
-import { applyChillFreeze } from '../../simulation/buffs';
+import { applyChillFreeze, burningTickDamage, oozeTickDamage } from '../../simulation/buffs';
 import { BLOB_IMMUNE_KINDS, BOSSES, BOSS_KINDS, FLYING_KINDS, IMMATERIAL_KINDS, IMMOVABLE_KINDS, INORGANIC_KINDS, MONSTERS, UNDEAD_KINDS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { ETERNAL_FIRE_BURN, wardTexture, type BonesShape } from './shared';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
@@ -1772,7 +1772,12 @@ export const environmentFireTrapsMethods = {
 			if (this.level.get(x, y) === WATER) {
 				if (creature.buffs['burning'] !== undefined) {
 					if (creature.buffs['burningActed'] === undefined) {
-						const raw = Random.int(1, 4 + Math.floor(this.depth / 4));
+						//`Level.occupyCell()` calls the real `Burning.act()` (Level.java, tag v3.3.8), whose
+						//damage is `NormalIntRange(1, 3 + scalingDepth/4)` - the shared `burningTickDamage`
+						//rule (two averaged Float draws). This forced tick used to roll a uniform single-int
+						//`int(1, 4 + depth/4)` instead: same bounds, flatter distribution, and one stream
+						//draw instead of two - a real bug found by the R124 ooze/burning consolidation pass.
+						const raw = burningTickDamage(this.depth, () => Random.float(1));
 						const damage = creature.isHero
 							? Math.floor(raw * ringElementsMultiplier(this.effectiveRing(), creature.magicImmune, this.trinitySpiritRing()))
 							: raw;
@@ -1794,8 +1799,11 @@ export const environmentFireTrapsMethods = {
 				}
 				if (creature.buffs['ooze'] !== undefined) {
 					if (creature.buffs['oozeActed'] === undefined) {
-						const raw = this.depth > 5 ? 1 + Math.floor(this.depth / 5)
-							: this.depth === 5 ? 1 : Random.chance(0.5) ? 1 : 0;
+						//`Ooze.act()`'s depth-tiered tick - the shared `oozeTickDamage` rule this
+						//site used to duplicate inline (R124 consolidation; same formula). The coin
+						//flip is Java's own `Random.Int(2) == 0` (`Ooze.java`, tag v3.3.8), like
+						//the hero and monster turn-end sides.
+						const raw = oozeTickDamage(this.depth, () => Random.int(2) === 0);
 						const damage = creature.isHero
 							? Math.floor(raw * ringElementsMultiplier(this.effectiveRing(), creature.magicImmune, this.trinitySpiritRing()))
 							: raw;

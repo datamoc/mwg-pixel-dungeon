@@ -20,7 +20,7 @@ import { SPD_STATUS_COLOR } from '../../ui/spdTheme';
 import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import { tickCreatureBarrier } from '../../simulation/allyShields';
-import { charInvisible, charParalysed, corrosionTick } from '../../simulation/buffs';
+import { charInvisible, charParalysed, corrosionTick, oozeTickDamage } from '../../simulation/buffs';
 import { shadowCloneGlyphSpeed } from './hero/shadowCloneGlyphSpeed';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
@@ -1366,8 +1366,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		if (monsterWasOozing && monster.hp > 0) {
 			//`Ooze.act()` sets its acted bit before rolling damage (`Ooze.java`, tag `v3.3.8`).
 			monster.buffs['oozeActed'] = 1;
-			const ooze = this.depth > 5 ? 1 + Math.floor(this.depth / 5)
-				: this.depth === 5 ? 1 : Random.chance(0.5) ? 1 : 0;
+			//The depth-tiered tick itself - the shared `oozeTickDamage` rule this site used to
+			//duplicate inline (R124 consolidation; same formula as the hero and occupancy sides).
+			//`Random.Int(2) == 0` is Java's own draw (`Ooze.java`, tag v3.3.8), not a chance() float.
+			const ooze = oozeTickDamage(this.depth, () => Random.int(2) === 0);
 			if (ooze > 0) {
 				this.applyCharacterDamage(monster, ooze, { pierceArmor: true, cause: 'foe', skipAura: true });
 				if (monster.hp <= 0) return;
