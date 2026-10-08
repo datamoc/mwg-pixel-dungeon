@@ -533,12 +533,6 @@ export const interopBudget = 41;
  */
 export const collisions = [
 	{
-		name: 'validateHookReferences',
-		where: 'tools/compile-mwl.mjs',
-		reason:
-			'The port MWL compile gate: every `monsterAiProfiles` row must name a hook declared in the `hookManifest` effect set, throwing on the first violation. MWG 0.27 mwl `validateHookReferences(references, available)` is a different shape - generic diagnostics over parsed `HookReference` values - so neither can stand in for the other; the same-named local stays until the table-reference form of this check replaces it.',
-	},
-	{
 		name: 'distance',
 		where: 'src/mechanics/cone.ts',
 		reason:

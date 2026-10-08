@@ -74,7 +74,7 @@
   },
   "dependencies": {
     "@datamoc/mw_games": "^0.27.0",
-    "mwg": "npm:@datamoc/mw_games@^0.27.0",
+    "mwg": "npm:@datamoc/mw_games@^0.30.0",
     "pixi.js": "^8.20.1"
   },
   "devDependencies": {

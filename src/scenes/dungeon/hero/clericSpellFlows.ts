@@ -160,11 +160,7 @@ export const clericSpellFlowsMethods = {
 		const duration = lifeLinkDuration(rank);
 		if (powered) {
 			const sprite = this.sprite(ally);
-			this.zapBeams.push({
-				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-				x2: sprite.x + sprite.width / 2, y2: sprite.y + sprite.height / 2,
-				timeLeft: 1, duration: 1, color: 0x44ff66,
-			});
+			this.zapBeam((this.hero.x + 0.5) * TILE, (this.hero.y + 0.5) * TILE, sprite.x + sprite.width / 2, sprite.y + sprite.height / 2, 1, 0x44ff66);
 		}
 		//The stasis arm's `Beam.HealthRay` runs from the hero to itself (`hero.sprite.operate`): a zero-length ray has no overlay here, only the cue.
 		runState.audio.cue('zap');
@@ -264,20 +260,12 @@ export const clericSpellFlowsMethods = {
 		//The stored ally's stasis arm: the `StasisBuff` detaches and the ally is added on the landing cell (`releaseStasisAlly` does the appear and the
 		//hero's `LifeLink` hand-back); the ray runs from the hero instead of the ally.
 		if (stored) {
-			this.zapBeams.push({
-				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-				x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
-				timeLeft: 1, duration: 1, color: 0xffff44,
-			});
+			this.zapBeam((this.hero.x + 0.5) * TILE, (this.hero.y + 0.5) * TILE, (landing.x + 0.5) * TILE, (landing.y + 0.5) * TILE, 1, 0xffff44);
 			runState.audio.cue('zap');
 			this.releaseStasisAlly(landing);
 		} else {
 			const sprite = this.sprite(ally);
-			this.zapBeams.push({
-				x1: sprite.x + sprite.width / 2, y1: sprite.y + sprite.height / 2,
-				x2: (landing.x + 0.5) * TILE, y2: (landing.y + 0.5) * TILE,
-				timeLeft: 1, duration: 1, color: 0xffff44,
-			});
+			this.zapBeam(sprite.x + sprite.width / 2, sprite.y + sprite.height / 2, (landing.x + 0.5) * TILE, (landing.y + 0.5) * TILE, 1, 0xffff44);
 			runState.audio.cue('zap');
 			const from = { x: ally.x, y: ally.y };
 			ally.x = landing.x;

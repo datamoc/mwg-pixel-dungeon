@@ -16,9 +16,7 @@
  *   node tools/browserTest.mjs --eval "scene.hero.hp"        evaluate in the running game and print JSON
  *   node tools/browserTest.mjs --script my-check.mjs         run `export default async (game) => {...}`
  *   options: --dist <dir> --hero <0-5> --width 1568 --height 779 --out <dir> --build
- *            --no-start (stop at the title screen)
- *   gone with the switch onto the shipped driver: --headed (the driver launches headless-only
- *   browsers; recorded in 4MWG's P32 status as its cost).
+ *            --no-start (stop at the title screen) --headed (P41: the driver's own option)
  *
  * Library:
  *   import { openGame } from './browserTest.mjs';
@@ -80,8 +78,39 @@ const INSTALL_LOG_COLLECTOR = () => {
 	}
 };
 
-// Keyboard: name -> [key, code] for the synthetic KeyboardEvent (the old CDP/BiDi key columns
-// are the shipped driver's business; what the page sees is the same key/code pair).
+/** Dispatches the full pointer sequence Pixi's event system needs (a bare click is not
+ * enough - see CLAUDE.md) at a canvas fraction. Kept consumer-side by measurement (P41
+ * switch, 2026-10-08): the shipped 0.30 driver's own tap - a real CDP
+ * Input.dispatchMouseEvent sequence on Chrome - does not reach this page's Pixi
+ * EventSystem (the title screen never advances; the in-page synthetic sequence
+ * does, both engines), so `tap` routes through the driver's script channel with
+ * this sequence instead. The driver's Firefox tap (the same in-page synthetic)
+ * would work; keeping one measured path for both engines. */
+const TAP_CANVAS = (fx, fy) => {
+	const c = document.querySelector('canvas'); if (!c) throw new Error('no canvas');
+	const r = c.getBoundingClientRect();
+	const o = { clientX: r.left + fx * r.width, clientY: r.top + fy * r.height, bubbles: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 };
+	for (const t of ['pointermove', 'pointerdown', 'pointerup', 'click']) c.dispatchEvent(new PointerEvent(t, o));
+	return true;
+};
+
+/** Dispatches one synthetic keydown/keyup pair on `window`, `hold` ms apart. Kept
+ * consumer-side by measurement (P41 switch, 2026-10-08): the shipped 0.30 driver's
+ * trusted key channels - CDP Input.dispatchKeyEvent on Chrome, WebDriver key
+ * actions on Firefox - do not reach this page's key handling (four arrow
+ * presses with every neighbour passable move the hero nowhere; the same
+ * keydown/keyup pair dispatched on `window` does), so `press` routes through the
+ * driver's script channel with this pair instead. Recorded for the framework as
+ * the follow-up ask: a focused-window / trusted-input form that reaches pages
+ * like this one. */
+const PRESS_KEY = async (key, code, hold) => {
+	const init = { key, code, bubbles: true };
+	window.dispatchEvent(new KeyboardEvent('keydown', init));
+	await new Promise((r) => setTimeout(r, hold));
+	window.dispatchEvent(new KeyboardEvent('keyup', init));
+};
+
+// Keyboard: name -> [key, code] for the synthetic KeyboardEvent pair.
 const KEYS = {
 	ArrowUp: ['ArrowUp', 'ArrowUp'], ArrowDown: ['ArrowDown', 'ArrowDown'],
 	ArrowLeft: ['ArrowLeft', 'ArrowLeft'], ArrowRight: ['ArrowRight', 'ArrowRight'],
@@ -91,27 +120,11 @@ const KEYS = {
 };
 function keyInfo(name) {
 	if (KEYS[name]) return KEYS[name];
-	if (/^[a-zA-Z0-9]$/.test(name)) {
+	if (name.length === 1 && /[a-z0-9]/i.test(name)) {
 		return [name, /[0-9]/.test(name) ? `Digit${name}` : `Key${name.toUpperCase()}`];
 	}
 	throw new Error(`unknown key ${name}`);
 }
-/** Dispatches the full pointer sequence Pixi's event system needs (a bare click is not enough - see CLAUDE.md) at a canvas fraction. */
-const TAP_CANVAS = (fx, fy) => {
-	const c = document.querySelector('canvas'); if (!c) throw new Error('no canvas');
-	const r = c.getBoundingClientRect();
-	const o = { clientX: r.left + fx * r.width, clientY: r.top + fy * r.height, bubbles: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 };
-	for (const t of ['pointermove', 'pointerdown', 'pointerup', 'click']) c.dispatchEvent(new PointerEvent(t, o));
-	return true;
-};
-
-/** Dispatches one synthetic keydown/keyup pair on `window`, `hold` ms apart. */
-const PRESS_KEY = async (key, code, hold) => {
-	const init = { key, code, bubbles: true };
-	window.dispatchEvent(new KeyboardEvent('keydown', init));
-	await new Promise((r) => setTimeout(r, hold));
-	window.dispatchEvent(new KeyboardEvent('keyup', init));
-};
 
 /** Firefox profile prefs: the BiDi protocol, quiet startup, and the WebGL forcing headless Firefox needs. */
 const FIREFOX_PREFS = [
@@ -140,48 +153,50 @@ async function pollText(game, pattern, timeout) {
  * Opens the built game in a real browser. `dist` defaults to `<repo>/dist`; pass `url` to test an
  * already-running server instead. Returns the session described at the top of this file.
  */
-export async function openGame({ browser = 'chrome', dist = join(ROOT, 'dist'), url, width = 1568, height = 779 } = {}) {
+export async function openGame({ browser = 'chrome', dist = join(ROOT, 'dist'), url, width = 1568, height = 779, headed = false } = {}) {
 	const server = url ? null : await serveDir(dist);
 	const target = url ?? server.url;
 	//The class-select hero-slot fractions and the visual baselines are measured against the default
-	//1568x779 window. The shipped driver has no viewport option (the old harness forced it through
-	//CDP's Emulation.setDeviceMetricsOverride / BiDi's setViewport - a DriveOptions ask recorded in
-	//4MWG's P32 status), so the size rides the engine's own window flags, compensated by each
-	//headless engine's fixed window-chrome overhead, and verified below: a browser update that
-	//shifts the overhead fails loudly here instead of silently producing off-size screenshots.
-	//MWG_BROWSER_ARGS still passes through, as the driver's own MWG_DRIVER_* do.
-	const WINDOW_OVERHEAD = browser === 'firefox' ? [0, 85] : [22, 98];
+	//1568x779 window. P41 (MWG 0.30): the driver's own `viewport` option applies the inner size
+	//through the protocol (CDP Emulation.setDeviceMetricsOverride / BiDi browsingContext.setViewport)
+	//instead of the old window-flag + fixed-chrome-overhead compensation, and `headed` passes
+	//through for debugging. MWG_BROWSER_ARGS still passes through, as the driver's own
+	//MWG_DRIVER_* do; the viewport assertion below stays as the loud guard that a driver or
+	//browser update cannot silently produce off-size screenshots.
 	const extraArgs = (process.env.MWG_BROWSER_ARGS ?? '').split(' ').filter(Boolean);
+	const firefoxArgs = extraArgs;
+	const chromeArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...extraArgs];
 	//Firefox's profile is consumer-owned in the shipped driver (its default would be
 	//`<cwd>/.example-check/...`, which belongs to the framework's own example), and the prefs
 	//above ride in a consumer-written user.js.
 	const profile = browser === 'firefox' ? mkdtempSync(join(tmpdir(), 'mwgpd-firefox-')) : undefined;
 	if (profile) writeFileSync(join(profile, 'user.js'), FIREFOX_PREFS.join('\n'));
 	const b = await (browser === 'firefox'
-		? driveFirefox({ profileDir: profile, firefoxArgs: [`--width=${width + WINDOW_OVERHEAD[0]}`, `--height=${height + WINDOW_OVERHEAD[1]}`, ...extraArgs] })
-		: driveChrome({ chromeArgs: [`--window-size=${width + WINDOW_OVERHEAD[0]},${height + WINDOW_OVERHEAD[1]}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...extraArgs] }));
+		? driveFirefox({ profileDir: profile, firefoxArgs, viewport: { width, height }, ...(headed ? { headed: true } : {}) })
+		: driveChrome({ chromeArgs, viewport: { width, height }, ...(headed ? { headed: true } : {}) }));
 	await b.goto(target);
 	//The shipped readiness gate: `window.__MWG__` and a sized canvas (browser-smoke's contract).
 	await b.waitReady(target, 60000);
 	const viewport = await b.evaluate('[window.innerWidth, window.innerHeight]');
 	if (viewport[0] !== width || viewport[1] !== height) {
 		await b.close();
-		throw new Error(`${browser} viewport is ${viewport[0]}x${viewport[1]}, not the ${width}x${height} the choreography and baselines are measured against - the window-chrome overhead changed; update WINDOW_OVERHEAD in tools/browserTest.mjs`);
+		throw new Error(`${browser} viewport is ${viewport[0]}x${viewport[1]}, not the ${width}x${height} the choreography and baselines are measured against - the driver's protocol viewport failed to apply`);
 	}
 	await b.script(INSTALL_LOG_COLLECTOR);
 	const game = {
 		browser, url: target, width, height,
 		async eval(code) { const raw = await b.script(EVAL_BRIDGE, code); return raw === undefined || raw === null ? null : JSON.parse(raw); },
-		/** Presses and releases a real key (ArrowUp/Down/Left/Right, Enter, Escape, Space, Shift, Tab, F5, F9, letters, digits). */
+		/** Presses and releases a key (ArrowUp/Down/Left/Right, Enter, Escape, Space, Shift,
+		 * Tab, F5, F9, letters, digits) - the consumer-side PRESS_KEY synthetic, per that
+		 * function's own measured note (the driver's trusted key channels do not reach
+		 * this page's key handling). */
 		async press(name, { hold = 60, times = 1, gap = 120 } = {}) {
 			const [key, code] = keyInfo(name);
-			for (let i = 0; i < times; i++) { await b.script(PRESS_KEY, key, code, hold); await sleep(gap); }
+			for (let i = 0; i < times; i++) { await b.script(PRESS_KEY, key, code, hold); if (i + 1 < times) await sleep(gap); }
 		},
-		/** Full pointer sequence at a fraction (0-1) of the canvas, dispatched in-page through the
-		 * driver's own script channel. The driver's real-input tap drives Chrome's CDP fine but its
-		 * Firefox/BiDi pointer actions never reach Pixi's canvas EventSystem (the title screen does
-		 * not advance; the same sequence dispatched on the canvas does) - recorded in 4MWG's P32
-		 * status as the follow-up ask, and why the pointer synthesis stays consumer-side. */
+		/** Pointer sequence at a fraction (0-1) of the canvas - the consumer-side TAP_CANVAS
+		 * synthetic, per that function's own measured note (the driver's real-input Chrome tap
+		 * does not advance this page). */
 		tap: (fx, fy) => b.script(TAP_CANVAS, fx, fy),
 		async screenshot(path) {
 			const png = await b.screenshot();
@@ -265,6 +280,7 @@ function parseArgs(argv) {
 		else if (k === '--hero') a.hero = Number(argv[++i]); else if (k === '--width') a.width = Number(argv[++i]); else if (k === '--height') a.height = Number(argv[++i]);
 		else if (k === '--eval') a.eval = argv[++i]; else if (k === '--script') a.script = resolve(argv[++i]); else if (k === '--url') a.url = argv[++i];
 		else if (k === '--screenshot') a.screenshot = resolve(argv[++i]); else if (k === '--build') a.build = true; else if (k === '--no-start') a.noStart = true;
+		else if (k === '--headed') a.headed = true;
 		else if (k === '--help' || k === '-h') a.help = true; else throw new Error(`unknown option ${k}`);
 	}
 	return a;
@@ -282,7 +298,7 @@ async function main() {
 	for (const browser of kinds) {
 		let game;
 		try {
-			game = await openGame({ browser, dist: a.dist, url: a.url, width: a.width, height: a.height });
+			game = await openGame({ browser, dist: a.dist, url: a.url, width: a.width, height: a.height, headed: a.headed === true });
 			if (a.script) {
 				const mod = await import(pathToFileURL(a.script).href);
 				await mod.default(game);

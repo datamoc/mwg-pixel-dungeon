@@ -378,12 +378,13 @@ export function syncPourAuras(scene: PourAuraScene, dt = 0): void {
 		const placements: { spec: PourAuraSpec; x: number; y: number }[] = [...specs.map((spec) => ({ spec, x: creature.x, y: creature.y })), ...warn.map((cell) => ({ spec: warnSpec, x: cell.x, y: cell.y })), ...leaves.map((cell) => ({ spec: leafSpec, x: cell.x, y: cell.y })), ...summons.map((cell) => ({ spec: summonSpec, x: cell.x, y: cell.y }))];
 		const current = live.get(creature);
 		if (current && current[0]?.key === key && current.length === placements.length) {
+			//P36: position and FOV visibility are the emitters' own now - `attach`'s thunk and
+			//`visible` callback, consulted on every `update` tick below. The pass keeps only the
+			//spec-change rebuild keyed above (and the stepping: hidden auras keep simulating,
+			//the framework's documented visibility semantics - the old pass froze them, this is
+			//the one behavior change the adoption carries, closer to Java's always-running FX).
 			for (let i = 0; i < placements.length; i++) {
-				const aura = current[i]!;
-				const placement = placements[i]!;
-				aura.emitter.position.set(placement.x * TILE + (placement.spec.spawnRect?.[2] ?? 0), placement.y * TILE + (placement.spec.spawnRect?.[3] ?? 0));
-				aura.emitter.visible = scene.fov.isVisible(placement.x, placement.y);
-				if (aura.emitter.visible && dt > 0) aura.emitter.update(dt);
+				if (dt > 0) current[i]!.emitter.update(dt);
 			}
 			continue;
 		}
@@ -392,10 +393,17 @@ export function syncPourAuras(scene: PourAuraScene, dt = 0): void {
 			live.delete(creature);
 		}
 		if (placements.length === 0) continue;
-		const built: LiveAura[] = placements.map((placement) => {
+		const built: LiveAura[] = placements.map((placement, i) => {
 			const emitter = spawnPourAura(scene.effectLayer, placement.spec, placement.x, placement.y);
-			emitter.visible = scene.fov.isVisible(placement.x, placement.y);
-			if (emitter.visible && dt > 0) emitter.update(dt);
+			//P36: the aura's own cells follow the live source - the creature for its own specs,
+			//the recorded cell for the remote rings (stable for the aura's life, since the key
+			//covers the cells and any change rebuilds above); the spawn-rect offset rides along,
+			//and FOV gates drawing without freezing the simulation.
+			const offX = placement.spec.spawnRect?.[2] ?? 0;
+			const offY = placement.spec.spawnRect?.[3] ?? 0;
+			const source = i < specs.length ? creature : placement;
+			emitter.attach(() => ({ x: source.x * TILE + offX, y: source.y * TILE + offY }), { visible: () => scene.fov.isVisible(source.x, source.y) });
+			if (dt > 0) emitter.update(dt);
 			return { emitter, key, x: placement.x, y: placement.y };
 		});
 		live.set(creature, built);

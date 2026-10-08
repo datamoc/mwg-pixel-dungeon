@@ -2347,14 +2347,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			this.flashCreature(ward);
 			this.playDeathBursts(wardZapBursts(), ward.x, ward.y);
 			//`Beam.DeathRay(s, e)` (`WardSprite.zap()`, tag `v3.3.8`): a 0.5s fading/thinning
-			//line from the ward's own cell centre to the target's, drawn every zap regardless
+			//DeathRay from the ward's own cell centre to the target's, drawn every zap regardless
 			//of whether the hit actually landed (`magicImmune` still zeroes the damage above,
-			//never the beam). See `dungeonScene.ts`'s `zapBeams`/`zapBeamOverlay`.
-			this.zapBeams.push({
-				x1: (ward.x + 0.5) * TILE, y1: (ward.y + 0.5) * TILE,
-				x2: (target.x + 0.5) * TILE, y2: (target.y + 0.5) * TILE,
-				timeLeft: 0.5, duration: 0.5, color: 0x88ccff, ray: true,
-			});
+			//never the beam) - through `dungeonScene.ts`'s `zapBeam` helper over MWG's `Beams`.
+			this.zapBeam((ward.x + 0.5) * TILE, (ward.y + 0.5) * TILE, (target.x + 0.5) * TILE, (target.y + 0.5) * TILE, 0.5, 0x88ccff, true);
 		}
 		const tier = ward.wardTier ?? 1;
 		if (tier <= 3) {

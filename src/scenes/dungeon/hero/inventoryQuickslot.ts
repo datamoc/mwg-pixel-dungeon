@@ -1360,13 +1360,9 @@ export const inventoryQuickslotMethods = {
 			}
 			//`new Beam.SunRay(hero.sprite.center(), collisionPos)` (`Sunray.java`, tag
 			//`v3.3.8`): `SunRay extends Beam` with Java's own `1f` duration and a yellow
-			//`tint(1, 1, 0.25, 1)` - reuses the same `zapBeams` primitive `WardSprite.zap()`'s
+			//`tint(1, 1, 0.25, 1)` - reuses the same `zapBeam` primitive `WardSprite.zap()`'s
 			//`DeathRay`/wand trails already draw, with its own duration rather than their `0.5f`.
-			this.zapBeams.push({
-				x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-				x2: (cell.x + 0.5) * TILE, y2: (cell.y + 0.5) * TILE,
-				timeLeft: 1, duration: 1, color: 0xffff44,
-			});
+			this.zapBeam((this.hero.x + 0.5) * TILE, (this.hero.y + 0.5) * TILE, (cell.x + 0.5) * TILE, (cell.y + 0.5) * TILE, 1, 0xffff44);
 			const victim = this.creatureAt(cell.x, cell.y);
 			if (victim) {
 				this.burstSunrayFlash(victim);
@@ -2244,7 +2240,7 @@ export const inventoryQuickslotMethods = {
 
 	//`ch.sprite.burst(0xFFFFFF44, 5)` (`Sunray.java`, tag `v3.3.8`) - the hero-cast
 	//spell-cast bursts half of ROADMAP.md's sprite/effect-animations item, alongside
-	//the DeathRay/wand-trail `zapBeams` half. FOV-gated like `burstCleanseFlare` above.
+	//the DeathRay/wand-trail `zapBeam` half. FOV-gated like `burstCleanseFlare` above.
 	burstSunrayFlash(this: DungeonScene, cell: Step): void {
 		if (!this.fov.isVisible(cell.x, cell.y)) return;
 		spawnHitFlash(this.effectLayer, this.effectBursts, cell.x, cell.y, 5, 0xffffff);

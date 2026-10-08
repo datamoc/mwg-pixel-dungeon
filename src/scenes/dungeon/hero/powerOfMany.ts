@@ -57,12 +57,8 @@ export const powerOfManyMethods = {
 		target.powerOfManyBarrier = 25;
 		target.powerOfManyBarrierPartial = 0;
 		//Java's `hero.sprite.zap(target)` plus `Assets.Sounds.CHARGEUP`: use the shared beam
-		//overlay and original sound. Directing an existing LightAlly returns above, without them.
-		this.zapBeams.push({
-			x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-			x2: (cell.x + 0.5) * TILE, y2: (cell.y + 0.5) * TILE,
-			timeLeft: 0.5, duration: 0.5, color: 0xffff44,
-		});
+		//primitive and original sound. Directing an existing LightAlly returns above, without them.
+		this.zapBeam((this.hero.x + 0.5) * TILE, (this.hero.y + 0.5) * TILE, (cell.x + 0.5) * TILE, (cell.y + 0.5) * TILE, 0.5, 0xffff44);
 		runState.audio.cue('chargeup', 0.7);
 		delete this.hero.buffs['invisibility'];
 		this.say(t('port.log.armorabilitychosen', { ability: t('port.armorability.powerofmany.name') }), 'positive');

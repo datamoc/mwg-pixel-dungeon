@@ -326,13 +326,13 @@ export function verifyArmorAbilities(require, check) {
 		const toolbar = readFileSync(new URL('../src/ui/toolbar.ts', import.meta.url), 'utf8');
 		assert.ok(source.includes("id === 'powerofmany' ? this.activatePowerOfMany(def, cost, cell)"), 'the ability routes aimed ally selection');
 		assert.ok(source.includes("addBuff(target, 'powerOfMany', POWER_OF_MANY_TURNS)"), 'cast applies the 100-turn buff');
-		assert.match(source, /activatePowerOfMany\(this: DungeonScene[\s\S]*?this\.zapBeams\.push\([\s\S]*?runState\.audio\.cue\('chargeup'/,
+		assert.match(source, /activatePowerOfMany\(this: DungeonScene[\s\S]*?this\.zapBeam\([\s\S]*?runState\.audio\.cue\('chargeup'/,
 			'PowerOfMany zaps the empowered cell and plays Java\'s CHARGEUP cue');
 		assert.match(source, /this\.armorCharge = Math\.max\(0, this\.armorCharge - cost\);[\s\S]*?this\.actionBar\.setArmorAbility\(this\.armorAbilityLabel\(\)\)/,
 			'PowerOfMany refreshes Java quickslot charge status immediately after spending charge');
 		assert.match(toolbar, /setArmorAbility\(label: string \| null\): boolean[\s\S]*?this\.armorAbilityLabel = label;/,
 			'the toolbar caches the last armor label so refreshes only relayout on a real change');
-		assert.match(source, /if \(powered\?\.allyKind === 'lightAlly'\)[\s\S]*?this\.directAlly\(powered, cell,[\s\S]*?return true;[\s\S]*?this\.zapBeams\.push\(/,
+		assert.match(source, /if \(powered\?\.allyKind === 'lightAlly'\)[\s\S]*?this\.directAlly\(powered, cell,[\s\S]*?return true;[\s\S]*?this\.zapBeam\(/,
 			'commanding the existing LightAlly returns before the summon/empower zap');
 		assert.ok(source.includes("attacker.buffs['powerOfMany']"), 'the buff grants its melee damage factor');
 		assert.ok(source.includes("defender.buffs['powerOfMany']"), 'the buff reduces ordinary melee damage taken');

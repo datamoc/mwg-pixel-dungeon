@@ -11,7 +11,7 @@ import { FogOfWar } from '../../ui/fogOfWar';
 import { syncDoomSpriteTint, syncFrozenSpriteTint } from '../../ui/doomSprite';
 import { WaterSurface } from '../../ui/waterSurface';
 import { Container, FillGradient, Graphics, TilingSprite } from 'mwg/two-d/pixi-interop';
-import { Actors, AnimatedSprite, Blob, Camera, Game, Label, Random, ReactionTable, Roguelike, SpriteSheet, TileMap, TintedSprite, theme } from 'mwg';
+import { Actors, AnimatedSprite, Beams, Blob, Camera, Game, Label, Random, ReactionTable, Roguelike, SpriteSheet, TileMap, TintedSprite, theme } from 'mwg';
 import { SceneSimulationAdapter } from '../../adapters/sceneSimulation';
 import { weaponAbilityFor } from '../../items/weaponAbilities';
 import { shatterPotionAt } from '../../items/potionEffects';
@@ -1805,7 +1805,7 @@ export const coreSpawnTilesMethods = {
 		this.targetedCells = new Graphics();
 		this.targetedCells.eventMode = 'none';
 		this.camera.world.addChild(this.targetedCells);
-		this.zapBeams = [];
+		this.beams?.clear();
 		//`SewerLevel`/`PrisonLevel`/`CityLevel`'s `Sink`/`Torch`/`Smoke` decorations, real `WALL_DECO`
 		//cells the ported painter already placed (see `wallDecorations.ts`'s own doc comment).
 		//`CavesLevel`'s own `WALL_DECO` is a Vein/Sparkle effect rather than a Sink, Torch or
@@ -1898,12 +1898,11 @@ export const coreSpawnTilesMethods = {
 		//Drawn alongside the particle/effect layer, not the aim/travel overlays grouped with
 		//the tile layers above - a `Beam.DeathRay` is meant to be seen over the actors it
 		//connects, the same as every other zap effect here.
-		this.zapBeamOverlay = new Graphics();
-		this.zapBeamOverlay.eventMode = 'none';
-		this.camera.world.addChild(this.zapBeamOverlay);
-		this.zapBeamRays = new Container();
-		this.zapBeamRays.eventMode = 'none';
-		this.camera.world.addChild(this.zapBeamRays);
+		//P35: MWG 0.28's `Beams` group owns the whole primitive - fading, thinning and
+		//removal on `update(dt)`, one container for lines and rays alike.
+		this.beams = new Beams();
+		this.beams.eventMode = 'none';
+		this.camera.world.addChild(this.beams);
 		//wall tops and overhangs draw over the actors, as they do in Java
 		this.camera.world.addChild(this.wallsMap);
 		if (this.mineOverhangs) this.camera.world.addChild(this.mineOverhangs);

@@ -3,7 +3,7 @@ import { placeCharacterArt, faceCharacter } from '../ui/characterPlacement';
 import { CharacterEffects } from '../ui/characterEffects';
 import { FogOfWar } from '../ui/fogOfWar';import { InfoWindow } from '../ui/infoWindow';import { WaterSurface } from '../ui/waterSurface';
 import { InventoryWindow } from '../ui/inventoryWindow';import { Container,  Graphics,  Rectangle,  Sprite,  Texture, TilingSprite } from 'mwg/two-d/pixi-interop';
-import { Bar, Blob, FloatingTextStack, Game, Scene2D, Input, Random, SaveSystem, Achievements, ReactionTable } from 'mwg';
+import { Beams, Bar, Blob, FloatingTextStack, Game, Scene2D, Input, Random, SaveSystem, Achievements, ReactionTable } from 'mwg';
 import { StatusVisuals } from 'mwg/two-d/render';
 import {    syncPourAuras, type LiveBurst } from '../ui/effectBursts';import {  type HeroActionPorts } from '../adapters/heroActions';
 import {    MISSILE_MAX_DURABILITY,            } from '../items/missiles';import {  createPotionEffects } from '../items/potionEffects';import {            type BagId } from '../items/bags';import { MEAL_TALENTS } from '../simulation/heroActions';import {
@@ -1363,25 +1363,19 @@ export class DungeonScene extends Scene2D {
 	/** `NewbornFireElemental`'s `TargetedCell` telegraph: the red 3x3 its fireball will cover. */
 	targetedCells: Graphics | null = null;
 	/** `Beam` (`effects/Beam.java`, tag `v3.3.8`) - `WardSprite.zap()`'s `DeathRay` and every
-	 * hero wand's own zap trail, world-space like the overlays above. Java's own asset is a
-	 * textured additive sprite the sheet has no equivalent for; this port draws a plain
-	 * fading/thinning line instead, matching the "particles are plain squares" reduction
-	 * `deathBursts.ts` already states for `WardSprite`'s own effects - one shared primitive,
-	 * tinted per source (Ward's own `WardParticle` blue; a wand's own `ZAP_WAND_COLOR`). */
-	zapBeamOverlay: Graphics | null = null;
-	/** Active zap lines, each a cell-centre-to-cell-centre segment counting down from its own
-	 * `duration` - Java's own per-subclass value (`DeathRay`/wand trails `0.5f`, `SunRay`
-	 * `1f`, matching each `Beam` subclass's own constructor argument); `alpha`/width both
-	 * scale with the remaining fraction, matching `Beam.update()`'s `p = timeLeft/duration`
-	 * driving both `alpha(p)` and `scale.set(scale.x, p)`. */
-	zapBeams: { x1: number; y1: number; x2: number; y2: number; timeLeft: number; duration: number; color: number; ray?: boolean }[] = [];
-	/** `Beam.DeathRay`'s textured sprites: `Effects.Type.DEATH_RAY` is the 16x8 region at (16,16) of `effects.png`
-	 * (byte-identical to v3.3.8's `effects/effects.png`), drawn additive, origin at its left-middle, x-scaled to the
-	 * span and y-scaled/faded by `timeLeft/duration` (`Beam.update()`). Beams flagged `ray` draw here instead of as a line. */
-	zapBeamRays: Container | null = null;
-	/** True once the overlay has drawn a live beam - one more redraw is owed after the last
-	 * beam expires, purely to erase it (see the `update()` loop's own comment). */
-	zapBeamsWereDrawn = false;
+	 * hero wand's own zap trail, world-space like the overlays above, owned by MWG 0.28's
+	 * `Beams` group (P35): one `zapBeam()` per flash, `update(dt)` below fading, thinning and
+	 * removing them, `clear()` on a level change. Java's own per-subclass durations are the
+	 * call sites' own (`DeathRay`/wand trails `0.5f`, `SunRay` `1f`); `Beam.update()`'s own
+	 * `p = timeLeft/duration` drives alpha AND thickness, which the framework beam's `thin`
+	 * reproduces (the old hand-rolled loop drew `max(1, 3 * p)`; the floor of 1 was a
+	 * legibility choice of this port, and the framework - like Java's own `scale.y = p` -
+	 * lets the line thin to nothing, the one end-of-life difference the swap carries). */
+	beams: Beams | null = null;
+	/** `Beam.DeathRay`'s own texture, built once per scene from `effects.png`'s 16x8 region
+	 * at (16,16) (byte-identical to v3.3.8's `effects/effects.png`), stretched along the beam
+	 * span by the framework's `texture: { stretch: true }` form. */
+	deathRayTexture: Texture | null = null;
 	/** `GameScene.flash(color)` (tag `v3.3.8`): a screen-space light-blend flash, added to
 	 * `stage` directly (not `camera.world`) so it covers the viewport regardless of camera
 	 * position. `Judgement.onCast()` is this port's only user so far (`0x80FFFFFF` on its
@@ -2534,6 +2528,21 @@ export class DungeonScene extends Scene2D {
 		this.dotTexture?.destroy(true);
 	}
 
+	/** One Java `Beam(from, to, type, duration)` through MWG 0.28's `Beams` group: the plain
+	 * wand-trail line (`thin`, non-additive, exactly the old overlay's `3 * p` width and `p`
+	 * alpha) or the `DeathRay` texture variant (the 16x8 `effects.png` region stretched once
+	 * along the span, anchored at its left-middle, additive) - the same `Beam.update()`
+	 * transform the old hand-rolled loop drew, now the framework's own arithmetic. */
+	zapBeam(x1: number, y1: number, x2: number, y2: number, duration: number, color: number, ray = false): void {
+		if (!this.beams) return;
+		if (ray) {
+			if (!this.deathRayTexture) this.deathRayTexture = new Texture({ source: runState.sprites.effects.source, frame: new Rectangle(16, 16, 16, 8) });
+			this.beams.add({ x: x1, y: y1 }, { x: x2, y: y2 }, { texture: { source: this.deathRayTexture, stretch: true, anchor: 0.5 }, width: 8, duration, thin: true });
+		} else {
+			this.beams.add({ x: x1, y: y1 }, { x: x2, y: y2 }, { colour: color, width: 3, duration, thin: true, additive: false });
+		}
+	}
+
 	override update(dt: number): void {
 		runState.audio.update(dt);
 		//fit the window zoom to the top window and keep window text crisp (`ui/windowFit.ts`)
@@ -2607,34 +2616,9 @@ export class DungeonScene extends Scene2D {
 				if (corpse.fade >= corpse.duration) { sprite.destroy(); this.dyingMonsters.delete(sprite); }
 			}
 		}
-		//Cleared and redrawn every frame a beam is live, plus one extra frame after the last
-		//one expires (`zapBeamsWereDrawn`) so its last-drawn line is actually erased rather
-		//than left on screen once `zapBeams` empties.
-		if (this.zapBeamOverlay && (this.zapBeams.length > 0 || this.zapBeamsWereDrawn)) {
-			this.zapBeams = this.zapBeams.filter((beam) => (beam.timeLeft -= dt) > 0);
-			this.zapBeamOverlay.clear();
-			if (this.zapBeamRays) for (const old of this.zapBeamRays.removeChildren()) old.destroy();
-			for (const beam of this.zapBeams) {
-				const p = beam.timeLeft / beam.duration;
-				if (beam.ray && this.zapBeamRays) {
-					//`Beam(s, e, DEATH_RAY, 0.5f)`: origin (0, height/2), angle atan2(dy,dx), scale.x = length/width, `alpha(p)`, `scale.y = p`, light blend.
-					const dx = beam.x2 - beam.x1, dy = beam.y2 - beam.y1;
-					const tex = new Texture({ source: runState.sprites.effects.source, frame: new Rectangle(16, 16, 16, 8) });
-					const ray = new Sprite(tex);
-					ray.anchor.set(0, 0.5);
-					ray.position.set(beam.x1, beam.y1);
-					ray.rotation = Math.atan2(dy, dx);
-					ray.scale.set(Math.sqrt(dx * dx + dy * dy) / 16, p);
-					ray.alpha = p;
-					ray.blendMode = 'add';
-					this.zapBeamRays.addChild(ray);
-					continue;
-				}
-				this.zapBeamOverlay.moveTo(beam.x1, beam.y1).lineTo(beam.x2, beam.y2)
-					.stroke({ width: Math.max(1, 3 * p), color: beam.color, alpha: p });
-			}
-			this.zapBeamsWereDrawn = this.zapBeams.length > 0;
-		}
+		//P35: MWG 0.28's `Beams` group fades, thins and removes every live beam itself;
+		//the old cleared-and-redrawn overlay, its rays container and the erase-owed flag are gone.
+		this.beams?.update(dt);
 		//`GameScene.flash(color)`: a screen-space overlay fading out over its own duration,
 		//redrawn every frame it is live so it tracks the current viewport size (a resize
 		//mid-flash is the one case that needs a fresh rect, not just a fresh alpha).

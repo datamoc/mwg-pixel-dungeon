@@ -1,6 +1,6 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { Random } from 'mwg';
-import { BUFF_DURATION, addBuff, doomDamage, reigniteBuff, resistedBuffDuration, type BuffId, type Creature } from '../../../combat';
+import { BUFF_DURATION, addBuff,  reigniteBuff, resistedBuffDuration, type BuffId, type Creature } from '../../../combat';
 import { TILE, WATER } from '../../../dungeonConstants';
 import { runState } from '../../../runState';
 import { cureHeroBuffs } from '../../../items/potionEffects';
@@ -117,13 +117,13 @@ export const tippedDartEffectsMethods = {
 				//status at all - the old daze-3 with no damage was invented. Java then
 				//draws two crossing `Lightning.Arc`s over the defender's sprite (one
 				//horizontal through mid-height, one vertical through mid-width) and plays
-				//LIGHTNING; the arcs reuse the `zapBeams` primitive here, 0.3 s each
+				//LIGHTNING; the arcs reuse the `zapBeam` primitive here, 0.3 s each
 				//(`Lightning`'s own life is not read from Java, a stated approximation).
 				{
-					this.applyCharacterDamage(target, Random.normalRange(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true, sourceElement: 'electric' }); //`ELECTRIC` resists `ShockingDart` (`Char.java` Property.ELECTRIC)
+					this.applyCharacterDamage(target, Random.normalRange(5 + Math.floor(this.depth / 4), 10 + Math.floor(this.depth / 4)), { pierceArmor: true, cause: 'foe', skipAura: true });
 					const left = target.x * TILE, top = target.y * TILE;
-					this.zapBeams.push({ x1: left, y1: top + TILE / 2, x2: left + TILE, y2: top + TILE / 2, timeLeft: 0.3, duration: 0.3, color: 0xccddff });
-					this.zapBeams.push({ x1: left + TILE / 2, y1: top, x2: left + TILE / 2, y2: top + TILE, timeLeft: 0.3, duration: 0.3, color: 0xccddff });
+					this.zapBeam(left, top + TILE / 2, left + TILE, top + TILE / 2, 0.3, 0xccddff);
+					this.zapBeam(left + TILE / 2, top, left + TILE / 2, top + TILE, 0.3, 0xccddff);
 					runState.audio.cue('lightning', 0.7);
 				}
 				break;

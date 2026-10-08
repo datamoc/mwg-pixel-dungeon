@@ -110,7 +110,7 @@ export const turnLoopAimingMethods = {
 	 * as the old `else` made it skip; WildMagic ignores the result and spends every shot.
 	 */
 	/**
-	 * Approximate per-wand tint for the shared `zapBeams` trail (see `dungeonScene.ts`'s own
+	 * Approximate per-wand tint for the shared `zapBeam` trail (see `dungeonScene.ts`'s own
 	 * doc comment) - Java draws each wand's own textured `MagicMissile`/`LightningParticle`/
 	 * etc. bolt sprite, which this port has no assets for; these are representative colors
 	 * picked to read as each element (frost blue, fire orange, lightning yellow...), not
@@ -157,11 +157,7 @@ export const turnLoopAimingMethods = {
 		//MindForm passes Java's Ballistica collision cell when no character occupies it;
 		//Fireblast and Regrowth consume that cell directly, while other wand handlers still
 		//reduce unoccupied-cell effects to their modeled cell-level subset.
-		this.zapBeams.push({
-			x1: (this.hero.x + 0.5) * TILE, y1: (this.hero.y + 0.5) * TILE,
-			x2: (target.x + 0.5) * TILE, y2: (target.y + 0.5) * TILE,
-			timeLeft: 0.5, duration: 0.5, color: this.wandZapTrailColor(wandType),
-		});
+		this.zapBeam((this.hero.x + 0.5) * TILE, (this.hero.y + 0.5) * TILE, (target.x + 0.5) * TILE, (target.y + 0.5) * TILE, 0.5, this.wandZapTrailColor(wandType));
 		//WandOfMagicMissile.onZap calls ch.damage() directly in Java - never a hit
 		//roll. Fireblast and Lightning use their real level-0/level-scaling rolls too.
 		//Fireblast is now Java's whole area routine (`useFireblastWand`: the cone, the fire
@@ -923,7 +919,7 @@ export const turnLoopAimingMethods = {
 		//arrival. `ANGULAR_SPEEDS` is degrees/second, `Flights` spins radians/second.
 		this.flights.add(sprite, { x: fx, y: fy }, { x: tx, y: ty }, {
 			speed: 300,
-			spin: ((art?.spin ?? 0) * Math.PI) / 180,
+			spinDegrees: art?.spin ?? 0,
 			onArrive: () => { sprite.destroy(); },
 		});
 	},
@@ -958,7 +954,7 @@ export const turnLoopAimingMethods = {
 		this.flights.add(sprite, { x: fx, y: fy }, { x: tx, y: ty }, {
 			speed,
 			spin: ((art?.spin ?? 0) * Math.PI) / 180,
-			fadeIn: fadeIn ? Math.hypot(tx - fx, ty - fy) / speed : 0,
+			fadeIn: fadeIn ? 'progress' : undefined,
 			onArrive: () => { sprite.destroy(); onArrive?.(); },
 		});
 	},

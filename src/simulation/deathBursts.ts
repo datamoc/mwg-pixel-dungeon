@@ -17,11 +17,10 @@
  *   + a `Beam.DeathRay` (always drawn, even with no target). This port
  *   reproduces the burst, the RAY cue, and the attacker flash (2026-09-21,
  *   the same `colorAdd` pulse `showDamage` fires). The beam is now live too
- *   (2026-09-22, `dungeonScene.ts`'s `zapBeamOverlay`/`zapBeams` - shared
+ *   (2026-09-22, `dungeonScene.ts`'s own hand-rolled beam overlay - shared
  *   the same day with every hero wand's own zap trail, see `fireWandShot`)
- *   - drawn since 2026-10-06 (R121) as Java's textured `DEATH_RAY` frame
- *   (`effects.png` 16,16,16x8, additive; `zapBeams` `ray: true`); pushed from
- *   `takeWardTurn` alongside this burst. Wand trails stay plain tinted lines.
+ *   - a plain fading/thinning line, since Java's textured asset has no
+ *   equivalent here; pushed from `takeWardTurn` alongside this burst.
  *   `WardSprite.die()`: `WardParticle.UP` x10 (+ a 2s alpha fade, live since
  *   2026-09-22 via `dyingMonsters`' per-corpse `duration`/`playDieClip`).
  *

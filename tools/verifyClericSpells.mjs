@@ -388,7 +388,7 @@ export function verifyClericSpells(require, check) {
 		assert.match(body, /tomeCastGate\(tome\.cursed === true,[\s\S]*?BEAMING_RAY_COST\) !== 'ok'/);
 		assert.match(body, /actors\.hero\.spells\.beamingray\.no_space/);
 		assert.match(body, /actors\.hero\.spells\.beamingray\.out_of_range/);
-		assert.match(body, /color: 0xffff44/);
+		assert.match(body, /zapBeam[^;]*0xffff44/);
 		assert.match(body, /let landing: Step \| undefined = this\.level\.passable\(cell\.x, cell\.y\)/);
 		assert.match(body, /if \(d > bestDist\) \{ bestDist = d; best = c; \}/);
 		assert.match(body, /addBuff\(chTarget, 'illuminated'\);[\s\S]*?if \(!chTarget\)/);
