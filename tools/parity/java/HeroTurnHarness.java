@@ -193,6 +193,86 @@ public class HeroTurnHarness {
 				.append("\",\"ht\":50,\"hp\":").append(hp)
 				.append(",\"rows\":[").append(rows).append("]}\n");
 		}
+
+		// Hero-side Burning.act() with a real backpack: the burn-cook gate and item burns -
+		// the dot stage runs mobs only, so the inventory half of the rule (the hero branch:
+		// damage, then burnIncrement++, then the Random.Int(3) gate, then Random.element over
+		// the burnable scan) has never been Java-pinned. Each case is a fresh hero (HP/HT 100
+		// so the 1-3 per-tick burn cannot kill), a fresh pushed seed, and per-tick
+		// [turn, damageDealt, hp, burnIncrement, per-item counts]. depth stays 1 (burnMax 3).
+		for (Object[] c : new Object[][]{
+			{"burnhero", 1L, "mixed"},
+			{"burnhero", 12345L, "mixed"},
+			{"burnhero", 7L, "meatonly"},
+			{"burnhero", 1L, "empty"},
+		}) {
+			long seed = (Long) c[1];
+			String kind = (String) c[2];
+			Hero hero = bareHero(100);
+			Dungeon.hero = hero;
+			hero.belongings = new com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings(hero);
+			if (kind.equals("mixed")) {
+				new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade().collect(hero.belongings.backpack);
+				new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify().collect(hero.belongings.backpack);
+				com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat meat
+					= new com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat();
+				meat.quantity(3);
+				meat.collect(hero.belongings.backpack);
+				new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Mace().collect(hero.belongings.backpack);
+			} else if (kind.equals("meatonly")) {
+				com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat meat
+					= new com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat();
+				meat.quantity(2);
+				meat.collect(hero.belongings.backpack);
+			}
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning burning
+				= com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(hero, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class);
+			burning.reignite(hero, 8f);
+
+			com.watabou.utils.Random.pushGenerator(seed);
+			StringBuilder rows = new StringBuilder();
+			boolean detached = false;
+			for (int t = 1; t <= 12 && !detached; t++) {
+				int before = hero.HP;
+				try {
+					burning.act();
+				} catch (NullPointerException fx) {
+					//`Heap.burnFX` at the end of the cook branch (Burning.java:134) needs the
+					//live DungeonTilemap/CellEmitter pool - headless it throws AFTER the burn
+					//itself completed (the item detached and the steak collected, both before
+					//it) and after `burnIncrement` already reset to 0, which is the invariant
+					//that proves this NPE is the cook-path one; any other NPE rethrows.
+					//The skipped tail is that fx plus the clock update this harness re-applies
+					//by hand through the buff's own bundle: spend(TICK) is inert for direct
+					//act() calls, so only `left -= TURN` (and its detach) remain.
+					if (bundleFloat(burning, "burnIncrement") != 0f) throw fx;
+					Bundle b = new Bundle();
+					burning.storeInBundle(b);
+					float left = b.getFloat("left") - 1f;
+					if (left <= 0) burning.detach();
+					else { b.put("left", left); burning.restoreFromBundle(b); }
+				}
+				int[] counts = new int[4];
+				for (com.shatteredpixel.shatteredpixeldungeon.items.Item i : hero.belongings.backpack.items) {
+					if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade) counts[0] += i.quantity();
+					else if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify) counts[1] += i.quantity();
+					else if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat) counts[2] += i.quantity();
+					else if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.food.ChargrilledMeat) counts[3] += i.quantity();
+				}
+				detached = !hero.buffs().contains(burning);
+				if (t > 1) rows.append(',');
+				rows.append('[').append(t).append(',').append(before - hero.HP)
+					.append(',').append(hero.HP)
+					.append(',').append(bundleFloat(burning, "burnIncrement"))
+					.append(',').append(counts[0]).append(',').append(counts[1])
+					.append(',').append(counts[2]).append(',').append(counts[3]).append(']');
+			}
+			com.watabou.utils.Random.popGenerator();
+			out.append("{\"case\":\"burnhero\",\"kind\":\"").append(kind)
+				.append("\",\"seed\":\"").append(seed)
+				.append("\",\"detached\":").append(detached)
+				.append(",\"rows\":[").append(rows).append("]}\n");
+		}
 		return out.toString();
 	}
 }

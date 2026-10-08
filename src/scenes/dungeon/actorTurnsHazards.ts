@@ -21,6 +21,7 @@ import { Terrain, type PaintLevel } from '../../spdLevelGen/paintLevel';
 import { spawnEarthBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import { tickCreatureBarrier } from '../../simulation/allyShields';
 import { charInvisible, charParalysed, corrosionTick, oozeTickDamage } from '../../simulation/buffs';
+import { burnCookCandidates } from '../../simulation/burnCook';
 import { shadowCloneGlyphSpeed } from './hero/shadowCloneGlyphSpeed';
 import { runState } from '../../runState';
 import { isChallengeEnabled } from '../../challenges';
@@ -123,15 +124,15 @@ export const actorTurnsHazardsMethods = {
 	},
 
 	/**
-	 * `Burning.act()` (tag `v3.3.8`) increments `burnIncrement` each damaging hero tick and
-	 * rolls `Random.Int(3) < burnIncrement - 3` once the counter reaches four. Java considers
-	 * only non-unique Scrolls, MysteryMeat, and FrozenCarpaccio, and cooks meat into one
-	 * ChargrilledMeat. This port has no unique-scroll flag or FrozenCarpaccio payload, so its
-	 * concrete scroll ids and `meat` id are the complete representable candidate set.
+	 * `Burning.act()`'s item burn (tag `v3.3.8`): the cook gate and the burnable scan live in
+	 * the shared `simulation/burnCook.ts` rules (`burnCookGate`/`burnCookCandidates` - Java
+	 * burns only non-unique Scrolls, MysteryMeat and FrozenCarpaccio, and `ScrollOfUpgrade`
+	 * is the one unique scroll, so the port excludes its `scrollUpgrade` id; no FrozenCarpaccio
+	 * payload exists here) and cook meat into one ChargrilledMeat. The bag mutations and the
+	 * log line stay scene-side.
 	 */
 	burnHeroInventoryItem(this: DungeonScene): void {
-		const candidates = this.bag.items.filter((item) => item.quantity > 0
-			&& (item.id === 'scroll' || item.id.startsWith('scroll') || item.id === 'meat'));
+		const candidates = burnCookCandidates(this.bag.items);
 		if (candidates.length === 0) return;
 		const item = Random.element(candidates);
 		if (!item) return;

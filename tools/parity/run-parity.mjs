@@ -511,9 +511,9 @@ function dotTickStage() {
 }
 
 /** R013, the hero turn-end: real `Hunger.act()`/`WellFed.act()`/`Regeneration.act()` state curves on a bare
- *  v3.3.8 hero (no RNG - the matrix is deterministic) vs the port's pure seams `advanceHunger`/
- *  `advanceWellFed`/`tickRegeneration`, the rules the scene's hunger step and natural-regeneration
- *  turn call. */
+ *  v3.3.8 hero plus hero-side `Burning.act()` with a real backpack (the cook gate, the burnable scan and
+ *  the meat cook, under seeds) vs the port's pure seams `advanceHunger`/`advanceWellFed`/`tickRegeneration`/
+ *  `advanceBuffs`+`burnCookGate`+`burnCookCandidates` - the rules the scene's turn-end ticks call. */
 function heroTurnStage() {
 	console.log(`\n== heroturn: Java ${combatRef} Hunger/WellFed/Regeneration act() curves vs the port's pure turn-end seams ==`);
 	const dir = join(work, `spd-${combatRef}`);

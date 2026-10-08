@@ -26,13 +26,19 @@
 import { readFileSync } from 'node:fs';
 import { advanceWellFed, advanceHunger, type HungerState } from '../src/simulation/hunger';
 import { tickRegeneration } from '../src/simulation/regeneration';
+import { advanceBuffs, BUFF_DURATION, type BuffState } from '../src/simulation/buffs';
+import { burnCookCandidates, burnCookGate } from '../src/simulation/burnCook';
+import { SpdJavaRandom, spdScramble } from '../src/spdRng';
+import type { SimulationRandom } from '../src/simulation/random';
 
 interface Row { turn: number; level?: number; partial?: number; hp: number }
 interface DumpCase {
-	case: 'hunger' | 'hunger_starving' | 'hunger_wellfed' | 'wellfed' | 'regen' | 'regen_starving' | 'regen_atcap' | 'regen_dead';
+	case: 'hunger' | 'hunger_starving' | 'hunger_wellfed' | 'wellfed' | 'regen' | 'regen_starving' | 'regen_atcap' | 'regen_dead' | 'burnhero';
 	ht: number;
 	hp?: number;
 	detached?: boolean;
+	kind?: 'mixed' | 'meatonly' | 'empty';
+	seed?: string;
 	rows: [number, number, number, number][];
 }
 
@@ -116,6 +122,68 @@ for (const c of cases) {
 		}
 		checked += c.rows.length;
 		gate(`${c.case} ht=${c.ht}: partial/hp curve matches Java`, ok, firstMismatch);
+	} else if (c.case === 'burnhero') {
+		// Java's `Burning.act()` hero branch, per tick: the `NormalIntRange` damage (the two
+		// averaged float draws of `advanceBuffs`'s burning branch), then `burnIncrement++` and
+		// the `Random.Int(3)` cook gate (`burnCookGate`), then on a cook `Random.element`'s
+		// `Int(size)` pick over `burnCookCandidates` - one item off the picked stack, meat
+		// cooking into one chargrilledMeat. All draws ride one `SpdJavaRandom` seeded like
+		// `pushGenerator`, in Java's own order (damage floats, gate, element).
+		const rng = new SpdJavaRandom(spdScramble(BigInt(c.seed ?? '1')));
+		const unused = (name: string): never => { throw new Error(`burnhero: SimulationRandom.${name} has no draw here`); };
+		const random: SimulationRandom = {
+			float: (max) => rng.nextFloat() * max,
+			normalRange: () => unused('normalRange'),
+			range: () => unused('range'),
+			int: () => unused('int'),
+			chance: () => unused('chance'),
+		};
+		// The synthetic bag mirrors Java's category-sorted backpack order (Generator.Category.order:
+			// weapon < food < scroll, tag v3.3.8): Mace, MysteryMeat, then the two scroll stacks -
+			// so the burnable list is [meat, scrollIdentify] once the unique scrollUpgrade is excluded.
+			const items: { id: string; quantity: number }[] = c.kind === 'mixed'
+			? [{ id: 'mace', quantity: 1 }, { id: 'meat', quantity: 3 }, { id: 'scrollUpgrade', quantity: 1 }, { id: 'scrollIdentify', quantity: 1 }]
+			: c.kind === 'meatonly'
+				? [{ id: 'meat', quantity: 2 }]
+				: [];
+		let buffs: BuffState = { burning: BUFF_DURATION.burning };
+		let hp = 100;
+		let increment = 0;
+		let detached = false;
+		let ok = true;
+		let firstMismatch = '';
+		for (const row of c.rows as unknown as [number, number, number, number, number, number, number, number][]) {
+			const [t, javaDmg, javaHp, javaInc, upg, idf, meat, grilled] = row;
+			const before = hp;
+			const step = advanceBuffs(buffs, random, 1);
+			hp -= step.damage;
+			buffs = step.buffs;
+			const cook = burnCookGate(increment, () => rng.nextInt(3));
+			increment = cook.next;
+			if (cook.cook) {
+				const candidates = burnCookCandidates(items);
+				//Java rolls `Random.element` only over a non-empty burnable list.
+				if (candidates.length > 0) {
+					const pick = candidates[rng.nextInt(candidates.length)]!;
+					pick.quantity -= 1;
+					if (pick.id === 'meat') {
+						const steak = items.find((it) => it.id === 'chargrilledMeat');
+						if (steak) steak.quantity += 1;
+						else items.push({ id: 'chargrilledMeat', quantity: 1 });
+					}
+				}
+			}
+			const counts = (['scrollUpgrade', 'scrollIdentify', 'meat', 'chargrilledMeat'] as const)
+				.map((id) => items.find((it) => it.id === id)?.quantity ?? 0);
+			detached = buffs.burning === undefined;
+			if (before - hp !== javaDmg || hp !== javaHp || increment !== javaInc
+				|| counts[0] !== upg || counts[1] !== idf || counts[2] !== meat || counts[3] !== grilled) {
+				ok = false;
+				if (!firstMismatch) firstMismatch = `turn ${t}: java=[${row}] port=[${t},${before - hp},${hp},${increment},${counts.join(',')}]`;
+			}
+		}
+		checked += c.rows.length;
+		gate(`burnhero ${String(c.kind)}@${c.seed ?? '1'}: damage/cook gate/item counts match Java (detached ${detached})`, ok && detached === !!c.detached, firstMismatch || (detached !== !!c.detached ? `detached: java=${String(c.detached)} port=${String(detached)}` : ''));
 	} else {
 		gate(`unknown case ${String((c as DumpCase).case)}`, false);
 	}

@@ -3,11 +3,14 @@
 // tag v3.3.8: two averaged `Float()` draws over the inclusive spread) - the advanceBuffs branch
 // and the scene's water-occupancy forced tick both route through (the occupancy site used to roll
 // a uniform single-int `int(1, 4 + depth/4)`: same bounds, flatter distribution, one stream draw
-// instead of two). Also pins the R124 ooze consolidation: every scene ooze site calls the shared
-// `oozeTickDamage` rule with Java's own `Random.Int(2) == 0` coin flip, no inline copies left.
+// instead of two). Also pins the R124 cook rules (`simulation/burnCook.ts`) - `burnCookGate`
+// (`burnIncrement++`, then `Random.Int(3) < burnIncrement - 3`, one uniform draw over {0,1,2},
+// reset on fire) and `burnCookCandidates` (the non-unique scan, where `ScrollOfUpgrade`'s
+// `unique = true` keeps upgrade scrolls from ever burning) - plus the scene sites' routes.
 // Run through `npm run test:pins`.
 import { readFileSync } from 'node:fs';
 import { advanceBuffs, burningTickDamage, oozeTickDamage, type BuffState } from '../src/simulation/buffs';
+import { burnCookCandidates, burnCookGate } from '../src/simulation/burnCook';
 import type { SimulationRandom } from '../src/simulation/random';
 
 let failed = 0;
@@ -78,6 +81,54 @@ check('the depth scaling is floor (depth 7 still burns with burnMax 4)', burning
 			&& oozeTickDamage(3, () => true) === 1
 			&& oozeTickDamage(3, () => false) === 0;
 	})());
+}
+
+// The cook gate (`burnCookGate`, `Burning.java`, tag v3.3.8): the entering counter is
+// pre-increment, so the roll threshold is `entering + 1 - 3` - never before the 4th
+// damaging tick, one uniform `Int(3)` draw over {0,1,2} per tick, reset to 0 on fire.
+check('burnCookGate never fires before the 4th damaging tick', (() => {
+	return [0, 1, 2].every((roll) => {
+		const r = burnCookGate(2, () => roll);
+		return !r.cook && r.next === 3;
+	});
+})());
+check('burnCookGate: one third at the 4th tick, two thirds at the 5th, certain after', (() => {
+	const fire = (inc: number, roll: number): boolean => burnCookGate(inc, () => roll).cook;
+	return fire(3, 0) && !fire(3, 1) && !fire(3, 2)
+		&& fire(4, 0) && fire(4, 1) && !fire(4, 2)
+		&& fire(5, 0) && fire(5, 1) && fire(5, 2);
+})());
+check('burnCookGate resets the counter on fire and counts on a miss', (() => {
+	return burnCookGate(4, () => 0).next === 0 && burnCookGate(4, () => 2).next === 5;
+})());
+check('burnCookGate draws exactly one Int(3) per tick', (() => {
+	let calls = 0;
+	burnCookGate(0, () => { calls++; return 0; });
+	return calls === 1;
+})());
+// The burnable scan (`burnCookCandidates`, `Burning.java`, tag v3.3.8): `!i.unique` - the
+// unique ScrollOfUpgrade never burns (`ScrollOfUpgrade.java:51`), while the port's generic and
+// identify scroll ids and meat do; empty stacks and other ids never match.
+check('burnCookCandidates: the unique scrollUpgrade never burns, meat and burnable scrolls do', (() => {
+	const bag = [
+		{ id: 'scrollUpgrade', quantity: 1 }, { id: 'scrollIdentify', quantity: 2 },
+		{ id: 'scroll', quantity: 1 }, { id: 'meat', quantity: 3 },
+		{ id: 'mace', quantity: 1 }, { id: 'scrollEmpty', quantity: 0 },
+	];
+	const out = burnCookCandidates(bag);
+	return out.length === 3 && out[0]!.id === 'scrollIdentify' && out[1]!.id === 'scroll' && out[2]!.id === 'meat';
+})());
+// The scene sites route through both rules.
+{
+	const az = readFileSync('src/scenes/dungeon/actorTurnsHazards.ts', 'utf8');
+	check('burnHeroInventoryItem scans through burnCookCandidates', az.includes('const candidates = burnCookCandidates(this.bag.items);'));
+	const tl = readFileSync('src/scenes/dungeon/turnLoopAiming.ts', 'utf8');
+	const occ = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8');
+	check('both cook-gate sites route through burnCookGate with Java\'s int(0, 3)', (() => {
+		return /burnCookGate\(this\.burningIncrement, \(\) => Random\.int\(0, 3\)\)/.test(tl)
+			&& /burnCookGate\(this\.burningIncrement, \(\) => Random\.int\(0, 3\)\)/.test(occ);
+	})());
+	check('the old int(0, 2) gate rolls are gone', !tl.includes('Random.int(0, 2) < this.burningIncrement') && !occ.includes('Random.int(0, 2) < this.burningIncrement'));
 }
 
 if (failed > 0) { console.log(`verifyBurningTick: ${failed} FAILED`); process.exit(1); }

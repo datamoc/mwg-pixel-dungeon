@@ -62,6 +62,7 @@ import { DOOR, DOOR_CLOSED, EMBERS, FLOOR, GRASS, HIGH_GRASS, TILE, TRAP, WALL, 
 import { regionForDepth, type Region } from '../../genericDungeon';
 import { addBuff, applyElementalBacklash, buffBlocked, explosiveTrapBounds, grimTrapDamage, icyBuffImmune, reigniteBuff, resistedBuffDuration, rollDamage, setBleeding, type Creature, type GroundItem, type Step } from '../../combat';
 import { applyChillFreeze, burningTickDamage, oozeTickDamage } from '../../simulation/buffs';
+import { burnCookGate } from '../../simulation/burnCook';
 import { BLOB_IMMUNE_KINDS, BOSSES, BOSS_KINDS, FLYING_KINDS, IMMATERIAL_KINDS, IMMOVABLE_KINDS, INORGANIC_KINDS, MONSTERS, UNDEAD_KINDS, mobRosterForDepth, type AnyMonsterId, type MonsterId } from '../../monsters';
 import { ETERNAL_FIRE_BURN, wardTexture, type BonesShape } from './shared';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
@@ -1787,11 +1788,12 @@ export const environmentFireTrapsMethods = {
 							if (died) return;
 						}
 						if (creature.isHero && !this.hourglassFreeze) {
-							this.burningIncrement++;
-							if (Random.int(0, 2) < this.burningIncrement - 3) {
-								this.burningIncrement = 0;
-								this.burnHeroInventoryItem();
-							}
+							//`Burning.act()`'s cook gate - the shared `burnCookGate` rule (one
+							//`Random.Int(3)` draw over {0,1,2}; this site's old `int(0, 2)` drew
+							//{0,1} - see the rule's own comment for the fixed skew).
+							const cook = burnCookGate(this.burningIncrement, () => Random.int(0, 3));
+							this.burningIncrement = cook.next;
+							if (cook.cook) this.burnHeroInventoryItem();
 						}
 					}
 					delete creature.buffs['burning'];

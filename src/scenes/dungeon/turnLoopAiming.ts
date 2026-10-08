@@ -70,6 +70,7 @@ function orientMissileSprite(sprite: TintedSprite, fx: number, fy: number, tx: n
 }
 import { BUFF_DURATION, addBuff, buffBlocked, rollHit, tickBuffs, type Creature, type Step } from '../../combat';
 import { NEGATIVE_BUFFS, corruptionImmune, oozeTickDamage, tickMonsterTurnEnd, type BuffId } from '../../simulation/buffs';
+import { burnCookGate } from '../../simulation/burnCook';
 import { sealTick } from '../../simulation/sealShield';
 import { noteHeroTarget, refreshTrinketState, saltHungerDelayDivisor, saltRegenDelayDivisor, vialMaxHealPerTurnOf, wellFedTicksThisTurn } from './trinkets';
 import { spawnBleedSplash } from './bloodBurst';
@@ -2078,11 +2079,13 @@ export const turnLoopAimingMethods = {
 				// stasis is active. A fatal DoT returns above before this consequence, matching the
 				// port's fatal-damage turn boundary; Java's later cleanup is not observable here.
 				if (burning && !this.hourglassFreeze) {
-					this.burningIncrement++;
-					if (Random.int(0, 2) < this.burningIncrement - 3) {
-						this.burningIncrement = 0;
-						this.burnHeroInventoryItem();
-					}
+					//`Burning.act()`'s cook gate - the shared `burnCookGate` rule (one uniform
+					//`Random.Int(3)` draw over {0,1,2}). This site used to draw mwg's exclusive
+					//`int(0, 2)` ({0,1}), firing on a half instead of a third at increment 4
+					//and always at increment 5 - fixed with the extraction.
+					const cook = burnCookGate(this.burningIncrement, () => Random.int(0, 3));
+					this.burningIncrement = cook.next;
+					if (cook.cook) this.burnHeroInventoryItem();
 				} else if (!burning) this.burningIncrement = 0;
 				//`Burning.act()`'s ground-ignition tail (`actors/buffs/Burning.java`, tag
 				//`v3.3.8`): a burning char on flammable ground with no fire volume seeds
