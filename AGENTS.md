@@ -141,6 +141,30 @@ fallback.
    (`Get-NetTCPConnection -LocalPort <port> | Select-Object -ExpandProperty OwningProcess`
    then `Stop-Process -Id <pid> -Force`).
 
+## Human testing mode - both artifacts, always
+
+**`npm run test:human` (`tools/humanTest.mjs`)** - the interactive human testing mode. Human
+testing always starts from **both artifacts, built from the same tree**: the multi-file build in
+`dist/` (`index.html` + `game.js`) and the gzipped single-file version in `release/`
+(`spd-on-mwg-<version>-standalone.html`, the whole game in one file, plus the `selfhost/` tree
+with its `.gz`/`.br` sidecars). Never hand a human only one form, and never stale bytes: run
+`npm run test:human` without flags so it builds (`npm run build`) and packs (`npm run
+release:web`) first; `--no-build` reuses existing `dist/` + `release/` and throws naming
+whatever is missing. The human plays the served URL or opens the standalone file directly - both
+boot from `file://` too.
+
+The interactive half: the tool serves `dist/` (port 8000 by default, `--port` to change, with
+fallback against the Windows excluded-port pitfall above), prints the URLs, and stays up. The
+human launches Chrome with `--remote-debugging-port=9222` (the exact command is printed) and
+plays with real input; the agent attaches to *their* page, never spawns its own browser:
+`npm run test:human -- --attach --eval "scene.hero.hp"` or `-- --attach --shot out.png`, the
+same `scene`/`mwg` bridge `tools/browserTest.mjs` evaluates through. Closing the human's tabs
+ends their session; Ctrl-C stops the server here.
+
+A session that hands the game to a human uses this mode and produces both artifacts. The
+screenshot-only smoke (`npm run browser:test`) is the automated fast path in the section above,
+not human testing.
+
 ## `index.html`'s "not-built" guard
 
 Both the source page and the built `dist/index.html` load from `file://`, so the guard that
