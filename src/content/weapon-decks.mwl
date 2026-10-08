@@ -11,12 +11,12 @@
           {
             tag: "effect",
             apply_to: "default_probs",
-            set: "2,0,2,2,2",
+            set: "2,0,2,2,2,2",
           },
           {
             tag: "effect",
             apply_to: "classes",
-            set: "WornShortsword,MagesStaff,Dagger,Gloves,Rapier",
+            set: "WornShortsword,MagesStaff,Dagger,Gloves,Rapier,Cudgel",
           },
         ],
       },

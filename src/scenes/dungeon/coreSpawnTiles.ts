@@ -396,12 +396,12 @@ export const coreSpawnTilesMethods = {
 		//Hero.java increments the raw skills, then applies weapon/armor factors when
 		//attackSkill()/defenseSkill() is queried. Keep those counters separate from
 		//talent points so every level has the real +1/+1 combat-skill growth.
-		//`Cudgel.ACC = 1.40`: the 40% accuracy bonus lives on the Cleric's starting weapon, not the
-		//class - a Cleric wielding anything else attacks at unmodified skill. There is no weapon-item
-		//model here to hang the factor on, so the stand-in applies while `weaponId` is still the
-		//implicit starting cudgel (`Hero.attackSkill()` rounds `skill * 1.4`, which equals the
-		//floor for this factor - `1.4 * skill` never lands on exactly x.5 for integer skill).
-		this.heroStats.setBase('accuracy', Math.floor(this.heroAttackSkill * (this.heroClass === 'cleric' && this.weaponId === 'startingWeapon' ? 1.4 : 1)) + this.talentAccuracy);
+		//`Cudgel.ACC = 1.40` (R160): the bonus is the cudgel class's own `weaponCombatRules`
+		//accuracy row now, applied per swing by the shared `weaponCombat(...).accuracy` factor
+		//(`weaponSpellsGear`'s `Hero.attackSkill()` site) exactly like every other class's ACC -
+		//no hard-coded Cleric stand-in here, or a cudgel swing would pay the factor twice. A Cleric
+		//wielding anything else reads that weapon's own row, at unmodified skill.
+		this.heroStats.setBase('accuracy', this.heroAttackSkill + this.talentAccuracy);
 		this.heroStats.setBase('evasion', this.heroDefenseSkill + this.talentEvasion);
 		this.hero.accuracy = this.heroStats.get('accuracy');
 		//`Momentum.evasionBonus()` reads final `Hero.STR()` at this point in Java; refresh
@@ -837,8 +837,9 @@ export const coreSpawnTilesMethods = {
 	 * `1 * (base + heroEv) / 2` with `base = 4 + lvl` (truncated, same shape as
 	 * `prismaticImageStats`); damage halves each live bound rounded up (Java
 	 * halves the roll: `ceil(d/2)`); DR copies the hero's tuple. Stated gaps: the
-	 * attacking weapon's `accuracyFactor` (only the cudgel factor is modeled,
-	 * hero-side), the armor's `evasionFactor`, the weapon's `defenseFactor()/2`
+	 * attacking weapon's `accuracyFactor` (the cudgel's 1.40 rides the
+	 * generic swing path since R160, but no mirror copies it), the armor's
+	 * `evasionFactor`, the weapon's `defenseFactor()/2`
 	 * DR half, the weapon `proc()` share, `MirrorInvis` (spawn invisibility
 	 * until the first hit), and the hero's own `attackDelay` (ally turns spend
 	 * the uniform cost here).

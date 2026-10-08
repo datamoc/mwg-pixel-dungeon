@@ -23,7 +23,7 @@ import { TRINKETS, isTrinketId } from '../simulation/trinkets';
  * stones now have distinct port ids and use-actions.
  */
 const WEP_TIER_CLASSES: string[][] = [
-	['WornShortsword', 'MagesStaff', 'Dagger', 'Gloves', 'Rapier'],
+	['WornShortsword', 'MagesStaff', 'Dagger', 'Gloves', 'Rapier', 'Cudgel'],
 	['Shortsword', 'HandAxe', 'Spear', 'Quarterstaff', 'Dirk', 'Sickle'],
 	['Sword', 'Mace', 'Scimitar', 'RoundShield', 'Sai', 'Whip'],
 	['Longsword', 'BattleAxe', 'Flail', 'RunicBlade', 'AssassinsBlade', 'Crossbow', 'Katana'],

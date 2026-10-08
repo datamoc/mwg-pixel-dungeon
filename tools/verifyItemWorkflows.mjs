@@ -2053,7 +2053,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	// same 31+5 class-to-tier assignments (three independent copies existed before this pass).
 	const { WEAPON_TIER_BY_CLASS, ARMOR_TIER_BY_CLASS } = require('./items/catalog.js');
 	const expectedWeaponTiers = {
-		wornshortsword: 1, magesstaff: 1, dagger: 1, gloves: 1, rapier: 1,
+		wornshortsword: 1, magesstaff: 1, dagger: 1, gloves: 1, rapier: 1, cudgel: 1,
 		shortsword: 2, handaxe: 2, spear: 2, quarterstaff: 2, dirk: 2, sickle: 2,
 		sword: 3, mace: 3, scimitar: 3, roundshield: 3, sai: 3, whip: 3,
 		longsword: 4, battleaxe: 4, flail: 4, runicblade: 4, assassinsblade: 4, crossbow: 4, katana: 4,
@@ -2113,7 +2113,7 @@ for (const id of Object.values(CLASS_ARMOR_ID_BY_CLASS)) assert.ok(isBlacksmithG
 		};
 	};
 	const EXPECTED_GENERATOR_DECKS = {
-		weaponDeckT1: { classes: ['WornShortsword', 'MagesStaff', 'Dagger', 'Gloves', 'Rapier'], probs: [2, 0, 2, 2, 2] },
+		weaponDeckT1: { classes: ['WornShortsword', 'MagesStaff', 'Dagger', 'Gloves', 'Rapier', 'Cudgel'], probs: [2, 0, 2, 2, 2, 2] },
 		weaponDeckT2: { classes: ['Shortsword', 'HandAxe', 'Spear', 'Quarterstaff', 'Dirk', 'Sickle'], probs: [2, 2, 2, 2, 2, 2] },
 		// Deliberate divergence (see PORT_COVERAGE.md's Generator row and src/items/generator.ts):
 		// Java's static init has `WEP_T3.probs = WEP_T1.defaultProbs.clone()` at every tag checked

@@ -180,14 +180,14 @@ function equipmentStatRange(kind: string, tier: number, level: number): [number,
 /**
  * The melee class each hero class starts with (`HeroClass.initHero()`, tag `v3.3.8`): the port keeps the
  * run-start weapon under the one id `startingWeapon`, so its real class is a function of the hero class.
- * The cleric's cudgel has no `weaponCombatRules` row (it is not one of the thirty-one authored classes),
- * so it, like any unknown key, gets the default `MeleeWeapon` numbers.
+ * The cleric's cudgel is a first-class authored class since R160 (the thirty-second), with its own
+ * `weaponCombatRules` row carrying `Cudgel.ACC = 1.40`.
  */
 export const STARTING_WEAPON_CLASS: Readonly<Record<string, string>> = {
 	warrior: 'wornshortsword', mage: 'magesstaff', rogue: 'dagger', huntress: 'gloves', duelist: 'rapier',
 	//`HeroClass.initCleric()` (`HeroClass.java` 248-250, tag `v3.3.8`): the Cleric
-	//starts with a Cudgel (ACC 1.40). It has no `weaponCombatRules` row, but its
-	//name key (`port.name.cudgel`, all locales) resolves the display name.
+	//starts with a Cudgel - since R160 a first-class weapon whose `weaponCombatRules`
+	//row carries the real ACC 1.40 and max `4*(tier+1)+lvl*(tier+1)`.
 	cleric: 'cudgel',
 };
 

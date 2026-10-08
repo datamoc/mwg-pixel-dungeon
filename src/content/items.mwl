@@ -35,6 +35,12 @@
       },
       {
         tag: "item",
+        id: "weapon_cudgel_t1",
+        name: "items.weapon.melee.cudgel.name",
+        slot: "weapon",
+      },
+      {
+        tag: "item",
         id: "weapon_shortsword_t2",
         name: "items.weapon.melee.shortsword.name",
         slot: "weapon",

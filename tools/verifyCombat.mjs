@@ -1064,14 +1064,21 @@ export function verifyCombat(require, check) {
 		assert.ok(scene.includes("creature.yogFistType === 'bright' && !buffBlocked(this.hero, 'daze')"),
 			'death daze is bright-only and honors the shared immunity gate');
 	});
-	check("Cudgel's 1.4 accuracy lives on the starting weapon, not the Cleric class", () => {
+	check("Cudgel's 1.4 accuracy is the class's weapon row, applied per swing (R160)", () => {
 		// `Cudgel.ACC = 1.40` (Cudgel.java, tag v3.3.8) is a weapon factor applied in
 		// `Hero.attackSkill()` - a Cleric wielding anything else attacks at unmodified
-		// skill. The port has no weapon-item model to hang it on, so the stand-in gates
-		// on the implicit starting cudgel (39th matrix, `MONSTER_ANALYSIS_CLERIC.md`).
+		// skill. Since R160 the cudgel is a first-class weapon: its `weaponCombatRules`
+		// row carries 1.4, the swing path's shared `weaponCombat(...).accuracy` factor
+		// applies it (`weaponSpellsGear`), and the old `syncHeroFromStats` hard-code is
+		// gone - or a cudgel swing would pay the factor twice.
 		const scene = readSceneSource();
-		assert.ok(scene.includes("this.heroClass === 'cleric' && this.weaponId === 'startingWeapon' ? 1.4 : 1"),
-			'cleric accuracy bonus requires the starting cudgel');
+		const rules = readFileSync(new URL('../src/content/item-rules.mwl', import.meta.url), 'utf8');
+		const gear = readFileSync(new URL('../src/scenes/dungeon/hero/weaponSpellsGear.ts', import.meta.url), 'utf8');
+		assert.ok(!scene.includes("? 1.4 : 1"), 'no hard-coded cleric accuracy stand-in remains');
+		assert.ok(rules.includes('weapon: "cudgel", maxFormula: "4*(tier+1)+level*(tier+1)", accuracy: 1.4'),
+			'the cudgel weaponCombatRules row carries the real ACC');
+		assert.ok(gear.includes('acc *= weaponCombat(this.weaponMeleeKey(), this.weaponTier, 0).accuracy'),
+			'the swing path applies the class accuracy factor');
 	});
 	check('ShockElemental arcs round(dmg*0.4) with no armor, keeping the defender off dry ground', () => {
 		// `ShockElemental.meleeProc` (Elemental.java, tag v3.3.8): `Shocking.arc` gathers

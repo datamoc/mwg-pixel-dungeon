@@ -297,11 +297,13 @@ export const SUBCLASS_OPTIONS: Record<ClassId, readonly string[] | undefined> = 
 	duelist: ['champion', 'monk_sub'], cleric: ['priest', 'paladin'],
 };
 /** `HeroClass.initHero()`'s real starting `belongings.weapon` class per class (tag `v3.3.8`),
- * lowercased to match `WEAPON_NAME_BY_CLASS`'s own keys. Cleric has no real weapon system
- * here yet (its "cudgel" is an invented port-only key with no `WEAPONS` table entry), so it
- * stays unmapped - see `pickupWeapon`'s own comment for the fallback that gives it. */
+ * lowercased to match `WEAPON_NAME_BY_CLASS`'s own keys. The Cleric's cudgel has been a real
+ * `WEAPONS` entry since R160, so it maps like the rest. */
 export const STARTING_WEAPON_CLASS: Partial<Record<ClassId, string>> = {
 	warrior: 'wornshortsword', mage: 'magesstaff', rogue: 'dagger', huntress: 'gloves', duelist: 'rapier',
+	//Since R160 the cudgel is a real `WEAPONS` entry (node + combat row), so the Cleric
+	//maps like every other class - a disarmed starting cudgel keeps its class (R126's drop).
+	cleric: 'cudgel',
 };
 
 /**
