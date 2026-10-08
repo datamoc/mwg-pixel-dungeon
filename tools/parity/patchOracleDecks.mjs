@@ -24,6 +24,17 @@
  *     (`SpecialRoom.java`/`Dungeon.java`, tag `v3.3.8`) - plus the per-run `labRoomCount`
  *     field/reset. Without it the port (v3.3.8-faithful) draws an Int the oracle never
  *     makes, desyncing every floor 3/8 of a run from the room-graph stage on.
+ *   Level.java / LibraryRoom.java / RunestoneRoom.java + items/trinkets/TrinketCatalyst.java
+ *     (R161 layer 3, 2026-10-08): v3.3.8's catalyst-first prize scans are backported - the
+ *     no-arg `findPrizeItem()` returns a queued trinket catalyst before the random pick,
+ *     and Library/Runestone's `prize()` check the catalyst class before their Scroll/
+ *     Runestone scans (`Level.java`/`LibraryRoom.java`/`RunestoneRoom.java`, tag
+ *     `v3.3.8`). The oracle tree predates trinkets, so the patch writes our own bare
+ *     `TrinketCatalyst` stub at the real v3.3.8 FQN (no SPD text, authored here) and
+ *     points the three scans at it; `LevelGenHarness` queues it where the v3.3.8-only
+ *     `trinketCataNeeded()` gate fires (at depths 1-4 - at depth 3 `Int(1)==0` always,
+ *     so the entry is near-universal, not rare), compiling against the real class in
+ *     unpatched v3.3.8 trees (quest-floor stage).
  * Deliberately NOT touched: ARTIFACT table (port already matches oracle there),
  *   bundle persistence (harness never saves), undoDrop (draw-free), the exotic-swap
  *   Float branch (dead in practice - potions/scrolls always take the Total path).
@@ -35,7 +46,7 @@
  * Usage: node tools/parity/patchOracleDecks.mjs <oracleDir> [--mwl <decks.mwl>]
  * Every anchor must hit exactly once or the script aborts without writing.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +62,10 @@ const ARM = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/a
 const MIS = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/weapon/missiles/MissileWeapon.java';
 const RND = 'SPD-classes/src/main/java/com/watabou/utils/Random.java';
 const SPL = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/SpecialRoom.java';
+const LVL = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Level.java';
+const LIB = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/LibraryRoom.java';
+const RUN = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/RunestoneRoom.java';
+const STUB = 'core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/trinkets/TrinketCatalyst.java';
 
 /** Deck tables, parsed from the port's own MWL (never hardcoded from Java). */
 function getTables() {
@@ -87,6 +102,29 @@ const MIS_MARKER = 'v3.3.8 missile draw sequence (oracle backport)';
 const RND_MARKER = 'v3.3.8 chances backport';
 const EXO_MARKER = 'v3.3.8 exotic-swap draw backport';
 const LAB_MARKER = 'v3.3.8 lab-gate backport';
+const PRIZE_MARKER = 'v3.3.8 findPrizeItem backport';
+
+/** Ours (parity kit, GPL-3.0-or-later like the port): a bare stand-in at v3.3.8's real
+ *  `TrinketCatalyst` FQN, so the prize-scan backports use v3.3.8's own code text and
+ *  `LevelGenHarness`'s `new TrinketCatalyst()` compiles in both worlds - the real class in
+ *  v3.3.8 trees (quest-floor stage), this stub in patched oracle trees (the ref predates
+ *  trinkets). No SPD source text is stored here; the empty subclass is authored. */
+const STUB_SOURCE = `package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
+
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+
+/**
+ * Parity-kit stub (ours, part of the mwg-pixel-dungeon harness tooling): the v3.3.8-only
+ * trinketCataNeeded() gate queues a TrinketCatalyst through Level.create(), and v3.3.8's
+ * findPrizeItem()/LibraryRoom/RunestoneRoom prize scans match that class first. This
+ * oracle ref predates trinkets, so this bare stand-in (at the real class's FQN, authored
+ * here - not SPD text) is what those scans see; LevelGenHarness queues it where the gate
+ * fires. It draws no RNG and matches no other findPrizeItem class scan, like the real
+ * catalyst outside the catalyst-exact ones.
+ */
+public class TrinketCatalyst extends Item {
+}
+`;
 
 function applyAll() {
 	const genPath = join(dir, root(GEN));
@@ -95,11 +133,22 @@ function applyAll() {
 	const rndDone = readFileSync(join(dir, root(RND)), 'utf8').includes(RND_MARKER);
 	const exoDone = readFileSync(genPath, 'utf8').includes(EXO_MARKER);
 	const labDone = readFileSync(join(dir, root(SPL)), 'utf8').includes(LAB_MARKER);
-	if (genDone && misDone && rndDone && exoDone && labDone) {
+	const lvlDone = readFileSync(join(dir, root(LVL)), 'utf8').includes(PRIZE_MARKER);
+	const libDone = readFileSync(join(dir, root(LIB)), 'utf8').includes(PRIZE_MARKER);
+	const runDone = readFileSync(join(dir, root(RUN)), 'utf8').includes(PRIZE_MARKER);
+	if (genDone && misDone && rndDone && exoDone && labDone && lvlDone && libDone && runDone
+		&& existsSync(join(dir, root(STUB)))) {
 		console.log('already patched, skipping');
 		return getTables();
 	}
-	for (const e of edits) e.skip = e.group === 'exo' ? exoDone : e.file === MIS ? misDone : e.file === RND ? rndDone : e.file === SPL ? labDone : genDone;
+	for (const e of edits) e.skip = e.group === 'exo' ? exoDone
+		: e.file === MIS ? misDone
+		: e.file === RND ? rndDone
+		: e.file === SPL ? labDone
+		: e.file === LVL ? lvlDone
+		: e.file === LIB ? libDone
+		: e.file === RUN ? runDone
+		: genDone;
 	const T = getTables();
 	const trinketClasses = `new Class<?>[]{ ${new Array(T.trinketN).fill('Item.class').join(', ')} }`;
 	const files = {};
@@ -117,6 +166,11 @@ function applyAll() {
 		console.log(`ok ${file.split('/').pop()} [${label}]`);
 	}
 	for (const [file, text] of Object.entries(files)) writeFileSync(join(dir, root(file)), text);
+	if (!existsSync(join(dir, root(STUB)))) {
+		// The trinkets package does not exist at this ref - create it for our stub.
+		mkdirSync(dirname(join(dir, root(STUB))), { recursive: true });
+		writeFileSync(join(dir, root(STUB)), STUB_SOURCE);
+	}
 
 	// Export the resolved tables for the report (proves MWL sourcing, no stored Java).
 	console.log(`tables potion1=${T.potion1} potion2=${T.potion2}`);
@@ -224,6 +278,47 @@ function buildEdits() {
 		'\t\t\t}\n' +
 		'\t\t}',
 		{ mode: 'replace', label: 'lab gate v3.3.8' });
+	// ---- Level.java / LibraryRoom.java / RunestoneRoom.java: v3.3.8's catalyst-first prize scans ----
+	// (the checkout's findPrizeItem()/prize() predate trinkets; the TrinketCatalyst stub at the real
+	//  v3.3.8 FQN is ours, written by this patch, so the scan text matches v3.3.8's own)
+	edit(LVL, '\tpublic Item findPrizeItem(){ return findPrizeItem(null); }',
+		'\t//v3.3.8 findPrizeItem backport (oracle): a queued trinket catalyst is returned first,\n' +
+		'\t//before the random pick (Level.java, tag v3.3.8).\n' +
+		'\tpublic Item findPrizeItem(){\n' +
+		'\t\tif (itemsToSpawn.size() == 0) return null;\n' +
+		'\t\tfor (Item item : itemsToSpawn){\n' +
+		'\t\t\tif (item instanceof com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst){\n' +
+		'\t\t\t\titemsToSpawn.remove(item);\n' +
+		'\t\t\t\treturn item;\n' +
+		'\t\t\t}\n' +
+		'\t\t}\n' +
+		'\t\treturn findPrizeItem(null);\n' +
+		'\t}',
+		{ mode: 'replace', label: 'findPrizeItem catalyst-first' });
+	edit(LIB,
+		'\t\tItem prize = level.findPrizeItem( Scroll.class );\n' +
+		'\t\tif (prize == null)\n' +
+		'\t\t\tprize = Generator.random( Generator.Category.SCROLL );',
+		'\t\t//v3.3.8 findPrizeItem backport (oracle): a queued trinket catalyst first, then any\n' +
+		'\t\t//queued scroll, else Generator.random(SCROLL) (LibraryRoom.java, tag v3.3.8)\n' +
+		'\t\tItem prize = level.findPrizeItem( com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst.class );\n' +
+		'\t\tif (prize == null)\n' +
+		'\t\t\tprize = level.findPrizeItem( Scroll.class );\n' +
+		'\t\tif (prize == null)\n' +
+		'\t\t\tprize = Generator.random( Generator.Category.SCROLL );',
+		{ mode: 'replace', label: 'library prize catalyst-first' });
+	edit(RUN,
+		'\t\tItem prize = level.findPrizeItem( Runestone.class );\n' +
+		'\t\tif (prize == null)\n' +
+		'\t\t\tprize = Generator.random( Generator.Category.STONE );',
+		'\t\t//v3.3.8 findPrizeItem backport (oracle): a queued trinket catalyst first, then any\n' +
+		'\t\t//queued runestone, else Generator.random(STONE) (RunestoneRoom.java, tag v3.3.8)\n' +
+		'\t\tItem prize = level.findPrizeItem( com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst.class );\n' +
+		'\t\tif (prize == null)\n' +
+		'\t\t\tprize = level.findPrizeItem( Runestone.class );\n' +
+		'\t\tif (prize == null)\n' +
+		'\t\t\tprize = Generator.random( Generator.Category.STONE );',
+		{ mode: 'replace', label: 'runestone prize catalyst-first' });
 }
 
 function run() {

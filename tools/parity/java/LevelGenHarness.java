@@ -3,8 +3,14 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
+import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
@@ -146,32 +152,40 @@ Random.pushGenerator(Dungeon.seedCurDepth());
 				// internal Random.Int draws DO come from the level stream. The TS port models this
 				// whole block (src/spdLevelGen/levelCreationQueue.ts); the harness used to skip it,
 				// which left the port's trace drawing the queue ahead of Java's first Int on every
-				// non-boss floor (ROADMAP R161). The queued items are dropped here: addItemToSpawn
-				// only stores into a list this harness never reads, and the dump has no item data.
+				// non-boss floor (ROADMAP R161). R161 layer 3: the queued ITEMS are now added to
+				// the level too - real create() calls addItemToSpawn for every gate, and the rooms
+				// consume them through findPrizeItem(), so a harness that only drew the RNG left a
+				// queued PotionOfStrength for the port's laboratory while the oracle's rolled
+				// oneOf(POTION, STONE) instead (seed 1 depth 4's draw-719 divergence). The dump
+				// itself still has no item data; only the rooms' draw sequences see the queue.
 				// The real block's gate is !Dungeon.bossLevel() && branch == 0 (branch set above);
 				// the feeling roll below keeps the harness's own depth > 1 convention, which the
 				// port matches on boss floors too.
 				if (!Dungeon.bossLevel()) {
-					Generator.random(Generator.Category.FOOD);
-					if (Dungeon.posNeeded()) Dungeon.LimitedDrops.STRENGTH_POTIONS.count++;
-					if (Dungeon.souNeeded()) Dungeon.LimitedDrops.UPGRADE_SCROLLS.count++;
-					if (Dungeon.asNeeded()) Dungeon.LimitedDrops.ARCANE_STYLI.count++;
+					level.addItemToSpawn(Generator.random(Generator.Category.FOOD));
+					if (Dungeon.posNeeded()) { Dungeon.LimitedDrops.STRENGTH_POTIONS.count++; level.addItemToSpawn(new PotionOfStrength()); }
+					if (Dungeon.souNeeded()) { Dungeon.LimitedDrops.UPGRADE_SCROLLS.count++; level.addItemToSpawn(new ScrollOfUpgrade()); }
+					if (Dungeon.asNeeded()) { Dungeon.LimitedDrops.ARCANE_STYLI.count++; level.addItemToSpawn(new Stylus()); }
 					// v3.3.8's three later gates (Dungeon.enchStoneNeeded/intStoneNeeded/
 					// trinketCataNeeded, Level.java tag v3.3.8) do not exist at this oracle ref,
 					// where the stones place deterministically from the seed; their v3.3.8
 					// draws are backported inline, the same like-for-like philosophy as
 					// patchOracleDecks.mjs. The TS port models them (levelCreationQueue.ts);
 					// the once-per-run flags are harness locals, reset per seed below.
+					// The oracle tree has no TrinketCatalyst class (the gate is v3.3.8; the
+					// oracle patch writes our bare stub at the real FQN), so the same
+					// `new TrinketCatalyst()` compiles in both worlds - the real class in
+					// v3.3.8 trees (quest-floor stage), the stub in patched oracle trees.
 					if (!enchStoneDropped) {
 						int region = 1 + depth / 5;
 						if (region > 1) {
 							int floorsVisited = depth - 5;
 							if (floorsVisited > 4) floorsVisited--; //skip floor 10
-							if (Random.Int(9 - floorsVisited) == 0) enchStoneDropped = true;
+							if (Random.Int(9 - floorsVisited) == 0) { enchStoneDropped = true; level.addItemToSpawn(new StoneOfEnchantment()); }
 						}
 					}
-					if (depth < 5 && !intStoneDropped && Random.Int(4 - depth) == 0) intStoneDropped = true;
-					if (depth < 5 && !trinketCataDropped && Random.Int(4 - depth) == 0) trinketCataDropped = true;
+					if (depth < 5 && !intStoneDropped && Random.Int(4 - depth) == 0) { intStoneDropped = true; level.addItemToSpawn(new StoneOfIntuition()); }
+					if (depth < 5 && !trinketCataDropped && Random.Int(4 - depth) == 0) { trinketCataDropped = true; level.addItemToSpawn(new TrinketCatalyst()); }
 				}
 
 				int feelingRoll = -1;
