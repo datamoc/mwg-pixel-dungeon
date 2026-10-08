@@ -362,13 +362,15 @@ export function setFlipTags(enabled: boolean): void {
 /** `SPDSettings.systemFont()` - default off. Java defaults on for CJK locales (its pixel
  * font lacks those glyphs); this port's font stack already covers CJK through system
  * fallbacks, and this module takes no i18n dependency, so the default is a constant.
- * No font-swap seam exists, persistence only. */
+ * The swap seam is `onSystemFontChanged` -> `applySpdSystemFont()` (`ui/spdTheme.ts`),
+ * subscribed once at startup in `main.ts`. */
 export function systemFont(): boolean {
 	return settingsStore().getItem(SYSTEM_FONT_KEY) === 'true';
 }
 
 export function setSystemFont(enabled: boolean): void {
 	settingsStore().setItem(SYSTEM_FONT_KEY, enabled ? 'true' : 'false');
+	systemFontListeners.forEach((listener) => listener(enabled));
 }
 
 function persistedFlag(key: string, def: boolean): boolean {
@@ -492,4 +494,15 @@ const colorblindListeners = new Set<ColorblindListener>();
 export function onColorblindChanged(listener: ColorblindListener): () => void {
 	colorblindListeners.add(listener);
 	return () => { colorblindListeners.delete(listener); };
+}
+
+type SystemFontListener = (enabled: boolean) => void;
+
+const systemFontListeners = new Set<SystemFontListener>();
+
+/** `applySpdSystemFont()` (`ui/spdTheme.ts`) rebuilds the theme font stack on a flip;
+ * `setTheme` fires `themeChanged`, which `mwg`'s labels restyle in place. */
+export function onSystemFontChanged(listener: SystemFontListener): () => void {
+	systemFontListeners.add(listener);
+	return () => { systemFontListeners.delete(listener); };
 }

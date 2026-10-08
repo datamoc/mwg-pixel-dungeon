@@ -1,6 +1,6 @@
 import { Rectangle, Texture } from 'mwg/two-d/pixi-interop';
 import { I18n, setTheme, theme } from 'mwg';
-import { colorblind, highContrast } from '../settings';
+import { colorblind, highContrast, systemFont } from '../settings';
 
 /**
  * SPD's look, applied to `mwg/ui`'s theme.
@@ -82,6 +82,45 @@ export const SPD_STATUS_COLOR = {
 	get neutral() { return activeStatusPalette().neutral; },
 };
 
+/**
+ * The script-coverage tail both font stacks share: it is script coverage, not taste.
+ * Twelve of SPD's languages need glyphs no Latin monospace font has - Japanese, Korean,
+ * Chinese, Russian, Ukrainian, Greek - and a browser that finds no font for a codepoint
+ * draws tofu (a hollow box) rather than falling back on its own. Naming the platform CJK
+ * faces first (each OS ships different ones, so all three families are listed) and then a
+ * broad sans keeps those languages legible; the head of the stack still wins for Latin
+ * text, since the earlier entries cover it.
+ */
+const SCRIPT_FONT_COVERAGE = [
+	'"Yu Gothic"',
+	'"Hiragino Kaku Gothic ProN"',
+	'"Noto Sans CJK JP"',
+	'"Malgun Gothic"',
+	'"Noto Sans CJK KR"',
+	'"Microsoft YaHei"',
+	'"PingFang SC"',
+	'"Noto Sans CJK SC"',
+	'"Segoe UI"',
+	'sans-serif',
+];
+
+/** `SPDSettings.systemFont()`: the platform UI face replaces the pixel font and its
+ * monospace preference - exactly what Java's platform default means - while the
+ * script-coverage tail above stays in both stacks. */
+function spdFontFamily(): string {
+	const lead = systemFont()
+		? ['"Segoe UI"', 'sans-serif']
+		: ['"SPD Pixel"', 'ui-monospace', 'Consolas', '"DejaVu Sans Mono"', 'monospace'];
+	return [...lead, ...SCRIPT_FONT_COVERAGE].join(', ');
+}
+
+/** Re-applies the theme's font stack for a `systemFont()` flip. `setTheme` fires
+ * `themeChanged`, which `mwg`'s `Label`/`MarkupText` restyle in place, so the flip is
+ * visible immediately in the very window it came from. */
+export function applySpdSystemFont(): void {
+	setTheme({ ...theme(), font: { ...theme().font, family: spdFontFamily() } });
+}
+
 export function applySpdTheme(chrome: Texture): void {
 	//Chrome.Type.WINDOW: (0,0) 20x20, border 6
 	const panel = new Texture({
@@ -110,36 +149,11 @@ export function applySpdTheme(chrome: Texture): void {
 			overlay: 0x000000,
 		},
 		//`pixel_font.ttf` is SPD's supplied scalable form of PixelScene.pixelFont. It is
-		//registered before this theme is applied; system fallbacks below retain coverage for
-		//the translations that the Latin bitmap face does not contain.
-		//
-		//The tail of the stack is script coverage, not taste. Twelve of SPD's languages need
-		//glyphs no Latin monospace font has - Japanese, Korean, Chinese, Russian, Ukrainian,
-		//Greek - and a browser that finds no font for a codepoint draws tofu (a hollow box)
-		//rather than falling back on its own. Naming the platform CJK faces first (each OS
-		//ships different ones, so all three families are listed) and then a broad sans keeps
-		//those languages legible; the monospace preference still wins for Latin text, since
-		//the earlier entries cover it.
+		//registered before this theme is applied; the stack head (see `spdFontFamily`) and
+		//the script-coverage tail retain coverage for the translations the Latin bitmap
+		//face does not contain.
 		font: {
-			family: [
-				'"SPD Pixel"',
-				'ui-monospace',
-				'Consolas',
-				'"DejaVu Sans Mono"',
-				'monospace',
-				//CJK: Windows, macOS, then the Noto family common on Linux/Android
-				'"Yu Gothic"',
-				'"Hiragino Kaku Gothic ProN"',
-				'"Noto Sans CJK JP"',
-				'"Malgun Gothic"',
-				'"Noto Sans CJK KR"',
-				'"Microsoft YaHei"',
-				'"PingFang SC"',
-				'"Noto Sans CJK SC"',
-				//Cyrillic and Greek are covered by any broad sans
-				'"Segoe UI"',
-				'sans-serif',
-			].join(', '),
+			family: spdFontFamily(),
 			size: 8,
 			lineHeight: 1.35,
 		},

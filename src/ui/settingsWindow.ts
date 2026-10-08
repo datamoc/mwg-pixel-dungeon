@@ -4,7 +4,7 @@ import { ListView } from 'mwg/two-d/ui';
 import { detectLanguage } from '../i18n/languages';
 import { LANGUAGES, language, setLanguage, t, titleCase, type Language } from '../i18n/index';
 import { LANGUAGE_KEY, runState } from '../runState';
-import { applySpdDirection, SPD_TITLE_COLOR } from './spdTheme';
+import { applySpdDirection, SPD_STATUS_COLOR, SPD_TITLE_COLOR } from './spdTheme';
 import { menuScale, SpdRedButton } from './spdButton';
 import { SpdLabel as Label } from './spdLabel';
 import { titleIcon, type TitleIconName } from './titleIcons';
@@ -331,7 +331,7 @@ function displayTab(): SettingsTab {
 			//Port-original accessibility row (ROADMAP.md section 8) - Java has no such
 			//setting; swaps `ui/spdTheme.ts`'s `SPD_STATUS_COLOR` and `ui/buffOverlays.ts`'s
 			//buff-text tint to a colorblind-safe palette (see `settings.colorblind()`'s doc).
-		const colorblindBox = new SpdCheckBox(width, t('port.ui.colorblind'), colorblind(), (checked) => setColorblind(checked));
+		const colorblindBox = new SpdCheckBox(width, t('port.ui.colorblind'), colorblind(), (checked) => { setColorblind(checked); refreshPaletteSamples(); });
 		colorblindBox.position.set(0, y);
 		node.addChild(colorblindBox);
 		y += BTN_HEIGHT + GAP;
@@ -339,10 +339,29 @@ function displayTab(): SettingsTab {
 		//pass over the same palette (see `settings.highContrast()`'s doc); wins over
 		//the colorblind row above where both are on. A direct-child `SpdCheckBox`
 		//like its neighbour, so the settings-window keyboard pass reaches it too.
-		const highContrastBox = new SpdCheckBox(width, t('port.ui.highcontrast'), highContrast(), (checked) => setHighContrast(checked));
+		const highContrastBox = new SpdCheckBox(width, t('port.ui.highcontrast'), highContrast(), (checked) => { setHighContrast(checked); refreshPaletteSamples(); });
 		highContrastBox.position.set(0, y);
 		node.addChild(highContrastBox);
 		y += BTN_HEIGHT + GAP;
+		//Both rows above only have consumers in-game (status text, buff overlays, monster
+		//HP bars), so from the title screen they read as dead checkboxes: nothing on this
+		//screen reads the palette. This sample row shows the live palette the two settings
+		//select, re-read on each flip, so the effect is visible where the setting is made
+		//rather than one dungeon deeper (user-reported 2026-10-08).
+		const paletteSamples: readonly (readonly [string, () => number])[] = [
+			['+', () => SPD_STATUS_COLOR.positive],
+			['-', () => SPD_STATUS_COLOR.negative],
+			['!', () => SPD_STATUS_COLOR.warning],
+			['*', () => SPD_STATUS_COLOR.neutral],
+		];
+		const sampleLabels = paletteSamples.map(([glyph]) => new Label({ text: glyph }));
+		const refreshPaletteSamples = () => paletteSamples.forEach(([, color], index) => sampleLabels[index].setColor(color()));
+		refreshPaletteSamples();
+		sampleLabels.forEach((label, index) => {
+			label.position.set(10 + index * 14, y);
+			node.addChild(label);
+		});
+		y += 12 + GAP;
 			const sep2 = separator(width);
 			sep2.position.set(0, y);
 			node.addChild(sep2);

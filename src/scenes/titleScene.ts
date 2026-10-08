@@ -205,6 +205,24 @@ export class TitleScene extends Scene2D {
 		};
 		Input.onAction.add(this.onAction);
 		this.onDestroy.add(() => Input.onAction.remove(this.onAction));
+		//`TitleScene.create()` starts THEME_1/THEME_2 immediately in Java; a browser only
+		//allows audio inside a player gesture, so the port rides the first gesture made on
+		//this screen instead. It used to ride `begin()`'s click - the click that leaves for
+		//class select - which left the menu itself silent, the opposite of the Java behavior
+		//this mirrors (user-reported 2026-10-08). `begin()` keeps its own `startTitle()` for
+		//any programmatic entry that somehow reached it without a gesture; `playMusicTracks`
+		//no-ops on the same track key, so the double call is harmless.
+		const startTitleMusic = () => {
+			runState.audio.startTitle();
+			window.removeEventListener('pointerdown', startTitleMusic);
+			window.removeEventListener('keydown', startTitleMusic);
+		};
+		window.addEventListener('pointerdown', startTitleMusic);
+		window.addEventListener('keydown', startTitleMusic);
+		this.onDestroy.add(() => {
+			window.removeEventListener('pointerdown', startTitleMusic);
+			window.removeEventListener('keydown', startTitleMusic);
+		});
 	}
 
 	private layout: () => void = () => {};

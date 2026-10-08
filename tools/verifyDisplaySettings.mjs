@@ -311,8 +311,10 @@ try {
 		assert.match(telegraph, /highContrast\(\) \? 0xff00ff : colorblind\(\) \? 0xd55e00 : 0xff0000/,
 			'the hazard telegraph follows the same HC-first precedence');
 		const window = readFileSync(new URL('../src/ui/settingsWindow.ts', import.meta.url), 'utf8');
-		assert.match(window, /t\('port\.ui\.highcontrast'\), highContrast\(\), \(checked\) => setHighContrast\(checked\)/,
-			'the Display tab offers a high-contrast checkbox wired to the setting');
+		assert.match(window, /t\('port\.ui\.highcontrast'\), highContrast\(\), \(checked\) => \{ setHighContrast\(checked\); refreshPaletteSamples\(\); \}/,
+			'the Display tab offers a high-contrast checkbox wired to the setting and the live palette samples');
+		assert.match(window, /paletteSamples: readonly \(readonly \[string, \(\) => number\]\)\[\]/,
+			'the Display tab shows the live palette the two accessibility checkboxes select');
 		const bars = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
 		assert.match(bars, /color: highContrast\(\) \? 0x00ffff : colorblind\(\) \? 0x009e73 : 0x00ee00/,
 			'the monster HP bar uses cyan in high contrast, then Okabe-Ito green, then the SPD green');

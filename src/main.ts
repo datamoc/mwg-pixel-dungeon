@@ -3,7 +3,8 @@ import { registerBuiltinPipes } from 'mwg/two-d/pixi-interop';
 import { loadSpdSprites } from './images';
 import { initializeKeyBindings } from './ui/keyBindings';
 import { initI18n } from './i18n';
-import { applySpdTheme } from './ui/spdTheme';
+import { applySpdSystemFont, applySpdTheme } from './ui/spdTheme';
+import { onSystemFontChanged } from './settings';
 import { SpdAudio } from './audio';
 import { runState, LANGUAGE_KEY, APP_VERSION } from './runState';
 import { TitleScene } from './scenes/titleScene';
@@ -137,6 +138,8 @@ async function main(): Promise<void> {
 	//before any widget is constructed, so every Label/Window/IconGrid built from here on
 	//already carries SPD's frame and palette instead of mwg's default dark panel
 	applySpdTheme(runState.sprites.uiChrome);
+	//the system-font checkbox swaps the theme's font stack live; labels restyle in place
+	onSystemFontChanged(applySpdSystemFont);
 	await game.start(TitleScene);
 	await revealTitleSplash();
 }
