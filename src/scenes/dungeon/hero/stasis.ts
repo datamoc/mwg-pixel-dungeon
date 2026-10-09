@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { mobActPriority } from '../../../simulation/actorPriorities';
 import { runDrawInt } from '../../../adapters/gameSimulation';
 import { Random } from 'mwg';
 import { addBuff, type BuffId, type Creature, type Step } from '../../../combat';
@@ -119,7 +120,7 @@ export const stasisMethods = {
 		parked.y = cell.y;
 		if (sprite) { sprite.x = cell.x * TILE; sprite.y = cell.y * TILE; }
 		this.syncLightAllyVisual(parked);
-		this.scheduler.add(parked, 0);
+		this.scheduler.add(parked, 0, mobActPriority(parked.kind, parked.allyKind));
 		//`DirectableAlly.clearDefensingPos()`: the standing orders are stale after the trip.
 		if (parked.allyKind === 'ghost' || parked.allyKind === 'spiritHawk' || parked.allyKind === 'lightAlly' || parked.allyKind === 'shadowClone') {
 			parked.allyDefendCell = undefined;

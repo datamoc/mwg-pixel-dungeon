@@ -21,6 +21,7 @@
  *   node tools/scratch/parityArtifactTrace.mjs --java <dump>
  */
 import { readFileSync } from 'node:fs';
+import { ringEnergyMultiplier } from '../src/items/ringModifiers';
 import { beaconPassiveRecharge, chainsPassiveRecharge, hourglassPassiveRecharge, type PassiveCharge, type PassiveRechargeGates } from '../src/items/artifactPassiveRecharge';
 
 interface DumpCase {
@@ -28,6 +29,7 @@ interface DumpCase {
 	level: number;
 	start: number;
 	immune: boolean;
+	ring?: number;
 	chargeCap: number;
 	rows: [number, number, number][];
 }
@@ -54,7 +56,9 @@ const gate = (name: string, ok: boolean, detail = ''): void => {
 const near = (a: number, b: number, eps = 1e-6): boolean => Math.abs(a - b) <= eps * Math.max(1, Math.abs(a), Math.abs(b));
 
 for (const c of cases) {
-	const gates: PassiveRechargeGates = { cursed: false, magicImmune: c.immune, regenOn: true, artifactChargeMultiplier: 1 };
+	// the port's own `ringEnergyMultiplier` (Java's `RingOfEnergy.artifactChargeMultiplier`, no Light Cloak talent), so the ring's level-to-bonus translation is gated too
+	const ringMultiplier = c.ring ? ringEnergyMultiplier({ id: 'energy', level: c.ring, identified: true }, c.immune) : 1;
+	const gates: PassiveRechargeGates = { cursed: false, magicImmune: c.immune, regenOn: true, artifactChargeMultiplier: ringMultiplier };
 	let state: PassiveCharge = { charge: c.start, partialCharge: 0 };
 	let firstChargeMismatch = -1;
 	let firstPartialMismatch = -1;
@@ -69,7 +73,7 @@ for (const c of cases) {
 		// Java prints the float32 as its shortest decimal; rounding that back to float32 recovers the exact value the port must hold
 		if (state.partialCharge !== Math.fround(javaPartial)) float32Drift++;
 	}
-	const label = `${c.case} level ${c.level} start ${c.start}${c.immune ? ' MagicImmune' : ''}`;
+	const label = `${c.case} level ${c.level} start ${c.start}${c.ring ? ` ring +${c.ring}` : ''}${c.immune ? ' MagicImmune' : ''}`;
 	gate(`${label}: charge matches Java every turn`, firstChargeMismatch < 0, firstChargeMismatch < 0 ? `${c.rows.length} turns` : `first mismatch on turn ${firstChargeMismatch}`);
 	gate(`${label}: partialCharge matches Java (1e-6)`, firstPartialMismatch < 0, firstPartialMismatch < 0 ? '' : `first mismatch on turn ${firstPartialMismatch}`);
 	gate(`${label}: partialCharge is Java's float32 bit for bit`, float32Drift === 0, float32Drift === 0 ? '' : `${float32Drift}/${c.rows.length} turns differ`);

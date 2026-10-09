@@ -1,4 +1,5 @@
 import { canBeStolen } from '../../../simulation/thiefSteal';
+import { MOB_PRIO } from '../../../simulation/actorPriorities';
 import { statueCanAttackReach } from '../../../simulation/statueReach';
 import { regionForDepth } from '../../../genericDungeon';
 import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
@@ -1037,7 +1038,7 @@ export const monsterAiMethods = {
 		wraith.seesHero = true;
 		wraith.lastSeen = { x: this.hero.x, y: this.hero.y };
 		this.scheduler.remove(wraith);
-		this.scheduler.add(wraith, 2);
+		this.scheduler.add(wraith, 2, MOB_PRIO);
 		return wraith;
 	},
 

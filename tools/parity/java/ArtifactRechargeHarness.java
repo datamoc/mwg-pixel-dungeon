@@ -4,6 +4,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 
@@ -12,7 +13,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
  * `act()` loops of three carried artifacts on a bare hero and dumps the per-turn
  * (charge, partialCharge) curve as JSONL on stdout:
  *
- *   EtherealChains.chainsRecharge.act()          - 1 / (40f - missing*2f), no energy ring, MagicImmune gate
+ *   EtherealChains.chainsRecharge.act()          - 1 / (40f - missing*2f) times the energy-ring multiplier, MagicImmune gate
  *   LloydsBeacon.beaconRecharge.act()            - 1 / (100f - missing*10f), zeroed at cap, no MagicImmune gate
  *   TimekeepersHourglass.hourglassRecharge.act() - 1 / (90f - missing*3f), zeroed at cap, MagicImmune gate
  *
@@ -20,7 +21,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
  * protected fields (this class lives in their package); the level is raised through the real
  * `upgrade()` so `chargeCap` follows exactly as in play. Stated reductions: the cursed branches
  * draw `Random` (Cripple / an extra hero turn), so they stay unit-pinned on the port side; the
- * Ring of Energy multiplier needs an equipped ring and stays 1.0 here; `Regeneration.regenOn()`'s
+ * Ring of Energy is a real `RingOfEnergy` activated on the hero in the ring cases (the chains and the
+ * hourglass scale by `artifactChargeMultiplier`, the beacon never reads it); `Regeneration.regenOn()`'s
  * LockedFloor/Vault gates are not entered (an anonymous unlocked Level).
  *
  * Usage: ArtifactRechargeHarness (no args; the matrix is fixed below)  (JSONL on stdout)
@@ -57,13 +59,18 @@ public class ArtifactRechargeHarness {
 		}
 	}
 
-	private static void emit(StringBuilder out, String kind, int level, int start, boolean immune) {
+	private static void emit(StringBuilder out, String kind, int level, int start, boolean immune, int ringLevel) {
 		Hero hero = bareHero();
 		Dungeon.hero = hero;
 		Artifact artifact = make(kind, level);
 		artifact.charge = start;
 		artifact.partialCharge = 0f;
 		artifact.activate(hero);
+		if (ringLevel > 0) {
+			RingOfEnergy ring = new RingOfEnergy();
+			ring.level(ringLevel);
+			ring.activate(hero);
+		}
 		if (immune) Buff.affect(hero, MagicImmune.class);
 		Buff passive = hero.buff(passiveClass(kind));
 		StringBuilder rows = new StringBuilder();
@@ -75,6 +82,7 @@ public class ArtifactRechargeHarness {
 		out.append("{\"case\":\"").append(kind)
 			.append("\",\"level\":").append(level)
 			.append(",\"start\":").append(start)
+			.append(",\"ring\":").append(ringLevel)
 			.append(",\"immune\":").append(immune)
 			.append(",\"chargeCap\":").append(artifact.chargeCap)
 			.append(",\"rows\":[").append(rows).append("]}\n");
@@ -101,16 +109,22 @@ public class ArtifactRechargeHarness {
 
 		// the hourglass starts full, the others empty: every level from an empty start,
 		// plus one mid-bar start each (so the missing-charge denominator is entered halfway)
-		for (int lvl = 0; lvl <= 5; lvl++) emit(out, "chains", lvl, 0, false);
-		for (int lvl = 0; lvl <= 3; lvl++) emit(out, "beacon", lvl, 0, false);
-		for (int lvl = 0; lvl <= 5; lvl++) emit(out, "hourglass", lvl, 0, false);
-		emit(out, "chains", 2, 4, false);
-		emit(out, "beacon", 2, 2, false);
-		emit(out, "hourglass", 3, 4, false);
+		for (int lvl = 0; lvl <= 5; lvl++) emit(out, "chains", lvl, 0, false, 0);
+		for (int lvl = 0; lvl <= 3; lvl++) emit(out, "beacon", lvl, 0, false, 0);
+		for (int lvl = 0; lvl <= 5; lvl++) emit(out, "hourglass", lvl, 0, false, 0);
+		emit(out, "chains", 2, 4, false, 0);
+		emit(out, "beacon", 2, 2, false, 0);
+		emit(out, "hourglass", 3, 4, false, 0);
 		// MagicImmune: chains and hourglass stop, the beacon does not check it at all
-		emit(out, "chains", 2, 0, true);
-		emit(out, "beacon", 2, 0, true);
-		emit(out, "hourglass", 2, 0, true);
+		emit(out, "chains", 2, 0, true, 0);
+		emit(out, "beacon", 2, 0, true, 0);
+		emit(out, "hourglass", 2, 0, true, 0);
+		// a real Ring of Energy: `artifactChargeMultiplier` is (float) 1.175^bonus (the chains and the hourglass scale by it, the beacon never reads it)
+		for (int ring : new int[]{1, 3}) {
+			emit(out, "chains", 2, 0, false, ring);
+			emit(out, "beacon", 2, 0, false, ring);
+			emit(out, "hourglass", 2, 0, false, ring);
+		}
 		return out.toString();
 	}
 }

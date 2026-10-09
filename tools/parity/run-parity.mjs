@@ -29,6 +29,7 @@
  *   node tools/parity/run-parity.mjs --stage heroturn    Hunger/WellFed/Regeneration act() state curves, Java v3.3.8 vs TS (no RNG)
  *   node tools/parity/run-parity.mjs --stage artifacts   EtherealChains/LloydsBeacon/TimekeepersHourglass passive recharge act() curves, Java v3.3.8 vs TS (no RNG)
  *   node tools/parity/run-parity.mjs --stage wands       Wand.Charger.act() recharge curves (levels, holster, Ring of Energy, MagicImmune), Java v3.3.8 vs TS (no RNG)
+ *   node tools/parity/run-parity.mjs --stage actors      Actor.process() act order and times (time, then actPriority) over probe actors, Java v3.3.8 vs the port's Scheduler (no RNG)
  *   node tools/parity/run-parity.mjs --stage dm300      DM300 damage/charge/finale + pylon energy, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage herogear   hero gear formulas' extremes: the STRReq/mastery grid, armor-DR augments, encumbrance powers, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage yog        YogDzewa.damage() phase edges + processFistDeath(), Java v3.3.8 vs TS
@@ -98,7 +99,7 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn, itemuse, artifacts, wands }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn, itemuse, artifacts, wands, actors }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
@@ -160,6 +161,8 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (artifacts && !gradle.includes("'runArtifactRecharge'")) gradle += task('runArtifactRecharge', 'ArtifactRechargeHarnessLauncher');
 	if (wands) { put('WandChargerHarness.java', `${CORE}/items/wands/WandChargerHarness.java`); put('WandChargerHarnessLauncher.java', `${DESKTOP}/WandChargerHarnessLauncher.java`); }
 	if (wands && !gradle.includes("'runWandCharger'")) gradle += task('runWandCharger', 'WandChargerHarnessLauncher');
+	if (actors) { put('ActorSchedulingHarness.java', `${CORE}/actors/ActorSchedulingHarness.java`); put('ActorSchedulingHarnessLauncher.java', `${DESKTOP}/ActorSchedulingHarnessLauncher.java`); }
+	if (actors && !gradle.includes("'runActorScheduling'")) gradle += task('runActorScheduling', 'ActorSchedulingHarnessLauncher');
 	if (itemuse) {
 		put('ItemUseHarness.java', `${CORE}/items/ItemUseHarness.java`);
 		put('ItemUseHarnessLauncher.java', `${DESKTOP}/ItemUseHarnessLauncher.java`);
@@ -596,6 +599,24 @@ function wandsStage() {
 	gate('wands: every per-turn curCharges/partialCharge figure matches the pure wand recharge rule', r.status === 0, `dump: ${javaOut}`);
 }
 
+/** R013, actor scheduling: the real `Actor.process()` selection loop (earliest `time`, then the higher `actPriority`) over
+ *  probe actors on a real actor thread, vs the port's turn queue (`Roguelike.Scheduler` with `actorPriorities.ts`). */
+function actorsStage() {
+	console.log(`\n== actors: Java ${combatRef} Actor.process() act order vs the port's turn queue ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { actors: true });
+	const outDir = join(work, 'actors'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'actors_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runActorScheduling', { ACTORS_OUT: javaOut });
+	if (!existsSync(javaOut) || readFileSync(javaOut, 'utf8').trim().length === 0) { gate('actors Java dump produced', false, g.out.slice(-2500)); return; }
+	const tsRunner = tsBundle('tools/parityActorSchedulingTrace.ts', 'parityActorSchedulingTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut]);
+	console.log(r.out.trim());
+	gate('actors: the port acts in the same order and at the same times as Actor.process()', r.status === 0, `dump: ${javaOut}`);
+}
+
 /** B3, DM-300: actual v3.3.8 damage thresholds and pylon-energy activation vs production rules. */
 function itemUseStage() {
 	const dir = join(work, `spd-${combatRef}`);
@@ -715,6 +736,7 @@ try {
 	if (stage === 'all' || stage === 'itemuse') itemUseStage();
 	if (stage === 'all' || stage === 'artifacts') artifactsStage();
 	if (stage === 'all' || stage === 'wands') wandsStage();
+	if (stage === 'all' || stage === 'actors') actorsStage();
 	if (stage === 'all' || stage === 'dm300') dm300Stage();
 	if (stage === 'all' || stage === 'yog') yogStage();
 	if (stage === 'all' || stage === 'levelgen') levelgenStage();

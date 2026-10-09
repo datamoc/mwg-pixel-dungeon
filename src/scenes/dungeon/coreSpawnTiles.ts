@@ -1,4 +1,5 @@
 import { branchAt, branchFloorKey } from '../../branches';
+import { HERO_PRIO, mobActPriority } from '../../simulation/actorPriorities';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { runDrawChance, runDrawFloat, runDrawInt, runPickElement } from '../../adapters/gameSimulation';
 import { isUnarmedWeapon, unarmedDamageRange } from '../../simulation/ringForce';
@@ -731,7 +732,7 @@ export const coreSpawnTilesMethods = {
 		this.applyStatueKit(monster);
 		// A restored creature receives its saved scheduler time below. Rolling a fresh stagger
 		// here would both lose turn order and perturb the run's random stream.
-		if (!restoring) this.scheduler.add(monster, schedulerDelay ?? (0.1) + runDrawFloat((0.9) - (0.1)));
+		if (!restoring) this.scheduler.add(monster, schedulerDelay ?? (0.1) + runDrawFloat((0.9) - (0.1)), mobActPriority(monster.kind, monster.allyKind));
 		return monster;
 	},
 
@@ -867,8 +868,8 @@ export const coreSpawnTilesMethods = {
 	 * is the hero sheet plus an armor tier, which is exactly this factory). Immune
 	 * to ToxicGas, CorrosiveGas and Burning (`fireImmune` covers the last; the two
 	 * gases and `AllyBuff` ride the blob/buff paths below - see 	ickPrismaticGuard`
-	 * and PORT_COVERAGE.md). `actPriority = MOB_PRIO + 1` has no expression: no ally
-	 * carries a scheduler priority here, so the image queues like every other ally.
+	 * and PORT_COVERAGE.md). `actPriority = MOB_PRIO + 1` is `mobActPriority`'s ally
+	 * entry (`simulation/actorPriorities.ts`), applied when `spawnMonster` queues the image.
 	 * `intelligentAlly` is the shared ally AI below, which already fights and follows.
 	 */
 	spawnPrismaticImage(this: DungeonScene, at: Step, hp: number): Creature {
@@ -1439,7 +1440,7 @@ export const coreSpawnTilesMethods = {
 			//`nextTurn` still rebuild a working queue, just without the original tie order.
 			for (let index = 0; index < state.creatures.length; index++) {
 				const saved = state.creatures[index];
-				this.scheduler.add(restored[index], Math.max(0, (saved.nextTurn ?? state.schedulerNow) - state.schedulerNow));
+				this.scheduler.add(restored[index], Math.max(0, (saved.nextTurn ?? state.schedulerNow) - state.schedulerNow), mobActPriority(restored[index]!.kind, restored[index]!.allyKind));
 			}
 		}
 		//Rebuild any in-progress Tengu fire cone from its saved beam: the live `MultiTurnBeam`
@@ -2034,7 +2035,7 @@ export const coreSpawnTilesMethods = {
 		//A restored floor's queue already contains the hero, with the exact turn time and sequence it
 		//had when saved (`Scheduler.restore`); adding it again here would queue it twice.
 		if (this.restoredHeroQueued) this.restoredHeroQueued = false;
-		else this.scheduler.add(this.hero, 0);
+		else this.scheduler.add(this.hero, 0, HERO_PRIO);
 		this.placeEntrance(start);
 
 		if (this.hasStairs) this.drawStairsSprite();
