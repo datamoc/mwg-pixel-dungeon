@@ -1177,8 +1177,7 @@ export const turnLoopAimingMethods = {
 				this.travelOverlay?.clear();
 				return;
 			}
-			const blocked = new Set(this.creatures.filter((c) => c !== this.hero).map((c) => this.level.index(c.x, c.y)));
-			this.eternalFireBlockedInto(blocked);
+			const blocked = this.travelBlocked(cell);
 			const path = this.pathfinder.find({ x: this.hero.x, y: this.hero.y }, cell, { blocked });
 			drawTravelPreview(this.travelOverlay, path, TILE);
 			return;
@@ -1466,6 +1465,24 @@ export const turnLoopAimingMethods = {
 		}
 	},
 
+	/**
+	 * Cells click-to-move paths may not cross: other creatures, eternal fire and - unless the
+	 * destination itself is a chasm cell - every chasm cell. Java's `Hero.getCloser`/`Dungeon.findPath`
+	 * run on `passable[]`, which is false on `CHASM` (`Terrain.CHASM = AVOID|PIT`), so a path to a
+	 * floor cell walks around the gap; the port's pathfinder treats chasm as passable (it is, for the
+	 * step-in jump), so without this it cut straight across. Pointing at the chasm still jumps in.
+	 */
+	travelBlocked(this: DungeonScene, to: { x: number; y: number }): Set<number> {
+		const blocked = new Set(this.creatures.filter((c) => c !== this.hero).map((c) => this.level.index(c.x, c.y)));
+		this.eternalFireBlockedInto(blocked);
+		if (!this.isChasmCell(to.x, to.y)) {
+			for (let y = 0; y < this.level.height; y++) {
+				for (let x = 0; x < this.level.width; x++) if (this.isChasmCell(x, y)) blocked.add(this.level.index(x, y));
+			}
+		}
+		return blocked;
+	},
+
 	/** Takes one step of a queued `travelTarget`, or cancels it once arrived/interrupted. */
 	stepTravel(this: DungeonScene): void {
 		const to = this.travelTarget;
@@ -1500,8 +1517,7 @@ export const turnLoopAimingMethods = {
 			this.travelOverlay?.clear();
 			return;
 		}
-		const blocked = new Set(this.creatures.filter((c) => c !== this.hero).map((c) => this.level.index(c.x, c.y)));
-		this.eternalFireBlockedInto(blocked);
+		const blocked = this.travelBlocked(to);
 		const path = this.pathfinder.find({ x: this.hero.x, y: this.hero.y }, to, { blocked });
 		const next = path[0];
 		if (!next) {
