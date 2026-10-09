@@ -103,13 +103,18 @@ export function docDiscoverHintKey(doc: JournalDocId): string {
 	return `${docKeyBase(doc)}.discover_hint`;
 }
 
-/** `Document.pageTitle(page)` / `pageBody(page)`. */
+/**
+ * `Document.pageTitle(page)` / `pageBody(page)`. The page name is lowercased like the rest of the key:
+ * Java's `Messages.get` runs `key.toLowerCase(Locale.ENGLISH)` over the whole key (`Messages.java`, tag
+ * `v3.3.8`), and page names such as `Dieing` or `Surprise_Attacks` are mixed-case. Without it the story
+ * window opened by the flashing journal button showed the raw key (`...adventurers_guide.Dieing.title`).
+ */
 export function docPageTitleKey(doc: JournalDocId, page: string): string {
-	return `${docKeyBase(doc)}.${page}.title`;
+	return `${docKeyBase(doc)}.${page.toLowerCase()}.title`;
 }
 
 export function docPageBodyKey(doc: JournalDocId, page: string): string {
-	return `${docKeyBase(doc)}.${page}.body`;
+	return `${docKeyBase(doc)}.${page.toLowerCase()}.body`;
 }
 
 /** `Badges.validateCatalogBadges()` has no RESEARCHER expression here yet - see header. */

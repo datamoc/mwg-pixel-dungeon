@@ -34,6 +34,19 @@ export function verifyJournalDocs(require, check) {
 		assert.equal(document.pageIndexOf('adventurersGuide', 'Nope'), -1);
 	});
 
+	//`Messages.get` lowercases the whole key (tag `v3.3.8`); the flashing journal button's story window showed
+	//`...adventurers_guide.Dieing.title` raw when the page name was not lowercased.
+	check('page title/body keys are lowercased and exist in the generated catalog', () => {
+		assert.equal(document.docPageTitleKey('adventurersGuide', 'Dieing'), 'journal.document.adventurers_guide.dieing.title');
+		assert.equal(document.docPageBodyKey('adventurersGuide', 'Surprise_Attacks'), 'journal.document.adventurers_guide.surprise_attacks.body');
+		const catalog = readFileSync(new URL('../src/generated/spdMessages.ts', import.meta.url), 'utf8');
+		for (const page of document.pageNames('adventurersGuide')) {
+			for (const key of [document.docPageTitleKey('adventurersGuide', page), document.docPageBodyKey('adventurersGuide', page)]) {
+				assert.ok(catalog.includes(`"${key}"`) || catalog.includes(`'${key}'`), `catalog has no ${key}`);
+			}
+		}
+	});
+
 	check('find/read/delete/unread move single pages through FOUND and READ', () => {
 		document.resetDocuments();
 		assert.equal(document.findPage('adventurersGuide', 'Intro'), true);
