@@ -1,5 +1,6 @@
 import type { DungeonScene } from '../../dungeonScene';
 import { Game } from 'mwg';
+import { CLASSES } from '../../../classes';
 import { t } from '../../../i18n/index';
 import { appearanceKindOf } from '../../../items/alchemy';
 import {
@@ -28,9 +29,20 @@ export const heroQuickslotMethods = {
 	quickslotStates(this: DungeonScene): ({ id: string; instanceId?: string; frame: number; quantity: number; name?: string } | null)[] {
 		return readQuickslotStates(this.quickslotContext()).map((state) => {
 			if (!state) return null;
-			const held = this.bag.find(state.id, state.instanceId);
+			const held = this.bag.find(state.id, state.instanceId) ?? this.wieldedPileHeld(state.id);
 			return { ...state, name: this.itemDisplayName(state.id, held?.identified ?? false, state.instanceId) };
 		});
+	},
+
+	/**
+	 * The wielded throw pile seen as a held item, for a quickslot assigned to it. Java keeps the starting
+	 * stones in the bag; a throwing class here wields the pile (`ammo`), so without this the slot would read as
+	 * a departed item. Only the wielded class's own `missile_<class>` id matches, and only while units remain.
+	 */
+	wieldedPileHeld(this: DungeonScene, id: string): { instanceId?: string; quantity: number; identified: boolean } | undefined {
+		if (CLASSES[this.heroClass].special.kind !== 'throw' || this.ammo <= 0) return undefined;
+		const payload = this.wieldedMissilePayload(this.ammo);
+		return payload.id === id ? { instanceId: payload.instanceId, quantity: this.ammo, identified: true } : undefined;
 	},
 
 	/** Exact-slot assignment (the slot long-press picker), replacing whatever was there. */
@@ -94,7 +106,7 @@ export const heroQuickslotMethods = {
 		const scene = this;
 		return {
 			slots: this.quickslots,
-			findHeld: (id, instanceId) => this.bag.find(id, instanceId),
+			findHeld: (id, instanceId) => this.bag.find(id, instanceId) ?? this.wieldedPileHeld(id),
 			itemFrame: (id) => quickslotItemFrame(id, (kind) => {
 				let category: 'potion' | 'scroll' | null = null;
 				if (kind.startsWith('potion')) category = 'potion';

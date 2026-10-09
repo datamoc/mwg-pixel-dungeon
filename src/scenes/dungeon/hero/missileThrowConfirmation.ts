@@ -63,7 +63,12 @@ export const missileThrowConfirmationMethods = {
 	 * darts/javelins/boomerangs - which is what makes `Hero.attack()`'s Sniper's-Mark source reachable.
 	 */
 	useMissileStack(this: DungeonScene, id: string, instanceId?: string): void {
-		if (CLASSES[this.heroClass].special.kind === 'throw') { this.wieldMissile(id, instanceId); return; }
+		if (CLASSES[this.heroClass].special.kind === 'throw') {
+			//The pile is already wielded (the starting stones): the quickslot tap throws it, like the T key.
+			if (!this.bag.find(id, instanceId) && this.wieldedPileHeld(id)) { this.onAction('special'); return; }
+			this.wieldMissile(id, instanceId);
+			return;
+		}
 		this.throwBagMissile(id, instanceId);
 	},
 
