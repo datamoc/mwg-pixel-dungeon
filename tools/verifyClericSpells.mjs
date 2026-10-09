@@ -155,7 +155,7 @@ export function verifyClericSpells(require, check) {
 			'the zap tail keys the ally gate on alignment like Java');
 		assert.match(aiming, /zapPlan\.armSearingLightCooldown/,
 			'the zap tail arms the searing cooldown');
-		assert.match(aiming, /zapPlan\.sunrayChance > 0 && Random\.int\(20\) < zapPlan\.sunrayChance/,
+		assert.match(aiming, /zapPlan\.sunrayChance > 0 && runDrawInt\(0, 20\) < zapPlan\.sunrayChance/,
 			'the zap tail rolls the 15/25% sunray blind');
 	});
 

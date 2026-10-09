@@ -7,7 +7,7 @@ import { gooPumpWarnCells as computeGooPumpWarnCells } from '../../../simulation
 import { traceRayToTarget } from '../../../mechanics/rays';
 import { Char, NEIGHBOURS8 } from '../../../simulation/charState';
 import { spawnHitFlash, spawnShadowBurst, spawnTrapSpecks } from '../../../ui/effectBursts';
-import { runVertigoStep } from '../../../adapters/gameSimulation';
+import { runDrawInt, runDrawNormal, runPickElement, runVertigoStep } from '../../../adapters/gameSimulation';
 import { planRatKingWave, ratKingP1Summon, type RatKingAddKind, type RatKingWavePlan } from '../../../simulation/ratKingBoss';
 import { chooseDM300Ability, dm300TunnelMove, dm300VentPath, planDM300Knockback, planDM300Rockfall, planDM300Tunnel } from '../../../simulation/dm300Boss';
 import { kingLosingYell, kingPhase2Entry, kingPhase2Threshold, kingPhase3Entry } from '../../../simulation/dwarfKingPhase';
@@ -209,7 +209,7 @@ export const bossLogicMethods = {
 			.filter((at) => this.level.inside(at.x, at.y) && this.level.passable(at.x, at.y) && !this.creatureAt(at.x, at.y))
 			.sort((a, b) => Char.trueDistance(a, tengu) - Char.trueDistance(b, tengu))[0];
 		if (!anchor) return false;
-		(tengu.tenguShockers ??= []).push({ x: anchor.x, y: anchor.y, ordinals: Random.int(2) === 1, turns: 0 });
+		(tengu.tenguShockers ??= []).push({ x: anchor.x, y: anchor.y, ordinals: runDrawInt(0, 2) === 1, turns: 0 });
 		return true;
 	},
 
@@ -301,7 +301,7 @@ export const bossLogicMethods = {
 				const offsets: ReadonlyArray<readonly [number, number]> = NEIGHBOURS8;
 				let at = { x: entrance.x, y: entrance.y };
 				for (let attempt = 0; attempt < 32; attempt++) {
-					const [dx, dy] = offsets[Random.int(8)]!;
+					const [dx, dy] = offsets[runDrawInt(0, 8)]!;
 					at = { x: entrance.x + dx, y: entrance.y + dy };
 					if (this.level.passable(at.x, at.y)) return at;
 				}
@@ -331,7 +331,7 @@ export const bossLogicMethods = {
 		//(the wall above is already re-applied) rather than doubling the boss. Fresh runs can
 		//never reach that branch - nothing else spawns DM-300.
 		if (!this.creatures.some((c) => c.kind === 'dm300' && c.hp > 0)) {
-			if (spots.length > 0) this.spawnMonster('dm300', Random.element(spots)!);
+			if (spots.length > 0) this.spawnMonster('dm300', runPickElement(spots, simulationRandom)!);
 			this.say(t('port.log.dm300arrives'), 'warning');
 		} else if (!this.cavesBossSealed) { this.cavesBossSealed = true; runState.audio.bossSealed('caves'); }
 	},
@@ -417,7 +417,7 @@ export const bossLogicMethods = {
 			const free = offsets
 				.map(([dx, dy]) => ({ x: at.x + dx, y: at.y + dy }))
 				.filter((cell) => this.level.inside(cell.x, cell.y) && !this.creatureAt(cell.x, cell.y));
-			this.moveTo(occupant, free.length > 0 ? Random.element(free)! : { x: at.x, y: at.y + 2 });
+			this.moveTo(occupant, free.length > 0 ? runPickElement(free, simulationRandom)! : { x: at.x, y: at.y + 2 });
 		}
 		//Java's `phase = 0` dormancy: risen but unseeing, invulnerable and idle until the
 		//hero's FOV reaches his cell - see `takeYogTurn`. Pre-seal saves (undefined phase)
@@ -474,7 +474,7 @@ export const bossLogicMethods = {
 			if (!this.cavesBossEnergyCells.has(this.level.index(target.x, target.y))) continue;
 			//`CavesBossLevel.PylonEnergy.evolve()` prolongs the tracker onto mob victims.
 		if (!Char.isHero(target)) this.markHazardMob(target);
-			const damage = Random.normalRange(6, 12);
+			const damage = runDrawNormal(6, 12);
 			//`PylonEnergy.evolve()` -> `ch.damage(dmg, this)`: shared dispatch; `deferKill` keeps the
 			//tail `kill` (and its `trap`/`foe` cause split) below, so the hero cannot die twice.
 			const hpBefore = target.hp;
@@ -523,7 +523,7 @@ export const bossLogicMethods = {
 		if (!supercharged) {
 			if ((dm300.dmAbilityTurns ?? -1) < 0) {
 				dm300.dmAbilityTurns = 0;
-				if (dm300.dmAbilityCd === undefined) dm300.dmAbilityCd = Random.normalRange(5, maxCooldown);
+				if (dm300.dmAbilityCd === undefined) dm300.dmAbilityCd = runDrawNormal(5, maxCooldown);
 			} else dm300.dmAbilityTurns = (dm300.dmAbilityTurns ?? 0) + 1;
 		}
 		const blocked = new Set(
@@ -565,7 +565,7 @@ export const bossLogicMethods = {
 			const pick = chooseDM300Ability(last as 0 | 1 | 2, simulationRandom) === 'vent' ? 1 : 2;
 			dm300.dmLastAbility = pick;
 			dm300.dmAbilityTurns = 0;
-			dm300.dmAbilityCd = Random.normalRange(5, maxCooldown);
+			dm300.dmAbilityCd = runDrawNormal(5, maxCooldown);
 			if (pick === 1) this.dm300VentGas(dm300);
 			else this.dm300Rockfall(dm300);
 			//Java spends the turn on an adjacent ability (`spend(TICK)`) and nothing at all at
@@ -713,7 +713,7 @@ export const bossLogicMethods = {
 			for (const cell of volley.cells) {
 				const target = this.creatureAt(cell.x, cell.y);
 				if (!target || target.hp <= 0 || target.kind === 'dm300') continue;
-				let dmg = Random.normalRange(challenge ? 10 : 6, challenge ? 20 : 12);
+				let dmg = runDrawNormal(challenge ? 10 : 6, challenge ? 20 : 12);
 				if (Char.isHero(target)) {
 					//`FallingRockBuff.affectChar` -> `ch.damage(dmg, this)`: shared dispatch, hero branch
 					//(absorb, HP write, floater, fatal `kill`), `onHeroDeath` printing the real kill line.
@@ -920,12 +920,12 @@ if (monster.hp <= 0) {
 			if ((king.kingSummonCd ?? 0) <= 0) {
 				if (this.summonKingAdd(king, this.kingP1Summon((king.kingSummonsMade ?? 0), challenge), false, challenge ? 2 : 3)) {
 					king.kingSummonsMade = (king.kingSummonsMade ?? 0) + 1;
-					king.kingSummonCd = Random.normalRange(challenge ? 8 : 10, challenge ? 10 : 14);
+					king.kingSummonCd = runDrawNormal(challenge ? 8 : 10, challenge ? 10 : 14);
 				}
 			}
 			king.kingAbilityCd = (king.kingAbilityCd ?? 0) - 1;
 			if ((king.kingAbilityCd ?? 0) <= 0 && this.kingAbility(king)) {
-				king.kingAbilityCd = Random.normalRange(challenge ? 8 : 10, challenge ? 10 : 14);
+				king.kingAbilityCd = runDrawNormal(challenge ? 8 : 10, challenge ? 10 : 14);
 				return;
 			}
 		}
@@ -1014,9 +1014,9 @@ if (monster.hp <= 0) {
 			&& (add.kind === 'ghoul' || add.kind === 'monk' || add.kind === 'warlock' || add.kind === 'golem'));
 		if (subjects.length === 0) return false;
 		const last = king.kingLastAbility ?? 0;
-		const pick = last === 0 ? (Random.int(0, 2) === 0 ? 1 : 2)
-			: last === 1 ? (Random.int(0, 8) === 0 ? 1 : 2)
-			: (Random.int(0, 8) !== 0 ? 1 : 2);
+		const pick = last === 0 ? (runDrawInt(0, 2) === 0 ? 1 : 2)
+			: last === 1 ? (runDrawInt(0, 8) === 0 ? 1 : 2)
+			: (runDrawInt(0, 8) !== 0 ? 1 : 2);
 		//Java assigns `lastAbility` at pick time, before either attempt - even a
 		//whiffed round retunes the next pick. The old code only recorded successes.
 		king.kingLastAbility = pick;
@@ -1048,7 +1048,7 @@ if (monster.hp <= 0) {
 					timeLeft: 0.75, duration: 0.75, color: 0x66ff66,
 				});
 				runState.audio.cue('ray', 0.7);
-				this.say(t(Random.int(0, 2) === 0 ? 'actors.mobs.dwarfking.lifelink_1' : 'actors.mobs.dwarfking.lifelink_2'), 'warning');
+				this.say(t(runDrawInt(0, 2) === 0 ? 'actors.mobs.dwarfking.lifelink_1' : 'actors.mobs.dwarfking.lifelink_2'), 'warning');
 				return true;
 			}
 		}
@@ -1067,7 +1067,7 @@ if (monster.hp <= 0) {
 					&& Char.trueDistance(at, king) < heroDist);
 			spots.sort((a, b) => Char.trueDistance(a, king) - Char.trueDistance(b, king));
 			if (spots[0]) this.moveTo(target, spots[0]);
-			this.say(t(Random.int(0, 2) === 0 ? 'actors.mobs.dwarfking.teleport_1' : 'actors.mobs.dwarfking.teleport_2'), 'warning');
+			this.say(t(runDrawInt(0, 2) === 0 ? 'actors.mobs.dwarfking.teleport_1' : 'actors.mobs.dwarfking.teleport_2'), 'warning');
 			return true;
 		}
 		return false;
@@ -1144,8 +1144,8 @@ if (monster.hp <= 0) {
 		if ((yog.yogPhase ?? 1) === 0) {
 			if (this.fov.isVisible(yog.x, yog.y)) {
 				yog.yogPhase = 1;
-				yog.yogSummonCd = Random.normalRange(10, 15);
-				yog.yogBeamCd = Random.normalRange(10, 15);
+				yog.yogSummonCd = runDrawNormal(10, 15);
+				yog.yogBeamCd = runDrawNormal(10, 15);
 				this.say(t('actors.mobs.yogdzewa.notice'), 'warning');
 				runState.audio.bossSealed('halls'); //`YogDzewa.notice()`: `Music.play(HALLS_BOSS, true)` - the Halls loop starts here, not at the seal
 			}
@@ -1154,14 +1154,14 @@ if (monster.hp <= 0) {
 		//Phase gates ride the damage hook (`yogDamageHook`), never the turn; the P5
 		//clamp below is Java's end-of-turn leftover cap, applied every turn here.
 		const phase = yog.yogPhase ?? 1;
-		yog.yogSummonCd = (yog.yogSummonCd ?? Random.normalRange(10, 15)) - 1;
+		yog.yogSummonCd = (yog.yogSummonCd ?? runDrawNormal(10, 15)) - 1;
 		if (phase === 5) yog.yogSummonCd = Math.min(yog.yogSummonCd, 3);
 		//`YogDzewa.act()` summons in a `while (summonCooldown <= 0)` loop, so a deep
 		//debt (phase 5 opens at -15) bursts several minions in one turn; there is no
 		//floor on the re-roll, and a live fist stretches it by `MIN_SUMMON_CD - phase + 1`.
 		while (yog.yogSummonCd <= 0) {
 			if (!this.summonYogMinion(yog)) break;
-			yog.yogSummonCd += Random.normalRange(10, 15) - Math.max(0, phase - 1);
+			yog.yogSummonCd += runDrawNormal(10, 15) - Math.max(0, phase - 1);
 			if (this.creatures.some((c) => c.kind === 'yogFist' && c.hp > 0)) {
 				yog.yogSummonCd += 10 - Math.max(0, phase - 1);
 			}
@@ -1177,13 +1177,13 @@ if (monster.hp <= 0) {
 			this.fireYogDeathGaze(yog, targeted);
 			yog.yogTargeted = [];
 		}
-		yog.yogBeamCd = (yog.yogBeamCd ?? Random.normalRange(10, 15)) - 1;
+		yog.yogBeamCd = (yog.yogBeamCd ?? runDrawNormal(10, 15)) - 1;
 		//`YogDzewa.act()` aims with no range or line gate (map-wide `WONT_STOP` rays),
 		//and clamps a leftover cooldown to 2 on entering the final phase.
 		if (phase === 5 && yog.yogBeamCd > 2) yog.yogBeamCd = 2;
 		if (yog.yogBeamCd <= 0) {
 			yog.yogTargeted = this.aimYogDeathGaze(yog);
-			yog.yogBeamCd = Math.max(2, Random.normalRange(10, 15) - Math.max(0, (yog.yogPhase ?? 1) - 1));
+			yog.yogBeamCd = Math.max(2, runDrawNormal(10, 15) - Math.max(0, (yog.yogPhase ?? 1) - 1));
 			//`YogDzewa.act()` spends `GameMath.gate(TICK, ceil(hero.cooldown()), 3*TICK)` on the
 			//aiming turn and calls `Dungeon.hero.interrupt()` (tag `v3.3.8`) - the same gated
 			//expression the newborn telegraph uses through `pendingMonsterTurnCost`, and the same
@@ -1276,7 +1276,7 @@ if (monster.hp <= 0) {
 			//made the final boss's beam weaker than Java's against an armored hero.
 			//`Eye.DeathGaze` source -> `Char.damage()`: the shared dispatch (magical hero absorb,
 			//mob Doom/curves/shields, floater and the fatal `kill`).
-			this.applyCharacterDamage(target, Random.normalRange(stronger ? 30 : 20, stronger ? 50 : 30), {
+			this.applyCharacterDamage(target, runDrawNormal(stronger ? 30 : 20, stronger ? 50 : 30), {
 				pierceArmor: true, cause: 'foe', skipAura: true, magical: true,
 				//`Eye.java`: `resistances.add(DeathGaze.class)` - Yog's gaze (the same class) is halved on an Eye in the beam.
 				sourceClassResistHalf: target.kind === 'eye',
@@ -1286,7 +1286,7 @@ if (monster.hp <= 0) {
 			//rise from the eye. Gated on Yog's cell being in the hero's view.
 			if (this.fov.isVisible(yog.x, yog.y)) {
 				if (target.hp > 0) this.sprite(target).colorAdd = 0xffffff; //a killed target's sprite is already gone
-				spawnShadowBurst(this.effectLayer, this.effectBursts, yog.x, yog.y, 1 + Random.int(2));
+				spawnShadowBurst(this.effectLayer, this.effectBursts, yog.x, yog.y, 1 + runDrawInt(0, 2));
 			}
 		}
 		this.spawnProjectile(yog, this.hero);
@@ -1343,8 +1343,8 @@ if (monster.hp <= 0) {
 		const dmgTaken = resolution.hpLost;
 		this.creditLockedFloor('yog', dmgTaken, dmgTaken);
 		if (dmgTaken > 0) {
-			yog.yogSummonCd = (yog.yogSummonCd ?? Random.normalRange(10, 15)) - dmgTaken / 10;
-			yog.yogBeamCd = (yog.yogBeamCd ?? Random.normalRange(10, 15)) - dmgTaken / 10;
+			yog.yogSummonCd = (yog.yogSummonCd ?? runDrawNormal(10, 15)) - dmgTaken / 10;
+			yog.yogBeamCd = (yog.yogBeamCd ?? runDrawNormal(10, 15)) - dmgTaken / 10;
 		}
 		if (resolution.advances) {
 			yog.yogPhase = phase + 1;
@@ -1470,7 +1470,7 @@ if (monster.hp <= 0) {
 		//The fist must land outside the hero's *smoke-aware* sight, like `refresh()`'s own.
 		this.pruneSmokeFromSight(fov, this.hero.x, this.hero.y);
 		for (let attempt = 0; attempt < 200; attempt++) {
-			const at = { x: Random.int(this.level.width), y: Random.int(this.level.height) };
+			const at = { x: runDrawInt(0, this.level.width), y: runDrawInt(0, this.level.height) };
 			if (!this.level.passable(at.x, at.y) || this.isChasmCell(at.x, at.y)) continue;
 			if (this.creatureAt(at.x, at.y) || fov.isVisible(at.x, at.y)) continue;
 			if (!this.pathfinder.find(at, this.stairs)) continue;
@@ -1534,9 +1534,9 @@ if (monster.hp <= 0) {
 		if (this.level.get(fist.x, fist.y) === WATER) this.level.set(fist.x, fist.y, FLOOR);
 		//`Random.chances([0,1,2])` (1 with 1/3, 2 with 2/3) as one uniform int draw; mwg's
 		//live `Random` has no `chances`, and the seeded `SpdRandom` stream is levelgen's.
-		const evaporated = Random.int(3) === 0 ? 1 : 2;
+		const evaporated = runDrawInt(0, 3) === 0 ? 1 : 2;
 		for (let i = 0; i < evaporated; i++) {
-			const [dx, dy] = Roguelike.neighbourOffsets(8)[Random.int(8)]!;
+			const [dx, dy] = Roguelike.neighbourOffsets(8)[runDrawInt(0, 8)]!;
 			if (this.level.inside(fist.x + dx, fist.y + dy) && this.level.get(fist.x + dx, fist.y + dy) === WATER) {
 				this.level.set(fist.x + dx, fist.y + dy, FLOOR);
 			}
@@ -1562,10 +1562,10 @@ if (monster.hp <= 0) {
 	soiledFistAct(this: DungeonScene, fist: Creature): void {
 		//`Random.chances([0,2,1])` (1 with 2/3, 2 with 1/3, 1.33 on average) as one uniform
 		//int draw - the old `chance(2/3) ? 2 : 1` had the weights backwards (2 with 2/3).
-		const furrows = Random.int(3) === 0 ? 2 : 1;
+		const furrows = runDrawInt(0, 3) === 0 ? 2 : 1;
 		const cells = [[0, 0], ...Roguelike.neighbourOffsets(8)] as ReadonlyArray<readonly [number, number]>;
 		for (let i = 0; i < furrows; i++) {
-			const [dx, dy] = cells[Random.int(cells.length)]!;
+			const [dx, dy] = cells[runDrawInt(0, cells.length)]!;
 			const x = fist.x + dx, y = fist.y + dy;
 			if (this.level.inside(x, y) && this.level.get(x, y) === GRASS) this.level.set(x, y, HIGH_GRASS);
 		}
@@ -1667,7 +1667,7 @@ if (monster.hp <= 0) {
 				});
 			}
 		}
-		return Random.element(teleportCandidates(cells, large)) ?? undefined;
+		return runPickElement(teleportCandidates(cells, large), simulationRandom) ?? undefined;
 	},
 
 	/** `Level.randomDestination(Mob)`: Java samples any passable cell, while the port also
@@ -1803,7 +1803,7 @@ if (monster.hp <= 0) {
 		if (monster.kind === 'goo' && (monster.pumped ?? 0) > 0) monster.pumped = 0;
 		//`Char.move()` under Vertigo: an adjacent step re-rolls to a random neighbour, or goes nowhere.
 		if (monster.buffs['vertigo'] !== undefined) {
-			const drunk = runVertigoStep({ x: monster.x, y: monster.y }, to, Random.int(0, 8), {
+			const drunk = runVertigoStep({ x: monster.x, y: monster.y }, to, runDrawInt(0, 8), {
 				passable: (cell) => this.level.inside(cell.x, cell.y) && this.level.passable(cell.x, cell.y),
 				occupied: (cell) => this.creatureAt(cell.x, cell.y) !== null,
 			});

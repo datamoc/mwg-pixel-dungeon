@@ -16,7 +16,7 @@ import { missileFlightArt } from '../../../items/missiles';
 import { throwTenguBomb } from '../../../items/bombs';
 import { runAttackResolution } from '../../../adapters/attackSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
-import { runAiRoll, runPickElement, runDm200VentRoll } from '../../../adapters/gameSimulation';
+import { runAiRoll, runDm200VentRoll, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../../adapters/gameSimulation';
 /** `Random.chance(p)` through the runtime (`ai-roll` `chance`): the statue enchantment proc coins. */
 const chanceRoll = (probability: number): boolean => (runAiRoll({ roll: 'chance', probability }, simulationRandom) as { hit: boolean }).hit;
 /** The succubus blink / ripper leap cooldown resets through the runtime (`ai-roll`, `simulation/aiRolls.ts`). */
@@ -223,7 +223,7 @@ export const monsterAiMethods = {
 					power -= 1;
 				}
 				if (power > 0 && defender.hp > 0) {
-					const burn = Math.round(Random.normalRange(1, 3 + Math.floor(this.depth / 4)) * 0.67 * power);
+					const burn = Math.round(runDrawNormal(1, 3 + Math.floor(this.depth / 4)) * 0.67 * power);
 					if (burn > 0) this.damageFromProc(defender, burn);
 				}
 				return;
@@ -311,7 +311,7 @@ export const monsterAiMethods = {
 		//the payload so it survives saves (the painter's own draw is discarded, see `statueWeapons.ts`).
 		let enchant = parsed.enchant as StatueEnchant | undefined;
 		if (enchant === undefined) {
-			enchant = rollStatueEnchant(() => Random.float(), (n) => Random.int(0, n));
+			enchant = rollStatueEnchant(() => runDrawFloat(1), (n) => runDrawInt(0, n));
 			monster.mimicLoot = `statue:${JSON.stringify({ ...parsed, enchant })}`;
 		}
 		monster.statueEnchant = enchant;
@@ -351,7 +351,7 @@ export const monsterAiMethods = {
 			if (!target || target.kind === 'dm300' || target.hp <= 0) continue;
 			//No armor: `Pylon.act()` calls `ch.damage(Random.NormalIntRange(10, 20), new
 			//Electricity())` directly, and `Char.damage()` subtracts no DR - see `zapHero`'s note.
-			const raw = Random.normalRange(10, 20);
+			const raw = runDrawNormal(10, 20);
 			if (target.isHero) {
 				//Hero half of the same `Pylon.act()` `Char.damage()`: the dispatch's hero branch with
 				//`deferKill`, so this tail `kill` is the only one that fires.
@@ -676,7 +676,7 @@ export const monsterAiMethods = {
 	 * the bomb sites).
 	 */
 	resolveEyeBeamMobHit(this: DungeonScene, monster: Creature, victim: Creature): void {
-		let dmg = Math.max(0, Random.normalRange(30, 50));
+		let dmg = Math.max(0, runDrawNormal(30, 50));
 		if (victim.buffs['aggression'] && (victim.boss || victim.miniboss) && Char.isFoe(monster)) {
 			dmg *= 0.5;
 			if (victim.kind === 'yog') dmg *= 0.5;
@@ -857,7 +857,7 @@ export const monsterAiMethods = {
 		this.sprite(victim).setColorAdd(1, 1, 1);
 		runState.audio.cue('hit', 0.6);
 		const [min, max] = liveStats(monster).damage;
-		setBleeding(victim, 0.75 * Random.normalRange(min, max));
+		setBleeding(victim, 0.75 * runDrawNormal(min, max));
 	},
 
 	/** `Shaman.zap()`/`Warlock.zap()`'s `Random.Int(2) == 0` debuff coin, drawn through the runtime (`simulation/aiRolls.ts`). */
@@ -895,7 +895,7 @@ export const monsterAiMethods = {
 				if (!rollHit(monster, this.hero, true)) {
 					this.say(t('port.log.eyegazemisses'), 'negative');
 				} else {
-					this.applyCharacterDamage(this.hero, Random.normalRange(30, 50), { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
+					this.applyCharacterDamage(this.hero, runDrawNormal(30, 50), { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
 					this.say(t('port.log.eyegaze'), 'negative');
 					if (this.hero.hp <= 0) this.kill(this.hero);
 				}
@@ -955,7 +955,7 @@ export const monsterAiMethods = {
 			this.say(t('port.log.boltmisses', { who: capitalize(monster.name) }), 'negative');
 			return;
 		}
-		let dmg = Math.max(0, Random.normalRange(damage[0], damage[1]));
+		let dmg = Math.max(0, runDrawNormal(damage[0], damage[1]));
 		if (target.isHero) {
 			const before = target.hp;
 			this.applyCharacterDamage(target, dmg, { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
@@ -1150,7 +1150,7 @@ export const monsterAiMethods = {
 		//then wait. Corrected in the same pass: the old fallback fired the generic
 		//`zapHero` bolt here, whose magic hit roll could miss and whose armor handling belongs
 		//to bolts - and it fired even when no cell was passable at all, where Java waits.
-		const raw = Random.normalRange(2, 10);
+		const raw = runDrawNormal(2, 10);
 		if (occupant.isHero) {
 			const before = this.hero.hp;
 			this.applyCharacterDamage(this.hero, raw, { pierceArmor: true, cause: 'foe', skipAura: true, deferKill: true });
@@ -1276,7 +1276,7 @@ export const monsterAiMethods = {
 					}
 				}
 			}
-			monster.rangedCooldown = Random.normalRange(3, 5);
+			monster.rangedCooldown = runDrawNormal(3, 5);
 			return true;
 		}
 		if ((monster.rangedCooldown ?? 0) > 0) return false;
@@ -1609,7 +1609,7 @@ export const monsterAiMethods = {
 				arenaJumps: tengu.arenaJumps ?? 0,
 				strongerBosses: stronger,
 			},
-			() => Random.range(1, 4),
+			() => runDrawRange(1, 4),
 		);
 		tengu.tenguAbilityCd = step.cooldown;
 		if (!step.ready) return false;
@@ -1916,7 +1916,7 @@ export const monsterAiMethods = {
 		const room = this.level.rooms[0];
 		if (!room) return;
 		for (let attempt = 0; attempt < 100; attempt++) {
-			const at = { x: Random.range(room.left, room.right), y: Random.range(room.top, room.bottom) };
+			const at = { x: runDrawRange(room.left, room.right), y: runDrawRange(room.top, room.bottom) };
 			if (!this.level.passable(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
 			if (Char.trueDistance(at, this.hero) <= 3.5) continue;
 			this.moveTo(tengu, at);
@@ -1952,7 +1952,7 @@ export const monsterAiMethods = {
 		if ((tengu.arenaJumps ?? 0) >= 4) return;
 		const from = { x: tengu.x, y: tengu.y };
 		for (let attempt = 0; attempt < 100; attempt++) {
-			const at = { x: Random.int(this.level.width), y: Random.int(this.level.height) };
+			const at = { x: runDrawInt(0, this.level.width), y: runDrawInt(0, this.level.height) };
 			if (this.level.get(at.x, at.y) === WALL) continue;
 			const heroDistance = Roguelike.chebyshevDistance(at, this.hero);
 			if (heroDistance < 5 || heroDistance > 7) continue;

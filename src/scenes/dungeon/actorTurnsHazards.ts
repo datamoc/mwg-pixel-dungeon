@@ -10,7 +10,7 @@ import { cureHeroBuffs } from '../../items/potionEffects';
 import { runMovement } from '../../adapters/movementSimulation';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { canDefaultPlaceSwap } from '../../simulation/vertigo';
-import { runFallLanding, runVertigoStep } from '../../adapters/gameSimulation';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runFallLanding, runPickElement, runVertigoStep } from '../../adapters/gameSimulation';
 import { simulationRoguelike } from '../../adapters/mwgRoguelike';
 import { takeSentryTurn as takeSentryTurnFlow } from '../../simulation/sentryTurn';
 import { sourceInventoryItem } from '../../items/itemKinds';
@@ -134,7 +134,7 @@ export const actorTurnsHazardsMethods = {
 	burnHeroInventoryItem(this: DungeonScene): void {
 		const candidates = burnCookCandidates(this.bag.items);
 		if (candidates.length === 0) return;
-		const item = Random.element(candidates);
+		const item = runPickElement(candidates, simulationRandom);
 		if (!item) return;
 		this.bag.remove(item.id, 1, item.instanceId);
 		if (item.id === 'meat') {
@@ -260,7 +260,7 @@ export const actorTurnsHazardsMethods = {
 			//`Char.move()` under Vertigo: the step re-rolls to a random neighbour (or goes nowhere - the hero
 			//then stays put and the turn is still spent, as Java's `spendAndNext` after `move()` does).
 			if (this.hero.buffs['vertigo'] !== undefined) {
-				const drunk = runVertigoStep({ x: this.hero.x, y: this.hero.y }, target, Random.int(0, 8), {
+				const drunk = runVertigoStep({ x: this.hero.x, y: this.hero.y }, target, runDrawInt(0, 8), {
 					passable: (cell) => this.level.inside(cell.x, cell.y) && this.canStepOnto(cell.x, cell.y),
 					occupied: (cell) => this.creatureAt(cell.x, cell.y) !== null,
 				});
@@ -555,7 +555,7 @@ export const actorTurnsHazardsMethods = {
 			})));
 		const count = plantDropCount(min, max, simulationRandom);
 		for (let i = 0; i < count && candidates.length > 0; i++) {
-			const index = Random.int(candidates.length);
+			const index = runDrawInt(0, candidates.length);
 			const at = candidates.splice(index, 1)[0]!;
 			if (this.groundItemAt(at.x, at.y)) continue;
 			if (kind === 'dew') this.spawnGroundItem('dewdrop', at.x, at.y);
@@ -576,7 +576,7 @@ export const actorTurnsHazardsMethods = {
 			.filter((c) => Char.isAlly(c) && c.allyKind === 'lotus' && c.hp > 0)
 			.filter((c) => Roguelike.chebyshevDistance(c, { x, y }) <= Math.max(0, Math.round((c.maxHp - 25) / 3)))
 			.reduce((best, c) => Math.max(best, 0.4 + 0.04 * Math.max(0, Math.round((c.maxHp - 25) / 3))), 0);
-		return chance > 0 && Random.float() < chance;
+		return chance > 0 && runDrawFloat(1) < chance;
 	},
 
 	/**
@@ -1194,7 +1194,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//Shared with the hero acquisition below: `Mob.Wandering.detectionChance()`
 			//(`actors/mobs/Mob.java`, tag `v3.3.8`) is 1 in (distance/2 + stealth).
 			&& !mobDetectionNoticed(Roguelike.chebyshevDistance(monster, allyTarget),
-				this.shadowCloneStealth(allyTarget), (range) => Random.float(range))) allyTarget = null;
+				this.shadowCloneStealth(allyTarget), (range) => runDrawFloat(range))) allyTarget = null;
 		if (allyTarget) {
 			//Java's `enemy` persists on the mob across turns; this port's `lastSeen` trail - the
 			//hero's own hunt memory - carries the ally's cell too, so a mob that loses sight of a
@@ -1229,7 +1229,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//Shared `Mob.Wandering.detectionChance()` rule (`simulation/mobNotice.ts`); the
 			//single Float draw is unchanged.
 			if (!mobDetectionNoticed(Roguelike.chebyshevDistance(monster, this.hero),
-				this.heroStealth(), (range) => Random.float(range))) {
+				this.heroStealth(), (range) => runDrawFloat(range))) {
 				monster.seesHero = false;
 				return;
 			}
@@ -1370,7 +1370,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//The depth-tiered tick itself - the shared `oozeTickDamage` rule this site used to
 			//duplicate inline (R124 consolidation; same formula as the hero and occupancy sides).
 			//`Random.Int(2) == 0` is Java's own draw (`Ooze.java`, tag v3.3.8), not a chance() float.
-			const ooze = oozeTickDamage(this.depth, () => Random.int(2) === 0);
+			const ooze = oozeTickDamage(this.depth, () => runDrawInt(0, 2) === 0);
 			if (ooze > 0) {
 				this.applyCharacterDamage(monster, ooze, { pierceArmor: true, cause: 'foe', skipAura: true });
 				if (monster.hp <= 0) return;
@@ -1491,7 +1491,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 				if ((silent > 0 && distance >= 4 - silent) || (flying && distance >= 2)) return;
 				//Obfuscation.stealthBoost(): sleeping detection is 1/(distance+stealth),
 				//with the glyph's (1+level/3) x Arcana stealth contribution.
-				if (!Random.chance(1 / (distance + this.heroStealth()))) return;
+				if (!runDrawChance(1 / (distance + this.heroStealth()))) return;
 			}
 		monster.sleeping = false;
 		monster.emote = 'alert'; //`Mob.awaken()`/`notice()` -> `sprite.showAlert()`
@@ -1570,7 +1570,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 					//`SentryRoom.Sentry.onZapComplete()` passes `Eye.DeathGaze` to
 					//`Hero.damage()` (tag `v3.3.8`): preserve its armor-bypassing magical hit
 					//through the common boundary, including AntiMagic and shared death handling.
-					this.applyCharacterDamage(this.hero, Random.normalRange(min, max), {
+					this.applyCharacterDamage(this.hero, runDrawNormal(min, max), {
 						pierceArmor: true, cause: 'foe', magical: true,
 					});
 				},
@@ -1904,7 +1904,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 		const auraShare = this.hero.buffs['auraProtection'] !== undefined
 			&& Roguelike.chebyshevDistance(clone, this.hero) <= 2;
 		const sharedLevel = (glyph: string): number => {
-			const roll = Random.int(0, 4);
+			const roll = runDrawInt(0, 4);
 			//Hero.glyphLevel() still returns worn/BodyForm levels during MagicImmune;
 			//Armor.proc() has its own MagicImmune gate, but Char.speed() does not.
 			const bodyGlyph = this.trinityForm === 'body' && this.trinityTurns > 0 && this.trinityBodyGlyph === glyph;
@@ -1917,10 +1917,10 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			&& distances[this.level.index(creature.x, creature.y)]! <= 3);
 		const swiftnessLevel = sharedLevel('swiftness');
 		// `Swiftness.speedBoost()` draws its omitted particle count before Flow's glyphLevel query.
-		if (swiftnessLevel >= 0 && !hasNearbyEnemy) Random.float(1 + swiftnessLevel / 5);
+		if (swiftnessLevel >= 0 && !hasNearbyEnemy) runDrawFloat(1 + swiftnessLevel / 5);
 		const flowLevel = sharedLevel('flow');
 		// `Flow.speedBoost()` likewise draws its particle count before Bulk's glyphLevel query.
-		if (flowLevel >= 0 && this.level.get(clone.x, clone.y) === WATER) Random.float(1 + flowLevel / 2);
+		if (flowLevel >= 0 && this.level.get(clone.x, clone.y) === WATER) runDrawFloat(1 + flowLevel / 2);
 		const bulkLevel = sharedLevel('bulk');
 		return shadowCloneArmorSpeedMultiplier({
 			swiftnessLevel, flowLevel, bulkLevel, hasNearbyEnemy,
@@ -1934,7 +1934,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 	shadowCloneStealth(this: DungeonScene, clone: Creature): number {
 		const auraShare = this.hero.buffs['auraProtection'] !== undefined
 			&& Roguelike.chebyshevDistance(clone, this.hero) <= 2;
-		const roll = Random.int(0, 4);
+		const roll = runDrawInt(0, 4);
 		const bodyGlyph = this.trinityForm === 'body' && this.trinityTurns > 0 && this.trinityBodyGlyph === 'obfuscation';
 		const heroLevel = (this.armorGlyphActive() && this.armorGlyph === 'obfuscation') || bodyGlyph
 			? (this.armorId != null ? this.armorLevel : 0) : -1;
@@ -1944,7 +1944,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 
 	/** Java `Char.isImmune()` always calls `glyphLevel(Brimstone.class)`; each call has ShadowAlly's Int(4). */
 	shadowCloneBrimstoneImmune(this: DungeonScene, clone: Creature): boolean {
-		const roll = Random.int(0, 4);
+		const roll = runDrawInt(0, 4);
 		const bodyGlyph = this.trinityForm === 'body' && this.trinityTurns > 0 && this.trinityBodyGlyph === 'brimstone';
 		const heroLevel = (this.armorGlyphActive() && this.armorGlyph === 'brimstone') || bodyGlyph
 			? (this.armorId != null ? this.armorLevel : 0) : -1;
@@ -2327,7 +2327,7 @@ setHeroBarkskin(this: DungeonScene, level: number, interval: number): void {
 			//lifetime, matching Java charging `wardTotalZaps` regardless of the hit landing.
 			if (!target.magicImmune) {
 				const wandLevel = ward.wardWandLevel ?? 0;
-				const damage = Random.normalRange(2 + wandLevel, 8 + 4 * wandLevel);
+				const damage = runDrawNormal(2 + wandLevel, 8 + 4 * wandLevel);
 				//`Ward.zap()` calls `target.damage(damage, this)` (tag `v3.3.8`): retain
 				//the already-rolled, armor-bypassing magical hit in the common damage boundary.
 				//Defer death until after the ward's target-wake effect below, as this caller does.

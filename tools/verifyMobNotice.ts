@@ -19,8 +19,8 @@ const seenRange = (distance: number, stealth: number): number => {
 check('the roll range is distance/2 + stealth', seenRange(4, 1) === 3 && seenRange(10, 0) === 5 && seenRange(1, 2) === 2.5 && seenRange(0, 0) === 0);
 check('both scene acquisitions route through the shared rule with one draw each', (() => {
 	const s = readFileSync('src/scenes/dungeon/actorTurnsHazards.ts', 'utf8');
-	return /mobDetectionNoticed\(Roguelike\.chebyshevDistance\(monster, allyTarget\),\s*\n?\s*this\.shadowCloneStealth\(allyTarget\), \(range\) => Random\.float\(range\)\)/.test(s)
-		&& /mobDetectionNoticed\(Roguelike\.chebyshevDistance\(monster, this\.hero\),\s*\n?\s*this\.heroStealth\(\), \(range\) => Random\.float\(range\)\)/.test(s)
+	return /mobDetectionNoticed\(Roguelike\.chebyshevDistance\(monster, allyTarget\),\s*\n?\s*this\.shadowCloneStealth\(allyTarget\), \(range\) => runDrawFloat\(range\)\)/.test(s)
+		&& /mobDetectionNoticed\(Roguelike\.chebyshevDistance\(monster, this\.hero\),\s*\n?\s*this\.heroStealth\(\), \(range\) => runDrawFloat\(range\)\)/.test(s)
 		&& !/Random\.float\(detectionRange\)/.test(s);
 })());
 

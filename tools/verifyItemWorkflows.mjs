@@ -4372,7 +4372,7 @@ function alchemizeDrive(overrides = {}, pickIndex = 0) {
 	const wandAim = readFileSync(join(root, 'src/scenes/dungeon/turnLoopAiming.ts'), 'utf8');
 	assert.match(wandAim, /talentRank\('arcane_vision'\) > 0[\s\S]*?awareCreatures\.set\(victim/,
 		'fireWandShot marks zapped victims aware');
-	assert.match(wandAim, /subclass\(\) === 'warlock'[\s\S]*?Random\.float\(\) > soulMarkProcThreshold\(zapLevel, chargesPerCast\)/,
+	assert.match(wandAim, /subclass\(\) === 'warlock'[\s\S]*?runDrawFloat\(1\) > soulMarkProcThreshold\(zapLevel, chargesPerCast\)/,
 		'fireWandShot rolls the warlock mark per victim');
 	assert.match(wandAim, /addBuff\(targetCreature, 'soulmark', soulMarkDuration\(zapLevel\)\)/,
 		'the mark lasts 10 + wand level');
@@ -4886,7 +4886,7 @@ function talismanDrive(overrides = {}) {
 	applyMealEatenEffects(meal, 0);
 	assert.equal(meal.freeTurnNext, true, 'invigorating meal grants the free turn');
 	const deathSource = readFileSync(join(root, 'src/scenes/dungeon/deathSaveRefresh.ts'), 'utf8');
-	assert.match(deathSource, /creature\.buffs\['soulmark'\] !== undefined[\s\S]{0,180}Random\.int\(0, 10\) < this\.talentRank\('soul_eater'\)[\s\S]{0,180}applyMealEatenEffects\(this\.consumableContext\(\), 0\)/,
+	assert.match(deathSource, /creature\.buffs\['soulmark'\] !== undefined[\s\S]{0,180}runDrawInt\(0, 10\) < this\.talentRank\('soul_eater'\)[\s\S]{0,180}applyMealEatenEffects\(this\.consumableContext\(\), 0\)/,
 		'Soul Eater runs the shared zero-heal meal effects only after a marked mob passes the loot gate');
 	assert.doesNotMatch(deathSource, /soulSiphonCharge|const heal = this\.talentRank\('soul_eater'\)/,
 		'Warlock kill processing does not substitute flat healing or wand-charge refunds for the Java mechanics');

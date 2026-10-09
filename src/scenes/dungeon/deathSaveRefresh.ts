@@ -1,4 +1,6 @@
 import { branchId } from '../../branches';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../adapters/gameSimulation';
 import { idProgressFor } from './passiveId';
 import { dropMimicExtras } from './ebonyMimic';
 import { exoticConsumableChance } from '../../simulation/trinkets';
@@ -75,7 +77,7 @@ export const deathSaveRefreshMethods = {
 		for (const [dx, dy] of SKELETON_BONE_NEIGHBOURS) {
 			const target = this.creatureAt(skeleton.x + dx, skeleton.y + dy);
 			if (!target || target.hp <= 0) continue;
-			let raw = Random.normalRange(6, 12);
+			let raw = runDrawNormal(6, 12);
 			//`Skeleton.die()` explicitly doubles Earthroot's flat absorb. Java does this
 			//before drRoll(); mob direct-damage normally bypasses `defenseProc`, so handle
 			//each target's plant pool here. The hero's common boundary is told to skip its
@@ -102,14 +104,14 @@ export const deathSaveRefreshMethods = {
 			if (!target.magicImmune && target.isHero && target.buffs['shieldOfLight'] !== undefined
 				&& target.shieldOfLightTarget === skeleton.id) {
 				const [min, max] = shieldOfLightRange(this.talentRank('shield_of_light'));
-				raw = skeletonBoneShieldOfLightDamage(raw, Random.normalRange(min, max), Random.normalRange(min, max));
+				raw = skeletonBoneShieldOfLightDamage(raw, runDrawNormal(min, max), runDrawNormal(min, max));
 			}
 			if (!target.magicImmune && target.buffs['holyWard'] !== undefined) {
 				raw -= this.subclass() === 'paladin' ? 6 : 2;
 			}
 			const damage = skeletonBoneExplosionDamage(raw,
-				Random.normalRange(target.armor[0], target.armor[1]),
-				Random.normalRange(target.armor[0], target.armor[1]));
+				runDrawNormal(target.armor[0], target.armor[1]),
+				runDrawNormal(target.armor[0], target.armor[1]));
 			if (target.isHero) {
 				//`Skeleton.die()` -> `Char.damage()`: the shared dispatch hero branch with the Earthroot/HolyWard
 				//folding already done above (`heroAbsorb`); `deferKill` keeps the `heroKilled` tail below.
@@ -415,7 +417,7 @@ export const deathSaveRefreshMethods = {
 			//the established wand-of-corruption stand-in applies (`isAlly` + controlled-ally scheduling, buffs
 			//cleared); the roll is drawn at every rank like Java's `&&` chain after the mark test.
 			if (creature.buffs['soulmark'] !== undefined && creature.kind !== 'wraith' && creature.kind !== 'dustWraith'
-				&& Random.float() < 0.4 * this.talentRank('necromancers_minions') / 3) {
+				&& runDrawFloat(1) < 0.4 * this.talentRank('necromancers_minions') / 3) {
 				const wraith = this.spawnWraithAt('wraith', creature.x, creature.y);
 				if (wraith) {
 					wraith.isAlly = true;
@@ -488,7 +490,7 @@ export const deathSaveRefreshMethods = {
 		}
 
 		//Imp quest: Monks and Golems drop DwarfTokens half the time on City depths
-		if ((creature.kind === 'monk' || creature.kind === 'golem') && this.depth >= 16 && this.depth <= 19 && Random.chance(0.5)) {
+		if ((creature.kind === 'monk' || creature.kind === 'golem') && this.depth >= 16 && this.depth <= 19 && runDrawChance(0.5)) {
 			this.spawnGroundItem('dwarfToken', creature.x, creature.y);
 			this.say(t('port.log.dropstoken', { who: capitalize(creature.name) }));
 		}
@@ -653,12 +655,12 @@ export const deathSaveRefreshMethods = {
 			//the item identity and 60/30/10 distribution remain exact.
 			if (creature.kind === 'goo' || creature.kind === 'dm300') {
 				const materialId = creature.kind === 'goo' ? 'gooBlob' : 'metalShard';
-				const countRoll = Random.int(0, 9);
+				const countRoll = runDrawInt(0, 9);
 				const count = countRoll < 6 ? 2 : countRoll < 9 ? 3 : 4;
 				for (let i = 0; i < count; i++) {
 					const candidates = Roguelike.neighbourOffsets(8)
 						.map(([dx, dy]) => ({ x: creature.x + dx, y: creature.y + dy }));
-					const sampled = Random.element(candidates);
+					const sampled = runPickElement(candidates, simulationRandom);
 					const at = sampled && this.level.inside(sampled.x, sampled.y)
 						&& this.level.passable(sampled.x, sampled.y) && !this.groundItemAt(sampled.x, sampled.y)
 						? sampled
@@ -745,11 +747,11 @@ export const deathSaveRefreshMethods = {
 			if (!overleveled && creature.kind === 'elemental') {
 				const elementalType = creature.elementalType ?? 'fire';
 				const elementalLoot = elementalType === 'fire'
-					? Random.chance(1 / 8) ? { kind: 'potion' as const, item: { id: 'potionFlame', quantity: 1, identified: false, sourceClass: 'PotionOfLiquidFlame' } } : null
+					? runDrawChance(1 / 8) ? { kind: 'potion' as const, item: { id: 'potionFlame', quantity: 1, identified: false, sourceClass: 'PotionOfLiquidFlame' } } : null
 					: elementalType === 'frost'
-						? Random.chance(1 / 8) ? { kind: 'potion' as const, item: { id: 'potionFrost', quantity: 1, identified: false, sourceClass: 'PotionOfFrost' } } : null
+						? runDrawChance(1 / 8) ? { kind: 'potion' as const, item: { id: 'potionFrost', quantity: 1, identified: false, sourceClass: 'PotionOfFrost' } } : null
 						: elementalType === 'shock'
-							? Random.chance(1 / 4) ? { kind: 'scroll' as const, item: { id: 'scrollRecharging', quantity: 1, identified: false, sourceClass: 'ScrollOfRecharging' } } : null
+							? runDrawChance(1 / 4) ? { kind: 'scroll' as const, item: { id: 'scrollRecharging', quantity: 1, identified: false, sourceClass: 'ScrollOfRecharging' } } : null
 							: { kind: 'scroll' as const, item: { id: 'scrollTransmutation', quantity: 1, identified: false, sourceClass: 'ScrollOfTransmutation' } };
 				if (elementalLoot) {
 					this.spawnGroundItem(elementalLoot.kind, creature.x, creature.y, elementalLoot.item);
@@ -768,12 +770,12 @@ export const deathSaveRefreshMethods = {
 			//else a uniform pick among this port's 7 already-modeled non-healing potion ids.
 			if (!overleveled && creature.kind === 'warlock' && Actors.rollLoot({ entries: [{ id: 'drop', weight: 1 }], chance: 0.5 * ringWealthMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) })) {
 				const warlockHp = this.limitedDrops.warlock ?? 0;
-				if (Random.int(3) === 0 && Random.int(8) > warlockHp) {
+				if (runDrawInt(0, 3) === 0 && runDrawInt(0, 8) > warlockHp) {
 					this.limitedDrops.warlock = warlockHp + 1;
 					this.spawnGroundItem('potion', creature.x, creature.y, { id: 'potionHealing', quantity: 1, identified: false });
 				} else {
 					const nonHealing = ['potionStrength', 'potionFlame', 'potionMindVision', 'potionInvis', 'potionPurity', 'potionExperience', 'potionLevitation'] as const;
-					this.spawnGroundItem('potion', creature.x, creature.y, { id: Random.element(nonHealing)!, quantity: 1, identified: false });
+					this.spawnGroundItem('potion', creature.x, creature.y, { id: runPickElement(nonHealing, simulationRandom)!, quantity: 1, identified: false });
 				}
 				this.say(t('port.log.drops', { who: capitalize(creature.name), item: t(GROUND_ITEM_KEYS.potion) }));
 			}
@@ -783,7 +785,7 @@ export const deathSaveRefreshMethods = {
 			//the same way: a uniform pick among this port's 6 remaining modeled potion ids.
 			if (!overleveled && creature.kind === 'scorpio' && Actors.rollLoot({ entries: [{ id: 'drop', weight: 1 }], chance: 0.5 * ringWealthMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) })) {
 				const eligible = ['potionFlame', 'potionMindVision', 'potionInvis', 'potionPurity', 'potionExperience', 'potionLevitation'] as const;
-				this.spawnGroundItem('potion', creature.x, creature.y, { id: Random.element(eligible)!, quantity: 1, identified: false });
+				this.spawnGroundItem('potion', creature.x, creature.y, { id: runPickElement(eligible, simulationRandom)!, quantity: 1, identified: false });
 				this.say(t('port.log.drops', { who: capitalize(creature.name), item: t(GROUND_ITEM_KEYS.potion) }));
 			}
 			//Succubus.createLoot(): a flat 0.33 lootChance, always a scroll class that is neither
@@ -796,7 +798,7 @@ export const deathSaveRefreshMethods = {
 			//found and fixed in the same pass - no longer makes it a crash risk to hand out).
 			if (!overleveled && creature.kind === 'succubus' && Actors.rollLoot({ entries: [{ id: 'drop', weight: 1 }], chance: 0.33 * ringWealthMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) })) {
 				const eligible = ['scrollCleanse', 'scrollMirror', 'scrollRecharging', 'scrollTeleportation', 'scrollLullaby', 'scrollMapping', 'scrollRage', 'scrollRetribution', 'scrollTerror', 'scrollTransmutation'] as const;
-				this.spawnGroundItem('scroll', creature.x, creature.y, { id: Random.element(eligible)!, quantity: 1, identified: false });
+				this.spawnGroundItem('scroll', creature.x, creature.y, { id: runPickElement(eligible, simulationRandom)!, quantity: 1, identified: false });
 				this.say(t('port.log.drops', { who: capitalize(creature.name), item: t(GROUND_ITEM_KEYS.scroll) }));
 			}
 			//ArmoredBrute.createLoot() (`actors/mobs/ArmoredBrute.java`, tag `v3.3.8`):
@@ -818,13 +820,13 @@ export const deathSaveRefreshMethods = {
 			//`Generator.randomUsingDefaults()` items, each thrown onto a random `NEIGHBOURS9` cell around
 			//the corpse that is not solid-and-impassable (its `lootChance` is 0, so this is its only loot).
 			if (!overleveled && creature.kind === 'gnollExile') {
-				const count = Random.int(2) === 0 ? 3 : 2;
+				const count = runDrawInt(0, 2) === 0 ? 3 : 2;
 				for (let i = 0; i < count; i++) {
 					const item = generatedInventoryItem(randomUsingDefaultsAnyCategory(), { newItemInstanceId: (kind) => this.newItemInstanceId(kind) });
 					const cells = [{ x: 0, y: 0 }, ...Roguelike.neighbourOffsets(8).map(([dx, dy]) => ({ x: dx, y: dy }))]
 						.map((o) => ({ x: creature.x + o.x, y: creature.y + o.y }))
 						.filter((c) => this.level.inside(c.x, c.y) && this.level.passable(c.x, c.y));
-					const at = cells.length > 0 ? cells[Random.int(0, cells.length)]! : { x: creature.x, y: creature.y };
+					const at = cells.length > 0 ? cells[runDrawInt(0, cells.length)]! : { x: creature.x, y: creature.y };
 					this.spawnGroundItem(groundKindForItem(item, 'food'), at.x, at.y, item);
 					this.say(t('port.log.drops', { who: capitalize(creature.name), item: this.itemDisplayName(item.id, item.identified ?? false, item.instanceId) }));
 				}
@@ -852,14 +854,14 @@ export const deathSaveRefreshMethods = {
 			//outcomes return a Dewdrop and also drop a second Dewdrop on a random nearby
 			//valid cell; the other outcomes return a default Seed or Runestone.
 			if (!overleveled && creature.kind === 'eye') {
-				const roll = Random.int(0, 4);
+				const roll = runDrawInt(0, 4);
 				const outcome = eyeLootOutcome(roll);
 				if (outcome === 'dewdrop') {
 					this.spawnGroundItem('dewdrop', creature.x, creature.y);
 					const neighbours = Roguelike.neighbourOffsets(8)
 						.map(([dx, dy]) => ({ x: creature.x + dx, y: creature.y + dy }))
 						.filter(({ x, y }) => this.level.inside(x, y) && (this.level.get(x, y) !== SOLID || this.level.passable(x, y)));
-					const at = Random.element(neighbours);
+					const at = runPickElement(neighbours, simulationRandom);
 					if (at) this.spawnGroundItem('dewdrop', at.x, at.y);
 				} else {
 					const generated = randomUsingDefaults(outcome === 'seed' ? Cat.SEED : Cat.STONE);
@@ -904,7 +906,7 @@ export const deathSaveRefreshMethods = {
 					//per death instead (a per-death, not per-spawn, simplification - stated in
 					//`loot-rules.mwl`'s own row comment) since it tracks no per-instance loot
 					//field. Every other MOB_LOOT `armor` entry keeps its authored kind unchanged.
-					const kind = (creature.kind === 'dm200' || creature.kind === 'golem') && entry.kind === 'armor' && Random.chance(0.5)
+					const kind = (creature.kind === 'dm200' || creature.kind === 'golem') && entry.kind === 'armor' && runDrawChance(0.5)
 						? 'weapon' : entry.kind;
 					//`Level.drop()` returns null for Java's `Challenges.isItemBlocked()` items;
 					//do not print the port's drop notice when No Herbalism suppresses a Dewdrop.
@@ -936,7 +938,7 @@ export const deathSaveRefreshMethods = {
 				this.tryWealthBonusDrop(creature, rolls);
 			}
 			//guards carry the iron key (the locked-door stand-in) one time in three
-			if (creature.kind === 'guard' && Random.chance(1 / 3)) {
+			if (creature.kind === 'guard' && runDrawChance(1 / 3)) {
 				this.spawnGroundItem('ironKey', creature.x, creature.y, { id: 'ironKey', quantity: 1, identified: true });
 				this.say(t('port.log.guardkey'));
 			}
@@ -997,7 +999,7 @@ export const deathSaveRefreshMethods = {
 			//after the loot and wealth rolls when a SoulMarked mob passes its level gate and
 			//`Random.Int(10) < SOUL_EATER rank`. Keep the draw even at rank 0, as Java does.
 			if (creature.buffs['soulmark'] !== undefined
-				&& Random.int(0, 10) < this.talentRank('soul_eater')) {
+				&& runDrawInt(0, 10) < this.talentRank('soul_eater')) {
 				applyMealEatenEffects(this.consumableContext(), 0);
 			}
 		}
@@ -1013,9 +1015,9 @@ export const deathSaveRefreshMethods = {
 			const bonus = ringWealthBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 			if (bonus <= 0) return;
 			const rng = {
-				int: (n: number) => Random.int(n),
-				float: () => Random.float(),
-				normalIntRange: (min: number, max: number) => Random.normalRange(min, max),
+				int: (n: number) => runDrawInt(0, n),
+				float: () => runDrawFloat(1),
+				normalIntRange: (min: number, max: number) => runDrawNormal(min, max),
 			};
 			//Java creates both counters lazily on the first roll of the run (`Buff.affect` + `countUp`),
 			//which is why they live as -1 sentinels here.
@@ -1073,14 +1075,14 @@ export const deathSaveRefreshMethods = {
 		//no `normalFloat`, so the same shape is written out (the seeded `SpdRandom`
 		//stream belongs to levelgen, not live combat).
 		if (type !== 'bright' && type !== 'dark') {
-			fist.fistZapCd = (fist.fistZapCd ?? 0) + 8 + ((Random.float() + Random.float()) / 2) * 4;
+			fist.fistZapCd = (fist.fistZapCd ?? 0) + 8 + ((runDrawFloat(1) + runDrawFloat(1)) / 2) * 4;
 		}
 		if (type !== 'bright' && type !== 'dark' && type !== 'soiled') {
 			//Only SoiledFist and BrightFist/DarkFist roll `hit()` on their zaps - and soiled
 			//only for the roots. Every other zap lands unconditionally (magic, never rolled).
 		} else if (!rollHit(fist, target, true)) {
 			if (type !== 'soiled') this.say(t('port.log.boltmisses', { who: capitalize(fist.name) }), 'negative');
-			else this.spreadFistGrass(target, () => Random.int(5) === 0);
+			else this.spreadFistGrass(target, () => runDrawInt(0, 5) === 0);
 			return true;
 		}
 		this.spawnProjectile(fist, target);
@@ -1106,7 +1108,7 @@ export const deathSaveRefreshMethods = {
 				//grass instead of logging. `Invisibility.dispel(this)` needs no model:
 				//this port's monsters never turn invisible.
 				addBuff(target, 'roots', 3); //YogFist.java 352: Roots 3f (the table default is Roots.DURATION = 5)
-				this.spreadFistGrass(target, () => Random.int(5) === 0);
+				this.spreadFistGrass(target, () => runDrawInt(0, 5) === 0);
 				break;
 			case 'rotting': this.toxicGas.seed(target.x, target.y, 100); break;
  			case 'rusted': addBuff(target, 'cripple', 4); break;
@@ -1121,7 +1123,7 @@ export const deathSaveRefreshMethods = {
 				//`Char.damage()` through the shared dispatch (magical hero absorb, mob Doom/curves/shields, floater);
 				//`deferKill` keeps the tail `kill` below. The log shows the HP actually lost.
 				const hpBefore = target.hp;
-				this.applyCharacterDamage(target, Random.normalRange(10, 20), { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
+				this.applyCharacterDamage(target, runDrawNormal(10, 20), { pierceArmor: true, cause: 'foe', skipAura: true, magical: true, deferKill: true });
 				const dealt = hpBefore - target.hp;
 				if (type === 'bright') addBuff(target, 'daze');
 				this.say(t('port.log.bolthits', { who: capitalize(fist.name), damage: dealt }), 'negative');
@@ -1205,7 +1207,7 @@ export const deathSaveRefreshMethods = {
 		const gold = this.heroStats.base('gold');
 		const goldPayload = (): GroundItem['item'] => ({
 			id: 'gold',
-			quantity: gold > 100 ? Random.range(50, Math.max(50, Math.floor(gold / 2))) : 50,
+			quantity: gold > 100 ? runDrawRange(50, Math.max(50, Math.floor(gold / 2))) : 50,
 			identified: true,
 		});
 		let item: NonNullable<GroundItem['item']> = goldPayload()!;
@@ -1233,18 +1235,18 @@ export const deathSaveRefreshMethods = {
 			};
 			let picked: NonNullable<GroundItem['item']> | null = null;
 			while (!picked) {
-				if (Random.int(3) !== 0) {
-					picked = equipmentCandidate(Random.int(7));
+				if (runDrawInt(0, 3) !== 0) {
+					picked = equipmentCandidate(runDrawInt(0, 7));
 				} else {
 					// Java's `if (Random.Int(3) < items.size())` falls through to Gold
 					// immediately when the backpack has no eligible entries.
-					if (Random.int(3) < backpack.length) picked = Random.element(backpack)!;
+					if (runDrawInt(0, 3) < backpack.length) picked = runPickElement(backpack, simulationRandom)!;
 					else break;
 				}
 			}
 			if (picked) {
 				item = { ...picked, quantity: picked.quantity > 1
-					? Random.range(1, Math.max(1, Math.floor((picked.quantity + 1) / 2)))
+					? runDrawRange(1, Math.max(1, Math.floor((picked.quantity + 1) / 2)))
 					: 1 };
 			}
 		}

@@ -136,7 +136,7 @@ export function verifySubclassPassives(require, check) {
 		//and on success raises a Wraith with `Corruption` plus the FOV-gated
 		//`ShadowParticle.CURSE` burst and the CURSED cue.
 		const deaths = readFileSync(new URL('../src/scenes/dungeon/deathSaveRefresh.ts', import.meta.url), 'utf8');
-		assert.match(deaths, /creature\.buffs\['soulmark'\] !== undefined && creature\.kind !== 'wraith' && creature\.kind !== 'dustWraith'[\s\S]*?Random\.float\(\) < 0\.4 \* this\.talentRank\('necromancers_minions'\) \/ 3/,
+		assert.match(deaths, /creature\.buffs\['soulmark'\] !== undefined && creature\.kind !== 'wraith' && creature\.kind !== 'dustWraith'[\s\S]*?runDrawFloat\(1\) < 0\.4 \* this\.talentRank\('necromancers_minions'\) \/ 3/,
 			'the marked-death gate excludes Wraiths and rolls 0.4*NECROMANCERS_MINIONS/3');
 		assert.match(deaths, /const wraith = this\.spawnWraithAt\('wraith', creature\.x, creature\.y\)/,
 			'the ally rises on the victim cell');

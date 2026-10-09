@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../dungeonScene';
+import { simulationRandom } from '../../adapters/mwgRandom';
 import { Char } from '../../simulation/charState';
 import { examineCell } from '../../ui/cellObjects';
 import {   Random, Roguelike, TintedSprite, } from 'mwg';
@@ -8,7 +9,7 @@ import { ALL_BAGS_BADGE, BAG_BADGE, BAG_IDS, HOLSTER_RECHARGE_BASE, NORMAL_RECHA
 import { MOVES } from '../../simulation/heroActions';
 import { bowAugmentDelayFactor } from '../../simulation/sniperMark';
 import { dustSpawnerCap, dustSpawnerStep } from '../../simulation/wraith';
-import { runHeroTurn } from '../../adapters/gameSimulation';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runHeroTurn, runPickElement } from '../../adapters/gameSimulation';
 import { usePreparationBlink, type PreparationBlinkContext } from '../../simulation/preparation';
 import { confirmDisintegrationWand, useDisintegrationWand, wandChargesPerCast, wandDamageRange, wandTargetRange, type DisintegrationWandScene, type WandType } from '../../items/wands';
 import { ringElementsMultiplier, ringEnergyMultiplier, ringSharpshootingBonus } from '../../items/ringModifiers';
@@ -215,18 +216,18 @@ export const turnLoopAimingMethods = {
 			const raw = wandType === 'corrosion' || wandType === 'corruption'
 				? 0
 				: wandType === 'blastWave'
-					? Random.normalRange(...wandDamageRange('blastWave', zapLevel))
+					? runDrawNormal(...wandDamageRange('blastWave', zapLevel))
 				: wandType === 'livingEarth'
-					? Random.normalRange(...wandDamageRange('livingEarth', zapLevel))
+					? runDrawNormal(...wandDamageRange('livingEarth', zapLevel))
 				: wandType === 'lightning'
-					? Random.normalRange(...wandDamageRange('lightning', zapLevel))
+					? runDrawNormal(...wandDamageRange('lightning', zapLevel))
 						: wandType === 'prismaticLight'
-							? Random.normalRange(...wandDamageRange('prismaticLight', zapLevel))
+							? runDrawNormal(...wandDamageRange('prismaticLight', zapLevel))
 							: wandType === 'disintegration'
-								? Random.normalRange(...wandDamageRange('disintegration', zapLevel))
+								? runDrawNormal(...wandDamageRange('disintegration', zapLevel))
 					: wandType === 'frost'
-						? Random.normalRange(...wandDamageRange('frost', zapLevel))
-						: Random.normalRange(...wandDamageRange('magicMissile', zapLevel));
+						? runDrawNormal(...wandDamageRange('frost', zapLevel))
+						: runDrawNormal(...wandDamageRange('magicMissile', zapLevel));
 			const frostBlocked = wandType === 'frost' && victim.buffs['frost'] !== undefined;
 			let damage = Math.round(raw * lightningMultiplier);
 			//`WandOfCorruption.onZap()`/`WandOfCorrosion.onZap()` (tag `v3.3.8`) are `void`:
@@ -352,7 +353,7 @@ export const turnLoopAimingMethods = {
 				if (victim.hp > 0) {
 					if (zapPlan.applyIlluminated) addBuff(victim, 'illuminated');
 					if (zapPlan.armSearingLightCooldown) addBuff(this.hero, 'searingLightCooldown', BUFF_DURATION.searingLightCooldown);
-					if (zapPlan.sunrayChance > 0 && Random.int(20) < zapPlan.sunrayChance) {
+					if (zapPlan.sunrayChance > 0 && runDrawInt(0, 20) < zapPlan.sunrayChance) {
 						addBuff(victim, 'blindness', zapPlan.sunrayBlindTurns);
 					}
 				}
@@ -442,7 +443,7 @@ export const turnLoopAimingMethods = {
 					immune: (id) => buffBlocked(victim, id),
 					//MWG 0.27 `FloatSource`: the zap draws floats only, and the narrowed type now
 					//says so - the dead `int` half the wide `RandomSource` shape forced is gone.
-					rolls: { float: () => Random.float() },
+					rolls: { float: () => runDrawFloat(1) },
 				});
 				if (outcome.kind === 'refuse') {
 					this.say(t('items.wands.wandofcorruption.already_corrupted'), 'warning');
@@ -481,7 +482,7 @@ export const turnLoopAimingMethods = {
 			//these FX ran, so they need a living victim (a destroyed one has no sprite
 			//mapping). Observable result unchanged: `kill()` zeroes colorAdd on the corpse
 			//and a daze died with its victim. The `say` lines stay ungated: Java logs hits.
-			if (wandType === 'prismaticLight' && victim.hp > 0 && Random.int(0, 5 + zapLevel) >= 3) addBuff(victim, 'daze');
+			if (wandType === 'prismaticLight' && victim.hp > 0 && runDrawInt(0, 5 + zapLevel) >= 3) addBuff(victim, 'daze');
 			if (victim.hp > 0) this.sprite(victim).setColorAdd(0.6, 0.7, 1);
 			if (wandType === 'corrosion') this.say(t('port.log.wandcorrosion', { target: victim.name }), 'positive');
 			else if (wandType !== 'corruption') this.say(t('port.log.wandhits', { target: victim.name, damage }), 'positive');
@@ -494,7 +495,7 @@ export const turnLoopAimingMethods = {
 		//which Wand subclass handled the shot. The former generic victim-loop placement
 		//missed Fireblast, Regrowth and Transfusion's own dispatch paths.
 		if (targetCreature && targetCreature.hp > 0 && !Char.isHero(targetCreature) && this.subclass() === 'warlock'
-			&& Random.float() > soulMarkProcThreshold(zapLevel, chargesPerCast)) {
+			&& runDrawFloat(1) > soulMarkProcThreshold(zapLevel, chargesPerCast)) {
 			addBuff(targetCreature, 'soulmark', soulMarkDuration(zapLevel));
 			warlockBonusTarget = targetCreature;
 		}
@@ -522,7 +523,7 @@ export const turnLoopAimingMethods = {
 				arcaneVisionDuration(this.talentRank('arcane_vision'))));
 		}
 		if (victim !== this.hero && this.subclass() === 'warlock'
-			&& Random.float() > soulMarkProcThreshold(wandLevel, chargesUsed)) {
+			&& runDrawFloat(1) > soulMarkProcThreshold(wandLevel, chargesUsed)) {
 			addBuff(victim, 'soulmark', soulMarkDuration(wandLevel));
 		}
 		const zapPlan = talismanArtifactProcPlan({
@@ -545,7 +546,7 @@ export const turnLoopAimingMethods = {
 		if (victim.hp > 0) {
 			if (zapPlan.applyIlluminated) addBuff(victim, 'illuminated');
 			if (zapPlan.armSearingLightCooldown) addBuff(this.hero, 'searingLightCooldown', BUFF_DURATION.searingLightCooldown);
-			if (zapPlan.sunrayChance > 0 && Random.int(20) < zapPlan.sunrayChance) {
+			if (zapPlan.sunrayChance > 0 && runDrawInt(0, 20) < zapPlan.sunrayChance) {
 				addBuff(victim, 'blindness', zapPlan.sunrayBlindTurns);
 			}
 		}
@@ -847,7 +848,7 @@ export const turnLoopAimingMethods = {
 			//talent keeps its +3 bonus, with that higher bonus winning if both are ranked.
 			if (this.scrollEmpowerCharges > 0) this.scrollEmpowerCharges--;
 			const preservation = preservationChance(this.talentRank('wand_preservation'));
-			if (preservation > 0 && Random.chance(preservation)) this.wandCharges.refund(1);
+			if (preservation > 0 && runDrawChance(preservation)) this.wandCharges.refund(1);
 			if (lastCharge && this.talentRank('backup_barrier') > 0) this.grantHeroShield(this.talentRank('backup_barrier') === 1 ? 3 : 5, this.hero.maxHp);
 			//`Wand.wandUsed()` (tag `v3.3.8`): every spent-charge zap counts toward the wielded wand's identification, parried or not - Java runs
 			//it after `onZap` in the same `fx` callback, so a crab-parried bolt still counts. Cursed-wand and WildMagic conjured shots bypass
@@ -1461,7 +1462,7 @@ export const turnLoopAimingMethods = {
 		for (const c of [...this.creatures]) {
 			if (Char.isNPC(c) || c.hp <= 0) continue;
 			if (!this.level.passable(c.x, c.y) || Roguelike.chebyshevDistance(at, c) > 1) continue;
-			this.applyBlastDamage(c, Math.max(0, Random.normalRange(4 + this.depth, 12 + 3 * this.depth)), false);
+			this.applyBlastDamage(c, Math.max(0, runDrawNormal(4 + this.depth, 12 + 3 * this.depth)), false);
 		}
 	},
 
@@ -1803,7 +1804,7 @@ export const turnLoopAimingMethods = {
 						const next = chainsPassiveRecharge(chains.level ?? 0, { charge: chains.charge ?? 0, partialCharge: chains.partialCharge ?? 0 }, { ...gates, cursed: chains.cursed === true });
 						chains.charge = next.charge; chains.partialCharge = next.partialCharge;
 						//The cursed branch: `Random.Int(100) == 0` prolongs a 10-turn Cripple.
-						if (chains.cursed && Random.int(0, 100) === 0) addBuff(this.hero, 'cripple', mwlItemEffectValue('chains', 'cursedCrippleDuration'));
+						if (chains.cursed && runDrawInt(0, 100) === 0) addBuff(this.hero, 'cripple', mwlItemEffectValue('chains', 'cursedCrippleDuration'));
 					}
 					const beacon = this.beaconArtifactItem();
 					if (beacon) {
@@ -1900,7 +1901,7 @@ export const turnLoopAimingMethods = {
 							candidates.push({ x: cx, y: cy });
 						}
 					}
-					const at = Random.element(candidates);
+					const at = runPickElement(candidates, simulationRandom);
 					if (at) this.spawnWraithAt('dustWraith', at.x, at.y);
 					else this.dustSpawnPower = dustSpawnerCap(this.dustSpawnPower + step.cost, dustWraiths);
 				}
@@ -1988,7 +1989,7 @@ export const turnLoopAimingMethods = {
 							&& this.hero.hp < this.hero.maxHp;
 						const aqua = tickAquaHealing(
 							{ left: this.aquaHealingLeft, maxHp: this.hero.maxHp, missingHp: this.hero.maxHp - this.hero.hp, swims },
-							() => Random.float());
+							() => runDrawFloat(1));
 						this.aquaHealingLeft = aqua.left;
 						if (aqua.healed > 0) {
 							const before = this.hero.hp;
@@ -2083,7 +2084,7 @@ export const turnLoopAimingMethods = {
 					//`Random.Int(3)` draw over {0,1,2}). This site used to draw mwg's exclusive
 					//`int(0, 2)` ({0,1}), firing on a half instead of a third at increment 4
 					//and always at increment 5 - fixed with the extraction.
-					const cook = burnCookGate(this.burningIncrement, () => Random.int(0, 3));
+					const cook = burnCookGate(this.burningIncrement, () => runDrawInt(0, 3));
 					this.burningIncrement = cook.next;
 					if (cook.cook) this.burnHeroInventoryItem();
 				} else if (!burning) this.burningIncrement = 0;
@@ -2113,7 +2114,7 @@ export const turnLoopAimingMethods = {
 				if (this.hero.buffs['ooze'] !== undefined) {
 					//`Ooze.act()` sets its acted bit before rolling damage (`Ooze.java`, tag `v3.3.8`).
 					this.hero.buffs['oozeActed'] = 1;
-					const rawOoze = oozeTickDamage(this.depth, () => Random.int(2) === 0);
+					const rawOoze = oozeTickDamage(this.depth, () => runDrawInt(0, 2) === 0);
 					const oozeDot = Math.floor(rawOoze * ringElementsMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()));
 					if (oozeDot > 0) {
 						const died = this.applyCharacterDamage(this.hero, oozeDot, { pierceArmor: true, cause: 'poison', magical: false });

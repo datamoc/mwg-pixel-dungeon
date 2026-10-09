@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
 import { Char } from '../../../simulation/charState';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { AnimatedSprite } from 'mwg/two-d/render';
@@ -116,8 +117,8 @@ export const gnollMineMethods = {
 				creature.sleeping = true;
 			}
 			//Both casters roll `abilityCooldown` in their field initialiser, before anything can hit them.
-			if (spawn.kind === 'gnollSapper') creature.gnollAbilityCd = Random.normalRange(4, 6);
-			if (spawn.kind === 'gnollGeomancer') creature.gnollAbilityCd = Random.normalRange(3, 5);
+			if (spawn.kind === 'gnollSapper') creature.gnollAbilityCd = runDrawNormal(4, 6);
+			if (spawn.kind === 'gnollGeomancer') creature.gnollAbilityCd = runDrawNormal(3, 5);
 			if (spawn.kind === 'gnollSapper') {
 				const at = spawn.spawnPos ?? spawn;
 				creature.gnollSpawnCell = this.level.index(at.x, at.y);
@@ -140,14 +141,14 @@ export const gnollMineMethods = {
 	populateMiningBranch(this: DungeonScene): boolean {
 		const quest = blacksmithQuestType();
 		if (quest !== BLACKSMITH_QUEST.GNOLL && quest !== BLACKSMITH_QUEST.CRYSTAL) return false;
-		const count = 3 + (this.depth % 5) + Random.int(0, 3) - 1;
+		const count = 3 + (this.depth % 5) + runDrawInt(0, 3) - 1;
 		const open = this.level.passableCells().filter((cell) => {
 			const x = cell % this.level.width, y = Math.floor(cell / this.level.width);
 			return !this.creatureAt(x, y) && !this.portedMobCells.has(cell) && !this.trapKinds.has(cell)
 				&& Roguelike.chebyshevDistance({ x, y }, this.hero) >= 8;
 		});
 		for (let i = 0; i < count && open.length > 0; i++) {
-			const cell = open.splice(Random.int(0, open.length), 1)[0]!;
+			const cell = open.splice(runDrawInt(0, open.length), 1)[0]!;
 			const at = { x: cell % this.level.width, y: Math.floor(cell / this.level.width) };
 			if (quest === BLACKSMITH_QUEST.CRYSTAL) this.rollCrystalTint(this.spawnMonster('crystalWisp', at));
 			else this.syncGnollMineVisual(this.spawnMonster('gnollGuard', at));
@@ -290,11 +291,11 @@ export const gnollMineMethods = {
 			partner.seesHero = true;
 			partner.lastSeen = { x: this.hero.x, y: this.hero.y };
 		}
-		sapper.gnollAbilityCd ??= Random.normalRange(4, 6);
+		sapper.gnollAbilityCd ??= runDrawNormal(4, 6);
 		const ready = sapper.gnollAbilityCd <= 0;
 		sapper.gnollAbilityCd -= 1;
 		if (ready && this.gnollUseAbility(sapper, 1, 2)) {
-			sapper.gnollAbilityCd = Random.normalRange(4, 6);
+			sapper.gnollAbilityCd = runDrawNormal(4, 6);
 			return true;
 		}
 		return distance > 1;
@@ -309,7 +310,7 @@ export const gnollMineMethods = {
 	 */
 	gnollGeomancerTurn(this: DungeonScene, geomancer: Creature, distance: number): boolean {
 		if (!geomancer.seesHero) return true;
-		geomancer.gnollAbilityCd ??= Random.normalRange(3, 5);
+		geomancer.gnollAbilityCd ??= runDrawNormal(3, 5);
 		if ((distance > 2 || this.gnollHasSapper(geomancer)) && (geomancer.rockArmor ?? 0) > 0 && this.hero.buffs['paralysis'] === undefined) {
 			geomancer.gnollAbilityCd -= 1;
 		}
@@ -323,7 +324,7 @@ export const gnollMineMethods = {
 		geomancer.gnollAbilityCd -= 1;
 		if (ready) {
 			const bracket = Math.min(2, Math.floor(geomancer.hp / Math.floor(geomancer.maxHp / 3)));
-			if (this.gnollUseAbility(geomancer, 3 - bracket, 6 - 2 * bracket)) geomancer.gnollAbilityCd = Random.normalRange(3, 5);
+			if (this.gnollUseAbility(geomancer, 3 - bracket, 6 - 2 * bracket)) geomancer.gnollAbilityCd = runDrawNormal(3, 5);
 		}
 		return true;
 	},
@@ -343,7 +344,7 @@ export const gnollMineMethods = {
 		let aim = this.gnollPrepRockThrow(source);
 		this.travelTarget = null;
 		this.pendingMonsterTurnCost = gnollAbilityDelay(1);
-		if (aim !== null && (nextToBarricade || source.gnollLastRockfall || Random.int(0, 2) === 0)) {
+		if (aim !== null && (nextToBarricade || source.gnollLastRockfall || runDrawInt(0, 2) === 0)) {
 			source.gnollLastRockfall = false;
 			source.gnollThrowFrom = [];
 			source.gnollThrowTo = heroCell;
@@ -451,7 +452,7 @@ export const gnollMineMethods = {
 	 * v3.3.8 - R055). Returns true when it killed the hero.
 	 */
 	gnollRockStrike(this: DungeonScene, target: Creature, killKey: string): boolean {
-		const dmg = Random.normalRange(6, 12);
+		const dmg = runDrawNormal(6, 12);
 		if (Char.isHero(target)) {
 			//Java writes the penalty right after its `ch.damage`, ahead of the alive check - so the
 			//killing rock pays it too; the port writes before the damage for the same observable.
@@ -538,7 +539,7 @@ export const gnollMineMethods = {
 			const cell = this.level.index(at.x, at.y);
 			const entrance = this.entranceCell;
 			const byEntrance = entrance !== null && Roguelike.chebyshevDistance(at, entrance) === 1;
-			if (this.portedPaint && this.portedPaint.map[cell] !== Terrain.EMPTY_SP && !byEntrance && Random.int(0, 3) === 0) {
+			if (this.portedPaint && this.portedPaint.map[cell] !== Terrain.EMPTY_SP && !byEntrance && runDrawInt(0, 3) === 0) {
 				this.setMineCell(cell, Terrain.MINE_BOULDER);
 				this.restitchTilesAround(at.x, at.y);
 				changed = true;
@@ -595,7 +596,7 @@ export const gnollMineMethods = {
 
 	/** `abilityCooldown -= dmg/10f` on a Java `int` (so `(int)` truncation), from its constructed roll. */
 	gnollLowerCooldown(this: DungeonScene, caster: Creature, dmg: number): void {
-		const cd = caster.gnollAbilityCd ?? (caster.kind === 'gnollSapper' ? Random.normalRange(4, 6) : Random.normalRange(3, 5));
+		const cd = caster.gnollAbilityCd ?? (caster.kind === 'gnollSapper' ? runDrawNormal(4, 6) : runDrawNormal(3, 5));
 		caster.gnollAbilityCd = Math.trunc(cd - dmg / 10);
 	},
 
@@ -615,7 +616,7 @@ export const gnollMineMethods = {
 		if (!pickaxe) { this.actionSpentTurn = true; return true; }
 		const level = (pickaxe as { level?: number }).level ?? 0;
 		const wasSleeping = geomancer.sleeping === true;
-		let dmg = Random.normalRange(2 + level, 15 + 3 * level);
+		let dmg = runDrawNormal(2 + level, 15 + 3 * level);
 		if (wasSleeping) dmg = Math.min(dmg, 15);
 		dmg = Math.min(dmg, geomancer.rockArmor ?? 0);
 		geomancer.rockArmor = (geomancer.rockArmor ?? 0) - dmg;
@@ -674,7 +675,7 @@ export const gnollMineMethods = {
 		const blocked = (cell: number): boolean => this.creatureAt(cell % w, Math.floor(cell / w)) !== null || this.trapKinds.has(cell);
 		if (blocked(dashPos)) {
 			const free = neighbours8(w).map((i) => dashPos + i).filter((cell) => !blocked(cell));
-			if (free.length > 0) dashPos = free[Random.int(0, free.length)]!;
+			if (free.length > 0) dashPos = free[runDrawInt(0, free.length)]!;
 		}
 		for (let i = 0; i < spawns.length; i++) if (spawns[i] === choice.spawn) spawns[i] = -1;
 		const insideMap = (cell: number): boolean => cell % w > 0 && cell % w < w - 1 && cell >= w && cell < paint.map.length - w;
@@ -689,7 +690,7 @@ export const gnollMineMethods = {
 				this.setMineCell(cell, Terrain.EMPTY_DECO);
 				this.spawnGroundItem('darkGold', cell % w, Math.floor(cell / w));
 			} else if (solid(cell)) {
-				this.setMineCell(cell, Random.int(0, 3) === 0 ? Terrain.MINE_BOULDER : Terrain.EMPTY_DECO);
+				this.setMineCell(cell, runDrawInt(0, 3) === 0 ? Terrain.MINE_BOULDER : Terrain.EMPTY_DECO);
 			} else if (raw === Terrain.HIGH_GRASS || raw === Terrain.FURROWED_GRASS) {
 				this.setMineCell(cell, Terrain.GRASS);
 			}
@@ -724,10 +725,10 @@ export const gnollMineMethods = {
 			return !solid(cell) && !this.trapKinds.has(cell) && !this.portedFeatures.kindAt(cell)?.startsWith('plant:') && !this.creatureAt(at.x, at.y);
 		});
 		if (candidates.length === 0) return;
-		const sapperCell = candidates.splice(Random.int(0, candidates.length), 1)[0]!;
+		const sapperCell = candidates.splice(runDrawInt(0, candidates.length), 1)[0]!;
 		this.gnollAppear(sapper, xy(sapperCell));
 		sapper.gnollSpawnCell = sapperCell;
-		if (guard?.kind === 'gnollGuard' && candidates.length > 0) this.gnollAppear(guard, xy(candidates[Random.int(0, candidates.length)]!));
+		if (guard?.kind === 'gnollGuard' && candidates.length > 0) this.gnollAppear(guard, xy(candidates[runDrawInt(0, candidates.length)]!));
 	},
 
 	/** `ScrollOfTeleportation.appear()`: an instant relocation with its teleport presentation. */

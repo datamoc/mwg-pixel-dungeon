@@ -68,7 +68,7 @@ check('the depth scaling is floor (depth 7 still burns with burnMax 4)', burning
 		'src/scenes/dungeon/turnLoopAiming.ts',
 	];
 	const scenes = files.map((f) => readFileSync(f, 'utf8'));
-	const helperCalls = scenes.filter((s) => /oozeTickDamage\(this\.depth, \(\) => Random\.int\(2\) === 0\)/.test(s));
+	const helperCalls = scenes.filter((s) => /oozeTickDamage\(this\.depth, \(\) => (?:Random\.int\(2\)|runDrawInt\(0, 2\)) === 0\)/.test(s));
 	check('all three scene ooze sites call the shared rule with Java\'s Int(2) flip', helperCalls.length === 3);
 	check('no inline depth-tier ternary copy remains', scenes.every((s) => !s.includes('this.depth === 5 ? 1 :')));
 	check('no chance(0.5) ooze flip remains', scenes.every((s) => !/oozeTickDamage\(this\.depth, \(\) => Random\.chance\(0\.5\)\)/.test(s)));
@@ -125,8 +125,8 @@ check('burnCookCandidates: the unique scrollUpgrade never burns, meat and burnab
 	const tl = readFileSync('src/scenes/dungeon/turnLoopAiming.ts', 'utf8');
 	const occ = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8');
 	check('both cook-gate sites route through burnCookGate with Java\'s int(0, 3)', (() => {
-		return /burnCookGate\(this\.burningIncrement, \(\) => Random\.int\(0, 3\)\)/.test(tl)
-			&& /burnCookGate\(this\.burningIncrement, \(\) => Random\.int\(0, 3\)\)/.test(occ);
+		return /burnCookGate\(this\.burningIncrement, \(\) => (?:Random\.int\(0, 3\)|runDrawInt\(0, 3\))\)/.test(tl)
+			&& /burnCookGate\(this\.burningIncrement, \(\) => (?:Random\.int\(0, 3\)|runDrawInt\(0, 3\))\)/.test(occ);
 	})());
 	check('the old int(0, 2) gate rolls are gone', !tl.includes('Random.int(0, 2) < this.burningIncrement') && !occ.includes('Random.int(0, 2) < this.burningIncrement'));
 }

@@ -13,7 +13,7 @@ import { swarmSplitCloneHp } from '../../simulation/swarmSplit';
 import { absorbEarthrootArmor } from '../../simulation/plantPools';
 import { duelPoolLoss } from '../../simulation/duelLedger';
 import { shieldCascade } from '../../simulation/shieldCascade';
-import { runAttackFlags, runAttackGate, runHeroMitigation, runProcRoll } from '../../adapters/gameSimulation';
+import { runAttackFlags, runAttackGate, runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runHeroMitigation, runPickElement, runProcRoll } from '../../adapters/gameSimulation';
 import { daggerSurpriseFraction, daggerSurpriseRange, powerAllyAttackFactor } from '../../simulation/attackGates';
 import { releaseBeeFromPot } from '../../items/honeypot';
 import { potPickedUp } from './shatteredPot';
@@ -81,7 +81,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			if (this.level.get(x, y) === WATER && this.level.passable(x, y) && !this.creatureAt(x, y)) allWater.push({ x, y });
 		}
 		const unseen = allWater.filter((cell) => !this.fov.isVisible(cell.x, cell.y));
-		const destination = Random.element(near.length > 0 ? near : (unseen.length > 0 ? unseen : allWater));
+		const destination = runPickElement(near.length > 0 ? near : (unseen.length > 0 ? unseen : allWater), simulationRandom);
 		if (!destination) return;
 		this.moveTo(fish, destination);
 		this.playTeleportAppear(from, destination, fish);
@@ -458,7 +458,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//read-back and kill-store stay hero-only: Java's tracker lives on the attacker while this
 		//port keeps one hero-scoped `kineticStored`.
 		const cloneGearSwing = attacker !== this.hero && attacker.allyKind === 'shadowClone'
-			&& shadowCloneBladeProc(Random.int(4), this.talentRank('shadow_blade'), this.weaponId != null);
+			&& shadowCloneBladeProc(runDrawInt(0, 4), this.talentRank('shadow_blade'), this.weaponId != null);
 		const roseWeaponSwing = attacker !== this.hero && attacker.allyKind === 'ghost' && attacker.roseWeapon !== undefined;
 		delegatedGearSwing = cloneGearSwing || roseWeaponSwing;
 		const gearAttacker = attacker === this.hero || cloneGearSwing || roseWeaponSwing;
@@ -491,7 +491,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//and the result is handed to `mobOnHit` instead of being re-rolled per glyph site.
 		const roseArmorGate = defender.allyKind === 'ghost' && defender.roseArmor !== undefined;
 		const cloneDefenderGate = roseArmorGate || (defender.allyKind === 'shadowClone'
-			&& shadowCloneArmorProc(Random.int(4), this.talentRank('cloned_armor'), this.armorId != null));
+			&& shadowCloneArmorProc(runDrawInt(0, 4), this.talentRank('cloned_armor'), this.armorId != null));
 		//Stone's damage cut, the Displacement armor curse, Friendly's charm exchange and `Charm.ignoreNextHit` resolve in `applyDefenderGlyphProcs`; a Displacement
 		//teleport replaces the whole attack (`consumed`), otherwise the possibly-reduced damage continues.
 		const glyphOutcome = this.applyDefenderGlyphProcs(attacker, defender, gearAttacker, cloneDefenderGate, damage);
@@ -768,7 +768,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			&& this.talentRank('shared_enchantment') > 0
 			&& this.weaponAffix !== null
 			&& !getCurse(this.weaponAffix ?? '')
-			&& Random.int(0, 2) < this.talentRank('shared_enchantment')
+			&& runDrawInt(0, 2) < this.talentRank('shared_enchantment')
 			? this.weaponAffix
 			: null;
 		//`Talent.onAttackProc`'s SpiritBladesTracker consume (`Talent.java` 896-901): while the
@@ -777,7 +777,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//runs here for real - and detaches the tracker on a success only. A failed roll leaves
 		//it armed for the remaining blades, matching Java (whose detach sits inside the roll's
 		//branch, not after it). The melee affix below is the same attack's separate `wep.proc`.
-		const bladeRoll = Random.int(0, 10);
+		const bladeRoll = runDrawInt(0, 10);
 		const spiritBladesProc = spiritBladesFires(this.spiritBladesArmed, attacker === this.hero, bladeRoll, this.talentRank('spirit_blades'));
 		if (spiritBladesProc) {
 			this.spiritBladesArmed = false;
@@ -847,14 +847,14 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (affix === 'blazing' && !defender.magicImmune) {
 			const level = Math.max(0, this.degradedLevel(this.weaponLevel));
 			const procChance = blazingProcChance(level, this.enchantProcMultiplier());
-			if (Random.chance(procChance)) {
+			if (runDrawChance(procChance)) {
 				let powerMulti = Math.max(1, procChance);
 				if (defender.buffs['burning'] === undefined) {
 					addBuff(defender, 'burning');
 					powerMulti -= 1;
 				}
 				if (powerMulti > 0 && defender.hp > 0) {
-					const burnDamage = Math.round(Random.normalRange(1, 3 + Math.floor(this.depth / 4)) * 0.67 * powerMulti);
+					const burnDamage = Math.round(runDrawNormal(1, 3 + Math.floor(this.depth / 4)) * 0.67 * powerMulti);
 					//`Blazing.proc()` passes itself as the damage source; Java's `Char.Property.FIERY`
 					//includes `Blazing.class` in its immunities (`Char.java`, tag `v3.3.8`), so this
 					//direct proc damage is rejected for FireElementals, Newborns and BurningFist.
@@ -873,7 +873,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (affix === 'chilling') {
 			const level = Math.max(0, this.degradedLevel(this.weaponLevel));
 			const procChance = chillingProcChance(level, this.enchantProcMultiplier());
-			if (Random.chance(procChance)) {
+			if (runDrawChance(procChance)) {
 				const powerMulti = Math.max(1, procChance);
 				const existing = defender.buffs['chill'] ?? 0;
 				const added = Math.min(Math.round(3 * powerMulti), Math.round(6 * powerMulti) - existing);
@@ -890,7 +890,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//one character Java's arc never touches, and hit nobody else.
 		if (affix === 'shocking') {
 			const procChance = shockingProcChance(this.enchantProcMultiplier());
-			if (Random.chance(procChance)) {
+			if (runDrawChance(procChance)) {
 				this.shockingArc(attacker, defender, damage, Math.max(1, procChance));
 			}
 		}
@@ -902,7 +902,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (affix === 'vampiric') {
 			const healChance = vampiricHealChance(attacker.hp, attacker.maxHp, this.enchantProcMultiplier());
 			const neutralTarget = defender.isNPC || defender.isAlly;
-			if (Random.chance(healChance) && !neutralTarget && attacker.hp < attacker.maxHp) {
+			if (runDrawChance(healChance) && !neutralTarget && attacker.hp < attacker.maxHp) {
 				const healAmount = Math.min(
 					Math.round(damage * 0.5 * Math.max(1, healChance)),
 					attacker.maxHp - attacker.hp);
@@ -922,7 +922,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//.proc(weapon, attacker, defender, damage)` does - it runs on the wielder's attack.
 		if (affix === 'explosive') {
 			const fuseBefore = this.weaponCurseDurability;
-			this.weaponCurseDurability -= explosiveFuseWear(Random.range(0, 10), this.enchantProcMultiplier());
+			this.weaponCurseDurability -= explosiveFuseWear(runDrawRange(0, 10), this.enchantProcMultiplier());
 			//`Explosive.proc()` warns across the 50 and 10 thresholds (`desc_warm` /
 			//`desc_hot`, SPD's own catalogue strings) before the fuse blows. The
 			//status icons and burst particles have no seam here; the log line
@@ -943,7 +943,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//Two things the old branch got wrong: it dazed the hero unconditionally (the hero always sees
 		//*itself*, so its visibility test was vacuously true), and it dispelled the hero's
 		//invisibility - `Invisibility.dispel()` is `Annoying`'s line, not this one's.
-		if (affix === 'dazzling' && Random.chance(dazzlingProcChance(this.enchantProcMultiplier()))) {
+		if (affix === 'dazzling' && runDrawChance(dazzlingProcChance(this.enchantProcMultiplier()))) {
 			if (this.fov.isVisible(defender.x, defender.y) && !buffBlocked(this.hero, 'daze')) this.hero.buffs['daze'] = Math.max(this.hero.buffs['daze'] ?? 0, 10);
 			for (const creature of this.creatures) {
 				if (creature.isHero || creature.hp <= 0 || !this.fov.isVisible(creature.x, creature.y)) continue;
@@ -954,7 +954,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//toward the attacker and then dispelling invisibility. `seesHero` is this port's
 		//target-acquisition state, the standing stand-in for `beckon`; the crate/scream/sound
 		//presentation and the 13 flavour lines remain UI gaps.
-		if (affix === 'annoying' && Random.chance(annoyingProcChance(this.enchantProcMultiplier()))) {
+		if (affix === 'annoying' && runDrawChance(annoyingProcChance(this.enchantProcMultiplier()))) {
 			for (const creature of this.creatures) {
 				if (!creature.isHero && !creature.isNPC && creature.hp > 0) {
 					creature.seesHero = true;
@@ -969,7 +969,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		//`syncHeroFromStats`), not the affix on its own.
 		if (affix === 'wayward') {
 			if (attacker.buffs['wayward'] !== undefined) delete attacker.buffs['wayward'];
-			else if (Random.chance(waywardProcChance(this.enchantProcMultiplier()))) addBuff(attacker, 'wayward');
+			else if (runDrawChance(waywardProcChance(this.enchantProcMultiplier()))) addBuff(attacker, 'wayward');
 		}
 		//Elastic.proc(): on a successful proc, knock the defender along the part of
 		//the attack trajectory beyond its cell by `round(2 * max(1, chance))` cells.
@@ -978,7 +978,7 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (affix === 'elastic' && defender.hp > 0 && (attacker === this.hero || gearDelegated)) {
 			const level = Math.max(0, this.degradedLevel(this.weaponLevel));
 			const procChance = elasticProcChance(level, this.enchantProcMultiplier());
-			if (Random.chance(procChance)) {
+			if (runDrawChance(procChance)) {
 				const dx = Math.sign(defender.x - attacker.x);
 				const dy = Math.sign(defender.y - attacker.y);
 				const distance = Math.round(2 * Math.max(1, procChance));
@@ -1007,12 +1007,12 @@ export const combatResolutionMethods: Record<string, any> = {
 		if (affix === 'lucky' && defender.hp <= 0) {
 			const level = Math.max(0, this.degradedLevel(this.weaponLevel));
 			const chance = luckyProcChance(level, this.enchantProcMultiplier());
-			if (Random.chance(chance)) {
+			if (runDrawChance(chance)) {
 				//`Gold.random()` (`Gold.java`, tag `v3.3.8`): `IntRange(30 + depth*10,
 				//60 + depth*20)`; the low tier halves it (`i.quantity(i.quantity()/2)`),
 				//the mid tier's doubling re-applies it.
 				const luckyGold = (doubled: boolean): void => {
-					const full = Random.range(30 + this.depth * 10, 60 + this.depth * 20);
+					const full = runDrawRange(30 + this.depth * 10, 60 + this.depth * 20);
 					const at = this.freeLuckyCell(defender);
 					if (at) this.spawnGroundItem('gold', at.x, at.y, { id: 'gold', quantity: Math.max(1, doubled ? full : Math.floor(full / 2)), identified: true });
 				};
@@ -1021,23 +1021,23 @@ export const combatResolutionMethods: Record<string, any> = {
 					if (at) this.spawnGroundItem(kind, at.x, at.y);
 				};
 				const luckyLow = (doubled: boolean): void => {
-					const low = Random.element(['gold', 'stone', 'potion', 'scroll'] as const)!;
+					const low = runPickElement(['gold', 'stone', 'potion', 'scroll'] as const, simulationRandom)!;
 					if (low === 'gold') luckyGold(doubled);
 					else if (doubled) {
 						luckyKind(low);
 						luckyKind(low);
 					} else luckyKind(low);
 				};
-				if (Random.float() < 0.8) luckyLow(false);
+				if (runDrawFloat(1) < 0.8) luckyLow(false);
 				else {
-					switch (Random.int(6)) {
+					switch (runDrawInt(0, 6)) {
 						case 0: luckyLow(true); break;
 						case 1: luckyKind('potion'); break;
 						case 2: luckyKind('scroll'); break;
 						case 3: {
 							//`Random.Int(2) == 0 ? new UnstableBrew() : new UnstableSpell()` - both are real
 							//usable items here, so the brew drops as potion-kind and the spell as scroll-kind.
-							const brew = Random.int(2) === 0;
+							const brew = runDrawInt(0, 2) === 0;
 							const at = this.freeLuckyCell(defender);
 							if (at) this.spawnGroundItem(brew ? 'potion' : 'scroll', at.x, at.y, { id: brew ? 'unstableBrew' : 'unstableSpell', quantity: 1, identified: true, instanceId: this.newItemInstanceId(brew ? 'unstableBrew' : 'unstableSpell') });
 							break;
@@ -1068,7 +1068,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			//(so a Degrade-hit weapon procced/shielded as if undegraded).
 			const level = this.degradedLevel(this.weaponLevel);
 			const procChance = blockingProcChance(level, this.enchantProcMultiplier());
-			if (Random.chance(procChance)) {
+			if (runDrawChance(procChance)) {
 				const powerMulti = Math.max(1, procChance);
 				this.grantBlockingShield(Math.round(powerMulti * (2 + level)));
 			}
@@ -1085,7 +1085,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			//Blooming.proc() also reads `weapon.buffedLvl()`, same Degrade fix as Blocking above.
 			const level = Math.max(0, this.degradedLevel(this.weaponLevel));
 			const procChance = bloomingProcChance(level, this.enchantProcMultiplier());
-			if (Random.chance(procChance)) this.applyBloomingGrass(attacker, defender, level, procChance);
+			if (runDrawChance(procChance)) this.applyBloomingGrass(attacker, defender, level, procChance);
 		}
 	},
 
@@ -1093,13 +1093,13 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * the defender's own first, then its shuffled neighbours, the attacker's cell last. Shared by the hero's weapon and a statue's. */
 	applyBloomingGrass(this: DungeonScene, attacker: Creature, defender: Creature, level: number, procChance: number): void {
 		let plants = (1 + 0.1 * level) * Math.max(1, procChance);
-		plants = Random.float() < (plants % 1) ? Math.ceil(plants) : Math.floor(plants);
+		plants = runDrawFloat(1) < (plants % 1) ? Math.ceil(plants) : Math.floor(plants);
 		const cells = [{ x: defender.x, y: defender.y }];
 		const around = Roguelike.neighbourOffsets(8)
 			.map(([dx, dy]) => ({ x: defender.x + dx, y: defender.y + dy }))
 			.filter((at) => !(at.x === attacker.x && at.y === attacker.y));
 		for (let i = around.length - 1; i > 0; i--) {
-			const j = Random.int(0, i + 1);
+			const j = runDrawInt(0, i + 1);
 			[around[i], around[j]] = [around[j]!, around[i]!];
 		}
 		cells.push(...around);
@@ -1180,7 +1180,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			const closest = inactive.reduce((best, pylon) =>
 				Roguelike.chebyshevDistance(this.hero, pylon) < Roguelike.chebyshevDistance(this.hero, best) ? pylon : best);
 			const candidates = inactive.filter((pylon) => pylon !== closest);
-			const pylon = Random.element(candidates.length > 0 ? candidates : inactive);
+			const pylon = runPickElement(candidates.length > 0 ? candidates : inactive, simulationRandom);
 			if (pylon) {
 				pylon.pylonActive = true;
 				const sprite = this.sprite(pylon);
@@ -1505,7 +1505,7 @@ export const combatResolutionMethods: Record<string, any> = {
 	 * was not Java's; see the Thief row in `coverage/rows-monsters-bosses-and-combat.md`.
 	 */
 	thiefSteal(this: DungeonScene, thief: Creature): void {
-		const toSteal = randomUnequipped(this.bag.items, (values) => Random.element(values) ?? undefined);
+		const toSteal = randomUnequipped(this.bag.items, (values) => runPickElement(values, simulationRandom) ?? undefined);
 		if (!toSteal || !canBeStolen(toSteal)) return;
 		this.say(t('actors.mobs.thief.stole', { '0': this.itemDisplayName(toSteal.id, toSteal.identified ?? false, toSteal.instanceId) }), 'warning');
 		this.bag.remove(toSteal.id, 1, toSteal.instanceId);

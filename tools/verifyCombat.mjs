@@ -31,7 +31,7 @@ export function verifyCombat(require, check) {
 		assert.deepEqual([1, 2, 5, 8].map(gnollTricksterMissileQuantity), [1, 1, 3, 4]);
 		assert.throws(() => eyeLootOutcome(4), RangeError);
 		assert.match(saveSource, /creature\.kind === 'gnollTrickster'[\s\S]*?randomMissile\(\)[\s\S]*?item\.level = 0[\s\S]*?gnollTricksterMissileQuantity\(item\.quantity\)/);
-		assert.match(saveSource, /creature\.kind === 'eye'[\s\S]*?Random\.int\(0, 4\)[\s\S]*?eyeLootOutcome\(roll\)[\s\S]*?randomUsingDefaults\(outcome === 'seed' \? Cat\.SEED : Cat\.STONE\)/);
+		assert.match(saveSource, /creature\.kind === 'eye'[\s\S]*?runDrawInt\(0, 4\)[\s\S]*?eyeLootOutcome\(roll\)[\s\S]*?randomUsingDefaults\(outcome === 'seed' \? Cat\.SEED : Cat\.STONE\)/);
 		assert.match(saveSource, /creature\.kind === 'gnollTrickster' \|\| creature\.kind === 'eye' \? \[\] : MOB_LOOT/);
 	});
 	check('Darkness places floor Torches and Prismatic Light grants self illumination', () => {
@@ -1141,9 +1141,9 @@ export function verifyCombat(require, check) {
 			'grim execute halves against statues (Grim resistance)');
 		assert.ok(!scene.includes("['potion', 'scroll', 'stone', 'potion', 'armor']"),
 			'lucky never drops armor (genConsumableDrop has no equipment tier at -5)');
-		assert.ok(scene.includes('Random.float() < 0.8'),
+		assert.ok(scene.includes('runDrawFloat(1) < 0.8'),
 			'lucky keeps the 80/20 low/mid tier split');
-		assert.ok(scene.includes("Random.element(['gold', 'stone', 'potion', 'scroll']"),
+		assert.ok(scene.includes("runPickElement(['gold', 'stone', 'potion', 'scroll']"),
 			'lucky low tier is half-gold/stone/potion/scroll');
 		assert.ok(scene.includes("luckyKind('bomb')") && scene.includes("luckyKind('honeypot')"),
 			'lucky mid tier reaches bomb and honeypot, never equipment');
