@@ -2655,6 +2655,16 @@ export class DungeonScene extends Scene2D {
 		//every frame. The item-use refresh is only an eager update after an action, not a frame loop.
 		syncPourAuras(this, dt);
 		this.camera.update(dt);
+		//`Camera.apply` rounds the world offset to whole CSS pixels. On a display scaled to a non-integer DPR (Windows 125%/150%)
+		//an odd CSS offset is half a device pixel, so tile edges land between pixels and the black background shows through as
+		//thin lines between tiles. Re-round to whole device pixels (a whole tile is 16 x zoom x DPR device pixels: exact at
+		//the default zoom 3 for 100/125/150/175/200% scaling). Java draws on integer device pixels, so it has no such seam.
+		{
+			const resolution = Game.current.app.renderer.resolution;
+			const world = this.camera.world;
+			world.x = Math.round(world.x * resolution) / resolution;
+			world.y = Math.round(world.y * resolution) / resolution;
+		}
 		this.map?.cull(this.camera);
 		this.wallsMap?.cull(this.camera); this.gridMap?.cull(this.camera);
 		this.featuresMap?.cull(this.camera);
