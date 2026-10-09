@@ -124,7 +124,8 @@ async function serveWithFallback(port) {
 
 /** Same `scene`/`mwg` bridge `tools/browserTest.mjs` evaluates through, run on an attached page. */
 async function attachedEval(driver, src) {
-	const bridge = async (mwg, scene, code) => {
+	const bridge = async (code) => {
+		const mwg = window.__MWG__, scene = mwg && mwg.currentScene;
 		const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 		let fn;
 		try { fn = new AsyncFunction('mwg', 'scene', 'return (' + code + '\n);'); }
