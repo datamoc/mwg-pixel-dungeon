@@ -58,17 +58,11 @@ export const missileThrowConfirmationMethods = {
 
 	/**
 	 * `Item.execute(AC_THROW)` for a carried missile stack, the default action of a quickslot/inventory tap (tag `v3.3.8`).
-	 * The three throwing classes wield it (their T key throws the wielded pile - the port's `Belongings.thrownWeapon`); every
-	 * other class throws it straight from the bag, so the Huntress keeps her spirit bow as the T-key action and still throws
+	 * Every class throws it straight from the bag, as Java's quickslot does (the throwing classes used to wield it first, which a
+	 * quickslot tap does not do in Java; their T key still throws the wielded pile). So the Huntress keeps her spirit bow as the T-key action and still throws
 	 * darts/javelins/boomerangs - which is what makes `Hero.attack()`'s Sniper's-Mark source reachable.
 	 */
 	useMissileStack(this: DungeonScene, id: string, instanceId?: string): void {
-		if (CLASSES[this.heroClass].special.kind === 'throw') {
-			//The pile is already wielded (the starting stones): the quickslot tap throws it, like the T key.
-			if (!this.bag.find(id, instanceId) && this.wieldedPileHeld(id)) { this.onAction('special'); return; }
-			this.wieldMissile(id, instanceId);
-			return;
-		}
 		this.throwBagMissile(id, instanceId);
 	},
 
@@ -111,6 +105,6 @@ export const missileThrowConfirmationMethods = {
 
 	/** What a thrown unit leaves on the floor for a class with no wielded pile: its own stack identity (R129); `undefined` for the throwing classes, whose heaps stay the pile-keyed `stone` they always were. */
 	thrownMissileHeapPayload(this: DungeonScene): NonNullable<GroundItem['item']> | undefined {
-		return CLASSES[this.heroClass].special.kind === 'throw' ? undefined : this.wieldedMissilePayload(1);
+		return CLASSES[this.heroClass].special.kind === 'throw' && !this.borrowedMissile ? undefined : this.wieldedMissilePayload(1);
 	},
 };

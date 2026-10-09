@@ -382,10 +382,6 @@ export const coreSpawnTilesMethods = {
 			//HeroClass.initWarrior(): `belongings.armor.affixSeal(new BrokenSeal())` - the seal is
 			//affixed directly to the starting cloth armor, not carried as a separate item.
 			this.armorSealed = true;
-			//`HeroClass.initWarrior()`: `Dungeon.quickslot.setSlot(0, stones)`. The port wields the starting
-			//stones as the throw pile (`ammo`) instead of carrying them in the bag, so the slot points at the
-			//wielded pile (`wieldedPileHeld`) - same id, live count - rather than at a bag item.
-			this.quickslots[0] = { id: 'missile_throwingstone' };
 		} else if (this.heroClass === 'mage') {
 			this.bag.add({ id: 'scrollUpgrade', quantity: 1, stackable: true, identified: true });
 			this.bag.add({ id: 'potionFlame', quantity: 1, stackable: true, identified: true });

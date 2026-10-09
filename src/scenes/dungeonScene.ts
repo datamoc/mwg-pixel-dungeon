@@ -1636,6 +1636,13 @@ export class DungeonScene extends Scene2D {
 		//The hero starts with a real stack of their class missile equipped (Java's starting
 		//`belongings.weapon`), so it needs a set of its own - not the old fixed `1`.
 		this.ammoSetId = this.newMissileSetId();
+		//`HeroClass.initWarrior()`: `ThrowingStone.identify().collect()` then `Dungeon.quickslot.setSlot(0, stones)`.
+		//The throw classes start with the pile wielded (`ammo`); the Warrior's is moved into the bag, where Java
+		//keeps it, and slotted in quickslot 1. (Rogue/Duelist keep the wielded pile; their quickslot 1 is the cloak / empty.)
+		if (this.heroClass === 'warrior') {
+			this.stashWieldedMissile();
+			this.quickslots[0] = { id: 'missile_throwingstone', instanceId: this.bag.find('missile_throwingstone')?.instanceId };
+		}
 		this.missileThresholds = new Map();
 		this.dustSpawnPower = 0;
 		this.ascensionChallengeActive = false;

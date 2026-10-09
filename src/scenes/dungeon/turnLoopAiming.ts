@@ -589,6 +589,13 @@ export const turnLoopAimingMethods = {
 			return false;
 		}
 		const improvised = special.kind === 'throw' && canImproviseProjectile(this.heroClass, this.talentRank('improvised_projectiles'), this.bag.find('stone')?.quantity ?? 0);
+		//The T key with an empty pile (the Warrior's stones start in the bag): throw the carried stack of the
+		//class's own missile, the way a quickslot tap does. `throwBagMissile` re-enters with `asThrow`.
+		if (!asThrow && special.kind === 'throw' && this.ammo <= 0 && !this.borrowedMissile) {
+			const carried = this.bag.items.find((item) => item.id.startsWith('missile_') && item.quantity > 0
+				&& (item as { sourceClass?: string }).sourceClass === special.sourceClass);
+			if (carried) { this.throwBagMissile(carried.id, carried.instanceId); return false; }
+		}
 		if (special.kind === 'throw' && this.ammo <= 0 && !improvised) {
 			this.say(t('port.log.noammo', { item: t(special.labelKey) }), 'negative');
 			return false;
