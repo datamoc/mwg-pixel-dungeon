@@ -27,6 +27,7 @@
  *   node tools/parity/run-parity.mjs --stage cleric  ClericSpell chargeUse + Trinity statics, Java v3.3.8 vs TS (~2 min)
  *   node tools/parity/run-parity.mjs --stage dot         Burning/Poison/Bleeding act() tick traces, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage heroturn    Hunger/WellFed/Regeneration act() state curves, Java v3.3.8 vs TS (no RNG)
+ *   node tools/parity/run-parity.mjs --stage artifacts   EtherealChains/LloydsBeacon/TimekeepersHourglass passive recharge act() curves, Java v3.3.8 vs TS (no RNG)
  *   node tools/parity/run-parity.mjs --stage dm300      DM300 damage/charge/finale + pylon energy, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage herogear   hero gear formulas' extremes: the STRReq/mastery grid, armor-DR augments, encumbrance powers, Java v3.3.8 vs TS
  *   node tools/parity/run-parity.mjs --stage yog        YogDzewa.damage() phase edges + processFistDeath(), Java v3.3.8 vs TS
@@ -96,7 +97,7 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn, itemuse }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn, itemuse, artifacts }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
@@ -154,6 +155,8 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (dot && !gradle.includes("'runDotTick'")) gradle += task('runDotTick', 'DotTickHarnessLauncher');
 	if (heroturn) { put('HeroTurnHarness.java', `${CORE}/actors/buffs/HeroTurnHarness.java`); put('HeroTurnHarnessLauncher.java', `${DESKTOP}/HeroTurnHarnessLauncher.java`); }
 	if (heroturn && !gradle.includes("'runHeroTurn'")) gradle += task('runHeroTurn', 'HeroTurnHarnessLauncher');
+	if (artifacts) { put('ArtifactRechargeHarness.java', `${CORE}/items/artifacts/ArtifactRechargeHarness.java`); put('ArtifactRechargeHarnessLauncher.java', `${DESKTOP}/ArtifactRechargeHarnessLauncher.java`); }
+	if (artifacts && !gradle.includes("'runArtifactRecharge'")) gradle += task('runArtifactRecharge', 'ArtifactRechargeHarnessLauncher');
 	if (itemuse) {
 		put('ItemUseHarness.java', `${CORE}/items/ItemUseHarness.java`);
 		put('ItemUseHarnessLauncher.java', `${DESKTOP}/ItemUseHarnessLauncher.java`);
@@ -551,6 +554,26 @@ function heroTurnStage() {
 	gate('heroturn: every per-turn hunger/wellfed/regeneration figure matches the pure seams', r.status === 0, `dump: ${javaOut}`);
 }
 
+/** R013, artifact passive recharge: the real `EtherealChains.chainsRecharge`/`LloydsBeacon.beaconRecharge`/
+ *  `TimekeepersHourglass.hourglassRecharge` `act()` loops on a bare v3.3.8 hero (per-turn charge/partialCharge,
+ *  every level, a mid-bar start, MagicImmune) vs the port's pure `src/items/artifactPassiveRecharge.ts`. */
+function artifactsStage() {
+	console.log(`
+== artifacts: Java ${combatRef} artifact passive-recharge act() curves vs the port's pure recharge seams ==`);
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { artifacts: true });
+	const outDir = join(work, 'artifacts'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'artifacts_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runArtifactRecharge', { ARTIFACTS_OUT: javaOut });
+	if (!existsSync(javaOut) || readFileSync(javaOut, 'utf8').trim().length === 0) { gate('artifacts Java dump produced', false, g.out.slice(-2500)); return; }
+	const tsRunner = tsBundle('tools/parityArtifactTrace.ts', 'parityArtifactTrace.mjs');
+	const r = run(process.execPath, [tsRunner, '--java', javaOut]);
+	console.log(r.out.trim());
+	gate('artifacts: every per-turn charge/partialCharge figure matches the pure recharge seams', r.status === 0, `dump: ${javaOut}`);
+}
+
 /** B3, DM-300: actual v3.3.8 damage thresholds and pylon-energy activation vs production rules. */
 function itemUseStage() {
 	const dir = join(work, `spd-${combatRef}`);
@@ -668,6 +691,7 @@ try {
 	if (stage === 'all' || stage === 'dot') dotTickStage();
 	if (stage === 'all' || stage === 'heroturn') heroTurnStage();
 	if (stage === 'all' || stage === 'itemuse') itemUseStage();
+	if (stage === 'all' || stage === 'artifacts') artifactsStage();
 	if (stage === 'all' || stage === 'dm300') dm300Stage();
 	if (stage === 'all' || stage === 'yog') yogStage();
 	if (stage === 'all' || stage === 'levelgen') levelgenStage();

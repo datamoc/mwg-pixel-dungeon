@@ -26,10 +26,17 @@ export interface PassiveRechargeGates {
 	artifactChargeMultiplier: number;
 }
 
+/**
+ * Java accumulates `partialCharge` as a float32 (`partialCharge += chargeGain`, the gain itself a
+ * float quotient), so both the gain and the running sum are rounded to float32 here. The `artifacts`
+ * parity stage (`tools/parity/run-parity.mjs --stage artifacts`, R013) found the float64 sum
+ * landing a charge a turn late wherever Java's float32 sum reaches 1.0 exactly (e.g. the chains'
+ * level-0 first charge: thirty additions of 1f/30f are >= 1f in float32, 0.9999999999999999 in float64).
+ */
 function bank(charge: number, partial: number, gain: number, cap: number, zeroAtCap: boolean): PassiveCharge {
-	partial += gain;
+	partial = Math.fround(partial + Math.fround(gain));
 	while (partial >= 1) {
-		partial--;
+		partial = Math.fround(partial - 1);
 		charge++;
 		if (zeroAtCap && charge === cap) partial = 0;
 	}
@@ -39,20 +46,20 @@ function bank(charge: number, partial: number, gain: number, cap: number, zeroAt
 export function chainsPassiveRecharge(level: number, state: PassiveCharge, gates: PassiveRechargeGates): PassiveCharge {
 	const target = mwlItemEffectValue('chains', 'chargeCapBase') + mwlItemEffectValue('chains', 'chargeCapPerLevel') * level;
 	if (state.charge >= target || gates.cursed || gates.magicImmune || !gates.regenOn) return bank(state.charge, state.partialCharge, 0, target, false);
-	const gain = gates.artifactChargeMultiplier
-		/ (mwlItemEffectValue('chains', 'rechargeBase') - (target - state.charge) * mwlItemEffectValue('chains', 'rechargeCapWeight'));
+	const gain = Math.fround(Math.fround(1 / (mwlItemEffectValue('chains', 'rechargeBase') - (target - state.charge) * mwlItemEffectValue('chains', 'rechargeCapWeight')))
+		* Math.fround(gates.artifactChargeMultiplier));
 	return bank(state.charge, state.partialCharge, gain, target, false);
 }
 
 export function beaconPassiveRecharge(chargeCap: number, state: PassiveCharge, gates: PassiveRechargeGates): PassiveCharge {
 	if (state.charge >= chargeCap || gates.cursed || !gates.regenOn) return state;
-	const gain = 1 / (mwlItemEffectValue('beacon', 'rechargeBase') - (chargeCap - state.charge) * mwlItemEffectValue('beacon', 'rechargeCapWeight'));
+	const gain = Math.fround(1 / (mwlItemEffectValue('beacon', 'rechargeBase') - (chargeCap - state.charge) * mwlItemEffectValue('beacon', 'rechargeCapWeight')));
 	return bank(state.charge, state.partialCharge, gain, chargeCap, true);
 }
 
 export function hourglassPassiveRecharge(chargeCap: number, state: PassiveCharge, gates: PassiveRechargeGates): PassiveCharge {
 	if (state.charge >= chargeCap || gates.cursed || gates.magicImmune || !gates.regenOn) return state;
-	const gain = gates.artifactChargeMultiplier
-		/ (mwlItemEffectValue('hourglass', 'rechargeBase') - (chargeCap - state.charge) * mwlItemEffectValue('hourglass', 'rechargeCapWeight'));
+	const gain = Math.fround(Math.fround(1 / (mwlItemEffectValue('hourglass', 'rechargeBase') - (chargeCap - state.charge) * mwlItemEffectValue('hourglass', 'rechargeCapWeight')))
+		* Math.fround(gates.artifactChargeMultiplier));
 	return bank(state.charge, state.partialCharge, gain, chargeCap, true);
 }

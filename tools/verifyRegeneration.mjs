@@ -123,7 +123,8 @@ new Function('module', 'exports', 'mwlItemEffectValue', ts.transpileModule(passi
 }).outputText)(passive, passive.exports, effect);
 const P = passive.exports;
 const open = { cursed: false, magicImmune: false, regenOn: true, artifactChargeMultiplier: 1 };
-const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} vs ${b}`);
+//the seams accumulate in float32 like Java (R013 `artifacts` stage pins them bit for bit), so the closed forms below hold to float32 precision
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-7, `${msg}: ${a} vs ${b}`);
 near(P.chainsPassiveRecharge(0, { charge: 0, partialCharge: 0 }, open).partialCharge, 1 / 30, 'chains +0 empty: 1/(40-2*5)');
 near(P.chainsPassiveRecharge(0, { charge: 4, partialCharge: 0 }, { ...open, artifactChargeMultiplier: 2 }).partialCharge, 2 / 38, 'chains energy multiplier');
 assert.equal(P.chainsPassiveRecharge(0, { charge: 5, partialCharge: 0.5 }, open).partialCharge, 0.5, 'chains stop at the soft cap');
