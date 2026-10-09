@@ -1,4 +1,5 @@
 import { branchAt, type BranchDescriptor } from '../branches';
+import { WandCharges } from '../items/wandChargePool';
 import { runDrawInt } from '../adapters/gameSimulation';
 import { placeCharacterArt, faceCharacter } from '../ui/characterPlacement';
 import { CharacterEffects } from '../ui/characterEffects';
@@ -500,7 +501,7 @@ export class DungeonScene extends Scene2D {
 	/** the slower TurnClock hunger and wand recharge run on (distinct from the Scheduler) */
 	clock = new World.TurnClock();
 	/** Wand.Charger: progress is normalized because Java's delay depends on missing charges. */
-	wandCharges = new Actors.Charges({ max: 4, regenRate: 1 });
+	wandCharges = new WandCharges({ max: 4, regenRate: 1 });
 	/** Cleric HolyTome: slow charges standing in for the SP economy this port has none of */
 	tomeCharges = new Actors.Charges({ max: 3, regenRate: 20 });
 	/** open/closed/locked door state (mwg/roguelike Doors over two terrain kinds) */

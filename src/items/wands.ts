@@ -1,4 +1,5 @@
 import { MWL_WAND_CHARGE_RULES, MWL_WAND_DAMAGE_RULES, MWL_WAND_DEFINITIONS, MWL_WAND_RANGE_RULES } from '../mwlContent';
+import { WandCharges } from './wandChargePool';
 import { Actors, Roguelike, Random } from 'mwg';
 import { planDisintegration } from '../simulation/disintegration';
 import { preservationChance } from '../talentEffects';
@@ -114,10 +115,10 @@ export function imbueStaffLevel(staffLevel: number, wandLevel: number): number {
  * currently-wielded different wand, and a later spare-wand equip resets the pool to 4/4
  * (`equipWand`), discarding the staff bonus the way it discards everything else.
  */
-export function staffCurseChargePool(pool: Actors.Charges): Actors.Charges {
+export function staffCurseChargePool(pool: WandCharges): WandCharges {
 	const saved = pool.toJSON();
 	const max = Math.min(pool.max + 1, 10);
-	return Actors.Charges.fromJSON({ max, regenRate: 1 }, { current: Math.min(saved.current + 1, max), progress: saved.progress });
+	return WandCharges.fromJSON({ max, regenRate: 1 }, { current: Math.min(saved.current + 1, max), progress: saved.progress });
 }
 
 /**

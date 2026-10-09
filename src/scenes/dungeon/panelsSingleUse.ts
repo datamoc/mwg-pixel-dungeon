@@ -1,4 +1,5 @@
 import { branchAt } from '../../branches';
+import { WandCharges } from '../../items/wandChargePool';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { runDrawFloat, runDrawInt, runDrawNormal, runPickElement } from '../../adapters/gameSimulation';
 import { idProgressFor } from './passiveId';
@@ -557,7 +558,7 @@ export const panelsSingleUseMethods = {
 		this.progression = Actors.Progression.fromJSON(SPD_LEVEL_CURVE, s.progressionState ?? { level: s.level, experience: s.experience });
 		if (s.charges) {
 			const wandSave = { ...s.charges.wand, progress: s.charges.wand.progress > 1 ? s.charges.wand.progress / 12 : s.charges.wand.progress };
-			this.wandCharges = Actors.Charges.fromJSON({ max: 4, regenRate: 1 }, wandSave);
+			this.wandCharges = WandCharges.fromJSON({ max: 4, regenRate: 1 }, wandSave);
 			this.tomeCharges = Actors.Charges.fromJSON({ max: 3, regenRate: 20 }, s.charges.tome);
 			this.fireCharges = Actors.Charges.fromJSON({ max: 3, current: 0, regenRate: 9999 }, s.charges.fire);
 			this.boltCharges = Actors.Charges.fromJSON({ max: 3, current: 0, regenRate: 9999 }, s.charges.bolt);

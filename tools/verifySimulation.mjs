@@ -68,7 +68,7 @@ try {
 		'adapters/hungerSimulation', 'simulation/random', 'simulation/combatState', 'simulation/momentum', 'simulation/subclassPassives', 'simulation/mwlBuffDurations', 'simulation/mwlStatusImmunities', 'simulation/mwlMonsterImmunities', 'simulation/mwlMonsterStateStats', 'simulation/buffs', 'simulation/combat', 'simulation/heroSkills', 'simulation/entityId', 'talentEffects',
 		'adapters/combatSimulation', 'adapters/mwgRandom', 'combat', 'simulation/heroActions', 'adapters/heroActionSimulation', 'adapters/heroActions',
 	'simulation/search', 'adapters/searchSimulation', 'adapters/movementSimulation', 'simulation/attackResolution', 'adapters/attackSimulation', 'simulation/warriorAbilities', 'simulation/huntressAbilities', 'simulation/duelistAbilities', 'simulation/mageAbilities', 'simulation/rogueAbilities', 'simulation/ratmogrify', 'simulation/fishingSpearProc', 'talents', 'armorAbilities', 'simulation/tenguAbility', 'simulation/tenguBeam', 'simulation/gooBoss', 'simulation/ratKingBoss', 'simulation/dm300Boss', 'simulation/trinkets', 'simulation/gnollGeomancer', 'simulation/yogBoss', 'simulation/defenderDamageCurves', 'simulation/preparation', 'simulation/disintegration', 'items/wands', 'items/missiles', 'mechanics/cone', 'dungeonConstants',
-	'simulation/javaBlob', 'simulation/prismaticWandLight', 'simulation/swarmIntelligence', 'simulation/crystalSpire', 'simulation/fireSpread', 'simulation/environmentalBlobs', 'simulation/wraith', 'simulation/plantPools', 'simulation/plantDrops', 'simulation/plantTriggers', 'simulation/teleport', 'simulation/trapAreas', 'simulation/tenguDart', 'simulation/teleportAppear', 'simulation/timeBubble', 'simulation/targeting', 'simulation/ripperLeap', 'simulation/succubusBlink', 'simulation/prismatic', 'simulation/mirrorImage', 'simulation/sentryTurn', 'simulation/brews', 'simulation/aquaHealing', 'simulation/levelPopulation', 'simulation/smoke', 'simulation/deathBursts', 'simulation/pourAuras', 'simulation/skeletonExplosion', 'simulation/vertigo', 'simulation/attackGates', 'simulation/attackTalentBonuses', 'simulation/attackModifiers', 'simulation/attackWeaponAffixes', 'simulation/attackGlyphs', 'simulation/attackDefenseCuts', 'simulation/regeneration', 'simulation/throwLanding', 'simulation/attackSoaks', 'simulation/onHitDamage', 'simulation/charmRecover', 'simulation/shove', 'simulation/attackProcRolls', 'simulation/heroMitigation', 'simulation/trapDamage', 'simulation/trapTrigger', 'simulation/ringKnow', 'simulation/actorCollision', 'simulation/wandering', 'simulation/zoomStep', 'simulation/chasmJump', 'simulation/spareWands', 'simulation/clericSpells', 'simulation/allyShields', 'simulation/shockArc', 'simulation/geyserTrap', 'simulation/cursedWand', 'ui/buffOverlays', 'settings', 'items/strReq',
+	'simulation/javaBlob', 'simulation/wandCharger', 'items/wandChargePool', 'simulation/prismaticWandLight', 'simulation/swarmIntelligence', 'simulation/crystalSpire', 'simulation/fireSpread', 'simulation/environmentalBlobs', 'simulation/wraith', 'simulation/plantPools', 'simulation/plantDrops', 'simulation/plantTriggers', 'simulation/teleport', 'simulation/trapAreas', 'simulation/tenguDart', 'simulation/teleportAppear', 'simulation/timeBubble', 'simulation/targeting', 'simulation/ripperLeap', 'simulation/succubusBlink', 'simulation/prismatic', 'simulation/mirrorImage', 'simulation/sentryTurn', 'simulation/brews', 'simulation/aquaHealing', 'simulation/levelPopulation', 'simulation/smoke', 'simulation/deathBursts', 'simulation/pourAuras', 'simulation/skeletonExplosion', 'simulation/vertigo', 'simulation/attackGates', 'simulation/attackTalentBonuses', 'simulation/attackModifiers', 'simulation/attackWeaponAffixes', 'simulation/attackGlyphs', 'simulation/attackDefenseCuts', 'simulation/regeneration', 'simulation/throwLanding', 'simulation/attackSoaks', 'simulation/onHitDamage', 'simulation/charmRecover', 'simulation/shove', 'simulation/attackProcRolls', 'simulation/heroMitigation', 'simulation/trapDamage', 'simulation/trapTrigger', 'simulation/ringKnow', 'simulation/actorCollision', 'simulation/wandering', 'simulation/zoomStep', 'simulation/chasmJump', 'simulation/spareWands', 'simulation/clericSpells', 'simulation/allyShields', 'simulation/shockArc', 'simulation/geyserTrap', 'simulation/cursedWand', 'ui/buffOverlays', 'settings', 'items/strReq',
 	// `actors/monsterSpawn` (plus its `monsters`/`challenges`/i18n chain) for the spawn-profile
 	// checks: the chaos-elemental roll, the rare-alt table, and the unported-mob absences.
 	'monsters', 'challenges', 'i18n/index', 'i18n/portStrings', 'i18n/portMineStrings', 'i18n/languages', 'i18n/spdKeys', 'generated/spdMessages', 'items/artifacts', 'actors/monsterSpawn',
@@ -109,7 +109,7 @@ try {
 	// pulled in; the real namespace module is re-exported under the barrel's own names.
 	mkdirSync(join(output, 'node_modules', 'mwg'), { recursive: true });
 	writeFileSync(join(output, 'node_modules', 'mwg', 'index.js'),
-		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.createHandles = require(${JSON.stringify(join(dist, 'core', 'Handles.js'))}).createHandles; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))});\n`);
+		`const random = require(${JSON.stringify(join(dist, 'core', 'Random.js'))}); exports.Random = random; exports.Generator = random.Generator; exports.createHandles = require(${JSON.stringify(join(dist, 'core', 'Handles.js'))}).createHandles; exports.I18n = require(${JSON.stringify(join(dist, 'i18n', 'index.js'))}); exports.Roguelike = require(${JSON.stringify(join(dist, 'roguelike', 'index.js'))}); exports.Actors = require(${JSON.stringify(join(dist, 'actors', 'index.js'))});\n`);
 	const require = createRequire(join(output, 'tests.cjs'));
 	const { advanceHunger, advanceWellFed, exertHunger } = require('./simulation/hunger');
 	const { interactWithImp } = require('./actors/npcs');
@@ -2323,18 +2323,28 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		assert.equal(chasmJumpLatched(scene), false);
 	});
 	check('spare wands arrive full, recharge alone, and feed WildMagic selection', () => {
-		const { spareWandMaxCharges, newSpareWandCharges, rechargeSpareWand, wildMagicShotCost, wildMagicShots, spendWildMagicShot } = require('./simulation/spareWands');
+		const { wandChargerTick, wandChargeMultiplier } = require('./simulation/wandCharger');
+		const { spareWandMaxCharges, newSpareWandCharges, wildMagicShotCost, wildMagicShots, spendWildMagicShot } = require('./simulation/spareWands');
 		assert.equal(spareWandMaxCharges(2, 0), 2);
 		assert.equal(spareWandMaxCharges(3, 0), 3);
 		assert.equal(spareWandMaxCharges(2, 3), 5);
 		assert.equal(spareWandMaxCharges(2, 9), 10);
 		const full = newSpareWandCharges(2);
 		assert.deepEqual([full.cur, full.partial, full.max], [2, 0, 2]);
-		rechargeSpareWand(full, 0.5);
+		const open = { scalingFactor: 0.875, multiplier: 1, regenOn: true, magicImmune: false, rechargingBonus: 0 };
+		wandChargerTick(full, { ...open, rechargingBonus: 0.5 });
 		assert.deepEqual([full.cur, full.partial], [2, 0], 'progress past a full wand is dropped');
 		const spent = { cur: 0, partial: 0, max: 2 };
-		rechargeSpareWand(spent, 1.5);
-		assert.deepEqual([spent.cur, spent.partial], [1, 0.5]);
+		wandChargerTick(spent, { ...open, regenOn: false, rechargingBonus: 1.5 });
+		assert.deepEqual([spent.cur, spent.partial], [1, 0.5], 'Recharging still adds with regenOn false (Charger.recharge)');
+		const immune = { cur: 0, partial: 0.25, max: 2 };
+		wandChargerTick(immune, { ...open, magicImmune: true, rechargingBonus: 1 });
+		assert.deepEqual([immune.cur, immune.partial], [0, 0.25], 'MagicImmune stops the whole Charger recharge');
+		const own = [{ cur: 1, partial: 0, max: 2 }, { cur: 0, partial: 0, max: 5 }];
+		for (const w of own) wandChargerTick(w, open);
+		assert.ok(own[1].partial > own[0].partial, 'a wand missing more charges recharges faster (10 + 40 * 0.875^missing turns): each spare reads its own missing count');
+		assert.equal(wandChargeMultiplier(1.5, true, 3), Math.fround(1.5), 'Light Reading does not apply to a Cleric');
+		assert.equal(wandChargeMultiplier(1, false, 3), Math.fround(1.2), 'Light Reading at rank 3 is 1.2x for everyone else');
 		assert.equal(wildMagicShotCost(0), 0.5);
 		assert.ok(Math.abs(wildMagicShotCost(2) - 0.5 * 0.67 * 0.67) < 1e-9);
 		const identity = (arr) => arr.slice();

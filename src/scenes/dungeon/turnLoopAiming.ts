@@ -34,7 +34,7 @@ import { spawnEarthBurst } from '../../ui/effectBursts';
 import { emitToxicImbueGas } from '../../simulation/environmentalBlobs';
 import { absorbEarthrootArmor, tickSungrassHealth } from '../../simulation/plantPools';
 import { tickAquaHealing } from '../../simulation/aquaHealing';
-import { rechargeSpareWand } from '../../simulation/spareWands';
+import { wandChargeMultiplier, wandChargerTick } from '../../simulation/wandCharger';
 import { spendTimeBubbleTurn } from '../../simulation/timeBubble';
 import { MWL_MISSILE_BY_CLASS, MWL_TURN_CLOCK, mwlItemEffectValue } from '../../mwlContent';
 import { missileSTRReq } from '../../items/strReq';
@@ -1564,24 +1564,24 @@ export const turnLoopAimingMethods = {
 			// Recharging's Java Charger contribution is an additional recharge tick while the
 			// 30-second flavour buff is active; Charges.advance() is this port's tick primitive.
 			recoverWandCharge: (cost = 1) => {
-				//Each actor turn has its own Charger.recharge() rate: recompute it before every
-				//tick because the missing-charge curve changes as a charge fills.
+				//One `Wand.Charger.act()` per actor turn and per carried wand (`simulation/wandCharger.ts`, pinned
+				//bit for bit against the real Charger by the R013 `wands` parity stage): each wand takes the
+				//rate of its OWN missing-charge count, so the gates below are shared and the state is not.
 				for (let tick = 0; tick < cost; tick++) {
-					const missing = this.wandCharges.max - this.wandCharges.current;
 					//`MagicalHolster.HOLSTER_SCALE_FACTOR`: wands charge off `0.85` while the
 					//holster is owned instead of the normal `0.875` (see `bags.ts`).
-					const rechargeBase = this.ownsBag('magicalHolster') ? HOLSTER_RECHARGE_BASE : NORMAL_RECHARGE_BASE;
-					const turnsToCharge = 10 + 40 * Math.pow(rechargeBase, Math.max(0, missing));
-					//RingOfEnergy.wandChargeMultiplier(): 1.175^level, applied straight onto the base rate.
-					//`LIGHT_READING`'s metamorphosed leg (`RingOfEnergy.java`, tag `v3.3.8`): a
-					//non-Cleric who took the talent recharges wands 1+0.2*rank/3 faster.
-					//`if (Regeneration.regenOn())` gates the base rate only; Recharging still adds.
-					const baseRate = !this.regenOn() ? 0 : ringEnergyMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing())
-						* lightReadingWandMult(this.heroClass, this.talentRank('light_reading')) / turnsToCharge;
-					//Charger.recharge(): Recharging's CHARGE_BUFF_BONUS is a flat `+0.25 * remainder()`
-					//added on top of the base rate, not a 1.25x multiplier on it.
-					const wandRate = baseRate + (this.hero.buffs['recharging'] ? 0.25 : 0);
-					this.wandCharges.advance(wandRate);
+					//`RingOfEnergy.wandChargeMultiplier()`: `1.175^level`, plus `LIGHT_READING`'s metamorphosed
+					//leg (`RingOfEnergy.java`, tag `v3.3.8`): a non-Cleric who took the talent recharges wands
+					//1+0.2*rank/3 faster. `if (Regeneration.regenOn())` gates the base rate only; Recharging
+					//still adds its flat `0.25 * remainder()`, and `MagicImmune` stops the whole recharge.
+					const gates = {
+						scalingFactor: this.ownsBag('magicalHolster') ? HOLSTER_RECHARGE_BASE : NORMAL_RECHARGE_BASE,
+						multiplier: wandChargeMultiplier(ringEnergyMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()), this.heroClass === 'cleric', this.talentRank('light_reading')),
+						regenOn: this.regenOn(),
+						magicImmune: this.hero.magicImmune === true,
+						rechargingBonus: this.hero.buffs['recharging'] ? 0.25 : 0,
+					};
+					this.wandCharges.tick(gates);
 					//Spare carried wands recharge on their own clocks (`Wand.Charger` is per-wand
 					//in real Java); the stackable absorb pile has no instance and no state.
 					for (const entry of this.bag.items) {
@@ -1589,7 +1589,7 @@ export const turnLoopAimingMethods = {
 						const spare = entry as typeof entry & { wandCur?: number; wandPartial?: number; wandMax?: number };
 						if (spare.wandCur === undefined || spare.wandMax === undefined) continue;
 						const state = { cur: spare.wandCur, partial: spare.wandPartial ?? 0, max: spare.wandMax };
-						rechargeSpareWand(state, wandRate);
+						wandChargerTick(state, gates);
 						spare.wandCur = state.cur;
 						spare.wandPartial = state.partial;
 					}

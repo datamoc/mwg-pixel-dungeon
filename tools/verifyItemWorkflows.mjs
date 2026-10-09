@@ -56,6 +56,8 @@ compile(join(root, 'src/items/bags.ts'), 'items/bags.js');
 compile(join(root, 'src/simulation/trinkets.ts'), 'simulation/trinkets.js');
 compile(join(root, 'src/simulation/disintegration.ts'), 'simulation/disintegration.js');
 compile(join(root, 'src/simulation/spareWands.ts'), 'simulation/spareWands.js');
+compile(join(root, 'src/simulation/wandCharger.ts'), 'simulation/wandCharger.js');
+compile(join(root, 'src/items/wandChargePool.ts'), 'items/wandChargePool.js');
 compile(join(root, 'src/items/wands.ts'), 'items/wands.js');
 compile(join(root, 'src/items/weaponAbilities.ts'), 'items/weaponAbilities.js');
 	compile(join(root, 'src/items/resurrect.ts'), 'items/resurrect.js');
@@ -1298,7 +1300,7 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
 	spareBag.add({ id: 'wand', quantity: 1, stackable: true, identified: true });
 	assert.equal(spareBag.items.length, 2, '...and never merges with the absorb pile');
 	assert.ok(sceneSource.includes("resolveWandPickup(this.wandType, groundType) === 'spare'"), 'the scene stashes other-class pickups as spares');
-	assert.ok(sceneSource.includes('rechargeSpareWand(state, wandRate)'), 'spares recharge on the shared rate each hero turn');
+	assert.ok(sceneSource.includes('wandChargerTick(state, gates)'), 'each spare takes its own Charger tick on the shared gates every hero turn');
 	assert.ok(sceneSource.includes('gainSpareWandCharge(state, amount)'), 'Wild Energy applies its immediate gain to each spare charger');
 	}
 	assert.equal(removed, 1, '...with sound and removal as usual');

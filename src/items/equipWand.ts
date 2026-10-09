@@ -1,4 +1,5 @@
 import { Actors } from 'mwg';
+import { WandCharges } from './wandChargePool';
 import { t } from '../i18n';
 import { wandTypeFromSource, type WandType } from './wands';
 
@@ -7,7 +8,7 @@ export interface EquipWandContext {
 	readonly heroClass: string;
 	wandType: WandType;
 	frostWand: boolean;
-	wandCharges: Actors.Charges;
+	wandCharges: WandCharges;
 	talentRank(id: string): number;
 	/** Test Subject / Tested Hypothesis on any newly-identified item (see the row). */
 	procIdentifyTalents(): void;
@@ -27,7 +28,7 @@ export function equipWand(scene: EquipWandContext, instanceId?: string): void {
 	scene.frostWand = scene.wandType === 'frost';
 	scene.markDiscovered(wand);
 	scene.bag.remove('wand', 1, (wand as typeof wand & { instanceId?: string }).instanceId);
-	scene.wandCharges = new Actors.Charges({ max: 4, current: 4, regenRate: 1 });
+	scene.wandCharges = new WandCharges({ max: 4, current: 4, regenRate: 1 });
 	//Rank 2 Scholar's Intuition identifies on equip; the identify (and its talent proc)
 	//lands after the pool reset, so `tested_hypothesis`'s banked regen survives it.
 	if (scene.talentRank('scholars_intuition') >= 2) {

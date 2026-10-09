@@ -313,6 +313,22 @@ export function verifySimulationStreams(require, check) {
 		}
 	});
 
+	check('the wielded wand pool runs the Charger tick on mwg Charges own fields, in float32, and survives toJSON/fromJSON', () => {
+		const { WandCharges } = require('./items/wandChargePool');
+		const open = { scalingFactor: 0.875, multiplier: 1, regenOn: true, magicImmune: false, rechargingBonus: 0 };
+		const pool = new WandCharges({ max: 2, current: 0, regenRate: 1 });
+		pool.tick({ ...open, regenOn: false, rechargingBonus: 1.25 });
+		assert.deepEqual([pool.current, pool.toJSON().progress], [1, 0.25]);
+		pool.advance(0.5);
+		assert.equal(pool.toJSON().progress, 0.75);
+		const restored = WandCharges.fromJSON({ max: 2, regenRate: 1 }, pool.toJSON());
+		assert.deepEqual(restored.toJSON(), pool.toJSON());
+		assert.ok(restored instanceof WandCharges, 'fromJSON keeps the float32 pool class');
+		const full = new WandCharges({ max: 2, regenRate: 1 });
+		full.advance(5);
+		assert.deepEqual([full.current, full.toJSON().progress], [2, 0], 'progress past a full pool is dropped, like Charges');
+	});
+
 	check('trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws', () => {
 		const open = new Set(['5,5', '4,5', '6,5', '5,4', '5,6', '4,4', '7,5', '3,5']);
 		const world = {

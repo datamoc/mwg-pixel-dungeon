@@ -1,4 +1,5 @@
 import { branchAt } from '../../branches';
+import { WandCharges } from '../../items/wandChargePool';
 import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../adapters/gameSimulation';
 import { maybeSpawnEbonyMimic } from './ebonyMimic';
 import type { DungeonScene } from '../dungeonScene';
@@ -1921,7 +1922,7 @@ export const npcShopBlacksmithMethods = {
 					return true;
 				}
 				if (!this.bagFitsPickup({ id: 'wand', quantity: 1, stackable: true })) return false;
-				this.wandCharges = new Actors.Charges({ max: 4, current: 4, regenRate: 1 }); this.bag.add({ id: 'wand', quantity: 1, stackable: true, identified: true }); this.say(t('port.log.wandabsorbed'), 'positive');
+				this.wandCharges = new WandCharges({ max: 4, current: 4, regenRate: 1 }); this.bag.add({ id: 'wand', quantity: 1, stackable: true, identified: true }); this.say(t('port.log.wandabsorbed'), 'positive');
 				return true;
 			},
 			pickupAmulet: () => {

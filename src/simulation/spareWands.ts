@@ -28,24 +28,7 @@ export function newSpareWandCharges(initialCharges: number, level = 0): SpareWan
 	return { cur: max, partial: 0, max };
 }
 
-/**
- * One hero-turn of a spare's own `Charger`: the caller passes this turn's
- * progress (the same `baseRate + recharging bonus` the shared pool advances
- * by - per-wand `Charger`s share that formula). Progress past a full wand is
- * dropped, matching MWG `Charges` at cap.
- */
-export function rechargeSpareWand(state: SpareWandCharges, ratePerTurn: number): void {
-	if (state.cur >= state.max) {
-		state.partial = 0;
-		return;
-	}
-	state.partial += ratePerTurn;
-	while (state.partial >= 1 && state.cur < state.max) {
-		state.cur += 1;
-		state.partial -= 1;
-	}
-	if (state.cur >= state.max) state.partial = 0;
-}
+/* The spares' own `Charger.act()` is `wandChargerTick` (`simulation/wandCharger.ts`), the same pure rule the wielded pool runs. */
 
 /** `Wand.Charger.gainCharge()` (`Wand.java`, tag `v3.3.8`): add an immediate
  *  charge grant to this wand's own partial bank, carry fractional grants, clamp
