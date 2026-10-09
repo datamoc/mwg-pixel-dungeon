@@ -1,7 +1,7 @@
 import { runEndureBonus, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
 import { heroWeaponStrReq } from '../strengthGear';
 import type { DungeonScene } from '../../dungeonScene';
-import { Game, Random, Roguelike } from 'mwg';
+import { Game, Random, Roguelike, reducedMotion } from 'mwg';
 import { activeChallengeCount } from '../../../challenges';
 import { effectiveInterfaceSize, hudZoom } from '../../../ui/interfaceMode';
 import { exoticRecycleAlternatives } from '../../../items/alchemy';
@@ -1546,7 +1546,8 @@ export const weaponSpellsGearMethods = {
 			scale: this.floaterTextScale,
 			size: this.floaterFontSize / this.floaterTextScale,
 			duration: 1,
-			rise: TILE / this.floaterTextScale,
+			//the rise is decorative, the number and its fade are the feedback: under reduced motion the text stays put
+			rise: reducedMotion() ? 0 : TILE / this.floaterTextScale,
 			hold: 0.5,
 		});
 	},

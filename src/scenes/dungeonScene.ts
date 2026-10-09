@@ -16,7 +16,7 @@ import {    MISSILE_MAX_DURABILITY,            } from '../items/missiles';import
 	Flights,
 	
 } from 'mwg';
-import { Label,   Window, WindowStack } from 'mwg';
+import { Label,   Window, WindowStack, reducedMotion } from 'mwg';
 import { Roguelike, Actors, Rpg, World } from 'mwg';import {
 	type EquippedRing,
 	
@@ -2622,9 +2622,11 @@ export class DungeonScene extends Scene2D {
 		//`GameScene.flash(color)`: a screen-space overlay fading out over its own duration,
 		//redrawn every frame it is live so it tracks the current viewport size (a resize
 		//mid-flash is the one case that needs a fresh rect, not just a fresh alpha).
+		//A full-screen flash is the motion reduced-motion asks a game to drop (and a photosensitivity risk), so it is
+		//dropped outright rather than shortened: every caller pairs it with its own log line, sound and effect.
 		if (this.screenFlashOverlay && this.screenFlash) {
 			this.screenFlash.timeLeft -= dt;
-			if (this.screenFlash.timeLeft <= 0) {
+			if (this.screenFlash.timeLeft <= 0 || reducedMotion()) {
 				this.screenFlashOverlay.clear();
 				this.screenFlash = null;
 			} else {

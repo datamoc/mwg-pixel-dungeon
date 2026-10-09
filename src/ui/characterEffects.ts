@@ -1,4 +1,5 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
+import { reducedMotion } from 'mwg';
 
 interface CharacterVisual { sprite: Sprite; sleeping?: boolean; emote?: 'alert' | 'lost'; hearts?: boolean; shadowOffset?: number; castsShadow?: boolean; }
 
@@ -60,14 +61,15 @@ export class CharacterEffects {
 				entry.emo.visible = !!emote && sprite.visible;
 				if (!emote) entry.emoKind = undefined;
 				const max = emote === 'lost' ? 1.25 : 1.3, rate = emote === 'lost' ? 1 : 2;
+				//the pulse is decorative: under reduced motion the icon stays at rest size (still visible, so the state it signals is kept)
 				entry.pulse = (entry.pulse + dt * rate) % (2 * (max - 1));
-				entry.emo.scale.set(1 + (entry.pulse <= max - 1 ? entry.pulse : 2 * (max - 1) - entry.pulse));
+				entry.emo.scale.set(reducedMotion() ? 1 : 1 + (entry.pulse <= max - 1 ? entry.pulse : 2 * (max - 1) - entry.pulse));
 				entry.emo.position.set(left + w - 1, top);
 			}
 			if (entry.sleep) {
 				entry.sleep.visible = !!sleeping && sprite.visible;
 				if (entry.sleep.visible) entry.pulse = (entry.pulse + dt * 0.5) % 0.4;
-				entry.sleep.scale.set(1 + (entry.pulse <= 0.2 ? entry.pulse : 0.4 - entry.pulse));
+				entry.sleep.scale.set(reducedMotion() ? 1 : 1 + (entry.pulse <= 0.2 ? entry.pulse : 0.4 - entry.pulse));
 				entry.sleep.position.set(left + w, top - 4);
 			}
 			//`SummonElemental.InvisAlly.fx()` (tag `v3.3.8`) pours Speck.HEART every 0.5s

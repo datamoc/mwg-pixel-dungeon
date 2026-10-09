@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, Texture } from 'mwg/two-d/pixi-interop';
-import { ParticleEmitter, SpriteSheet } from 'mwg';
+import { ParticleEmitter, SpriteSheet, reducedMotion } from 'mwg';
 
 const FRAME = 32;
 
@@ -72,8 +72,11 @@ export class TitleFlame extends Container {
 	}
 
 	update(dt: number): void {
-		this.glow.rotation -= dt * (Math.PI / 2);
-		this.flare.rotation += dt * (Math.PI * 2);
+		//the two spinning layers are decorative: they hold still under reduced motion
+		if (!reducedMotion()) {
+			this.glow.rotation -= dt * (Math.PI / 2);
+			this.flare.rotation += dt * (Math.PI * 2);
+		}
 
 		if (Math.random() < dt) this.spawnSpark();
 
