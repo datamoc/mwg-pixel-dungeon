@@ -1037,7 +1037,11 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 	const built = tabs.map((tab) => tab.build(contentWidth, ctx));
 	const maxHeight = Math.max(...built.map((b) => b.height));
 	const stripHeight = 20;
-	const strip: { selected: NinePatch; unselected: NinePatch }[] = [];
+	//`WndTabbed.IconTab.select`: the selected tab's icon draws full-bright, the
+	//others at 0.6 alpha - the brightness cue that tells which tab is open. (Java
+	//also nudges unselected icons 2px up with `CUT` clipping; this port, like its
+	//hero windows, signals selection by brightness only.)
+	const strip: { selected: NinePatch; unselected: NinePatch; icon: Sprite }[] = [];
 	//Filled in below once `drawCheckboxFocus` exists - `select` is used by both the mouse
 	//tab-click handlers (further down) and the keyboard tab-switch handler, so both need the
 	//checkbox focus reset that follows a tab change, not just the keyboard path.
@@ -1050,6 +1054,7 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 		strip.forEach((s, i) => {
 			s.selected.visible = i === index;
 			s.unselected.visible = i !== index;
+			s.icon.alpha = i === index ? 1 : 0.6;
 		});
 		onTabSelected();
 	};
@@ -1073,6 +1078,7 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 		holder.addChild(unselected, selected, icon);
 		selected.visible = i === lastTab;
 		unselected.visible = i !== lastTab;
+		icon.alpha = i === lastTab ? 1 : 0.6;
 		holder.position.set(i * tabWidth, maxHeight + GAP);
 		for (const patch of [selected, unselected]) {
 			patch.eventMode = 'static';
@@ -1083,7 +1089,7 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 			});
 		}
 		window.content.addChild(holder);
-		strip.push({ selected, unselected });
+		strip.push({ selected, unselected, icon });
 	});
 	window.resize(width, chrome + maxHeight + GAP + stripHeight + 8);
 	//Port-original keyboard-navigation accessibility work (ROADMAP.md section 8 - Java has
