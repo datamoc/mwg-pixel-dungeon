@@ -119,6 +119,25 @@ Before calling any non-trivial change complete:
 3. Visually verify in a browser — type-checking and a successful build are not evidence the
    feature actually looks/behaves right in-game.
 
+## Committing - prompt, not batched
+
+Commit finished work instead of accumulating it: every closed roadmap bullet, real bug fix,
+or new verification gate gets its own commit with code, MWL/data, generated files, and the
+`PORT_COVERAGE.md`/`ROADMAP.md` updates together (the "same commit" rule above already
+requires that pairing). A days-old, hundred-file tree can neither be reviewed nor bisected,
+and nothing uncommitted reaches `main` - which is also what GitHub Pages deploys from, so
+uncommitted work is undeployed work. Verify first (the three steps above plus the relevant
+suites), then commit in the repo's existing message style (short imperative summary).
+Standing instruction (2026-10-03): commit a finished unit of work as soon as committing
+is useful, without being asked each time; push/PR only when explicitly requested.
+Commit regularly, not only at the end of a session: after each verified unit (and before starting
+the next one), so an interruption, a rate limit or a peer session never strands finished work in the
+tree. In this shared worktree commit only your own files (`git commit -m ... -- <paths>`; never
+`git add -A` or a bare `git commit -a`), and never `--no-verify`. If `.git/index.lock` blocks a commit,
+wait and retry; only when it is old (minutes), empty and no `git` process runs is it stale and safe
+to remove. Work parked on a branch or a subagent's worktree does not count as committed to `main`:
+land it, or say it is not landed.
+
 ## Browser verification workflow
 
 **Fast path (any agent, Chrome and Firefox, no extra install): `tools/browserTest.mjs`** - a dependency-free harness
@@ -254,6 +273,35 @@ skipping one to "just do it by hand" has already cost this project real time. In
 Prefer a skill's own workflow over improvising an equivalent one. If a relevant plugin is
 installed but genuinely inapplicable, that is fine — but the judgement should be explicit,
 not an omission by default.
+
+## Subagents - when to delegate
+
+Claude Code only (other CLIs ignore this section). Project agents live in `.claude/agents/`; `Explore`
+and `implement` are user-level (`~/.claude/agents/`). Delegating costs a cold start, so use a subagent
+when it saves the main session real context or work, not for a one-file lookup you can do directly.
+
+| Agent | Model | Use it for | Do not use it for |
+|---|---|---|---|
+| `Explore` | Haiku | Locating files, symbols and callers across `src/` (read-only). | Reading one known file, or judging code. |
+| `java-source-lookup` | Haiku | Pulling the exact value/formula/behaviour from the SPD Java source, with file/method citations, before porting or checking a number. | Writing code; deciding how to port. |
+| `implement` | Sonnet | A simple, unambiguous edit you could dictate in a sentence (rename, one-line fix, add a field). | Anything touching several modules, needing a design choice, or a Java-parity change. |
+| `verify-gates` | Haiku | Running `tsc`, `build`, `verify` and the targeted `test:*` suites and reporting pass/fail. | Visual verification; fixing the failures it finds. |
+| `browser-check` | Sonnet | Driving `tools/browserTest.mjs`, reading the screenshots, reporting console errors. | Replacing your own look at a screenshot when the visual result is the point of the change. |
+| `coverage-auditor` | Sonnet | Before a non-trivial commit: checks the dual-documentation rule and the factual claims in comments, `PORT_COVERAGE.md` and `ROADMAP.md` against the code and the Java source. | Writing the rows itself. |
+
+Rules that stay with the main session:
+- **A subagent's report is a lead, not proof.** Re-check anything load-bearing (a Java value you are
+  about to hard-code, a "tests pass" you will quote) before relying on it, and never report `LV`
+  (live-verified) for something only a subagent claims to have seen.
+- **Delegate in parallel when independent** (e.g. `java-source-lookup` for two unrelated values), but
+  never run two writers (`implement`) on the same files, and claim shared files via `coord` first as
+  in the next section - a subagent does not know about peer sessions.
+- **Licensing and documentation rules apply to delegated work unchanged.** Brief `implement` with the
+  Java citation and tell it which `coverage/rows-*.md` row you will add yourself; do not let a
+  subagent copy Java text verbatim or touch `mwg`.
+- **Design, parity decisions, commits and the final "done" call are never delegated.** Review the diff
+  of whatever `implement` produced (and run `coverage-auditor` on non-trivial ones) before committing.
+- Give every subagent a self-contained brief: it does not see this conversation.
 
 ## Concurrent agent sessions
 
