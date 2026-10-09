@@ -27,13 +27,15 @@ import { SPD_STATUS_COLOR } from './spdTheme';
  */
 export type LogLevel = MessageLevel;
 
+//getters, not values: `SPD_STATUS_COLOR` follows the colorblind / high-contrast settings live, and a
+//value read here once at module load froze the log on the default palette whatever the setting
 const LEVEL_COLOR: Record<LogLevel, number> = {
-	info: SPD_STATUS_COLOR.default,
-	positive: SPD_STATUS_COLOR.positive,
-	negative: SPD_STATUS_COLOR.negative,
-	warning: SPD_STATUS_COLOR.warning,
+	get info() { return SPD_STATUS_COLOR.default; },
+	get positive() { return SPD_STATUS_COLOR.positive; },
+	get negative() { return SPD_STATUS_COLOR.negative; },
+	get warning() { return SPD_STATUS_COLOR.warning; },
 	//GLog.HIGHLIGHT maps to CharSprite.NEUTRAL, not to a colour of its own
-	highlight: SPD_STATUS_COLOR.neutral,
+	get highlight() { return SPD_STATUS_COLOR.neutral; },
 };
 
 const MAX_LINES_SMALL = 3;
