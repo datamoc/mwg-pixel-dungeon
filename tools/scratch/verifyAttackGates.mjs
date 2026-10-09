@@ -495,8 +495,7 @@ function advanceBuffs(previous, random, scalingDepth = 0, poisonResistant = fals
     if (id === "powerOfMany" && (previous.beamingRayBoost !== void 0 || previous.lifeLinkSpellBuff !== void 0)) continue;
     if (id === "burning") {
       delete buffs.chill;
-      const burnMax = 3 + Math.floor(scalingDepth / 4);
-      damage += 1 + Math.trunc((random.float(1) + random.float(1)) * burnMax / 2);
+      damage += burningTickDamage(scalingDepth, () => random.float(1));
       buffs.burningActed = 1;
     }
     if (id === "poison") {
@@ -522,6 +521,10 @@ function advanceBuffs(previous, random, scalingDepth = 0, poisonResistant = fals
     } else buffs[id] = left - 1;
   }
   return { buffs, damage };
+}
+function burningTickDamage(scalingDepth, float01) {
+  const burnMax = 3 + Math.floor(scalingDepth / 4);
+  return 1 + Math.trunc((float01() + float01()) * burnMax / 2);
 }
 
 // src/simulation/clericSpells.ts

@@ -2339,7 +2339,10 @@ export const inventoryQuickslotMethods = {
 				rooms,
 				shuffle: (roomList) => SpdRandom.shuffle(roomList),
 				randomIntRange: (min, max) => SpdRandom.intRange(min, max),
-				passable: ({ x, y }) => this.level.passable(x, y),
+				// Java's `passable[]` is false on `CHASM` (`Terrain.CHASM = AVOID|PIT`), and this
+				// port's coarse kind exposes a chasm as `floor`, so the petal draw needs the same
+				// explicit refusal the other `randomDropCell` ports have (`canPlaceFloorItem`).
+				passable: ({ x, y }) => this.level.passable(x, y) && !this.isChasmCell(x, y),
 				solid: ({ x, y }) => {
 					const liveTerrain = this.level.get(x, y);
 					const rawTerrain = this.portedPaint?.map[this.level.index(x, y)];

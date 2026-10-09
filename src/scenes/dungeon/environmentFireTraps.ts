@@ -68,6 +68,7 @@ import { ETERNAL_FIRE_BURN, wardTexture, type BonesShape } from './shared';
 import { spawnFlare, spawnTrapSpecks } from '../../ui/effectBursts';
 import { trapNameKey } from '../../ui/cellObjects';
 import { nonSolidDistanceMap } from '../../simulation/trapAreas';
+import { queuedItemCells, type QueuedPlacementRoom } from './queuedPlacement';
 import { tenguDartPoisonAmount } from '../../simulation/tenguDart';
 import { chooseTrapRetarget, trapRetargetRange } from '../../simulation/trapRetarget';
 import { addBossScore, addQuestScore } from '../../rankings';
@@ -847,21 +848,22 @@ export const environmentFireTrapsMethods = {
 		this.placePendingBones(floor.rooms);
 	},
 
-	placeQueuedPortedItem(this: DungeonScene, sourceId: string, rooms: { left: number; top: number; right: number; bottom: number }[], payload?: GroundItem['item'], asRemains = false): boolean {
+	placeQueuedPortedItem(this: DungeonScene, sourceId: string, rooms: QueuedPlacementRoom[], payload?: GroundItem['item'], asRemains = false): boolean {
 		const kind = portItemKind(sourceId);
 		if (!kind) return false;
-		const candidates: Step[] = [];
-		for (const room of rooms) {
-			if (room.left <= 1 || room.top <= 1) continue;
-			//`AmbitiousImpRoom.canPlaceItem()` is false.
-			if ((room as { label?: string }).label === 'special:ambitiousImp') continue;
-			for (let y = room.top + 1; y < room.bottom; y++) for (let x = room.left + 1; x < room.right; x++) {
-				if (!this.level.passable(x, y) || this.creatureAt(x, y) || this.groundItemAt(x, y)) continue;
-				if (this.hero.x === x && this.hero.y === y) continue;
-				if (this.hasStairs && this.stairs.x === x && this.stairs.y === y) continue;
-				candidates.push({ x, y });
-			}
-		}
+		//Candidate collection lives in `queuedPlacement.ts` (pure, headlessly pinned):
+		//Java's `randomDropCell` skips the entrance room and the exit cell, and the live
+		//entrance cell is excluded too, so a leftover key can never land under the spawning hero.
+		//`passable[pos]` is the same Java refusal as `canPlaceFloorItem`: `Terrain.CHASM` is not
+		//passable in Java, so a queued item is never drawn on a chasm and silently lost downstairs.
+		const candidates = queuedItemCells(
+			rooms,
+			(x, y) => this.level.passable(x, y) && !this.isChasmCell(x, y),
+			(x, y) => !!this.creatureAt(x, y) || !!this.groundItemAt(x, y),
+			this.entranceCell ?? null,
+			this.hasStairs ? { ...this.stairs } : null,
+			{ x: this.hero.x, y: this.hero.y },
+		);
 		if (candidates.length === 0) return false;
 		const at = Random.element(candidates)!;
 		const heap = this.spawnGroundItem(kind, at.x, at.y, payload ?? sourceInventoryItem(sourceId, undefined, (kind) => this.newItemInstanceId(kind)));

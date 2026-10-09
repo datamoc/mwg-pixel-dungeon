@@ -5,6 +5,7 @@ import { passiveIdGainExperience } from './passiveId';
 import { Char } from '../../simulation/charState';
 import type { DungeonScene } from '../dungeonScene';
 import { fallenItemStore } from './fallenItems';
+import { fallenItemCells, type QueuedPlacementRoom } from './queuedPlacement';
 import { monsterSpeedFactor } from './monsters/monsterSpeed';
 import { doorAwareLevel } from './monsters/doorAwareLevel';
 import { placeCharacterArt } from '../../ui/characterPlacement';
@@ -91,6 +92,28 @@ function deadzoneAdjustedTarget(camera: Camera, target: { x: number; y: number }
 	};
 }
 
+/**
+ * `GameScene.java:568`'s last resort when `randomRespawnCell` returns -1: `level.entrance()`,
+ * i.e. the item lands on the cell the hero arrives on. This port refuses that (see
+ * `landFallenItems`), so it takes the first free cell that is neither the arrival cell nor the
+ * hero's own cell - and, as everywhere in this path, not a chasm, the exit stairs, a heap or a
+ * creature. Returns null only on a floor with no such cell at all, in which case the item stays
+ * unplaced rather than appearing under the hero.
+ */
+function fallbackFallenCell(scene: DungeonScene): Step | null {
+	for (let y = 1; y < scene.level.height - 1; y++) {
+		for (let x = 1; x < scene.level.width - 1; x++) {
+			if (scene.entranceCell && x === scene.entranceCell.x && y === scene.entranceCell.y) continue;
+			if (x === scene.hero.x && y === scene.hero.y) continue;
+			if (scene.hasStairs && x === scene.stairs.x && y === scene.stairs.y) continue;
+			if (!scene.level.passable(x, y) || scene.isChasmCell(x, y)) continue;
+			if (scene.creatureAt(x, y) || scene.groundItemAt(x, y)) continue;
+			return { x, y };
+		}
+	}
+	return null;
+}
+
 export const coreSpawnTilesMethods = {
 	/** `Dungeon.dropToChasm()`: queue the item for the depth below. */
 	dropToChasm(this: DungeonScene, kind: GroundItemKind, item?: GroundItem['item'], chest?: GroundItem['chest']): void {
@@ -101,31 +124,60 @@ export const coreSpawnTilesMethods = {
 	},
 
 	/**
-	 * `GameScene`'s arrival block (tag v3.3.8): every item that fell to this depth lands on
-	 * `randomRespawnCell` (a free cell out of the hero's view, else the entrance) - kept at this
-	 * port's own cell picker, which prefers a free unseen cell and falls back to a neighbour of
-	 * the hero. The three special landings Java runs there are run too: a fallen potion shatters
+	 * `GameScene`'s arrival block (`GameScene.java:564-579`, tag v3.3.8): every item that fell to
+	 * this depth lands on `Dungeon.level.randomRespawnCell(null)` - a room that is not the entrance
+	 * room (`RegularLevel.java:330`), a cell outside the hero's FOV, free of chars, not `exit()`,
+	 * and inside Java's `passable[]`, which is false on `CHASM` (`Terrain.CHASM = AVOID|PIT`) so a
+	 * fallen heap is never re-dropped onto another chasm. Java's `Dungeon.switchLevel()` has run
+	 * `observe()` by then (`Dungeon.java:510`), so its `!heroFOV[cell]` test is live; this port
+	 * builds `fog`/`fov` fresh just above and has not observed yet, which made every cell - the
+	 * ones around the hero included - read as unseen and let a fallen heap land beside the arriving
+	 * hero inside the entrance room (found by `tools/scratch/queued-placement-livecheck.mjs`
+	 * against the 2026-10-09 report). `landFallenItems` therefore observes first, as Java does.
+	 *
+	 * DELIBERATE DIVERGENCE: when Java's draw returns -1 it lands the item on `level.entrance()`
+	 * itself - the heap under the arriving hero. This port never lets a heap onto the arrival cell
+	 * (the reported bug): it takes any eligible cell outside the entrance room, and if a floor's
+	 * rooms yield none at all (a single-room boss floor) the first free cell that is not the
+	 * arrival cell. Candidate cells come from `fallenItemCells` (`queuedPlacement.ts`), which also
+	 * refuses heaps: Java's respawn draw only checks `Actor.findChar`, so Java would merge a fallen
+	 * heap into an existing one there; refusing keeps the stack case (and `Level.drop`'s
+	 * chest-neighbour redirection out of the entrance room) out of this path.
+	 *
+	 * The three special landings Java runs there are run too: a fallen potion shatters
 	 * where it lands (`Potion.shatter(cell)` - its own area effect, else SPD's harmless-splash
 	 * line when the cell is in view), a fallen seed plants itself (`Dungeon.level.plant(seed,pos)`,
 	 * skipped under No Herbalism like `Plant.Seed.onThrow`), and a fallen honeypot breaks open and
 	 * releases its bee (`Honeypot.shatter(null,pos)`) - with the pot itself landing if no cell is
 	 * free, exactly as Java drops the pot it gets back. The `ShatteredPot` Java's shatter returns
 	 * and then drops is unmodelled, the same simplification the throw flow already states. One
-	 * item per cell holds, so an item that cannot find a free cell beside the fallback is dropped
-	 * on the nearest free one.
+	 * item per cell holds, so an item that cannot find a free cell is left unplaced rather than
+	 * dropped under the hero.
 	 */
 	landFallenItems(this: DungeonScene): void {
 		const store = fallenItemStore(this);
 		const fallen = store.get(this.depth);
 		if (!fallen) return;
 		store.delete(this.depth);
+		if (!fallen.length) return;
+		//`Dungeon.switchLevel()`'s `observe()`, run before Java lands any fallen item.
+		this.fov.update(this.hero.x, this.hero.y, this.viewRadius());
 		for (const entry of fallen) {
-			let at = this.randomFreeCell(this.hero);
-			if (at && this.groundItemAt(at.x, at.y)) at = undefined;
-			if (!at) {
-				at = Roguelike.neighbourOffsets(8).map(([dx, dy]) => ({ x: this.hero.x + dx, y: this.hero.y + dy }))
-					.find((cell) => this.level.passable(cell.x, cell.y) && !this.isChasmCell(cell.x, cell.y) && !this.groundItemAt(cell.x, cell.y));
-			}
+			//Java re-draws inside its loop (`randomRespawnCell` per item), so the candidate set
+			//and the FOV filter are recomputed here too - an earlier entry may have claimed a cell.
+			const candidates = fallenItemCells(
+				this.level.rooms as unknown as QueuedPlacementRoom[],
+				(x, y) => this.level.passable(x, y) && !this.isChasmCell(x, y),
+				(x, y) => !!this.creatureAt(x, y) || !!this.groundItemAt(x, y),
+				this.entranceCell ?? null,
+				this.hasStairs ? { ...this.stairs } : null,
+				{ x: this.hero.x, y: this.hero.y },
+			);
+			const unseen = candidates.filter((cell) => !this.fov.isVisible(cell.x, cell.y));
+			//Java's `!heroFOV[cell]` condition: prefer an unseen cell, and only when the floor
+			//offers none (Java would re-draw 30 times, fail and use `entrance()`) take any
+			//eligible cell outside the entrance room.
+			let at = Random.element(unseen.length ? unseen : candidates) ?? fallbackFallenCell(this);
 			if (!at) continue;
 			if (entry.kind === 'potion' && entry.item?.id.startsWith('potion')) {
 				//`Potion.splash` clears Fire at the cell before the potion's own shatter runs

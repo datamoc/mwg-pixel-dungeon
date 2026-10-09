@@ -455,17 +455,29 @@ export const npcShopBlacksmithMethods = {
 		return null;
 	},
 
-	/** a room to spawn something in - see populate()'s note on why index 0 is only skipped
-	 *  on a generic floor */
+	/** a room to spawn something in - never the entrance room, matching Java's
+	 *  `room != roomEntrance` in both `randomDropCell()` and `randomRespawnCell()` */
 	randomSpawnRoom(this: DungeonScene): Roguelike.Rect {
-		const first = this.portedFloorActive ? 0 : 1;
+		//RegularLevel.randomDropCell() (743) and randomRespawnCell() (330) both skip
+		//`roomEntrance`: no random item or mob ever lands in the entrance room. The old
+		//index-0 heuristic only caught generic floors (where rooms[0] happens to be the
+		//entrance); a ported floor's shuffled room order made it meaningless and let
+		//ground items - gold, armor, food, scrolls, potions - spawn in the entrance room,
+		//something Java never does. Like populate() above, exclude the room containing the
+		//hero: enterLevel places the hero on the arrival cell before any caller runs here.
+		const entranceRoomIdx = this.level.rooms.findIndex((room) =>
+			this.hero.x >= room.left && this.hero.x <= room.right && this.hero.y >= room.top && this.hero.y <= room.bottom);
 		//`AmbitiousImpRoom.canPlaceCharacter()`/`canPlaceItem()` are false: the Imp's shrine takes no random
 		//mob or item. Java filters rooms before picking; re-drawing a refused pick is the same distribution.
 		for (let attempt = 0; attempt < 20; attempt++) {
-			const room = this.level.rooms[Random.int(first, this.level.rooms.length)] ?? this.level.rooms[0];
-			if ((room as { label?: string }).label !== 'special:ambitiousImp') return room;
+			let index = Random.int(0, this.level.rooms.length);
+			if (this.level.rooms.length > 1 && index === entranceRoomIdx) index = (index + 1) % this.level.rooms.length;
+			const room = this.level.rooms[index];
+			if (room && (room as { label?: string }).label !== 'special:ambitiousImp') return room;
 		}
-		return this.level.rooms[first] ?? this.level.rooms[0];
+		//20 draws all landing on the entrance room or the Imp's shrine is effectively impossible;
+		//Java would give up (`-1`, nothing placed), this returns the first non-entrance room instead.
+		return this.level.rooms.find((_, i) => i !== entranceRoomIdx) ?? this.level.rooms[0];
 	},
 
 	maybeSpawnGhost(this: DungeonScene): void {
@@ -1572,11 +1584,19 @@ export const npcShopBlacksmithMethods = {
 			randomSpawnRoom: () => this.randomSpawnRoom(),
 			generateItem: () => generatorRandom(),
 			materialize: (generated) => this.generatedInventoryItem(generated),
+			//Java's `randomDropCell()` (`RegularLevel.java:746`) requires `passable[pos]`, and
+			//`Terrain.CHASM = AVOID|PIT` is not passable there - while this port's coarse kind
+			//deliberately exposes a chasm as `floor` (`spdLevelGen/gameBridge.ts`) so the hero can
+			//walk in and fall. Without the explicit refusal every random levelgen drop below could
+			//be drawn on a chasm cell and silently fall to the floor the hero has not reached yet
+			//(`spawnGroundItem` -> `dropToChasm`), something Java's draw cannot do.
 			canPlaceFloorItem: (x, y) => [FLOOR, GRASS, HIGH_GRASS].includes(this.level.get(x, y))
+				&& !this.isChasmCell(x, y)
 				&& !this.creatureAt(x, y) && !(x === this.hero.x && y === this.hero.y)
 				&& !(this.hasStairs && x === this.stairs.x && y === this.stairs.y)
 				&& !this.groundItemAt(x, y),
 			canPlaceTorch: (x, y) => [FLOOR, GRASS, HIGH_GRASS].includes(this.level.get(x, y))
+				&& !this.isChasmCell(x, y)
 				&& !this.creatureAt(x, y)
 				&& !(this.hasStairs && x === this.stairs.x && y === this.stairs.y)
 				&& !this.groundItemAt(x, y)
@@ -1594,7 +1614,9 @@ export const npcShopBlacksmithMethods = {
 				//so a LARGE generic floor drops the second Torch; other feelings stay unmodeled.
 				this.furrowedGrass.delete(cell);
 			},
-			canPlaceKey: (x, y) => this.level.passable(x, y) && !this.creatureAt(x, y)
+			//`randomDropCell`'s `passable[pos]` refuses a chasm outright (see `canPlaceFloorItem`).
+			canPlaceKey: (x, y) => this.level.passable(x, y) && !this.isChasmCell(x, y)
+				&& !this.creatureAt(x, y)
 				&& !this.groundItemAt(x, y) && !(x === this.hero.x && y === this.hero.y),
 			//`Level.drop()` converts tall/furrowed grass under a dropped heap to ordinary
 			//grass - the same flattening `placeTorch` above applies to journal page heaps.
