@@ -1,3 +1,4 @@
+import { itemCropOffset, itemTexture } from './itemSpriteCrop';
 import { Container, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
 import { Button, Label } from 'mwg';
 import { runState } from '../runState';
@@ -274,7 +275,6 @@ export class SpdToolbar extends Container {
 	 * assignment is a placeholder. Returns whether anything visible changed. */
 	setQuickslots(slots: readonly (QuickslotView | null)[]): boolean {
 		let changed = false;
-		const items = runState.sprites.items;
 		for (let i = 0; i < QUICKSLOT_SIZE; i++) {
 			const state = slots[i] ?? null;
 			const cell = this.slotCells[i];
@@ -288,11 +288,9 @@ export class SpdToolbar extends Container {
 				cell.icon = null;
 			}
 			if (state) {
-				const icon = new Sprite(new Texture({
-					source: items.source,
-					frame: new Rectangle((state.frame % 16) * 16, Math.floor(state.frame / 16) * 16, 16, 16),
-				}));
-				icon.position.set(3, 4);
+				const icon = new Sprite(itemTexture(state.frame));
+				const offset = itemCropOffset(state.frame, 22, 24);
+				icon.position.set(offset.x, offset.y);
 				icon.alpha = state.quantity > 0 ? 1 : 0.4;
 				cell.root.addChild(icon);
 				cell.icon = icon;

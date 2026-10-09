@@ -531,9 +531,11 @@ export interface SpdSprites {
  * `items.png` is `ItemSpriteSheet`'s real 256x512 sheet, one 16x16 cell per item id
  * (`ItemSpriteSheet.xy(x,y)`/`assignItemRect`). Java tightens each cell to a sub-rect smaller
  * than 16x16 (`assignItemRect`'s own `width`/`height` args, e.g. `DEWDROP` is drawn at 10x10
- * within its cell) for a snugger icon; this port draws the full 16x16 cell instead of
- * reproducing that per-item crop table, a real but minor simplification (a little more
- * transparent padding around each icon than SPD itself shows).
+ * within its cell) for a snugger icon, and the slots centre that smaller sprite. This port's
+ * atlas does not share the tag's cell indices, so the table cannot be applied by index:
+ * the bag, the dock and the quickslots crop each cell to its opaque pixels instead
+ * (`ui/itemSpriteCrop.ts`) and centre that. Other item icons (alchemy, item picker,
+ * hero info) still draw the full 16x16 cell.
  *
  * One cell is not this checkout's: the sheet predates the Cleric, so Java's
  * `ARTIFACT_TOME` (cell 263 at tag `v3.3.8`; 246 there is `ARTIFACT_SPELLBOOK`)

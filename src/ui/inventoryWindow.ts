@@ -1,3 +1,4 @@
+import { itemCropOffset, itemTexture } from './itemSpriteCrop';
 import { SpriteSheet } from 'mwg';
 import { Container2D, Rectangle2D, Shape2D, Sprite2D, TintedSprite } from 'mwg/two-d/render';
 import { IconGrid, TabbedList } from 'mwg/two-d/ui';
@@ -69,7 +70,6 @@ const SUB_BAG_LABEL: Record<string, string> = {
 
 /** Shared `items.png` sheet for the row icons above; built lazily so module load never touches
  * sprite state, and shared so `icon()` reuses cached frame textures across redraws. */
-let itemsSheet: SpriteSheet | null = null;
 
 /** WndBag/InventorySlot: 5 columns, 28px cells, 1px gutters, 14px title.
  * The root bag has Java-shaped category tabs and pages; the five sub-bags
@@ -196,10 +196,8 @@ export class InventoryWindow extends Container2D {
 	}
 
 	private icon(frame: number, glowColor?: number): Sprite2D | TintedSprite {
-		//`items.png` is a 16x16 grid, and a sheet caches each cut `Texture`: every redraw shares
-		//the frame textures instead of cutting a fresh one per row (MWG 0.8.0 item 326).
-		itemsSheet ??= SpriteSheet.fromTexture(runState.sprites.items, 16, 16);
-		const texture = itemsSheet.get(frame);
+		//`itemTexture` caches each cut frame (cropped like `assignItemRect`), so every redraw shares the textures.
+		const texture = itemTexture(frame);
 		if (glowColor === undefined) return new Sprite2D(texture);
 		// Java pulses a color-add from 0 to 0.6 (`ItemSprite.update`, `ItemSprite.Glowing`, tag
 		// `v3.3.8`). The inventory window has no per-row update clock, so preserve its hue with
@@ -215,8 +213,11 @@ export class InventoryWindow extends Container2D {
 		const color = item?.cursed ? 0x9f394d : item && item.identified === false ? 0x995399 : equipped ? 0x91938c : 0x53564d;
 		slot.addChild(new Shape2D().rect(0, 0, 28, 28).fill({ color, alpha: 0.6 }));
 		if (item || equipped) {
-			const sprite = this.icon(item?.frame ?? [1, 2, 6, 0, 5][index], item?.glowColor);
-			sprite.position.set(6, 6);
+			const frame = item?.frame ?? [1, 2, 6, 0, 5][index]!;
+			const sprite = this.icon(frame, item?.glowColor);
+			// `assignItemRect` crops, `ItemSlot` centres the cropped sprite in the 28x28 cell
+			const offset = itemCropOffset(frame, 28, 28);
+			sprite.position.set(offset.x, offset.y);
 			if (!item) sprite.alpha = 0.3;
 			slot.addChild(sprite);
 		}
@@ -319,7 +320,7 @@ export class InventoryWindow extends Container2D {
 		this.panel.eventMode = 'none';
 		const minHeight = 120 + (item.verbs && (item.verbs.drop || item.verbs.throw) ? 18 : 0);
 		this.detail.addChild(spdPanel(140, minHeight));
-		const sprite = this.icon(item.frame, item.glowColor); sprite.position.set(8, 9); this.detail.addChild(sprite);
+		const sprite = this.icon(item.frame, item.glowColor); const detailOffset = itemCropOffset(item.frame, 16, 16); sprite.position.set(8 + detailOffset.x, 9 + detailOffset.y); this.detail.addChild(sprite);
 		const name = new Label({ text: item.name, size: 8, color: 0xffff44, wrapWidth: 102 }); name.position.set(28, 9); this.detail.addChild(name);
 		const tierRoman = item.wealthDropTier ? ({ 1: 'I', 2: 'II', 3: 'III', 4: 'IV' } as const)[item.wealthDropTier] : '';
 		// Java `RingOfWealth.java:172-187` communicates this tier with a transient flare; retain it as a compact detail label so the port's dropped item remains inspectable after pickup.

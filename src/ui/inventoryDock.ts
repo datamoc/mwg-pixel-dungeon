@@ -1,3 +1,4 @@
+import { itemCropOffset, itemTexture } from './itemSpriteCrop';
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';
 import { Label, NinePatch } from 'mwg';
 import { clamp } from 'mwg/core';
@@ -72,10 +73,6 @@ export class InventoryDock extends Container {
 		this.draw();
 	}
 
-	private frameTexture(frame: number): Texture {
-		return new Texture({ source: runState.sprites.items.source, frame: new Rectangle((frame % 16) * 16, Math.floor(frame / 16) * 16, 16, 16) });
-	}
-
 	private panel(height: number): NinePatch {
 		//`Chrome.Type.TOAST_TR_HEAVY` = `NinePatch(chrome, 29, 9, 9, 9, 4)`, the one background `InventoryPane` uses.
 		const patch = new NinePatch(new Texture({ source: runState.sprites.uiChrome.source, frame: new Rectangle(29, 9, 9, 9) }), { border: 4 });
@@ -101,8 +98,9 @@ export class InventoryDock extends Container {
 		slot.addChild(new Graphics().rect(0, 0, SLOT_W, SLOT_H).fill({ color, alpha: 0.6 }));
 		const frame = entry ? entry.frame : holder;
 		if (frame !== undefined) {
-			const sprite = new Sprite(this.frameTexture(frame));
-			sprite.position.set(Math.floor((SLOT_W - 16) / 2), Math.floor((SLOT_H - 16) / 2));
+			const sprite = new Sprite(itemTexture(frame));
+			const offset = itemCropOffset(frame, SLOT_W, SLOT_H);
+			sprite.position.set(offset.x, offset.y);
 			if (!entry) sprite.alpha = 0.3;
 			slot.addChild(sprite);
 		}
