@@ -14,6 +14,7 @@ import { Char } from '../../../simulation/charState';
 import { CAN_CHOOSE_THROW_FRUIT_POTION_IDS, FRUIT_NAME_KEYS, VOLATILE_FRUIT_POTION_IDS, findFruitStack, fruitDescBody, removeFruitUnits } from '../../../items/blandfruit';
 import { runThrowLanding } from '../../../adapters/gameSimulation';
 import { canDropBagItem, canThrowBagItem, potionThrowsByDefault, shatterHasEffect, snuffBombFuseOnFreeze, throwNeedsConfirm, MUST_THROW_POTIONS } from '../../../items/dropThrow';
+import { applyLiquidWillpower } from '../../../items/consumables';
 
 /**
  * Scene side of the generic `Item.AC_DROP`/`AC_THROW` verbs (`items/dropThrow.ts`, tag `v3.3.8`): the
@@ -152,9 +153,19 @@ export const dropThrowMethods = {
 		this.fire.clear(at.x, at.y);
 		if (shatterHasEffect(id)) {
 			shatterPotionAt(this.potionEffectsContext(), id, at.x, at.y);
+			//`Potion.onThrow()`'s tail (tag `v3.3.8`): the second `Talent.onPotionUsed`
+			//call site after the quaff path - the Liquid Willpower shield. The
+			//well/chasm early return above is Java's own `super.onThrow` branch and
+			//never hooks; Strength/Experience carry talentFactor 2 like a drink.
+			applyLiquidWillpower(this.consumableContext(), id === 'potionStrength' || id === 'potionExperience' ? 2 : 1);
 			return;
 		}
 		if (this.fov.isVisible(at.x, at.y)) this.say(t('items.potions.potion.shatter'));
+		//`Potion.onThrow()`'s tail (tag `v3.3.8`): the second `Talent.onPotionUsed`
+		//call site after the quaff path - the Liquid Willpower shield. The
+		//well/chasm early return above is Java's own `super.onThrow` branch and
+		//never hooks; Strength/Experience carry talentFactor 2 like a drink.
+		applyLiquidWillpower(this.consumableContext(), id === 'potionStrength' || id === 'potionExperience' ? 2 : 1);
 	},
 
 	/**

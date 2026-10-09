@@ -96,7 +96,7 @@ function exportTree(dir, ref) {
 }
 
 /** Copies our harness classes in, inserts the trace hook into Random.java and makes sure the Gradle tasks exist. */
-function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn }) {
+function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blacksmith, wandmaker, tengu, king, goo, dm300, yog, brute, dot, gear, generator, herogear, cleric, heroturn, itemuse }) {
 	const put = (name, rel) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); copyFileSync(join(JAVA_SRC, name), join(dir, rel)); };
 	if (combat) { put('CombatHarness.java', `${CORE}/actors/mobs/CombatHarness.java`); put('CombatHarnessLauncher.java', `${DESKTOP}/CombatHarnessLauncher.java`); }
 	if (levelgen) { put('LevelGenHarness.java', `${CORE}/levels/LevelGenHarness.java`); put('LevelGenHarnessLauncher.java', `${DESKTOP}/LevelGenHarnessLauncher.java`); }
@@ -154,6 +154,27 @@ function installHarness(dir, { combat, levelgen, loot, mobdata, ghost, imp, blac
 	if (dot && !gradle.includes("'runDotTick'")) gradle += task('runDotTick', 'DotTickHarnessLauncher');
 	if (heroturn) { put('HeroTurnHarness.java', `${CORE}/actors/buffs/HeroTurnHarness.java`); put('HeroTurnHarnessLauncher.java', `${DESKTOP}/HeroTurnHarnessLauncher.java`); }
 	if (heroturn && !gradle.includes("'runHeroTurn'")) gradle += task('runHeroTurn', 'HeroTurnHarnessLauncher');
+	if (itemuse) {
+		put('ItemUseHarness.java', `${CORE}/items/ItemUseHarness.java`);
+		put('ItemUseHarnessLauncher.java', `${DESKTOP}/ItemUseHarnessLauncher.java`);
+		// Only the read animation needs a HeroSprite; all logical statements in
+		// execute/doRead/readAnimation remain real Java. Operate is a no-op on
+		// the oracle's invisible sprite. Reject source drift rather than skipping.
+		const file = join(dir, CORE, 'items/scrolls/Scroll.java');
+		const source = readFileSync(file, 'utf8');
+		const needle = '((HeroSprite)curUser.sprite).read();';
+		const headlessRead = 'curUser.sprite.operate(curUser.pos); /* itemuse read animation */';
+		const previousRead = 'curUser.sprite.operate(curUser.pos);';
+		if (source.split(needle).length === 2) writeFileSync(file, source.replace(needle, headlessRead));
+		else if (source.split(headlessRead).length !== 2 && source.split(previousRead).length !== 2) throw new Error('itemuse: Scroll read animation source changed');
+		const itemFile = join(dir, CORE, 'items/Item.java');
+		const itemSource = readFileSync(itemFile, 'utf8');
+		const cancel = 'GameScene.cancel();';
+		const headlessCancel = '/* headless: no cell-selector UI to cancel */';
+		if (itemSource.split(cancel).length === 2) writeFileSync(itemFile, itemSource.replace(cancel, headlessCancel));
+		else if (itemSource.split(headlessCancel).length !== 2) throw new Error('itemuse: Item UI cancellation source changed');
+		if (!gradle.includes("'runItemUse'")) gradle += task('runItemUse', 'ItemUseHarnessLauncher');
+	}
 	if (cleric && !gradle.includes("'runClericSpell'")) gradle += task('runClericSpell', 'ClericSpellHarnessLauncher');
 	writeFileSync(gradleFile, gradle);
 }
@@ -531,6 +552,20 @@ function heroTurnStage() {
 }
 
 /** B3, DM-300: actual v3.3.8 damage thresholds and pylon-energy activation vs production rules. */
+function itemUseStage() {
+	const dir = join(work, `spd-${combatRef}`);
+	exportTree(dir, combatRef);
+	installHarness(dir, { itemuse: true });
+	const outDir = join(work, 'itemuse'); mkdirSync(outDir, { recursive: true });
+	const javaOut = join(outDir, 'itemuse_java_out.txt');
+	rmSync(javaOut, { force: true });
+	const g = gradle(dir, 'runItemUse', { ITEMUSE_OUT: javaOut });
+	if (!existsSync(javaOut) || !readFileSync(javaOut, 'utf8').trim()) { gate('itemuse Java transaction dump', false, g.out.slice(-3500)); return; }
+	const r = run(process.execPath, [join(ROOT, 'tools/parityItemUseTrace.mjs'), '--java', javaOut]);
+	console.log(r.out.trim());
+	gate('itemuse: real consume/effect/talent chains match the live port', r.status === 0, `dump: ${javaOut}`);
+}
+
 function dm300Stage() {
 	console.log(`\n== dm300: Java ${combatRef} damage thresholds and pylon-energy activation vs production TypeScript ==`);
 	const dir = join(work, `spd-${combatRef}`);
@@ -632,6 +667,7 @@ try {
 	if (stage === 'all' || stage === 'cleric') clericStage();
 	if (stage === 'all' || stage === 'dot') dotTickStage();
 	if (stage === 'all' || stage === 'heroturn') heroTurnStage();
+	if (stage === 'all' || stage === 'itemuse') itemUseStage();
 	if (stage === 'all' || stage === 'dm300') dm300Stage();
 	if (stage === 'all' || stage === 'yog') yogStage();
 	if (stage === 'all' || stage === 'levelgen') levelgenStage();

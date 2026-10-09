@@ -51464,7 +51464,7 @@ export const gameData = {
 							"attributes": {
 								"class": "warrior",
 								"tier": "2",
-								"talents": "iron_stomach,restored_willpower,runic_transference,lethal_momentum,improvised_projectiles"
+								"talents": "iron_stomach,liquid_willpower,restored_willpower,runic_transference,lethal_momentum,improvised_projectiles"
 							},
 							"children": [],
 							"location": {
@@ -51484,7 +51484,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 274,
+								"line": 276,
 								"column": 13
 							},
 							"gettext": []
@@ -51499,7 +51499,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 284,
+								"line": 286,
 								"column": 13
 							},
 							"gettext": []
@@ -51514,7 +51514,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 290,
+								"line": 292,
 								"column": 13
 							},
 							"gettext": []
@@ -51529,7 +51529,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 300,
+								"line": 302,
 								"column": 13
 							},
 							"gettext": []
@@ -51544,7 +51544,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 306,
+								"line": 308,
 								"column": 13
 							},
 							"gettext": []
@@ -51559,7 +51559,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 312,
+								"line": 314,
 								"column": 13
 							},
 							"gettext": []
@@ -51574,7 +51574,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 318,
+								"line": 320,
 								"column": 13
 							},
 							"gettext": []
@@ -51589,7 +51589,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 324,
+								"line": 326,
 								"column": 13
 							},
 							"gettext": []
@@ -51604,7 +51604,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 333,
+								"line": 335,
 								"column": 13
 							},
 							"gettext": []
@@ -51619,7 +51619,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 342,
+								"line": 344,
 								"column": 13
 							},
 							"gettext": []
@@ -51634,7 +51634,7 @@ export const gameData = {
 							"children": [],
 							"location": {
 								"file": "C:\\Users\\miche\\dev\\mwg-pixel-dungeon\\src\\content\\talent-rules.mwl",
-								"line": 350,
+								"line": 352,
 								"column": 13
 							},
 							"gettext": []

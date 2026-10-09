@@ -10,6 +10,11 @@ import { readSceneSource } from './sceneSource.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const elementalCastSource = readFileSync(join(root, 'src/scenes/dungeon/hero/inventoryQuickslot.ts'), 'utf8');
+const dropThrowSource = readFileSync(join(root, 'src/scenes/dungeon/hero/dropThrowScene.ts'), 'utf8');
+assert.match(dropThrowSource,
+	/applyLiquidWillpower\(this\.consumableContext\(\), id === 'potionStrength' \|\| id === 'potionExperience' \? 2 : 1\);[\s\S]*?return;/,
+	'Potion.onThrow\'s Talent.onPotionUsed tail (Liquid Willpower) must fire on the effect branch too');
+assert.equal(dropThrowSource.split('applyLiquidWillpower(this.consumableContext()').length - 1, 2, 'both shatter branches hook Liquid Willpower');
 assert.match(elementalCastSource,
 	/const existing = this\.creatures\.find\(\(c\) => c\.summonedByElementalSpell === true[\s\S]*?c\.kind === 'newbornElemental' \|\| c\.kind === 'elemental'[\s\S]*?c\.hp > 0\)/,
 	'SummonElemental recall must select its own summoned newborn and mature elementals');
@@ -4786,6 +4791,7 @@ function talismanDrive(overrides = {}) {
 			const scene = {
 				requestedItemId: id, requestedItemInstanceId: undefined,
 				hero: { hp: 10, maxHp: 20, buffs: {} },
+				talentRank: () => 0,
 				bag: { items: [item], find: (wanted) => wanted === id ? item : undefined, remove: () => { item.quantity--; } },
 				applyPotionEffect: (quaffed, opts) => { calls.push([quaffed, opts]); },
 				say: () => {},
@@ -4799,6 +4805,41 @@ function talismanDrive(overrides = {}) {
 		const healQuaff = quaffDrive('potionHealing');
 		assert.equal(quaffPotion(healQuaff.scene), true);
 		assert.deepEqual(healQuaff.calls, [['potionHealing', { anonymous: false }]], 'an ordinary quaff still marks');
+		//`Talent.onPotionUsed()` (v3.3.8): Liquid Willpower shields on every ordinary quaff,
+		//with Strength/Experience at talentFactor 2; rank zero never shields.
+		const willpowerQuaff = quaffDrive('potionStrength');
+		const shield = { total: 0, add(n) { this.total += n; } };
+		willpowerQuaff.scene.talentRank = (id) => id === 'liquid_willpower' ? 1 : 0;
+		willpowerQuaff.scene.heroBarrier = shield;
+		assert.equal(quaffPotion(willpowerQuaff.scene), true);
+		assert.equal(shield.total, 3, 'Liquid Willpower rank 1 shields round(2*HT*0.065) on a strength quaff');
+		const noWillpowerQuaff = quaffDrive('potionHealing');
+		const flatShield = { total: 0, add() {} };
+		noWillpowerQuaff.scene.heroBarrier = flatShield;
+		assert.equal(quaffPotion(noWillpowerQuaff.scene), true);
+		assert.equal(flatShield.total, 0, 'Liquid Willpower rank zero never shields');
+		//The shared hook's own shape (`Potion.onThrow` uses factor 1 for ordinary
+		//flasks) and `Barrier.setShield`'s keep-larger semantics: a smaller new
+		//shield never lowers an existing one.
+		const { applyLiquidWillpower } = require('./items/consumables.js');
+		const thrown = quaffDrive('potionToxicGas');
+		const thrownShield = { total: 0, add(n) { this.total += n; } };
+		thrown.scene.talentRank = (id) => id === 'liquid_willpower' ? 1 : 0;
+		thrown.scene.heroBarrier = thrownShield;
+		applyLiquidWillpower(thrown.scene, 1);
+		assert.equal(thrownShield.total, 1, 'an ordinary thrown flask shields round(HT*0.065)');
+		applyLiquidWillpower(thrown.scene, 1);
+		assert.equal(thrownShield.total, 1, 'setShield never stacks onto the same shield');
+		const kept = quaffDrive('potionHealing');
+		const keptShield = { total: 5, add() {} };
+		kept.scene.setHeroBarrier = (amount) => { if (keptShield.total <= amount) keptShield.total = amount; };
+		kept.scene.heroBarrier = keptShield;
+		kept.scene.talentRank = (id) => id === 'liquid_willpower' ? 2 : 0;
+		applyLiquidWillpower(kept.scene, 1);
+		assert.equal(keptShield.total, 5, 'a smaller new shield never lowers the current one');
+		keptShield.total = 1;
+		applyLiquidWillpower(kept.scene, 1);
+		assert.equal(keptShield.total, 2, 'a larger new shield replaces the current one');
 	}
 	const mealScene = (heroClass, ranks, hp = 10) => {
 		const state = {
@@ -4817,7 +4858,13 @@ function talismanDrive(overrides = {}) {
 		};
 		return state;
 	};
-	let meal = mealScene('warrior', { hearty_meal: 2 }, 5);
+	//`Talent.onFoodEaten()` (v3.3.8) gates on hasTalent(HEARTY_MEAL): a warrior
+	//without the talent never heals from a meal (the old class-only gate granted the
+	//formula's base 2 HP at rank zero).
+	let meal = mealScene('warrior', {}, 4);
+	assert.equal(applyMealEatenEffects(meal, 0), 0, 'a talentless warrior never hearty-heals');
+	assert.equal(meal.hero.hp, 4, 'no base-2 heal at rank zero');
+	meal = mealScene('warrior', { hearty_meal: 2 }, 5);
 	assert.equal(applyMealEatenEffects(meal, 0), 6, 'a horn meal heals a hurt warrior 2 + 2*rank');
 	assert.equal(meal.hero.hp, 11);
 	meal = mealScene('warrior', {}, 15);

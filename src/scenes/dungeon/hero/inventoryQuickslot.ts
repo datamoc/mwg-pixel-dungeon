@@ -2441,6 +2441,12 @@ export const inventoryQuickslotMethods = {
 			talentRank: this.talentRank.bind(this), eatBerrySeedPayout: () => eatBerrySeed(scene),
 			grantHeroShield: (amount: number, cap: number) => { scene.grantHeroShield(amount, cap); },
 			wandCharges: this.wandCharges,
+			setHeroBarrier: (amount) => {
+				if (scene.heroBarrier.total <= amount) {
+					scene.heroBarrier.add(amount - scene.heroBarrier.total);
+					scene.barrierPartialLoss = 0;
+				}
+			},
 			showHeal: this.showHeal.bind(this),
 			say: this.say.bind(this),
 			startMasteryPick: (instanceId: string | undefined) => startMasteryPick(scene, instanceId),

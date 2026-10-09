@@ -35,6 +35,8 @@ export interface ConsumableContext {
 	readonly talentRank: (id: string) => number;
 	readonly eatBerrySeedPayout: () => void;
 	readonly grantHeroShield: (amount: number, cap: number) => void;
+	/** Java Barrier.setShield keeps the larger shield and resets its fractional decay. */
+	readonly setHeroBarrier?: (amount: number) => void;
 	/** `Barrier.delay(turns)`: postpones the shield's decay (`heroBarrierDelay`). */
 	readonly delayHeroBarrier?: (turns: number) => void;
 	readonly wandCharges: { refund(amount: number): void };
@@ -108,10 +110,11 @@ function applyMysteryMeatEffect(scene: ConsumableContext): void {
  * (food's eat lines vs the horn's own `eat` line). */
 export function applyMealEatenEffects(scene: ConsumableContext, baseHeal: number): number {
 	let heal = baseHeal;
-	if (scene.heroClass === 'warrior') {
-		const pts = scene.talentRank('hearty_meal');
-		if (scene.hero.hp / scene.hero.maxHp < 0.334) heal += 2 + 2 * pts;
-	}
+	//`Talent.onFoodEaten()` (v3.3.8) first checks hasTalent(HEARTY_MEAL).
+	//Rank zero must not grant the formula's base 2 HP; metamorphosed talents
+	//also work on other classes, so the rank, rather than class, is the gate.
+	const heartyMeal = scene.talentRank('hearty_meal');
+	if (heartyMeal > 0 && scene.hero.hp / scene.hero.maxHp < 0.334) heal += 2 + 2 * heartyMeal;
 	scene.wandBonusDamage = Math.max(scene.wandBonusDamage, 2 * scene.talentRank('empowering_meal'));
 	if (scene.talentRank('energizing_meal') > 0) scene.wandCharges.refund(scene.talentRank('energizing_meal') === 1 ? 5 : 8);
 	if (scene.talentRank('focused_meal') > 0) scene.ammo += scene.talentRank('focused_meal') === 1 ? 1 : 2;
@@ -359,5 +362,30 @@ export function quaffPotion(scene: ConsumableContext): boolean {
 	//only the aquatic elixir; the UnstableBrew's anonymized rolls pass their own
 	//flag from its drink flow instead of routing through here.
 	scene.applyPotionEffect(id, { anonymous: POTION_QUAFF_ANONYMOUS.has(id) });
+	//`Potion.drink()`'s tail (v3.3.8): `Talent.onPotionUsed()` for every
+	//non-anonymous quaff. Identification anonymity above is separate from
+	//`Potion.anonymous`: exotics and elixirs inherit the ordinary drink flow,
+	//so they fire the drinking talents even though the aquatic elixir
+	//identifies no class. Strength/Experience drink with talentFactor 2.
+	applyLiquidWillpower(scene, id === 'potionStrength' || id === 'potionExperience' ? 2 : 1);
 	return true;
+}
+
+/** `Talent.onPotionUsed()`'s `LIQUID_WILLPOWER` half (`actors/hero/Talent.java`, tag
+ * `v3.3.8`): `round(factor * HT * (0.030f + 0.035f*points))` shield through
+ * `Barrier.setShield` (keeps the larger shield and resets the fractional decay).
+ * Java fires it at both potion call sites - `Potion.drink()` and `Potion.onThrow()`
+ * (the hero's thrown flask; the well/chasm drop returns before it, and a cooked
+ * Blandfruit routes through `potionAttrib.shatter()` alone, so neither of those
+ * fires it here either). Every base potion's own talentChance is 1, so the
+ * `Random.Float() < talentChance` gate always passes; the brews' fractional
+ * output chances and the exotic pickers' own `Talent.onPotionUsed` tails keep
+ * their per-item shapes where those flows exist. Rank zero never shields. */
+export function applyLiquidWillpower(scene: ConsumableContext, factor: number): void {
+	const willpower = scene.talentRank('liquid_willpower');
+	if (willpower <= 0) return;
+	const rate = Math.fround(Math.fround(0.030) + Math.fround(Math.fround(0.035) * willpower));
+	const amount = Math.round(Math.fround(Math.fround(factor * scene.hero.maxHp) * rate));
+	if (scene.setHeroBarrier) scene.setHeroBarrier(amount);
+	else if (scene.heroBarrier.total < amount) scene.heroBarrier.add(amount - scene.heroBarrier.total);
 }

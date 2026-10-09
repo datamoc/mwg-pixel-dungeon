@@ -268,7 +268,9 @@
             tag: "row",
             class: "warrior",
             tier: 2,
-            talents: "iron_stomach,restored_willpower,runic_transference,lethal_momentum,improvised_projectiles",
+            //v3.3.8 has LIQUID_WILLPOWER; RESTORED_WILLPOWER remains a
+            //carried-forward legacy choice, like Mage's ENERGIZING_UPGRADE.
+            talents: "iron_stomach,liquid_willpower,restored_willpower,runic_transference,lethal_momentum,improvised_projectiles",
           },
           {
             tag: "row",
