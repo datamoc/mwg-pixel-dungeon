@@ -85,6 +85,9 @@ function redPatch(): Texture {
 	return new Texture({ source: runState.sprites.uiChrome.source, frame: new Rectangle(38, 0, 6, 6) });
 }
 
+/** `Chrome.WINDOW`'s centre pixel (`ui_chrome.png` 10,10): the colour every window pane is filled with. */
+const WINDOW_FILL = 0x3e4039;
+
 /** `WndTabbed` tab art: `TAB_SELECTED` (65,22) vs `TAB_UNSELECTED` (75,22), 8x13. */
 function tabPatch(selected: boolean): NinePatch {
 	const frame = selected ? new Rectangle(65, 22, 8, 13) : new Rectangle(75, 22, 8, 13);
@@ -1041,7 +1044,7 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 	//others at 0.6 alpha - the brightness cue that tells which tab is open. (Java
 	//also nudges unselected icons 2px up with `CUT` clipping; this port, like its
 	//hero windows, signals selection by brightness only.)
-	const strip: { selected: NinePatch; unselected: NinePatch; icon: Sprite }[] = [];
+	const strip: { selected: NinePatch; selectedFill: Graphics; unselected: NinePatch; icon: Sprite }[] = [];
 	//Filled in below once `drawCheckboxFocus` exists - `select` is used by both the mouse
 	//tab-click handlers (further down) and the keyboard tab-switch handler, so both need the
 	//checkbox focus reset that follows a tab change, not just the keyboard path.
@@ -1053,6 +1056,7 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 		});
 		strip.forEach((s, i) => {
 			s.selected.visible = i === index;
+			s.selectedFill.visible = i === index;
 			s.unselected.visible = i !== index;
 			s.icon.alpha = i === index ? 1 : 0.6;
 		});
@@ -1073,10 +1077,18 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 		selected.resize(tabWidth, stripHeight);
 		const unselected = tabPatch(false);
 		unselected.resize(tabWidth, stripHeight);
+		//`TAB_SELECTED`'s own centre is 0x393b35, a shade darker than the window's 0x3e4039 fill
+		//(`Chrome.WINDOW`'s centre pixel), so the open tab read as a dark patch against the pane
+		//above it. In Java the selected tab sits flush on the window and the two read as one
+		//surface; this port's tab strip sits inside the window, so the tab's interior (inside
+		//its 3px sides, from the top fringe down to the bottom border line) is repainted in the
+		//window colour. Unselected tabs keep their darker recessed fill on purpose.
+		const selectedFill = new Graphics().rect(3, 2, tabWidth - 6, stripHeight - 5).fill(WINDOW_FILL);
 		const icon = titleIcon(runState.sprites.uiIcons, tab.icon, 1);
 		icon.position.set(Math.round((tabWidth - icon.width) / 2), Math.round((stripHeight - icon.height) / 2));
-		holder.addChild(unselected, selected, icon);
+		holder.addChild(unselected, selected, selectedFill, icon);
 		selected.visible = i === lastTab;
+		selectedFill.visible = i === lastTab;
 		unselected.visible = i !== lastTab;
 		icon.alpha = i === lastTab ? 1 : 0.6;
 		holder.position.set(i * tabWidth, maxHeight + GAP);
@@ -1089,7 +1101,7 @@ export function showSettingsWindow(windows: WindowStack, onLanguageChanged: () =
 			});
 		}
 		window.content.addChild(holder);
-		strip.push({ selected, unselected, icon });
+		strip.push({ selected, selectedFill, unselected, icon });
 	});
 	window.resize(width, chrome + maxHeight + GAP + stripHeight + 8);
 	//Port-original keyboard-navigation accessibility work (ROADMAP.md section 8 - Java has
