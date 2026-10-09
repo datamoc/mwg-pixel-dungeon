@@ -644,6 +644,11 @@ export function runDrawNormal(min: number, max: number, random: SimulationRandom
 	return (runAiRoll({ roll: 'normalRange', min, max }, random) as { roll: 'value'; value: number }).value;
 }
 
+/** A bare `Random.Float(max)` through the runtime (R124 bucket 3). */
+export function runDrawFloat(max: number, random: SimulationRandom = simulationRandom): number {
+	return (runAiRoll({ roll: 'float', max }, random) as { roll: 'value'; value: number }).value;
+}
+
 /** A bare `Random.chance(p)` through the runtime (R124). */
 export function runDrawChance(probability: number, random: SimulationRandom = simulationRandom): boolean {
 	return (runAiRoll({ roll: 'chance', probability }, random) as { roll: 'chance'; hit: boolean }).hit;

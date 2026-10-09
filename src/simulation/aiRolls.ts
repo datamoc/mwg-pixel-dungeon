@@ -9,6 +9,7 @@ import { succubusBlinkCooldown } from './succubusBlink';
  * - `pickIndex`: `Random.element(list)` as mwg draws it (`items[int(length)]`, `null` for an empty list), used by the Unstable delegate pick (`Unstable.proc()`, `Random.oneOf`) and the wander/flee candidate picks.
  * - `chance`: `Random.Float() < p` as mwg's `Random.chance(p)` draws it - the proc coin of a statue's weapon enchantment (`Statue.java`'s `Weapon.Enchantment.proc` calls, tag `v3.3.8`; the per-enchant probability is `statueEnchantChance`, computed by the caller).
  * - `succubusBlinkCooldown` / `ripperLeapCooldown`: the cooldown resets of `Succubus.blink()` (`Random.IntRange(4, 6)`) and `Ripper.leap()` (`Random.NormalIntRange(2, 4)`, tag `v3.3.8`), delegating to the existing pure rules so there is one source of truth for the bounds.
+ * - `float`: one bare `Random.Float(max)` draw (`float(0, max)` as mwg draws it), for the continuous rolls (Albino's Bleeding amount, the Potential glyph's proc test; R124 bucket 3).
  * - `int` / `range` / `normalRange`: one bare `Random.Int(min, max)` / `Random.IntRange(min, max)` / `Random.NormalIntRange(min, max)` draw (R124 buckets 1-2: the damage, armor-roll and coin draws of hero abilities and attack glue whose surrounding creature/level reads stay in the scene), one mwg draw each, bounds exactly as the caller passed them.
  * - `tengu-ability`: one iteration of `Tengu.useAbility()`'s pick loop (`Tengu.java`, `v3.3.8`): the first two casts are scripted (bomb, then shocker), later ones draw `Random.Int(2) * 2` (stronger bosses) or `Random.Int(3)`, and a pick equal to the previous ability is thrown away unless `Random.Int(10) == 0`. The throws themselves stay in the scene.
  */
@@ -20,7 +21,8 @@ export type AiRollInputs =
 	| { roll: 'succubusBlinkCooldown' }
 	| { roll: 'ripperLeapCooldown' }
 	| { roll: 'tenguAbility'; used: number; last: number; stronger: boolean }
-	| { roll: 'int' | 'range' | 'normalRange'; min: number; max: number };
+	| { roll: 'int' | 'range' | 'normalRange'; min: number; max: number }
+	| { roll: 'float'; max: number };
 
 export type AiRollResult =
 	| { roll: 'debuffCoin'; hit: boolean }
@@ -39,6 +41,7 @@ export function aiRoll(inputs: AiRollInputs, random: SimulationRandom): AiRollRe
 		case 'chance': return { roll: 'chance', hit: random.chance(inputs.probability) };
 		case 'succubusBlinkCooldown': return { roll: 'cooldown', cooldown: succubusBlinkCooldown(random) };
 		case 'ripperLeapCooldown': return { roll: 'cooldown', cooldown: ripperLeapCooldown(random) };
+		case 'float': return { roll: 'value', value: random.float(inputs.max) };
 		case 'int': return { roll: 'value', value: random.int(inputs.min, inputs.max) };
 		case 'range': return { roll: 'value', value: random.range(inputs.min, inputs.max) };
 		case 'normalRange': return { roll: 'value', value: random.normalRange(inputs.min, inputs.max) };

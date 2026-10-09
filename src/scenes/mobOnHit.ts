@@ -1,4 +1,6 @@
-import { Random, Roguelike, type Actors, type Blob } from 'mwg';
+import { Roguelike, type Actors, type Blob } from 'mwg';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawRange, runPickElement } from '../adapters/gameSimulation';
+import { simulationRandom } from '../adapters/mwgRandom';
 import { addBuff, reigniteBuff, setBleeding, type Creature } from '../combat';
 import { WATER } from '../dungeonConstants';
 import { capitalize, t } from '../i18n/index';
@@ -73,7 +75,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//Trinity BodyForm glyph when the worn armor itself has none. `attack()` passes its single roll
 	//in; another caller draws it here.
 	const cloneDefenderGate = ctx.cloneDefenseGate ?? (defender.allyKind === 'shadowClone'
-		&& shadowCloneArmorProc(Random.int(4), ctx.talentRank('cloned_armor'), ctx.heroArmorPresent));
+		&& shadowCloneArmorProc(runDrawInt(0, 4), ctx.talentRank('cloned_armor'), ctx.heroArmorPresent));
 	//Java calls the hero's worn armor proc for a CLONED_ARMOR-gated ShadowAlly.
 	//Metabolism and Potential explicitly require a Hero; AntiEntropy, Overgrowth and
 	//Entanglement use the generic Char defender and act at the clone's own cell.
@@ -84,7 +86,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//20). The burning/soiled/rusted/bright/dark contact riders this hook used to carry
 	//were invented - Java's other five subclasses have no `attackProc` at all (their
 	//zap riders fire at range, never on contact), so they are gone, not rebuilt.
-	if (attacker.kind === 'yogFist' && attacker.yogFistType === 'rotting' && Random.int(2) === 0) {
+	if (attacker.kind === 'yogFist' && attacker.yogFistType === 'rotting' && runDrawInt(0, 2) === 0) {
 		addBuff(defender, 'ooze');
 	}
 	//Elemental meleeProc() (Elemental.java, tag `v3.3.8`): preserve each concrete subtype's
@@ -95,8 +97,8 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//shortcut), so the whole table lives behind that callback.
 	if (attacker.kind === 'elemental') {
 		switch (attacker.elementalType ?? 'fire') {
-			case 'fire': if (Random.chance(0.5) && ctx.level.get(defender.x, defender.y) !== WATER) reigniteBuff(defender, 'burning'); break;
-			case 'frost': if (Random.chance(1 / 3) || ctx.level.get(defender.x, defender.y) === WATER) addBuff(defender, 'frost'); break;
+			case 'fire': if (runDrawChance(0.5) && ctx.level.get(defender.x, defender.y) !== WATER) reigniteBuff(defender, 'burning'); break;
+			case 'frost': if (runDrawChance(1 / 3) || ctx.level.get(defender.x, defender.y) === WATER) addBuff(defender, 'frost'); break;
 			case 'shock': break;
 			case 'chaos': ctx.chaosCursedEffect?.(attacker, defender); break;
 		}
@@ -107,7 +109,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//The existing charm target map supplies Java's object payload; direct map
 	//assignment preserves the level-scaled duration that addBuff alone cannot set.
 	if (glyphDefender && (armorGlyph('affection') || ctx.trinityBodyGlyphIs('affection')) && attacker.hp > 0
-		&& Random.chance(affectionProcChance(Math.max(0, ctx.degradedLevel(ctx.armorLevel)), ctx.armorProcMultiplier(defender)))) {
+		&& runDrawChance(affectionProcChance(Math.max(0, ctx.degradedLevel(ctx.armorLevel)), ctx.armorProcMultiplier(defender)))) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const chance = affectionProcChance(level, ctx.armorProcMultiplier(defender));
 		addBuff(attacker, 'charm');
@@ -120,7 +122,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//`affectHunger` subtracts its argument, so the hero gets hungrier by 10x the
 	//healing, capped at STARVING and never while starving. What stood here
 	//subtracted (satiated), making the curse heal and feed - a pure benefit.
-	if (Char.isHero(defender) && armorGlyph('metabolism') && ctx.hunger < STARVING && ctx.hero.hp < ctx.hero.maxHp && Random.chance((1 / 6) * ctx.armorProcMultiplier(defender))) {
+	if (Char.isHero(defender) && armorGlyph('metabolism') && ctx.hunger < STARVING && ctx.hero.hp < ctx.hero.maxHp && runDrawChance((1 / 6) * ctx.armorProcMultiplier(defender))) {
 		const healing = Math.min(Math.floor(STARVING / 100), ctx.hero.maxHp - ctx.hero.hp);
 		if (healing > 0) {
 			ctx.hunger = Math.min(STARVING, ctx.hunger + healing * 10);
@@ -132,7 +134,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//a 1-in-8 x glyph-multiplier proc freezes the eight neighboring cells and reignites
 	//the wearer for 4 - but NOT while standing in water. This port cannot freeze terrain
 	//cells, so it applies Daze to creatures found in those cells as its stated freeze stand-in.
-	if (glyphDefender && armorGlyph('antientropy') && Random.chance(antiEntropyProcChance(ctx.armorProcMultiplier(defender)))) {
+	if (glyphDefender && armorGlyph('antientropy') && runDrawChance(antiEntropyProcChance(ctx.armorProcMultiplier(defender)))) {
 		if (ctx.level.get(defender.x, defender.y) !== WATER) reigniteBuff(defender, 'burning', 4);
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const nearby = ctx.creatureAt(defender.x + dx, defender.y + dy);
@@ -143,7 +145,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//1-in-10 x arcana proc oozes NEIGHBOURS9 - the wearer's own cell included -
 	//at `Ooze.DURATION/2` (10). What stood here skipped the wearer and applied
 	//the table's whole-20 duration.
-	if (glyphDefender && armorGlyph('corrosion') && Random.chance(corrosionProcChance(ctx.armorProcMultiplier(defender)))) {
+	if (glyphDefender && armorGlyph('corrosion') && runDrawChance(corrosionProcChance(ctx.armorProcMultiplier(defender)))) {
 		addBuff(defender, 'ooze', 10);
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8)) {
 			const nearby = ctx.creatureAt(defender.x + dx, defender.y + dy);
@@ -163,11 +165,11 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//un-duplicated here), and mirror-image duplication, which has no separate actor type -
 	//which is why Java's hero half is skipped.
 	if (glyphDefender && armorGlyph('multiplicity') && !Char.isHero(attacker) && !Char.isNPC(attacker)
-		&& !attacker.boss && !attacker.miniboss && Random.chance((1 / 20) * ctx.armorProcMultiplier(defender))) {
+		&& !attacker.boss && !attacker.miniboss && runDrawChance((1 / 20) * ctx.armorProcMultiplier(defender))) {
 		const adjacent = Roguelike.neighbourOffsets(8)
 			.map(([dx, dy]) => ({ x: defender.x + dx, y: defender.y + dy }))
 			.filter((at) => ctx.level.passable(at.x, at.y) && !ctx.isChasmCell(at.x, at.y) && !ctx.creatureAt(at.x, at.y));
-		const destination = Random.element(adjacent);
+		const destination = runPickElement(adjacent, simulationRandom) ?? undefined;
 		const attackerKind = attacker.kind;
 		const copyBase = attackerKind === undefined ? undefined : BASE_KIND_ALIASES[attackerKind as AnyMonsterId] ?? (attackerKind as MonsterId);
 		if (destination && attackerKind && copyBase !== 'mimic' && copyBase !== 'statue') {
@@ -178,7 +180,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//arcana proc couches and activates `Generator.randomUsingDefaults(SEED)` at the
 	//defender's cell. Reuse the port's weighted default-generator draw, including its
 	//Java seed probabilities and single level-stream draw.
-	if (glyphDefender && armorGlyph('overgrowth') && Random.chance(overgrowthProcChance(ctx.armorProcMultiplier(defender)))) {
+	if (glyphDefender && armorGlyph('overgrowth') && runDrawChance(overgrowthProcChance(ctx.armorProcMultiplier(defender)))) {
 		const seed = randomUsingDefaults(Cat.SEED).cls.replace(/Seed$/, '').toLowerCase();
 		if (seed) {
 			const cell = ctx.level.index(defender.x, defender.y);
@@ -193,7 +195,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//Stench.proc() (Armor.java, tag v3.3.8): 1/8 x arcana chance when hit seeds a
 	//250-volume ToxicGas blob at the wearer's own feet. Java's Stench.java imports
 	//ToxicGas; only FetidRat's defenseProc seeds the distinct StenchGas blob.
-	if (glyphDefender && armorGlyph('stench') && Random.chance(stenchProcChance(ctx.armorProcMultiplier(defender)))) {
+	if (glyphDefender && armorGlyph('stench') && runDrawChance(stenchProcChance(ctx.armorProcMultiplier(defender)))) {
 		ctx.toxicGas.seed(defender.x, defender.y, 250);
 		ctx.say(t('port.log.stenchcurse'), 'negative');
 	}
@@ -213,7 +215,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
  				//itself arrives as the port's `daze` stand-in: the `blindness` id exists but
  				//is inert for the hero (no hero-FOV-emptying seam), so a faithful-but-silent
  				//buff would be worse than a felt one - see the blindweed branch.
- 				addBuff(defender, 'poison', 5 + Random.int(2));
+ 				addBuff(defender, 'poison', 5 + runDrawInt(0, 2));
  				reigniteBuff(defender, 'cripple', 5);
  				addBuff(defender, 'daze');
  			}
@@ -223,12 +225,12 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//Albino.attackProc() (Albino.java, tag v3.3.8): half of landed hits dealing
 	//damage>0 apply `Bleeding.set(Random.NormalFloat(2, 3))`. The port's bleeding
 	//primitive (`setBleeding`, max-wins) is the direct equivalent - the `poison`
-	//stand-in this site used to apply is removed. `Random.float(1)` is uniform on
+	//stand-in this site used to apply is removed. `runDrawFloat(1)` is uniform on
 	//[2, 3), a stated stand-in for Java's bell-curved `NormalFloat(2, 3)`.
-	if (attacker.kind === 'albino' && damage > 0 && Random.chance(0.5)) {
-		setBleeding(defender, 2 + Random.float(1));
+	if (attacker.kind === 'albino' && damage > 0 && runDrawChance(0.5)) {
+		setBleeding(defender, 2 + runDrawFloat(1));
 	}
-	if ((attacker.kind === 'causticSlime' || attacker.kind === 'acidic') && Random.chance(attacker.kind === 'acidic' ? 1 : 0.5)) {
+	if ((attacker.kind === 'causticSlime' || attacker.kind === 'acidic') && runDrawChance(attacker.kind === 'acidic' ? 1 : 0.5)) {
 		addBuff(defender, 'ooze');
 		if (attacker.kind === 'acidic') addBuff(defender, 'cripple');
 	}
@@ -269,7 +271,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	}
 	//`FetidRat.attackProc()` (tag `v3.3.8`): the 1/3 ooze scores `questScores[0] -= 50`
 	//when it lands on the hero outside water.
-	if (attacker.kind === 'fetidRat' && Random.chance(1 / 3)) {
+	if (attacker.kind === 'fetidRat' && runDrawChance(1 / 3)) {
 		addBuff(defender, 'ooze');
 		if (Char.isHero(defender) && ctx.level.get(defender.x, defender.y) !== WATER) ctx.addQuestScore?.(0, -50);
 		ctx.say(t(Char.isHero(defender) ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
@@ -279,7 +281,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//branch just above uses. Java also emits five black sprite particles; the scene
 	//uses a five-black-pixel stand-in on that same proc (sprite cadence is simplified).
 	//The death-by-ooze badge also has no bucket here (see the death-badge note).
-	if (attacker.kind === 'goo' && gooAttackOozeProc(Random.int(3))) {
+	if (attacker.kind === 'goo' && gooAttackOozeProc(runDrawInt(0, 3))) {
 		addBuff(defender, 'ooze');
 		ctx.gooOozeBurst?.(defender);
 		ctx.say(t(Char.isHero(defender) ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
@@ -288,9 +290,9 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//Poison for Random.IntRange(7, 8) turns and switch the spider into its own FLEEING
 	//state. This is separate from Hunting.shootWeb(), which is the ranged web/root
 	//action above (and stays available while fleeing, as in Java).
-	if (attacker.kind === 'spinner' && Char.isHero(defender) && Random.chance(0.5)) {
+	if (attacker.kind === 'spinner' && Char.isHero(defender) && runDrawChance(0.5)) {
 		addBuff(defender, 'poison');
-		defender.buffs.poison = Random.range(7, 8);
+		defender.buffs.poison = runDrawRange(7, 8);
 		attacker.seesHero = true;
 		attacker.fleeing = true;
 	}
@@ -307,7 +309,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 		//no hero gate - Java scores the combo whoever the victim is.
 		if ((attacker.combo ?? 0) >= 1) ctx.addQuestScore?.(0, -50);
 		attacker.combo = (attacker.combo ?? 0) + 1;
-		const effect = Random.int(4) + attacker.combo;
+		const effect = runDrawInt(0, 4) + attacker.combo;
 		if (effect >= 6 && !defender.buffs['burning']) {
 			addBuff(defender, 'burning');
 			ctx.say(t('port.log.tricksterfire'), 'negative');
@@ -326,7 +328,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	//charmed (the stand-in), even from non-succubus sources - inherent to it.
 	if (attacker.kind === 'succubus' && Char.isHero(defender)) {
 		const alreadyCharmed = defender.buffs['daze'] !== undefined;
-		if (Random.chance(1 / 3)) {
+		if (runDrawChance(1 / 3)) {
 			addBuff(defender, 'daze');
 			ctx.say(t('port.log.charm'), 'negative');
 		}
@@ -341,7 +343,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
  		//Scorpio: 50% cripple on a hit. Acidic's own attackProc() calls super.attackProc() after
  		//adding its Ooze proc, so it still applies this too - previously excluded here.
  		//`Buff.prolong(enemy, Cripple.class, Cripple.DURATION)`: keep-max whole 10.
- 		if ((attacker.kind === 'scorpio' || attacker.kind === 'acidic') && Random.chance(0.5)) {
+ 		if ((attacker.kind === 'scorpio' || attacker.kind === 'acidic') && runDrawChance(0.5)) {
  			reigniteBuff(defender, 'cripple');
 		ctx.say(t('port.log.cripple'), 'negative');
 	}
@@ -355,7 +357,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 		&& Char.isMob(attacker) && attacker.hp > 0) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const procChance = thornsProcChance(level, ctx.armorProcMultiplier(defender));
-		if (Random.chance(procChance)) {
+		if (runDrawChance(procChance)) {
 			setBleeding(attacker, Math.round((4 + level) * Math.max(1, procChance)));
 			ctx.say(t('port.log.thorns'), 'positive');
 		}
@@ -368,7 +370,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	if (glyphDefender && (armorGlyph('entanglement') || ctx.trinityBodyGlyphIs('entanglement')) && !Char.isHero(attacker)) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const procChance = entanglementProcChance(ctx.armorProcMultiplier(defender));
-		if (Random.chance(procChance)) {
+		if (runDrawChance(procChance)) {
 			const pool = Math.round((5 + 2 * level) * Math.max(1, procChance));
 			if (Char.isHero(defender)) {
 				ctx.earthrootArmor = {
@@ -391,7 +393,7 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
 	if (Char.isHero(defender) && (armorGlyph('potential') || ctx.trinityBodyGlyphIs('potential'))) {
 		const level = Math.max(0, ctx.degradedLevel(ctx.armorLevel));
 		const procChance = potentialProcChance(level, ctx.armorProcMultiplier(defender));
-		if (Random.float() < procChance) {
+		if (runDrawFloat(1) < procChance) {
 			ctx.wandCharges.advance(Math.max(1, procChance));
 			ctx.say(t('port.log.potential'), 'positive');
 		}

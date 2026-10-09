@@ -21,7 +21,7 @@ assert.equal(gooAttackOozeProc(0), true);
 assert.equal(gooAttackOozeProc(1), false);
 assert.equal(gooAttackOozeProc(2), false);
 const mobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
-assert.match(mobOnHit, /attacker\.kind === 'goo' && gooAttackOozeProc\(Random\.int\(3\)\)/,
+assert.match(mobOnHit, /attacker\.kind === 'goo' && gooAttackOozeProc\(runDrawInt\(0, 3\)\)/,
 	'the production Goo hit proc uses the traced one-in-three predicate');
 
 // Enrage gate `HP*2 <= HT`, boundary included.
@@ -136,7 +136,7 @@ assert.match(bossScene,
 const hitScene = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
 const combatScene = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8');
 const bursts = readFileSync(new URL('../src/ui/effectBursts.ts', import.meta.url), 'utf8');
-assert.match(hitScene, /if \(attacker\.kind === 'goo' && gooAttackOozeProc\(Random\.int\(3\)\)\) \{[\s\S]*?ctx\.gooOozeBurst\?\.\(defender\);/,
+assert.match(hitScene, /if \(attacker\.kind === 'goo' && gooAttackOozeProc\(runDrawInt\(0, 3\)\)\) \{[\s\S]*?ctx\.gooOozeBurst\?\.\(defender\);/,
 	'the landed one-in-three Goo Ooze proc emits its sprite-particle stand-in');
 assert.match(combatScene, /gooOozeBurst: \(target\) => spawnTrapSpecks\(scene\.effectLayer, scene\.effectBursts, target\.x, target\.y, 'ooze'\)/,
 	'the production attack context emits the burst at the defender cell');
