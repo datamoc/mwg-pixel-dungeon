@@ -92,7 +92,7 @@ assert.match(loadSource,
 // resets the shared pool raise-only to factor*(1+rank); a Rogue with Inscribed Stealth
 // prolongs invisibility instead (`Talent.java`).
 assert.match(scene,
-	/onScrollUsed\(this: DungeonScene, factor = 1, chance = 1\): void \{\n\t+if \(Random\.float\(\) >= chance\) return;/,
+	/onScrollUsed\(this: DungeonScene, factor = 1, chance = 1\): void \{\n\t+if \(runDrawFloat\(1\) >= chance\) return;/,
 	'the hook chance roll gates the effects');
 assert.match(scene,
 	/talentRank\('inscribed_power'\)[\s\S]{0,200}?inscribedPowerZaps = Math\.max\(this\.inscribedPowerZaps, Math\.trunc\(factor \* \(1 \+ rank\)\)\)/,

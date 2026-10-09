@@ -1,4 +1,5 @@
 import { branchAt, type BranchDescriptor } from '../branches';
+import { runDrawInt } from '../adapters/gameSimulation';
 import { placeCharacterArt, faceCharacter } from '../ui/characterPlacement';
 import { CharacterEffects } from '../ui/characterEffects';
 import { FogOfWar } from '../ui/fogOfWar';import { InfoWindow } from '../ui/infoWindow';import { WaterSurface } from '../ui/waterSurface';
@@ -1611,7 +1612,7 @@ export class DungeonScene extends Scene2D {
 		runState.randomizedClass = false;
 		const requestedSeed = daily ? daily.seed : spdSeedValue(seedText);
 		this.seededRun = daily !== null || Boolean(seedText?.trim());
-		this.runSeedLong = requestedSeed ?? BigInt(Random.int(1, 1 << 30));
+		this.runSeedLong = requestedSeed ?? BigInt(runDrawInt(1, 1 << 30));
 		this.runSeed = Number(this.runSeedLong % 4294967296n) >>> 0;
 		this.runSeedLabel = daily ? daily.label : seedText?.trim() || String(this.runSeed);
 		//a new run: drop any cached ported floors so Dungeon.init()'s run-level resets
@@ -2138,7 +2139,7 @@ export class DungeonScene extends Scene2D {
 			//When the direct roll fails, Java first tries `getCloser(target)` and only teleports
 			//if that approach cannot find a step. Ask the same pathfinder here so a blocked line
 			//with an open route still produces an ordinary approach turn.
-			if (Random.int(0, Math.max(1, Math.floor(100 / teleDistance))) !== 0) {
+			if (runDrawInt(0, Math.max(1, Math.floor(100 / teleDistance))) !== 0) {
 				const blocked = new Set(this.creatures
 					.filter((c) => c !== monster && c !== teleTarget)
 					.map((c) => this.level.index(c.x, c.y)));

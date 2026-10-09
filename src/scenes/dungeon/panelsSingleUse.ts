@@ -1,4 +1,6 @@
 import { branchAt } from '../../branches';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runDrawFloat, runDrawInt, runDrawNormal, runPickElement } from '../../adapters/gameSimulation';
 import { idProgressFor } from './passiveId';
 import { restoreDocuments } from '../../journal/document';
 import { masteredItemsFor } from '../../items/mastery';
@@ -980,7 +982,7 @@ export const panelsSingleUseMethods = {
 					t(ability ? 'windows.wndchooseability.random_title' : 'windows.wndchoosesubclass.random_title'),
 					t(ability ? 'windows.wndchooseability.random_sure' : 'windows.wndchoosesubclass.random_sure'), [
 						{ label: t(ability ? 'windows.wndchooseability.yes' : 'windows.wndchoosesubclass.yes'), onPick: () => {
-							const pick = Random.element(ability ? armorAbilitiesFor(this.heroClass) : (SUBCLASS_OPTIONS[this.heroClass] ?? []));
+							const pick = runPickElement(ability ? armorAbilitiesFor(this.heroClass) : (SUBCLASS_OPTIONS[this.heroClass] ?? []), simulationRandom);
 							if (pick === null || pick === undefined) return;
 							if (ability) this.chooseArmorAbility(pick, true); else this.chooseSubclass(pick, true);
 						} },
@@ -1878,7 +1880,7 @@ export const panelsSingleUseMethods = {
 	drinkUnstableBrew(this: DungeonScene, instanceId?: string): void {
 		if (!this.bag.find('unstableBrew', instanceId)) return;
 		this.bag.remove('unstableBrew', 1, instanceId);
-		const rolled = rollUnstableBrewDrink(() => Random.float(), isChallengeEnabled('no_healing'));
+		const rolled = rollUnstableBrewDrink(() => runDrawFloat(1), isChallengeEnabled('no_healing'));
 		this.applyPotionEffect(rolled, { anonymous: true });
 	},
 
@@ -1894,7 +1896,7 @@ export const panelsSingleUseMethods = {
 			onConfirm: (cell) => {
 				if (!this.bag.find('unstableBrew', instanceId)) return;
 				this.bag.remove('unstableBrew', 1, instanceId);
-				const rolled = rollUnstableBrewShatter(() => Random.float());
+				const rolled = rollUnstableBrewShatter(() => runDrawFloat(1));
 				//Anonymous like the drink: Java `anonymize()`s before `shatter()` too,
 				//so the FOV mark is suppressed exactly like `setKnown()` does.
 				shatterPotionAt(this.potionEffectsContext(), rolled, cell.x, cell.y, { anonymous: true });
@@ -2016,7 +2018,7 @@ export const panelsSingleUseMethods = {
 		if (this.gnollMineInvulnerable(c)) return false;
 		if (this.crystalMineInvulnerable(c)) return false;
 		options.onNonWeaponBossDamage?.(c);
-		if (!options.pierceArmor) damage = Math.max(0, damage - Random.normalRange(c.armor[0], c.armor[1]));
+		if (!options.pierceArmor) damage = Math.max(0, damage - runDrawNormal(c.armor[0], c.armor[1]));
 		//`Char.damage()`'s LifeLink block runs first, ahead of Aura/PowerBuff/Doom (`Char.java` 823-846, tag `v3.3.8`): the hit is divided across the
 		//links and each partner takes its share as a `LifeLink`-sourced `damage()` of its own (`options.lifeLink` is what stops it re-splitting). Every
 		//source reaches it here, not just melee: a bomb or a trap on a linked add bleeds the King too.
@@ -2043,11 +2045,11 @@ export const panelsSingleUseMethods = {
 		//option stands in for Java's exact source-class list; `glyphLevel()` consumes
 		//its own Int(4) draw, separate from the attack-only `defenseProc` gate above.
 		const cloneAntiMagicShare = options.magical === true && c.allyKind === 'shadowClone'
-			&& shadowCloneArmorProc(Random.int(4), this.talentRank('cloned_armor'), this.armorId != null);
+			&& shadowCloneArmorProc(runDrawInt(0, 4), this.talentRank('cloned_armor'), this.armorId != null);
 		if (cloneAntiMagicShare && this.armorGlyphActive(c) && this.armorGlyph === 'antimagic') {
 			const level = Math.max(0, this.degradedLevel(this.armorLevel));
 			const multiplier = this.armorProcMultiplier(c);
-			damage = Math.max(0, damage - Random.normalRange(Math.round(level * multiplier), Math.round((3 + level * 1.5) * multiplier)));
+			damage = Math.max(0, damage - runDrawNormal(Math.round(level * multiplier), Math.round((3 + level * 1.5) * multiplier)));
 		}
 				//`Char.damage()`'s `damage *= resist(srcClass)` (`Char.java`, tag `v3.3.8`) - ICY/ELECTRIC/FIERY
 				//holders halve their opposing source classes, right after Doom and before the one `Math.round`.

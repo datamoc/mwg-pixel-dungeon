@@ -23,7 +23,8 @@
  * - `CheckedCell`/`TargetedCell` are tinted rectangles on the targeted-cell overlay, refreshed each turn.
  */
 import type { DungeonScene } from '../dungeonScene';
-import { Random, Roguelike } from 'mwg';
+import { runDrawFloat } from '../../adapters/gameSimulation';
+import { Roguelike } from 'mwg';
 import type { Creature, Step } from '../../combat';
 import { charInvisible } from '../../simulation/buffs';
 import { coneCells } from '../../mechanics/cone';
@@ -352,7 +353,7 @@ export const vaultActorMethods = {
 		switch (v.mobState) {
 			case 'sleeping': {
 				mob.sleeping = true;
-				if (enemyInFOV && Random.float() < this.vaultMobDetectionChance(mob)) {
+				if (enemyInFOV && runDrawFloat(1) < this.vaultMobDetectionChance(mob)) {
 					//`Mob.Sleeping.awaken` -> HUNTING, then `VaultMob.Sleeping.awaken` turns that into INVESTIGATING
 					mob.sleeping = false;
 					if (!v.wanderPositions) v.wanderPositions = [pos];
@@ -362,7 +363,7 @@ export const vaultActorMethods = {
 			}
 			case 'wandering': {
 				mob.sleeping = false;
-				if (enemyInFOV && (v.alerted || Random.float() < this.vaultMobDetectionChance(mob))) {
+				if (enemyInFOV && (v.alerted || runDrawFloat(1) < this.vaultMobDetectionChance(mob))) {
 					//`VaultMob.Wandering.noticeEnemy()`
 					toInvestigating();
 					return true;
@@ -383,7 +384,7 @@ export const vaultActorMethods = {
 					return true;
 				}
 				//`Mob.Wandering.act()` with the investigating chance, whose notice is the base one: HUNTING
-				if (enemyInFOV && (v.alerted || Random.float() < this.vaultMobDetectionChance(mob))) {
+				if (enemyInFOV && (v.alerted || runDrawFloat(1) < this.vaultMobDetectionChance(mob))) {
 					toHunting();
 					return true;
 				}

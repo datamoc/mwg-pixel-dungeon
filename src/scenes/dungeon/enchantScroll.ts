@@ -1,4 +1,6 @@
 import { Random } from 'mwg';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runPickElement, runWeighted } from '../../adapters/gameSimulation';
 import { t } from '../../i18n/index';
 import { rollEnchantOffers, type EnchantKind } from '../../items/enchantScroll';
 import { empoweringScrollsCharges } from '../../talentEffects';
@@ -28,7 +30,7 @@ export function startEnchantmentScroll(scene: DungeonScene, scrollInstanceId: st
 		const live = scene.bag.items.find((item) => item.quantity > 0 && item.id === pick.id && (item.instanceId ?? undefined) === (pick.instanceId ?? undefined));
 		if (!live) return;
 		const kind: EnchantKind = live.id === 'weaponReward' ? 'weapon' : 'armor';
-		const offers = rollEnchantOffers(kind, (live as { affix?: string }).affix, { chances: (weights) => Random.weighted(weights) ?? 0, element: (list) => Random.element(list)! });
+		const offers = rollEnchantOffers(kind, (live as { affix?: string }).affix, { chances: (weights) => runWeighted(weights, simulationRandom) ?? 0, element: (list) => runPickElement(list, simulationRandom)! });
 		showChoiceWindow(
 			scene.gameWindows,
 			t('items.scrolls.exotic.scrollofenchantment.name'),

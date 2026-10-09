@@ -57,7 +57,7 @@ check('the depth scaling is floor (depth 7 still burns with burnMax 4)', burning
 // The occupancy site: routed through the rule, the old uniform roll gone.
 {
 	const occ = readFileSync('src/scenes/dungeon/environmentFireTraps.ts', 'utf8');
-	check('occupyTeleportedCharacter burns through burningTickDamage', /const raw = burningTickDamage\(this\.depth, \(\) => Random\.float\(1\)\);/.test(occ));
+	check('occupyTeleportedCharacter burns through burningTickDamage', /const raw = burningTickDamage\(this\.depth, \(\) => runDrawFloat\(1\)\);/.test(occ));
 	check('the old uniform int(1, 4 + depth/4) roll is gone', !occ.includes('Random.int(1, 4 + Math.floor(this.depth / 4))'));
 }
 // The ooze consolidation: every scene site calls oozeTickDamage with Java's Int(2) draw.

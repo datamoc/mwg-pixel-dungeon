@@ -1,6 +1,6 @@
 import { branchId } from '../../branches';
 import { simulationRandom } from '../../adapters/mwgRandom';
-import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../adapters/gameSimulation';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement, runShuffle } from '../../adapters/gameSimulation';
 import { idProgressFor } from './passiveId';
 import { dropMimicExtras } from './ebonyMimic';
 import { exoticConsumableChance } from '../../simulation/trinkets';
@@ -1150,7 +1150,7 @@ export const deathSaveRefreshMethods = {
 		if (!yog.yogMinionDeck) {
 			const spawnersAlive = this.creatures.filter((c) => c.kind === 'demonSpawner' && c.hp > 0).length;
 			const deck = buildYogMinionDeck(challenge, spawnersAlive);
-			Random.shuffle(deck);
+			runShuffle(deck, simulationRandom);
 			yog.yogMinionDeck = deck;
 			yog.yogSummonIndex = 0;
 		}

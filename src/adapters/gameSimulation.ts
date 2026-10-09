@@ -649,6 +649,25 @@ export function runDrawFloat(max: number, random: SimulationRandom = simulationR
 	return (runAiRoll({ roll: 'float', max }, random) as { roll: 'value'; value: number }).value;
 }
 
+/** `Random.weighted(weights)` through the runtime: one `float()` scaled by the total, `null` when nothing has weight (R124 bucket 5). */
+export function runWeighted(weights: readonly number[], random: SimulationRandom = simulationRandom): number | null {
+	const result = runAiRoll({ roll: 'weighted', weights: [...weights] }, random);
+	return result.roll === 'pickIndex' ? result.index : null;
+}
+
+/** `Random.shuffle(items)` through the runtime: Fisher-Yates in place, one `int(i + 1)` per step from the end, the same draws as mwg's own shuffle (R124 bucket 5). */
+export function runShuffle<T>(items: T[], random: SimulationRandom = simulationRandom): T[] {
+	const result = runAiRoll({ roll: 'shuffle', length: items.length }, random);
+	if (result.roll === 'shuffle') {
+		for (let k = 0; k < result.partners.length; k++) {
+			const i = items.length - 1 - k;
+			const j = result.partners[k]!;
+			[items[i], items[j]] = [items[j]!, items[i]!];
+		}
+	}
+	return items;
+}
+
 /** A bare `Random.chance(p)` through the runtime (R124). */
 export function runDrawChance(probability: number, random: SimulationRandom = simulationRandom): boolean {
 	return (runAiRoll({ roll: 'chance', probability }, random) as { roll: 'chance'; hit: boolean }).hit;

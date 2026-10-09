@@ -276,7 +276,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			delete defender.buffs['focus'];
 			//Monk.defenseVerb(): a parry starts a fresh NormalFloat(6,7) cooldown;
 			//Senior inherits this and only differs in its movement reduction.
-			defender.focusCooldown = Random.float(6, 7);
+			defender.focusCooldown = (6) + runDrawFloat((7) - (6));
 			defender.sleeping = false;
 			this.say(t(attacker.isHero ? 'port.log.monkdodgehero' : 'port.log.monkdodge', { subject, object }), 'negative');
 			return false;

@@ -1638,7 +1638,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		const scene = readSceneSource();
 		assert.ok(scene.includes('buildYogMinionDeck(challenge, spawnersAlive)'),
 			'scene builds the minion deck from the live spawner count');
-		assert.ok(scene.includes('Random.shuffle(deck)') && scene.includes('yog.yogMinionDeck = deck'),
+		assert.ok(scene.includes('runShuffle(deck, simulationRandom)') && scene.includes('yog.yogMinionDeck = deck'),
 			'scene shuffles once and caches the deck on the Yog');
 		assert.ok(scene.includes('deck[index % deck.length]'),
 			'scene draws the cached deck cyclically');
@@ -2018,7 +2018,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 			'the pylon shock cursor reads CIRCLE8 order, not the north-first order');
 		//monsterSpawn.ts lives outside the dungeon method groups readSceneSource covers.
 		const spawnSource = readFileSync(new URL('../src/scenes/monsterSpawn.ts', import.meta.url), 'utf8');
-		assert.ok(spawnSource.includes("pylonTargetNeighbor: kind === 'pylon' ? Random.int(0, 8) : undefined"),
+		assert.ok(spawnSource.includes("pylonTargetNeighbor: kind === 'pylon' ? runDrawInt(0, 8) : undefined"),
 			'the pylon cursor starts at a random 0-7 like Java Random.Int(8)');
 	});
 	check('Crystal mimic steals whole stacks, renames on reveal, waits boxed, uncurses prize', () => {
@@ -2391,7 +2391,7 @@ check('StenchGas applies its distinct two-turn paralysis effect', () => {
 		const cursedWandScene = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
 		assert.match(cursedWandScene, /effect === 'curseEquipment'[\s\S]*?this\.weaponCursedKnown = true[\s\S]*?getWeaponCurses\(\)[\s\S]*?getArmorCurses\(\)/);
 		assert.match(cursedWandScene, /effect === 'summonMonsters'[\s\S]*?activateUtilityTrap\('summoning', cell\.x, cell\.y\)/);
-		assert.match(cursedWandScene, /effect === 'interFloorTeleport'[\s\S]*?Random\.weighted\(weights\)[\s\S]*?this\.enterLevel\(\)/);
+		assert.match(cursedWandScene, /effect === 'interFloorTeleport'[\s\S]*?runWeighted\(weights, simulationRandom\)[\s\S]*?this\.enterLevel\(\)/);
 		assert.match(cursedWandScene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.inBranch && !this\.bag\.find\('amulet'\)/,
 			'InterFloorTeleport checks the live boss seal state, mine branch and carried Amulet');
 		assert.match(cursedWandScene, /Java returnPos=-1 selects the destination entrance[\s\S]*?this\.beaconArrival = null/);

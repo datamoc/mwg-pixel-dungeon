@@ -1,4 +1,6 @@
-import { Random, Roguelike } from 'mwg';
+import { Roguelike } from 'mwg';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runDrawFloat, runDrawInt, runPickElement } from '../../adapters/gameSimulation';
 import type { Creature } from '../../combat';
 import { randomUsingDefaultsAnyCategory, mimicGeneratePrize } from '../../items/generator';
 import { getCurse } from '../../items/itemCurses';
@@ -21,16 +23,16 @@ import { trinketLevelOf } from './trinkets';
  */
 export function maybeSpawnEbonyMimic(scene: DungeonScene): void {
 	const toothLevel = trinketLevelOf(scene, 'trinketMimicTooth');
-	if (toothLevel < 0 || !(Random.float() < ebonyMimicChance(toothLevel))) return;
+	if (toothLevel < 0 || !(runDrawFloat(1) < ebonyMimicChance(toothLevel))) return;
 	const free = (x: number, y: number): boolean => !scene.creatureAt(x, y) && !(x === scene.hero.x && y === scene.hero.y);
 	let candidates: Array<{ x: number; y: number }> = [];
-	if (Random.int(0, 2) === 0) {
+	if (runDrawInt(0, 2) === 0) {
 		candidates = scene.groundItems
 			.filter((g) => g.chest === undefined && free(g.x, g.y) && !inSpecialRoom(scene, g.x, g.y))
 			.map((g) => ({ x: g.x, y: g.y }));
 	}
 	if (candidates.length === 0) {
-		if (Random.int(0, 5) === 0 && scene.hasStairs && free(scene.stairs.x, scene.stairs.y)) candidates = [{ ...scene.stairs }];
+		if (runDrawInt(0, 5) === 0 && scene.hasStairs && free(scene.stairs.x, scene.stairs.y)) candidates = [{ ...scene.stairs }];
 		else {
 			for (let y = 0; y < scene.level.height; y++) for (let x = 0; x < scene.level.width; x++) {
 				if (scene.doors.isDoor(x, y) && free(x, y)) candidates.push({ x, y });
@@ -38,7 +40,7 @@ export function maybeSpawnEbonyMimic(scene: DungeonScene): void {
 		}
 	}
 	if (candidates.length === 0) return;
-	const at = Random.element(candidates)!;
+	const at = runPickElement(candidates, simulationRandom)!;
 	const mimic = scene.spawnMonster('mimic', at);
 	mimic.ebonyMimic = true;
 	mimic.ebonyPrizes = JSON.stringify(rollPrizes(scene));

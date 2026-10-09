@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawInt } from '../../../adapters/gameSimulation';
 import { Random } from 'mwg';
 import { addBuff, type BuffId, type Creature, type Step } from '../../../combat';
 import type { AnyMonsterId } from '../../../monsters';
@@ -100,9 +101,9 @@ export const stasisMethods = {
 				const x = this.hero.x + dx, y = this.hero.y + dy;
 				if (this.level.inside(x, y) && !this.creatureAt(x, y) && this.level.passable(x, y)) free.push({ x, y });
 			}
-			if (free.length > 0) cell = free[Random.int(0, free.length)]!;
+			if (free.length > 0) cell = free[runDrawInt(0, free.length)]!;
 			else {
-				const [dx, dy] = CIRCLE8_OFFSETS[Random.int(0, 8)]!;
+				const [dx, dy] = CIRCLE8_OFFSETS[runDrawInt(0, 8)]!;
 				cell = { x: Math.min(this.level.width - 1, Math.max(0, this.hero.x + dx)), y: Math.min(this.level.height - 1, Math.max(0, this.hero.y + dy)) };
 			}
 		}

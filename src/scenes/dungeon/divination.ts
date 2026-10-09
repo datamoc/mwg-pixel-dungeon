@@ -1,4 +1,6 @@
 import { Random } from 'mwg';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runPickElement, runWeighted } from '../../adapters/gameSimulation';
 import { RING_KEYS } from '../../i18n/spdKeys';
 import { t } from '../../i18n/index';
 import { POTION_DEFAULT_CLASSES } from '../../items/alchemyRules';
@@ -20,7 +22,7 @@ export function runDivination(scene: DungeonScene): void {
 		potion: POTION_DEFAULT_CLASSES.filter((id) => !potionKindKnown(knownPotions, id)),
 		scroll: [],
 		ring: DIVINATION_RING_IDS.filter((id) => !knownRings.has(id)),
-	}, { chances: (weights) => Random.weighted(weights) ?? -1, element: (list) => Random.element(list)! });
+	}, { chances: (weights) => runWeighted(weights, simulationRandom) ?? -1, element: (list) => runPickElement(list, simulationRandom)! });
 	if (picks.length === 0) {
 		scene.say(t('items.scrolls.exotic.scrollofdivination.nothing_left'), 'warning');
 		return;

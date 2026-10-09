@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawInt } from '../../../adapters/gameSimulation';
 import { Random } from 'mwg';
 import { t } from '../../../i18n/index';
 import { DOOR, DOOR_CLOSED, ITEM_FRAME, WALL } from '../../../dungeonConstants';
@@ -126,7 +127,7 @@ export const skeletonKeyMethods = {
 			.filter((c) => this.level.inside(c.x, c.y) && this.level.passable(c.x, c.y));
 		if (candidates.length > 0) {
 			for (const entry of [...this.heapItemsAt(cell.x, cell.y)].reverse()) {
-				const to = candidates[Random.int(0, candidates.length)]!;
+				const to = candidates[runDrawInt(0, candidates.length)]!;
 				entry.x = to.x;
 				entry.y = to.y;
 				const sprite = this.spriteFor.get(entry.id);
@@ -249,7 +250,7 @@ export const skeletonKeyMethods = {
 	 */
 	cursedKeyDistracts(this: DungeonScene): boolean {
 		const key = this.skeletonKeyItem();
-		if (!key?.cursed || Random.int(0, 6) === 0) return false;
+		if (!key?.cursed || runDrawInt(0, 6) === 0) return false;
 		this.say(t('port.skeletonkey.key_distracted'), 'negative');
 		this.simulation.exertHunger(4);
 		this.spendHeroTurn(2);

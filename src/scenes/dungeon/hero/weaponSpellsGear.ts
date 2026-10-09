@@ -1,7 +1,7 @@
-import { runEndureBonus, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
+import { runDrawInt, runDrawNormal, runEndureBonus, runShuffle } from '../../../adapters/gameSimulation';
 import { heroWeaponStrReq } from '../strengthGear';
 import type { DungeonScene } from '../../dungeonScene';
-import { Game, Random, Roguelike, reducedMotion } from 'mwg';
+import { Game, Roguelike, reducedMotion } from 'mwg';
 import { activeChallengeCount } from '../../../challenges';
 import { effectiveInterfaceSize, hudZoom } from '../../../ui/interfaceMode';
 import { exoticRecycleAlternatives } from '../../../items/alchemy';
@@ -725,7 +725,7 @@ export const weaponSpellsGearMethods = {
 			get armorCharge() { return scene.armorCharge; },
 			set armorCharge(charge: number) { scene.armorCharge = charge; },
 			talentRank: (id) => scene.talentRank(id),
-			shuffle: (items) => Random.shuffle(items),
+			shuffle: (items) => runShuffle(items, simulationRandom),
 			spawnAwakeAllyRat: (cell) => {
 				const rat = scene.spawnMonster('rat', cell, false, undefined, true);
 				rat.sleeping = false;

@@ -1,4 +1,5 @@
 import { Random } from 'mwg';
+import { runDrawInt } from '../../adapters/gameSimulation';
 import { t } from '../../i18n/index';
 import { isUpgradableItem } from '../../items/itemKinds';
 import { rollUpgradeAffixLoss, upgradeEquippedSlot, type UpgradeGearContext } from '../../items/scrollEffects';
@@ -126,7 +127,7 @@ function upgradeRingOrWand(scene: DungeonScene, item: { level?: number; cursed?:
 	scene.bag.remove('scrollUpgrade', 1);
 	const wasCursed = item.cursed === true;
 	upgradeItem(item as never, 1, 'keep');
-	if (Random.int(3) === 0) item.cursed = false;
+	if (runDrawInt(0, 3) === 0) item.cursed = false;
 	//The port reveals a worn ring's curse on equip; a carried one needs `cursedKnown`.
 	const known = worn || item.cursedKnown === true;
 	if (wasCursed && !item.cursed && known) scene.say(t('items.scrolls.scrollofupgrade.remove_curse'), 'positive');

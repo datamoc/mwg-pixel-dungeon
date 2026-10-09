@@ -1,4 +1,6 @@
-import { Random, Roguelike } from 'mwg';
+import { Roguelike } from 'mwg';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runDrawInt, runDrawNormal, runPickElement, runWeighted } from '../../adapters/gameSimulation';
 import type { Creature } from '../../combat';
 import { runState } from '../../runState';
 import { titleCase, t } from '../../i18n/index';
@@ -230,9 +232,9 @@ interface CenserRuntime {
 const censerRuntime = new WeakMap<object, CenserRuntime>();
 
 const censerRandom: CenserRandom = {
-	intRange: (lo, hi) => Random.int(lo, hi + 1),
-	chances: (weights) => Random.weighted(weights) ?? -1,
-	element: (list) => Random.element(list)!,
+	intRange: (lo, hi) => runDrawInt(lo, hi + 1),
+	chances: (weights) => runWeighted(weights, simulationRandom) ?? -1,
+	element: (list) => runPickElement(list, simulationRandom)!,
 };
 
 /** `TargetHealthIndicator.instance.target()` for the hero: the enemy it last attacked or aimed at (`QuickSlotButton.target`). */
@@ -271,7 +273,7 @@ function produceCenserGas(scene: DungeonScene, rt: CenserRuntime, target: Creatu
 	if (cells.length === 0) return false;
 	const aim = censerAimPoint(target, scene.hero, (x, y) => !scene.level.inside(x, y) || !scene.level.passable(x, y), Roguelike.neighbourOffsets(8));
 	const weights = censerCellWeights(cells, aim);
-	const index = Random.weighted(weights);
+	const index = runWeighted(weights, simulationRandom);
 	if (index === null) return false;
 	const cell = cells[index]!;
 	rt.spew = { x: cell.x, y: cell.y, gas: picked.gas, quantity: picked.quantity, depth: scene.depth };
@@ -298,7 +300,7 @@ export function tickChaoticCenser(scene: DungeonScene, elapsed: number): void {
 		if (rt.left <= 0 && censerTargetValid(scene, scene.censerTarget) && produceCenserGas(scene, rt, scene.censerTarget, level)) {
 			rt.left = censerAfterGas(rt.left, avg, censerRandom);
 		}
-		const delay = Random.normalRange(1, 3);
+		const delay = runDrawNormal(1, 3);
 		rt.left = censerAdvance(rt.left, delay, avg);
 		rt.untilTick += delay;
 	}

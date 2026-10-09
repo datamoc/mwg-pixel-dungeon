@@ -1,4 +1,5 @@
 import type { Texture } from 'pixi.js';
+import { runDrawInt, runDrawNormal } from '../adapters/gameSimulation';
 import { AnimatedSprite, Random, SpriteSheet } from 'mwg';
 import { baseCreature, type Creature } from '../combat';
 import { TILE } from '../dungeonConstants';
@@ -222,17 +223,17 @@ export function buildMonsterCreature(kind: AnyMonsterId, at: Step, profile: Mons
 		//constructor (levelgen time); here it rolls once at spawn on the gameplay
 		//stream instead (restored floors overwrite it from the save right after).
 		dmAbilityTurns: -1,
-		dmAbilityCd: Random.normalRange(5, 9),
+		dmAbilityCd: runDrawNormal(5, 9),
 		dmLastAbility: 0,
 		dmSupercharged: false,
 		dmPylonsActivated: 0,
 		dmBarrier: 0,
-		yogSummonCd: kind === 'yog' ? Random.normalRange(10, 15) : undefined,
+		yogSummonCd: kind === 'yog' ? runDrawNormal(10, 15) : undefined,
 		yogSummonIndex: kind === 'yog' ? 0 : undefined,
-		yogBeamCd: kind === 'yog' ? Random.normalRange(10, 15) : undefined,
+		yogBeamCd: kind === 'yog' ? runDrawNormal(10, 15) : undefined,
 		tenguPhase: kind === 'tengu' ? 'cell' : undefined,
 		pylonActive: false,
-		pylonTargetNeighbor: kind === 'pylon' ? Random.int(0, 8) : undefined,
+		pylonTargetNeighbor: kind === 'pylon' ? runDrawInt(0, 8) : undefined,
 		generation: 0,
 		mimicLoot,
 		mimicRevealed: kind === 'crystalMimic' || kind === 'mimic' ? false : undefined,

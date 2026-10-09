@@ -1,4 +1,5 @@
-import { Game, Random, Roguelike } from 'mwg';
+import { Game, Roguelike } from 'mwg';
+import { runDrawNormal } from '../../../adapters/gameSimulation';
 import type { DungeonScene } from '../../dungeonScene';
 import { t } from '../../../i18n/index';
 import { CLASSES } from '../../../classes';
@@ -158,7 +159,7 @@ export const sniperMarkMethods = {
 		}
 		const sharpshooting = ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 		const [lo, hi] = special.damage;
-		const base = Random.normalRange(lo + sharpshooting, hi + 2 * sharpshooting);
+		const base = runDrawNormal(lo + sharpshooting, hi + 2 * sharpshooting);
 		//DAMAGE scales on the full path length (`Dungeon.level.distance`), capped 3x -
 		//the ordinary curve uses `distance - 1`. Unreachable cells fall back to Chebyshev.
 		let pathDistance = distance;
@@ -178,7 +179,7 @@ export const sniperMarkMethods = {
 			} else target.earthrootArmorLevel = absorbed.level;
 			preArmorDamage = absorbed.damage;
 		}
-		const dr = Random.normalRange(target.armor[0], target.armor[1]);
+		const dr = runDrawNormal(target.armor[0], target.armor[1]);
 		const damage = Math.max(0, preArmorDamage - dr);
 		if (Char.isMob(target) && !target.fleeing) {
 			target.lastSeen = { x: this.hero.x, y: this.hero.y };

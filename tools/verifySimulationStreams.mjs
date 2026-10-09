@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 /**
  * R124's framework half, with mwg 0.25.0: the `SimulationRuntime` facade shares the scene's real
@@ -287,6 +288,28 @@ export function verifySimulationStreams(require, check) {
 		for (const f of ['cursedWandCast', 'armorAbilityUse', 'elementalStrikeAbility', 'comboMoves', 'clericSpellFlows', 'weaponSpellsGear', 'spiritBow', 'tippedDartEffects']) {
 			const lines = readFileSync(new URL(`../src/scenes/dungeon/hero/${f}.ts`, import.meta.url), 'utf8').split(/\r?\n/).filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l));
 			assert.deepEqual(lines.filter((l) => inline.test(l)), [], `${f} draws through the runtime`);
+		}
+	});
+
+	check('draw rolls, bucket 5: float / float(a, b) / weighted / shuffle through the runtime consume exactly the words of mwg Random, and src/scenes keeps only the generator-scoping draws inline', () => {
+		for (const seed of [31, 32, 33, 34, 35, 36, 37]) {
+			const weights = [3, 0, 5, 2, 7];
+			Random.push(seed);
+			const items = [1, 2, 3, 4, 5, 6, 7, 8];
+			const expected = [Random.float(), Random.float(4), Random.float(2, 9), Random.weighted(weights), Random.weighted([0, 0]), Random.shuffle(items.slice()), Random.int(100)];
+			const expectedState = Random.active().getState();
+			Random.pop();
+			Random.push(seed);
+			const got = [sim.runDrawFloat(1), sim.runDrawFloat(4), 2 + sim.runDrawFloat(9 - 2), sim.runWeighted(weights), sim.runWeighted([0, 0]), sim.runShuffle(items.slice()), Random.int(100)];
+			assert.deepEqual(got, expected, `seed ${seed}`);
+			assert.deepEqual(Random.active().getState(), expectedState, 'same number of words consumed');
+			Random.pop();
+		}
+		const inline = /(^|[^.\w])Random\.(int|range|normalRange|chance|float|element|weighted|shuffle)\(/;
+		const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') ? [`${dir}/${e.name}`] : []);
+		for (const file of walk(fileURLToPath(new URL('../src/scenes', import.meta.url)))) {
+			const lines = readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l));
+			assert.deepEqual(lines.filter((l) => inline.test(l)), [], `${file.split('src/')[1]} draws through the runtime`);
 		}
 	});
 

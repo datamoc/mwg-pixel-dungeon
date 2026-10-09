@@ -1,7 +1,7 @@
 import type { DungeonScene } from '../../dungeonScene';
 import type { ArmorAbilityDef } from '../../../armorAbilities';
 import { Random, Roguelike } from 'mwg';
-import { runPickElement, runDrawInt, runDrawNormal, runDrawChance, runDrawRange } from '../../../adapters/gameSimulation';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../../adapters/gameSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { UNSTABLE_DELEGATES } from '../../../items/itemAffixes';
 import { t } from '../../../i18n/index';
@@ -222,7 +222,7 @@ export const elementalStrikeAbilityMethods = {
 					//low tier (doubled-low included), blue for mid. `spawnFlare` is the port's
 					//6-point star stand-in.
 					let flare = 0x00ff00;
-					if (Random.float() < 0.8) low(false);
+					if (runDrawFloat(1) < 0.8) low(false);
 					else {
 						flare = 0x00aaff;
 						switch (runDrawInt(0, 6)) {

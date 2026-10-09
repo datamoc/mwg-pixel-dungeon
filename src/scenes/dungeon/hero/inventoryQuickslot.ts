@@ -1,4 +1,5 @@
 import { startMasteryPick } from '../masteryPotion';
+import { runDrawFloat, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
 import { Char } from '../../../simulation/charState';
 import { startDragonsBreath } from '../dragonsBreath';
 import { startDivineInspiration } from '../divinePotion';
@@ -126,7 +127,7 @@ function applyArtifactProc(scene: DungeonScene, actor: Creature): void {
 	if (plan.applyIlluminated) addBuff(actor, 'illuminated');
 	if (plan.armSearingLightCooldown) addBuff(scene.hero, 'searingLightCooldown', BUFF_DURATION.searingLightCooldown);
 	//Java rolls only after the damage and Searing Light branches above: Random.Int(20) < 1 + 2*SUNRAY.
-	if (plan.sunrayChance > 0 && Random.int(20) < plan.sunrayChance) {
+	if (plan.sunrayChance > 0 && runDrawInt(0, 20) < plan.sunrayChance) {
 		addBuff(actor, 'blindness', plan.sunrayBlindTurns);
 	}
 }
@@ -485,7 +486,7 @@ export const inventoryQuickslotMethods = {
 			//10/20/30% (`Random.Int(10) < points`): shed every negative, `LostInventory`
 			//has no port model so its exclusion is vacuous, and the pink flare fires
 			//only when something actually detached.
-			if (cleanseRank > 0 && Random.int(10) < cleanseRank) {
+			if (cleanseRank > 0 && runDrawInt(0, 10) < cleanseRank) {
 				const removed = Char.removeNegativeBuffs(this.hero.buffs);
 				if (removed) this.burstCleanseFlare({ x: this.hero.x, y: this.hero.y });
 			}
@@ -497,7 +498,7 @@ export const inventoryQuickslotMethods = {
 	 * `chance` is the item's talentChance (ordinary reads 1, SummonElemental 1/3).
 	 */
 	onScrollUsed(this: DungeonScene, factor = 1, chance = 1): void {
-		if (Random.float() >= chance) return;
+		if (runDrawFloat(1) >= chance) return;
 		if (this.heroClass === 'mage') {
 			const rank = this.talentRank('inscribed_power');
 			if (rank > 0) this.inscribedPowerZaps = Math.max(this.inscribedPowerZaps, Math.trunc(factor * (1 + rank)));
@@ -1103,7 +1104,7 @@ export const inventoryQuickslotMethods = {
 			this.spawnBoltTo(this.hero, cell, 0xffffff, () => spawnHitFlash(this.effectLayer, this.effectBursts, cell.x, cell.y, 3, 0xffffff));
 			const victim = this.creatureAt(cell.x, cell.y);
 			if (victim) {
-				const damage = Random.normalRange(GUIDING_LIGHT_DAMAGE[0], GUIDING_LIGHT_DAMAGE[1]);
+				const damage = runDrawNormal(GUIDING_LIGHT_DAMAGE[0], GUIDING_LIGHT_DAMAGE[1]);
 				//A `ClericSpell` hit clears the boss-challenge badge like any other
 				//non-weapon damage (`disqualifyBossChallenge`'s own comment says the
 				//clause had nothing to match before this spell existed).
@@ -1368,7 +1369,7 @@ export const inventoryQuickslotMethods = {
 			if (victim) {
 				this.burstSunrayFlash(victim);
 				const roll = sunrayDamage(rank, isUndeadOrDemonic(victim.kind));
-				const damage = 'flat' in roll ? roll.flat : Random.normalRange(roll.min, roll.max);
+				const damage = 'flat' in roll ? roll.flat : runDrawNormal(roll.min, roll.max);
 				//A `ClericSpell` hit clears the boss-challenge badge like any other
 				//non-weapon damage, and the aware crab parries it like GuidingLight's -
 				//with the same add-on exception: the blind ladder below still runs.
@@ -1775,7 +1776,7 @@ export const inventoryQuickslotMethods = {
 					case 'chaliceHeal': {
 						//`if (target.isStarving()) return;` and the heal only lands on a wounded hero.
 						if (this.hero.hp >= this.hero.maxHp || this.hunger >= STARVING) break;
-						const heal = chaliceRechargeHeal(level, amount, Random.float());
+						const heal = chaliceRechargeHeal(level, amount, runDrawFloat(1));
 						if (heal < 1) break;
 						this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + heal);
 						this.showStatus(this.hero, '+' + heal, SPD_STATUS_COLOR.positive);
@@ -1874,7 +1875,7 @@ export const inventoryQuickslotMethods = {
 				this.say(t('actors.hero.abilities.huntress.spirithawk.no_space'), 'negative');
 				return;
 			}
-			const at = spawnPoints[Random.int(0, spawnPoints.length - 1)]!;
+			const at = spawnPoints[runDrawInt(0, spawnPoints.length - 1)]!;
 			//`SummonElemental.onCast()` finds an `Elemental` carrying `InvisAlly` (tag `v3.3.8`),
 			//including an imbued mature summon. Keep that marker separate from generic ally status
 			//so a charmed Elemental is not accidentally treated as this spell's summon.
@@ -2034,7 +2035,7 @@ export const inventoryQuickslotMethods = {
 					//the same outcome (a random good enchant) with the draw kept in Java's place. The
 					//`else if (hasCurseEnchant()) enchant(null)` half is subsumed by the unconditional
 					//un-cursing below, which Java does too.
-					if (!generated.hasGoodEnchant && Random.int(10) < plan.level) generated.hasGoodEnchant = true;
+					if (!generated.hasGoodEnchant && runDrawInt(0, 10) < plan.level) generated.hasGoodEnchant = true;
 					const item = this.generatedInventoryItem(generated);
 					//`if (result.isUpgradable()) { int minLevel = (level+1)/2; ... }` - "minimum level is
 					//1/2/3/4/5/6 when ring level is 1/3/5/7/9/11".
@@ -2317,7 +2318,7 @@ export const inventoryQuickslotMethods = {
 			} else if (this.ammoSourceClass === 'Tomahawk') {
 				const level = this.missileLevel + ringSharpshootingBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing());
 				const [min, max] = tomahawkBleedRange(level);
-				const bleed = Random.normalRange(min, max);
+				const bleed = runDrawNormal(min, max);
 				if (bleed > (target.buffs['bleeding'] ?? 0) && !buffBlocked(target, 'bleeding')) target.buffs['bleeding'] = bleed;
 			} else if (this.ammoSourceClass === 'TippedDart') {
 				this.applyTippedDartEffect(target, this.ammoTippedSeed);

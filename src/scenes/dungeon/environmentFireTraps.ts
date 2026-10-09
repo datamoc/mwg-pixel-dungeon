@@ -1,5 +1,5 @@
 import { simulationRandom } from '../../adapters/mwgRandom';
-import { runDartTrapDamage, runTrapBleed, runTrapCellEffects, runTrapHitDamage, runTrapTrigger } from '../../adapters/gameSimulation';
+import { runDartTrapDamage, runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement, runShuffle, runTrapBleed, runTrapCellEffects, runTrapHitDamage, runTrapTrigger, runWeighted } from '../../adapters/gameSimulation';
 import { grippingTrapBleed, trapHitDamage } from '../../simulation/trapDamage';
 import { initVaultActor } from './vaultActors';
 import type { DungeonScene } from '../dungeonScene';
@@ -254,8 +254,8 @@ export const environmentFireTrapsMethods = {
 			get weaponHardened() { return scene.weaponHardened; }, set weaponHardened(hardened: boolean) { scene.weaponHardened = hardened; },
 			get armorHardened() { return scene.armorHardened; }, set armorHardened(hardened: boolean) { scene.armorHardened = hardened; },
 			get armorSealed() { return scene.armorSealed; }, get armorSealLevel() { return scene.armorSealLevel; }, set armorSealLevel(level: number) { scene.armorSealLevel = level; },
-			randomInt: (min, max) => Random.int(min, max),
-			randomFloat: (bound) => Random.float(bound),
+			randomInt: (min, max) => runDrawInt(min, max),
+			randomFloat: (bound) => runDrawFloat(bound),
 			onScrollUsed: (factor, chance) => scene.onScrollUsed(factor, chance),
 			say: (message, level) => scene.say(message, level),
 			syncHeroFromStats: () => scene.syncHeroFromStats(),
@@ -363,7 +363,7 @@ export const environmentFireTrapsMethods = {
 			depth: scene.depth,
 			get natureBerriesDropped() { return scene.natureBerriesDropped; },
 			set natureBerriesDropped(dropped: number) { scene.natureBerriesDropped = dropped; },
-			rollChance: (p) => Random.chance(p),
+			rollChance: (p) => runDrawChance(p),
 			drawSeedClass: () => randomUsingDefaults(Cat.SEED).cls,
 			petrifiedSeed: { lootMultiplier: petrifiedGrassLootMultiplier(trinketLevelOf(scene, 'trinketPetrifiedSeed')), stoneChance: petrifiedStoneInsteadOfSeedChance(trinketLevelOf(scene, 'trinketPetrifiedSeed')) },
 			drawStoneClass: () => randomUsingDefaults(Cat.STONE).cls,
@@ -409,7 +409,7 @@ export const environmentFireTrapsMethods = {
 				// within two cells; the glyph multiplier is Arcana plus that aura term.
 				// Simplified: Java also shares when the clone has LifeLinkSpellBuff, even
 				// outside aura range; this port does not model that buff on allies.
-				const gearShare = Random.int(0, 4) < this.talentRank('cloned_armor');
+				const gearShare = runDrawInt(0, 4) < this.talentRank('cloned_armor');
 				const auraShare = this.hero.buffs['auraProtection'] !== undefined
 					&& Roguelike.chebyshevDistance(monster, this.hero) <= 2;
 				if (!gearShare && !auraShare) return null;
@@ -547,7 +547,7 @@ export const environmentFireTrapsMethods = {
 			}),
 			setColorAdd: (victim, red, green, blue) => this.sprite(victim).setColorAdd(red, green, blue),
 			kill: (victim) => this.kill(victim),
-			rollDamage: (min, max) => Random.normalRange(min, max),
+			rollDamage: (min, max) => runDrawNormal(min, max),
 			addBuff: (victim, id) => addBuff(victim, id),
 			reigniteBuff: (victim, id, duration) => reigniteBuff(victim, id, duration),
 			say: (message, level) => this.say(message, level),
@@ -587,7 +587,7 @@ export const environmentFireTrapsMethods = {
 			setCharm: (victim) => this.charmTargets.set(victim.id, this.hero.id),
 			addBuff: (victim, id) => addBuff(victim, id),
 			reigniteBuff: (victim, id, duration) => reigniteBuff(victim, id, duration),
-			rollDamage: (min, max) => Random.normalRange(min, max),
+			rollDamage: (min, max) => runDrawNormal(min, max),
 			say: (message, levelName) => this.say(message, levelName),
 			message: t('port.log.wandtransfusion'),
 		});
@@ -685,7 +685,7 @@ export const environmentFireTrapsMethods = {
 		}
 
 		if (this.depth >= 6 && found.length > 0) {
-			const at = Random.element(found)!;
+			const at = runPickElement(found, simulationRandom)!;
 			this.doors.place(at.x, at.y, { open: DOOR, closed: DOOR_CLOSED, locked: 'ironKey', startOpen: false });
 		}
 	},
@@ -865,7 +865,7 @@ export const environmentFireTrapsMethods = {
 			{ x: this.hero.x, y: this.hero.y },
 		);
 		if (candidates.length === 0) return false;
-		const at = Random.element(candidates)!;
+		const at = runPickElement(candidates, simulationRandom)!;
 		const heap = this.spawnGroundItem(kind, at.x, at.y, payload ?? sourceInventoryItem(sourceId, undefined, (kind) => this.newItemInstanceId(kind)));
 		if (asRemains && heap) this.markRemainsHeap(heap);
 		return true;
@@ -1087,17 +1087,17 @@ export const environmentFireTrapsMethods = {
 		const region = regionForDepth(this.depth);
 		const table = region === 'sewers' ? sewerTrapTable(this.depth) : mwlTrapTable(region);
 		const { kinds, weights } = modeledTrapTable(table.classes, table.chances);
-		const count = Math.max(2, Math.round(Random.normalRange(2, 3 + this.depth / 5)));
+		const count = Math.max(2, Math.round(runDrawNormal(2, 3 + this.depth / 5)));
 		for (let t = 0; t < count; t++) {
 			for (let attempt = 0; attempt < 20; attempt++) {
-				const room = this.level.rooms[Random.int(1, this.level.rooms.length)];
-				const at = { x: Random.range(room.left, room.right), y: Random.range(room.top, room.bottom) };
+				const room = this.level.rooms[runDrawInt(1, this.level.rooms.length)];
+				const at = { x: runDrawRange(room.left, room.right), y: runDrawRange(room.top, room.bottom) };
 				if (at.x === this.hero.x && at.y === this.hero.y) continue;
 				if (this.creatureAt(at.x, at.y)) continue;
 				if (this.level.get(at.x, at.y) !== FLOOR) continue;
 
 				this.secrets.conceal(at.x, at.y, FLOOR, TRAP);
-				this.trapKinds.set(this.level.index(at.x, at.y), kinds[Random.weighted(weights) ?? 0]!);
+				this.trapKinds.set(this.level.index(at.x, at.y), kinds[runWeighted(weights, simulationRandom) ?? 0]!);
 				break;
 			}
 		}
@@ -1240,7 +1240,7 @@ export const environmentFireTrapsMethods = {
 			resetFire: () => { this.sacrificialFire = new Blob(this.level.width, this.level.height); },
 			passable: (x, y) => this.level.passable(x, y),
 			monsterExp: (kind) => (kind ? MONSTERS[kind].exp : 1),
-			rollRange: (min, max) => Random.range(min, max),
+			rollRange: (min, max) => runDrawRange(min, max),
 			spawnReward: (prize, x, y) => this.spawnGroundItem(groundKindForItem(prize, 'armor'), x, y, prize),
 			say: this.say.bind(this),
 			t,
@@ -1271,7 +1271,7 @@ export const environmentFireTrapsMethods = {
 			//so the hero's zap scales by the ring before Barrier absorption, like the burning
 			//trap below - mobs have no rings, so theirs stays raw.
 			electricDamage: (target) => {
-				const raw = Math.round(Random.float(2 + this.depth / 5));
+				const raw = Math.round(runDrawFloat(2 + this.depth / 5));
 				return target.isHero
 					? Math.floor(raw * ringElementsMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()))
 					: raw;
@@ -1527,7 +1527,7 @@ export const environmentFireTrapsMethods = {
 			if (!this.fov.isVisible(cell.x, cell.y) || talisman?.cursed) return false;
 			if (this.depth <= 2 && !entranceRoomContext.guideIntroRead) return false;
 			const kind = this.secretDoorCells.has(this.level.index(cell.x, cell.y)) ? 'door' : 'trap';
-			return Random.float() < passiveSearchChance(this.depth, kind);
+			return runDrawFloat(1) < passiveSearchChance(this.depth, kind);
 		} }, { circular: foresight || wideSearch === 1, stopAtFirst: false });
 		if (intentional) this.simulation.exertHunger(talisman?.cursed ? 10 : 4);
 		const cells = outcome.kind === 'found' ? [outcome.cell] : outcome.kind === 'found-many' ? outcome.cells : [];
@@ -1780,7 +1780,7 @@ export const environmentFireTrapsMethods = {
 						//rule (two averaged Float draws). This forced tick used to roll a uniform single-int
 						//`int(1, 4 + depth/4)` instead: same bounds, flatter distribution, and one stream
 						//draw instead of two - a real bug found by the R124 ooze/burning consolidation pass.
-						const raw = burningTickDamage(this.depth, () => Random.float(1));
+						const raw = burningTickDamage(this.depth, () => runDrawFloat(1));
 						const damage = creature.isHero
 							? Math.floor(raw * ringElementsMultiplier(this.effectiveRing(), creature.magicImmune, this.trinitySpiritRing()))
 							: raw;
@@ -1793,7 +1793,7 @@ export const environmentFireTrapsMethods = {
 							//`Burning.act()`'s cook gate - the shared `burnCookGate` rule (one
 							//`Random.Int(3)` draw over {0,1,2}; this site's old `int(0, 2)` drew
 							//{0,1} - see the rule's own comment for the fixed skew).
-							const cook = burnCookGate(this.burningIncrement, () => Random.int(0, 3));
+							const cook = burnCookGate(this.burningIncrement, () => runDrawInt(0, 3));
 							this.burningIncrement = cook.next;
 							if (cook.cook) this.burnHeroInventoryItem();
 						}
@@ -1807,7 +1807,7 @@ export const environmentFireTrapsMethods = {
 						//site used to duplicate inline (R124 consolidation; same formula). The coin
 						//flip is Java's own `Random.Int(2) == 0` (`Ooze.java`, tag v3.3.8), like
 						//the hero and monster turn-end sides.
-						const raw = oozeTickDamage(this.depth, () => Random.int(2) === 0);
+						const raw = oozeTickDamage(this.depth, () => runDrawInt(0, 2) === 0);
 						const damage = creature.isHero
 							? Math.floor(raw * ringElementsMultiplier(this.effectiveRing(), creature.magicImmune, this.trinitySpiritRing()))
 							: raw;
@@ -2134,16 +2134,16 @@ export const environmentFireTrapsMethods = {
 			//`GeyserTrap.activate()`'s hit reaches the shared dispatch through this bridge
 			//(`GeyserTrapContext.applyCharacterDamage`), and its `HazardAssistTracker` prolong
 			//- Java marks before the hit - rides `markHazardMob` here too.
-			activateGeyserTrapFlow({ depth: this.depth, random: Random, neighbourOffsets: Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>, randomElement: <T>(values: readonly T[]) => Random.element(values), width: this.level.width, height: this.level.height, distanceMap: (origin) => this.pathfinder.distanceMap(origin), passable: (gx, gy) => this.level.passable(gx, gy), setWater: (gx, gy) => this.level.set(gx, gy, WATER), clearFire: (gx, gy) => this.fire.clear(gx, gy), restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy), markHazardMob: (target) => this.markHazardMob(target), applyCharacterDamage: (target, damage, options) => this.applyCharacterDamage(target, damage, options), disqualifyBossChallenge: (target) => this.disqualifyBossChallenge(target), moveTo: (creature, destination) => this.moveTo(creature, destination) }, x, y);
+			activateGeyserTrapFlow({ depth: this.depth, random: Random, neighbourOffsets: Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>, randomElement: <T>(values: readonly T[]) => runPickElement(values, simulationRandom), width: this.level.width, height: this.level.height, distanceMap: (origin) => this.pathfinder.distanceMap(origin), passable: (gx, gy) => this.level.passable(gx, gy), setWater: (gx, gy) => this.level.set(gx, gy, WATER), clearFire: (gx, gy) => this.fire.clear(gx, gy), restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy), markHazardMob: (target) => this.markHazardMob(target), applyCharacterDamage: (target, damage, options) => this.applyCharacterDamage(target, damage, options), disqualifyBossChallenge: (target) => this.disqualifyBossChallenge(target), moveTo: (creature, destination) => this.moveTo(creature, destination) }, x, y);
 		} else if (kind === 'gateway') {
 			this.activateGatewayTrap(x, y);
 		} else if (kind === 'guardian') {
 			this.activateGuardianTrap(x, y);
 		} else {
 			let count = 1;
-			if (Random.int(0, 2) === 0) {
+			if (runDrawInt(0, 2) === 0) {
 				count++;
-				if (Random.int(0, 2) === 0) count++;
+				if (runDrawInt(0, 2) === 0) count++;
 			}
 			const candidates: Step[] = [];
 			for (const [dx, dy] of Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>) {
@@ -2152,8 +2152,8 @@ export const environmentFireTrapsMethods = {
 			}
 			const roster = mobRosterForDepth(this.depth).filter((kind) => kind !== 'piranha');
 			while (count > 0 && candidates.length > 0 && roster.length > 0) {
-				const at = candidates.splice(Random.int(0, candidates.length), 1)[0]!;
-				const kind = Random.element(roster) ?? roster[0]!;
+				const at = candidates.splice(runDrawInt(0, candidates.length), 1)[0]!;
+				const kind = runPickElement(roster, simulationRandom) ?? roster[0]!;
 				const mob = this.spawnMonster(kind, at, false);
 				mob.sleeping = false;
 				this.playTeleportAppear(at, at, mob);
@@ -2245,7 +2245,7 @@ export const environmentFireTrapsMethods = {
 			const px = lx + dx, py = ly + dy;
 			if (this.level.inside(px, py) && this.level.passable(px, py) && !this.creatureAt(px, py)) telePositions.push({ x: px, y: py });
 		}
-		Random.shuffle(telePositions);
+		runShuffle(telePositions, simulationRandom);
 		if (this.level.inside(lx, ly) && this.level.passable(lx, ly) && !this.creatureAt(lx, ly)) telePositions.unshift({ x: lx, y: ly });
 		for (const [dx, dy] of around9) {
 			const cx = x + dx, cy = y + dy;

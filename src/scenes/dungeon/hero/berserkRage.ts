@@ -1,5 +1,6 @@
 import type { DungeonScene } from '../../dungeonScene';
-import { Game, Random } from 'mwg';
+import { runDrawFloat } from '../../../adapters/gameSimulation';
+import { Game } from 'mwg';
 import { t } from '../../../i18n/index';
 import { NEW_RAGE, rageDeathless, rageRecover, rageStart, rageTakeDamage, rageTick } from '../../../simulation/berserkRage';
 
@@ -65,7 +66,7 @@ export const berserkRageMethods = {
 		const decayFactor = this.holdFastDecayFactor();
 		if (this.subclass() !== 'berserker' || (this.rageState.power <= 0 && this.rageState.mode === 'normal')) return;
 		const result = rageTick(this.rageState, {
-			hp: this.rageState.zeroHp ? 0 : this.hero.hp, maxHp: this.hero.maxHp, shielding: this.heroShieldPoolTotal(), regenOn: this.regenOn(), roll: Random.float(), decayFactor,
+			hp: this.rageState.zeroHp ? 0 : this.hero.hp, maxHp: this.hero.maxHp, shielding: this.heroShieldPoolTotal(), regenOn: this.regenOn(), roll: runDrawFloat(1), decayFactor,
 		});
 		this.rageState = { ...this.rageState, ...result.rage };
 		if (result.drain > 0) this.rageDrainShields(result.drain);

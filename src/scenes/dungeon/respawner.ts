@@ -1,4 +1,5 @@
-import { Roguelike, Random } from 'mwg';
+import { Roguelike } from 'mwg';
+import { runDrawInt } from '../../adapters/gameSimulation';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { simulationRoguelike } from '../../adapters/mwgRoguelike';
 import { BOSSES, FLYING_KINDS, mobRosterForDepth, type AnyMonsterId } from '../../monsters';
@@ -46,7 +47,7 @@ export function tickRespawner(scene: DungeonScene, turnCost: number): void {
 	let guard = 0;
 	while (state.cooldown <= 0 && guard++ < 8) {
 		const large = (scene.portedFloorActive && scene.portedPaint?.feeling === Feeling.LARGE) || genericLargeFeeling(scene.runSeedLong, scene.depth);
-		const limit = respawnMobLimit({ depth: scene.depth, amuletObtained: scene.gameState.switch('amuletObtained'), large, roll: Random.int(0, 3) });
+		const limit = respawnMobLimit({ depth: scene.depth, amuletObtained: scene.gameState.switch('amuletObtained'), large, roll: runDrawInt(0, 3) });
 		state.cooldown += respawnStep(mobCount(scene.creatures), limit, currentCooldown(scene), () => spawnMob(scene, state!, 12));
 	}
 }
@@ -64,7 +65,7 @@ function spawnMob(scene: DungeonScene, state: RespawnState, disLimit: number): b
 	const { level } = scene;
 	const distance = stepDistances(scene);
 	for (let tries = 0; tries < 30; tries++) {
-		const cell = Random.int(0, level.width * level.height);
+		const cell = runDrawInt(0, level.width * level.height);
 		const x = cell % level.width, y = Math.floor(cell / level.width);
 		if (!level.passable(x, y) || scene.fov.isVisible(x, y) || scene.creatureAt(x, y)) continue;
 		if (scene.isChasmCell(x, y) && !FLYING_KINDS.has(kind)) continue;

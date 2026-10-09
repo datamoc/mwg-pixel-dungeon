@@ -260,7 +260,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.notEqual(strikeEnd, -1, 'the ElementalStrike scene method has an object-method boundary');
 		const strike = source.slice(strikeStart, strikeEnd);
 		assert.ok(strike.includes("ench === 'lucky'"), 'the lucky weapon enchant is handled in ElementalStrike');
-		assert.ok(strike.includes("if (Random.float() < 0.8) low(false);"), 'Lucky uses Java\'s 80% low-tier roll');
+		assert.ok(strike.includes("if (runDrawFloat(1) < 0.8) low(false);"), 'Lucky uses Java\'s 80% low-tier roll');
 		assert.ok(strike.includes('switch (runDrawInt(0, 6))'), 'Lucky uses Java\'s six-way mid-tier roll');
 		assert.ok(strike.includes("kind('bomb')") && strike.includes("kind('honeypot')"), 'Lucky includes bomb and honeypot mid-tier drops');
 		assert.ok(strike.includes("runPickElement(['gold', 'stone', 'potion', 'scroll']"), 'Lucky low tier includes Java\'s gold case');
@@ -454,7 +454,7 @@ export function verifyArmorAbilities(require, check) {
 		assert.ok(source.includes('this.spawnSheep(at, 10)'), 'SheepPolymorph must spawn Java\'s 10-turn Sheep at the destroyed target\'s cell');
 		assert.ok(source.includes("this.activateUtilityTrap('summoning', cell.x, cell.y)"), 'SummonMonsters reuses the summoning utility trap');
 		assert.ok(source.includes("effect === 'curseEquipment'") && source.includes('this.weaponCursedKnown = true'), 'CurseEquipment curses and identifies an eligible equipped item');
-		assert.ok(source.includes("effect === 'interFloorTeleport'") && source.includes('Random.weighted(weights)'), 'InterFloorTeleport selects a weighted destination');
+		assert.ok(source.includes("effect === 'interFloorTeleport'") && source.includes('runWeighted(weights, simulationRandom)'), 'InterFloorTeleport selects a weighted destination');
 		assert.ok(source.includes('!this.floorLocked()') && source.includes("!this.bag.find('amulet')"), 'InterFloorTeleport respects the live floor seal and Amulet gate');
 		assert.ok(source.includes('this.creatures.splice(this.creatures.indexOf(target), 1)') && source.includes('this.spriteFor.delete(target.id)'),
 			'SheepPolymorph must silently remove the target (no death, no loot), matching destroyAlly\'s own teardown shape');
@@ -741,7 +741,7 @@ export function verifyArmorAbilities(require, check) {
 		//`Char.damage()`'s AntiMagic share is source-path-specific; Viscosity belongs
 		//to a landed attack's pre-Char.damage defenseProc seam above.
 		const cloneDispatch = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-		assert.match(cloneDispatch, /const cloneAntiMagicShare = options\.magical === true && c\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)/,
+		assert.match(cloneDispatch, /const cloneAntiMagicShare = options\.magical === true && c\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(runDrawInt\(0, 4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)/,
 			'the shared Char.damage dispatch only draws a clone glyph-level roll for magical sources');
 		assert.match(cloneDispatch, /cloneAntiMagicShare && this\.armorGlyphActive\(c\) && this\.armorGlyph === 'antimagic'/,
 			'magical hits on the clone lose the hero-armor AntiMagic roll');

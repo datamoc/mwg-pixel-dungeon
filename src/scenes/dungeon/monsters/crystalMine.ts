@@ -1,4 +1,5 @@
 import type { DungeonScene } from '../../dungeonScene';
+import { runDrawFloat, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
 import { Char } from '../../../simulation/charState';
 import { Random, Roguelike, SpriteSheet } from 'mwg';
 import { AnimatedSprite } from 'mwg/two-d/render';
@@ -202,7 +203,7 @@ export const crystalMineMethods = {
 
 	/** The constructor's `switch (Random.Int(3))` colour roll, then the sprite for it. */
 	rollCrystalTint(this: DungeonScene, creature: Creature): void {
-		creature.crystalTint = Random.int(0, 3);
+		creature.crystalTint = runDrawInt(0, 3);
 		this.syncCrystalMineVisual(creature);
 	},
 
@@ -325,7 +326,7 @@ export const crystalMineMethods = {
 		}
 		//`CrystalWisp.zap()` -> `Char.damage()`: shared dispatch hero branch (magical absorb, HP write,
 		//floater, fatal `kill` with the real kill line via `onHeroDeath`).
-		this.applyCharacterDamage(this.hero, Random.normalRange(5, 10), {
+		this.applyCharacterDamage(this.hero, runDrawNormal(5, 10), {
 			pierceArmor: true, cause: 'foe', skipAura: true, magical: true,
 			onHeroDeath: () => this.say(t('port.mob.crystalwisp.beam_kill'), 'negative'),
 		});
@@ -426,7 +427,7 @@ export const crystalMineMethods = {
 		if (spire.spireAbilityCd > 0) { spire.spireAbilityCd -= 1; return; }
 		const w = this.level.width;
 		const open = (cell: number): boolean => !this.crystalSolid(cell) || this.crystalRawAt(cell) === Terrain.MINE_CRYSTAL;
-		if (Random.int(0, 2) === 0) {
+		if (runDrawInt(0, 2) === 0) {
 			spire.spireTargets = planSpireDiamond(this.level.index(this.hero.x, this.hero.y), spire.hp, spire.maxHp, w, open);
 		} else {
 			//`new Ballistica(pos, hero.pos, WONT_STOP).subPath(1, 7)`: the bolt runs on past the hero.
@@ -481,7 +482,7 @@ export const crystalMineMethods = {
 			const ch = this.creatureAt(at.x, at.y);
 			if (!ch || ch.hp <= 0 || ch.kind === 'crystalWisp' || ch.kind === 'crystalSpire') continue;
 			const guardian = ch.kind === 'crystalGuardian';
-			const dmg = spikeDamage(Random.normalRange(6, 15), guardian);
+			const dmg = spikeDamage(runDrawNormal(6, 15), guardian);
 			if (guardian && !buffBlocked(ch, 'cripple')) ch.buffs['cripple'] = Math.max(ch.buffs['cripple'] ?? 0, 30);
 			const away = guardian ? this.level.index(this.hero.x, this.hero.y) : spireCell;
 			const free = (c: number): boolean => { const p = xy(c); return !this.crystalSolid(c) && !this.creatureAt(p.x, p.y); };
@@ -528,7 +529,7 @@ export const crystalMineMethods = {
 		const pickaxe = this.bag.find('pickaxe');
 		if (!pickaxe) { this.actionSpentTurn = true; return true; }
 		const level = (pickaxe as { level?: number }).level ?? 0;
-		const dmg = Random.normalRange(2 + level, 15 + 3 * level);
+		const dmg = runDrawNormal(2 + level, 15 + 3 * level);
 		spire.hp = (spire.spireHp ?? spire.hp) - dmg;
 		spire.spireHp = spire.hp;
 		spire.spireAbilityCd = (spire.spireAbilityCd ?? 0) - dmg / 10;
@@ -539,7 +540,7 @@ export const crystalMineMethods = {
 		spire.spireHits = (spire.spireHits ?? 0) + 1;
 		const hits = spire.spireHits;
 		if (spire.hp > 0) {
-			runState.audio.cue('shatter', 0.7, Random.float(1.15, 1.25));
+			runState.audio.cue('shatter', 0.7, (1.15) + runDrawFloat((1.25) - (1.15)));
 			this.syncCrystalMineVisual(spire);
 		}
 		if (hits === 1) {

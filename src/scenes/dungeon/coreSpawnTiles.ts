@@ -1,4 +1,6 @@
 import { branchAt, branchFloorKey } from '../../branches';
+import { simulationRandom } from '../../adapters/mwgRandom';
+import { runDrawChance, runDrawFloat, runDrawInt, runPickElement } from '../../adapters/gameSimulation';
 import { isUnarmedWeapon, unarmedDamageRange } from '../../simulation/ringForce';
 import { buildImpShrineTiles } from './impShrineTiles';
 import { passiveIdGainExperience } from './passiveId';
@@ -177,7 +179,7 @@ export const coreSpawnTilesMethods = {
 			//Java's `!heroFOV[cell]` condition: prefer an unseen cell, and only when the floor
 			//offers none (Java would re-draw 30 times, fail and use `entrance()`) take any
 			//eligible cell outside the entrance room.
-			let at = Random.element(unseen.length ? unseen : candidates) ?? fallbackFallenCell(this);
+			let at = runPickElement(unseen.length ? unseen : candidates, simulationRandom) ?? fallbackFallenCell(this);
 			if (!at) continue;
 			if (entry.kind === 'potion' && entry.item?.id.startsWith('potion')) {
 				//`Potion.splash` clears Fire at the cell before the potion's own shatter runs
@@ -729,7 +731,7 @@ export const coreSpawnTilesMethods = {
 		this.applyStatueKit(monster);
 		// A restored creature receives its saved scheduler time below. Rolling a fresh stagger
 		// here would both lose turn order and perturb the run's random stream.
-		if (!restoring) this.scheduler.add(monster, schedulerDelay ?? Random.float(0.1, 0.9));
+		if (!restoring) this.scheduler.add(monster, schedulerDelay ?? (0.1) + runDrawFloat((0.9) - (0.1)));
 		return monster;
 	},
 
@@ -739,7 +741,7 @@ export const coreSpawnTilesMethods = {
 	 * cloth-tier animation; this uses the same five-class pool and sprite frames. */
 	spawnLightAlly(this: DungeonScene, at: Step): Creature {
 		const classes = ['warrior', 'mage', 'rogue', 'huntress', 'duelist'] as const;
-		const heroClass = classes[Random.int(0, classes.length)]!;
+		const heroClass = classes[runDrawInt(0, classes.length)]!;
 		const ally = this.spawnMonster('rat', at, false, undefined, true, 'lightAlly', false, undefined, 0);
 		ally.name = t('port.ally.lightally.name');
 		ally.hp = ally.maxHp = 80;
@@ -945,7 +947,7 @@ export const coreSpawnTilesMethods = {
 		sheep.hp = sheep.maxHp = 1;
 		//`initialize()`: `spend(lifespan + Float(-2, 2))` - the same jitter on the
 		//turn countdown, since a sheep turn here is one scheduler turn there.
-		sheep.sheepTurns = Math.max(1, Math.round(Random.float(lifespan - 2, lifespan + 2)));
+		sheep.sheepTurns = Math.max(1, Math.round((lifespan - 2) + runDrawFloat((lifespan + 2) - (lifespan - 2))));
 		sheep.evasion = INFINITE_EVASION;
 		sheep.sleeping = false;
 		const sprite = this.sprite(sheep);
@@ -1751,7 +1753,7 @@ export const coreSpawnTilesMethods = {
 		}
 		repairBossUnsealStairs(this.bossUnsealContext());
 		const foresight = this.talentRank('rogues_foresight');
-		if (this.heroClass === 'rogue' && foresight > 0 && Random.chance(foresight === 1 ? 0.5 : 0.75)) {
+		if (this.heroClass === 'rogue' && foresight > 0 && runDrawChance(foresight === 1 ? 0.5 : 0.75)) {
 			let hasSecret = false;
 			for (let y = 0; y < this.level.height && !hasSecret; y++) for (let x = 0; x < this.level.width; x++) {
 				if (this.secrets.isSecret(x, y)) { hasSecret = true; break; }

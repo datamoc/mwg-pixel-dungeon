@@ -1,4 +1,5 @@
 import { branchAt } from '../../branches';
+import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../adapters/gameSimulation';
 import { maybeSpawnEbonyMimic } from './ebonyMimic';
 import type { DungeonScene } from '../dungeonScene';
 import { Actors, Random, Roguelike, TintedSprite } from 'mwg';
@@ -337,9 +338,9 @@ export const npcShopBlacksmithMethods = {
 				//item-side half back up - the locked door existed with no way to ever open it.
 				//Guarded like the Amulet drop below: a re-entry must not mint a second key.
 				if (!this.bag.find('ironKey') && !this.groundItems.some((item) => item.item?.id === 'ironKey')) {
-					const [left, top, right, bottom] = Random.element(PRISON_START_CELLS)!;
-					const x = Random.range(left + 1, right - 2);
-					const y = Random.range(top + 1, bottom - 2);
+					const [left, top, right, bottom] = runPickElement(PRISON_START_CELLS, simulationRandom)!;
+					const x = runDrawRange(left + 1, right - 2);
+					const y = runDrawRange(top + 1, bottom - 2);
 					this.spawnGroundItem('ironKey', x, y, { id: 'ironKey', quantity: 1, identified: true, depth: this.depth });
 				}
 				return;
@@ -399,12 +400,12 @@ export const npcShopBlacksmithMethods = {
 			const entranceRoomIdx = this.level.rooms.findIndex((room) =>
 				this.hero.x >= room.left && this.hero.x <= room.right && this.hero.y >= room.top && this.hero.y <= room.bottom);
 			for (let attempt = 0; attempt < 10; attempt++) {
-				let index = Random.int(0, this.level.rooms.length);
+				let index = runDrawInt(0, this.level.rooms.length);
 				if (this.level.rooms.length > 1 && index === entranceRoomIdx) index = (index + 1) % this.level.rooms.length;
 				const room = this.level.rooms[index];
 				//`AmbitiousImpRoom.canPlaceCharacter()` is false: no random mob in the Imp's shrine.
 				if ((room as { label?: string }).label === 'special:ambitiousImp') continue;
-				const at = { x: Random.range(room.left, room.right), y: Random.range(room.top, room.bottom) };
+				const at = { x: runDrawRange(room.left, room.right), y: runDrawRange(room.top, room.bottom) };
 				//Java's Char.canEnterCell() treats a chasm as solid for mobs. The coarse MWG
 				//terrain map intentionally exposes chasms as passable so the hero can fall through,
 				//so the raw ported terrain must be checked separately before spawning a monster;
@@ -444,7 +445,7 @@ export const npcShopBlacksmithMethods = {
 		const centre = Roguelike.rectCenter(room);
 		if (this.level.passable(centre.x, centre.y) && !this.isChasmCell(centre.x, centre.y) && !this.creatureAt(centre.x, centre.y)) return centre;
 		for (let attempt = 0; attempt < 20; attempt++) {
-			const at = { x: Random.range(room.left, room.right), y: Random.range(room.top, room.bottom) };
+			const at = { x: runDrawRange(room.left, room.right), y: runDrawRange(room.top, room.bottom) };
 			if (this.level.passable(at.x, at.y) && !this.isChasmCell(at.x, at.y) && !this.creatureAt(at.x, at.y)) return at;
 		}
 		for (let y = room.top; y <= room.bottom; y++) {
@@ -470,7 +471,7 @@ export const npcShopBlacksmithMethods = {
 		//`AmbitiousImpRoom.canPlaceCharacter()`/`canPlaceItem()` are false: the Imp's shrine takes no random
 		//mob or item. Java filters rooms before picking; re-drawing a refused pick is the same distribution.
 		for (let attempt = 0; attempt < 20; attempt++) {
-			let index = Random.int(0, this.level.rooms.length);
+			let index = runDrawInt(0, this.level.rooms.length);
 			if (this.level.rooms.length > 1 && index === entranceRoomIdx) index = (index + 1) % this.level.rooms.length;
 			const room = this.level.rooms[index];
 			if (room && (room as { label?: string }).label !== 'special:ambitiousImp') return room;
@@ -483,7 +484,7 @@ export const npcShopBlacksmithMethods = {
 	maybeSpawnGhost(this: DungeonScene): void {
 		const quest = scenarioQuest('ghost');
 		if (this.ghostSpawned || !quest.depths.includes(this.depth)) return;
-		if (Random.int(0, quest.rollBase - this.depth) !== 0) return;
+		if (runDrawInt(0, quest.rollBase - this.depth) !== 0) return;
 
 		const at = this.standableCellIn(this.randomSpawnRoom());
 		if (!at) return;
@@ -501,7 +502,7 @@ export const npcShopBlacksmithMethods = {
 	maybeSpawnWandmaker(this: DungeonScene): void {
 		const quest = scenarioQuest('wandmaker');
 		if (this.wandmakerSpawned || !quest.depths.includes(this.depth)) return;
-		if (Random.int(0, quest.rollBase - this.depth) !== 0) return;
+		if (runDrawInt(0, quest.rollBase - this.depth) !== 0) return;
 
 		const at = this.standableCellIn(this.randomSpawnRoom());
 		if (!at) return;
@@ -540,7 +541,7 @@ export const npcShopBlacksmithMethods = {
 	maybeSpawnBlacksmith(this: DungeonScene): void {
 		const quest = scenarioQuest('blacksmith');
 		if (this.blacksmithSpawned || !quest.depths.includes(this.depth)) return;
-		if (Random.int(0, quest.rollBase - this.depth) !== 0) return;
+		if (runDrawInt(0, quest.rollBase - this.depth) !== 0) return;
 
 		const at = this.standableCellIn(this.randomSpawnRoom());
 		if (!at) return;
@@ -595,7 +596,7 @@ export const npcShopBlacksmithMethods = {
 		}
 		if (candidates.length === 0) return;
 
-		const demon = this.spawnMonster('ripperDemon', Random.element(candidates)!);
+		const demon = this.spawnMonster('ripperDemon', runPickElement(candidates, simulationRandom)!);
 		demon.sleeping = false;
 
 		spawner.spawnCooldown += 60;
@@ -1327,8 +1328,8 @@ export const npcShopBlacksmithMethods = {
 				randomUsingDefaults: (cat) => randomUsingDefaults(cat as Cat),
 				randomArtifact: () => randomArtifact(),
 				rng: {
-					int: (n) => Random.int(n),
-					intRange: (min, max) => Random.normalRange(min, max),
+					int: (n) => runDrawInt(0, n),
+					intRange: (min, max) => runDrawNormal(min, max),
 					long: () => Number(SpdRandom.long()),
 					pushGenerator: (seed) => SpdRandom.pushGenerator(BigInt(seed)),
 					popGenerator: () => SpdRandom.popGenerator(),
@@ -1548,7 +1549,7 @@ export const npcShopBlacksmithMethods = {
 					if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
 					if (patch[nx + ny * w]) count++;
 				}
-				this.level.set(x, y, Random.float() < count / 12 ? HIGH_GRASS : GRASS);
+				this.level.set(x, y, runDrawFloat(1) < count / 12 ? HIGH_GRASS : GRASS);
 				}
 			}
 		}
@@ -1692,7 +1693,7 @@ export const npcShopBlacksmithMethods = {
 		const under = this.groundItemAt(x, y);
 		if (under && (under.chest === 'locked' || under.chest === 'crystal' || under.forSale)) {
 			for (let attempt = 0; attempt < 24; attempt++) {
-				const n = { x: x + Random.int(-1, 2), y: y + Random.int(-1, 2) };
+				const n = { x: x + runDrawInt(-1, 2), y: y + runDrawInt(-1, 2) };
 				if ((n.x === x && n.y === y) || !this.level.inside(n.x, n.y) || !this.level.passable(n.x, n.y)) continue;
 				const there = this.groundItemAt(n.x, n.y);
 				if (there && (there.chest === 'locked' || there.chest === 'crystal' || there.forSale)) continue;
@@ -1957,10 +1958,10 @@ export const npcShopBlacksmithMethods = {
 				return true;
 			},
 			pickupRing: () => {
-				const ringId = 'ring_' + Random.element(Object.keys(RING_DEFS))!;
+				const ringId = 'ring_' + runPickElement(Object.keys(RING_DEFS), simulationRandom)!;
 				const ringInstance = this.newItemInstanceId('ring');
 				if (!this.bagFitsPickup({ id: ringId, quantity: 1, instanceId: ringInstance })) return false;
-				this.bag.add({ id: ringId, quantity: 1, instanceId: ringInstance, identified: false, level: Random.chance(0.5) ? 1 : 0 });
+				this.bag.add({ id: ringId, quantity: 1, instanceId: ringInstance, identified: false, level: runDrawChance(0.5) ? 1 : 0 });
 				this.say(t('port.log.pickupring', { item: this.itemDisplayName(ringId, false) }), 'positive');
 				return true;
 			},
@@ -1975,7 +1976,7 @@ export const npcShopBlacksmithMethods = {
 				return true;
 			},
 			addSimpleGroundKind: (kind) => {
-				const id = kind === 'potion' ? 'potion' : kind === 'scroll' ? (Random.chance(0.25) ? 'scrollUpgrade' : 'scrollIdentify') : kind;
+				const id = kind === 'potion' ? 'potion' : kind === 'scroll' ? (runDrawChance(0.25) ? 'scrollUpgrade' : 'scrollIdentify') : kind;
 				this.bag.add({ id, quantity: 1, stackable: true, identified: false }); this.say(t('port.log.pickup', { item: this.itemDisplayName(id, false) }), 'positive');
 			},
 			messages: {

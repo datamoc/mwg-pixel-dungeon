@@ -1,4 +1,5 @@
 import { Random, Roguelike } from 'mwg';
+import { runDrawInt } from '../../../adapters/gameSimulation';
 import type { Creature, Step } from '../../../combat';
 import { WATER } from '../../../dungeonConstants';
 import { shadowCloneGlyphLevel } from '../../../simulation/rogueAbilities';
@@ -29,7 +30,7 @@ export function shadowCloneGlyphSpeed(scene: DungeonScene, clone: Creature): num
 		if (scene.armorId != null && scene.armorGlyph === glyph && scene.armorGlyphActive()) return armorLevel;
 		return scene.trinityBodyGlyphIs(glyph) ? (scene.armorId != null ? armorLevel : 0) : -1;
 	};
-	const cloneLevel = (glyph: string): number => shadowCloneGlyphLevel(Random.int(4), rank, heroLevel(glyph));
+	const cloneLevel = (glyph: string): number => shadowCloneGlyphLevel(runDrawInt(0, 4), rank, heroLevel(glyph));
 	let speed = 1;
 	const swiftness = cloneLevel('swiftness');
 	if (swiftness >= 0 && !hostileWithinPath(scene, clone, 3)) speed *= 1.2 + 0.04 * swiftness;

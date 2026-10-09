@@ -26,9 +26,9 @@ assert.deepEqual([-1, 0, 1, 2, 3].map(resinExtraCurseChance), [0, 0.125, 0.25, 0
 	'WondrousResin extra cursed-effect chance follows its Java level formula');
 
 const scene = readFileSync(new URL('../src/scenes/dungeon/hero/cursedWandCast.ts', import.meta.url), 'utf8');
-assert.match(scene, /const positiveRoll = Random\.float\(\);[\s\S]*?const positiveOnly = forcePositive \|\| positiveRoll < resinPositiveCurseChance\(trinketLevelOf\(this, 'trinketWondrousResin'\)\);[\s\S]*?const tier = runCursedTier/,
+assert.match(scene, /const positiveRoll = runDrawFloat\(1\);[\s\S]*?const positiveOnly = forcePositive \|\| positiveRoll < resinPositiveCurseChance\(trinketLevelOf\(this, 'trinketWondrousResin'\)\);[\s\S]*?const tier = runCursedTier/,
 	'the Resin Float draw happens before Java\'s category and effect draws, including when forcePositive is set');
-assert.match(scene, /tryResinExtraCursedZap[\s\S]*?Random\.float\(\) >= resinExtraCurseChance\(level\)[\s\S]*?castCursedWandEffect\(target, cell, origin, true\)/,
+assert.match(scene, /tryResinExtraCursedZap[\s\S]*?runDrawFloat\(1\) >= resinExtraCurseChance\(level\)[\s\S]*?castCursedWandEffect\(target, cell, origin, true\)/,
 	'extra Resin callback rolls its chance and forces only its second CursedWand cast positive');
 assert.match(scene, /castCursedWandCommonEffect\(target, cell, positiveOnly\)[\s\S]*?castCursedWandUncommonEffect\(target, cell, positiveOnly\)[\s\S]*?castCursedWandRareEffect\(target, cell, positiveOnly\)[\s\S]*?castCursedWandVeryRareEffect\(cell, origin, positiveOnly\)/,
 	'each CursedWand tier receives the same positiveOnly result');
@@ -250,7 +250,7 @@ assert.equal(pickCursedEquipmentSlot(false, false, true, false, (bound) => { ass
 assert.equal(pickCursedEquipmentSlot(false, false, false, false, () => { throw new Error('empty pool must not draw'); }), undefined);
 assert.match(scene, /effect === 'summonMonsters'[\s\S]*?activateUtilityTrap\('summoning', cell\.x, cell\.y\)/);
 assert.match(scene, /effect === 'curseEquipment'[\s\S]*?this\.weaponCursedKnown = true[\s\S]*?getWeaponCurses\(\)[\s\S]*?getArmorCurses\(\)/);
-assert.match(scene, /effect === 'interFloorTeleport'[\s\S]*?Random\.weighted\(weights\)[\s\S]*?this\.enterLevel\(\)/);
+assert.match(scene, /effect === 'interFloorTeleport'[\s\S]*?runWeighted\(weights, simulationRandom\)[\s\S]*?this\.enterLevel\(\)/);
 assert.match(scene, /this\.depth > 1 && !this\.floorLocked\(\)[\s\S]*?this\.inBranch && !this\.bag\.find\('amulet'\)/);
 assert.match(scene, /Java returnPos=-1 selects the destination entrance[\s\S]*?this\.beaconArrival = null/);
 console.log('PASS CursedWand Rare roster dispatches SummonMonsters and preference-picks a curseable gear slot.');

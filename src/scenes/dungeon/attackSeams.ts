@@ -775,7 +775,7 @@ export const attackSeamMethods = {
 			const candidates = Roguelike.neighbourOffsets(8)
 				.map(([dx, dy]) => ({ x: defender.x + dx, y: defender.y + dy }))
 				.filter((at) => this.level.passable(at.x, at.y) && !this.creatureAt(at.x, at.y));
-			const at = Random.element(candidates);
+			const at = runPickElement(candidates, simulationRandom);
 			if (at) {
 				this.moveTo(this.hero, at);
 				this.say(t('port.log.mimicdisplace'), 'warning');

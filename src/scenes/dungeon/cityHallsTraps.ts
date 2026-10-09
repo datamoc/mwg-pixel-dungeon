@@ -1,4 +1,4 @@
-import { Random, Roguelike } from 'mwg';
+import { Roguelike } from 'mwg';
 import { reigniteBuff, setBleeding, type Creature } from '../../combat';
 import { TILE, WATER } from '../../dungeonConstants';
 import { getArmorCurses, getWeaponCurses } from '../../items/itemCurses';
@@ -9,7 +9,7 @@ import { potMoved } from './shatteredPot';
 import { runState } from '../../runState';
 import { t } from '../../i18n/index';
 import { flashingTrapBleed } from '../../simulation/trapDamage';
-import { runTrapBleed } from '../../adapters/gameSimulation';
+import { runDrawInt, runPickElement, runTrapBleed } from '../../adapters/gameSimulation';
 import { spawnShadowBurst, spawnTrapSpecks } from '../../ui/effectBursts';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
@@ -208,9 +208,9 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		//dies at once); `maxLvl = MAX_LEVEL - 1`, the LARGE-needs-open-space check and Java's staggered
 		//`GameScene.add(mob, DELAY)` are not modelled; spawned mobs press a trap they land on.
 		let count = 3;
-		if (Random.int(0, 2) === 0) {
+		if (runDrawInt(0, 2) === 0) {
 			count++;
-			if (Random.int(0, 2) === 0) count++;
+			if (runDrawInt(0, 2) === 0) count++;
 		}
 		const candidates: { x: number; y: number }[] = [];
 		for (const [dx, dy] of Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>) {
@@ -219,19 +219,19 @@ export function activateCityHallsTrap(scene: DungeonScene, kind: 'weakening' | '
 		}
 		const randomFloorMob = (): AnyMonsterId | undefined => {
 			let floor: number;
-			do floor = Random.int(1, 25); while (floor % 5 === 0);
-			return Random.element(mobRosterForDepth(floor)) ?? undefined;
+			do floor = runDrawInt(1, 25); while (floor % 5 === 0);
+			return runPickElement(mobRosterForDepth(floor), simulationRandom) ?? undefined;
 		};
 		const spawned: Creature[] = [];
 		for (let slot = 1; count > 0 && candidates.length > 0; slot++, count--) {
-			const at = candidates.splice(Random.int(0, candidates.length), 1)[0]!;
+			const at = candidates.splice(runDrawInt(0, candidates.length), 1)[0]!;
 			let mobKind: AnyMonsterId | undefined;
 			if (slot === 2) {
-				const roll = Random.int(0, 4);
+				const roll = runDrawInt(0, 4);
 				mobKind = roll === 1 ? undefined : roll === 2 ? 'mimic' : roll === 3 ? 'statue' : 'wraith';
 			} else if (slot === 4) {
-				mobKind = Random.element(RARE_VARIANTS.filter((candidate) => candidate in MONSTERS)) ?? undefined;
-			} else if (slot === 1 && scene.depth !== 5 && Random.int(0, 100) === 0) {
+				mobKind = runPickElement(RARE_VARIANTS.filter((candidate) => candidate in MONSTERS), simulationRandom) ?? undefined;
+			} else if (slot === 1 && scene.depth !== 5 && runDrawInt(0, 100) === 0) {
 				mobKind = 'ratKing';
 			} else mobKind = randomFloorMob();
 			if (!mobKind) continue;
@@ -324,7 +324,7 @@ function curseItem(item: CursableItem): void {
 	if (item.affix) return;
 	const slot = MWL_ITEM_SLOTS.get(item.id);
 	const pool = slot === 'weapon' ? getWeaponCurses() : slot === 'armor' ? getArmorCurses() : [];
-	const curse = Random.element(pool);
+	const curse = runPickElement(pool, simulationRandom);
 	if (curse) item.affix = curse.id;
 }
 
@@ -339,19 +339,19 @@ function curseHeroGear(scene: DungeonScene): void {
 	const other: ('weapon' | 'armor')[] = [];
 	if (weaponWorn) (scene.weaponAffix === null ? priority : other).push('weapon');
 	(scene.armorGlyph === null ? priority : other).push('armor');
-	const pick = Random.element(priority.length > 0 ? priority : other);
+	const pick = runPickElement(priority.length > 0 ? priority : other, simulationRandom);
 	if (pick === 'weapon') {
 		scene.weaponCursed = true;
 		scene.weaponCursedKnown = true;
 		if (scene.weaponAffix === null) {
-			const curse = Random.element(getWeaponCurses());
+			const curse = runPickElement(getWeaponCurses(), simulationRandom);
 			if (curse) scene.setWeaponAffix(curse.id);
 		}
 	} else if (pick === 'armor') {
 		scene.armorCursed = true;
 		scene.armorCursedKnown = true;
 		if (scene.armorGlyph === null) {
-			const curse = Random.element(getArmorCurses());
+			const curse = runPickElement(getArmorCurses(), simulationRandom);
 			if (curse) scene.setArmorGlyph(curse.id);
 		}
 	}

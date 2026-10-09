@@ -124,7 +124,7 @@ exports.buffBlocked = () => false;
 	assert.match(monsterLootSource, /if \(isItemBlocked\(kind\)\) break;[\s\S]*?this\.spawnGroundItem\(kind, creature\.x, creature\.y, payload\);[\s\S]*?port\.log\.drops/,
 		'blocked monster Dewdrops do not announce a drop that never reaches the floor');
 	const plantSource = readFileSync(join(root, 'src/scenes/dungeon/environmentFireTraps.ts'), 'utf8');
-	assert.match(plantSource, /monster\.allyKind !== 'shadowClone'[\s\S]*?Random\.int\(0, 4\)[\s\S]*?auraProtection[\s\S]*?armorProcMultiplier\(monster\)/,
+	assert.match(plantSource, /monster\.allyKind !== 'shadowClone'[\s\S]*?runDrawInt\(0, 4\)[\s\S]*?auraProtection[\s\S]*?armorProcMultiplier\(monster\)/,
 		'ShadowClone Camouflage must use the clone glyph-level roll, aura share, and defender glyph multiplier');
 	assert.match(plantSource, /hero: \{ buffs: monster\.buffs \}[\s\S]*?announceCamouflage: false/,
 		'non-hero Camouflage must prolong the moving actor without a player-facing log');

@@ -5,7 +5,7 @@ import { Random, Roguelike } from 'mwg';
 import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, type Creature, type Step } from '../../../combat';
 import { CURSED_PLANT_KINDS, CURSED_RANDOM_GAS, cursedForestFireSeeds, cursedInterfloorDepthWeights, pickBurnAndFreeze, cursedGoldenMimicSpawnCell } from '../../../simulation/cursedWand';
 import type { ConeOfColorsStatus, CursedCommonEffectId, CursedRandomAreaEffect, CursedRareEffectId, CursedUncommonEffectId, CursedVeryRareEffectId } from '../../../simulation/cursedWand';
-import { runCursedCatalogPick, runCursedDisguise, runCursedEffect, runCursedOneIn, runCursedSlot, runCursedTier, runPickElement, runDrawInt, runDrawNormal } from '../../../adapters/gameSimulation';
+import { runCursedCatalogPick, runCursedDisguise, runCursedEffect, runCursedOneIn, runCursedSlot, runCursedTier, runDrawFloat, runDrawInt, runDrawNormal, runPickElement, runWeighted } from '../../../adapters/gameSimulation';
 import { simulationRandom } from '../../../adapters/mwgRandom';
 import { isChallengeEnabled } from '../../../challenges';
 import { activateGeyserTrap as activateGeyserTrapFlow } from '../../../simulation/geyserTrap';
@@ -81,7 +81,7 @@ export const cursedWandCastMethods = {
 		//Resin (its chance is then zero); keep that draw ahead of every tier/effect draw.
 		//The Float roll still happens during Java's forcePositive callback; the static flag
 		//then overrides its result for the bonus zap.
-		const positiveRoll = Random.float();
+		const positiveRoll = runDrawFloat(1);
 		const positiveOnly = forcePositive || positiveRoll < resinPositiveCurseChance(trinketLevelOf(this, 'trinketWondrousResin'));
 		cursedProcWandLevel = origin.level ?? 0;
 		const tier = runCursedTier(simulationRandom);
@@ -137,7 +137,7 @@ export const cursedWandCastMethods = {
 	tryResinExtraCursedZap(this: DungeonScene, target: Creature | undefined, cell: Step,
 		origin: { instanceId: string; level?: number }): boolean {
 		const level = trinketLevelOf(this, 'trinketWondrousResin');
-		if (Random.float() >= resinExtraCurseChance(level)) return false;
+		if (runDrawFloat(1) >= resinExtraCurseChance(level)) return false;
 		this.castCursedWandEffect(target, cell, origin, true);
 		return true;
 	},
@@ -170,7 +170,7 @@ export const cursedWandCastMethods = {
 		if (rank > 0) {
 			this.awareCreatures.set(target, Math.max(this.awareCreatures.get(target) ?? 0, arcaneVisionDuration(rank)));
 		}
-		if (this.subclass() === 'warlock' && Random.float() > soulMarkProcThreshold(wandLevel, 1)) {
+		if (this.subclass() === 'warlock' && runDrawFloat(1) > soulMarkProcThreshold(wandLevel, 1)) {
 			addBuff(target, 'soulmark', soulMarkDuration(wandLevel));
 		}
 		const zapPlan = talismanArtifactProcPlan({
@@ -759,7 +759,7 @@ export const cursedWandCastMethods = {
 			const allowed = !positiveOnly && this.depth > 1 && !this.floorLocked()
 				&& user === this.hero && !this.inBranch && !this.bag.find('amulet');
 			const weights = allowed ? cursedInterfloorDepthWeights(this.depth) : [];
-			const destinationIndex = weights.length > 0 ? Random.weighted(weights) : null;
+			const destinationIndex = weights.length > 0 ? runWeighted(weights, simulationRandom) : null;
 			if (destinationIndex !== null) {
 				this.disarmTimeBubblePresses();
 				this.depth = destinationIndex + 1;
