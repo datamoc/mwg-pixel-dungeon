@@ -261,6 +261,8 @@ const RARE_VARIANTS: readonly AnyMonsterId[] = ['albino', 'causticSlime', 'bandi
  * ordinary bag `equipWeapon` tap. Not ported: Java also clears the weapon's quickslot entry.
  */
 function disarmHeroWeapon(scene: DungeonScene, x: number, y: number): void {
+	// DisarmingTrap.activate(): Java cannot drop a null weapon a second time.
+	if (scene.weaponSourceClass === 'unarmed') return;
 	const distances = scene.pathfinder.distanceMap({ x, y });
 	let destination: { x: number; y: number } | null = null;
 	for (let tries = 0; tries < 50 && !destination; tries++) {
@@ -288,7 +290,7 @@ function disarmHeroWeapon(scene: DungeonScene, x: number, y: number): void {
 	};
 	scene.weaponId = 'startingWeapon';
 	scene.weaponInstanceId = undefined;
-	scene.weaponSourceClass = 'startingWeapon';
+	scene.weaponSourceClass = 'unarmed';
 	scene.weaponTier = 1;
 	scene.weaponLevel = 0;
 	scene.weaponAffix = null;

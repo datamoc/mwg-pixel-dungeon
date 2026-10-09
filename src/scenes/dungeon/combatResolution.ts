@@ -233,7 +233,7 @@ export const combatResolutionMethods: Record<string, any> = {
 			&& (this.weaponSourceClass ?? this.weaponId).toLowerCase().includes('flail');
 		const gate = canSurpriseAttack({
 			thrown,
-			unarmed: attacker.isHero === true && this.weaponId === 'startingWeapon',
+			unarmed: attacker.isHero === true && this.weaponSourceClass === 'unarmed',
 			flail: attackerIsFlail,
 			heroStr: this.hero.str ?? 0,
 			weaponTier: this.weaponTier,

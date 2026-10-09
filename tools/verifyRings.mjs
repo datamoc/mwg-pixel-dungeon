@@ -4,6 +4,18 @@ import { readSceneSource } from './sceneSource.mjs';
 
 // Called by verifySimulation.mjs after compiling actual production modules into its temp tree.
 export function verifyRings(require, check) {
+	check('Ring of Force unarmed tier and immunity gates (R033)', () => {
+		const { unarmedDamageRange, isUnarmedWeapon } = require('./simulation/ringForce');
+		assert.deepEqual(unarmedDamageRange(22, false, 0), [1, 14]);
+		assert.deepEqual(unarmedDamageRange(10, true, 1), [2, 12]);
+		assert.deepEqual(unarmedDamageRange(18, true, 1), [6, 36]);
+		assert.deepEqual(unarmedDamageRange(22, true, 2), [8, 49]);
+		assert.deepEqual(unarmedDamageRange(19, true, 1), [6, 38]);
+		assert.deepEqual(unarmedDamageRange(22, true, 0), [1, 10]);
+		assert.deepEqual(unarmedDamageRange(22, true, -2), [0, 6]);
+		assert.equal(isUnarmedWeapon('startingWeapon'), false);
+		assert.equal(isUnarmedWeapon('unarmed'), true);
+	});
 	check('the Ring of Elements reader matches Java at every bonus level', () => {
 		// `RingOfElements.resist()` is `pow(0.825, getBuffedBonus(...))` (tag `v3.3.8`); the
 		// bonus level is `level + 1` uncursed, `min(0, level - 2)` cursed, and 0 outright under

@@ -1,5 +1,6 @@
 import { delayMultiplier, drPenalty, encumbrance, meleeWeaponSTRReq, armorSTRReq } from '../../items/strReq';
 import { isMastered } from '../../items/mastery';
+import { isUnarmedWeapon } from '../../simulation/ringForce';
 import type { DungeonScene } from '../dungeonScene';
 
 /**
@@ -8,6 +9,7 @@ import type { DungeonScene } from '../dungeonScene';
  * lower it; the curse-infusion bonus is part of `level()` and does.
  */
 export function heroWeaponStrReq(scene: DungeonScene): number {
+	if (isUnarmedWeapon(scene.weaponSourceClass)) return 0;
 	return meleeWeaponSTRReq(scene.weaponMeleeKey(), scene.weaponTier, scene.effectiveWeaponLevel(), isMastered(scene, scene.weaponInstanceId));
 }
 

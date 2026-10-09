@@ -154,7 +154,7 @@ export const vaultBranchMethods = {
 	resetGearToStarterState(this: DungeonScene): void {
 		this.weaponId = 'startingWeapon';
 		this.weaponInstanceId = undefined;
-		this.weaponSourceClass = 'startingWeapon';
+		this.weaponSourceClass = 'unarmed';
 		this.weaponTier = 1;
 		this.weaponLevel = 0;
 		this.weaponAffix = null;

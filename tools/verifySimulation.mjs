@@ -83,6 +83,7 @@ try {
 		compile(new URL(`../src/${file}.ts`, import.meta.url), `${file}.js`);
 	}
 	compile(new URL('../src/simulation/highGrass.ts', import.meta.url), 'simulation/highGrass.js');
+	compile(new URL('../src/simulation/ringForce.ts', import.meta.url), 'simulation/ringForce.js');
 	// The framework half of the harness is the INSTALLED package - the same
 	// `@datamoc/mw_games` build the game itself ships - rather than a sibling checkout of the
 	// framework's sources. The two are different versions in general (the checkout is typically

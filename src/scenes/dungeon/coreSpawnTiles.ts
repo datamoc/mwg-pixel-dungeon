@@ -1,4 +1,5 @@
 import { branchAt, branchFloorKey } from '../../branches';
+import { isUnarmedWeapon, unarmedDamageRange } from '../../simulation/ringForce';
 import { buildImpShrineTiles } from './impShrineTiles';
 import { passiveIdGainExperience } from './passiveId';
 import { Char } from '../../simulation/charState';
@@ -18,7 +19,7 @@ import { shatterPotionAt } from '../../items/potionEffects';
 import { shatterHasEffect } from '../../items/dropThrow';
 import { lotusLeafCells as computeLotusLeafCells } from '../../simulation/pourAuras';
 import { releaseBeeFromPot } from '../../items/honeypot';
-import { combinedStatBonusLevel, ringDef, ringEnergyMultiplier, ringMightBonus, RING_DEFS } from '../../items/ringModifiers';
+import { combinedStatBonusLevel, ringDef, ringEnergyMultiplier, ringForceBonus, ringMightBonus, RING_DEFS } from '../../items/ringModifiers';
 import { MOB_KEYS, has, language, t } from '../../i18n/index';
 import { GUIDE_FOOD, docPageTitleKey, isPageRead } from '../../journal/document';
 import { flashForDocument } from '../../journal/pageItems';
@@ -444,11 +445,21 @@ export const coreSpawnTilesMethods = {
 		//The wielded class's own `max(lvl)` (`weaponCombatRules` in `item-rules.mwl`): about twenty-six of the
 		//thirty-one melee classes override the default formula, so a tier alone gave most weapons the wrong range.
 		const weaponRule = weaponCombat(this.weaponMeleeKey(), this.weaponTier, effWeapon);
-		this.hero.damage = [weaponRule.min, weaponRule.max];
+		const unarmed = isUnarmedWeapon(this.weaponSourceClass);
+		const spiritRing = this.trinitySpiritRing();
+		//`Hero.damageRoll()` / `RingOfForce.damageRoll()` (v3.3.8): bare hands use
+		//strength-tiered Force damage, or 1..max(STR-8,1) without a Force buff. A
+		//zero bonus still counts as wearing Force. The source marker is persisted
+		//with the existing slot, distinguishing it from each class's real starter.
+		this.hero.damage = unarmed
+			? unarmedDamageRange(this.hero.str ?? this.heroStr, this.wearsRing('ring_force') || spiritRing?.id === 'ring_force',
+				ringForceBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()))
+			: [weaponRule.min, weaponRule.max];
 		//`Weapon.STRReq()` of the wielded melee weapon: `Weapon.accuracyFactor` divides accuracy by `1.5^encumbrance` and
 		//`MeleeWeapon.damageRoll` adds `IntRange(0, STR - STRReq)` above it (both read in `simulation/combat.ts` off these two
 		//fields). Before 2026-10-02 `strReq` stayed at the base 10 for every weapon, so a heavy weapon was penalty-free (R121).
-		this.hero.strReq = heroWeaponStrReq(this);
+		//No `MeleeWeapon.damageRoll()` excess-STR draw exists for bare hands.
+		this.hero.strReq = unarmed ? undefined : heroWeaponStrReq(this);
 		//`Hero.drRoll()`: the armor roll drops by `2 * (STRReq - STR)` before it is added (floored at 0 inside the roll).
 		this.hero.armorStrPenalty = armorDrPenalty(this);
 		const bark = this.talentRank('barkskin');
@@ -949,7 +960,7 @@ export const coreSpawnTilesMethods = {
 			level: item.level, affix: item.affix, cursed: item.cursed, cursedKnown: item.cursedKnown,
 			seal: item.seal, sourceClass: item.sourceClass,
 		}));
-		items.push({
+		if (!isUnarmedWeapon(this.weaponSourceClass)) items.push({
 			id: this.weaponId === 'startingWeapon' ? 'weaponReward' : this.weaponId,
 			quantity: 1, identified: this.weaponIdentified, tier: this.weaponTier, level: this.weaponLevel,
 			affix: this.weaponAffix, cursed: this.weaponCursed, cursedKnown: this.weaponCursedKnown,

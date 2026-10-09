@@ -119,20 +119,17 @@ export const attackSeamMethods = {
 		//branches (those pass a shallow copy of the hero, not the hero itself). The Monk's
 		//temporary `UnarmedAbilityTracker` suppresses this armed bonus in Java; see the same
 		//gate in `combatResolution.ts` and `RingOfForce.java:257-274` (v3.3.8).
-		//Simplification (R033, reopened by T160): Java's no-weapon branch rolls the
-		//strength-tiered `RingOfForce.damageRoll()` range (`Hero.java:663-676`,
-		//`RingOfForce.java:82-129`). Disarming/LostInventory now reach the port's
-		//`startingWeapon` fallback, but it still uses the armed bonus below. The shared
-		//starter representation does not yet distinguish those states; coord T181 owns
-		//that correction. The earlier claim that the branch was unreachable was stale.
+		//Bare hands already use `RingOfForce.damageRoll()` in the synced damage
+		//range (`Hero.java:663-676`, `RingOfForce.java:82-129`, v3.3.8); neither
+		//the armed bonus nor a removed weapon's augment may be applied again.
 		return runDamageModifiers(damage, {
 			charmedTowardDefender,
 			defenderSpectatorFrozen,
 			attackerIsHero: attacker === this.hero,
-			weaponAugment: this.weaponAugment,
+			weaponAugment: this.weaponSourceClass === 'unarmed' || this.monk.unarmedAttack ? null : this.weaponAugment,
 			weaponRechargingRank: this.talentRank('weapon_recharging'),
 			rechargingWindow: weaponRechargeWindow(this.hero.buffs['recharging'] !== undefined, this.artifactRechargeTurns),
-			ringForceBonus: attacker === this.hero
+			ringForceBonus: attacker === this.hero && this.weaponSourceClass !== 'unarmed'
 				? ringForceBonus(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) : 0,
 			monkUnarmedAttack: this.monk.unarmedAttack,
 		});

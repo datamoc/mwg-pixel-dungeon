@@ -52,7 +52,6 @@ the correction to the row's file) when it turns out to be closed. Find the sourc
 
 - [ ] **R162** _(Focused browser evidence still owed by the R051/R059/R067 implementation closures; T160 reconciliation 2026-10-09)_ Verify SnipersMark's NONE/SPEED/DAMAGE specials, Necromancer/Spectral remote summoning auras, and the talent upgrade STAR burst/audio plus badge-qualified shuffle pulse in the built game, inspecting screenshots of each production path. The CLOSED entries explicitly retain NLV for these details; a smoke boot does not satisfy them. **Owner:** michel/codex/gpt-6, coord T180. Existing implementation/coverage stays closed; this item tracks the missing verification evidence.
 
-- [ ] **R033** _(RingOfForce unarmed damage; reopened by T160 on 2026-10-09)_ The original no-weapon-is-unreachable closure predates DisarmingTrap and LostInventory resetting gear to startingWeapon. Those paths represent bare hands, but scaleAttackDamage still applies the armed Force bonus instead of Java's strength-tiered RingOfForce.damageRoll range (Hero.java:663-676, RingOfForce.java:82-129, tag v3.3.8). Distinguish the class starter weapon from a genuinely disarmed hero, implement the no-weapon range/gates, and pin both transitions. **Owner:** michel/codex/gpt-6, coord T181. Current reduction documented beside the call and in the gear coverage row.
 
 ## Definition of done
 

@@ -334,6 +334,7 @@ export const inventoryQuickslotMethods = {
 			itemVerbs: (id, known) => this.itemVerbs(id, known),
 			armorId: this.armorId, armorInstanceId: this.armorInstanceId, armorLevel: this.armorLevel, armorSealed: this.armorSealed,
 			weaponInstanceId: this.weaponInstanceId,
+			unarmed: this.weaponSourceClass === 'unarmed',
 			//`WEAPON_NAME_BY_CLASS` names the hero's real equipped class once it stops being the
 			//starting weapon (`equipWeapon`'s `scene.weaponSourceClass = id`) - this used to stay
 			//on the class's own starting-weapon key forever, so the bag slot for a hero already
@@ -2507,7 +2508,7 @@ export const inventoryQuickslotMethods = {
 				if (!bow) return null;
 				return [
 					{ id: bow.id, instanceId: bow.instanceId, quantity: 1, identified: true, label: t('items.weapon.spiritbow.name') },
-					{ id: this.weaponId, instanceId: this.weaponInstanceId, quantity: 1, identified: true, frame: this.weaponId === 'startingWeapon' ? MWL_STARTING_WEAPON_FRAMES[this.heroClass] : this.bagItemFrame('weaponReward') },
+					...(this.weaponSourceClass === 'unarmed' ? [] : [{ id: this.weaponId, instanceId: this.weaponInstanceId, quantity: 1, identified: true, frame: this.weaponId === 'startingWeapon' ? MWL_STARTING_WEAPON_FRAMES[this.heroClass] : this.bagItemFrame('weaponReward') }]),
 					{ id: this.armorId, instanceId: this.armorInstanceId, quantity: 1, identified: true },
 				];
 			},

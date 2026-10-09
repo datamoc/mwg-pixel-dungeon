@@ -34,6 +34,7 @@ export interface InventoryPanelContext {
 	readonly armorSealed: boolean;
 	readonly weaponInstanceId?: string;
 	readonly weaponName: string;
+	readonly unarmed?: boolean;
 	/** The docked pane (`InventoryPane`), when the large interface shows it, and the strength readouts its slots print. */
 	readonly dock: InventoryDock | null;
 	readonly weaponLevel: number;
@@ -118,11 +119,11 @@ export function refreshInventoryPanel(context: InventoryPanelContext): void {
 	// so a sealed class armor exposes detach first, then exposes transfer after the seal is removed.
 	if (armor) armor.action = context.armorSealed ? t('items.armor.armor.detach_seal') : isClassArmorId(context.armorId) ? t('items.armor.classarmor.ac_transfer') : undefined;
 	const artifact = rows.find(item => ARTIFACT_SLOT_IDS.has(item.id)) ?? null;
-	const weapon: InventoryEntry = { id: 'equippedWeapon', instanceId: context.weaponInstanceId, name: context.weaponName,
+	const weapon: InventoryEntry | null = context.unarmed ? null : { id: 'equippedWeapon', instanceId: context.weaponInstanceId, name: context.weaponName,
 		frame: context.weaponFrame, quantity: 1, identified: true, description: context.weaponDescription, level: context.weaponLevel };
 	//`ItemSlot.updateText()`: `:%d` strength requirement, red when the hero is too weak for it.
 	const strain = (req: number) => ({ extra: `:${req}`, extraColor: req > context.heroStr ? 0xff4444 : 0xffffff });
-	Object.assign(weapon, strain(context.weaponStrReq));
+	if (weapon) Object.assign(weapon, strain(context.weaponStrReq));
 	if (armor) Object.assign(armor, strain(context.armorStrReq));
 	const ring = context.equippedRing ? entry({ ...context.equippedRing, quantity: 1, identified: true }) : null;
 	if (ring) ring.action = undefined;

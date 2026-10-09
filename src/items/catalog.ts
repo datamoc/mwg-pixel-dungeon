@@ -218,6 +218,10 @@ export interface WeaponCombat {
  * so a lookup never fails.
  */
 export function weaponCombat(weaponClass: string, tier: number, level: number): WeaponCombat {
+	//`Hero.attackSkill/attackDelay/drRoll()` (v3.3.8): no weapon means neutral
+	//accuracy/delay, adjacent reach and no weapon DR. The strength/Force damage
+	//range is dynamic and supplied by `unarmedDamageRange` in the scene sync.
+	if (weaponClass === 'unarmed') return { min: 1, max: 1, accuracy: 1, delay: 1, reach: 1, defense: 0 };
 	const rule = MWL_WEAPON_COMBAT_RULES[weaponClass.toLowerCase()];
 	const [min, defaultMax] = weaponDamageRange(tier, level);
 	if (!rule) return { min, max: defaultMax, ...MWL_DEFAULT_MELEE_COMBAT };

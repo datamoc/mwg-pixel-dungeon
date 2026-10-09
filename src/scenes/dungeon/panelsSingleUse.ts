@@ -1347,7 +1347,7 @@ export const panelsSingleUseMethods = {
 		//Before 2026-10-06 sword dance divided by a flat 1.6 (right only without Furor: Java adds the 0.6 to the Furor multiplier).
 		const weaponDelay = heroAttackDelay({
 			dly: weaponCombat(this.weaponMeleeKey(), this.weaponTier, 0).delay,
-			augment: this.weaponAugment, encumbrance: heroWeaponEncumbrance(this),
+			augment: this.weaponSourceClass === 'unarmed' ? null : this.weaponAugment, encumbrance: heroWeaponEncumbrance(this),
 			furor: ringFurorMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()),
 			swordDance: this.swordDanceTurns > 0,
 		});
@@ -2380,7 +2380,7 @@ export const panelsSingleUseMethods = {
 		if (!kept(this.weaponId, this.weaponInstanceId)) {
 			this.weaponId = 'startingWeapon';
 			this.weaponInstanceId = undefined;
-			this.weaponSourceClass = 'startingWeapon';
+			this.weaponSourceClass = 'unarmed';
 			this.weaponTier = 1;
 			this.weaponLevel = 0;
 			this.weaponAffix = null;
