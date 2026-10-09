@@ -15,7 +15,7 @@ import { placeCharacterArt } from '../../ui/characterPlacement';
 import { FogOfWar } from '../../ui/fogOfWar';
 import { syncDoomSpriteTint, syncFrozenSpriteTint } from '../../ui/doomSprite';
 import { WaterSurface } from '../../ui/waterSurface';
-import { Container, FillGradient, Graphics, TilingSprite } from 'mwg/two-d/pixi-interop';
+import { Container, FillGradient, Graphics, Rectangle, TilingSprite } from 'mwg/two-d/pixi-interop';
 import { Actors, AnimatedSprite, Beams, Blob, Camera, Game, Label, Random, ReactionTable, Roguelike, SpriteSheet, TileMap, TintedSprite, theme } from 'mwg';
 import { SceneSimulationAdapter } from '../../adapters/sceneSimulation';
 import { weaponAbilityFor } from '../../items/weaponAbilities';
@@ -1848,6 +1848,11 @@ export const coreSpawnTilesMethods = {
 		//room. Targeting and item selection remain explicit toolbar actions.
 		this.map.eventMode = 'static';
 		this.map.cursor = 'pointer';
+		//Pixi hit-tests a container through its drawn children, so a cell with no tile painted in
+		//the map layers (nothing under it) returned no target: hover preview and click-to-move
+		//were dead there. Java's CellSelector takes every cell; a whole-level hit area does too.
+		//Port-side fix, not a Java behaviour (the Java cell selector is a full-screen touch area).
+		this.map.hitArea = new Rectangle(0, 0, this.level.width * TILE, this.level.height * TILE);
 		this.map.on('pointerdown', (event) => this.handleMapPointer(event.global.x, event.global.y));
 		this.map.on('pointermove', (event) => this.handleMapHover(event.global.x, event.global.y));
 		this.map.on('pointerout', () => this.travelOverlay?.clear());
