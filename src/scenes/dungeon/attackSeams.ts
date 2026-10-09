@@ -118,9 +118,13 @@ export const attackSeamMethods = {
 		//is only true for the real bump-attack call site, never `useSpecial`'s throw/shoot/zap
 		//branches (those pass a shallow copy of the hero, not the hero itself). The Monk's
 		//temporary `UnarmedAbilityTracker` suppresses this armed bonus in Java; see the same
-		//gate in `combatResolution.ts` and `RingOfForce.java:257-274` (v3.3.8). The no-weapon
-		//`RingOfForce.damageRoll()` branch is unreachable because `startingWeapon` is always
-		//present here (`Hero.java:663-676`, `RingOfForce.java:82-129`).
+		//gate in `combatResolution.ts` and `RingOfForce.java:257-274` (v3.3.8).
+		//Simplification (R033, reopened by T160): Java's no-weapon branch rolls the
+		//strength-tiered `RingOfForce.damageRoll()` range (`Hero.java:663-676`,
+		//`RingOfForce.java:82-129`). Disarming/LostInventory now reach the port's
+		//`startingWeapon` fallback, but it still uses the armed bonus below. The shared
+		//starter representation does not yet distinguish those states; coord T181 owns
+		//that correction. The earlier claim that the branch was unreachable was stale.
 		return runDamageModifiers(damage, {
 			charmedTowardDefender,
 			defenderSpectatorFrozen,

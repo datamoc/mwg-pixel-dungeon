@@ -55,6 +55,7 @@ Per-pass prose that used to sit between the tables: what each audit found, corre
 ### Other
 
 - `PORT_COVERAGE_I18N.md` - internationalisation (`messages/Messages.java`, `Languages.java`, generated catalogs).
+- [T160 register audit](coverage/audit-t160.md) - dispositions and evidence for R001-R069; remaining work stays in ROADMAP R013/R033/R162 with explicit owners.
 
 ## Standing correction
 

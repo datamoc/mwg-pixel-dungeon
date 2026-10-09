@@ -11,7 +11,7 @@ incremental refactor, matrix production). Open items that used to sit in `PORT_C
 
 B1 (the parity harness) closed 2026-09-26 (T55): `tools/parity/` (`npm run parity:java`), history in `CLOSED.md`. B2 (RNG call order for level/item/monster/quest generation) closed 2026-09-26 (T56) and moved to `CLOSED.md`. Its coord task T56 was closed the same day.
 B8 (the analysis matrices) closed 2026-09-29 (T62): 55 matrices exist, every inventoried family is covered, and its three code residuals moved to `ROADMAP.md` R100-R102; its section is in `CLOSED.md`.
-B9's coord tasks are T159 (residuals, re-filed after T18-T21 were cancelled as duplicates of T46-T48); the register check is T160.
+B9's coord tasks are T159 (residuals, re-filed after T18-T21 were cancelled as duplicates of T46-T48); T160's register reconciliation is recorded in [coverage/audit-t160.md](coverage/audit-t160.md). Its remaining work is ROADMAP R013/R033/R162 (coord T179/T181/T180).
 
 ## B3. Verify loot, quest outcomes, boss transitions and save/load state
 
