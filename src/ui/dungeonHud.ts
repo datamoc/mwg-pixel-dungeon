@@ -24,7 +24,7 @@ const TEXT_COLOR = 0xcacfc2;
  * in Java's native pixels and scaled like the rest of this port's HUD.
  *
  * Not ported (`PORT_COVERAGE.md`): the level-feeling variants of the depth icon (only the plain
- * `DEPTH` one), the `challengeIcon` counter, the `DangerIndicator`, the `PickedUpItem` fly-in,
+ * `DEPTH` one), the `challengeIcon` counter, the `DangerIndicator`,
  * and the version overflow strip (the version is short enough not
  * to overflow at the pane's width). The key counter draws this port's key item sprites in place of
  * Java's `KeyDisplay` glyphs. The journal button's page-flash is a steady gold highlight while

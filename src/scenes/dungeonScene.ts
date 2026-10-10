@@ -1,3 +1,4 @@
+import { PickedUpItems } from '../ui/pickedUpItem';
 import { branchAt, type BranchDescriptor } from '../branches';
 import { WandCharges } from '../items/wandChargePool';
 import { runDrawInt } from '../adapters/gameSimulation';
@@ -618,6 +619,8 @@ export class DungeonScene extends Scene2D {
 	 * scene no longer keeps the flight list, spin, fade and arrival dispatch it used to
 	 * spell out by hand - the update loop below is one `flights.update(dt)`. */
 	flights = new Flights();
+	/** `Toolbar.PickedUpItem` fly-ins; re-created with the HUD in `panelsSingleUse` */
+	pickedUp = new PickedUpItems();
 	/** A thrown item flies its own item sprite (`MissileSprite.view(item)`); anything
 	 * without flight art - wand bolts, monster zaps - keeps the plain dot, which is
 	 * what those effects approximate here rather than a stand-in for a real sprite. */
@@ -2715,6 +2718,7 @@ export class DungeonScene extends Scene2D {
 		}
 
 		this.flights.update(dt);
+		this.pickedUp.update(dt);
 
 		this.floaters.update(dt);
 		this.updateEffectBursts(dt);

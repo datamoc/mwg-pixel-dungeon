@@ -77,3 +77,15 @@ export function itemCropOffset(frame: number, boxWidth: number, boxHeight: numbe
 	const { width, height } = itemCrop(frame);
 	return { x: Math.floor((boxWidth - width) / 2), y: Math.floor((boxHeight - height) / 2) };
 }
+
+/** `ItemSprite.perspectiveRaise` (tag `v3.3.8`): a heap's sprite stands 5 px above its cell's bottom edge. */
+const HEAP_RAISE = 5;
+
+/**
+ * Where a heap's cropped sprite goes in its `tile`-px cell, as `ItemSprite.worldToCamera` places it:
+ * centred horizontally, bottom edge `HEAP_RAISE` px above the cell's bottom (`(cell + 1) * tile - height - raise`).
+ */
+export function heapSpriteOffset(frame: number, tile: number): { x: number; y: number } {
+	const { width, height } = itemCrop(frame);
+	return { x: Math.floor((tile - width) / 2), y: tile - height - HEAP_RAISE };
+}

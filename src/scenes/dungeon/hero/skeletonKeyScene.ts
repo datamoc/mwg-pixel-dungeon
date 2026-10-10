@@ -1,4 +1,4 @@
-import { itemCropOffset, itemTexture } from '../../../ui/itemSpriteCrop';
+import { heapSpriteOffset, itemTexture } from '../../../ui/itemSpriteCrop';
 import type { DungeonScene } from '../../dungeonScene';
 import { runDrawInt } from '../../../adapters/gameSimulation';
 import { Random } from 'mwg';
@@ -106,7 +106,7 @@ export const skeletonKeyMethods = {
 			const sprite = this.spriteFor.get(chest.id);
 			if (sprite) {
 				const frame = ITEM_FRAME[chest.kind];
-				const offset = itemCropOffset(frame, TILE, TILE);
+				const offset = heapSpriteOffset(frame, TILE);
 				sprite.texture = itemTexture(frame);
 				sprite.position.set(cell.x * TILE + offset.x, cell.y * TILE + offset.y);
 			}

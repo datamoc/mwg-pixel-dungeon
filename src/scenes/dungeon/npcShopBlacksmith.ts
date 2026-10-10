@@ -1,4 +1,5 @@
-import { itemCropOffset, itemTexture } from '../../ui/itemSpriteCrop';
+import type { Texture } from 'mwg/two-d/pixi-interop';
+import { heapSpriteOffset, itemTexture } from '../../ui/itemSpriteCrop';
 import { branchAt } from '../../branches';
 import { WandCharges } from '../../items/wandChargePool';
 import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../adapters/gameSimulation';
@@ -1726,7 +1727,7 @@ export const npcShopBlacksmithMethods = {
 		}
 		//`ItemSprite.worldToCamera` centres a heap's cropped sprite on its cell (see `ui/itemSpriteCrop.ts`).
 		const sprite = new TintedSprite(itemTexture(groundFrame));
-		const groundOffset = itemCropOffset(groundFrame, TILE, TILE);
+		const groundOffset = heapSpriteOffset(groundFrame, TILE);
 		//`Bomb.glowing()`: a lit fuse glows red - reapplied here (rather than only at
 		//throw time) so lit bombs reloaded from a save glow too. An armed noisemaker has spent
 		//its `fuseTurns` but is the most dangerous state, so it stays lit-looking.
@@ -1754,6 +1755,17 @@ export const npcShopBlacksmithMethods = {
 			this.pickupTopOfHeap(x, y);
 			if (this.groundItemAt(x, y) === top || (!remote && (this.hero.x !== x || this.hero.y !== y))) return;
 		}
+	},
+
+	/**
+	 * `Toolbar.pickup(item, cell)` (tag `v3.3.8`): starts `PickedUpItem` at the heap's raised tile centre
+	 * (`DungeonTilemap.raisedTileCenterToWorld`: x + 0.5, y + 0.1 tiles) and flies it to the backpack button.
+	 */
+	flyPickedUpItem(this: DungeonScene, texture: Texture, x: number, y: number): void {
+		const end = this.actionBar.inventoryCenter();
+		if (!end || !this.actionBar.visible) return;
+		const start = this.camera.toScreen((x + 0.5) * TILE, (y + 0.1) * TILE);
+		this.pickedUp.launch(texture, start, end, this.camera.zoom);
 	},
 
 	pickupTopOfHeap(this: DungeonScene, x: number, y: number): void {
@@ -1819,6 +1831,8 @@ export const npcShopBlacksmithMethods = {
 			missilePickupValid: (setId, level) => missilePickupValid(this.missileThresholds, setId, level),
 			removeGround: () => {
 				this.groundItems.splice(this.groundItems.indexOf(item), 1);
+				//`GameScene.pickUp(item, pos)` -> `Toolbar.pickup`: the heap's sprite flies to the backpack
+				this.flyPickedUpItem(this.sprite(item).texture, item.x, item.y);
 				this.sprite(item).destroy();
 				this.spriteFor.delete(item.id);
 				this.showTopHeapSprite(item.x, item.y);

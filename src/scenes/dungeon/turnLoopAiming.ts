@@ -1,3 +1,4 @@
+import { itemTexture } from '../../ui/itemSpriteCrop';
 import type { DungeonScene } from '../dungeonScene';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { Char } from '../../simulation/charState';
@@ -917,8 +918,11 @@ export const turnLoopAimingMethods = {
 		//`MissileSprite.reset()`: `view(item)` flies the thrown item's own art, spinning
 		//at the class's `ANGULAR_SPEEDS` rate (boomerang/bolas/shuriken; everything else
 		//flies straight). No art means the dot fallback - never a tinted item sprite.
-		const sprite = art ? new TintedSprite(this.itemsSheet.get(art.frame)) : new TintedSprite(this.dotTexture);
-		if (!art) sprite.tint = 0xffdd66;
+		//`MissileSprite.setup`: `originToCenter()` and the endpoints shifted by half the (cropped) sprite, so the
+		//flight is positioned and spun about the item's own centre
+		const sprite = art ? new TintedSprite(itemTexture(art.frame)) : new TintedSprite(this.dotTexture);
+		if (art) sprite.anchor.set(0.5);
+		else sprite.tint = 0xffdd66;
 		this.creatureLayer.addChild(sprite);
 
 		const [fx, fy] = this.worldOf(from);
@@ -951,11 +955,15 @@ export const turnLoopAimingMethods = {
 	 * the missile was effect-spawned and no creature remains there. */
 	spawnBoltFromCell(this: DungeonScene, from: { x: number; y: number }, to: { x: number; y: number }, tint: number,
 		onArrive?: () => void, art?: MissileFlightArt | null, speed = art ? MISSILE_SPRITE_SPEED : 300, fadeIn = false): void {
-		const sprite = new TintedSprite(art ? this.itemsSheet.get(art.frame) : this.dotTexture);
-		if (!art) sprite.tint = tint;
+		const sprite = new TintedSprite(art ? itemTexture(art.frame) : this.dotTexture);
+		if (art) sprite.anchor.set(0.5);
+		else sprite.tint = tint;
 		this.creatureLayer.addChild(sprite);
-		const fx = (from.x + 0.5) * TILE, fy = (from.y + 0.5) * TILE;
-		const tx = (to.x + 0.5) * TILE, ty = (to.y + 0.5) * TILE;
+		//A cell-to-cell item flight starts/ends at `DungeonTilemap.raisedTileCenterToWorld` (y + 0.1 tiles), as
+		//`MissileSprite.reset(int, int, ...)` does; the dot bolts keep the plain cell centre
+		const cy = art ? 0.1 : 0.5;
+		const fx = (from.x + 0.5) * TILE, fy = (from.y + cy) * TILE;
+		const tx = (to.x + 0.5) * TILE, ty = (to.y + cy) * TILE;
 		//MWG 0.27 `Flights` owns the flight list; the sprite stays caller-owned (destroyed here
 		//on arrival, before the caller's own callback runs - the old loop's order). `fadeIn` used
 		//to walk `alpha` along the flight's own progress; `Flights` fades over seconds, so the

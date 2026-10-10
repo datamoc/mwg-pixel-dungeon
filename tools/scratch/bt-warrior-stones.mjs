@@ -15,7 +15,7 @@ export default async (game) => {
 		for (const c of s.creatures.filter(c => !c.isHero)) c.sleeping = true;
 		const rat = s.spawnMonster('rat', cell); rat.sleeping = true; rat.hp = rat.maxHp = 500;
 		const turn = async () => { for (let i = 0; i < 20 && !s.awaitingInput; i++) await new Promise(r => setTimeout(r, 100)); };
-		s.useQuickslot(0); out.aimAfterTap = !!s.aiming;
+		s.useQuickslot(0); out.aimAfterTap = !!s.aiming; out.dbg = { cell, hero: [h.x,h.y], vis: s.fov.isVisible(cell.x, cell.y), ratPos: [rat.x, rat.y], borrowed: s.borrowedMissile, ammo: s.ammo, bag: stones(), log: (s.gameLog?.lines ?? s.gameLog?.messages ?? []).slice?.(-2) };
 		if (s.aiming) { s.aiming.controller.moveTo(cell); s.confirmAiming(); await turn(); }
 		out.afterTap = { bag: stones(), slot: s.quickslotStates()[0]?.quantity, ammo: s.ammo, ratHp: rat.hp };
 		rat.sleeping = true; cell = { x: rat.x, y: rat.y }; s.onAction('special'); out.aimAfterT = !!s.aiming; 

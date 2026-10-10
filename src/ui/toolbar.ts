@@ -43,6 +43,8 @@ export class SpdToolbar extends Container {
 	private readonly sniperMarkButton: SpdButton;
 	/** Java's `TomeRecharge` `ActionIndicator.Action`: the HolyTome quick-cast entry. */
 	private readonly quickCastButton: SpdButton;
+	/** the backpack button (Java's `btnInventory`), the target of the pick-up fly-in */
+	private inventoryButton: Container | null = null;
 	private readonly slotCells: { root: Container; base: Sprite; icon: Sprite | null; qty: Label }[] = [];
 	private readonly rowWidth = 218;
 	private zoom = 2;
@@ -125,6 +127,7 @@ export class SpdToolbar extends Container {
 			button.on('pointerup', () => { base.tint = 0xffffff; });
 			button.on('pointerupoutside', () => { base.tint = 0xffffff; });
 			this.row.addChild(button);
+			if (action === 'inventory') this.inventoryButton = button;
 		};
 		add('more', 'scenes.titlescene.settings', 64, 22, 24, titleIcon(runState.sprites.uiIcons, 'prefs', 1), () => {
 			this.extras.visible = !this.extras.visible;
@@ -269,6 +272,13 @@ export class SpdToolbar extends Container {
 	private quickCastLabel: string | null = null;
 	private momentumLabel: string | null = null;
 	private armorAbilityLabel: string | null = null;
+
+	/** Centre of the backpack button in screen space (`Toolbar.btnInventory.centerX()/centerY()`), or null before layout. */
+	inventoryCenter(): { x: number; y: number } | null {
+		if (!this.inventoryButton) return null;
+		const bounds = this.inventoryButton.getBounds();
+		return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+	}
 
 	/** Reflects the scene's six quickslot assignments: each cell draws its item's own sprite
 	 * (the same `items.png` frame the bag shows) with the live quantity, dimmed while the

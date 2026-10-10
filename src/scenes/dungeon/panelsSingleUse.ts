@@ -1,3 +1,4 @@
+import { PickedUpItems } from '../../ui/pickedUpItem';
 import { branchAt } from '../../branches';
 import { simulationRandom } from '../../adapters/mwgRandom';
 import { runDrawFloat, runDrawInt, runDrawNormal, runPickElement } from '../../adapters/gameSimulation';
@@ -675,6 +676,9 @@ export const panelsSingleUseMethods = {
 			{ assignSlot: (slot) => this.openQuickslotPicker(slot) },
 		);
 		this.stage.addChild(this.actionBar);
+		this.pickedUp.destroy({ children: true });
+		this.pickedUp = new PickedUpItems();
+		this.stage.addChild(this.pickedUp);
 
 		this.inventoryDock = new InventoryDock((entry) => { this.inventoryOpen = true; this.refreshInventoryPanel(); this.inventoryPanel.inspect(entry); });
 		this.inventoryDock.visible = false;
