@@ -47,6 +47,7 @@ import { FLOOR, TILE, TRAP, WALL, type TrapKind } from '../../../dungeonConstant
 import { layoutBossBar } from '../../../ui/bossBar';
 import { addBuff, reigniteBuff, type Creature, type GroundItem } from '../../../combat';
 import { BOSS_KINDS, MINIBOSS_KINDS, type AnyMonsterId, type MonsterId } from '../../../monsters';
+import { placeAttackIndicator } from '../attackIndicatorScene';
 
 /** DungeonScene methods, moved verbatim from `dungeonScene.ts` (group `weaponSpellsGear`). Each takes the scene as `this`;
  * `dungeonScene.ts` merges them back onto the class prototype. */
@@ -1498,6 +1499,7 @@ export const weaponSpellsGearMethods = {
 			}
 		}
 
+		placeAttackIndicator(this, width, height);
 		if (this.inventoryPanel) {
 			this.inventoryPanel.layout(width, height);
 		}

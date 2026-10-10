@@ -12,6 +12,7 @@ import { visualGrid } from '../../settings';
 import type { DungeonScene } from '../dungeonScene';
 import type { SaveShape } from './shared';
 import { heroDisguiseSaveState } from './heroDisguiseSave';
+import { refreshAttackIndicator } from './attackIndicatorScene';
 import { fallenItemStore } from './fallenItems';import { wallBlockingFrame } from '../../spdLevelGen/wallBlocking';
 import { effectiveInterfaceSize } from '../../ui/interfaceMode';
 import { layoutBossBar, refreshBossBuffs, setBossPortrait, setSkullBleeding } from '../../ui/bossBar';
@@ -1507,6 +1508,7 @@ export const deathSaveRefreshMethods = {
 			this.positionInterface(Game.current.width, Game.current.height);
 		}
 
+		refreshAttackIndicator(this);
 		this.refreshHealthBars();
 	},
 
