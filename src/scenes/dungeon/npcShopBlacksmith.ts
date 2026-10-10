@@ -1,3 +1,4 @@
+import { itemCropOffset, itemTexture } from '../../ui/itemSpriteCrop';
 import { branchAt } from '../../branches';
 import { WandCharges } from '../../items/wandChargePool';
 import { runDrawChance, runDrawFloat, runDrawInt, runDrawNormal, runDrawRange, runPickElement } from '../../adapters/gameSimulation';
@@ -1723,13 +1724,15 @@ export const npcShopBlacksmithMethods = {
 		if (groundCategory && item) {
 			try { groundFrame = appearanceItemFrame(groundCategory, this.appearances.appearanceOf(groundCategory, appearanceKindOf(item.id))) ?? groundFrame; } catch { /* unknown id keeps the family frame */ }
 		}
-		const sprite = new TintedSprite(this.itemsSheet.get(groundFrame));
+		//`ItemSprite.worldToCamera` centres a heap's cropped sprite on its cell (see `ui/itemSpriteCrop.ts`).
+		const sprite = new TintedSprite(itemTexture(groundFrame));
+		const groundOffset = itemCropOffset(groundFrame, TILE, TILE);
 		//`Bomb.glowing()`: a lit fuse glows red - reapplied here (rather than only at
 		//throw time) so lit bombs reloaded from a save glow too. An armed noisemaker has spent
 		//its `fuseTurns` but is the most dangerous state, so it stays lit-looking.
 		if (kind === 'bomb' && (item?.fuseTurns !== undefined || item?.noisemakerArmed)) sprite.tint = 0xff4444;
-		sprite.x = x * TILE;
-		sprite.y = y * TILE;
+		sprite.x = x * TILE + groundOffset.x;
+		sprite.y = y * TILE + groundOffset.y;
 		this.itemLayer.addChild(sprite);
 		const groundItem = { id: nextEntityId('item'), kind, x, y, item, chest, forSale };
 		this.spriteFor.set(groundItem.id, sprite);

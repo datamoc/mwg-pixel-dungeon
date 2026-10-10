@@ -1,8 +1,9 @@
+import { itemCropOffset, itemTexture } from '../../../ui/itemSpriteCrop';
 import type { DungeonScene } from '../../dungeonScene';
 import { runDrawInt } from '../../../adapters/gameSimulation';
 import { Random } from 'mwg';
 import { t } from '../../../i18n/index';
-import { DOOR, DOOR_CLOSED, ITEM_FRAME, WALL } from '../../../dungeonConstants';
+import { DOOR, DOOR_CLOSED, ITEM_FRAME, TILE, WALL } from '../../../dungeonConstants';
 import { Terrain } from '../../../spdLevelGen/paintLevel';
 import { mwlItemEffectValue } from '../../../mwlContent';
 import { IMMOVABLE_KINDS, isLargeCreature } from '../../../monsters';
@@ -103,7 +104,12 @@ export const skeletonKeyMethods = {
 			if (!chest) return;
 			chest.chest = undefined;
 			const sprite = this.spriteFor.get(chest.id);
-			if (sprite) sprite.texture = this.itemsSheet.get(ITEM_FRAME[chest.kind]);
+			if (sprite) {
+				const frame = ITEM_FRAME[chest.kind];
+				const offset = itemCropOffset(frame, TILE, TILE);
+				sprite.texture = itemTexture(frame);
+				sprite.position.set(cell.x * TILE + offset.x, cell.y * TILE + offset.y);
+			}
 			//`Heap.open()` rolls the Wealth bonus into the opened chest, like the key path.
 			this.tryWealthBonusDrop(this.hero, 1);
 			return;
