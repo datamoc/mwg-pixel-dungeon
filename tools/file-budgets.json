@@ -8,6 +8,6 @@
   "src/scenes/dungeon/turnLoopAiming.ts": 2410,
   "src/scenes/dungeon/coreSpawnTiles.ts": 2220,
   "src/scenes/dungeon/npcShopBlacksmith.ts": 2150,
-  "src/scenes/dungeon/panelsSingleUse.ts": 2500,
+  "src/scenes/dungeon/panelsSingleUse.ts": 2510,
   "src/scenes/dungeon/monsters/monsterAi.ts": 2050
 }

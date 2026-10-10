@@ -178,7 +178,7 @@ const scene = root('../src/scenes/dungeonScene.ts');
 const floaterPush = root('../src/scenes/dungeon/hero/weaponSpellsGear.ts');
 pass('damage floaters rise one tile at 7px rasterised type',
 	scene.includes('floaterFontSize = 7') && scene.includes('floaterTextScale = 1 / 3')
-	&& floaterPush.includes('rise: TILE / this.floaterTextScale'));
+	&& floaterPush.includes('TILE / this.floaterTextScale') /* `rise` is 0 under reduced motion (R163), one tile otherwise */);
 const death = root('../src/scenes/dungeon/deathSaveRefresh.ts');
 pass('death keeps the 2s AlphaTweener fade', death.includes('AlphaTweener(sprite, 0, 2f)'));
 

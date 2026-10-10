@@ -517,8 +517,12 @@ export const classification = [
  * converting them is a rendering-regression project rather than a rename - each file has
  * to be looked at in a browser after the swap, per the same document's "verify visually"
  * rule. The budget stops the count from creeping meanwhile.
+ * 2026-10-10: 44 files. Three item-icon/HUD files build their pixels from cropped `Texture` frames of the real art:
+ * `src/ui/itemSpriteCrop.ts` (the cropped item icon every slot centres), `src/ui/pickedUpItem.ts` (the pick-up fly-in) and
+ * `src/ui/attackIndicator.ts` (the `Chrome.Type.TAG` nine-patch cut from `chrome.png`). Same rationale as above: pixel-exact
+ * art through `Texture`/`Rectangle`/`Sprite`, checked against the Java game in a browser.
  */
-export const interopBudget = 41;
+export const interopBudget = 44;
 
 /**
  * Local definitions that share a name with an MWG export this file never imports.
