@@ -81,7 +81,7 @@ import { type WealthDropPlan } from '../../../items/wealthDrops';
 import { artifactRechargeAmount, artifactRechargeEffect, bankArtifactCharge, chaliceRechargeHeal, roseRechargeGhostHeal } from '../../../items/artifactRecharge';
 import { getAllArtifactIds } from '../../../items/artifacts';
 import { openClassArmorTransfer as openInventoryClassArmorTransfer } from '../../../items/equipment';
-import { DOOR, DOOR_CLOSED, FLOOR, GRASS, HIGH_GRASS, SOLID, TILE, WALL, WATER } from '../../../dungeonConstants';
+import { DOOR, DOOR_CLOSED, FLOOR, GRASS, HIGH_GRASS, SOLID, TILE, WALL, WATER, WATERSKIN_MAX } from '../../../dungeonConstants';
 import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, reigniteBuff, type BuffId, type Creature, type GroundItem, type Step } from '../../../combat';
 import { BOSSES, IMMOVABLE_KINDS, LIMITED_DROP_DECAY, MOB_LOOT, MONSTERS, isLargeCreature, isUndeadOrDemonic, type MonsterId } from '../../../monsters';
 import { APPEARANCE_TABLES, SPD_LEVEL_CURVE, effectMarkSheet } from '../shared';
@@ -323,6 +323,7 @@ export const inventoryQuickslotMethods = {
 			weaponLevel: this.weaponLevel, weaponStrReq: heroWeaponStrReq(this),
 			armorStrReq: heroArmorStrReq(this), heroStr: this.hero?.str ?? 0,
 			open: this.inventoryOpen,
+			waterskinStatus: `${this.waterskin}/${WATERSKIN_MAX}`,
 			items: this.bag.items,
 			itemDescription: (id, _identified, instanceId) => {
 				// `Blandfruit.desc()` (v3.3.8) belongs to the selected imbued stack, so the bag instance is kept;

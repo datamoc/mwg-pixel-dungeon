@@ -27,6 +27,8 @@ export interface InventoryEntry {
 	/** Java `ItemSprite.Glowing` color for brewed Blandfruit; static tint is a stated pulse reduction. */
 	glowColor?: number;
 	quantity: number;
+	/** `Item.status()` shown in `ItemSlot`'s top-left text instead of the quantity (the Waterskin's `volume/MAX`). */
+	status?: string;
 	description?: string;
 	level?: number;
 	wealthDropTier?: 1 | 2 | 3 | 4;
@@ -221,6 +223,11 @@ export class InventoryWindow extends Container2D {
 			if (!item) sprite.alpha = 0.3;
 			slot.addChild(sprite);
 		}
+		//`ItemSlot.updateText()`: `Item.status()` (the Waterskin's `volume/MAX_VOLUME`) replaces the quantity, top-left.
+		if (item?.status) {
+			const status = new Label({ text: item.status, size: 6, color: 0xffffff });
+			status.position.set(1, 1); slot.addChild(status);
+		}
 		if (item?.level && item.identified !== false) {
 			const level = new Label({ text: `${item.level > 0 ? '+' : ''}${item.level}`, size: 6, color: item.level > 0 ? 0x44ff44 : 0xff4444 });
 			level.anchor.set(1, 1); level.position.set(27, 27); slot.addChild(level);
@@ -289,7 +296,7 @@ export class InventoryWindow extends Container2D {
 		this.grid = new IconGrid({
 			width: layout.gridWidth, height: layout.gridHeight, columns: layout.columns, cellSize: 29,
 			items: this.entries.map((item, index) => ({
-				icon: this.slotIcon(item, index), disabled: !item, quantity: item?.quantity,
+				icon: this.slotIcon(item, index), disabled: !item, quantity: item?.status ? undefined : item?.quantity,
 				value: item,
 			})),
 			onHighlight: (cell) => { const item = cell.value as InventoryEntry | null; if (item) this.selection = this.entries.indexOf(item); },

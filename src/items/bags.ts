@@ -152,6 +152,9 @@ export interface BagPickupStack extends CarriedItem {
 	readonly instanceId?: string;
 }
 
+const KEY_IDS: readonly string[] = ['ironKey', 'goldenKey', 'crystalKey', 'wornKey'];
+const isKeyId = (id: string): boolean => KEY_IDS.includes(id);
+
 export function bagFitsPickup(
 	items: readonly BagPickupStack[],
 	owned: readonly BagId[],
@@ -160,6 +163,9 @@ export function bagFitsPickup(
 	const live = items.filter((item) => item.quantity > 0);
 	//`Bag.canHold`: a bag item itself always fits, like Java's `instanceof Bag`.
 	if (isBagId(incoming.id)) return true;
+	//`Key.doPickUp` (tag `v3.3.8`) never calls `collect()`: a key goes to `Notes`, not the backpack, so it
+	//needs no free slot and takes none. Divergence: this port still stores the key in the flat bag.
+	if (isKeyId(incoming.id)) return true;
 	//A mergeable pickup adds no stack. Similarity is the merge `Inventory.add` will
 	//do (same id, both stackable, same instance) - instance gear therefore always
 	//counts as a new stack, the way Java's non-stackable equipment does.
@@ -169,7 +175,7 @@ export function bagFitsPickup(
 		if (!owned.includes(bag) || !bagCanHold(bag, incoming)) continue;
 		if (live.filter((stack) => bagCanHold(bag, stack)).length < BAG_CAPACITY) return true;
 	}
-	const loose = live.filter((stack) => !isBagId(stack.id)
+	const loose = live.filter((stack) => !isBagId(stack.id) && !isKeyId(stack.id)
 		&& !BAG_IDS.some((bag) => owned.includes(bag) && bagCanHold(bag, stack)));
 	return loose.length < BACKPACK_CAPACITY;
 }

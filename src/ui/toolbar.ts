@@ -11,7 +11,7 @@ import { addLongPress } from './longPress';
 
 /** A quickslot state plus the item's display name for the hover hint - Java's
  * `QuickslotTool` tooltip is the item's own name (`Item.name()`). */
-export type QuickslotView = QuickslotState & { name?: string };
+export type QuickslotView = QuickslotState & { name?: string; status?: string };
 
 /** `Toolbar.java` GROUP layout (`Toolbar.layout()`, tag `v3.3.8`): the `more` menu cap,
  * six assignable `QuickslotTool` cells, then search, wait and the backpack - with the
@@ -290,7 +290,7 @@ export class SpdToolbar extends Container {
 			const cell = this.slotCells[i];
 			if (!cell) continue;
 			const before = this.states[i] ?? null;
-			const signature = (s: QuickslotView | null) => (s ? `${s.id}:${s.instanceId ?? ''}:${s.frame}:${s.quantity}` : 'empty');
+			const signature = (s: QuickslotView | null) => (s ? `${s.id}:${s.instanceId ?? ''}:${s.frame}:${s.quantity}:${s.status ?? ''}` : 'empty');
 			if (signature(before) !== signature(state)) changed = true;
 			if (cell.icon) {
 				cell.root.removeChild(cell.icon);
@@ -304,7 +304,7 @@ export class SpdToolbar extends Container {
 				icon.alpha = state.quantity > 0 ? 1 : 0.4;
 				cell.root.addChild(icon);
 				cell.icon = icon;
-				cell.qty.setText(state.quantity > 1 ? String(state.quantity) : '');
+				cell.qty.setText(state.status ?? (state.quantity > 1 ? String(state.quantity) : ''));
 			} else {
 				cell.qty.setText('');
 			}

@@ -2,6 +2,7 @@ import type { DungeonScene } from '../../dungeonScene';
 import { Game } from 'mwg';
 import { CLASSES } from '../../../classes';
 import { t } from '../../../i18n/index';
+import { WATERSKIN_MAX } from '../../../dungeonConstants';
 import { appearanceKindOf } from '../../../items/alchemy';
 import {
 	QUICKSLOT_SIZE,
@@ -26,11 +27,12 @@ export const heroQuickslotMethods = {
 	 * next to the item-use router they feed; the scene only binds its slot array, bag,
 	 * sprite frames and use path. Each state carries the item's display name for the
 	 * slot's hover hint, the way Java's `QuickslotTool` tooltips the item's own name. */
-	quickslotStates(this: DungeonScene): ({ id: string; instanceId?: string; frame: number; quantity: number; name?: string } | null)[] {
+	quickslotStates(this: DungeonScene): ({ id: string; instanceId?: string; frame: number; quantity: number; name?: string; status?: string } | null)[] {
 		return readQuickslotStates(this.quickslotContext()).map((state) => {
 			if (!state) return null;
 			const held = this.bag.find(state.id, state.instanceId);
-			return { ...state, name: this.itemDisplayName(state.id, held?.identified ?? false, state.instanceId) };
+			//`Waterskin.status()`: `ItemSlot` prints `volume/MAX_VOLUME` in place of the quantity.
+			return { ...state, name: this.itemDisplayName(state.id, held?.identified ?? false, state.instanceId), ...(state.id === 'waterskin' ? { status: `${this.waterskin}/${WATERSKIN_MAX}` } : {}) };
 		});
 	},
 

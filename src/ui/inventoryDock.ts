@@ -106,7 +106,8 @@ export class InventoryDock extends Container {
 		}
 		if (entry) {
 			//`ItemSlot.updateText()`: quantity/charges top-left, strength requirement top-right, level bottom-right.
-			if (entry.quantity > 1) { const q = this.text(String(entry.quantity), 0xffffff); q.position.set(0, 0); slot.addChild(q); }
+			const label = entry.status ?? (entry.quantity > 1 ? String(entry.quantity) : '');
+			if (label) { const q = this.text(label, 0xffffff); q.position.set(0, 0); slot.addChild(q); }
 			if (entry.extra) {
 				const extra = this.text(entry.extra, entry.extraColor ?? 0xffffff);
 				extra.position.set(SLOT_W - extra.width, 0);

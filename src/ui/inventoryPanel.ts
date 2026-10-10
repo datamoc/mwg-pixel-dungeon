@@ -52,6 +52,8 @@ export interface InventoryPanelContext {
 	/** `Belongings.misc` holding a ring (R131): drawn in the fourth equipment slot, the one Java keeps between the artifact and the ring. */
 	readonly equippedRing2?: InventoryItem | null;
 	readonly gold: number;
+	/** `Waterskin.status()` (`volume/MAX_VOLUME`), the label `ItemSlot` prints on the waterskin. */
+	readonly waterskinStatus?: string;
 	/** `SPDSettings.interfaceSize()`: large mode gets the wide 10-column bag grid. */
 	readonly wide: boolean;
 	readonly itemDisplayName: (id: string, identified: boolean, instanceId?: string) => string;
@@ -108,7 +110,7 @@ export function refreshInventoryPanel(context: InventoryPanelContext): void {
 			?? (MWL_MISSILE_DESCRIPTION_KEYS[id] ? t(MWL_MISSILE_DESCRIPTION_KEYS[id]!) : undefined)
 			?? (MWL_EQUIPMENT_DESCRIPTION_KEYS[id] ? t(MWL_EQUIPMENT_DESCRIPTION_KEYS[id]!) : undefined)
 			?? (getArtifact(id) ? t(getArtifact(id)!.descriptionKey) : undefined);
-		return { ...item, quantity: item.quantity ?? 1, name: context.itemDisplayName(id, item.identified ?? false, item.instanceId), frame, action, description,
+		return { ...item, ...(id === 'waterskin' && context.waterskinStatus ? { status: context.waterskinStatus } : {}), quantity: item.quantity ?? 1, name: context.itemDisplayName(id, item.identified ?? false, item.instanceId), frame, action, description,
 			...(id === 'blandfruit' && fruitGlowColor(item.potionAttrib) !== undefined ? { glowColor: fruitGlowColor(item.potionAttrib) } : {}) };
 	};
 	const rows = context.items.filter(item => (item.quantity ?? 0) > 0).map(entry)
