@@ -52,6 +52,22 @@ bounded.register({ id: 'loop', source: 'function decide(perception, state) while
 const limited = bounded.decide('loop', { perception: null });
 pass('Lua execution stops at the configured instruction budget', limited.status === 'budget-exceeded' && limited.action === null);
 bounded.dispose();
+
+//MWG 0.35.1 / @datamoc/fengari 0.5.4: a protected call or script-created
+//coroutine must not hide a limit overrun and return a valid action afterwards.
+for (const [label, body] of [
+	['pcall', 'pcall(function() while true do end end)'],
+	['coroutine', 'local co = coroutine.create(function() while true do end end); coroutine.resume(co)'],
+]) {
+	const guarded = createLuaAI({ maxSteps: 1000 });
+	try {
+		guarded.register({ id: 'guard', source: `function decide(perception, state) ${body}; return { action = { type = "wait" } } end` });
+		const decision = guarded.decide('guard', { perception: null });
+		pass(`Lua ${label} cannot swallow an instruction-limit overrun`, decision.status === 'budget-exceeded' && decision.action === null);
+	} finally {
+		guarded.dispose();
+	}
+}
 ai.dispose();
 
 console.log(`${checks.length} Lua checks passed.`);

@@ -160,6 +160,34 @@ pass('adopted: ListView ships the tap parity P5 asked for', typeof ListView.prot
 const settingsSource = readFileSync(new URL('../src/ui/settingsWindow.ts', import.meta.url), 'utf8');
 pass('adopted: key-binding settings use MWG ListView pointer rows', settingsSource.includes("import { ListView } from 'mwg/two-d/ui'") && settingsSource.includes('new ListView(') && settingsSource.includes('list.onSelect ='));
 pass('adopted: screen shake is pixel-based across zoom', typeof Camera.prototype.shakeScreen === 'function');
+
+//P42: both tile extents and the world origin stay on device pixels, including
+//QualityScaler changes. Previously the port rounded an already CSS-rounded offset.
+let cameraResolution = 1.5;
+const cameraProbe = new Camera({ zoom: 3, pixelPerfectTileSize: 16, resolution: () => cameraResolution });
+cameraProbe.setViewport(801, 603);
+cameraProbe.snapTo(123.25, 87.75);
+function onDevicePixel(value) {
+	return Math.abs(value - Math.round(value)) < 1e-9;
+}
+for (const resolution of [1.1, 1.25, 1.5, 1.75, 2, 1.375]) {
+	cameraResolution = resolution;
+	cameraProbe.update(0);
+	pass(`MWG camera aligns origin and tile extent at live resolution ${resolution}`,
+		onDevicePixel(cameraProbe.world.x * resolution)
+		&& onDevicePixel(cameraProbe.world.y * resolution)
+		&& onDevicePixel(16 * cameraProbe.zoom * resolution));
+	const screen = cameraProbe.toScreen(123.25, 87.75);
+	const world = cameraProbe.toWorld(screen.x, screen.y);
+	pass(`MWG camera picking round-trips at resolution ${resolution}`,
+		Math.abs(world.x - 123.25) < 1e-9 && Math.abs(world.y - 87.75) < 1e-9);
+}
+cameraProbe.world.destroy();
+const dungeonSource = readFileSync(new URL('../src/scenes/dungeonScene.ts', import.meta.url), 'utf8');
+pass('adopted: dungeon camera delegates live device-pixel snapping to MWG',
+	dungeonSource.includes('pixelPerfectTileSize: TILE')
+	&& dungeonSource.includes('resolution: () => Game.current.app.renderer.resolution')
+	&& !dungeonSource.includes('world.x = Math.round(world.x * resolution)'));
 pass('adopted: king-transition state machine primitive resolves', typeof ReactionTable === 'function');
 pass('adopted: scheduler persistence round-trips through restore', typeof Scheduler.restore === 'function');
 pass('adopted: simulation runtime + presentation tie resolve', typeof SimulationRuntime === 'function' && typeof EventPresentation === 'function' && typeof PresentationQueue === 'function' && typeof advanceToInput === 'function');

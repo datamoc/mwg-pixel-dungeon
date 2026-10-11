@@ -1305,3 +1305,6 @@ Done @0a709ce7 (parent f3f6b7a4): a successful ally place-swap now pays the hero
 
 ## 2026-10-02 R009 tomb code landed, row held (claude)
 Done @048849d5 (parent c32f4520): crypt/grassy-grave level.drop tomb notes ride onto the scene heap, explode/freeze leave tomb entries alone like Java non-HEAP early return, tomb persists in the floor save; pinned by tools/verifyHeapStack.mjs (7/7). ok:tsc,heap7,sim107=HEAD. Caution: first commit-tree omitted -p and landed parentless (@591891a5); rebuilt with parent and moved HEAD, dangling root left for gc. Coverage row-44 append held OUT for peer claim C2539 (same file) - still in worktree, will land after; peer notified (#1380). Finding: test:simulation aborts at verifyCombat.mjs:598 electricity pin on pristine HEAD too (pin-without-code, not mine). ROADMAP R009 line still blocked on C2490.
+
+## 2026-10-11 MWG latest adoption (Codex)
+Coord unreachable; fallback log used. Adopted MWG 0.35.1 in both dependencies and device-pixel camera snapping; Lua limit checks and API reasons updated. Full verify, extra placement suites and Chrome/Firefox camera checks passed; screenshots inspected. Unrelated edits preserved.

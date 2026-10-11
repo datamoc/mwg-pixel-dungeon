@@ -23,6 +23,26 @@
  * adopt, the entry says what replaces it and where.
  */
 export const classification = [
+	{
+		modules: ['skeleton/*', 'two-d/render/SkeletalSprite.d.ts'],
+		reason: 'MWG bone poses, articulated chains and skeletal sprites. SPD uses frame-sheet films in src/generated/spriteAnimations.ts and src/scenes/dungeon/monsters/crystalMine.ts; the bundled art has no bone rig or separated body parts.',
+	},
+	{
+		modules: ['two-d/render/SpriteMotion.d.ts'],
+		reason: 'MWG composable transform effects. The existing monster motions in src/scenes/dungeon/bosses/bossLogic.ts interpolate movement and knockback between world positions through Tweener; SpriteMotion offers rest-pose hop/bob/squash effects rather than destination interpolation, and scene movement also writes sprite position. No additional decorative transform is authored here.',
+	},
+	{
+		modules: ['two-d/ui/OnScreenKeyboard.d.ts'],
+		reason: 'MWG keyboard layouts and touch keyboard. The custom-seed window in src/ui/seedPrompt.ts currently accepts physical keyboard/IME input through TextModel and Input; it hosts no touch keyboard. Other SPD windows choose options rather than accepting free text.',
+	},
+	{
+		modules: ['roguelike/Cave.d.ts', 'roguelike/Overworld.d.ts'],
+		reason: 'MWG generic cave and overworld generators, including hex layouts. SPD floors use the Java-derived room builders in src/spdLevelGen; replacing them would change seeded layouts and special-room placement. This game has no hex grid or overworld.',
+	},
+	{
+		modules: ['mwl/fengari-runtime.d.ts'],
+		reason: 'MWG synchronous Lua bindings, owned references and resumable coroutines. Production rules remain TypeScript and dialogue uses SPD windows; tools/verifyLua.mjs exercises the existing JSON-shaped LuaAI provider, with no live table binding or Lua dialogue to host.',
+	},
 	// (filled in below; see `collisions` at the end of this file)
 	// --- Whole subsystems that belong to other game genres -------------------------------
 	{
@@ -536,6 +556,11 @@ export const interopBudget = 44;
  * source, adopted.
  */
 export const collisions = [
+	{
+		name: 'Clip',
+		where: 'src/scenes/dungeon/monsters/crystalMine.ts',
+		reason: 'A tuple of film name, sprite-sheet frame indices and fps/loop options consumed by AnimatedSprite.addAnimation. MWG skeleton Clip instead carries bone keyframes; the identical short name denotes unrelated animation data.',
+	},
 	{
 		name: 'distance',
 		where: 'src/mechanics/cone.ts',
