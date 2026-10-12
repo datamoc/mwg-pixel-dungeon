@@ -53,7 +53,7 @@ const limited = bounded.decide('loop', { perception: null });
 pass('Lua execution stops at the configured instruction budget', limited.status === 'budget-exceeded' && limited.action === null);
 bounded.dispose();
 
-//MWG 0.35.1 / @datamoc/fengari 0.5.4: a protected call or script-created
+//MWG 0.36.0 / @datamoc/pyroeis 0.6.0: a protected call or script-created
 //coroutine must not hide a limit overrun and return a valid action afterwards.
 for (const [label, body] of [
 	['pcall', 'pcall(function() while true do end end)'],

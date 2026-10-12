@@ -40,7 +40,7 @@ export const classification = [
 		reason: 'MWG generic cave and overworld generators, including hex layouts. SPD floors use the Java-derived room builders in src/spdLevelGen; replacing them would change seeded layouts and special-room placement. This game has no hex grid or overworld.',
 	},
 	{
-		modules: ['mwl/fengari-runtime.d.ts'],
+		modules: ['mwl/pyroeis-runtime.d.ts'],
 		reason: 'MWG synchronous Lua bindings, owned references and resumable coroutines. Production rules remain TypeScript and dialogue uses SPD windows; tools/verifyLua.mjs exercises the existing JSON-shaped LuaAI provider, with no live table binding or Lua dialogue to host.',
 	},
 	// (filled in below; see `collisions` at the end of this file)
@@ -278,7 +278,7 @@ export const classification = [
 			'MWG\'s generic MWL condition and expression evaluators. This port keeps executable rules in TypeScript (conditions are dispatched by ported Java code); MWL rows carry data only.',
 	},
 	{
-		modules: ['mwl/grammar.d.ts', 'mwl/schema.d.ts', 'mwl/fengari.d.ts'],
+		modules: ['mwl/grammar.d.ts', 'mwl/schema.d.ts', 'mwl/pyroeis.d.ts'],
 		reason:
 			'MWG\'s MWL preprocessor/parser diagnostics, schema version tables and Lua script host. Sources are parsed and schema-checked by the adopted `compileSources` at build time, and this port defines no Lua script host of its own.',
 	},
