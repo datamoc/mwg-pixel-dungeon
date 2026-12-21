@@ -1,0 +1,2 @@
+exit 127
+[t113 3s] boot done, dismissing intro

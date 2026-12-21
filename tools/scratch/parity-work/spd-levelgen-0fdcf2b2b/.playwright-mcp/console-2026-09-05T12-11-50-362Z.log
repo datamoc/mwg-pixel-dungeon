@@ -1,0 +1,10 @@
+[    1015ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4173/favicon.ico:0
+[    2280ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4173/favicon.ico:0
+[    2502ms] [WARNING]     at isError (<anonymous>:60:100)
+    at innerSerialize (<anonymous>:215:7)
+    at serialize (<anonymous>:184:10)
+    at innerSerialize (<anonymous>:262:30)
+    at serialize (<anonymous>:184:10)
+    at innerSerialize (<anonymous>:262:30)
+    at serialize (<anonymous>:184:10)
+    at serializeAsCallArgument (<anonymous>:173:10) @ http://127.0.0.1:4173/game.js:3

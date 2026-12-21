@@ -1,7 +1,7 @@
 # mwg-pixel-dungeon
 
 A genuine, block-by-block TypeScript port of [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon)
-(SPD), built on top of the [`mwg`](https://www.npmjs.com/package/@datamoc/mw_games) game
+(SPD), built on top of the [`mwg`](https://www.npmjs.com/package/@datamoc/mwg) game
 framework and running entirely client-side in the browser.
 
 This is an independent, unofficial port. It is **not affiliated with or endorsed by** Evan

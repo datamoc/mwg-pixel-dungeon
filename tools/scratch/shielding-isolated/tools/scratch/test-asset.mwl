@@ -1,0 +1,19 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "monster",
+        id: "testAsset1",
+        image: "assets/test.png",
+        hp: 1,
+      },
+      {
+        tag: "trait",
+        id: "testAsset2",
+        image: "assets/test2.png",
+      },
+    ],
+  },
+]

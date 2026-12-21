@@ -1,0 +1,1643 @@
+npm notice run spd-on-mwg@0.2.4 verify
+npm notice run npm run check && npm run test:simulation && npm run test:items && npm run test:ringslots && npm run test:journal && npm run test:pins && npm run test:wandid && npm run test:missileid && npm run test:observe && npm run test:summon && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:curseinfusion && npm run test:score && npm run test:beacon && npm run test:mining && npm run test:imp && npm run test:vaultrooms && npm run test:vault && npm run test:visual && npm run build && npm run test:combo && npm run test:monk && npm run test:berserk && npm run test:bonesheap
+npm notice run spd-on-mwg@0.2.4 check
+npm notice run npm run mwl:compile && tsc --noEmit && npm run i18n:verify && node tools/check-file-budget.mjs && node tools/audit-undefined.mjs
+npm notice run spd-on-mwg@0.2.4 mwl:compile
+npm notice run node tools/compile-mwl.mjs
+npm notice run spd-on-mwg@0.2.4 i18n:verify
+npm notice run esbuild tools/i18nCheck.ts --bundle --platform=node --format=esm --outfile=tools/scratch/i18nCheck.mjs && node tools/scratch/i18nCheck.mjs
+
+  tools\scratch\i18nCheck.mjs  27.9mb
+
+Done in 525ms
+i18nCheck: OK - 703 mapped keys, 723 port strings, 23 languages
+src/i18n/portStrings.ts: 13144 / 13200
+src/scenes/dungeon/actorTurnsHazards.ts: 2371 / 2470
+src/scenes/dungeon/coreSpawnTiles.ts: 2207 / 2220
+src/scenes/dungeon/environmentFireTraps.ts: 2778 / 2800
+src/scenes/dungeon/hero/armorAbilityUse.ts: 2247 / 2360
+src/scenes/dungeon/hero/inventoryQuickslot.ts: 2619 / 2650
+src/scenes/dungeon/monsters/monsterAi.ts: 2004 / 2050
+src/scenes/dungeon/npcShopBlacksmith.ts: 2090 / 2150
+src/scenes/dungeon/panelsSingleUse.ts: 2504 / 2510
+src/scenes/dungeon/turnLoopAiming.ts: 2349 / 2410
+src/scenes/dungeonScene.ts: 2741 / 2860
+file budgets hold.
+undefined audit: 1903 hits outside src/generated (875 nullish/compare idiom, 525 type-union, 503 other lookup/return shapes)
+undefined audit: no bare TODO/FIXME markers, no empty throws.
+npm notice run spd-on-mwg@0.2.4 test:simulation
+npm notice run node tools/verifyYogPhase.mjs && node tools/verifyGooPhase.mjs && node tools/verifySimulation.mjs && node tools/verifyHiddenMimicContact.mjs && node tools/verifyRegeneration.mjs && node tools/verifyBanner.mjs && node tools/verifyVault.mjs && node tools/verifyBuffOverlays.mjs && node tools/verifyCrystalMine.mjs && node tools/verifyCrystalGuardianScale.mjs && node tools/verifyMindForm.mjs && node tools/verifyHeapStack.mjs && node tools/verifyRecycleTippedDart.mjs && node tools/verifyHermitCrabLoot.mjs && node tools/verifyBlobCells.mjs && node tools/verifyMonsterRoster.mjs && node tools/verifyTorchFeeling.mjs && esbuild ./tools/verifyVertigo.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVertigo.mjs && node tools/scratch/verifyVertigo.mjs && esbuild ./tools/verifyHeapBlastProof.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyHeapBlastProof.mjs && node tools/scratch/verifyHeapBlastProof.mjs && node tools/verifyCursedWandTier.mjs && npm run test:time-stasis && npm run test:lab-room && npm run test:dm300-phase && npm run test:blood && npm run test:seal && npm run test:thief && npm run test:bossmusic && npm run test:gates && npm run test:brute-rage && npm run test:trinityglyphs && npm run test:magicalsight && npm run test:trinkets && node tools/verifyTrapRetarget.mjs && node tools/verifyVaultMob.mjs
+yog phase seam: all checks pass
+goo phase seam: all checks pass
+PASS Blacksmith quest completion adds its computed favor to questScores[2]
+PASS Skeleton bone explosion visits Java neighbours in RNG order and applies direct reductions
+PASS Fishing Spear applies its Piranha damage floor after armor reduction
+PASS Huntress furrows high grass before clearing it without drops
+PASS grass loot scales with Sandals of Nature, and a cursed pair suppresses it
+PASS Sandals roots activate Java empty-cell plant effects
+PASS Both plant-trigger halves record the Bestiary encounter (R070)
+PASS Utility traps mark HazardAssistTracker at each Java activate() scope (R007/R075)
+PASS flying steppers spring every trap Java does not exempt (R071)
+PASS mob trap seam: GrimTrap halved for BOSS steppers, sheep hard-press secrets, spent tile redraws (R071)
+PASS dart/Grim traps retarget the closest char, fly and land on arrival; non-hero presses queue under a TimeBubble (R071)
+PASS Health well satiates like Java instead of force-feeding hunger
+PASS Java blob evolution diffuses through four neighbours and loses one volume
+PASS Fire extinguishes frozen cells and never ignites them
+PASS mob population carries Java roster, rare table and count rules
+PASS Electricity conducts full power through connected water, then loses one volume
+PASS TimeBubble ownership absorbs the owner's own clock and clears after seven turns
+PASS Electricity never diffuses into dry cells and dies out by one per turn
+PASS Wraith.adjustStats scales accuracy, evasion and damage with the spawn level
+PASS CorpseDust spawner banks one power per tick toward min(49, wraiths^2)
+PASS DustWraith scores questScores[1] -= 100 on its 2nd and 3rd attacks on the hero
+PASS Sungrass.Health boosts additively and pays out (40+HT)/150 per turn
+PASS Earthroot.Armor grants keep-max and absorbs min(damage, blocking) per hit
+PASS the moved hero plant-effect switch fires every branch
+PASS high-grass trample still furrows and flattens after the aid removal
+PASS AquaHealing pays its gated pool only while swimming
+PASS the moved mob plant-effect switch fires every branch
+PASS the moved sacrificial-fire rule spreads, prices and pays out
+PASS Dewcatcher/Seedpod drops avoid stairs and the entrance on distinct cells
+PASS Dewcatcher/Seedpod counts roll triangular like NormalIntRange
+PASS HazardAssistTracker lasts 50 turns toward a 10-kill badge
+PASS Ranged targeting picks the nearest visible hero or ally, never the invisible
+PASS Ally pursuit skips sheep and invisible allies
+PASS Pursuit strikes adjacent targets and steps around blockers
+PASS Teleport lands passable, unoccupied, unseen, non-secret and out of pits
+PASS Teleport appear plays visibility-gated sound, bursts and fade
+PASS TimeBubble disarm uproots presses but spares Rotberry
+PASS StenchGas applies its distinct two-turn paralysis effect
+PASS StormCloud turns cells to water and clears fire; BlobImmunity blocks its FIERY damage
+PASS Warden BlobImmunity blocks every shared harmful blob effect
+PASS Webs root once, consume the cell, and let spinners through
+PASS Poison-resistant targets halve each tick, rounded
+PASS Prismatic Light grants the Java short-view floor duration
+PASS Imp quest turn-in consumes every token, then flees and completes once
+PASS WellFed pauses hunger, heals every 18 turns, and expires after its Java clock
+PASS movement runtime preserves the pure decision and lazy query order
+PASS attack resolution preserves hit short-circuit and base damage rolls
+PASS Freerunner Momentum banks, runs, and follows Java save cadence
+PASS Freerunner Momentum is wired into movement, turn costs, combat and saves
+PASS recent talent effects cover thresholds, class gates, and rank scaling
+PASS cleric tier-3 halves shed, quicken wands, and open their own tab
+PASS hunger runtime dispatch matches the direct transition exactly
+PASS hunger transition is immutable and warns once at 300
+PASS crossing 450 fires starving + an immediate 1 damage, matching hero.damage(1,this)
+PASS once starving, level freezes and partialDamage accrues HT/1000 per turn (Hunger.act isStarving branch)
+PASS high max HP can deal multiple damage per turn, and death follows the damage event
+PASS feeding remains a caller decision; partialDamage is untouched while not starving
+PASS no actor runs when empty or already game over
+PASS real scheduler preserves speed and stops before spending the hero turn
+PASS monster turn hooks run after each actor action
+PASS game-over is checked on the next iteration, after the existing spend
+PASS actor removal keeps the scheduler current-entry spending behaviour
+PASS iteration bound is explicit and does not manufacture a hero turn
+PASS adapter reads replacement state and writes it before presenting events
+PASS waiting never queries the world
+PASS movement precedence matches the former scene for all world combinations
+PASS all eight directions produce independent target coordinates
+PASS extracted boss planners preserve deterministic Goo, Rat King, DM-300, and Yog rules
+PASS Yog minion deck and Badder Bosses challenge badge follow live spawner counts
+PASS DemonSpawner attempts its first spawn immediately, then adds 60
+PASS scene blast, ability, and bomb damage converge on one Char.damage dispatcher
+PASS Ascension beckons distant enemies and hastes idle ones
+PASS mirror images read Java's hero-derived combat stats at half damage
+PASS tengu ability cadence matches Java targetAbilityUses and catch-up cooldown
+PASS disintegration plans the Java range, hit bonus, terrain bonus, and flammable cells
+PASS wand categories centralize identity and category-specific formulas
+PASS dead heroes cannot advance clocks, effects, or scheduling
+PASS a living hero completes effects before automatic actors run
+PASS the shared SimulationRuntime routes hero-turn effects without changing their order
+PASS the shared hero-turn seam forwards variable cost to cost-aware effects
+PASS the shared SimulationRuntime routes monster actions, hooks, and variable cost in order
+PASS the shared SimulationRuntime routes the pre-roll attack gates, keeping the live guards behind a handle and running them lazily
+PASS fatal buff damage prevents scheduler spending and automatic actions
+PASS starvation death retains legacy continuation and next-turn dead guard
+PASS Gnoll Trickster and Evil Eye use their v3.3.8 createLoot distributions
+PASS Darkness places floor Torches and Prismatic Light grants self illumination
+PASS lethal trap kills are hazard-marked before damage and Rockfall uses its full area
+PASS rollHit rounds each roll factor to float32 like Char.hit() (parity harness finding, B1/T55)
+PASS 72 pre-extraction combat scenarios preserve results and random stream, core and adapter
+PASS Doom persists and respects Lotus and Dwarf King immunity
+PASS five pre-extraction buff scenarios preserve timing, damage, and random stream
+PASS Burning rolls Java's depth-scaled range and reignites rather than resetting
+PASS hit short circuits consume no random draws; defender invulnerability wins
+PASS random method order and bounds stay explicit
+PASS Goo tracks the half-HP boundary live; Brute keys off its one-time rage flag, not HP
+PASS buff application is immutable and distinguishes refresh from a fresh effect
+PASS Cape of Thorns retaliation is wired after the attacker read phase
+PASS shield pools absorb before HP on every damage seam
+PASS Geyser bomb-damage hits only FIERY subtypes
+PASS Challenge spectator freeze reaches every direct blast/trap damage seam
+PASS Metabolism curse charges hunger instead of feeding it
+PASS Preparation keeps Java turnsInvis across save/load
+PASS undefined buffs neither tick nor draw; zero-duration buffs still damage then expire
+PASS Burning removes Chill on attachment and on every damage tick
+PASS legacy announcement fires after commit, once per fresh announced buff
+PASS MWL status immunities gate fire, magic, and chill buffs and only those
+PASS PowerOfMany LightAlly carries Java INORGANIC Bleeding, Poison, and ToxicGas immunities
+PASS PowerOfMany factors sit at Java pre/post-DR order on every attack path (R105)
+PASS the shared Char.damage dispatch applies champion damageTakenFactor to every source (T63)
+PASS the shared Char.damage dispatch detaches MagicalSleep on any damage (T63)
+PASS Paladin holy halves keep the worn enchant and scale 6/3 (R029)
+PASS Mob.add(Amok) wakes sleeping mobs directly into HUNTING
+PASS Char.add()'s cleansing clause refuses every negative while it runs
+PASS NPCs refuse every buff and take no blob damage, like Java's damage()/add() no-ops
+PASS Elemental opposite-element attaches backlash instead of landing
+PASS STATIC holders refuse Frost and Chill like Java immunities
+PASS FIERY, ICY and ELECTRIC damage properties use the Java subtype matrix
+PASS setBleeding tracks source only alongside a winning (higher) level, like Bleeding.set()
+PASS adapter ignores sprite and skeleton graph and observes the current random stack
+PASS simulation imports remain confined to the simulation directory
+PASS damageMultiplier is `Char.attack`'s dmgMulti: it scales the roll, before armor
+PASS ascension modifiers stay inert in-game, match Java's table, and follow the alias table
+PASS defender damage() curves reproduce Java's published value tables exactly
+PASS a marked boss/miniboss is halved by its own side, before the armor subtraction
+PASS the authored MINIBOSS/BOSS flag sets match Java and stay disjoint
+PASS only the floor-roster spawn is champion-eligible, matching Java's createMob path
+PASS the authored UNDEAD/DEMONIC flag sets match Java, and RipperDemon carries both
+PASS Preparation's levels, KO table, blink ranges and damage roll match Java exactly
+PASS the ranged accuracy factor scales the accuracy stat exactly as Hero.attackSkill does
+PASS Stone converts dodge chance to damage reduction: ceil(damage x hitChance), clamped [0.25, 1]
+PASS YogFist immunities match Java: rotting/ooze, burning/burning, rusted/bleeding+poison, bright/none
+PASS DM300 halves its eight resisted buff durations (T63/R001)
+PASS Cudgel's 1.4 accuracy is the class's weapon row, applied per swing (R160)
+PASS ShockElemental arcs round(dmg*0.4) with no armor, keeping the defender off dry ground
+PASS Grim execute halves against statues and bosses (BOSS resists Grim); Lucky pays consumables-or-gold only
+PASS FireElemental reignites at 4 and Acidic oozes adjacent attackers
+PASS GrimTrap mixes half max with half current HP, and the stock-bomb blast is 4+d..12+3d with no falloff
+PASS Burning chars ignite flammable ground at Fire volume 4
+PASS fireWandShot tells creatures from cells without the in operator
+PASS Freezing escalates capped Chill into the shared Frost immobilization
+PASS free actions never spend a turn; failed consumable/ranged actions preserve input
+PASS successful attempts run before input is cleared, then spend exactly once
+PASS action plans carry Java turn costs, scaled by the cost modifier
+PASS the meal-talent fast-eat list matches the six Java names
+PASS paralysis preserves save/load/talents exceptions and blocks even unknown input
+PASS moves spend once; entering a floor preserves its initial hero turn
+PASS unknown inputs are rejected and move plans cannot mutate the shared mapping
+PASS MWG headless runner drives the real action adapter and hunger transition
+PASS search finds nothing when no cell in radius is secret
+PASS search never queries the hero's own cell
+PASS search preserves the original dy-outer/dx-inner scan order
+PASS search returns the first secret by scan order by default, not distance
+PASS intentional search returns every secret in scan order
+PASS circular search excludes the square corners
+PASS Rogue-sized radius reaches the base 5x5 ring
+PASS search radius widens correctly for a talent-boosted range
+PASS passive search uses Java depth-scaled trap and door chances
+PASS runSearch dispatches through the real SimulationRuntime and spends no scheduler cost
+PASS cone is empty only when no ray lands anywhere, and always deduplicates
+PASS every cone cell is within the range clamp, measured from the source cell
+PASS every cone cell is inside the arc, within the quantisation the algorithm itself has
+PASS a wider arc is a superset of a narrower one aimed the same way
+PASS a longer aim reaches further, and the rim is the arc's landing cells
+PASS a wall truncates the ray, so cells behind it are not in the cone
+PASS a zero-degree cone is exactly the single trace to the one cell its ray lands on
+PASS leap triggers only off cooldown, seen, unrooted and at distance 3+
+PASS an unmoved or first-seen enemy is aimed at directly
+PASS a moved enemy is cut off on the far side of its new cell
+PASS the executed leap resets to a 2-4 turn cooldown
+PASS the bounce lands on the free neighbour nearest the ripper, or aborts
+PASS Yog summons land on the free neighbour nearest the hero, sheep fallback last
+PASS the pounce is bleed-only: no direct damage, no melee-hit tail
+PASS findSharedCell clears a clean roster and names the doubled cell
+PASS wanderBlocked holds every other creature, hero gated by the pursuit flag
+PASS fleeStep never returns an occupied neighbour
+PASS blinkDestination skips occupied neighbours
+PASS nearestFreeCell skips occupied cells
+PASS hit rolls compare two uniform draws, thresholded exactly
+PASS roll multipliers move both draws, boundaries landing inclusive
+PASS magic doubles, surprise and strength gate the extremes
+PASS damage spans the rolled range against the armor roll, floored at scratch
+PASS the attacker multipliers compound
+PASS preparation replaces the roll with the best of its draws plus rank bonus
+PASS status ticks deal, redraw, decrement, and expire exactly
+PASS pure Java-number helpers round the documented way
+PASS Doom waits for Char.damage after the pure hit roll
+PASS Corruption immunity is BOSS/MINIBOSS/STATIC/AllyBuff-immune summons
+PASS funnel carries the plain baseline identically
+PASS funnel carries the clover alter chance
+PASS funnel carries the momentum damage multiplier
+PASS funnel carries the preparation level
+PASS funnel carries the barkskin level
+PASS funnel carries the ghost weapon defense
+PASS funnel carries the ascension blocklist flag
+PASS blink attempts only off cooldown, seen, unrooted, hunting and at distance 3+
+PASS every blink attempt resets to a 4-6 turn cooldown
+PASS a clear ray lands on its collision cell
+PASS an occupied landing backs up one cell along the ray
+PASS an adjacent occupied collision stays put once the source is threaded
+PASS a blocked landing falls back to a free neighbour of the collision, or aborts
+PASS the live caller threads occupancy and the succubus source into the pure planner
+PASS Overgrowth chooses its plant with Java Generator.randomUsingDefaults(SEED)
+PASS every class offers its three real armor abilities, in Java order
+PASS base charge use and targeting are Java's per ability
+PASS Trinity form rules keep Java's authored duration, levels, and charge multipliers
+PASS Stench armor curse seeds Java ToxicGas, while FetidRat keeps StenchGas
+PASS Displacing weapon curse refuses Java IMMOVABLE targets
+PASS Ratmogrify has its own row: 50 charge, cell targeting, three rat talents, classless key
+PASS RATSISTANCE scales a transformed non-ally's damage by 0.9^points
+PASS each ability owns exactly its three tier-4 talents
+PASS SmokeBomb's SHADOW_STEP discount is 0.84^points while the hero is invisible
+PASS ElementalBlast erupts the imbued class down the roomiest cardinal
+PASS Trinity BodyForm offers and persists its modeled defensive glyph effects
+PASS ElementalStrike Lucky rewards are in the right ability and include Java's gold case
+PASS ElementalStrike splits the foe set from the enemy count like Java alignments
+PASS PowerOfMany keeps Java duration and attack damage factors
+PASS only implemented abilities are offered, and the charge meter is Java's
+PASS WildMagic fires spare wands with Java's selection, spend and boost
+PASS castCursedWandCommonEffect ports all 8 of CursedWand.cursedZap's Common effects
+PASS castCursedWandUncommonEffect ports all 8 of CursedWand.cursedZap's Uncommon effects
+PASS castCursedWandEffect dispatches all tiers, and castCursedWandRareEffect ports six Rare effects
+PASS SpiritHawk's charge is Java's 35, and free while the hawk is already out
+PASS SpiritHawk's speed, sight, dodge pool and lifespan are Java's tables
+PASS the SpiritHawk's expiry interrupts the hero's travel, as Java does
+PASS GO_FOR_THE_EYES blinds for Java's durations and cripples from rank 3
+PASS HEROIC_ENERGY scales charge use by Java's own table
+PASS HeroicLeap's DOUBLE_JUMP discount is 0.84^points and applies only while armed
+PASS DeathMark's DOUBLE_MARK discount is 0.707^points while the tracker is armed
+PASS Challenge's ELIMINATION_MATCH discount is 0.84^points, and its talent math is Java's
+PASS BODY_SLAM rolls `NormalIntRange(points, 4*points)` plus a quarter of the armor roll per point
+PASS IMPACT_WAVE shoves by `1 + points` and rolls `Int(4) < points` for Vulnerable
+PASS Shockwave's cone is `min(aim, 5 + points)` cells wide of `60 + 15*points` degrees
+PASS Shockwave's damage is `5+STR-10 .. 10+2*(STR-10)` scaled by SHOCK_FORCE, less armor
+PASS STRIKING_WAVE procs on `Int(10) < 3*points` and SHOCK_FORCE paralyses on `Int(4) < points`
+PASS Endure halves incoming damage, 0.8^SHRUG_IT_OFF further, banking half of what arrived
+PASS Endure's counter-attack is retribution-scaled, odds-scaled, and split over its hits
+PASS ShadowClone's charge is Java's 35, free while the clone is out, with Java's ally stats
+PASS ElementalStrike's cone, talents and imbuement arithmetic are Java's
+PASS ElementalBlast's factors, aim, damage and talent arithmetic are Java's
+PASS Feint's charge is Java's 50, and FEIGNED_RETREAT/EXPOSE_WEAKNESS scale 2 turns per point
+PASS ElementalStrike zeroes strike/grim damage on magic-immune, never kinetic/projecting/bomb
+PASS DeathMark re-marks stack, DoubleMark expires with the round, one NinjaLog stands
+PASS Deathly Durability pays no barrier for a marked-then-allied target
+PASS Shockwave plants StrikingWaveTracker +0.2 at rank 4 and clears it after the cone
+PASS Shockwave striking-wave hits run every weapon enchantment, like attackProc
+PASS the AfterImage decoy takes no buffs and no direct blob damage
+PASS WarpBeacon placement dispels invisibility like the recall halves
+PASS WarpBeacon recall only pushes a LARGE occupant into open space
+PASS The WarpBeacon telefrag self-hit finishes through the shared Char.damage dispatch
+PASS CombinedLethality tests only on a weapon-changed hero melee swing, executing at `0.4*points/3`
+PASS a hero execute (Combined Lethality or Assassin Preparation KO) detaches an existing BruteRage but no longer vetoes a fresh Brute's first rage
+PASS a consumed Spirit Blades tracker runs the bow nature-proc, never bonus damage
+PASS Elemental.random() deals chaos at 1/50 with the fire/frost/shock split
+PASS Bee.spawn() depth scaling matches Java, and the shatter chain is wired
+PASS Sentry spawns unhittable with nonzero HP like Java
+PASS Sentry initial warmup survives a pre-activation floor save
+PASS STRONGER_BOSSES raises DM300 and King HP to Java floors
+PASS challenge run modifiers: mask, snapshot, score multiplier, R086-R093 pure logic (tengu/plant/torch checks live in verifyTraps and the item suites)
+PASS Piranha deaths feed the PIRANHAS badge at six kills
+PASS Pylon shock cursor follows CIRCLE8 from a random start
+PASS Crystal mimic steals whole stacks, renames on reveal, waits boxed, uncurses prize
+PASS Piranhas remain confined to water in both wandering helpers
+PASS PhantomPiranha keeps Java room rolls and remote-defense hooks
+PASS HolyWard gates beneficial armor glyphs and refreshes derived state
+PASS Shock elementals halve lightning-family damage, rounded
+PASS Sentry turrets charge two turns, then gaze every visible turn
+PASS Sentry turrets and sheep refuse buffs and direct damage
+PASS withered plants burst leaves in hero FOV
+PASS bomb detonations play BLAST and burst when destructive
+PASS golem self-teleport lands with the shared teleport light
+PASS Golem teleporting flag and cooldown survive a floor save
+PASS lotus leaf range pours over the wand radius
+PASS goo pump-up warns, then bursts elmo when the slam lands unseen
+PASS deferring a plant press under the bubble plays TRAMPLE
+PASS burning sewer barrels burst shards and become water
+PASS Fire spreads onto webbed cells without destroying the floor
+PASS tile frames stitch furrowed grass and exits like v2.1.4 Java
+PASS bumping the Goo sealed exit consumes a depth-matched worn key
+PASS planting as a Warden furrows the neighbouring plantable cells
+PASS Thief’s Intuition marks ring types known by rank
+PASS Ctrl+wheel steps the zoom offset down on roll-down, up on roll-up
+PASS chasm steps warn unless flying or already confirmed
+PASS spare wands arrive full, recharge alone, and feed WildMagic selection
+PASS cursedWand picks the eight ported Common effects uniformly and reads the exact Java tables
+PASS the vault actors are ported (VaultSentry/VaultLaser/VaultRat rows, roster kinds, actor module)
+PASS Ring of Force unarmed tier and immunity gates (R033)
+PASS the Ring of Elements reader matches Java at every bonus level
+PASS Ring of Elements scales represented resisted buff durations at the shared attach boundary
+PASS the Java RingOfElements status set and buff duration scaling are connected to the scene
+PASS Monk unarmed abilities suppress RingOfForce armed damage bonus
+PASS the electricity and corrosion hero damage paths apply the Ring of Elements multiplier
+PASS SpiritForm's ring is a fallback, not a stack (`Ring.getBonus`, tag `v3.3.8`)
+PASS PrismaticGuard.maxHP is Java's 10 + floor(lvl * 2.5)
+PASS the image reads Java's hero-derived combat stats
+PASS both images zero their evasion under Mob's super-defense conditions
+PASS the guard hatch picks the closest free neighbour, ties to the first
+PASS the guard buff duration is the indefinite stand-in
+PASS the guard icon overlays the pool HP like Java's iconTextDisplay
+PASS the scene wires every half of the guard/image chain
+PASS the scene wires the mirror/sheep halves of the ally chain
+PASS ShockingBrew seeds electricity 20 over a radius-3 flood
+PASS the flood stops at solid cells and at the map edge
+PASS CausticBrew walks the same radius-3 flood and afflicts instead of seeding
+PASS Infernal/Blizzard pile blocked shares onto the center at 120 a cell
+PASS ShroudingFog seeds SmokeScreen 180 a cell with the same center pile-up
+PASS all four brews are throwable now that every shatter resolves
+PASS inferno reignites, destroys flamable ground, and spreads fire next door
+PASS inferno and blizzard annihilate each other instead of burning or chilling
+PASS plantFreeze chills (never paralyses) and clears fire, like Freezing
+PASS a lone blizzard cell chills twice and clears fire
+PASS the moved throw flow aims once, then shatters on confirm
+PASS unknown and missing brews never reach the aimer
+PASS a pending aim skips the picker and shatters at once
+PASS Caustic oozes every non-NPC in the flood and seeds nothing
+PASS Infernal piles the blocked share onto the center at 120 a cell
+PASS UnstableBrew rolls its weighted drink table and rerolls the harmful four
+PASS the smoke bomb seeds 40 a cell over a distance-2 flood
+PASS a walled-in blast piles the unplaced share onto the center
+PASS leaving an open door shuts it behind the mover
+PASS entering a shut door opens it under whoever steps on it
+PASS monster pathing crosses a shut door, so a hunt survives the hero closing it
+PASS every ported shake feature shakes at Java’s site
+PASS pour auras carry Java’s rates, visuals and gates
+PASS goo pump-up warn cells follow Java’s ring rule
+PASS goo pump-up presentation stays wired to the aura sync and the slam
+PASS lotus leaf range follows Java’s Euclidean ring
+PASS talent upgrade bursts STAR and cues LEVELUP, shuffle pulses while badge-qualified (R067)
+PASS necro summoning cells pour rattle at the zap beat (R059)
+PASS death bursts carry Java’s counts, colors and samples
+PASS death bursts stay wired to the shared kill path and the ward zap
+PASS a thrown stone flies stone art, not the pile dart
+PASS an improvised throw hands stone art to the spawn call
+PASS an aim shows a crosshair cursor until it ends
+PASS the tome cap is min(level+3, 10)
+PASS AuraOfProtection reduces only active nearby same-alignment damage
+PASS Armor defend-side procs add the aura term near an active aura
+PASS tier-1 spell costs are 1/2/1 - HolyWard has no chargeUse override in Java
+PASS cast gates read cursed, then MagicImmune, then charges
+PASS a spend borrows whole charges off partialCharge
+PASS exp scales up past the target level and down below it
+PASS hitting (level+1)*50 upgrades and subtracts the new level times 50
+PASS the cap is 10: a +10 tome banks exp without leveling
+PASS HolyIntuition costs 4-points: 3 at rank 1, 2 at rank 2
+PASS ShieldOfLight costs the ClericSpell default 1 and prolongs 4 turns
+PASS Satiated converts a cast to a 1+2*points Barrier: 3 at rank 1, 5 at rank 2
+PASS Searing Light adds 1+2*points on an illuminated hit: 3 at rank 1, 5 at rank 2
+PASS Paladin holy halves scale 6/3, anyone else 2/1 (R029)
+PASS the run-start weapon names its Java class, cudgel included (R110)
+PASS tier-4 talent spells cost and scale like Java (R029-b)
+PASS wand zaps run the shared priest/searing/sunray tail (R029-b)
+PASS the specialized wand paths run the shared proc tail too (R029-c)
+PASS the Trinity imbue spells assign the forms for tome charges (R028-d)
+PASS shield of light illuminates and tracks the powered ally for 3 turns (R029-b)
+PASS imbued gear reads through the real ench_name/glyph_name keys (R029)
+PASS ShieldOfLight blocks NormalIntRange(1+points, 2+2points): 2-4 at rank 1, 3-6 at rank 2
+PASS the recall tracker runs 10 turns at rank 1, 300 at rank 2
+PASS recall prices the tracked class: exotic 8/4, transmutation 6, scrolls 3, aug/ench stones 4, stones 2, untracked 0
+PASS sunray deals flat 8/12 to undead or demonic foes, heroDamageIntRange 4-8/6-12 otherwise
+PASS sunray blinds 2+2*points: 4 at rank 1, 6 at rank 2
+PASS Sunray and Bless cost the ClericSpell default 1; DivineSense costs 2 for a 50-turn tracker
+PASS divine sense reaches 4+4*points: 8 at rank 1, 12 at rank 2
+PASS spell/cooldown durations are single-sourced in authored buff data
+PASS bless grants 2+4*points Bless and 5+5*points shield on the hero: 6/10 at rank 1, 10/15 at rank 2
+PASS bless grants 5+5*points Bless and healing on others: 10/10 at rank 1, 15/15 at rank 2
+PASS enlightening meal grants (1+points)/3 of a charge: 2/3 at rank 1, 1 at rank 2
+PASS Cleanse costs 2 charges, grants 0/2/4 immunity above rank 1 and 10/20/30 shielding
+PASS Judgement costs 3 and adds round(base*prior casts/3) to its rank-scaled base
+PASS Flash costs 2 plus prior Flash casts and reaches 2+rank cells
+PASS DivineIntervention costs 5, shields 100+50*rank and extends the form by 2+rank
+PASS DivineIntervention resolves its shields and extension before spending the turn, once per form
+PASS Judgement damage passes through Doom scaling like Java Char.damage()
+PASS BeamingRay costs 1, ranges 4xrank, boosts 1.3+0.05xrank for 10 turns
+PASS Stasis (Stasis.java): 2 charges to start, free early-end recast, 30+30xrank turns, only POSITIVE/revivePersists buffs survive
+PASS Stasis parks the powered ally (buff filter, LifeLink detach) and reappears it beside the hero; LifeLink/BeamingRay take the stored ally
+PASS BeamingRay teleports the powered ally onto its mark and boosts it
+PASS the creature Barrier keeps the higher pool and resets decay on a set (R029)
+PASS ally Barrier decays min(1, shielding/20) per actor turn (R029)
+PASS creature shields absorb block, divine, the boss pools, then the Barrier, then BruteRage (R001/R029)
+PASS Satiated shares its Barrier through the LifeLinkSpellBuff ally (R029, merged design)
+PASS the quick-cast assignment toggle is Java's re-assign-same-clears rule (R028-e)
+PASS the quick-cast button, dispatch and persistence are wired (R028-e)
+PASS Judgement illuminates its victims for a Priest (R028-e)
+PASS a non-hero attacker detonates the mark for a Priest (R028-e)
+PASS Sunray illuminates a surviving target for a Priest (R028)
+PASS geomancer brackets: HT/3 each, full HP folded into the top one
+PASS geomancer damage: one bracket per hit, no death before the last, bleed from the unclamped bracket
+PASS ability delay is gate(TICK, ceil(enemy cooldown), 3*TICK)
+PASS cell distances are Chebyshev and Euclidean over indices
+PASS rock throw picks the boulder nearest the target, first-found winning ties
+PASS rockfall: range square minus the safe cell, the caster, the geomancer and solids; 1/(1+d/2) inclusion
+PASS spreadDiamond adds each in-map NEIGHBOURS4 cell once
+PASS dash target: nearest unused spawn, a living sapper within 16 preferred
+PASS the scene wires every gnoll hook
+PASS a monster's paralysis/frost/feintConfusion/spectatorFreeze gate reads the pre-tick value
+PASS Trinity SpiritForm offers UnstableSpellbook and reads it correctly
+PASS Trinity SpiritForm offers Horn, Hourglass and DriedRose with Java-shaped effects
+PASS Trinity SpiritForm offers the four cell-targeted artifacts through synthetic flow contexts
+PASS Trinity SpiritForm offers the AlchemistsToolkit case as plain alchemy access
+PASS Trinity SpiritForm offers the Chalice as a regeneration passive
+PASS Trinity SpiritForm offers the SkeletonKey targeter on a 3-charge synthetic key
+PASS Trinity SpiritForm Ring branch: state, fallback combine, and every formula call site
+PASS Tengu dart poison follows Badder Bosses fixed amounts, not the depth-scaled ordinary dart
+PASS Frost and Rockfall flood the Java non-solid area, including chasm cells
+PASS stepping on a trapless cell fires no trap
+PASS fired traps stay spent
+PASS PitfallTrap waits through automatic turns, then collapses characters and heaps
+PASS water-surface tiles never capture pointer hits
+PASS well ripples and torch glows never capture pointer hits
+PASS generatorRandom(g) draws are the free Random.* functions, draw for draw, on every method
+PASS an ambient command draws from Random.active() itself: result and consumed stream match calling the rule directly
+PASS trap-hit-damage (ExplosiveTrap / Rockfall): the trap roll then the armor roll off the ambient stream, same as the pure rule; sources are the scene call sites
+PASS trap-bleed (Gripping / Flashing): one armor draw off the ambient stream, same value and stream position as the pure rule; both scene call sites route
+PASS proc-roll fireImbue / shieldOfLightCut: integer draws (int(2), int(6)) off the ambient stream, not chance(); the seam keeps no inline Random.int
+PASS dm200-vent-roll: one Random.Int(100/distance) draw only when distance >= 1, bound clamped to 1, ambient stream, called before canVent
+PASS ai-roll: debuff coin, Eye beam cooldown and Random.element pick draw exactly what the scene drew (int(0,2), 4+int(0,3), int(0,len)), ambient stream, empty list draws nothing
+PASS ai-roll tenguAbility: one pick-loop iteration of Tengu.useAbility draws exactly the scene's old Random.int(2)*2 / int(3) pick plus the int(10) repeat check only on a repeat; scripted first two casts draw nothing
+PASS pick-element sweep: the bee wander step, the Newborn target, the mimic steal sample, the Tengu cell spawn and the AI-world pickElement all go through runPickElement; one int(length) draw each, none on an empty list
+PASS ai-roll chance: a statue enchantment proc coin is one Random.chance(p) draw (result and consumed words), p of 0 and 1 included; statueEnchantProc has no inline Random.chance left
+PASS ai-roll cooldowns: the succubus blink reset is Random.IntRange(4, 6) and the ripper leap reset Random.NormalIntRange(2, 4), draw for draw on the ambient stream; the call sites no longer reach the pure functions directly
+PASS cursed-wand-roll: tier, every tier's valid()-gated effect loop, coins, catalogs, slot and disguise pick and consume exactly what the scene's inline Random.int(bound) calls did, and the scene no longer draws them inline
+PASS draw rolls: bare int / range / normalRange / chance draws through the runtime consume exactly the words of the old inline Random calls, and hero ability files keep no inline draw
+PASS draw rolls, bucket 5: float / float(a, b) / weighted / shuffle through the runtime consume exactly the words of mwg Random, and src/scenes keeps only the generator-scoping draws inline
+PASS the wielded wand pool runs the Charger tick on mwg Charges own fields, in float32, and survives toJSON/fromJSON
+PASS trap-cell-effects: the gas/fire/electricity plan of Toxic, Confusion, Corrosion, Burning, Shocking and Storm traps, one rule for the hero, mob and unattended triggers, no draws
+PASS the facade follows Random.push/pop: a new generator on top is the one the command draws from
+PASS a non-ambient source is leased for the dispatch only: scripted draws, ambient stream untouched, lease dropped even on throw
+PASS ambient random commands are journal-replayable: validateSimulationReplay reproduces every event from the initial snapshot
+PASS the production facade is journal-free (no structuredClone per command) and a journal:null runtime snapshots an empty journal
+PASS the runtime shares the scene scheduler without double-charging: monster-turn reports its cost, only the turn loop spends
+429 simulation checks passed.
+(node:42384) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+15 hidden-Mimic contact checks passed.
+verifyRegeneration: Regeneration/LockedFloor rules, artifact passive recharge and wiring OK
+PASS show arms FADE_IN with the fade time
+PASS FADE_IN tints toward the color while alpha runs 0 to 1
+PASS the exact zero boundary still belongs to the outgoing phase
+PASS a spent FADE_IN hands STATIC the full hold and resets the tint
+PASS STATIC holds alpha for the whole show time, then hands FADE_OUT the fade time
+PASS FADE_OUT resets the tint while alpha runs 1 to 0, then dies
+PASS the two-argument show never leaves STATIC
+7 banner checks passed.
+PASS the candle cluster lands on the cells Java's cursor arithmetic names
+PASS tile variance picks the irregular candle art (Java `tileVariance >= 50`)
+PASS the shaft strip is lit, decorated cells use Java's deco tile, and the void draws nothing
+PASS taking the Amulet swaps the decoration and lights every candle above tile 40
+PASS the two centre pieces are stamped where `CustomTilemap.pos` puts them
+PASS `create()`'s solid list is the pit cells plus the sealed entrance chamber
+PASS the eight stamp tables are the right size
+PASS entrance1 mirrors into all four quadrants
+PASS entrance2 mirrors into all four quadrants
+PASS entrance3 mirrors into all four quadrants
+PASS entrance4 mirrors into all four quadrants
+PASS corner1 mirrors into all four quadrants
+PASS corner2 mirrors into all four quadrants
+PASS corner3 mirrors into all four quadrants
+PASS corner4 mirrors into all four quadrants
+PASS prisonBossPause opens Tengu's cell door, seals the entrance, and cracks startCells[1]
+PASS prisonBossArena walls the whole floor but the (3,1)-(18,16) ellipse
+PASS prisonBossEnd unlocks the door and pastes the chasm/exit endMap at (11,9)
+PASS the two grass kinds keep their own foreground frames
+PASS the fixed-layout dispatcher still returns the START map for depth 10
+PASS the hero can walk from the prison entrance to Tengu's door, and only the locked door bars the cell
+PASS the prison start/pause/end maps scatter Java's five cage cells
+PASS the three arena shapes are Java's own rect-and-margin, not an inclusive reading of them
+PASS every transition's own destination is walkable from the cell it starts in
+PASS the City throne room is Java's build, not the old hand-matched rects
+PASS the Halls approach arms roll Java's ranges around Java's room
+PASS the `CityPainter` null-room pass scatters the throne floor's deco
+PASS `CustomGroundVisuals`/`CustomWallVisuals` dress the throne floor from Java's tables
+PASS `CityEntrance.create()` copies its 5-wide entry block down `tileW/2 - 2`, row by row
+PASS `EntranceOverhang.create()` draws nothing but its own entry column
+PASS the gate is Java's five-cell rect, and the frame run covers exactly those cells
+PASS `ArenaVisuals.updateState()` draws the wires, the pylon sockets and the seal-gated `38`
+PASS the arena layer is Java's (0,12,width,27) rect, and its named cells are the drawn ones
+PASS `CavesPainter`'s null-room pass paints the boss floor's floor deco and ore veins
+PASS the Halls boss centre piece is Java's two blocks at Java's own origins
+PASS the ritual marker takes Java's nine frames from the four-column quest atlas
+36 vault checks passed.
+PASS ArtifactRecharge uses the green Recharging icon, countdown, fade and status wiring
+PASS flavour buffs show remaining turns plus one
+PASS Doom darkens sprites once, tracks later tint changes, and restores them on detach
+PASS Frozen composes with Doom darkening instead of fighting it
+PASS the cleric trackers show the standard flavour countdown
+PASS the recall fade reads the rank-appropriate duration (10 or 300)
+PASS burning, ooze and poison show their own counter with no plus-one
+PASS fury, cloak, focus, berserk and hunger show no text
+PASS text tint follows the buff type
+PASS colorblind mode swaps the buff text tint to the safe palette
+PASS highcontrast swaps the buff text tint and wins over colorblind
+PASS fresh buffs carry no fade, expiring ones approach one
+PASS poison, fury, cloak, hunger and unknowns fade nothing
+
+All 13 buff-overlay checks passed.
+(node:44920) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS crystal mine pure planners (12 helpers), wisp visual seam and quest-score seams
+PASS CrystalGuardian scale survives facing changes and mine visual refresh stays upright
+PASS the Mind button gate refuses wands under MagicImmune and short charge
+PASS aiming at yourself refuses, occupants win over bare cells
+PASS the Trinity slot round-trips, and rejects foreign ids
+PASS MindForm catalogs only identified item types and preserves discoveries after consumption
+PASS a wand pick stores, aims, fires at the conjured level, spends armor but no turn
+PASS an empty wand aim fires at the Java collision cell and spends the cast cost
+PASS a thrown pick spends a turn, a failed fire spends nothing
+PASS a tipped-dart pick keeps its seed through the conjured throw
+PASS an effect-spawned thrown missile flies to an empty collision cell without dropping
+PASS short charge and self aim refuse with Java-shaped lines and spend nothing
+PASS a stored pick re-aims, a stale slot stays silent
+PASS the scene binds the flow with conjured levels and no bag reads
+
+All 12 mindform checks passed.
+PASS groundItemAt is the top of the stack (last entry at the cell)
+PASS a drop onto an occupied cell stacks instead of vanishing; chests and shelves relocate it
+PASS removal reveals the new top; the refresh draws one sprite per cell
+PASS fire burns every entry of the heap
+PASS stepping onto a heap collects the whole stack while each take succeeds
+PASS a fallen item lands through GameScene arrival: potion shatters, seed plants, honeypot breaks
+PASS tomb heaps ride out blasts and freezes like Java non-HEAP types (R009)
+PASS the picker candidate filter includes missile_tippeddart
+PASS the category routes a tipped dart to its own draw branch
+PASS the draw rerolls a different seed as a fresh level-0, full-durability unit
+PASS an exotic source keeps its family: it is offered only with an alternative and redraws among exotics
+verifyRecycleTippedDart: OK
+PASS hermitCrab's loot row is 0.5 (3x the base crab's 0.1666666667)
+PASS a guaranteed armor drop runs past the overleveled gate, alongside the ordinary loot roll
+PASS GnollExile drops 2 or (coin flip) 3 random items past the same gate
+verifyHermitCrabLoot: OK
+PASS blob-cell factories (Java use() intervals, tints, lifetimes, Web x3)
+PASS monster rotations explicitly cover depths 1–26 and match Java boss-floor roster sharing.
+PASS generic LARGE is a depth-gated 1-in-14 roll off its own seeded stream
+PASS Torch count follows LARGE under DARKNESS through the shared placement
+PASS both LARGE consumers read the generic roll beside the painter feeling
+verifyTorchFeeling: ok (generic LARGE feeling, Torch count)
+
+  tools\scratch\verifyVertigo.mjs  14.1kb
+
+Done in 66ms
+PASS an adjacent step is re-rolled to pos + NEIGHBOURS8[roll]
+PASS all eight rolls reach eight distinct neighbours
+PASS a blocked rolled cell means no movement
+PASS an occupied rolled cell means no movement
+PASS a non-adjacent (travelling) move is untouched
+PASS default Char.interact swaps when both characters may move
+PASS either character paralysis, roots or Vertigo blocks default swaps
+PASS default swaps refuse immovable characters and unsafe cells unless the hero flies
+PASS vertigo is a 10-turn negative buff
+PASS ConfusionGas and Stormvine grant vertigo, not the daze stand-in
+PASS Healing cure detaches vertigo
+PASS the hero and monster step funnels both apply it
+PASS default ally bump binds Java's passability, paralysis, roots, Vertigo and IMMOVABLE gates
+PASS no stale "daze stand-in" comments remain on Vertigo paths
+PASS ALLY_WARP precedes the default swap gate (Java Char.interact order)
+PASS Combo clobber prolong-3 is documented as ported
+PASS healing-potion cure comment no longer claims Vertigo is a daze stand-in
+PASS both Vertigo steps dispatch through the shared runtime
+verifyVertigo: OK
+
+  tools\scratch\verifyHeapBlastProof.mjs  1.7kb
+
+Done in 34ms
+PASS heap blast spares weapon
+PASS heap blast spares armor
+PASS heap blast spares wand
+PASS heap blast spares ring
+PASS heap blast spares amulet
+PASS heap blast spares crystalKey
+PASS heap blast spares ironKey
+PASS heap blast spares goldenKey
+PASS heap blast spares dwarfToken
+PASS heap blast spares darkGold
+PASS heap blast spares corpseDust
+PASS heap blast spares candle
+PASS heap blast spares embers
+PASS heap blast spares bag
+PASS heap blast spares brokenSeal
+PASS heap blast destroys ankh
+PASS heap blast destroys stylus
+PASS heap blast destroys torch
+PASS heap blast destroys gold
+PASS heap blast destroys scroll
+PASS heap blast destroys potion
+PASS heap blast destroys stone
+PASS heap blast destroys meat
+PASS heap blast destroys food
+PASS heap blast destroys seed
+PASS heap blast destroys bomb
+PASS heap blast destroys honeypot
+PASS heap blast destroys dewdrop
+PASS heap blast destroys sandBag
+PASS heap blast destroys alchemize
+PASS unique potion of strength survives
+PASS unique scroll of upgrade survives
+PASS unique stone of enchantment survives
+PASS an ordinary potion is not spared
+verifyHeapBlastProof: OK
+PASS CursedWand keeps Java 60/30/9/1 weights, dispatches VeryRare, and rolls the carried Resin positiveOnly mode first.
+PASS ChaosElemental runs the real cursed-wand table from both call sites (R022).
+PASS CursedWand cursed path runs the full Wand.wandProc tail (R061).
+PASS CursedWand Rare roster dispatches SummonMonsters and preference-picks a curseable gear slot.
+PASS CursedWand Common RandomAreaEffect selects and seeds all three trap payloads.
+PASS CursedWand SpawnRegrowth seeds 30 and models persistent terrain growth and rooting.
+npm notice run spd-on-mwg@0.2.4 test:time-stasis
+npm notice run esbuild tools/verifyTimeStasis.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTimeStasis.mjs && node tools/scratch/verifyTimeStasis.mjs
+
+  tools\scratch\verifyTimeStasis.mjs  13.6kb
+
+Done in 59ms
+TimeStasis rejects all 26 represented negative buffs on the hero and leaves positive/non-hero applications alone.
+npm notice run spd-on-mwg@0.2.4 test:lab-room
+npm notice run esbuild ./tools/verifyLabRoomGate.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyLabRoomGate.mjs && node tools/scratch/verifyLabRoomGate.mjs
+
+  tools\scratch\verifyLabRoomGate.mjs  1.7mb
+
+Done in 157ms
+PASS Java lab gate: one lab per region, third-floor 50/50 gate, fourth-floor guarantee and draw count
+npm notice run spd-on-mwg@0.2.4 test:dm300-phase
+npm notice run esbuild ./tools/verifyDM300Phase.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyDM300Phase.mjs && node tools/scratch/verifyDM300Phase.mjs
+
+  tools\scratch\verifyDM300Phase.mjs  20.3kb
+
+Done in 48ms
+dm300 phase seam: all checks pass
+npm notice run spd-on-mwg@0.2.4 test:blood
+npm notice run esbuild ./tools/verifyBloodSplash.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBloodSplash.mjs && node tools/scratch/verifyBloodSplash.mjs
+
+  tools\scratch\verifyBloodSplash.mjs  3.1kb
+
+Done in 33ms
+blood splash: all checks pass
+npm notice run spd-on-mwg@0.2.4 test:seal
+npm notice run esbuild tools/verifySealShield.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifySealShield.mjs && node tools/scratch/verifySealShield.mjs && esbuild tools/verifyBrokenSeal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBrokenSeal.mjs && node tools/scratch/verifyBrokenSeal.mjs
+
+  tools\scratch\verifySealShield.mjs  8.8kb
+
+Done in 45ms
+PASS max shield is 3 + 2 x armor tier + Iron Will (5-15), armor level is irrelevant
+PASS Metamorphosed Iron Will gives a non-Warrior only its talent rank (including rank 3), with no armor tier
+PASS Metamorphosed non-Warrior Iron Will reaches damage, turn-tick and icon state
+PASS activates when HP is already half or below, or the hit (net of shield) takes it there
+PASS never with a zero hit or while cooling down
+PASS activate: cooldown +150 (kept if already negative-floored at 0), counter reset, initial shield remembered
+PASS cooldown ticks only while regeneration is on
+PASS five quiet turns with shield up drop it, refunding cooldown by 150 x (left/initial)/2
+PASS an enemy in view or a live Combo keeps the count at zero
+PASS Hold Fast scales the idle count: rank 3 (0) never drops the shield, rank 1 (0.5) takes ten quiet turns
+PASS lethal defense cools down by round(150 x rank/3), floored at -150
+PASS icon is hidden unless cooling down, shielding or on a negative cooldown
+PASS tint: dim while cooling down with no shield, invert on a negative cooldown, untouched while shielded
+PASS fade: shield used up while shielded, else cooldown/150, else (150+cooldown)/150 when negative
+PASS text: shield left, else the cooldown (negative included), else empty
+PASS desc picks active (shield, cooldown), negative_cooldown, or cooldown text
+verifySealShield: OK
+
+  tools\scratch\verifyBrokenSeal.mjs  1.7mb
+
+Done in 108ms
+PASS no glyph never transfers
+PASS rank 0 never transfers
+PASS rank 1 transfers common and uncommon glyphs only
+PASS rank 2 transfers rare and curse glyphs
+PASS detach with transfer: seal carries the glyph, armor loses it
+PASS detach without transfer: seal glyph dropped, armor keeps its glyph
+PASS detaching an upgraded seal degrades the armor and keeps the seal level
+PASS affix: +1 level, seal glyph replaces the armor glyph, level recorded
+PASS affix with the armor glyph kept (choose window option 1): no inscribe
+PASS unknown curse state refuses first
+PASS cursed armor refuses unless the seal carries a curse glyph
+PASS a glyph clash opens the choose window only when the seal glyph can transfer
+PASS upgrading sealed armor feeds a level-0 seal once
+verifyBrokenSeal: OK
+npm notice run spd-on-mwg@0.2.4 test:thief
+npm notice run esbuild tools/verifyThiefSteal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyThiefSteal.mjs && node tools/scratch/verifyThiefSteal.mjs
+
+  tools\scratch\verifyThiefSteal.mjs  2.7kb
+
+Done in 38ms
+PASS unique classes are never taken: keys, bags, Strength, Upgrade, quest items, trinkets, the Mage staff
+PASS ordinary consumables and the honeypot pair are fair game
+PASS level 1+ gear is refused, level 0 and unleveled items are not
+PASS randomUnequipped is one uniform pick over the carried stacks - gold and energy are counters, not backpack items
+verifyThiefSteal: OK
+npm notice run spd-on-mwg@0.2.4 test:bossmusic
+npm notice run esbuild tools/verifyBossMusic.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBossMusic.mjs && node tools/scratch/verifyBossMusic.mjs
+
+  tools\scratch\verifyBossMusic.mjs  2.2kb
+
+Done in 35ms
+verifyBossMusic ok
+npm notice run spd-on-mwg@0.2.4 test:gates
+npm notice run esbuild tools/verifyAttackGates.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyAttackGates.mjs && node tools/scratch/verifyAttackGates.mjs
+
+  tools\scratch\verifyAttackGates.mjs  77.8kb
+
+Done in 105ms
+PASS a focused Monk or Senior parries first, before any other gate is even read
+PASS an unfocused Monk is not gated
+PASS Yog is gated only while a fist lives, and the fist guard only for a YogFist
+PASS the thunks run lazily: a plain mob reads neither guard
+PASS a neutral pylon is inert, an active one is not
+PASS a supercharged DM-300 ignores the attack, an ordinary one does not
+PASS surprise needs a hero attacker that canSurpriseAttack(), then a sleeping or unaware target or an invisible attacker
+PASS a hero target never counts as unaware, only as asleep or via invisibility
+PASS forced hits: each of the five sources alone forces a hit, none forces nothing
+PASS the dagger surprise passive: 75% / 67% / 50% for dagger / dirk / assassins blade, only for a hero melee surprise
+PASS a surprised dagger rolls from min + round(diff x fraction) to max
+PASS the powered ally multiplier: 1 when unpowered, the Beaming Ray factor only on the marked victim, else the PowerOfMany factor
+PASS the talent chain adds Patient Strike, Followup and the physical bonus in order, then Deadly Followup multiplies the lot (rounded)
+PASS Sucker Punch rolls IntRange(rank, 2) only for a surprised hero hit on a target not already punched
+PASS pre-armor modifiers: charm or a spectator freeze zeroes the hit, then the augment, Recharging and Ring of Force apply in that order
+PASS the scene resolves these gates through the shared runtime (runAttackGate), with no inline copy of the checks left
+PASS the adapter dispatches an attack-gate command whose live guards stay behind a numeric handle
+PASS attack() presents its swing and misses through the seams
+PASS attack() opens a landed hit through openLandedHit (no inline combo/Corrupting/Searing Light)
+PASS attack() routes post-curve absorbs and the hero defense chain through the seams
+PASS attack() routes the boss soak pools and fist overrides through applyBossSoaks
+PASS attack() applies the executes, shield absorb, HP write and Grim through applyExecutesAndDamage
+PASS attack() runs the boss damage hooks through runBossDamageHooks
+PASS attack() resolves death through the seam, which feeds Combo.hit(); a missed blow meets the Parry window; no every-third-hit stand-in
+PASS attack() runs the post-hit riders through runHitRiders
+PASS attack() presents the hit and dispatches the on-hit hooks through the seams (Berserker rage builds on the seam path)
+PASS Berserker rage and Monk Meditate are wired into the hero damage path (fe659b12 had dropped them)
+PASS every mixin the DungeonScene interface declares is also assigned onto the prototype (a missing assign type-checks but throws at runtime)
+PASS executeDecision: Combined Lethality tests on a different melee weapon and executes at or under 0.4 x points/3 of max HP (never a boss, never an ally)
+PASS executeDecision: the Assassin KO half needs a live Preparation, a surviving hit and follows preparationCanKo exactly
+PASS the execute decision is dispatched through the shared runtime and the seam keeps no inline copy
+PASS attackFlags composes isSurpriseAttack and isForcedHit unchanged
+PASS the surprise and forced-hit flags are dispatched through the shared runtime from attack()
+PASS the hero talent damage chain is dispatched through the shared runtime (the random source stays behind a handle)
+PASS the pre-armor damage chain is dispatched through the shared runtime
+PASS the Polarized / Sacrificial / Displacing rolls are dispatched through the shared runtime
+PASS defenderGlyphDecision: Stone cuts by ceil(damage x stoneGlyphReduction) only while worn and the hit is positive; Displacement rolls only while worn, in that order
+PASS the defender-glyph decisions are dispatched through the shared runtime and the seam keeps no inline copy
+PASS the hit cue plays from presentLandedHit, not from a resolution seam
+PASS defenseCuts: the Skeleton ward takes 2 (floored at 0), ShieldOfLight then takes NormalIntRange(1+r, 2+2r), each only while the hit is positive
+PASS the hero and ally defense cuts are dispatched through the shared runtime and the seam keeps no inline copy
+PASS the natural-regeneration tick (heal + LockedFloor clock) is dispatched through the shared runtime and the scene keeps no inline copy
+PASS where a thrown item lands is dispatched through the shared runtime (the level predicates stay behind a handle)
+PASS buff apply / reignite / tick are dispatched through the shared runtime from the combat adapter
+PASS every Java bloodBurstA caller has a port site: Combo crush splash, DeathMark, CrystalSpire, GnollGeomancer and both dart traps (the hit-path and WarpBeacon ones already existed)
+PASS shield pools (R001): a Blocking shield (priority 2) drains first, then the King shield, then the charged DM-300 barrier, each only for its owner, all in the shared absorbCreatureShields
+PASS bruteRevival: the first lethal blow on a Brute grants a HT/2+4 BruteRage shield pool (ArmoredBrute HT/2+1 with a fresh decay counter); only a raged or a live Brute never revives - a hero execute no longer vetoes the first rage
+PASS BruteRage is a real ShieldBuff pool: it absorbs ahead of HP, an emptied pool drops hp to 0 (Brute.isAlive() false), decay drains it without Doom, and a healed Brute detaches it
+PASS the Brute revival is dispatched through the shared runtime, the seams keep no inline copy, and the soak-pools command is gone (pools live in absorbCreatureShields)
+PASS applyBossSoaks runs link, PowerBuff, Doom, element, curves, sapper quarter, deferral, Rotting, Soiled, Phantom half in the dispatch order
+PASS lifeLinkShare: a subject splits the hit in two with the King, the King divides by 1 + his live subjects, alone he takes it all
+PASS endureBonus: nothing while the window is open or no hits are banked, then +banked per hit and the tracker closes on the last
+PASS the LifeLink share and the Endure bonus are dispatched through the shared runtime
+PASS postCurveAbsorbs: Earthroot takes min(damage, blocking) and detaches when spent or moved, then a non-adjacent PhantomPiranha hit is halved (rounded)
+PASS the post-curve absorbs are dispatched through the shared runtime and the seam keeps no inline copy
+PASS repulsionDecision: one roll at (level+1)/(level+5) x arcana, pushing round(2 x max(1, chance)) cells only on a proc
+PASS Repulsion is dispatched through the shared runtime and the seam keeps no inline roll
+PASS heroFallLanding: damage is max(HP/2, NormalIntRange(HP/2, HT/4)) and the bleed round(HT / (6 + 6 HP/HT)), both from the HP at landing, with a single draw
+PASS the chasm landing is dispatched through the shared runtime and the scene keeps no inline formula
+PASS dartTrapDamage: NormalIntRange(4, 8) minus the full armor roll, floored at 0, dart drawn before armor
+PASS the dart trap damage is dispatched through the shared runtime at all five sites (hero and mob, poison and worn, plus the retarget strike in targetedTraps)
+PASS heroMitigation: Tenacity, Doom, AntiMagic (the one draw), Holy Ward then Viscosity, in order
+PASS the hero mitigation chain is dispatched through the shared runtime and the scene keeps no inline copy
+PASS procRoll: Friendly 1/12-style, Corrupting (level+5)/(level+25), Grim and Lethal Momentum chances come from the weapon-affix rules and each roll is one draw
+PASS the single-draw attack() proc rolls are dispatched through the shared runtime in place (short-circuit order kept)
+PASS shoveStep: the next cell along (dx, dy), null for no direction or a cell that cannot be entered, one step at a time from the real position
+PASS Crossbow knockback, the Spear/Glaive spike and Repulsion shove cell by cell through the shared runtime
+PASS charmRecover: five turns come off a contact, the charm detaches (null) once spent
+PASS charm recovery is dispatched through the shared runtime
+PASS onHitDamage: the Mirror Image holy bonus is the flat number (Doom comes from the Char.damage dispatch it is handed to); the Shocking arc is halved (rounded) for every ELECTRIC holder only
+PASS the mirror holy bonus and the shock arc are dispatched through the shared runtime
+PASS shieldCascade: Living Earth blocks at most the ceil half, then seal, blocking, ascended, base and rage each take min(total, what is left); the scene keeps no inline copy
+PASS swarmSplitCloneHp: no split below damage+2 pre-hit HP, else half the post-hit HP rounded down; the scene calls it
+PASS deathResolution: King phase-1 cooldowns drop by taken/8; Cape retaliation needs amount, a living non-hero attacker and adjacency; the seam calls both
+PASS tenguCellBaseFill: 0.4 at full health ramping to 0.9 at half, clamped; the scene calls it
+PASS the hero Earthroot pool uses the shared absorbEarthrootArmor rule, not an inline copy
+PASS duelPoolLoss: shield soak plus HP loss, never negative; the scene calls it
+PASS trapHitDamage and grippingTrapBleed: the trap roll comes before the armor roll, hits floor at zero, and the scene keeps no inline copy
+PASS capeOfThornsStep: charge fills at the cap and starts radiation, the radiating hit is split with one draw and feeds the cape, which levels up at (level+1) x the exp base
+PASS flashingTrapBleed: 4 + depth/2 minus half the armor roll, floored at zero, one armor draw; the scene calls it
+PASS Trap.trigger() TRAP cue: every trigger seam (hero, mob, the Tengu-dart retarget branch that returns early, unattended) plays it when the trap cell is in the hero FOV
+PASS Metamorphosed ShieldOfLight: a non-Cleric hero cuts 1 damage from its current target on a Random.Int(6) < 1 + rank roll
+PASS attack()'s landed-hit tail and applyCharacterDamage share ONE shield/HP-write/fade tail (commitCharacterHp); neither keeps a hand-rolled copy
+PASS LifeLink is Char.damage()'s own block: the dispatch splits every non-LifeLink source and a share re-enters it with lifeLink: true (the recursion's base case); attack() uses the same helper
+PASS the Holy Weapon bonus, the Blazing burn and the Mirror Image holy bonus are Char.damage() calls (the shared dispatch, Doom inside it), not defender.hp writes
+PASS Grim's in-damage() execute is one shared roll (grimExecuteBonus), carries no Doom amp and never targets an enraged Brute
+PASS Brute.isAlive() is asked by every lethal seam: kill() carries the enrage backstop, the attack tail and kill() share enrageBrute, and BruteRage decays through tickBruteRage
+PASS LifeLinkSpell: 2 charges, round(6.67 + 3.33*rank) turns = 10/13/17/20, and the PowerOfMany factor is 0.75 without the protection buff, 0.70 - 0.05*rank with it
+PASS PowerBuff.act(): a PowerOfMany clock does not count down while the holder carries a LifeLinkSpellBuff or a BeamingRayBoost
+PASS the link is one split shared by every damage route: attack() splits the hero before absorbHeroDamage, the dispatch before its hero chain, both skip a lifeLink-sourced share
+verifyAttackGates: OK
+npm notice run spd-on-mwg@0.2.4 test:brute-rage
+npm notice run esbuild tools/verifyBruteRage.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBruteRage.mjs && node tools/scratch/verifyBruteRage.mjs
+
+  tools\scratch\verifyBruteRage.mjs  13.8kb
+
+Done in 26ms
+PASS with the challenge off both drains are flat (4 / 1)
+PASS ascended Brute drains round(4 x 2.25) = 9
+PASS ascended ArmoredBrute drains round(2.25) = 2
+PASS an AscensionBuffBlocker holder drains flat even while ascended
+PASS an unlisted kind refuses instead of draining wrong
+PASS revival grants an HT/2+4 shield (HT/2+1 armored), once; a hero execute no longer vetoes a fresh Brute (corrected)
+PASS the monster-turn decay drains the real pool through tickBruteRage with the statModifier drain, Doom-free
+PASS the armored decay body runs every third monster turn (spend 3*TICK)
+PASS the rage pool absorbs through absorbCreatureShields ahead of HP and detaches on a heal above the pinned alive-HP
+brute-rage drains: all checks pass
+npm notice run spd-on-mwg@0.2.4 test:trinityglyphs
+npm notice run esbuild tools/verifyTrinityGlyphs.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinityGlyphs.mjs && node tools/scratch/verifyTrinityGlyphs.mjs
+
+  tools\scratch\verifyTrinityGlyphs.mjs  2.1kb
+
+Done in 24ms
+PASS every one of Java's 13 positive glyphs is offered by Trinity BodyForm
+PASS Brimstone: the Burning immunity flag reads the BodyForm glyph and is refreshed when the form starts and ends
+PASS Swiftness and Flow speed read the BodyForm glyph
+PASS Camouflage reads the BodyForm glyph
+PASS Obfuscation stealth reads the BodyForm glyph
+verifyTrinityGlyphs: OK
+npm notice run spd-on-mwg@0.2.4 test:magicalsight
+npm notice run esbuild tools/verifyMagicalSight.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMagicalSight.mjs && node tools/scratch/verifyMagicalSight.mjs
+
+  tools\scratch\verifyMagicalSight.mjs  2.5kb
+
+Done in 38ms
+magical sight: all checks pass
+npm notice run spd-on-mwg@0.2.4 test:trinkets
+npm notice run esbuild tools/verifyTrinkets.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinkets.mjs && node tools/scratch/verifyTrinkets.mjs && npm run test:level-creation-queue && npm run test:queued-placement
+
+  tools\scratch\verifyTrinkets.mjs  3.5mb
+
+Done in 1826ms
+trinkets: all checks pass
+npm notice run spd-on-mwg@0.2.4 test:level-creation-queue
+npm notice run esbuild tools/verifyLevelCreationQueue.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyLevelCreationQueue.mjs && node tools/scratch/verifyLevelCreationQueue.mjs
+
+  tools\scratch\verifyLevelCreationQueue.mjs  2.3mb
+
+Done in 488ms
+Level.create pre-paint queue and LimitedDrops checks passed; room claim seed=3 depth=3.
+npm notice run spd-on-mwg@0.2.4 test:queued-placement
+npm notice run esbuild tools/verifyQueuedPlacement.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyQueuedPlacement.mjs && node tools/scratch/verifyQueuedPlacement.mjs
+
+  tools\scratch\verifyQueuedPlacement.mjs  6.3kb
+
+Done in 38ms
+queued placement: 24 candidates, entrance room and stairs excluded
+fallen items: 24 candidates, entrance room, exit, hero and shrine excluded
+trap retarget: all checks pass
+vault mob: all checks pass
+npm notice run spd-on-mwg@0.2.4 test:items
+npm notice run node tools/verifyItemWorkflows.mjs && node tools/verifyPotionKnowledge.mjs
+PASS item-instance separation, enhancement transfer, upgrade policy, appearance restore, missile dust pickup, the Unstable delegate list, rings.mwl-derived ring formulas, items.mwl-derived weapon/armor tiers, Generator.java deck parity, monster/hero/buff Java parity, per-monster status immunities, the Sandals of Nature seed/charge economy, the Talisman of Foresight scry formulas, the Dried Rose ghost/petal economy, the Ring of Wealth bonus-drop counters, the generated shop shelf, and the ArtifactRecharge table, and weapon/armor/missile STR requirements, and ceremonial-candle aimed placement, and the shared food/horn meal-talent effects, and the tile-examine name/description decision
+(node:28712) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+verifyPotionKnowledge: ok (quaff order, display projection, save/load round-trip, energize hook, scroll wiring)
+npm notice run spd-on-mwg@0.2.4 test:ringslots
+npm notice run esbuild tools/verifyRingSlots.ts --bundle --platform=node --format=esm --define:__APP_VERSION__="'test'" --outfile=tools/scratch/verifyRingSlots.mjs && node tools/scratch/verifyRingSlots.mjs
+
+  tools\scratch\verifyRingSlots.mjs  28.0mb
+
+Done in 692ms
+PASS two accuracy rings stack: +0 and +2 -> 1 + 3 = 4
+PASS a ring of another class contributes nothing
+PASS a cursed partner subtracts (min(0, level-2) = -2)
+PASS MagicImmune zeroes both
+PASS the Trinity spirit ring only applies while the sum is exactly 0
+PASS and is shut out by a non-zero sum
+PASS might strength sums over both rings
+PASS tenacity multiplier uses the summed bonus
+PASS max HP share of two +0 might rings: round(20 * (1.035^2 - 1)) = 1
+PASS a non-might ring adds no HP
+PASS 100 HP and +0/+2 might rings: round(100 * (1.035^4 - 1)) = 15
+PASS a lone worn ring prints no combined paragraph
+PASS a worn pair prints it: accuracy +0/+0 -> 1.3^2 - 1 = 69%
+PASS might: strength 2 and 1.035^2 - 1 = 7.12%
+PASS sharpshooting: level 2 and 1.2^2 - 1 = 44%
+PASS force prints its combined damage
+PASS a partner whose bonus is 0 changes nothing (cursed +1: min(0, -1) = -1 is not 0)
+PASS Enhanced Rings lifts only the buffed bonus: 1.3^2 - 1 = 69% for a +0 ring
+PASS an unidentified ring never combines
+PASS first ring goes to the ring slot
+PASS second ring goes to misc, costs one turn, and Might HP adds up
+PASS a third ring opens the swap window and changes nothing yet
+PASS choosing misc swaps that slot: the old ring returns to the bag, 2 turns, Might share recomputed from the one left (round(20 * 0.035) = 1)
+PASS a cursed worn ring cannot be swapped out (the new ring stays carried)
+PASS a cursed Might ring docks max HP, and refreshRingMight is idempotent
+PASS with misc worn and ring free, the ring slot is filled
+verifyRingSlots: OK
+npm notice run spd-on-mwg@0.2.4 test:journal
+npm notice run node tools/verifyJournalDocs.mjs
+PASS fresh documents start unfound except the dungeon intro
+PASS adventurer pages keep Java insertion order
+PASS page title/body keys are lowercased and exist in the generated catalog
+PASS find/read/delete/unread move single pages through FOUND and READ
+PASS unreadPageIdx restores FOUND instead of repeating the int-overload bug
+PASS guidebook pickup finds the seven starting pages
+PASS entrance drops gate on read and found state
+PASS guide drops scale 0/25/50/75/100% and skip Searching
+PASS lore regions map 1-5 to their documents and nowhere past the Halls
+PASS lore drops wait for a complete guide and pace by found fraction
+PASS laboratory chapters drop 1 page in the Sewers and up to 3 by depth 10
+PASS ground heaps resolve to their document page, legacy kinds included
+PASS store and restore round-trip found pages and the lore limiter
+PASS journal tabs point guide pages at 0 and lore pages at the catalog
+PASS snake dodges flash every second visible dodge while unread
+PASS the miss branch, entrance room and lab room call the shared helpers (no inline copies)
+verifyJournalDocs: OK
+npm notice run spd-on-mwg@0.2.4 test:pins
+npm notice run esbuild tools/verifyItemInfoParagraphs.ts --bundle --platform=node --format=esm --define:__APP_VERSION__="'test'" --outfile=tools/scratch/verifyItemInfoParagraphs.mjs && node tools/scratch/verifyItemInfoParagraphs.mjs && esbuild tools/verifyArmorAugmentInfo.ts --bundle --platform=node --format=esm --define:__APP_VERSION__="'test'" --outfile=tools/scratch/verifyArmorAugmentInfo.mjs && node tools/scratch/verifyArmorAugmentInfo.mjs && node tools/verifyAllyOrders.mjs && esbuild tools/verifyBurningTick.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBurningTick.mjs && node tools/scratch/verifyBurningTick.mjs && node tools/verifyBossChallenge.mjs && node tools/verifyDoom.mjs && node tools/verifyEnchantProcChances.mjs && node tools/verifySubclassPassives.mjs && node tools/verifyCursedWandTierDispatch.mjs && esbuild tools/verifyWandCorruption.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyWandCorruption.mjs && node tools/scratch/verifyWandCorruption.mjs && esbuild tools/verifyGridFrames.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyGridFrames.mjs && node tools/scratch/verifyGridFrames.mjs && esbuild tools/verifyShopValue.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyShopValue.mjs && node tools/scratch/verifyShopValue.mjs && node tools/verifyCharState.mjs
+
+  tools\scratch\verifyItemInfoParagraphs.mjs  28.0mb
+
+Done in 833ms
+PASS accuracy +0 -> 30%, +2 -> 119.7%
+PASS elements +1 -> 31.94% resistance (1 - 0.825^2)
+PASS tenacity +0 -> 15% (1 - 0.85)
+PASS furor +0 -> 9.05% (1.09051 - 1)
+PASS a cursed +0 ring is min(0, -2) = -2: haste 1.175^-2 - 1 = -27.57%
+PASS might and sharpshooting also print the bonus level
+PASS unidentified ring: typical_stats (17.5% for arcana, 3.5 for might with level 1)
+PASS accuracy: both statsInfo forms exist
+PASS arcana: both statsInfo forms exist
+PASS elements: both statsInfo forms exist
+PASS energy: both statsInfo forms exist
+PASS evasion: both statsInfo forms exist
+PASS force: both statsInfo forms exist
+PASS furor: both statsInfo forms exist
+PASS haste: both statsInfo forms exist
+PASS might: both statsInfo forms exist
+PASS sharpshooting: both statsInfo forms exist
+PASS tenacity: both statsInfo forms exist
+PASS wealth: both statsInfo forms exist
+PASS force tier: str 12 -> 2, str 10 -> 1, str 20 -> 5 + 1/2... (str 20: (20-8)/2 = 6 -> 5.5)
+PASS force identified +0 at STR 12 -> 3-18 damage, +1 bonus
+PASS force Duelist paragraph only for the Duelist and an identified or worn ring
+PASS magic missile level 0 prints 2-8, unidentified level 3 still prints 2-8
+PASS fireblast level 2 consumes 1 charge and deals 3-6
+PASS corrosion starts at 2 + level, warding shows 2 + level
+PASS transfusion self damage is round(5% max HP)
+PASS wand tail: cursed line only when known, not_cursed only when unidentified and curse state known
+PASS good enchant shows, unknown curse hides
+PASS hardened: with the enchant it appends enchant_hardened, alone it prints hardened_no_enchant / hardened_no_glyph
+PASS curse lines: cursed_worn, cursed (known), weak_cursed (curse affix) and not_cursed
+PASS artifact curse lines apply to a carried artifact only
+PASS spirit bow range: level 10 -> 3-10, +1 sharpshooting -> 4-12, curse infusion adds 1 + lvl/30 and 1 + lvl/15
+PASS spirit bow info: speed augment scales by 0.7 and appends faster, then the closing distance paragraph
+verifyItemInfoParagraphs: OK
+
+  tools\scratch\verifyArmorAugmentInfo.mjs  28.0mb
+
+Done in 724ms
+PASS no augment keeps the plain [lvl, tier*(2+lvl)] range
+PASS DEFENSE adds round(2+lvl) to the ceiling
+PASS EVASION subtracts it
+PASS a ceiling below the level collapses to ((lvl-max)+1)/2 and min = lvl-max when lvl >= max
+PASS NO_ARMOR is [0, 1+tier+lvl+defenseFactor]
+PASS the info line prints the augmented range
+PASS weapon augment note: faster / stronger / none
+PASS weapon damage augment scales the printed range
+PASS armor augment note: evasion / defense
+verifyArmorAugmentInfo: OK
+PASS directAlly is the shared order picker: defend/follow/attack by cell
+PASS all four real DirectableAlly kinds (LightAlly, SpiritHawk, ShadowClone, DriedRose ghost) call it
+PASS an ally only breaks off a spontaneous (unordered) chase it can't reach, back to its post
+PASS an explicitly ordered target (allyTargetChar) is chased regardless - only a spontaneous one gives up
+PASS tryDefaultAllyPlaceSwap refuses on an immovable ally or restricted movement (paralysis/roots/Vertigo) on either side
+PASS the bump dispatch tries ShadowClone swap, then Ally Warp, then the default swap (Sheep skipped), before interactWithNPC
+PASS R066 time split: the swap pays the blanket 1/speed(), the attack charge is hostile-only, and a free outcome re-readies the hero
+PASS Ally Warp reaches both seams - the bump dispatch and the map tap - with in-range refusals handled
+verifyAllyOrders: OK
+
+  tools\scratch\verifyBurningTick.mjs  17.7kb
+
+Done in 56ms
+PASS min roll is 1 at every depth
+PASS depth 0 burnMax is 3: (0.5+0.5)*3/2 truncates to 1, total 2
+PASS depth 8 burnMax is 5: (0.4+0.6)*5/2 = 2.5 truncates to 2, total 3
+PASS depth 24 burnMax is 9: (1+1)*9/2 caps below 1+9=10
+PASS the depth scaling is floor (depth 7 still burns with burnMax 4)
+PASS the rule draws exactly two floats
+PASS advanceBuffs burns through burningTickDamage (8 ticks x 2)
+PASS occupyTeleportedCharacter burns through burningTickDamage
+PASS the old uniform int(1, 4 + depth/4) roll is gone
+PASS all three scene ooze sites call the shared rule with Java's Int(2) flip
+PASS no inline depth-tier ternary copy remains
+PASS no chance(0.5) ooze flip remains
+PASS oozeTickDamage tiers: coin below 5, flat 1 at 5, 1+depth/5 above
+PASS burnCookGate never fires before the 4th damaging tick
+PASS burnCookGate: one third at the 4th tick, two thirds at the 5th, certain after
+PASS burnCookGate resets the counter on fire and counts on a miss
+PASS burnCookGate draws exactly one Int(3) per tick
+PASS burnCookCandidates: the unique scrollUpgrade never burns, meat and burnable scrolls do
+PASS burnHeroInventoryItem scans through burnCookCandidates
+PASS both cook-gate sites route through burnCookGate with Java's int(0, 3)
+PASS the old int(0, 2) gate rolls are gone
+verifyBurningTick: OK
+verifyBossChallenge: passed 10 assertions
+PASS a corruption-immune target (only PowerOfMany.LightAlly here) is doomed instead of converted
+PASS alreadyDoomed reads the real buff, not the old always-false stub
+verifyDoom: OK
+enchant proc-chance seam: all checks pass
+PASS berserk rage accrues (damage/HT)/4 under the endless-rage cap
+PASS berserk rage decays gate(0.1, power, 1) x 0.05 x (HP/HT)^2, slower when hurt
+PASS berserk damage factor caps at x1.5 with 50% at full rage
+PASS berserk shield scales 1/1.5/2/2.5/3x at 100/37/20/9/0% HP
+PASS gladiator combo refreshes to 5 per hit, 15/30/45 on a kill
+PASS warlock wand mark is 1 - 0.92^x plus 7%, duration 10 + wand level
+PASS soul-marked damage heals ceil(0.4 x restoration), satiety on top
+PASS soul-marked hits feed hunger and heal through presentLandedHit (R036-a)
+PASS soul-marked deaths raise a Corrupted Wraith ally (R036-b)
+PASS sniper mark lasts 4 + min(2 x ranks, weapon level), bonus a sixth of it
+PASS sniper specials scale (1 + bonus), then 0.667/0.5/distance up to 3x (R051)
+PASS sniper mark applies on pile-thrown hits and fires augment specials (R051)
+PASS momentum decays by thirds, freerun spends 2 turns per stack
+PASS monk energy pays 5/3/1/0.5 under max(10, 5 + lvl/2)
+verifySubclassPassives: OK
+PASS CursedWand keeps Java’s 60/30/9/1 tier weights and sends VeryRare casts to their dedicated handler.
+
+  tools\scratch\verifyWandCorruption.mjs  25.3kb
+
+Done in 53ms
+PASS power is 3 + level/3
+PASS full health: resist = (1+EXP) * 5; half: *2; quarter: *1.25
+PASS a MAJOR debuff halves, a MINOR (or other negative) costs a quarter, positives cost nothing
+PASS mimic/statue use 1+depth; piranha/bee 1+depth/2; wraith (1+depth/4)/5
+PASS an EXP-less swarm resists as 1+3
+PASS power above resistance corrupts; a corruption-immune target takes Doom instead
+PASS power below resistance: a tier roll under power/resistance is MAJOR, else MINOR
+PASS weights: amok 3 / hex 2 / paralysis 1 (draw 0.49 -> amok, 0.6 -> hex, 0.9 -> paralysis)
+PASS present or immune debuffs drop out; an empty MINOR pool goes up to MAJOR
+PASS an exhausted MAJOR pool corrupts
+PASS an already-doomed target is debuffed, and refused once both tiers are spent
+PASS LightAlly has Java AllyBuff immunity and therefore receives Doom instead of conversion
+verifyWandCorruption: OK
+
+  tools\scratch\verifyGridFrames.mjs  19.9kb
+
+Done in 40ms
+PASS grid off draws nothing
+PASS walls never get a grid frame
+PASS checkerboard: (0,1) is off-parity
+PASS checkerboard: (1,1) floor-like door takes 12+setting under a wall
+PASS checkerboard: (3,1) water shows the setting
+PASS checkerboard: (2,1) grass is off-parity
+PASS high grass on-parity (1,2)? parity 1 vs 2 is off
+PASS empty floor on-parity (2,2) shows the setting
+PASS setting 0 uses frame 0 and door 12
+PASS door under floor takes 4+setting
+verifyGridFrames: OK
+
+  tools\scratch\verifyShopValue.mjs  4.2kb
+
+Done in 37ms
+PASS a plain item is its per-unit value times quantity; unknown ids are worth nothing
+PASS every ring id takes the ring family value
+PASS an unidentified upgrade or transmutation scroll is worth 30 each, however many
+PASS a seal is worth nothing
+PASS a missile is 5 x tier x quantity, x1.5 with a good enchant, halved when known cursed, x(level+1) when identified, never under 1
+PASS a generated weapon or armor prices by tier with the affix, curse and level terms, times quantity
+PASS a generated piece with no pricing rule is an error, but other items never need it
+PASS shopPricing delegates to the rule and keeps only the shelf, sell and buyback wrappers
+verifyShopValue: OK
+PASS every kind steps on the same 8-neighbourhood
+PASS Char.damage subtracts and reports without clamping
+PASS Char instances carry their state and act through the same statics
+PASS fear recovery lowers terror and dread by 5, ending at 0
+PASS fear.ts stays as the import path over the Char core
+PASS skeletonKey and dm300Boss share the canonical table, with no second literal
+PASS ripperLeap, wandering and skeletonKey share the canonical CIRCLE8, with no second literal
+PASS Char.trueDistance is the Euclidean ruler with one home
+PASS negative buffs live on Char with no second set
+PASS Char.removeNegativeBuffs clears only the negative set
+PASS Char.extendNegativeBuffs re-extends only active negatives
+PASS Char.isFoe gates the enemy side on the two flags
+PASS Char.isHero gives the hero atom a class home
+PASS Char.isBoss gates bosshood on the two flags
+PASS Char.isMob gates ordinary enemies on the three flags
+PASS Char.isNPC gates shopkeepers on the one flag
+PASS Char.isAlly gates sidekicks on the one flag
+PASS R128w-ah rules share the Char gates, tables and ruler
+verifyCharState: OK
+npm notice run spd-on-mwg@0.2.4 test:wandid
+npm notice run esbuild tools/verifyWandId.ts --bundle --platform=node --format=esm --define:__APP_VERSION__="'test'" --outfile=tools/scratch/verifyWandId.mjs && node tools/scratch/verifyWandId.mjs
+
+  tools\scratch\verifyWandId.mjs  3.6mb
+
+Done in 594ms
+verifyWandId: all wand passive-ID pins hold
+(node:38492) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm notice run spd-on-mwg@0.2.4 test:missileid
+npm notice run esbuild tools/verifyMissileId.ts --bundle --platform=node --format=esm --define:__APP_VERSION__="'test'" --outfile=tools/scratch/verifyMissileId.mjs && node tools/scratch/verifyMissileId.mjs
+
+  tools\scratch\verifyMissileId.mjs  3.6mb
+
+Done in 550ms
+verifyMissileId: all thrown-missile passive-ID pins hold
+(node:37724) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm notice run spd-on-mwg@0.2.4 test:observe
+npm notice run esbuild tools/verifyObserveReady.ts --bundle --platform=node --format=esm --define:__APP_VERSION__="'test'" --outfile=tools/scratch/verifyObserveReady.mjs && node tools/scratch/verifyObserveReady.mjs
+
+  tools\scratch\verifyObserveReady.mjs  3.6mb
+
+Done in 448ms
+verifyObserveReady: all awareness-well observe pins hold
+(node:41388) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm notice run spd-on-mwg@0.2.4 test:summon
+npm notice run node tools/verifySummonElemental.mjs
+verifySummonElemental: all R003 flow pins hold
+npm notice run spd-on-mwg@0.2.4 test:lua
+npm notice run node tools/verifyLua.mjs
+PASS Lua decision returns a JSON action
+PASS Lua decision advances persistent state
+PASS Lua state survives the next decision
+PASS Lua state exports through the versioned envelope
+PASS Lua alpha-beta search completes with a legal move
+PASS Lua execution stops at the configured instruction budget
+PASS Lua pcall cannot swallow an instruction-limit overrun
+PASS Lua coroutine cannot swallow an instruction-limit overrun
+8 Lua checks passed.
+npm notice run spd-on-mwg@0.2.4 test:mwg
+npm notice run node tools/verifyMwgCompatibility.mjs && node tools/audit-mwg-api.mjs
+PASS MWG setAssetMap resolves a consumer-owned compiled asset map
+PASS adopted: the shipped api-manifest agrees with the installed package and names the 0.27 adoption set
+PASS adopted: MWG 0.27 FloatSource drives the float helpers without an int half
+PASS adopted: MWG 0.27 Flights drives a caller-owned sprite and dispatches arrival exactly once
+PASS adopted: MWG 0.27 Flights cancel() forgets a flight without dispatching onArrive
+PASS MWG StatusVisuals composes and clears a timed flash over persistent identity color
+PASS MWG SaveSystem rejects corrupted local JSON as an empty slot
+PASS MWG SaveSystem still runs local migrations after the 0.9.0 hardening
+PASS MWG SaveSystem labels malformed imported payloads
+PASS MWG 0.9 exposes the built-in pipe registration facade
+PASS adopted: Game/Scene/UI primitives resolve
+PASS adopted: WindowStack owns the keyboard chain
+PASS adopted: inventory widgets resolve
+PASS adopted: hero motion primitives resolve
+PASS adopted: decoration/particle primitives resolve
+PASS adopted: SpriteSheet cuts irregular rects
+PASS adopted: ListView ships the tap parity P5 asked for
+PASS adopted: key-binding settings use MWG ListView pointer rows
+PASS adopted: screen shake is pixel-based across zoom
+PASS MWG camera aligns origin and tile extent at live resolution 1.1
+PASS MWG camera picking round-trips at resolution 1.1
+PASS MWG camera aligns origin and tile extent at live resolution 1.25
+PASS MWG camera picking round-trips at resolution 1.25
+PASS MWG camera aligns origin and tile extent at live resolution 1.5
+PASS MWG camera picking round-trips at resolution 1.5
+PASS MWG camera aligns origin and tile extent at live resolution 1.75
+PASS MWG camera picking round-trips at resolution 1.75
+PASS MWG camera aligns origin and tile extent at live resolution 2
+PASS MWG camera picking round-trips at resolution 2
+PASS MWG camera aligns origin and tile extent at live resolution 1.375
+PASS MWG camera picking round-trips at resolution 1.375
+PASS adopted: dungeon camera delegates live device-pixel snapping to MWG
+PASS adopted: king-transition state machine primitive resolves
+PASS adopted: scheduler persistence round-trips through restore
+PASS adopted: simulation runtime + presentation tie resolve
+PASS adopted: cell-aimed targeting + multi-turn beams resolve
+PASS available: EntityRegistry supports caller-chosen IDs (not used by the port)
+PASS adopted: MWL catalog + atomic crafting resolve
+PASS adopted: image loading registers and resolves MWL-selected assets through MWG
+PASS adopted: Java-timed creature flashes and identity tints route through MWG StatusVisuals
+PASS adopted: settings key-binding list selects through the row pointerdown handler
+PASS adopted: validateCatalog honors tableReferences
+PASS mwg resolve() rejects a data: URI against a seeded-empty asset map (the standalone env)
+PASS audio backend builds elements directly (no mwg resolve)
+PASS Music and Sound both use the direct backend
+PASS adopted: MWG Settings round-trips action bindings and custom binding slots
+PASS adopted: game key-binding preferences use MWG Settings
+PASS adopted: MWG QualityScaler steps down and recovers at its documented default streaks
+PASS adopted: Game enables MWG frame-time quality scaling
+49 MWG compatibility checks passed.
+MWG API audit (P28 manifest + P30 shipped auditor): 2579 exports across 54 subpaths
+  1600 unique names: 1005 interfaces / 267 types / 411 classes / 740 functions / 156 values
+  adopted (imported or named by src/ or tools/): 389
+  classified (decided, not adopted):            2190
+  audit entries:                                96
+  interop histogram (P31): Texture 37, Rectangle 31, Sprite 25, Container 24, Graphics 16, FillGradient 3, registerBuiltinPipes 2, TilingSprite 1
+PASS - every MWG export (function, class or structure) is either adopted or carries an explicit reason.
+npm notice run spd-on-mwg@0.2.4 test:settings
+npm notice run node tools/verifyDisplaySettings.mjs
+PASS audio defaults to enabled, zoom to 0
+PASS stored false mutes, anything else stays enabled
+PASS setters persist Java-shaped enabled strings
+PASS zoom offset defaults, gates and truncates
+PASS zoomForOffset maps the offset onto the fixed base zoom
+PASS zoom subscribers hear the gated value, unsubscribes go quiet
+PASS volume sliders default to 10 and gate 0..10
+PASS volume curve is quadratic: 0 silent, 10 full, 5 quarter
+PASS brightness defaults to 0, gates -1..1, and selects the fog alpha
+PASS brightness subscribers hear the gated value, unsubscribes go quiet
+PASS screen shake defaults to 2 and gates 0..4
+PASS background music and vibration default on, anything but false stays on
+PASS grid and camera-follow persist with Java defaults and gates
+PASS fullscreen defaults on, ui sliders gate their Java ranges
+PASS flip-tags and system font default off and round-trip
+PASS connectivity flags default news/updates/wifi on, betas off
+PASS sensitivities default 5 and 3 with Java gates
+PASS colorblind defaults off, persists, and notifies subscribers
+PASS highcontrast defaults off and persists under its own key
+PASS highcontrast reaches the Pixi-bound consumers with HC-first precedence
+
+All 20 display-settings checks passed.
+npm notice run spd-on-mwg@0.2.4 test:ui
+npm notice run node tools/verifyBagLayout.mjs && node tools/verifyInterfaceMode.mjs && npm run test:talent-shuffle && node tools/verifyHeroInfo.mjs
+PASS narrow keeps the historical fixed arrangement
+PASS wide mirrors InventoryPane: 10 columns, equipped leading
+PASS both modes fit 5 equipped plus a full page with no clipping
+
+All 3 bag-layout checks passed.
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+npm notice run spd-on-mwg@0.2.4 npx
+npm notice run esbuild src/ui/interfaceMode.ts --format=cjs --outfile=tools\scratch\interface-mode\interfaceMode.cjs --log-level=error
+PASS interface mode: responsive full-UI gate and quickslot count match Java.
+(node:25752) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+npm notice run spd-on-mwg@0.2.4 test:talent-shuffle
+npm notice run esbuild tools/verifyTalentShuffle.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTalentShuffle.mjs && node tools/scratch/verifyTalentShuffle.mjs
+
+  tools\scratch\verifyTalentShuffle.mjs  2.6kb
+
+Done in 43ms
+talent shuffle verification passed (all, one, maxed-safety, Java icon, and translated choices)
+hero info tabs: subclass/ability tabs, badge gates, order and icons match Java
+npm notice run spd-on-mwg@0.2.4 test:bossunseal
+npm notice run esbuild tools/verifyBossUnseal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBossUnseal.mjs && node tools/scratch/verifyBossUnseal.mjs
+
+  tools\scratch\verifyBossUnseal.mjs  24.2kb
+
+Done in 578ms
+PASS the locked sewer exit resolves to its own cell
+PASS the paint now holds a real EXIT there
+PASS the collision grid treats it as floor
+PASS a second call is idempotent
+PASS Goo's death marks depth 5 unsealed
+PASS Goo's death opens the stairs at the exit
+PASS a reload onto the unsealed floor restores the stairs without redrawing the sprite
+PASS no stairs are repaired onto a floor whose boss is still alive
+All boss-unseal checks passed.
+npm notice run spd-on-mwg@0.2.4 test:skeletonkey
+npm notice run esbuild tools/verifySkeletonKey.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifySkeletonKey.mjs && node tools/scratch/verifySkeletonKey.mjs
+
+  tools\scratch\verifySkeletonKey.mjs  1.9mb
+
+Done in 502ms
+PASS chargeCap 3 + level/2
+PASS exp 4 does not level (needs > 4)
+PASS exp 5 levels and carries 1
+PASS no exp at the level cap
+PASS level 10 at 0/8 charges in about 60 turns
+PASS ...then a charge
+PASS cursed key never recharges
+PASS MagicImmune blocks recharge
+PASS LockedFloor (regen off) blocks recharge
+PASS a normal key fills to the cap and stops
+PASS energy multiplier scales the trickle
+PASS charge() adds 0.133 per unit
+PASS iron door opens for 1 charge
+PASS iron door awards exp 3
+PASS iron door with no charge says iron_charges and spends nothing
+PASS a sealed boss level refuses iron doors (wont_open)
+PASS a locked exit never opens
+PASS a hero-locked door opens free, no charge, no artifact use
+PASS crystal door needs 5
+PASS crystal door opens for 5, exp 7, tracker crystal
+PASS gold chest opens for 2 and awards 4
+PASS crystal chest refuses on 1 charge
+PASS door locks for 2 charges
+PASS a mob in the doorway is pushed to the nearest farther cell (N wins the N/S tie, NEIGHBOURS8 order)
+PASS an immovable mob blocks the lock (lock_no_space)
+PASS no free cell behind the door refuses
+PASS a LARGE mob with no open space refuses (lock_no_space)
+PASS a LARGE mob with open space is pushed like a small one
+PASS cardinal wall is three cells (E, NE, SE)
+PASS diagonal wall is five cells
+PASS a solid neighbour in that direction refuses (invalid_target)
+PASS a wall needs 2 charges (wall_charges)
+PASS targeting yourself is invalid
+PASS a cursed key refuses to open the selector
+PASS an uncursed key opens the selector with a prompt
+PASS first use measures the depth and subtracts the lock just opened
+PASS later uses reuse the stored counts and never re-measure
+PASS wall shove skips hero, allies, NPCs, rooted and immovables
+PASS hidden neutral Mimics are not shoved until revealed
+PASS the wall still raises over an unshoved occupant
+verifySkeletonKey: OK
+npm notice run spd-on-mwg@0.2.4 test:dropthrow
+npm notice run esbuild tools/verifyDropThrow.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyDropThrow.mjs && node tools/scratch/verifyDropThrow.mjs
+
+  tools\scratch\verifyDropThrow.mjs  3.6mb
+
+Done in 621ms
+PASS keys, equipment stand-ins, rings and the tome never drop
+PASS potions, scrolls, food and artifacts drop
+PASS items with their own throw keep it (bombs, honeypot, brews, candle, runestones)
+PASS flasks and scrolls take the generic throw
+PASS a known beneficial potion asks before it is thrown; must-throw and can-throw do not
+PASS a known malevolent potion throws by default
+PASS the seven potions with a real shatter run it (Levitation is a confusion-gas flask, Purity clears blobs); the rest splash harmlessly
+PASS freezing snuffs live bomb fuses but leaves triggered Noisemakers armed
+PASS an unobstructed throw lands on the aimed cell
+PASS a wall stops it on the last open cell
+PASS a creature is hit at its own cell
+PASS HeavyBoomerang CircleBack returns its item sprite and fades in along its flight progress
+PASS a blast breaks open plain chests and skeletons (flag cleared, contents stay) and leaves locked/crystal/remains/shop heaps untouched
+PASS a landed flask hard-presses its cell before shattering (trap/grass/plant/web)
+PASS a revealed trap still fires for the hero (Java hard press ignores reveal state)
+PASS an unattended trap trigger seeds its positional halves and spends (darts/grim only spend)
+PASS mobs trample high grass on step (terrain falls, naturalism-0 loot, no hero bits)
+PASS a chasm landing presses its cell (trap, grass, plant) before the Cripple, like heroLand
+PASS confusion gas prolongs vertigo (a longer live clock survives instead of resetting to 2)
+verifyDropThrow: OK
+(node:38372) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm notice run spd-on-mwg@0.2.4 test:cloak
+npm notice run esbuild tools/verifyCloak.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyCloak.mjs && node tools/scratch/verifyCloak.mjs
+
+  tools\scratch\verifyCloak.mjs  2.2kb
+
+Done in 28ms
+PASS charge cap is level+3, capped at 10
+PASS turns to charge: 45 - missing at level 0
+PASS past +7 the missing count grows by 5*(level-7)/3
+PASS a Ring of Energy divides the turns
+PASS exp per charge: level-1 hero on a +0 cloak is on target (10)
+PASS exp per charge grows 1.1^diff above target and shrinks 0.75^diff below
+PASS the target level shifts one more per cloak level past 6
+PASS crossing (level+1)*50 levels up and carries level*50 off
+PASS a level-10 cloak never levels
+verifyCloak: OK
+npm notice run spd-on-mwg@0.2.4 test:curseinfusion
+npm notice run esbuild tools/verifyCurseInfusion.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyCurseInfusion.mjs && node tools/scratch/verifyCurseInfusion.mjs
+
+  tools\scratch\verifyCurseInfusion.mjs  3.6mb
+
+Done in 575ms
+PASS spiritBow is not upgradable
+PASS spiritBow fails the MagicalInfusion selector
+PASS spiritBow passes the CurseInfusion selector
+PASS wand stays upgradable
+PASS wand passes the CurseInfusion selector
+PASS wand passes the MagicalInfusion selector
+PASS weaponReward passes the CurseInfusion selector
+PASS armorReward passes the CurseInfusion selector
+PASS ring_might passes the CurseInfusion selector
+PASS ring_might stays MagicalInfusion-upgradable
+PASS a 4/2 pool grows to 5/3
+PASS a full 4/4 pool grows to 5/5
+PASS a 10/10 pool stays 10/10
+PASS a 10/8 pool stays capped at 10/9
+PASS a cursed staff is cursed with the bonus and no level change
+PASS a cursed staff runs the wand-charge leg
+PASS a cursed plain weapon skips the wand-charge leg
+verifyCurseInfusion: OK
+npm notice run spd-on-mwg@0.2.4 test:score
+npm notice run esbuild tools/verifyScore.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyScore.mjs && node tools/scratch/verifyScore.mjs
+
+  tools\scratch\verifyScore.mjs  3.5mb
+
+Done in 504ms
+PASS progress multiplies level, depth and 65
+PASS progress caps at 50000
+PASS treasure sums gold and held value
+PASS treasure caps at 20000
+PASS explore weights fractions by floor count
+PASS an empty floor table explores nothing
+PASS quest sums positives only
+PASS boss sums positives only
+PASS a loss scores times one
+PASS a win doubles
+PASS an ascent scores two and a half
+PASS the challenge multiplier applies
+PASS the total truncates like Java
+PASS corpse dust overrides questScores[1]
+PASS the override leaves run state alone
+PASS the override needs depth 10
+PASS an embedded staff values zero
+PASS ordinary belongings hold value
+PASS unknown ids are worthless
+PASS no missed rooms explores fully
+PASS one missed room halves it
+PASS two missed rooms take 0.2
+PASS three missed rooms explore nothing
+PASS a border heap marks no room
+PASS a seen openable chest still misses
+PASS a seen key heap misses
+PASS a seen keyless heap is explored
+PASS autoExplored heaps never miss
+PASS the skeleton artifact is not a Key
+PASS eternal fire misses the magical-fire room
+PASS sacrificial fire misses the sacrifice room
+PASS a live statue misses the statue room
+PASS a live mimic misses its own room
+PASS a blocked cell freezes on the already-missed neighbour
+PASS a blocked cell bordering two fresh rooms counts one
+PASS a blocked cell next to only a connection room marks nothing
+PASS an unused crystal key misses the crystal specials
+PASS quest writes accumulate
+PASS imp-style set assigns
+PASS boss writes land
+PASS gold only counts gains
+PASS explore clamps to one
+PASS bad indices are ignored
+verifyScore: OK
+(node:46656) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm notice run spd-on-mwg@0.2.4 test:beacon
+npm notice run esbuild tools/verifyBeaconPush.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBeaconPush.mjs && node tools/scratch/verifyBeaconPush.mjs
+
+  tools\scratch\verifyBeaconPush.mjs  2.0mb
+
+Done in 319ms
+PASS an empty anchor relocates straight there
+PASS a movable occupant is displaced and the hero still lands on the anchor
+PASS an IMMOVABLE mob is still directly displaced and the hero lands on the anchor
+PASS a boxed mob stays on the anchor but the hero still returns without no_tele
+PASS the hero on its own anchor is not treated as a Mob to push
+PASS artifact mob loop displaces NPCs registered in Level.mobs
+PASS the spell twin displaces a movable occupant and is consumed
+PASS the spell twin moves the hero aside from an IMMOVABLE occupant
+PASS the spell twin refuses a boxed anchor without consuming or relocating
+PASS artifact return directly displaces an immovable NPC because it is a Mob
+PASS the spell twin refuses a LARGE occupant with no open-space neighbour
+PASS a small occupant in the same walled-in layout is still pushed
+PASS a LARGE occupant with open space around is pushed and the cast is consumed
+PASS LARGE_KINDS carries Java holders and nothing small
+PASS isLargeCreature gates the rusted subtype
+verifyBeaconPush: OK
+npm notice run spd-on-mwg@0.2.4 test:mining
+npm notice run esbuild ./tools/verifyMiningBranch.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMiningBranch.mjs && node tools/scratch/verifyMiningBranch.mjs
+
+  tools\scratch\verifyMiningBranch.mjs  2.2mb
+
+Done in 330ms
+Mining branch checks passed (5 seeds x 2 quest types).
+npm notice run spd-on-mwg@0.2.4 test:imp
+npm notice run esbuild ./tools/verifyImpRoom.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyImpRoom.mjs && node tools/scratch/verifyImpRoom.mjs
+
+  tools\scratch\verifyImpRoom.mjs  2.3mb
+
+Done in 372ms
+Imp quest room checks passed (10 seeds; spawn depths 17,18,19).
+npm notice run spd-on-mwg@0.2.4 test:vaultrooms
+npm notice run esbuild ./tools/verifyVaultRooms.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVaultRooms.mjs && node tools/scratch/verifyVaultRooms.mjs
+
+  tools\scratch\verifyVaultRooms.mjs  1.8mb
+
+Done in 318ms
+Vault room checks passed.
+npm notice run spd-on-mwg@0.2.4 test:vault
+npm notice run esbuild ./tools/verifyVaultLevel.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVaultLevel.mjs && node tools/scratch/verifyVaultLevel.mjs
+
+  tools\scratch\verifyVaultLevel.mjs  2.2mb
+
+Done in 320ms
+Vault level checks passed (48 floors).
+npm notice run spd-on-mwg@0.2.4 test:visual
+npm notice run node tools/verifyVisualParity.mjs
+PASS sprite table holds 70 classes
+PASS table has gnollexile clips
+PASS table has hermitcrab clips
+PASS table has mimic clips
+PASS table has crystalmimic clips
+PASS table has causticslime clips
+PASS table has dm201 clips
+PASS table has newbornelemental clips
+PASS table has ratking clips
+PASS table has spectralnecromancer clips
+PASS table leaves crystalwisp to its authored clip system
+PASS table leaves crystalguardian to its authored clip system
+PASS table leaves crystalspire to its authored clip system
+PASS table leaves gnollguard to its authored clip system
+PASS table leaves gnollsapper to its authored clip system
+PASS table leaves gnollgeomancer to its authored clip system
+PASS table excludes fungalcore
+PASS table excludes fungalsentry
+PASS table excludes fungalspinner
+PASS table excludes tormentedspirit
+PASS table excludes phantompiranha
+PASS table excludes ward
+PASS table excludes prismatic
+PASS table excludes char
+PASS table excludes mob
+PASS table excludes item
+PASS table excludes missile
+PASS table excludes discardeditem
+PASS ninjalog keeps its SmokeBomb frames (idle frozen, die 12fps)
+PASS spirit hawk keeps its SpiritHawk frames (6/8/12/12fps)
+PASS exile idle sits on the appended row (42+)
+PASS hermit idle sits on the appended row (32+)
+PASS mimic revealed set matches MimicSprite (c=0)
+PASS crystal mimic is the +32 Crystal set
+PASS dm201 reads the shared DM200 sheet at c=12
+PASS caustic slime reads the shared slime sheet at c=9
+PASS newborn elemental reads the shared elemental sheet at ofs=21
+PASS spectral necromancer reads the shared necro sheet at c=16
+PASS rat king is the base set (holiday/Ratmogrify variants have no port system)
+PASS rot lasher idle/run keep Java fps 0 (frozen)
+PASS zap clips exist exactly where Java defines or aliases them
+PASS distinct DM zaps keep their own frames
+PASS fist and necromancer zaps keep their own frames
+PASS attack=zapped clones resolve both directions
+PASS hero operate matches HeroSprite (8fps [16,17,16,17])
+PASS gnoll sheet carries the appended exile row (256x45)
+PASS crab sheet carries the appended hermit row (256x48)
+PASS exile static frame is the appended row
+PASS hermit static frame is the appended row
+PASS dm201 static frame is the shared-sheet offset
+PASS crystal mimic static frame is the Crystal set
+PASS zap helper prefers zap over attack
+PASS zapHero (DM100/shaman/warlock) plays zap
+PASS elemental bolts play zap
+PASS eye beam fires with zap
+PASS ventDM200 plays zap
+PASS yogFistRangedTurn plays zap
+PASS faceAndSwing plays zap with attack fallback
+PASS gnoll clips carry the attack-cloned zap
+PASS wisp clips carry the attack-cloned zap
+PASS spawn looks up gnollExile variant clips
+PASS spawn looks up hermitCrab variant clips
+PASS spawn looks up causticSlime variant clips
+PASS spawn looks up spectralNecromancer variant clips
+PASS spawn looks up dm201 variant clips
+PASS spawn looks up crystalMimic variant clips
+PASS wisp clips match CrystalWispSprite (1/12/16/15fps)
+PASS guardian clips match CrystalGuardianSprite (2/15/12/5fps)
+PASS gnoll clips match the mine sprites (2/12/12/12fps, statue idle 1fps)
+PASS character movement tweens Java moveInterval (0.1s)
+PASS knockback arc keeps 0.15s
+PASS hero clips match HeroSprite cloth tier (1/20/15/20fps)
+PASS damage floaters rise one tile at 7px rasterised type
+PASS death keeps the 2s AlphaTweener fade
+74 visual parity checks passed.
+npm notice run spd-on-mwg@0.2.4 build
+npm notice run npm run mwl:compile && tsc --noEmit && vite build && node tools/emit.mjs
+npm notice run spd-on-mwg@0.2.4 mwl:compile
+npm notice run node tools/compile-mwl.mjs
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 1862 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html       6.79 kB │ gzip:      3.01 kB
+dist/game.js     49,299.25 kB │ gzip: 26,222.80 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 34.01s
+dist/index.html rewritten for file:// - open it directly, no server needed
+npm notice run spd-on-mwg@0.2.4 test:combo
+npm notice run esbuild tools/verifyCombo.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyCombo.mjs && node tools/scratch/verifyCombo.mjs
+
+  tools\scratch\verifyCombo.mjs  3.5kb
+
+Done in 46ms
+PASS moves unlock at 2/4/6/8/10 in enum order
+PASS highest move by count
+PASS clobber and parry are once per session, the rest reusable
+PASS a normal hit lifts the clock to 5 and never lowers it; a kill sets 15 + 15/Cleave rank
+PASS slam bonus rounds drRoll * count / 5
+PASS crush multiplier is 0.25 * count
+PASS crush splash: round(roll*0.25*count)/2 - dr, vulnerable x1.33 truncated, floored at 0
+PASS enhanced combo thresholds
+PASS leap range is 1 below rank 3, 1 + count/3 at rank 3
+verifyCombo: OK
+npm notice run spd-on-mwg@0.2.4 test:monk
+npm notice run esbuild tools/verifyMonkEnergy.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMonkEnergy.mjs && node tools/scratch/verifyMonkEnergy.mjs
+
+  tools\scratch\verifyMonkEnergy.mjs  4.1kb
+
+Done in 55ms
+PASS abilities in window order with costs 1/2/3/4/5
+PASS energy cap is 10 up to level 10, then 5 + level/2 (20 at 30)
+PASS per-kill energy: boss 5, miniboss 3, ghoul/ripper/larva/wraith 0.5, else 1
+PASS unencumbered spirit: armor and weapon tiers each add 0.5/0.75/1.0 by rank
+PASS gain is capped unless an ability defers the cap; spending re-caps
+PASS empowered at 120% / 100% / 80% / 60% of the cap by Monastic Vigor rank
+PASS unarmed range is 1..max(STR-8, 1)
+PASS dragon kick x6 / x9, dash 4 / 8, paralysis min(6, distance)
+PASS meditate heal is a fifth of the missing HP, rounded
+verifyMonkEnergy: OK
+npm notice run spd-on-mwg@0.2.4 test:berserk
+npm notice run esbuild tools/verifyBerserkRage.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBerserkRage.mjs && node tools/scratch/verifyBerserkRage.mjs
+
+  tools\scratch\verifyBerserkRage.mjs  7.4kb
+
+Done in 59ms
+PASS damage builds (damage/HT)/4, capped by Endless Rage, and re-arms the 3-turn grace; not outside NORMAL
+PASS the grace counts down, then the power fades by gate(0.1,p,1) x 0.05 x (HP/HT)^2 and detaches at zero
+PASS berserk drains ceil(2.5%) of the shield a turn and an empty shield ends it into RECOVERING with no power
+PASS start: shield boost 1x..3x by missing HP, recovery 100 turns at HP > 0 or (4 - Deathless Fury) levels at 0 HP
+PASS over-cap power (Endless Rage) scales the shield and shortens the recovery by 2 - power
+PASS recovering: turns count down only with regen on and no level debt; levels are paid by XP, then NORMAL
+PASS enchant factor adds min(1, power) x 15% x Enraged Catalyst; deathless needs NORMAL, power >= 1 and the talent
+verifyBerserkRage: OK
+npm notice run spd-on-mwg@0.2.4 test:bonesheap
+npm notice run esbuild tools/verifyBonesHeap.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBonesHeap.mjs && node tools/scratch/verifyBonesHeap.mjs
+
+  tools\scratch\verifyBonesHeap.mjs  3.1kb
+
+Done in 41ms
+PASS the heap model carries skeleton and remains containers plus the haunted flag
+PASS RegularLevel.createItems case 0 of Random.Int(20) is a SKELETON heap, cases 1-4 a CHEST
+PASS the skeleton and remains pictures are the BONES / REMAINS cells of the container row
+PASS opening a plain chest, a skeleton or remains rolls the Wealth bonus; the last two also open as bones
+PASS a haunted pile spawns a Wraith on its cell, else curses the opener for half their HP; remains are haunted only when cursed
+PASS Heap.explode() breaks a skeleton open like a chest but leaves remains alone
+PASS both Bones placements (room pick and the Mining entrance cell) mark the heap as remains
+PASS the haunted flag survives a floor save
+PASS level-generator heaps tagged skeleton (Mass Grave room) become skeleton piles
+PASS opening a tomb (crypt / grassy grave) rolls the Wealth bonus and spawns a Wraith on each free orthogonal neighbour of the hero, with no sideways fallback
+verifyBonesHeap: OK

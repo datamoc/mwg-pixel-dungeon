@@ -1,0 +1,12 @@
+frost: {"cell":{"x":4,"y":3},"before":{"fireHero":10,"fireRat":10,"ratHp":40,"heroHp":20,"ratBuffs":["paralysis"]},"after":{"fireHero":0,"fireRat":0,"ratHp":40,"heroHp":20,"ratBuffs":["paralysis","chill"],"chillOnRat":2,"chillOnHero":2,"potionLeft":false,"ratAlive":true}}
+PASS a quaffed frost flask is consumed - {"left":false}
+PASS it extinguishes the fire at the hero's feet (Potion.splash / Freezing) - {"before":10,"after":0}
+PASS it chills the creature standing in the NEIGHBOURS9 area - {"buffs":["paralysis","chill"]}
+PASS it deals no damage by itself (the corrected claim: Freezing only chills) - {"rat":[40,40],"hero":[20,20]}
+transmutation: {"open":true,"rows":4,"idx":3,"beforeId":"potionHealing","potionsBefore":["potionHealing","potionHealing"],"potionsAfter":["potionHealing","potionStrength"],"sameId":false,"scrollLeft":false,"pickerStillOpen":false}
+PASS reading a Transmutation scroll opens its item picker - {"open":true,"rows":4}
+PASS the picker offers at least one candidate - {"rows":4,"idx":3}
+PASS picking the flask rerolls it into a different potion (usableOnItem / changeItem) - {"before":["potionHealing","potionHealing"],"after":["potionHealing","potionStrength"]}
+PASS the scroll is consumed by the read - {"left":false}
+PASS no console errors
+frost+transmutation livecheck: 9/9 checks

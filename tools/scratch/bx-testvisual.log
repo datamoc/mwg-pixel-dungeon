@@ -1,0 +1,77 @@
+npm notice run spd-on-mwg@0.2.3a test:visual
+npm notice run node tools/verifyVisualParity.mjs
+PASS sprite table holds 70 classes
+PASS table has gnollexile clips
+PASS table has hermitcrab clips
+PASS table has mimic clips
+PASS table has crystalmimic clips
+PASS table has causticslime clips
+PASS table has dm201 clips
+PASS table has newbornelemental clips
+PASS table has ratking clips
+PASS table has spectralnecromancer clips
+PASS table leaves crystalwisp to its authored clip system
+PASS table leaves crystalguardian to its authored clip system
+PASS table leaves crystalspire to its authored clip system
+PASS table leaves gnollguard to its authored clip system
+PASS table leaves gnollsapper to its authored clip system
+PASS table leaves gnollgeomancer to its authored clip system
+PASS table excludes fungalcore
+PASS table excludes fungalsentry
+PASS table excludes fungalspinner
+PASS table excludes tormentedspirit
+PASS table excludes phantompiranha
+PASS table excludes ward
+PASS table excludes prismatic
+PASS table excludes char
+PASS table excludes mob
+PASS table excludes item
+PASS table excludes missile
+PASS table excludes discardeditem
+PASS ninjalog keeps its SmokeBomb frames (idle frozen, die 12fps)
+PASS spirit hawk keeps its SpiritHawk frames (6/8/12/12fps)
+PASS exile idle sits on the appended row (42+)
+PASS hermit idle sits on the appended row (32+)
+PASS mimic revealed set matches MimicSprite (c=0)
+PASS crystal mimic is the +32 Crystal set
+PASS dm201 reads the shared DM200 sheet at c=12
+PASS caustic slime reads the shared slime sheet at c=9
+PASS newborn elemental reads the shared elemental sheet at ofs=21
+PASS spectral necromancer reads the shared necro sheet at c=16
+PASS rat king is the base set (holiday/Ratmogrify variants have no port system)
+PASS rot lasher idle/run keep Java fps 0 (frozen)
+PASS zap clips exist exactly where Java defines or aliases them
+PASS distinct DM zaps keep their own frames
+PASS fist and necromancer zaps keep their own frames
+PASS attack=zapped clones resolve both directions
+PASS hero operate matches HeroSprite (8fps [16,17,16,17])
+PASS gnoll sheet carries the appended exile row (256x45)
+PASS crab sheet carries the appended hermit row (256x48)
+PASS exile static frame is the appended row
+PASS hermit static frame is the appended row
+PASS dm201 static frame is the shared-sheet offset
+PASS crystal mimic static frame is the Crystal set
+PASS zap helper prefers zap over attack
+PASS zapHero (DM100/shaman/warlock) plays zap
+PASS elemental bolts play zap
+PASS eye beam fires with zap
+PASS ventDM200 plays zap
+PASS yogFistRangedTurn plays zap
+PASS faceAndSwing plays zap with attack fallback
+PASS gnoll clips carry the attack-cloned zap
+PASS wisp clips carry the attack-cloned zap
+PASS spawn looks up gnollExile variant clips
+PASS spawn looks up hermitCrab variant clips
+PASS spawn looks up causticSlime variant clips
+PASS spawn looks up spectralNecromancer variant clips
+PASS spawn looks up dm201 variant clips
+PASS spawn looks up crystalMimic variant clips
+PASS wisp clips match CrystalWispSprite (1/12/16/15fps)
+PASS guardian clips match CrystalGuardianSprite (2/15/12/5fps)
+PASS gnoll clips match the mine sprites (2/12/12/12fps, statue idle 1fps)
+PASS character movement tweens Java moveInterval (0.1s)
+PASS knockback arc keeps 0.15s
+PASS hero clips match HeroSprite cloth tier (1/20/15/20fps)
+PASS damage floaters rise one tile at 7px rasterised type
+PASS death keeps the 2s AlphaTweener fade
+74 visual parity checks passed.

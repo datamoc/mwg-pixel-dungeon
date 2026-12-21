@@ -1,0 +1,13 @@
+npm notice run spd-on-mwg@0.2.3a test:ui
+npm notice run node tools/verifyBagLayout.mjs && node tools/verifyInterfaceMode.mjs
+PASS narrow keeps the historical fixed arrangement
+PASS wide mirrors InventoryPane: 10 columns, equipped leading
+PASS both modes fit 5 equipped plus a full page with no clipping
+
+All 3 bag-layout checks passed.
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+npm notice run spd-on-mwg@0.2.3a npx
+npm notice run esbuild src/ui/interfaceMode.ts --format=cjs --outfile=tools\scratch\interface-mode\interfaceMode.cjs --log-level=error
+PASS interface mode: responsive full-UI gate and quickslot count match Java.
+(node:15456) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

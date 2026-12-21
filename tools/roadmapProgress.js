@@ -40,7 +40,7 @@ function parseRoadmap(markdown) {
 	return { sections: sections.filter((s) => s.total > 0), overallDone, overallTotal };
 }
 
-class RoadmapScene extends mw_games.Scene2D {
+class RoadmapScene extends mwg.Scene2D {
 	create() {
 		const { sections, overallDone, overallTotal } = window.__roadmapData;
 		const barWidth = 420;
@@ -48,29 +48,29 @@ class RoadmapScene extends mw_games.Scene2D {
 		const left = 24;
 		let y = 20;
 
-		const title = new mw_games.Label({ text: 'mwg-pixel-dungeon — roadmap progress (closed vs open)', size: 20, bold: true, color: 0xffffff });
+		const title = new mwg.Label({ text: 'mwg-pixel-dungeon — roadmap progress (closed vs open)', size: 20, bold: true, color: 0xffffff });
 		title.position.set(left, y);
 		this.stage.addChild(title);
 		y += 40;
 
 		const overallPct = overallTotal > 0 ? Math.round((100 * overallDone) / overallTotal) : 0;
-		const overallLabel = new mw_games.Label({ text: `Overall: ${overallDone}/${overallTotal} (${overallPct}%)`, size: 16, bold: true, color: 0xffd166 });
+		const overallLabel = new mwg.Label({ text: `Overall: ${overallDone}/${overallTotal} (${overallPct}%)`, size: 16, bold: true, color: 0xffd166 });
 		overallLabel.position.set(left, y);
 		this.stage.addChild(overallLabel);
 		y += 24;
 
-		const overallBar = new mw_games.Bar({ width: barWidth, height: 18, color: 0xffd166, value: overallDone, max: Math.max(1, overallTotal) });
+		const overallBar = new mwg.Bar({ width: barWidth, height: 18, color: 0xffd166, value: overallDone, max: Math.max(1, overallTotal) });
 		overallBar.position.set(left, y);
 		this.stage.addChild(overallBar);
 		y += 40;
 
 		for (const section of sections) {
-			const label = new mw_games.Label({ text: `${section.name}  (${section.done}/${section.total})`, size: 13, color: 0xdddddd });
+			const label = new mwg.Label({ text: `${section.name}  (${section.done}/${section.total})`, size: 13, color: 0xdddddd });
 			label.position.set(left, y);
 			this.stage.addChild(label);
 			y += 18;
 
-			const bar = new mw_games.Bar({ width: barWidth, height: 12, value: section.done, max: section.total });
+			const bar = new mwg.Bar({ width: barWidth, height: 12, value: section.done, max: section.total });
 			bar.position.set(left, y);
 			this.stage.addChild(bar);
 			y += rowHeight - 18;
@@ -95,6 +95,6 @@ class RoadmapScene extends mw_games.Scene2D {
 	const overallTotal = closedDone + rm.overallTotal + bl.overallTotal;
 	window.__roadmapData = { sections, overallDone, overallTotal };
 
-	const game = new mw_games.Game({ background: 0x14161c, resizeTo: window });
+	const game = new mwg.Game({ background: 0x14161c, resizeTo: window });
 	await game.start(RoadmapScene);
 })();

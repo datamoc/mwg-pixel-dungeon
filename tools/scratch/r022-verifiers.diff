@@ -1,0 +1,175 @@
+diff --git a/tools/verifyArmorAbilities.mjs b/tools/verifyArmorAbilities.mjs
+index 25528644..e410aa8b 100644
+--- a/tools/verifyArmorAbilities.mjs
++++ b/tools/verifyArmorAbilities.mjs
+@@ -415,8 +415,8 @@ export function verifyArmorAbilities(require, check) {
+ 		}
+ 		assert.ok(source.includes('this.spawnSheep({ x: cx, y: cy }, 6)'), 'SummonSheep reuses the flock-trap spawn shape');
+ 		assert.ok(source.includes("activateGeyserTrapFlow({"), 'Geyser reuses the ported geyser-trap flow');
+-		assert.ok(source.includes("addBuff(targetEligible ? target : this.hero, 'levitation')"), 'Levitate falls back to the caster when the target is ineligible');
+-		assert.ok(source.includes("if (!mob.fleeing) mob.lastSeen = { x: this.hero.x, y: this.hero.y };"), 'Alarm wakes mobs toward the caster');
++		assert.ok(source.includes("addBuff(targetEligible ? target : user, 'levitation')"), 'Levitate falls back to the caster when the target is ineligible');
++		assert.ok(source.includes("if (!mob.fleeing) mob.lastSeen = { x: user.x, y: user.y };"), 'Alarm wakes mobs toward the caster (Java: `mob.beckon(user.pos)`)');
+ 		//AntiMagic.RESISTS lists CursedWand as a source class: HealthTransfer's damage half
+ 		//must zero against a magicImmune victim while its heal half still lands (fixed 2026-09-21).
+ 		assert.ok(source.includes('if (victim.magicImmune) return;'), 'HealthTransfer must RESISTS-gate its damage half only');
+@@ -442,7 +442,7 @@ export function verifyArmorAbilities(require, check) {
+ 		assert.ok(source.includes("degrees: 90,") && source.includes("maxDistance: 8,"), 'ConeOfColors must build Java\'s exact 90-degree, 8-radius cone');
+ 		assert.ok(source.includes("trace: (coneFrom, coneTo) => this.coneRay(coneFrom, coneTo, false),"),
+ 			'ConeOfColors casts STOP_SOLID alone, so the ray must not stop at a character (coneRay\'s stopAtTarget: false)');
+-		assert.ok(source.includes("if (coneCell.x === this.hero.x && coneCell.y === this.hero.y) continue;"),
++		assert.ok(source.includes("if (coneCell.x === user.x && coneCell.y === user.y) continue;"),
+ 			'ConeOfColors excludes the caster\'s own cell from the affected set, matching Java\'s `if (cell == user.pos) continue;`');
+ 		assert.ok(source.includes("Random.normalRange(5 + this.depth, 10 + this.depth * 2)"),
+ 			'ConeOfColors damage must be Java\'s NormalIntRange(5 + scalingDepth(), 10 + scalingDepth()*2)');
+@@ -644,7 +644,7 @@ export function verifyArmorAbilities(require, check) {
+ 		assert.equal(armorChargeUse(clone, { heroicEnergyRank: 0, cloneSummoned: true }), 0);
+ 		assert.equal(armorChargeUse(clone, { heroicEnergyRank: 4, cloneSummoned: true }), 0);
+ 		assert.equal(armorChargeUse(armorAbilityDef('smokebomb'), { heroicEnergyRank: 0, cloneSummoned: true }), 50);
+-		const { SHADOW_CLONE_HP, shadowCloneHp, shadowCloneAccuracy, shadowCloneEvasion, shadowCloneBladeShare, shadowCloneArmorShare, shadowCloneCanInteract, shadowCloneBladeProc, shadowCloneArmorProc } = require('./simulation/rogueAbilities');
++		const { SHADOW_CLONE_HP, shadowCloneHp, shadowCloneAccuracy, shadowCloneEvasion, shadowCloneGlyphLevel, shadowCloneArmorSpeedMultiplier, shadowCloneObfuscationStealth, shadowCloneBladeShare, shadowCloneArmorShare, shadowCloneCanInteract, shadowCloneBladeProc, shadowCloneArmorProc, shadowCloneViscosityDamage } = require('./simulation/rogueAbilities');
+ 		assert.equal(SHADOW_CLONE_HP, 80);
+ 		//`15 + 5*heroLevel`, plus 10% per PERFECT_COPY point: level 10 rank 0 is 80, rank 2 is 93.
+ 		assert.equal(shadowCloneHp(10, 0), 80);
+@@ -655,6 +655,17 @@ export function verifyArmorAbilities(require, check) {
+ 		assert.equal(shadowCloneEvasion(1), 5);
+ 		assert.equal(shadowCloneAccuracy(10), 19);
+ 		assert.equal(shadowCloneEvasion(10), 14);
++		//`ShadowAlly.glyphLevel()` takes max(aura superclass result, hero glyph level
++		//when Int(4) < CLONED_ARMOR); rank zero still consumes the caller's draw.
++		assert.equal(shadowCloneGlyphLevel(0, 1, 2, -1), 2);
++		assert.equal(shadowCloneGlyphLevel(1, 1, 2, 3), 3, 'aura share survives a failed CLONED_ARMOR roll');
++		assert.equal(shadowCloneGlyphLevel(0, 0, 2, -1), -1, 'rank zero grants no hero gear glyph');
++		assert.equal(shadowCloneObfuscationStealth(-1, 2), 0);
++		assert.equal(shadowCloneObfuscationStealth(3, 1.5), 3);
++		assert.ok(Math.abs(shadowCloneArmorSpeedMultiplier({ swiftnessLevel: 2, flowLevel: 1, bulkLevel: 0,
++			hasNearbyEnemy: false, inWater: true, inDoor: true, glyphMultiplier: 1.5 }) - 3.6) < 1e-12);
++		assert.equal(shadowCloneArmorSpeedMultiplier({ swiftnessLevel: 2, flowLevel: 1, bulkLevel: 0,
++			hasNearbyEnemy: true, inWater: false, inDoor: false, glyphMultiplier: 1.5 }), 1);
+ 		//`round(0.08 * points * heroMean / delay)`: 8% of a 15-mean at delay 1, rank 2 is 2.
+ 		assert.equal(shadowCloneBladeShare(0, 15, 1), 0);
+ 		assert.equal(shadowCloneBladeShare(2, 15, 1), 2);
+@@ -689,6 +700,8 @@ export function verifyArmorAbilities(require, check) {
+ 		assert.equal(shadowCloneArmorProc(0, 0, true), false);
+ 		assert.equal(shadowCloneArmorProc(0, 4, true), true);
+ 		assert.equal(shadowCloneArmorProc(0, 2, false), false);
++		assert.deepEqual(shadowCloneViscosityDamage(12, 0, 1), { remaining: 10, deferred: 2 });
++		assert.deepEqual(shadowCloneViscosityDamage(10, 4, 3), { remaining: 0, deferred: 7 });
+ 		const cloneCombat = readFileSync(new URL('../src/scenes/dungeon/combatResolution.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+ 		const cloneSeams = readFileSync(new URL('../src/scenes/dungeon/attackSeams.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+ 		assert.match(cloneCombat, /const cloneGearSwing = attacker !== this\.hero && attacker\.allyKind === 'shadowClone'\s*&& shadowCloneBladeProc\(Random\.int\(4\), this\.talentRank\('shadow_blade'\), this\.weaponId != null\)/,
+@@ -701,6 +714,8 @@ export function verifyArmorAbilities(require, check) {
+ 			'Battlemage/Monk subclass hooks stay hero-only on a delegated swing');
+ 		assert.match(cloneCombat, /const cloneDefenderGate = roseArmorGate \|\| \(defender\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)\)/,
+ 			'attack() draws the single defenseProc roll for a landed attack on the clone (rose ghost bypasses)');
++		assert.match(cloneCombat, /defender\.allyKind === 'shadowClone' && cloneDefenderGate[\s\S]*?this\.armorGlyphActive\(defender\) && this\.armorGlyph === 'viscosity'[\s\S]*?shadowCloneViscosityDamage\(damage, level, this\.armorProcMultiplier\(defender\)\)[\s\S]*?defender\.deferredDamage = \(defender\.deferredDamage \?\? 0\) \+ split\.deferred[\s\S]*?damage = split\.remaining/,
++			'landed clone attacks run Java Viscosity after defenseProc, before Char.damage modifiers');
+ 		assert.match(cloneSeams, /if \(defender\.allyKind === 'shadowClone' \|\| roseArmorGate\) this\.mobOnHit\(attacker, defender, damage, cloneDefenderGate\)/,
+ 			'the hero-as-attacker path reaches the clone defend-side glyphs too (rose ghost included)');
+ 		const cloneMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+@@ -723,17 +738,35 @@ export function verifyArmorAbilities(require, check) {
+ 			'CLONED_ARMOR shares BodyForm even when the worn armor has no glyph');
+ 		assert.match(cloneAdapter, /const arcana = defender\.allyKind === 'ghost' \|\| defender\.allyKind === 'shadowClone'\s*\? 1/,
+ 			'a clone has no hero-worn Arcana ring; only Java Aura can modify its glyph chance');
+-		//`ShadowAlly.defenseProc()`'s AntiMagic/Viscosity shares (B9-a): the shared
+-		//dispatch reduces magical hits and defers hits on a CLONED_ARMOR-gated clone
+-		//off the hero's armor level, and the ally turn pays the clone's pool out.
++		//`Char.damage()`'s AntiMagic share is source-path-specific; Viscosity belongs
++		//to a landed attack's pre-Char.damage defenseProc seam above.
+ 		const cloneDispatch = readFileSync(new URL('../src/scenes/dungeon/panelsSingleUse.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+-		assert.match(cloneDispatch, /const cloneGlyphShare = c\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorGlyph != null\)/,
+-			'the dispatch draws the defenseProc roll for clone hits');
+-		assert.match(cloneDispatch, /options\.magical === true && cloneGlyphShare && this\.armorGlyphActive\(\) && this\.armorGlyph === 'antimagic'/,
++		assert.match(cloneDispatch, /const cloneAntiMagicShare = options\.magical === true && c\.allyKind === 'shadowClone'\s*&& shadowCloneArmorProc\(Random\.int\(4\), this\.talentRank\('cloned_armor'\), this\.armorId != null\)/,
++			'the shared Char.damage dispatch only draws a clone glyph-level roll for magical sources');
++		assert.match(cloneDispatch, /cloneAntiMagicShare && this\.armorGlyphActive\(c\) && this\.armorGlyph === 'antimagic'/,
+ 			'magical hits on the clone lose the hero-armor AntiMagic roll');
+-		assert.match(cloneDispatch, /cloneGlyphShare && this\.armorGlyphActive\(\) && this\.armorGlyph === 'viscosity' && damage > 0[\s\S]*?c\.deferredDamage = \(c\.deferredDamage \?\? 0\) \+ deferred/,
+-			'clone hits bank into the clone-owned deferred pool');
++		assert.doesNotMatch(cloneDispatch, /cloneAntiMagicShare[\s\S]*?armorGlyph === 'viscosity'/,
++			'Viscosity is not procced by unrelated Char.damage sources');
+ 		const allyTurns = readFileSync(new URL('../src/scenes/dungeon/actorTurnsHazards.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
++		assert.match(allyTurns, /this\.takeAllyTurn\(monster\);[\s\S]*?pendingMonsterTurnCost = \(this\.pendingMonsterTurnCost \?\? 1\) \/ this\.shadowCloneArmorSpeedMultiplier\(monster\)/,
++			'ShadowClone speed glyphs divide its spent actor time at the scheduler seam');
++		assert.match(allyTurns, /const swiftnessLevel = sharedLevel\('swiftness'\)[\s\S]*?Random\.float\(1 \+ swiftnessLevel \/ 5\)[\s\S]*?const flowLevel = sharedLevel\('flow'\)[\s\S]*?Random\.float\(1 \+ flowLevel \/ 2\)[\s\S]*?const bulkLevel = sharedLevel\('bulk'\)/,
++			'ShadowClone evaluates speed glyphs and their particle-count draws in Java order');
++		assert.match(allyTurns, /shadowCloneStealth\(allyTarget\)[\s\S]*?Random\.float\(detectionRange\)[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\)/,
++			'ShadowClone Obfuscation shares glyphLevel before the first-notice stealth roll');
++		assert.match(allyTurns, /shadowCloneBrimstoneImmune\(this: DungeonScene, clone: Creature\): boolean \{[\s\S]*?Random\.int\(0, 4\)[\s\S]*?shadowCloneGlyphLevel\(roll, this\.talentRank\('cloned_armor'\), heroLevel, auraShare \? heroLevel : -1\) >= 0/,
++			'ShadowClone Brimstone immunity queries the shared Brimstone glyph and consumes its per-query roll');
++		assert.match(allyTurns, /const bodyGlyph = this\.trinityForm === 'body' && this\.trinityTurns > 0 && this\.trinityBodyGlyph === 'brimstone'[\s\S]*?const heroLevel = \(this\.armorGlyphActive\(\) && this\.armorGlyph === 'brimstone'\) \|\| bodyGlyph/,
++			'ShadowClone glyphLevel keeps Hero.glyphLevel worn and BodyForm values during MagicImmune');
++		const combat = readFileSync(new URL('../src/combat.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
++		assert.match(combat, /const brimstoneImmune = c\.fireImmuneQuery\?\.\(\) \?\? c\.fireImmune === true;[\s\S]*?if \(FIRE_IMMUNITY_BUFFS\.has\(id\) && brimstoneImmune\)/,
++			'Char.isImmune-compatible Brimstone query happens for every buff gate before effect-specific blocking');
++		const fire = readFileSync(new URL('../src/scenes/dungeon/bosses/bossLogic.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
++		assert.match(fire, /if \(isFireImmune\(occupant\) \|\| occupant\.buffs\.blobImmunity !== undefined\) return;/,
++			'Tengu FireAbility uses the dynamic Char.isImmune query at its fire-blob seam');
++		const restore = readFileSync(new URL('../src/scenes/dungeon/coreSpawnTiles.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
++		assert.match(restore, /if \(creature\.allyKind === 'shadowClone'\) this\.syncShadowClone\(creature\)/,
++			'restored clones rebind their runtime glyph query before returning to play');
+ 		assert.match(allyTurns, /if \(this\.tickMonsterDeferredDamage\(ally\)\) return;/,
+ 			'the ally turn pays a deferred pool out');
+ 		const scene = readSceneSource();
+diff --git a/tools/verifyCursedWandTier.mjs b/tools/verifyCursedWandTier.mjs
+index b26024e1..a5f64106 100644
+--- a/tools/verifyCursedWandTier.mjs
++++ b/tools/verifyCursedWandTier.mjs
+@@ -74,6 +74,46 @@ assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?whil
+ 	'HeroShapeShift rerolls Java’s full HeroClass list when the pick is the active class');
+ assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
+ 	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
++//R022: ChaosElemental's two call sites (`Elemental.java`, tag `v3.3.8`) draw from this same
++//table with `origin == null`, `positiveOnly == false` and the elemental as `user`, so Java's
++//three differing arguments ride the per-effect slots around the pinned tier dispatch above.
++const chaosEntry = /castCursedWandChaosEffect\(this: DungeonScene[\s\S]*?\n\t\},/.exec(scene);
++assert.ok(chaosEntry, 'ChaosElemental has its own entry point on the scene');
++assert.match(chaosEntry[0], /cursedEffectUser = user;\s*cursedProcHasWandOrigin = false;\s*cursedProcWandLevel = 0;\s*cursedEffectFxSkipped = !fx;/,
++	'it pins the caster, the null origin, the unused wand level and the FX flag before dispatching');
++assert.match(chaosEntry[0], /\} finally \{\s*cursedEffectUser = null;\s*cursedProcHasWandOrigin = true;\s*cursedEffectFxSkipped = false;/,
++	'and restores all three in a finally, so one throwing effect cannot leak a mob caster into the hero path');
++assert.doesNotMatch(chaosEntry[0], /Random\.float\(/,
++	'Java short-circuits positiveOnly on `user == Dungeon.hero` before the Wondrous Resin draw, so a mob caster draws no Resin roll');
++assert.match(chaosEntry[0], /if \(tier === 'common'\)[\s\S]*?else this\.castCursedWandVeryRareEffect\(cell, \{ instanceId: '' \}\);/,
++	'it dispatches all four tiers through the same handlers, with an origin id no bag entry can match');
++assert.match(scene, /if \(!cursedProcHasWandOrigin\) return;/,
++	'applyCursedWandProc reproduces tryForWandProc\'s `origin instanceof Wand` guard for a null origin');
++assert.match(scene, /while \(user !== this\.hero && effect === 'randomWand'\)/,
++	'RandomWand.valid() is `user instanceof Hero`, so a mob caster re-rolls it out of the Common pool');
++assert.match(scene, /\|\| \(user !== this\.hero && effect === 'petrify'\)/,
++	'Petrify.valid() is `user == Dungeon.hero`, so a mob caster re-rolls it out of the Rare pool');
++assert.match(scene, /\|\| \(effect === 'randomTransmogrify' && !cursedProcHasWandOrigin\)/,
++	'RandomTransmogrify.valid() fails on a null origin, so a mob caster re-rolls it out of the VeryRare pool');
++assert.match(scene, /\|\| \(effect === 'heroShapeShift' && user !== this\.hero && !this\.creatureAt\(cell\.x, cell\.y\)\?\.isHero\)/,
++	'HeroShapeShift.valid() needs the hero as caster or collision character, so a non-hero, non-hero-target cast re-rolls it');
++assert.match(scene, /const cone = cursedEffectFxSkipped \? null : coneCells\(\{/,
++	'ConeOfColors builds its ConeAOE inside FX(), so Java\'s own chaos-melee case (cone == null) hits only the defender');
++assert.match(scene, /const affectedCells = cone \? cone\.cells : \(target && target\.hp > 0 \? \[\{ x: target\.x, y: target\.y \}\] : \[\]\);/,
++	'and that null-cone shape is exactly Java\'s `findChar(bolt.collisionPos)` fallback');
++const chaosMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
++assert.match(chaosMobOnHit, /case 'chaos': ctx\.chaosCursedEffect\?\.\(attacker, defender\); break;/,
++	'melee fires the table through the scene instead of the invented status rider');
++assert.doesNotMatch(chaosMobOnHit, /cripple', 'daze'/,
++	'the old Random.element([burning, chill, cripple, daze]) melee stand-in is gone');
++const chaosMonsterAi = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
++assert.match(chaosMonsterAi, /if \(type !== 'chaos' && !rollHit\(monster, target, true\)\)/,
++	'ChaosElemental.zap() skips the accuracy check (Java: "//skips accuracy check, always hits")');
++assert.match(chaosMonsterAi, /castCursedWandChaosEffect\(monster, target, \{ x: target\.x, y: target\.y \}, true\);/,
++	'and its rangedProc runs the same table with the FX step cursedZap does perform');
++assert.doesNotMatch(chaosMonsterAi, /cripple', 'daze'/,
++	'the old Random.element([burning, chill, cripple, daze]) ranged stand-in is gone');
++console.log('PASS ChaosElemental runs the real cursed-wand table from both call sites (R022).');
+ // Audit every Java positiveOnly branch in CursedWand.java (v3.3.8), including
+ // branches whose effect is intentionally unchanged between ordinary and positive casts.
+ assert.match(scene, /effect === 'burnAndFreeze'[\s\S]*?if \(!positiveOnly\)[\s\S]*?userStatus[\s\S]*?targetStatus/,
+@@ -90,8 +130,8 @@ assert.match(scene, /if \(positiveOnly\) \{\s*this\.hero\.buffs\['challengeArena
+ 	'positive Alarm starts ChallengeArena');
+ assert.match(scene, /positiveOnly && \(victim\.isHero \|\| victim\.isAlly\)/,
+ 	'positive LightningBolt spares the hero and allies from damage and paralysis');
+-assert.match(scene, /if \(positiveOnly\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
+-	'positive CurseEquipment Hexes the collision target');
++assert.match(scene, /if \(positiveOnly \|\| user !== this\.hero\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
++	'positive CurseEquipment Hexes the collision target, and so does any non-hero caster (Java: `positiveOnly || !(user instanceof Hero)`), since only the hero\'s own cast may reach the gear-cursing leg');
+ assert.match(scene, /const allowed = !positiveOnly && this\.depth > 1/,
+ 	'positive InterFloorTeleport uses same-floor travel');
+ assert.match(scene, /effect === 'summonMonsters'[\s\S]*?if \(positiveOnly\)[\s\S]*?candidates\.slice\(0, 2\)[\s\S]*?spawnMirrorImage\(at\)/,

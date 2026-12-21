@@ -1,0 +1,173 @@
+{"ev":"start","seed":"t52-warrior-16","classIndex":0}
+{"ev":"turn","n":0,"d":1,"h":[10,21,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":0,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"search"}
+{"ev":"act","a":"travel","t":[9,20]}
+{"ev":"act","a":"travel","t":[8,19]}
+{"ev":"act","a":"travel","t":[8,18]}
+{"ev":"act","a":"travel","t":[8,17]}
+{"ev":"turn","n":5,"d":1,"h":[8,17,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":10,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[9,17]}
+{"ev":"act","a":"travel","t":[10,17]}
+{"ev":"act","a":"travel","t":[11,17]}
+{"ev":"act","a":"travel","t":[12,17]}
+{"ev":"act","a":"travel","t":[11,18]}
+{"ev":"turn","n":10,"d":1,"h":[11,18,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":15,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[10,18]}
+{"ev":"act","a":"travel","t":[9,18]}
+{"ev":"act","a":"search"}
+{"ev":"act","a":"travel","t":[9,19]}
+{"ev":"act","a":"travel","t":[10,19]}
+{"ev":"turn","n":15,"d":1,"h":[10,19,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":25,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[11,19]}
+{"ev":"act","a":"travel","t":[12,18]}
+{"ev":"act","a":"travel","t":[12,19]}
+{"ev":"act","a":"travel","t":[11,20]}
+{"ev":"act","a":"travel","t":[10,20]}
+{"ev":"turn","n":20,"d":1,"h":[10,20,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":30,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[9,21]}
+{"ev":"act","a":"travel","t":[8,20]}
+{"ev":"act","a":"travel","t":[8,21]}
+{"ev":"act","a":"travel","t":[8,22]}
+{"ev":"act","a":"search"}
+{"ev":"turn","n":25,"d":1,"h":[8,22,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":40,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[9,22]}
+{"ev":"act","a":"travel","t":[10,22]}
+{"ev":"act","a":"travel","t":[11,21]}
+{"ev":"act","a":"travel","t":[12,20]}
+{"ev":"act","a":"travel","t":[12,21]}
+{"ev":"turn","n":30,"d":1,"h":[12,21,20],"b":[],"mobs":[],"nc":9,"win":false,"pot":1,"ws":0,"hu":45,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[11,22]}
+{"ev":"act","a":"travel","t":[12,22]}
+{"ev":"act","a":"travel","t":[10,24]}
+{"ev":"act","a":"attack","t":"rat","at":[7,24],"dhp":-2,"moved":false}
+{"ev":"dmg","n":34,"dhp":2,"hp":18,"lines":["Rat marsupial se réveille !","Vous touchez rat marsupial pour 2.","Rat marsupial touche vous pour 2."]}
+{"ev":"act","a":"attack","t":"rat","at":[7,24],"dhp":0,"moved":false}
+{"ev":"turn","n":35,"d":1,"h":[8,23,18],"b":[],"mobs":["rat"],"nc":9,"win":false,"pot":1,"ws":0,"hu":54,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"attack","t":"rat","at":[7,24],"dhp":0,"moved":false}
+{"ev":"act","a":"attack","t":"rat","at":[7,24],"dhp":0,"moved":false}
+{"ev":"act","a":"travel","t":[7,24]}
+{"ev":"act","a":"travel","t":[8,24]}
+{"ev":"act","a":"travel","t":[9,24]}
+{"ev":"turn","n":40,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":8,"win":false,"pot":1,"ws":0,"hu":59,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[10,24]}
+{"ev":"act","a":"travel","t":[10,25]}
+{"ev":"act","a":"travel","t":[11,25]}
+{"ev":"act","a":"travel","t":[10,27]}
+{"ev":"act","a":"travel","t":[11,27]}
+{"ev":"turn","n":45,"d":1,"h":[11,27,19],"b":[],"mobs":["rat","rat"],"nc":8,"win":false,"pot":1,"ws":0,"hu":66,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"attack","t":"rat","at":[11,28],"dhp":-2,"moved":false}
+{"ev":"dmg","n":46,"dhp":2,"hp":17,"lines":["Rat marsupial se réveille !","Vous touchez rat marsupial pour 3.","Rat marsupial touche vous pour 2."]}
+{"ev":"act","a":"attack","t":"rat","at":[11,28],"dhp":0,"moved":false}
+{"ev":"act","a":"attack","t":"rat","at":[12,28],"dhp":-2,"moved":false}
+{"ev":"dmg","n":48,"dhp":2,"hp":15,"lines":["Vous touchez rat marsupial pour 5.","Rat marsupial touche vous pour 2.","Rat marsupial entre en furie !"]}
+{"ev":"act","a":"attack","t":"rat","at":[12,28],"dhp":0,"moved":false}
+{"ev":"act","a":"travel","t":[12,27]}
+{"ev":"turn","n":50,"d":1,"h":[12,27,15],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":0,"hu":71,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[13,27]}
+{"ev":"act","a":"travel","t":[12,28]}
+{"ev":"act","a":"travel","t":[11,28]}
+{"ev":"act","a":"travel","t":[10,28]}
+{"ev":"act","a":"travel","t":[10,29]}
+{"ev":"turn","n":55,"d":1,"h":[10,29,16],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":76,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[11,29]}
+{"ev":"act","a":"travel","t":[12,29]}
+{"ev":"act","a":"travel","t":[13,28]}
+{"ev":"act","a":"travel","t":[13,29]}
+{"ev":"act","a":"travel","t":[12,30]}
+{"ev":"turn","n":60,"d":1,"h":[12,30,16],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":81,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"search"}
+{"ev":"act","a":"travel","t":[11,30]}
+{"ev":"act","a":"travel","t":[10,30]}
+{"ev":"act","a":"travel","t":[8,30]}
+{"ev":"turn","n":64,"d":1,"h":[9,24,17],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":97,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"turn","n":65,"d":1,"h":[9,24,17],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":97,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[8,25]}
+{"ev":"turn","n":66,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":98,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[8,25]}
+{"ev":"turn","n":68,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":99,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[8,25]}
+{"ev":"turn","n":70,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":100,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[8,25]}
+{"ev":"trace","cell":"1:8,25","trace":{"before":[9,24],"after":[9,24],"downs":0,"calls":[],"syncTravel":false,"client":[400,336],"rect":[0,0,1024,768],"covering":[{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"_a","mode":"static","b":[88,-840,1392,1728],"listeners":1,"vis":true},{"ctor":"te","mode":"passive","b":[88,-840,1392,1728],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[88,-120,672,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[376,312,48,48],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[376,-648,720,1440],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[376,-72,240,672],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-120,768,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[376,312,48,48],"listeners":0,"vis":true}]}}
+{"ev":"avoid","cell":"1:8,25","diag":{"pass":true,"terr":1,"occ":null,"hero":[9,24],"scr":[400,336],"feat":null,"well":false,"door":null,"secret":false,"heap":false,"vols":{},"awaiting":true}}
+{"ev":"turn","n":72,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":101,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,25]}
+{"ev":"turn","n":74,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":102,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"turn","n":75,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":102,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[7,25]}
+{"ev":"turn","n":76,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":103,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,25]}
+{"ev":"turn","n":78,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":104,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,25]}
+{"ev":"trace","cell":"1:7,25","trace":{"before":[9,24],"after":[9,24],"downs":0,"calls":[],"syncTravel":false,"client":[352,336],"rect":[0,0,1024,768],"covering":[{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"_a","mode":"static","b":[88,-840,1392,1728],"listeners":1,"vis":true},{"ctor":"te","mode":"passive","b":[88,-840,1392,1728],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[88,-120,672,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[328,312,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-120,768,768],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-120,480,768],"listeners":0,"vis":true}]}}
+{"ev":"avoid","cell":"1:7,25","diag":{"pass":true,"terr":1,"occ":null,"hero":[9,24],"scr":[352,336],"feat":null,"well":false,"door":null,"secret":false,"heap":false,"vols":{},"awaiting":true}}
+{"ev":"turn","n":80,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":105,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,26]}
+{"ev":"turn","n":82,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":106,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,26]}
+{"ev":"turn","n":84,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":107,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"turn","n":85,"d":1,"h":[9,24,18],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":107,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[7,26]}
+{"ev":"turn","n":86,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":108,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,26]}
+{"ev":"trace","cell":"1:7,26","trace":{"before":[9,24],"after":[9,24],"downs":0,"calls":[],"syncTravel":false,"client":[352,384],"rect":[0,0,1024,768],"covering":[{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"_a","mode":"static","b":[88,-840,1392,1728],"listeners":1,"vis":true},{"ctor":"te","mode":"passive","b":[88,-840,1392,1728],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[88,-120,672,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[328,360,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-120,768,768],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-120,480,768],"listeners":0,"vis":true}]}}
+{"ev":"avoid","cell":"1:7,26","diag":{"pass":true,"terr":1,"occ":null,"hero":[9,24],"scr":[352,384],"feat":null,"well":false,"door":null,"secret":false,"heap":false,"vols":{},"awaiting":true}}
+{"ev":"turn","n":88,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":109,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[6,27]}
+{"ev":"turn","n":90,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":110,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[6,27]}
+{"ev":"turn","n":92,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":111,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[6,27]}
+{"ev":"turn","n":94,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":112,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"turn","n":95,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":112,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[6,27]}
+{"ev":"trace","cell":"1:6,27","trace":{"before":[9,24],"after":[9,24],"downs":0,"calls":[],"syncTravel":false,"client":[304,432],"rect":[0,0,1024,768],"covering":[{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"_a","mode":"static","b":[88,-840,1392,1728],"listeners":1,"vis":true},{"ctor":"te","mode":"passive","b":[88,-840,1392,1728],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[88,-120,672,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[280,408,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-120,768,768],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-120,480,768],"listeners":0,"vis":true}]}}
+{"ev":"avoid","cell":"1:6,27","diag":{"pass":true,"terr":1,"occ":null,"hero":[9,24],"scr":[304,432],"feat":null,"well":false,"door":null,"secret":false,"heap":false,"vols":{},"awaiting":true}}
+{"ev":"act","a":"search"}
+{"ev":"act","a":"travel","t":[7,27]}
+{"ev":"turn","n":98,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":120,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,27]}
+{"ev":"turn","n":100,"d":1,"h":[9,24,19],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":121,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,27]}
+{"ev":"turn","n":102,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":122,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[7,27]}
+{"ev":"trace","cell":"1:7,27","trace":{"before":[9,24],"after":[9,24],"downs":0,"calls":[],"syncTravel":false,"client":[352,432],"rect":[0,0,1024,768],"covering":[{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"_a","mode":"static","b":[88,-840,1392,1728],"listeners":1,"vis":true},{"ctor":"te","mode":"passive","b":[88,-840,1392,1728],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[88,-120,672,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[328,408,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-120,768,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[328,408,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true}]}}
+{"ev":"avoid","cell":"1:7,27","diag":{"pass":true,"terr":1,"occ":null,"hero":[9,24],"scr":[352,432],"feat":null,"well":false,"door":null,"secret":false,"heap":false,"vols":{},"awaiting":true}}
+{"ev":"turn","n":104,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":123,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"turn","n":105,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":false,"pot":1,"ws":2,"hu":123,"gas":[0,0],"st":[23,20]}
+{"ev":"act","a":"travel","t":[6,28]}
+{"ev":"turn","n":106,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":124,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[6,28]}
+{"ev":"turn","n":108,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":125,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[6,28]}
+{"ev":"turn","n":110,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":126,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"act","a":"travel","t":[6,28]}
+{"ev":"trace","cell":"1:6,28","trace":{"before":[9,24],"after":[9,24],"downs":0,"calls":[],"syncTravel":false,"client":[304,480],"rect":[0,0,1024,768],"covering":[{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"_a","mode":"static","b":[88,-840,1392,1728],"listeners":1,"vis":true},{"ctor":"te","mode":"passive","b":[88,-840,1392,1728],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[88,-120,672,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[280,456,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-888,1584,1872],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[-8,-120,768,768],"listeners":0,"vis":true},{"ctor":"Vn","mode":"passive","b":[280,456,48,48],"listeners":0,"vis":true},{"ctor":"_a","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true},{"ctor":"te","mode":"passive","b":[232,-168,480,864],"listeners":0,"vis":true}]}}
+{"ev":"avoid","cell":"1:6,28","diag":{"pass":true,"terr":1,"occ":null,"hero":[9,24],"scr":[304,480],"feat":null,"well":false,"door":null,"secret":false,"heap":false,"vols":{},"awaiting":true}}
+{"ev":"act","a":"travel","t":[3,30]}
+{"ev":"turn","n":113,"d":1,"h":[9,24,20],"b":[],"mobs":[],"nc":6,"win":true,"pot":1,"ws":2,"hu":128,"gas":[0,0],"st":[23,20]}
+{"ev":"window","title":null,"ctor":"Sn","texts":["Gouffre","Voulez-vous vraiment sauter dans le gouffre ? Une chute de cette hauteur sera douloureuse.","Oui, je sais ce que je fais","Non, j’ai changé d’avis"],"options":1}
+{"ev":"end","outcome":"stuck at 1:9,24","actions":114,"problems":[]}

@@ -1,0 +1,1 @@
+["src/combat.ts", "src/scenes/floorState.ts", "src/scenes/dungeon/coreSpawnTiles.ts", "src/scenes/dungeon/monsters/monsterAi.ts", "src/scenes/dungeon/actorTurnsHazards.ts", "src/ui/effectBursts.ts", "coverage/rows-monsters-bosses-and-combat.md", "ROADMAP.md"]

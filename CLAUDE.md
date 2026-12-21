@@ -2,14 +2,14 @@
 
 This is a genuine, block-by-block, honestly-documented TypeScript port of Shattered Pixel
 Dungeon (SPD, GPL-3.0-or-later) built on top of the `mwg` game framework, consumed as the
-published npm package `@datamoc/mw_games` (see the "`mwg` dependency" section below).
+published npm package `@datamoc/mwg` (see the "`mwg` dependency" section below).
 Treat these as durable project rules, not one-off notes. This project was split out of an
 in-progress port that lived at `web-mwg/` inside a `shattered-pixel-dungeon` checkout;
 history before the split lives there, not here.
 
 ## Licensing boundary — do not blur this
 
-- `mwg`/`@datamoc/mw_games` is a separate, generic, MPL-2.0 project maintained by the user
+- `mwg`/`@datamoc/mwg` is a separate, generic, MPL-2.0 project maintained by the user
   outside this repo. **No SPD code, data, or assets may ever enter it.** If it needs a new
   generic capability to support this port, that capability must stay game-agnostic there —
   the SPD-specific numbers/art/logic stay in this repo, and any such change happens in the
@@ -234,8 +234,8 @@ this script.
 
 ## `mwg` dependency
 
-`mwg` is the real published npm package `@datamoc/mw_games`, aliased to the `mwg` import
-specifier in `package.json` (`"mwg": "npm:@datamoc/mw_games@^0.14.0"`) since every source
+`mwg` is the real published npm package `@datamoc/mwg`, aliased to the `mwg` import
+specifier in `package.json` (`"mwg": "npm:@datamoc/mwg@^0.47.0"`) since every source
 file imports it as `from 'mwg'`. This project consumes it like any other npm dependency now
 — no local checkout, no `file:` link, no per-session drift check. Bump the version pin
 deliberately (and re-run the full verification suite in this `CLAUDE.md`) when picking up a

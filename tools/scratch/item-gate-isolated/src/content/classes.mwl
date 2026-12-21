@@ -1,0 +1,509 @@
+[
+  {
+    tag: "trait",
+    id: "warrior",
+    name: "actors.hero.heroclass.warrior",
+    children: [
+      {
+        tag: "effect",
+        apply_to: "weapon_key",
+        set: "port.name.wornshortsword",
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_max",
+        set: 10,
+      },
+      {
+        tag: "effect",
+        apply_to: "speed",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "accuracy",
+        set: 10,
+      },
+      {
+        tag: "effect",
+        apply_to: "blurb_key",
+        set: "port.class.warrior.blurb",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlocked",
+        set: "true",
+      },
+      {
+        tag: "effect",
+        apply_to: "ammo",
+        set: "true",
+      },
+      {
+        tag: "effect",
+        apply_to: "badge",
+        set: "null",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlock_hint",
+        set: "",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_kind",
+        set: "throw",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_source_class",
+        set: "ThrowingStone",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_label_key",
+        set: "items.weapon.missiles.throwingstone.name",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_ammo",
+        set: 3,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_min",
+        set: 2,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_max",
+        set: 5,
+      },
+    ],
+  },
+  {
+    tag: "trait",
+    id: "mage",
+    name: "actors.hero.heroclass.mage",
+    children: [
+      {
+        tag: "effect",
+        apply_to: "weapon_key",
+        set: "port.name.magesstaff",
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_max",
+        set: 6,
+      },
+      {
+        tag: "effect",
+        apply_to: "speed",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "accuracy",
+        set: 10,
+      },
+      {
+        tag: "effect",
+        apply_to: "blurb_key",
+        set: "port.class.mage.blurb",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlocked",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "ammo",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "badge",
+        set: "unlock_mage",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlock_hint",
+        set: "port.class.mage.unlockhint",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_kind",
+        set: "zap",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_label_key",
+        set: "items.wands.wandofmagicmissile.name",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_ammo",
+        set: "null",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_min",
+        set: 2,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_max",
+        set: 8,
+      },
+    ],
+  },
+  {
+    tag: "trait",
+    id: "rogue",
+    name: "actors.hero.heroclass.rogue",
+    children: [
+      {
+        tag: "effect",
+        apply_to: "weapon_key",
+        set: "port.name.dagger",
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_max",
+        set: 8,
+      },
+      {
+        tag: "effect",
+        apply_to: "speed",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "accuracy",
+        set: 10,
+      },
+      {
+        tag: "effect",
+        apply_to: "blurb_key",
+        set: "port.class.rogue.blurb",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlocked",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "ammo",
+        set: "true",
+      },
+      {
+        tag: "effect",
+        apply_to: "badge",
+        set: "unlock_rogue",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlock_hint",
+        set: "port.class.rogue.unlockhint",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_kind",
+        set: "throw",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_source_class",
+        set: "ThrowingKnife",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_label_key",
+        set: "items.weapon.missiles.throwingknife.name",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_ammo",
+        set: 3,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_min",
+        set: 2,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_max",
+        set: 6,
+      },
+    ],
+  },
+  {
+    tag: "trait",
+    id: "huntress",
+    name: "actors.hero.heroclass.huntress",
+    children: [
+      {
+        tag: "effect",
+        apply_to: "weapon_key",
+        set: "port.name.gloves",
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_max",
+        set: 5,
+      },
+      {
+        tag: "effect",
+        apply_to: "speed",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "accuracy",
+        set: 10,
+      },
+      {
+        tag: "effect",
+        apply_to: "blurb_key",
+        set: "port.class.huntress.blurb",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlocked",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "ammo",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "badge",
+        set: "unlock_huntress",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlock_hint",
+        set: "port.class.huntress.unlockhint",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_kind",
+        set: "shoot",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_label_key",
+        set: "items.weapon.spiritbow.name",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_ammo",
+        set: "null",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_max",
+        set: 6,
+      },
+    ],
+  },
+  {
+    tag: "trait",
+    id: "duelist",
+    name: "actors.hero.heroclass.duelist",
+    children: [
+      {
+        tag: "effect",
+        apply_to: "weapon_key",
+        set: "port.name.rapier",
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_max",
+        set: 8,
+      },
+      {
+        tag: "effect",
+        apply_to: "speed",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "accuracy",
+        set: 10,
+      },
+      {
+        tag: "effect",
+        apply_to: "blurb_key",
+        set: "port.class.duelist.blurb",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlocked",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "ammo",
+        set: "true",
+      },
+      {
+        tag: "effect",
+        apply_to: "badge",
+        set: "unlock_duelist",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlock_hint",
+        set: "port.class.duelist.unlockhint",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_kind",
+        set: "throw",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_source_class",
+        set: "ThrowingSpike",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_label_key",
+        set: "items.weapon.missiles.throwingspike.name",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_ammo",
+        set: 2,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_min",
+        set: 2,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_max",
+        set: 5,
+      },
+    ],
+  },
+  {
+    tag: "trait",
+    id: "cleric",
+    name: "port.name.cleric",
+    children: [
+      {
+        tag: "effect",
+        apply_to: "weapon_key",
+        set: "port.name.cudgel",
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_min",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "damage_max",
+        set: 8,
+      },
+      {
+        tag: "effect",
+        apply_to: "speed",
+        set: 1,
+      },
+      {
+        tag: "effect",
+        apply_to: "accuracy",
+        set: 14,
+      },
+      {
+        tag: "effect",
+        apply_to: "blurb_key",
+        set: "port.class.cleric.blurb",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlocked",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "ammo",
+        set: "false",
+      },
+      {
+        tag: "effect",
+        apply_to: "badge",
+        set: "victory",
+      },
+      {
+        tag: "effect",
+        apply_to: "unlock_hint",
+        set: "port.class.cleric.unlockhint",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_kind",
+        set: "none",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_label_key",
+        set: "",
+      },
+      {
+        tag: "effect",
+        apply_to: "special_ammo",
+        set: 0,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_min",
+        set: 0,
+      },
+      {
+        tag: "effect",
+        apply_to: "special_damage_max",
+        set: 0,
+      },
+    ],
+  },
+]

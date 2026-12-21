@@ -1,0 +1,60 @@
+PASS Blacksmith quest completion adds its computed favor to questScores[2]
+PASS Skeleton bone explosion visits Java neighbours in RNG order and applies direct reductions
+PASS Fishing Spear applies its Piranha damage floor after armor reduction
+PASS Huntress furrows high grass before clearing it without drops
+PASS grass loot scales with Sandals of Nature, and a cursed pair suppresses it
+PASS Sandals roots activate Java empty-cell plant effects
+PASS Both plant-trigger halves record the Bestiary encounter (R070)
+PASS Utility traps mark HazardAssistTracker at each Java activate() scope (R007/R075)
+PASS flying steppers spring every trap Java does not exempt (R071)
+PASS Health well satiates like Java instead of force-feeding hunger
+PASS Java blob evolution diffuses through four neighbours and loses one volume
+PASS Fire extinguishes frozen cells and never ignites them
+PASS mob population carries Java roster, rare table and count rules
+PASS Electricity conducts full power through connected water, then loses one volume
+PASS TimeBubble ownership absorbs the owner's own clock and clears after seven turns
+PASS Electricity never diffuses into dry cells and dies out by one per turn
+PASS Wraith.adjustStats scales accuracy, evasion and damage with the spawn level
+PASS CorpseDust spawner banks one power per tick toward min(49, wraiths^2)
+PASS DustWraith scores questScores[1] -= 100 on its 2nd and 3rd attacks on the hero
+PASS Sungrass.Health boosts additively and pays out (40+HT)/150 per turn
+PASS Earthroot.Armor grants keep-max and absorbs min(damage, blocking) per hit
+PASS the moved hero plant-effect switch fires every branch
+PASS high-grass trample still furrows and flattens after the aid removal
+PASS AquaHealing pays its gated pool only while swimming
+PASS the moved mob plant-effect switch fires every branch
+PASS the moved sacrificial-fire rule spreads, prices and pays out
+PASS Dewcatcher/Seedpod drops avoid stairs and the entrance on distinct cells
+PASS Dewcatcher/Seedpod counts roll triangular like NormalIntRange
+PASS HazardAssistTracker lasts 50 turns toward a 10-kill badge
+PASS Ranged targeting picks the nearest visible hero or ally, never the invisible
+PASS Ally pursuit skips sheep and invisible allies
+PASS Pursuit strikes adjacent targets and steps around blockers
+PASS Teleport lands passable, unoccupied, unseen, non-secret and out of pits
+PASS Teleport appear plays visibility-gated sound, bursts and fade
+PASS TimeBubble disarm uproots presses but spares Rotberry
+PASS StenchGas applies its distinct two-turn paralysis effect
+PASS StormCloud turns cells to water and clears fire; BlobImmunity blocks its FIERY damage
+PASS Warden BlobImmunity blocks every shared harmful blob effect
+PASS Webs root once, consume the cell, and let spinners through
+PASS Poison-resistant targets halve each tick, rounded
+PASS Prismatic Light grants the Java short-view floor duration
+PASS Imp quest turn-in consumes every token, then flees and completes once
+PASS WellFed pauses hunger, heals every 18 turns, and expires after its Java clock
+PASS movement runtime preserves the pure decision and lazy query order
+PASS attack resolution preserves hit short-circuit and base damage rolls
+PASS Freerunner Momentum banks, runs, and follows Java save cadence
+PASS Freerunner Momentum is wired into movement, turn costs, combat and saves
+file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:1270
+		assert.equal(talents.soulSiphonCharge('warlock', 2), 2);
+		                     ^
+
+TypeError: talents.soulSiphonCharge is not a function
+    at file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:1270:24
+    at check (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:42:2)
+    at file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:1227:2
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.8.1

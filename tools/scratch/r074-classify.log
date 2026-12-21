@@ -1,0 +1,64 @@
+BADGE COUNTS (worktree): en=30 fr=30 de=30 es=30 pt=30 it=30 pl=30 ru=30 tr=30 uk=30 hu=30 nl=30 in=30 ja=30 cs=30 vi=30 el=30 ko=30 zh=30 be=30 eo=30 sv=30 zh-hant=30
+BADGE COUNTS (HEAD):     en=30 fr=30 de=30 es=30 pt=0 it=0 pl=0 ru=0 tr=0 uk=0 hu=0 nl=0 in=0 ja=0 cs=0 vi=0 el=0 ko=0 zh=0
+EN badge desc keys: 30
+CONST HEAD-middle: ... };
+CONST WT  -middle: ..., 'port.spell.beamingray.name': PORT_STRINGS_EN['port.spell.beamingray.name'], 'port.spell.beamingray.short_desc': PORT_STRINGS_EN['port.spell.beamingray.short_desc'] };
+warning: in the working copy of 'src/i18n/portStrings.ts', LF will be replaced by CRLF the next time Git touches it
+NON-KEY ADDED LINES: 57
+  + * `spdKeys.ts`), so it arrives already translated into all 23 of SPD's languages. What is
+  + * not native-speaker work.
+  + *
+  + * Badge descriptions were additionally reviewed line by line against SPD's own translations in
+  + * `src/generated/spdMessages.ts` (the `badges$badge.*.desc` keys plus `actors.mobs.*.name`,
+  + * `items.bags.*.name`, `items.scrolls.scrollofupgrade.name` and `items.amulet.name`) on
+  + * 2026-10-01: 166 values were corrected so boss names, bag/item names and Amulet-of-Yendor
+  + * renderings match what the game itself displays in that language, plus a handful of
+  + * grammatical fixes (IT plural agreement, PT preposition, HU hazard phrasing, FR/TR count
+  + * placement). Sentence structure and tense stay each catalogue's own - SPD's badge texts are
+  + * command-style, this port's are achievement-style. Where SPD's own wording is internally
+  + * inconsistent (RU/UK/BE journal `ðÖðÁð¢ð┤ð¥ÐÇ`/`ðäð¢ð┤ð¥ÐÇ` vs badge+item `ðÿð¢ð┤ð¥ÐÇð░`/`ðäð¢ð┤ðÁÐÇð░`), the badge
+  + * follows `items.amulet.name`, the string the player actually sees on the item; port-owned
+  + * references that still use the journal spelling are tracked as R113. This is an SPD-authority
+  + * review, not a native-speaker proofread, so `PORT_TRANSLATION_ORIGIN` still reports `machine`
+  + * where it did before. `PORT_STRINGS` at the foot of this file lists the full prose catalogs
+  + * plus badge-only catalogs for the four remaining SPD locales; any other missing port-only prose
+  + * falls back to English. Keeping that fallback explicit is better than implying full catalogs
+  + * exist for every SPD language.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Human-reviewed Italian badge descriptions for the 31 port-authored achievements (R074).
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +	// Machine-translated draft of the 30 port-authored badge descriptions; this catalog is unreviewed.
+  +const PORT_CLERIC_ARMOR_FALLBACK = { 'port.buff.powerofmany.name': PORT_STRINGS_EN['port.buff.powerofmany.name'], 'port.buff.powerofmany.desc': PORT_
+  +// These SPD locales lack full port prose catalogs, but badge-only translations override EN for R074.
+  +// All other port-written text continues to fall back to English in these four catalogs.
+  +export const PORT_STRINGS_BE: Record<string, string> = {
+  +	// Machine-translated draft; this locale remains unreviewed.
+  +};
+  +export const PORT_STRINGS_EO: Record<string, string> = {
+  +	// Machine-translated draft; this locale remains unreviewed.
+  +};
+  +export const PORT_STRINGS_SV: Record<string, string> = {
+  +	// Machine-translated draft; this locale remains unreviewed.
+  +};
+  +export const PORT_STRINGS_ZH_HANT: Record<string, string> = {
+  +	// Machine-translated draft; this locale remains unreviewed.
+  +};
+  +	be: completePortStrings(PORT_STRINGS_BE),
+  +	eo: completePortStrings(PORT_STRINGS_EO),
+  +	sv: completePortStrings(PORT_STRINGS_SV),
+  +	'zh-hant': completePortStrings(PORT_STRINGS_ZH_HANT),
+  +	be: 'machine',
+  +	eo: 'machine',
+  +	sv: 'machine',
+  +	'zh-hant': 'machine',

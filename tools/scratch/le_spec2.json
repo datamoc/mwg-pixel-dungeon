@@ -1,0 +1,3 @@
+{"src/scenes/dungeon/actorTurnsHazards.ts":[
+["\t\tlet cell: { x: number; y: number } | undefined;\n\t\tfor (let dy = -1; dy <= 1; dy++) {",
+ "\t\tlet cell: { x: number; y: number } | undefined = this.level.passable(target.x, target.y) && !this.creatureAt(target.x, target.y) ? { x: target.x, y: target.y } : undefined;\n\t\tfor (let dy = -1; dy <= 1 && !cell; dy++) {"]]}

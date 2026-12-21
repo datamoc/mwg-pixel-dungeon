@@ -216,32 +216,32 @@ pass(
 
 // Standalone-gz audio regression (user report: "enter the dungeon" dies with
 // `Error: asset "data:audio/ogg;..."`): the single-file page seeds
-// `window.__MWG_ASSETS__` as `{}`, and mwg's `resolve()` then reads our
-// Vite-inlined data: URIs as map keys instead of loadable URLs, throwing on the
-// first music switch. `src/audio.ts` therefore constructs `Music`/`Sound` with a
-// `create` backend that builds `new Audio(path)` directly, never resolving.
+// `window.__MWG_ASSETS__` as `{}`. Until mwg 0.37.0, `resolve()` read our Vite-inlined
+// data: URIs as map keys instead of loadable URLs and threw on the first music switch, so
+// `src/audio.ts` built `Music`/`Sound` with its own `create` backend. Since 0.37.0 `resolve()`
+// returns a `data:` or `blob:` URL unchanged, so the game uses mwg's default backend and this
+// pins that the fix stays: if it regressed, the workaround would have to come back.
 const standaloneGlobals = globalThis.window;
 globalThis.window = { __MWG_ASSETS__: {} };
-let resolveThrew = null;
+const dataUri = 'data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB1NAAAAAAAAFWwkSsBHgF2b3JiaXMAAAAAAkSs';
+let resolvedData = null;
+let resolvedBlob = null;
 try {
-	resolveAssetPath('data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB1NAAAAAAAAFWwkSsBHgF2b3JiaXMAAAAAAkSs');
+	resolvedData = resolveAssetPath(dataUri);
+	resolvedBlob = resolveAssetPath('blob:null/00000000-0000-4000-8000-000000000000');
 } catch (error) {
-	resolveThrew = String(error);
+	resolvedData = `threw: ${String(error)}`;
 }
 pass(
-	'mwg resolve() rejects a data: URI against a seeded-empty asset map (the standalone env)',
-	typeof resolveThrew === 'string' && resolveThrew.includes('is not in this build')
+	'mwg resolve() returns a data: or blob: URL unchanged against a seeded-empty asset map (the standalone env)',
+	resolvedData === dataUri && resolvedBlob === 'blob:null/00000000-0000-4000-8000-000000000000'
 );
 if (standaloneGlobals === undefined) delete globalThis.window;
 else globalThis.window = standaloneGlobals;
 const audioSource = readFileSync(new URL('../src/audio.ts', import.meta.url), 'utf8');
 pass(
-	'audio backend builds elements directly (no mwg resolve)',
-	audioSource.includes('return new globalThis.Audio(path);')
-);
-pass(
-	'Music and Sound both use the direct backend',
-	(audioSource.match(/create: createElement/g) ?? []).length === 2
+	'Music and Sound use mwg\'s default backend (no hand-built audio element factory)',
+	!audioSource.includes('create: createElement') && !audioSource.includes('new globalThis.Audio(')
 );
 
 const settingBytes = new Map();

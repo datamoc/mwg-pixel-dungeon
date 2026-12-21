@@ -1,0 +1,359 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "trait",
+        id: "talentTrees",
+        name: "Hero.talentTrees",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "tier_thresholds",
+            set: "0,2,7,13,21,31",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "talentSubclassEntries",
+        columns: "subclass:string|talents:list",
+        list_delimiter: ",",
+        children: [
+          {
+            tag: "row",
+            subclass: "berserker",
+            talents: "hold_fast,strongman,endless_rage,deathless_fury,enraged_catalyst",
+          },
+          {
+            tag: "row",
+            subclass: "gladiator",
+            talents: "hold_fast,strongman,cleave,lethal_defense,enhanced_combo",
+          },
+          {
+            tag: "row",
+            subclass: "battlemage",
+            talents: "empowering_scrolls,ally_warp,empowered_strike,mystical_charge,excess_charge",
+          },
+          {
+            tag: "row",
+            subclass: "warlock",
+            talents: "empowering_scrolls,ally_warp,soul_eater,soul_siphon,necromancers_minions",
+          },
+          {
+            tag: "row",
+            subclass: "assassin",
+            talents: "enhanced_rings,light_cloak,enhanced_lethality,assassins_reach,bounty_hunter",
+          },
+          {
+            tag: "row",
+            subclass: "freerunner",
+            talents: "enhanced_rings,light_cloak,evasive_armor,projectile_momentum,speedy_stealth",
+          },
+          {
+            tag: "row",
+            subclass: "sniper",
+            talents: "point_blank,seer_shot,farsight,shared_enchantment,shared_upgrades",
+          },
+          {
+            tag: "row",
+            subclass: "warden",
+            talents: "point_blank,seer_shot,durable_tips,barkskin,shielding_dew",
+          },
+          {
+            tag: "row",
+            subclass: "champion",
+            talents: "precise_assault,deadly_followup,secondary_charge,twin_upgrades,combined_lethality",
+          },
+          {
+            tag: "row",
+            subclass: "monk_sub",
+            talents: "precise_assault,deadly_followup,unencumbered_spirit,monastic_vigor,combined_energy",
+          },
+          {
+            // `Talent.initSubclassTalents()` PRIEST (`actors/hero/Talent.java`,
+            // tag `v3.3.8`): HOLY_LANCE, HALLOWED_GROUND, MNEMONIC_PRAYER - the
+            // class tier-3 pair (CLEANSE/LIGHT_READING) arrives from the class
+            // row, not here; the panel concatenates both like Java's one map.
+            tag: "row",
+            subclass: "priest",
+            talents: "holy_lance,hallowed_ground,mnemonic_prayer",
+          },
+          {
+            // `Talent.initSubclassTalents()` PALADIN (same source): LAY_ON_HANDS,
+            // AURA_OF_PROTECTION, WALL_OF_LIGHT, same class-row note as above.
+            tag: "row",
+            subclass: "paladin",
+            talents: "lay_on_hands,aura_of_protection,wall_of_light",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "armorAbilities",
+        columns: "id:string|class:string|charge:number|targeting:string|talents:list",
+        list_delimiter: ",",
+        children: [
+          {
+            tag: "row",
+            id: "heroicleap",
+            class: "warrior",
+            charge: 35,
+            targeting: "cell",
+            talents: "body_slam,impact_wave,double_jump",
+          },
+          {
+            tag: "row",
+            id: "shockwave",
+            class: "warrior",
+            charge: 35,
+            targeting: "cell",
+            talents: "expanding_wave,striking_wave,shock_force",
+          },
+          {
+            tag: "row",
+            id: "endure",
+            class: "warrior",
+            charge: 50,
+            targeting: "none",
+            talents: "sustained_retribution,shrug_it_off,even_the_odds",
+          },
+          {
+            tag: "row",
+            id: "elementalblast",
+            class: "mage",
+            charge: 35,
+            targeting: "none",
+            talents: "blast_radius,elemental_power,reactive_barrier",
+          },
+          //`HeroClass.armorAbilities()` (tag v3.3.8, HeroClass.java:284) orders the
+          //mage abilities ElementalBlast, WildMagic, WarpBeacon; WildMagic sits
+          //second here for the same reason.
+          {
+            tag: "row",
+            id: "wildmagic",
+            class: "mage",
+            charge: 25,
+            targeting: "cell",
+            talents: "wild_power,fire_everything,conserved_magic",
+          },
+          {
+            tag: "row",
+            id: "warpbeacon",
+            class: "mage",
+            charge: 35,
+            targeting: "beacon",
+            talents: "telefrag,remote_beacon,longrange_warp",
+          },
+          {
+            tag: "row",
+            id: "smokebomb",
+            class: "rogue",
+            charge: 50,
+            targeting: "cell",
+            talents: "hasty_retreat,body_replacement,shadow_step",
+          },
+          {
+            tag: "row",
+            id: "deathmark",
+            class: "rogue",
+            charge: 25,
+            targeting: "cell",
+            talents: "fear_the_reaper,deathly_durability,double_mark",
+          },
+          {
+            tag: "row",
+            id: "shadowclone",
+            class: "rogue",
+            charge: 35,
+            targeting: "clone",
+            talents: "shadow_blade,cloned_armor,perfect_copy",
+          },
+          {
+            tag: "row",
+            id: "spectralblades",
+            class: "huntress",
+            charge: 25,
+            targeting: "cell",
+            talents: "fan_of_blades,projecting_blades,spirit_blades",
+          },
+          {
+            tag: "row",
+            id: "naturespower",
+            class: "huntress",
+            charge: 35,
+            targeting: "none",
+            talents: "growing_power,natures_wrath,wild_momentum",
+          },
+          {
+            tag: "row",
+            id: "spirithawk",
+            class: "huntress",
+            charge: 35,
+            targeting: "hawk",
+            talents: "eagle_eye,go_for_the_eyes,swift_spirit",
+          },
+          {
+            tag: "row",
+            id: "challenge",
+            class: "duelist",
+            charge: 35,
+            targeting: "cell",
+            talents: "close_the_gap,invigorating_victory,elimination_match",
+          },
+          {
+            tag: "row",
+            id: "elementalstrike",
+            class: "duelist",
+            charge: 25,
+            targeting: "cell",
+            talents: "elemental_reach,striking_force,directed_power",
+          },
+          {
+            tag: "row",
+            id: "feint",
+            class: "duelist",
+            charge: 50,
+            targeting: "cell",
+            talents: "feigned_retreat,expose_weakness,counter_ability",
+          },
+          {
+            tag: "row",
+            id: "ratmogrify",
+            class: "any",
+            charge: 50,
+            targeting: "cell",
+            talents: "ratsistance,ratlomacy,ratforcements",
+          },
+          {
+            tag: "row",
+            id: "ascendedform",
+            class: "cleric",
+            charge: 50,
+            targeting: "none",
+            talents: "divine_intervention,judgement,flash",
+          },
+          {
+            tag: "row",
+            id: "trinity",
+            class: "cleric",
+            charge: 25,
+            targeting: "none",
+            talents: "body_form,mind_form,spirit_form",
+          },
+          {
+            tag: "row",
+            id: "powerofmany",
+            class: "cleric",
+            charge: 35,
+            targeting: "cell",
+            talents: "beaming_ray,life_link,stasis",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "talentClassEntries",
+        columns: "class:string|tier:number|talents:list",
+        list_delimiter: ",",
+        children: [
+          {
+            tag: "row",
+            class: "warrior",
+            tier: 1,
+            talents: "hearty_meal,veterans_intuition,test_subject,iron_will",
+          },
+          {
+            tag: "row",
+            class: "warrior",
+            tier: 2,
+            talents: "iron_stomach,restored_willpower,runic_transference,lethal_momentum,improvised_projectiles",
+          },
+          {
+            tag: "row",
+            class: "mage",
+            tier: 1,
+            talents: "empowering_meal,scholars_intuition,tested_hypothesis,backup_barrier",
+          },
+          {
+            //`Talent.initClassTalents()` Mage tier 2 includes `INSCRIBED_POWER`
+            //(`actors/hero/Talent.java`, tag `v3.3.8`). `energizing_upgrade` is an
+            //additional carried-forward v2.1.4 choice, so this port has six where
+            //Java has five; the roster difference is recorded in hero coverage.
+            tag: "row",
+            class: "mage",
+            tier: 2,
+            talents: "energizing_meal,inscribed_power,energizing_upgrade,wand_preservation,arcane_vision,shield_battery",
+          },
+          {
+            tag: "row",
+            class: "rogue",
+            tier: 1,
+            talents: "cached_rations,thiefs_intuition,sucker_punch,protective_shadows",
+          },
+          {
+            //`Talent.initClassTalents()` Rogue tier 2 includes `INSCRIBED_STEALTH`
+            //(`actors/hero/Talent.java`, tag `v3.3.8`). `mystical_upgrade` is an
+            //additional carried-forward v2.1.4 choice; the roster difference is
+            //recorded in the matching hero/armor coverage row.
+            tag: "row",
+            class: "rogue",
+            tier: 2,
+            talents: "mystical_meal,inscribed_stealth,mystical_upgrade,wide_search,silent_steps,rogues_foresight",
+          },
+          {
+            tag: "row",
+            class: "huntress",
+            tier: 1,
+            talents: "natures_bounty,survivalists_intuition,followup_strike,natures_aid",
+          },
+          {
+            tag: "row",
+            class: "huntress",
+            tier: 2,
+            talents: "invigorating_meal,restored_nature,rejuvenating_steps,heightened_senses,durable_projectiles",
+          },
+          {
+            tag: "row",
+            class: "duelist",
+            tier: 1,
+            talents: "strengthening_meal,adventurers_intuition,patient_strike,aggressive_barrier",
+          },
+          {
+            tag: "row",
+            class: "duelist",
+            tier: 2,
+            talents: "focused_meal,restored_agility,weapon_recharging,lethal_haste,swift_equip",
+          },
+          {
+            // `Talent.initClassTalents()` CLERIC tier 1 (`actors/hero/Talent.java`,
+            // tag `v3.3.8`): SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT,
+            // SHIELD_OF_LIGHT, in this order.
+            tag: "row",
+            class: "cleric",
+            tier: 1,
+            talents: "satiated_spells,holy_intuition,searing_light,shield_of_light",
+          },
+          {
+            // `Talent.initClassTalents()` CLERIC tier 2 (`actors/hero/Talent.java`,
+            // tag `v3.3.8`): ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY,
+            // DIVINE_SENSE, BLESS, in this order.
+            tag: "row",
+            class: "cleric",
+            tier: 2,
+            talents: "enlightening_meal,recall_inscription,sunray,divine_sense,bless",
+          },
+          {
+            // `Talent.initClassTalents()` CLERIC tier 3 (`actors/hero/Talent.java`,
+            // tag `v3.3.8`): CLEANSE, LIGHT_READING, in this order.
+            tag: "row",
+            class: "cleric",
+            tier: 3,
+            talents: "cleanse,light_reading",
+          },
+        ],
+      },
+    ],
+  },
+]

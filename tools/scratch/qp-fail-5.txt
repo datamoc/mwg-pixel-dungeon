@@ -1,0 +1,7 @@
+(node:44200) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+FAIL [chrome] Error: no mwg game became ready within 60 s on http://127.0.0.1:31995/ (window.__MWG__ and a sized canvas); page errors: Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found)
+    at waitForReadyPage (file:///C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/mwg/tools/browser-driver.mjs:497:10)
+    at async openGame (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:185:2)
+    at async main (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:307:11)
+

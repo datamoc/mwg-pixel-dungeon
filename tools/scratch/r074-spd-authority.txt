@@ -1,0 +1,242 @@
+
+=== (b) noun authority: EN / per-locale official ===
+
+## Goo (actors.mobs.goo.name)
+  en: Goo
+  fr: Goo
+  de: Schleim
+  es: Gú
+  pt: Goo
+  it: Goo
+  pl: Wielki Szlam
+  ru: Слизень
+  tr: Goo
+  uk: Хлюпень
+  hu: Ragacs
+  nl: Smurrie
+  in: Goo
+  ja: グゥ
+  cs: Slizák
+  vi: Goo
+  el: Γκου
+  ko: 구
+  zh: 粘咕
+  be: Смоўж
+  eo: Ŝmiraĵego
+  sv: 黏咕
+
+## Tengu (actors.mobs.tengu.name)
+  en: Tengu
+  fr: Tengu
+  de: Tengu
+  es: Tengu
+  pt: Tengu
+  it: Tengu
+  pl: Tengu
+  ru: Тенгу
+  tr: Tengu
+  uk: Тенгу
+  hu: Tengu
+  nl: Tengu
+  in: Tengu
+  ja: 天狗
+  cs: Tengu
+  vi: Tengu
+  el: Τένγκου
+  ko: 텐구 암살자
+  zh: 天狗
+  be: Тэнгу
+  eo: Tenguo
+  sv: 天狗
+
+## DM-300 (actors.mobs.dm300.name)
+  en: DM-300
+  fr: DM-300
+  de: DM-300
+  es: DM-300
+  pt: DM-300
+  it: DM-300
+  pl: DM-300
+  ru: DM-300
+  tr: DM-300
+  uk: ЗМ-300.
+  hu: DM-300
+  nl: DM-300
+  in: DM-300
+  ja: DM-300
+  cs: DM-300
+  vi: DM-300
+  el: DM-300
+  ko: DM-300
+  zh: DM-300
+  be: DM-300
+  eo: DM-300
+  sv: DM-300
+
+## DwarfKing (actors.mobs.dwarfking.name)
+  en: King of Dwarves
+  fr: Roi des Nains
+  de: König der Zwerge
+  es: Rey de los Enanos
+  pt: Rei dos Anões
+  it: Re dei Nani
+  pl: Król Krasnoludów
+  ru: Король Дворфов
+  tr: Cüceler Kralı
+  uk: Король Дварфів.
+  hu: Törpék királya
+  nl: Koning van Dwergen
+  in: Raja Kurcaci
+  ja: ドワーフの王
+  cs: Král trpaslíků
+  vi: Vua của các Người lùn
+  el: Βασιλιάς των Νάνων
+  ko: 드워프 제왕
+  zh: 矮人国王
+  be: Кароль Дварфаў
+  eo: Reĝo de Gnomoj
+  sv: 矮人國王
+
+## Yog (actors.mobs.yogdzewa.name)
+  en: Yog-Dzewa
+  fr: Yog-Dzewa
+  de: Yog-Dzewa
+  es: Yog-Dzewa
+  pt: Yog-Dzewa
+  it: Yog-Dzewa
+  pl: Yog-Dzewa
+  ru: Йог-Джева
+  tr: Yog-Dzewa
+  uk: Йог-Джева
+  hu: Yog-Dzewa
+  nl: Yog-Dzewa
+  in: Yog-Dzewa
+  ja: ヨグ＝ゼーヴァ
+  cs: Yog-Dzewa
+  vi: Yog-Dzewa
+  el: Yog-Dzewa
+  ko: 요그제바
+  zh: Yog-Dzewa
+  be: Ёг-Джава
+  eo: Jog-Dzeva
+  sv: Yog-Dzewa
+
+## piranha-badge (badges$badge.piranhas.desc)
+  en: Kill 6 piranhas in one game
+  fr: Tuez 6 piranhas en une partie
+  de: Töte 6 Piranhas in einem Spiel
+  es: Mata a 6 pirañas en una partida
+  pt: Mate 6 piranhas em um jogo
+  it: Uccidi 6 piranha in una partita
+  pl: Zabij 6 piranii w jednej grze
+  ru: Убейте 6 пираний в одной игре
+  tr: Bir oyunda 6 pirana öldür
+  uk: Вбий 6 піраній в одній грі
+  hu: Ölj meg 6 piráját egy játék alatt
+  nl: Dood 6 piranha's in één spel
+  in: Bunuh 6 piranha dalam satu game
+  ja: 1回のゲームで6匹のピラニアを殺す
+  cs: Zabij 6 piraní v jedné hře
+  vi: Tiêu diệt 6 con piranha trong một lượt chơi
+  el: Εξοντώθηκαν 6 πιράνχας σε ένα παιχνίδι
+  ko: 한 판에 6마리의 피라냐 처치
+  zh: 在一场游戏中杀死6只食人鱼
+  be: Забіце 6 піранняў ў адной гульні
+  eo: Mortigi 6 piranjegojn dum unu ludo
+  sv: 在一場遊戲殺死6隻食人魚
+
+## velvetPouch (items.bags.velvetpouch.name)
+  en: velvet pouch
+  fr: bourse de velours
+  de: Samtbeutel
+  es: bolsa de terciopelo
+  pt: bolsa de veludo
+  it: sacchetto di velluto
+  pl: aksamitna sakiewka
+  ru: бархатный мешочек
+  tr: kadife kese
+  uk: оксамитовий мішечок
+  hu: bársonyzacskó
+  nl: fluwelen buidel
+  in: kantong kecil
+  ja: ベルベットのポーチ
+  cs: Sametový váček
+  vi: túi nhung
+  el: βελούδινο πουγκί
+  ko: 벨벳 주머니
+  zh: 绒布袋
+  be: аксамітны мяшочак
+  eo: velura sako
+  sv: 絨布袋
+
+## scrollHolder (items.bags.scrollholder.name)
+  en: scroll holder
+  fr: étui à parchemins
+  de: Schriftrollen-Rolle
+  es: contenedor de pergaminos
+  pt: canudo de pergaminhos
+  it: tubo per pergamene
+  pl: tuba na zwoje
+  ru: футляр для свитков
+  tr: parşomen tutacağı
+  uk: Футляр для сувоїв
+  hu: tekercstartó
+  nl: rolhouder
+  in: tempat gulungan
+  ja: 巻物入れ
+  cs: Tuba na svitky
+  vi: ống đựng cuộn giấy
+  el: θήκη παπύρων
+  ko: 주문서 보관함
+  zh: 卷轴筒
+  be: футляр для скруткаў
+  eo: skribrulaĵujo
+  sv: 卷軸筒
+
+## potionBandolier (items.bags.potionbandolier.name)
+  en: potion bandolier
+  fr: cartouchière pour potions
+  de: Trank-Bandelier
+  es: bandolera de pociones
+  pt: bandoleira de poções
+  it: cintura per pozioni
+  pl: bandolier na mikstury
+  ru: пояс для зелий
+  tr: iksir palaskası
+  uk: пояс для зілля
+  hu: italos válltáska
+  nl: toverdrank patroontas
+  in: bandolier ramuan
+  ja: ポーション入れ
+  cs: Pás na lektvary
+  vi: băng thuốc
+  el: ζώνη φίλτρων
+  ko: 물약 보관대
+  zh: 药剂挎带
+  be: пояс для зелляў
+  eo: flakoningo
+  sv: 藥瓶挎帶
+
+## magicalHolster (items.bags.magicalholster.name)
+  en: magical holster
+  fr: carquois magique
+  de: Magisches Holster
+  es: contenedor mágico
+  pt: coldre mágico
+  it: fodero magico
+  pl: magiczny pokrowiec
+  ru: волшебный чехол
+  tr: büyülü kılıf
+  uk: Магічна кобура
+  hu: mágikus tegez
+  nl: magische holster
+  in: sarung ajaib
+  ja: 魔法のホルスター
+  cs: Magické pouzdro
+  vi: bao da thần kì
+  el: μαγική θήκη
+  ko: 마법 보관집
+  zh: 魔法筒袋
+  be: чароўны чахол
+  eo: magia sagujo
+  sv: 魔法筒袋

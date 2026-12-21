@@ -1,0 +1,739 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 11aba2ec..6323a688 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -53,7 +53,7 @@ the correction to the row's file) when it turns out to be closed. Find the sourc
+ - [x] **R015** _(endgame score: Statistics questScores/bossScores/explore/treasure components vs rankings.ts runScore)_ Corrected 2026-10-01 (the harvested fragment was cut mid-sentence): the forge's favor logic is flag-based and complete, so the missing score table is endgame-only work - Java's `Rankings.record()` sums positive `questScores[0..4]` (`totalQuestScore`), positive `bossScores`, `exploreScore` (per-floor exploration x 50) and `treasureScore` (gold + held item value capped 20,000, CorpseDust override `questScores[1] = 2000`) into the record score times `winMultiplier` (1 / 2 win / 2.5 ascended), where `rankings.ts` scores `depth * 1000 + level * 100 + gold` (challenge multiplier and ranking mask already ported separately, rows-hero-and-armor-abilities 40). **Closed 2026-10-01**, pinned in `test:score`: `Rankings.calculateScore()` sums progress (`lvl x deepest x 65`, cap 50,000), treasure (gold collected plus held-item value, cap 20,000), exploration (each floor's fraction times `floors x 50`), and the positive boss/quest sums - with the CorpseDust `questScores[1] = 2000` override - times the win multiplier (1 / 2 win / 2.5 ascended) and the challenge multiplier, truncated like Java's `int` total. The run state (`questScores[5]`, `bossScores[5]`, `goldCollected`, per-floor explore fractions, all saved/loaded) feeds it, with every non-mine quest write in place: [0] StenchGas -100, FetidRat -50, GnollTrickster -50, GreatCrab parry/dodge -50, Ghost +1000; [1] Elemental blast -200 and kill +2000, RotHeart kill +2000, RotLasher hero-attack -100 (attempt, hit or miss, at act-block initiation), Wandmaker corpse-dust turn-in +2000; [2] mine penalties (R055/R056, landed `97f18d6b`) and Blacksmith turn-in favor (B3, `Blacksmith.Quest.complete()`); [3] Imp turn-in = 4000; DustWraith -100 (per-wraith attack counter with 2nd/3rd-attack penalty, saved/loaded, pinned in `test:simulation`). **Residuals closed 2026-10-02:** all 14 `bossScores` writes landed in the five boss kits beside their Java lines (Goo slam -100 / die +1000; Tengu bomb, cone, shocker, depth-10 dart -100 each / die +2000; DM-300 pylon -100, supercharge energy -200, die +3000; King warlock zap -400 / die +4000; Yog beam -500 / die +5000 + 1250 per live spawner), together with the three foul sites the port lacked (pylon shock, supercharge energy, depth-10 poison dart); explore now runs Java's room-missed `RegularLevel.levelExplorePercent()` algebra (`explorePercentOf`, 1/0.5/0.2/0 scale, boss depths 5/10/15/20/25 excluded like `Dungeon.bossLevel()`), replacing the `fov.explored` cell fraction. Both halves pinned in `test:score`. Endgame/Rankings work, not a forge gap.
+ - [x] **R016** _(ChampionEnemy (full type list with per-type procs))_ **Blazing**: +25% dmg (`meleeDamageFactor() = 1.25`) and ignites its target on hit (`onAttackProc`), unchanged and correct; its `detach()` seeds the adjacent non-solid, non-water cells with fire on death (ported in `deathSaveRefresh.ts`; grounded/flying-over-pit behavior follows Java).
+ 
+-- [ ] **R022** _(Four concrete Elemental kits: FireElemental, FrostElemental, ShockElemental, ChaosElemental; tag v3.3.8)_ The kits' core behavior is ported. **Still open:** ChaosElemental's cursed-wand effect table; (ShockingDart's lightning arcs, the charged-shot area pass and every tipped dart's same-alignment filters were ported 2026-10-04, see the Crossbow `ChargedShot` coverage row); see `coverage/rows-monsters-bosses-and-combat.md`. The prior Potential seam gap is stale: `mobOnHit` now applies `Potential.proc()`'s hero-only chance and wand-charge progress. The old “Java Blazing status” label was inaccurate: `Blazing` is a weapon enchantment, not a buff (`items/weapon/enchantments/Blazing.java`); its `Char.Property.FIERY` source immunity (`actors/Char.java`) is ported at the proc-damage seam.
++- [x] **R022** _(Four concrete Elemental kits: FireElemental, FrostElemental, ShockElemental, ChaosElemental; tag v3.3.8)_ **Closed 2026-10-05:** ChaosElemental now runs Java's real cursed-wand table from both of its call sites - `meleeProc` through `mobOnHit`'s `chaosCursedEffect` seam (with the FX flag off, as Java's `Elemental.meleeProc` shortcuts FX) and `rangedProc` through `elementalRangedTurn` (FX on) - with `origin == null`, `positiveOnly == false` (Java short-circuits on `user == Dungeon.hero` before the Wondrous Resin draw, so no `Random.float()` is drawn here either) and `user` = the elemental threaded through every user-dependent effect; the non-hero `valid()` gates re-roll exactly as Java's `randomValid*Effect` loops them, `ConeOfColors` reproduces Java's null-cone melee shape, and the zap keeps Java's always-hits override. ShockingDart's lightning arcs, the charged-shot area pass and every tipped dart's same-alignment filters were ported 2026-10-04, see the Crossbow `ChargedShot` coverage row; see `coverage/rows-monsters-bosses-and-combat.md`. The prior Potential seam gap is stale: `mobOnHit` now applies `Potential.proc()`'s hero-only chance and wand-charge progress. The old “Java Blazing status” label was inaccurate: `Blazing` is a weapon enchantment, not a buff (`items/weapon/enchantments/Blazing.java`); its `Char.Property.FIERY` source immunity (`actors/Char.java`) is ported at the proc-damage seam.
+ - [x] **R024** _(Chasm.java's heroLand() (fall-damage consequences, once a floor/chasm cell exists to fall )_ **Sacrificial half ported 2026-10-02** (`death_friendly_magic` badge on a fatal Sacrificial bleed; also fixed `death_falling`'s icon, which pointed at the wrong sheet cell). **Sickle half ported 2026-10-02 too:** `onAbilityKill` now grants Lethal Haste's `2 + 2*points` haste (no cooldown, `MeleeWeapon.java:231-236`) on every weapon-ability kill and on a Harvest-bleed kill of a monster; live-checked. R024 closed; see the coverage row.
+ - [x] **R025** _(Chasm.java's heroLand() blood-splash presentation)_ **Closed 2026-10-01:** the claimed blood splash is not Java behavior. Re-reading the complete v3.3.8 `Chasm.heroLand()` shows FeatherFall's 20-jet burst, screen shake, landing-cell occupation, Cripple, Bleeding and damage; no blood particle or blood-splash call exists. Corrected the stale source comment and coverage row.
+ - [x] **R026** _(Bleeding buff and Sacrificial.proc() / chasm source applications)_ Ported for supported sources: Chasm, Sacrificial, Sickle Harvest, ElementalStrike, Albino, RipperDemon, RottingFist, Thorns, Tomahawk and GrippingTrap. Chasm/Sacrificial fatal-source badges and Harvest kill credit are represented. **Closed 2026-10-04:** FlashingTrap’s direct Bleeding application is ported with the trap itself (`flashingTrapBleed`, R007), which was the last bleed source; the remaining particle presentation differences are the stated Simplified entries of coverage row 39, not open behaviour. **Progress 2026-10-02:** the main hit-path blood burst (`Char.attack()`'s `bloodBurstA`, per-sprite `blood()` colours, hero/mirror/dead-spawner exempt) and the Sacrificial/Harvest source consequences are ported (see the `CharSprite.bloodBurstA()` row in `coverage/rows-ui-visual-audio-and-i18n.md`); **Progress 2026-10-03:** `Bleeding.act()`'s own per-tick splash is ported for mobs and allies (`spawnBleedSplash` in `scenes/dungeon/bloodBurst.ts`, fed by `advanceBuffs`' `onBleed` tick); the hero's tick site (`turnLoopAiming.ts`) is wired by the 2026-10-03 follow-up below. Still open: the other `bloodBurstA` callers (Combo AoE, DeathMark, dart traps, CrystalSpire, GnollGeomancer), and bleed sources from monster/trap effects. **Ported 2026-10-03:** WarpBeacon Telefrag now runs the Java self-origin `bloodBurstA` before the occupant hit. **Ported 2026-10-03:** the remaining `bloodBurstA` callers - Combo's crush splash, DeathMark, the CrystalSpire and GnollGeomancer pickaxe strikes and both dart traps' mob branches. Flashing’s bleed landed 2026-10-04 (R007); the particle differences are the Simplified entries of coverage row 39. **Progress 2026-10-03:** the hero-side splash is wired (the hero-turn pipeline calls `spawnBleedSplash(this, this.hero)` after `tickBuffs`, pinned in `verifyCombat`).
+diff --git a/coverage/rows-monsters-bosses-and-combat.md b/coverage/rows-monsters-bosses-and-combat.md
+index 9d475c40..d9561fbe 100644
+--- a/coverage/rows-monsters-bosses-and-combat.md
++++ b/coverage/rows-monsters-bosses-and-combat.md
+@@ -20,7 +20,7 @@ Closed points only: every row here is Ported, Simplified (with its stated reduct
+ | `ChampionEnemy` (full type list with per-type procs) | `Creature.champion`/`championPower`, `rollHit`/`rollDamage`/`accRollMulti`, `takeMonsterTurn` | Fetched `ChampionEnemy.java` from the local shattered-pixel-dungeon checkout to confirm every type's exact factor - found and fixed a real bug plus added 2 more types. **Blessed's `evasionAndAccuracyFactor()` was wrong outright**: real Java is x4, this port had x3 - an unconfirmed guess, now corrected in `accRollMulti`. (open residual moved to `ROADMAP.md` R016) **Giant and AntiMagic were entirely missing; Giant is now ported, AntiMagic is not**: `Giant.damageTakenFactor() = 0.2` is now a flat multiplier in `rollDamage`, applied on the defender side after armor reduction - browser-verified with a 30-swing sampling comparison giving a 0.199x ratio against baseline, matching 0.2x within noise. `Giant.canAttackWithExtraReach()` (a 2-cell melee reach via pathfinding, also making the mob physically large per `Char.properties()`) is not modeled - this port's attack range is fixed at 1 regardless of champion type. **Growing is now ported**: its own rising `multiplier` (starts 1.19, `+0.01`/turn via a real separate `4*TICK`-cost actor slot in Java) is now `Creature.championPower`, incremented once per `takeMonsterTurn` call instead of on a second scheduled actor (this port has no secondary-actor scheduling to give it its own slot), and read by `meleeDamageFactor()`/`damageTakenFactor()` (its own inverse, `1/multiplier`)/`evasionAndAccuracyFactor()` (same as offense) in `rollDamage`/`accRollMulti`. Persisted through floor save/load (`championPower` added to `SavedCreature`). Browser-verified: a `championPower` starting at 1.19 became exactly 1.20 after one `takeMonsterTurn` call, and a 40-swing sampling comparison at `championPower=1.19` gave a 0.814x damage-taken ratio against baseline (expected `1/1.19 = 0.840`, within noise). **AntiMagic and Projecting are now ported too, completing all 6 real types.** Re-reading `Char.damage()` (not just the buff class itself) showed the earlier "magic-vs-physical distinction" premise above was wrong: `damageTakenFactor()` is applied to every damage source alike (the loop sits right after the generic `resist()` call, before the separate, still-unported `AntiMagic.RESISTS` status-immunity check) - so `AntiMagic.damageTakenFactor() = 0.5` is just another flat multiplier, the same shape as Giant's 0.2, and needed no new system. Wired into `rollDamage` alongside Giant/Growing (fixing a wrong first-draft guess of 0.75x found while re-deriving the real value from source). **Projecting**: `meleeDamageFactor() = 1.25`, same shape as Blazing, now applied in `rollDamage`; its `canAttackWithExtraReach()` (a 2-4-cell melee reach via pathfinding) is not modeled, same pre-existing gap as Giant's own reach. The champion roll itself is still a flat 10% (real Java's `rollForChampion` instead scales a roster-wide budget by depth via `Dungeon.mobsToChampion`, not modeled), but the *type* pick is now a true 1-in-6 (`Random.element` over all 6 ids) matching Java's own `Random.Int(6)`, rather than the previous 1-in-4-of-the-ported-subset. **Found and fixed a real, separate bug this pass**: real `rollForChampion` only ever assigns anything at all when `Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES)` is true - champions are an opt-in challenge in real Java, never a baseline mechanic - but this port's flat 10% roll had no such gate, so its own selectable "Champion Enemies" challenge toggle (already wired, e.g. for `stronger_bosses`) did nothing either way: champions spawned identically whether the challenge was on or off. Now gated on `isChallengeEnabled('champion_enemies')`, so toggling it actually changes something. **The by-depth exclusions are now ported too**: real Java also blocks Crab/Thief/Guard/Bat from ever becoming champions below depths 3/4/7/9 respectively (`instanceof` checks, so `GreatCrab`/`Bandit` inherit their base kind's exclusion) - reproduced with the same `kind`/`baseKind` checks this port already uses elsewhere, `this.depth` substituting for `scalingDepth()` as usual. The flat-10%-vs-real-depth-scaled-budget approximation itself remains unmodeled. `AntiMagic.RESISTS` (blocking certain status effects from certain sources) remains unmodeled - this port has no damage-source-class distinction for status immunity, only for the flat-multiplier factor above. No visual treatment (aura/tint) exists for any champion type in this port, ported or not - a pre-existing gap, not newly introduced. **Which spawns may roll a champion was wrong until 2026-09-12.** Java calls `ChampionEnemy.rollForChampion` from exactly one place, `Level.createMob()` (`Level.java` 514) - the path that draws from the floor's mob rotation (`mobsToSpawn`, `MobSpawner.getMobRotation`) - and `rollForChampion` therefore needs no NPC/boss test of its own: every other mob in Java is built by direct construction (a quest miniboss, a mimic, a pylon, a summon, a swarm split, a bag ally) and is never championed. This port instead gated the roll on a hand-written kind list, so `fetidRat`/`greatCrab`/`gnollTrickster` (the Ghost-quest minibosses), `pylon`, `mimic`/`crystalMimic`, `larva`, `ripperDemon`, `bee`, `piranha` and even summoned allies could roll one - only the real by-depth Crab/Thief/Guard/Bat blocks held. The roll now keys on a `championEligible` argument that is true at exactly one call site, the rotated-roster spawn in `populate()` (this port's `createMob()` analogue), which `verifyCombat` pins to a single site and a live probe confirms (300 eligible rat/snake spawns rolled 25/28 champions; 300 each of fetidRat/mimic/pylon/larva and an allied rat rolled zero). **Correction, 2026-09-14: two sentences in this row had gone stale.** "Giant/Projecting's `canAttackWithExtraReach()` ... is not modeled" no longer describes the code - `takeMonsterTurn`'s extra-reach branch (citing tag `4.0.0-beta`, where Projecting's own reach changed from an unlimited-FOV special case to a flat range of 4) already ports both, and the dedicated row below this one (`ChampionEnemy.Giant/Projecting.canAttackWithExtraReach()`) already said so correctly - only this row's older wording was never updated to match. Separately, `AntiMagic.RESISTS` was only ever partially unmodeled: six of its ~25 entries are buff classes (`Charm`/`Weakness`/`Vulnerable`/`Hex`/`Degrade`/`MagicalSleep`), and `combat.ts`'s `buffBlocked()` already gated all six behind a generic `c.magicImmune` check - it was simply never set on anything but the hero's own AntiMagic-glyph flag. `spawnMonster` now also sets `magicImmune: true` for an `antimagic` champion (carried through the swarm-split clone path too), so those six buffs correctly fail to attach to one. **`WandOfFireblast` - one of RESISTS' ~19 non-buff entries - is now also wired (same pass)**: **Ported 2026-10-01 (T63 champion all-target coverage):** `damageTakenFactor()` (Giant 0.2, AntiMagic 0.5, Growing 1/multiplier with a ceiling per buff, `Char.java`, tag `v3.3.8`; Blessed/Projecting/Blazing keep the default 1) now also runs in the shared `applyCharacterDamage` dispatch for every non-attack source (bombs, zaps, traps, blobs, bolts, spirit-bow shots), right after the defender `damage()` curves Java's own Mob overrides run ahead of. `rollDamage` keeps the attack-path copy, and no dispatch caller pre-applies the factor (audited all call sites against `rollDamage` output), so there is no double-dip. Pinned by the new `verifyCombat.mjs` dispatch check:
+ | `GnollExile`/`HermitCrab` alt-table swap mobs (`Gnoll.java`/`Crab.java`, tag `v3.3.8`) | `mobRosterForDepth`, `monsters.mwl`, `actorBaseAliases`, `monsterSpriteFrames`/overrides; **HermitCrab's loot ported 2026-09-24**: its own `hermitCrab` row in `loot-rules.mwl` (0.5 meat chance, 3x the base crab's 0.1666667) plus a guaranteed `randomArmor()` drop in `deathSaveRefresh.ts`, pinned by `tools/verifyHermitCrabLoot.mjs` and live-checked (30 deaths: 30/30 armor, ~15/30 meat) | **Simplified (2026-09-22):** Java's `MobSpawner.swapMobAlts()` now has its real 1/50 per-entry roll and both variants use their real HP, accuracy, evasion, damage, armor, EXP and max-level values. (R019 closed 2026-09-28: its listed behavior is ported; the remaining reductions are described below.) **Bug found and fixed 2026-09-24:** HermitCrab had no `MOB_LOOT` row at all (only `crab` did), so it silently dropped nothing on death - now it has its own row plus the guaranteed armor Java always drops; the row above still stated the drop as merely 'unported', which undersold it - it was entirely absent. **Correction 2026-09-24 (my own note above was wrong):** HermitCrab's `baseSpeed = 1f` (half the base Crab's 2f) IS ported - `monsterSpeed.ts`'s `MOVE_SPEED` lists only `bat`/`crab`/`piranha` at 2, so `hermitCrab` (like `greatCrab`) moves at normal speed by absence; the per-monster speed system exists. **GnollExile's extra loot ported 2026-09-24** (2, or on a coin flip 3, `Generator.randomUsingDefaults()` items scattered over `NEIGHBOURS9` past the `maxLvl+2` gate, `deathSaveRefresh.ts`, pinned in `tools/verifyHermitCrabLoot.mjs`, live: 30 kills averaged 2.63 items). **Its distance-2 reach is ported too** (`gnollExileTurn` in `monsters/gnollMine.ts`: attacks from two cells when a free two-step path exists - a passable cell adjacent to both, held by no other character - and not when all such cells are blocked; live-checked both ways). **Its `Passive` state is ported too (2026-09-24)** (`gnollExilePassive` in `monsters/gnollMine.ts`, gated in `actorTurnsHazards.ts` ahead of the detection roll): it never acquires the hero on sight until it has been hit (Java: `Mob.damage()` alerts it and `Passive.act()` answers with `noticeEnemy()`) or carries any negative buff; live-checked all three paths (never attacks while passive, attacks after a hit, attacks when poisoned). **Simplified:** a passive exile holds in place instead of wandering, `beckon()`'s 'attracts but stays passive' target update is not modelled, the `seen_passive`/`seen_aggro` log lines and description suffix are not shown, and the aggro flag is not saved (a reloaded aggressive exile is passive until next hit). |
+ | `AscensionChallenge.statModifier` per-class table (`Rat` 10 down to `Scorpio` 1.1) | `ASCENSION_MOD` in `src/simulation/combat.ts`, `ascensionOn()` gate | **Simplified.** Java applies this table only while the hero holds the `AscensionChallenge` buff, i.e. during the post-victory ascent (`AscensionChallenge.java`: `if (Dungeon.hero == null || Dungeon.hero.buff(AscensionChallenge.class) == null) return 1;`). **2026-09-24: the gate is now wired up for real** - `DungeonScene.ascensionChallengeActive` is the buff stand-in, set by `tryAscendStairs`' depth-26 ascent confirmation (`actorTurnsHazards.ts`, mirrors `HallsBossLevel.activateTransition`'s `WndOptions` yes/no) and re-synced into this module's `ascensionActive` at the top of every `enterLevel()` (`setAscensionActive`, since `combat.ts` has no scene reference). Before that it was gated on the *Stronger Bosses* challenge instead, which made every ordinary mob up to x10 stronger - see the challenges row above; before that (2026-09-12) it was simply always 1 in-game, with nothing ever setting the flag. The table itself was also unreliable at one point: `skeleton`/`thief` were 6 instead of 5, `dm100` 5 instead of 4.5, and fourteen mobs Java names (`bat`, `brute`, `shaman`, `spinner`, `dm200`, `ghoul`, `elemental`, `warlock`, `monk`, `golem`, `ripperDemon`, `succubus`, `eye`, `scorpio`) were missing; both are fixed. Java's 25 classes are flattened onto this port's 40 ids, since Java resolves by `isAssignableFrom` (a subclass inherits its parent) while this port models subclasses partly as MWL `BASE_KIND_ALIASES` variants and partly as first-class `MonsterId`s; a `verifyCombat` check pins the flattened table and asserts each alias-table variant matches its base kind's value. Accuracy, attacker damage, and defender `drRoll()` use Java's multiplier and rounding order. The `Ratmogrify.TransmogRat` and `AscensionBuffBlocker` exemptions are **Ported 2026-09-25 (T107):** Java resolves a transmogrified enemy to its original before the lookup (`AscensionChallenge.java:110-116`) and returns 1 for a blocked holder. The first is structural here - a ratmogrified enemy keeps its original kind (`Creature.ratmogrifiedTurns`), which is exactly the unwrap, so no code was needed. The second is `Combatant.ascensionBuffBlocked`, read by the shared `ascensionModFor` helper on all three table seats (attacker accuracy, attacker damage, defender armor); it is set only on `RATFORCEMENTS`-summoned ally rats (`Ratmogrify.java:111`), whose plain-`rat` kind would otherwise fight at x10 mid-ascent, and round-trips through the floor save. Java's marker is an empty, stateless `Buff`, so the flag is behavior-identical. The per-kill lowering needed no equivalent: Java only lowers for killed enemies (`Mob.die`'s alignment gate), and this port's hook already sits past its own `isAlly` early-return. Pinned in `test:simulation` (`verifyCombat`'s ascension check: a blocked rat keeps 1x on all three seats while an unblocked one scales). See the new "Post-victory ascent" row below for the climb itself (stairs, win condition, what of the surrounding mechanic is and isn't ported).
+-| Four concrete Elemental kits (`FireElemental`, `FrostElemental`, `ShockElemental`, `ChaosElemental`) | `Creature.elementalType`, `randomElementalType`, `elementalRangedTurn`, `mobOnHit`, `kill()` elemental loot branch, potion appearance table | Simplified but ported at the kit boundary: subtype selection now matches Java (Chaos 1/50, otherwise Fire/Frost/ Shock at 40/40/20% - **corrected 2026-09-19, 38th matrix**: the chaos roll was `Random.int(0, 50) === 0`, and mwg's `int` is inclusive at both ends, so chaos came up 1/51 with the wrong draw shape; now `Random.float() < 1 / 50` like Java's own `Float()` draw, the `RatSkull` multiplier at its default 1, pinned live plus structurally in `test:simulation`), melee/ranged fire and frost effects are active, and Fire/Frost/Shock/Chaos produce their Java loot outcomes (1/8, 1/8, 1/4, guaranteed). Shock Blindness uses Daze and Chaos's cursed-wand delegation uses an existing harmful status because those subsystems are absent; Subtype-specific sprites remain. **Corrected 2026-09-12: the ranged bolt used to *also* deal `NormalIntRange(20, 25)` damage, which Java's never does.** `Elemental.zap()` is `hit(this, enemy, true)` -> `rangedProc(enemy)` and nothing else - `FireElemental` reignites Burning (skipped in water, at the ranged explicit 4 since 2026-09-22 rather than the table-default 8 - ACP #332), `FrostElemental` calls `Freezing.freeze`, `ShockElemental` applies `Blindness.DURATION/2f` - so an Elemental's threat at range is the status alone, and the phantom 20-25 (which also made this port's elementals far deadlier than Java's) is gone. Browser-verified live: 25 zaps of each type left the hero's HP untouched while applying the status every time. **Ported 2026-09-21:** `ShockElemental.meleeProc`'s arc is live - `planShockElementalArc` reproduces Java's `Shocking.arc` radius/order and the `round(damage*0.4)` factor, and the scene lands each hit armor-piercing (`ch.damage` never rolls armor), keeping a dry-land defender out of the set and water defenders in (pinned in `test:simulation`). Not modelled still: the Chaos cursed-wand table. **Ported 2026-09-22 (ACP #818 F1-F3):** opposite-element attaches backlash instead of landing (`elementalBacklashApplies`/`applyElementalBacklash`, damage plus refusal at every `addBuff`/`reigniteBuff` call and the five chill direct-write paths, presented/killed through the scene hook - see the Core-combat row); `Char.Property` damage rules now use subtype-aware shared gates: `icyDamageHalved` covers WandOfFrost and FrostElemental sources; `electricDamageHalved` covers WandOfLightning, Shocking, Electricity and ShockElemental sources on shock elementals, DM100, the Pylon and BrightFist (wand, blob and both arc seams; `Math.round`), closing the DM100 instance of #796 and Pylon note of #814; `fieryResistedDamage` covers Fireblast and `fieryElementalSourceDamage` covers FireElemental melee sources against all FIERY holders (Elementals including Newborn and BurningFist). The shared buff gate and direct Chill writers enforce FrostElemental's ICY immunity to Frost/Chill, and FIERY holders refuse Burning. The former “Java Blazing status” gap label was inaccurate: v3.3.8 `Blazing` is a weapon enchantment, not a buff; `Char.Property.FIERY` also blocks damage whose source is `Blazing.class`. This port now blocks that proc damage against FIERY targets. Fire melee still reignites (prolongs, never truncates an already-long burn) instead of setting the table 8. (open residual moved to `ROADMAP.md` R022; corrected 2026-10-03: the stormvine tipped-dart item/effect and Potential hero-only proc now have live seams. Residuals are ChaosElemental’s cursed-wand table and ShockingDart’s charged-shot same-alignment suppression plus lightning-arc presentation. `tippedDartEffects.ts` has no charged-shot state and uses no lightning visual callback.) |
++| Four concrete Elemental kits (`FireElemental`, `FrostElemental`, `ShockElemental`, `ChaosElemental`) | `Creature.elementalType`, `randomElementalType`, `elementalRangedTurn`, `mobOnHit`, `kill()` elemental loot branch, potion appearance table | Simplified but ported at the kit boundary: subtype selection now matches Java (Chaos 1/50, otherwise Fire/Frost/ Shock at 40/40/20% - **corrected 2026-09-19, 38th matrix**: the chaos roll was `Random.int(0, 50) === 0`, and mwg's `int` is inclusive at both ends, so chaos came up 1/51 with the wrong draw shape; now `Random.float() < 1 / 50` like Java's own `Float()` draw, the `RatSkull` multiplier at its default 1, pinned live plus structurally in `test:simulation`), melee/ranged fire and frost effects are active, and Fire/Frost/Shock/Chaos produce their Java loot outcomes (1/8, 1/8, 1/4, guaranteed). Shock Blindness uses Daze, an explicit stand-in because this port has no `Blindness` buff (Chaos's own status stand-in is gone since R022 below); Subtype-specific sprites remain. **Corrected 2026-09-12: the ranged bolt used to *also* deal `NormalIntRange(20, 25)` damage, which Java's never does.** `Elemental.zap()` is `hit(this, enemy, true)` -> `rangedProc(enemy)` and nothing else - `FireElemental` reignites Burning (skipped in water, at the ranged explicit 4 since 2026-09-22 rather than the table-default 8 - ACP #332), `FrostElemental` calls `Freezing.freeze`, `ShockElemental` applies `Blindness.DURATION/2f` - so an Elemental's threat at range is the status alone, and the phantom 20-25 (which also made this port's elementals far deadlier than Java's) is gone. Browser-verified live: 25 zaps of each type left the hero's HP untouched while applying the status every time. **Ported 2026-09-21:** `ShockElemental.meleeProc`'s arc is live - `planShockElementalArc` reproduces Java's `Shocking.arc` radius/order and the `round(damage*0.4)` factor, and the scene lands each hit armor-piercing (`ch.damage` never rolls armor), keeping a dry-land defender out of the set and water defenders in (pinned in `test:simulation`). **Ported 2026-10-05 (R022):** ChaosElemental's cursed-wand table is live from both of Java's call sites - `meleeProc` fires it through `mobOnHit`'s new `chaosCursedEffect` seam and `rangedProc` through `elementalRangedTurn`, and both enter the scene's `castCursedWandChaosEffect`, which pins Java's three differing arguments in module-level slots around the pinned tier dispatch. `origin == null`, so `applyCursedWandProc`'s `origin instanceof Wand` guard no-ops the whole `Wand.wandProc` tail and the VeryRare dispatcher gets an instance id no bag entry can match. `positiveOnly == false` because Java computes it as `user == Dungeon.hero && ...` and short-circuits before the Wondrous Resin draw, so this port draws no `Random.float()` there either. `user` = the elemental, threaded into every effect Java resolves from `user`/`user.pos`: HealthTransfer's healer and victim, RandomTeleport's fallback mover, SelfOoze's distance centre, Levitate's caster fallback, Alarm's `beckon` cell, LightningBolt's first centre, CurseEquipment's Hex leg, InterFloorTeleport's hero-only inter-floor plus its same-floor teleport of `user`, ConeOfColors' source and skip cell, SinkHole's distance map. The non-hero `valid()` gates re-roll the way Java's `randomValid*Effect` loops them: `RandomWand` and `Petrify` (both need `user instanceof Hero`), `RandomTransmogrify` (`origin == null || user != Dungeon.hero`), `HeroShapeShift` (hero must be caster or collision character), CurseEquipment's non-hero leg and InterFloorTeleport's inter-floor condition. **Simplified:** `ChaosElemental.meleeProc`'s FX shortcut (Java's own "shortcutting the fx seems fine for now" TODO) is not reproduced per effect - each effect carries this port's own inline presentation - but its one mechanical consequence is kept, because Java builds `ConeOfColors.cone` inside `FX()`: a chaos melee has `cone == null` and hits only the defender (`cursedEffectFxSkipped`), while a chaos zap, which does run `cursedZap`'s FX, gets the full cone. `ChaosElemental.zap()`'s "skips accuracy check, always hits" override means `elementalRangedTurn` never rolls to hit for it. The old `Random.element(['burning', 'chill', 'cripple', 'daze'])` status rider is gone from both seams. Pinned in `test:simulation` (`verifyCursedWandTier.mjs`: the entry's slot set/finally restore, the absent Resin draw, all four non-hero re-rolls, the null-cone melee shape and both call-site seams). **Ported 2026-09-22 (ACP #818 F1-F3):** opposite-element attaches backlash instead of landing (`elementalBacklashApplies`/`applyElementalBacklash`, damage plus refusal at every `addBuff`/`reigniteBuff` call and the five chill direct-write paths, presented/killed through the scene hook - see the Core-combat row); `Char.Property` damage rules now use subtype-aware shared gates: `icyDamageHalved` covers WandOfFrost and FrostElemental sources; `electricDamageHalved` covers WandOfLightning, Shocking, Electricity and ShockElemental sources on shock elementals, DM100, the Pylon and BrightFist (wand, blob and both arc seams; `Math.round`), closing the DM100 instance of #796 and Pylon note of #814; `fieryResistedDamage` covers Fireblast and `fieryElementalSourceDamage` covers FireElemental melee sources against all FIERY holders (Elementals including Newborn and BurningFist). The shared buff gate and direct Chill writers enforce FrostElemental's ICY immunity to Frost/Chill, and FIERY holders refuse Burning. The former “Java Blazing status” gap label was inaccurate: v3.3.8 `Blazing` is a weapon enchantment, not a buff; `Char.Property.FIERY` also blocks damage whose source is `Blazing.class`. This port now blocks that proc damage against FIERY targets. Fire melee still reignites (prolongs, never truncates an already-long burn) instead of setting the table 8. (R022 closed 2026-10-05; corrected 2026-10-03: the stormvine tipped-dart item/effect and Potential hero-only proc now have live seams. Corrected 2026-10-05: ShockingDart's charged-shot same-alignment suppression, the charged-shot area pass and its lightning arcs landed 2026-10-04 (see the Crossbow `ChargedShot` row), so the old "`tippedDartEffects.ts` has no charged-shot state and uses no lightning visual callback" residual was stale - it now carries `processingChargedShot` and draws its two `zapBeams` arcs - and ChaosElemental's cursed-wand table is closed by the R022 note above. `tippedDartEffects.ts`'s arcs reuse this port's `zapBeams` primitive rather than Java's own `Lightning` actor life, a stated approximation.) |
+ | `INFINITE_ACCURACY`/`INFINITE_EVASION` short-circuits (surprise attacks, untargetable defenders) | `INFINITE_ACCURACY`/`INFINITE_EVASION`, sleeping-target surprise, NPC unkillability | Ported |
+ | `Char.java`'s `paralysed`/`rooted`/`flying`/`invisible` fields (gate movement in `Hero.actMove`/`Char.move`, trap/chasm/water interaction, and `Char.canInteract`'s stealth check) | `Creature.buffs`, `onAction`/`moveTo`/`triggerTrapAt`/`fallThroughChasm`, `rollHit`, `statusPane.ts` | Ported in the model used by this game: paralysis consumes the creature's turn; roots block movement but not attacks; levitation bypasses the port's pressure/ground traps and (as of the chasm-falling row below) chasms too; and invisibility is timed, displayed, makes distant monsters lose target, gives surprise, and dispels on attack. Buff durations also persist through save/load. There is still no water-hazard terrain in this port's model, so Levitation has no such interaction to apply there - the earlier note that chasm cells didn't exist either was stale; `isChasmCell`/`fallThroughChasm` already model chasm terrain and predate this correction. |
+ | `Mob.Hunting.act()`'s pursuit of the last known position, across doors; `Mob.defenseProc()`'s `aggro` + `target = enemy.pos` | `doorAwareLevel` (`src/scenes/dungeon/monsters/doorAwareLevel.ts`) wrapped around the floor pathfinder in `enterLevel`; the hero-hit block in `attack()` (`combatResolution.ts`) | Ported (2026-09-20), fixing a player report that mobs did not follow the hero once he was out of view. **Cause:** a shut door is impassable terrain in this port (the hero bumps it open), so the pathfinder found no route across one; a mob chasing the hero lost its path the moment he went through a door (which shuts behind him) and gave up on the spot. Java's `DOOR` is passable and mobs open it by walking in. Pathing now treats a shut, unlocked, non-secret door as passable (path length across a door went 0 -> 2), and `moveTo` opens it under the mob; spawning, drops, teleports and the hero's bump-to-open still read the plain terrain. Also: a mob struck by the hero now takes his position as its hunt target even when it cannot see him (Java sets `target = enemy.pos` in `defenseProc`), so a thrown dart from out of view draws it in. The rest of the pursuit (walk to the last seen cell, then wander) was already Java's. |
+diff --git a/src/scenes/dungeon/combatResolution.ts b/src/scenes/dungeon/combatResolution.ts
+index 3c1a0d78..6a6f9a45 100644
+--- a/src/scenes/dungeon/combatResolution.ts
++++ b/src/scenes/dungeon/combatResolution.ts
+@@ -1425,6 +1425,10 @@ export const combatResolutionMethods: Record<string, any> = {
+ 			//`mobOnHit` draws it itself.
+ 			cloneDefenseGate,
+ 			gooOozeBurst: (target) => spawnTrapSpecks(scene.effectLayer, scene.effectBursts, target.x, target.y, 'ooze'),
++			//`ChaosElemental.meleeProc` (`Elemental.java`, tag `v3.3.8`): Java builds the aim from
++			//the defender's own cell and runs the effect immediately, with no FX step first, so the
++			//scene's cursed table gets `fx: false` here and `fx: true` from the ranged zap.
++			chaosCursedEffect: (attacker, defender) => scene.castCursedWandChaosEffect(attacker, defender, { x: defender.x, y: defender.y }, false),
+ 		}, attacker, defender, damage);
+ 	},
+ 
+diff --git a/src/scenes/dungeon/hero/cursedWandCast.ts b/src/scenes/dungeon/hero/cursedWandCast.ts
+index 67aecb05..63c1d7d3 100644
+--- a/src/scenes/dungeon/hero/cursedWandCast.ts
++++ b/src/scenes/dungeon/hero/cursedWandCast.ts
+@@ -35,6 +35,28 @@ import { startMetamorphosis } from '../metamorphScroll';
+  * `verifyArmorAbilities.mjs`), so the level rides this slot for the duration of one effect. */
+ let cursedProcWandLevel = 0;
+ 
++/** Java's `CursedEffect.effect(origin, user, bolt, positiveOnly)` `user` argument: the WildMagic,
++ * WondrousResin and MindForm paths all cast as the hero, so they leave this `null` and every effect
++ * reads `this.hero`. `castCursedWandChaosEffect` (ChaosElemental's two call sites in `Elemental.java`,
++ * tag `v3.3.8`) sets it to the casting elemental for the duration of one effect - the same per-effect
++ * slot shape `cursedProcWandLevel` carries, because the tier handlers are dispatched without their
++ * caster (that dispatch text is pinned by `verifyArmorAbilities.mjs`). `null` meaning "the hero" is
++ * also exactly what Java's own `user instanceof Hero` / `user == Dungeon.hero` tests key on. */
++let cursedEffectUser: Creature | null = null;
++
++/** Java passes `origin` (the casting wand) to every effect, and `tryForWandProc` guards its whole
++ * `Wand.wandProc` tail on `origin instanceof Wand`. ChaosElemental passes `origin == null`
++ * (`randomValidEffect(null, this, aim, false)` / `cursedZap(null, this, aim, ...)`), so this flag
++ * rides low for one effect and `applyCursedWandProc` reproduces Java's own no-op. */
++let cursedProcHasWandOrigin = true;
++
++/** Java builds a couple of effects' *state* inside `FX()` rather than inside `effect()` - notably
++ * `ConeOfColors.cone`, which its own `effect()` comment says "may be null in cases like chaos
++ * elemental melee". The hero path always runs `FX()` (`cursedZap` calls it before `effect`), so
++ * this stays `false` there; ChaosElemental's `meleeProc` skips it (Java's own TODO at the call
++ * site), which is the one place the skipped step is mechanical rather than just presentation. */
++let cursedEffectFxSkipped = false;
++
+ export const cursedWandCastMethods = {
+ 	/** `ForestFire.effect()` (`CursedWand.java`, tag `v3.3.8`): seed Regrowth 15 on every
+ 	 * level cell. This scene seam is shared by the VeryRare dispatcher. The caller separately
+@@ -64,6 +86,45 @@ export const cursedWandCastMethods = {
+ 		else this.castCursedWandVeryRareEffect(cell, origin, positiveOnly);
+ 	},
+ 
++	/** `ChaosElemental`'s cursed-wand table (`Elemental.java`, tag `v3.3.8`): `meleeProc` runs
++	 * `CursedWand.randomValidEffect(null, this, aim, false).effect(null, this, aim, false)` and
++	 * `rangedProc` runs `CursedWand.cursedZap(null, this, aim, next())` - the same 60/30/9/1 tier
++	 * roll and the same four catalogs the hero's own cursed path uses, re-rolled until `valid()`
++	 * for this caster. `target` is the bolt's collision character and `cell` its collision cell in
++	 * both cases (melee aims at the defender, the zap at its enemy). Four arguments differ from
++	 * `castCursedWandEffect`, all straight from Java: `origin == null` (the dummy `{ instanceId: '' }`
++	 * handed to the VeryRare dispatcher can never match a bag entry, and `cursedProcHasWandOrigin`
++	 * below is Java's `origin instanceof Wand` guard, so no `wandProc` tail runs); `positiveOnly`,
++	 * which Java computes as `user == Dungeon.hero && Random.Float() < ...`, short-circuits before
++	 * the Wondrous Resin draw for a mob caster - so this port draws no `Random.float()` here either,
++	 * keeping the RNG stream Java's own short circuit produces; the caster, which is the elemental
++	 * rather than the hero (the `cursedEffectUser` slot above); and `fx`, which is Java's own
++	 * split - `meleeProc` calls `effect()` directly with no `FX()` first (Java's TODO: "shortcutting
++	 * the fx seems fine for now but may cause problems with new cursed effects"), while `rangedProc`
++	 * goes through `cursedZap()`, which does run `FX()`. One effect depends on that mechanically:
++	 * `ConeOfColors` builds its `cone` inside `FX()`, so Java's own `effect()` comment - "cone may be
++	 * null in cases like chaos elemental melee" - is real, and `cursedEffectFxSkipped` reproduces it.
++	 * Every other effect carries its presentation inline in this port, so a skipped `FX()` costs only
++	 * the rainbow bolt Java draws in front of it - stated in the coverage row rather than stripped
++	 * per effect. */
++	castCursedWandChaosEffect(this: DungeonScene, user: Creature, target: Creature | undefined, cell: Step, fx: boolean): void {
++		cursedEffectUser = user;
++		cursedProcHasWandOrigin = false;
++		cursedProcWandLevel = 0;
++		cursedEffectFxSkipped = !fx;
++		try {
++			const tier = pickCursedTier((bound) => Random.int(bound));
++			if (tier === 'common') this.castCursedWandCommonEffect(target, cell);
++			else if (tier === 'uncommon') this.castCursedWandUncommonEffect(target, cell);
++			else if (tier === 'rare') this.castCursedWandRareEffect(target, cell);
++			else this.castCursedWandVeryRareEffect(cell, { instanceId: '' });
++		} finally {
++			cursedEffectUser = null;
++			cursedProcHasWandOrigin = true;
++			cursedEffectFxSkipped = false;
++		}
++	},
++
+ 	/** `WildMagic.zapWand()`, the normal Wand Warlock callback, and MindForm set
+ 	 * `WondrousResin.forcePositive` only around the second cursed zap. Keep their callback
+ 	 * chance draw separate from the inner `cursedZap()` positive chance draw, still consumed
+@@ -95,6 +156,10 @@ export const cursedWandCastMethods = {
+ 	 * `origin`); `buffedLvl()` only subtracts Degrade, which this port never applies to
+ 	 * wands. */
+ 	applyCursedWandProc(this: DungeonScene, target: Creature | null | undefined, wandLevel: number): void {
++		//`origin instanceof Wand` - the third conjunct of Java's own `tryForWandProc` guard -
++		//fails outright for ChaosElemental's `origin == null`, so a chaos-cast effect never runs
++		//any of the five legs below (`wandLevel` then stays at the unused 0 this entry set).
++		if (!cursedProcHasWandOrigin) return;
+ 		if (!target || target === this.hero || target.hp <= 0) return;
+ 		const rank = this.talentRank('arcane_vision');
+ 		if (rank > 0) {
+@@ -135,11 +200,21 @@ export const cursedWandCastMethods = {
+ 		//`randomValidVeryRareEffect`: re-roll until `valid()`; SinkHole refuses on boss floors, past depth 25
+ 		//and off the main branch (`PitfallTrap`'s own gate). `RandomTransmogrify` also requires its
+ 		//exact origin Wand to remain in the bag; `HeroShapeShift` passes because this caster is the hero.
++		//Java's `user` (see the slot at the top of this file) decides the last two gates below.
++		const user = cursedEffectUser ?? this.hero;
+ 		const sinkHoleAllowed = !(this.depth in BOSSES) && this.depth <= 25 && !this.miningBranchActive;
+ 		let effect;
+ 		do effect = pickCursedVeryRareEffect((bound) => Random.int(bound));
+ 		while ((effect === 'sinkHole' && !sinkHoleAllowed)
+-			|| (effect === 'randomTransmogrify' && !positiveOnly && !this.bag.find('wand', origin.instanceId)));
++			|| (effect === 'randomTransmogrify' && !positiveOnly && !this.bag.find('wand', origin.instanceId))
++			//`RandomTransmogrify.valid()` is `positiveOnly || origin == null || user != Dungeon.hero
++			//|| !belongings.contains(origin)` (`CursedWand.java`, tag `v3.3.8`): ChaosElemental's
++			//`origin == null` fails it outright - the empty dummy id above already can never match a
++			//real bag entry, but the Java conjunct is gated explicitly so the intent is checkable.
++			|| (effect === 'randomTransmogrify' && !cursedProcHasWandOrigin)
++			//`HeroShapeShift.valid()` is `user instanceof Hero || Actor.findChar(bolt.collisionPos)
++			//instanceof Hero`: a mob caster only offers it when the hero is the one being zapped.
++			|| (effect === 'heroShapeShift' && user !== this.hero && !this.creatureAt(cell.x, cell.y)?.isHero));
+ 		if (effect === 'spawnGoldenMimic') {
+ 			const at = cursedGoldenMimicSpawnCell(cell, !!this.creatureAt(cell.x, cell.y),
+ 				(x, y) => this.level.inside(x, y) && this.level.passable(x, y),
+@@ -224,7 +299,11 @@ export const cursedWandCastMethods = {
+ 			//passable terrain for distance, a coarse-grid reduction. Java schedules a one-turn Buff
+ 			//actor; the port resolves it after the automatic-actor phase like PitfallTrap. Positive
+ 			//mode spares allies and heaps as Java does.
+-			const reach = this.pathfinder.distanceMap({ x: this.hero.x, y: this.hero.y });
++			//Java builds the distance map from `user.pos`, so a ChaosElemental's own SinkHole opens
++			//around the elemental; the DelayedPit tracker stays attached to the hero either way
++			//(Java appends it to `Dungeon.hero` unconditionally), which this port's scene-level
++			//`schedulePitfallCollapse` already models without a holder.
++			const reach = this.pathfinder.distanceMap({ x: user.x, y: user.y });
+ 			const cells: number[] = [];
+ 			for (let y = 0; y < this.level.height; y++) for (let x = 0; x < this.level.width; x++) {
+ 				const steps = reach[this.level.index(x, y)] ?? -1;
+@@ -326,14 +405,24 @@ export const cursedWandCastMethods = {
+ 	castCursedWandCommonEffect(this: DungeonScene, target: Creature | undefined, cell: Step, positiveOnly = false): void {
+ 	const targetCanTeleport = target !== undefined && target.hp > 0
+ 			&& (target.kind === undefined || !IMMOVABLE_KINDS.has(target.kind));
++		//Java's `user` argument (the slot above): the hero on the WildMagic/Resin path, the
++		//ChaosElemental on its own two call sites. Every effect below reads this, not the hero.
++		const user = cursedEffectUser ?? this.hero;
+ 		let effect;
+ 		do effect = pickCursedCommonEffect((bound) => Random.int(bound));
+ 		while (positiveOnly && effect === 'randomTeleport' && !targetCanTeleport);
++		//`RandomWand.valid()` is `user instanceof Hero` (its own comment: some wand FX depend on
++		//their FX logic, "and chaos elementals trigger the effect directly, with no FX first"), so
++		//Java's `randomValidCommonEffect` re-rolls it out for a mob caster. `positiveOnly` can only
++		//be true for a hero caster (Java gates it on `user == Dungeon.hero`), so the hero-only gate
++		//above cannot re-open here: this second rejection loop draws uniformly over the same set
++		//Java's single one does.
++		while (user !== this.hero && effect === 'randomWand') effect = pickCursedCommonEffect((bound) => Random.int(bound));
+ 		if (effect === 'burnAndFreeze') {
+ 			const { userStatus, targetStatus } = pickBurnAndFreeze(Random.int(2) === 0);
+ 			if (!positiveOnly) {
+-				if (userStatus === 'burning') reigniteBuff(this.hero, 'burning');
+-				else this.hero.buffs['frost'] = Math.max(this.hero.buffs['frost'] ?? 0, BUFF_DURATION.frost);
++				if (userStatus === 'burning') reigniteBuff(user, 'burning');
++				else user.buffs['frost'] = Math.max(user.buffs['frost'] ?? 0, BUFF_DURATION.frost);
+ 			}
+ 			if (target && target.hp > 0) {
+ 				if (targetStatus === 'burning') reigniteBuff(target, 'burning');
+@@ -343,9 +432,10 @@ export const cursedWandCastMethods = {
+ 		} else if (effect === 'randomTeleport') {
+ 			//RandomTeleport.effect(): a live, non-IMMOVABLE target teleports on a coin flip;
+ 			//anything else (no target, IMMOVABLE, or the flip losing) teleports the caster
+-			//instead - the hero here, which is never IMMOVABLE, so that branch always lands.
++			//instead - `user`, which on the hero path is the hero (never IMMOVABLE, so that
++			//branch always lands) and on ChaosElemental's path is the elemental itself.
+ 			const targetEligible = targetCanTeleport;
+-			const mover = targetEligible && (positiveOnly || Random.int(2) === 0) ? target : this.hero;
++			const mover = targetEligible && (positiveOnly || Random.int(2) === 0) ? target : user;
+ 			const from = { x: mover.x, y: mover.y };
+ 			const destination = this.randomFreeCell(mover);
+ 			if (mover === target) this.applyCursedWandProc(target, cursedProcWandLevel);
+@@ -379,7 +469,7 @@ export const cursedWandCastMethods = {
+ 			//(Java's own `PathFinder.buildDistanceMap(user.pos, ..., 2)`, a walkable-distance
+ 			//flood, not a raw radius) gets Ooze at its full duration; the splash particles are
+ 			//presentation-only and skipped.
+-			const distances = this.pathfinder.distanceMap({ x: this.hero.x, y: this.hero.y });
++			const distances = this.pathfinder.distanceMap({ x: user.x, y: user.y });
+ 			for (const creature of this.creatures) {
+ 				const dist = distances[this.level.index(creature.x, creature.y)] ?? -1;
+ 				if (dist >= 0 && dist <= 2 && (!positiveOnly || (!creature.isHero && !creature.isAlly))) addBuff(creature, 'ooze');
+@@ -414,6 +504,8 @@ export const cursedWandCastMethods = {
+ 	/** `CursedWand.cursedZap()`'s Uncommon tier, all eight of Java's real ids
+ 	 * (`simulation/cursedWand.ts` has the scoping rationale for what each one dropped). */
+ 	castCursedWandUncommonEffect(this: DungeonScene, target: Creature | undefined, cell: Step, positiveOnly = false): void {
++		//Java's `user` (see the slot at the top of this file).
++		const user = cursedEffectUser ?? this.hero;
+ 		let effect;
+ 		do effect = pickCursedUncommonEffect((bound) => Random.int(bound), !isPlantBlocked());
+ 		while ((effect === 'healthTransfer' && (!target || target.hp <= 0))
+@@ -428,8 +520,8 @@ export const cursedWandCastMethods = {
+ 			this.applyCursedWandProc(target, cursedProcWandLevel);
+ 			const damage = this.depth * 2;
+ 			const targetTakesDamage = positiveOnly || Random.int(2) === 0;
+-			const healer = targetTakesDamage ? this.hero : target;
+-			const victim = targetTakesDamage ? target : this.hero;
++			const healer = targetTakesDamage ? user : target;
++			const victim = targetTakesDamage ? target : user;
+ 			healer.hp = Math.min(healer.maxHp, healer.hp + Math.floor(damage / 2));
+ 			//`CursedWand` is one of `AntiMagic.RESISTS`' listed source classes: `Char.damage()`
+ 			//zeroes any hit whose source class is in that set for a `magicImmune` defender
+@@ -483,7 +575,7 @@ export const cursedWandCastMethods = {
+ 			const targetEligible = target !== undefined && target.hp > 0
+ 				&& (!positiveOnly || target.kind === 'piranha') && !alreadyFlying(target)
+ 				&& (target.kind === undefined || !IMMOVABLE_KINDS.has(target.kind));
+-			addBuff(targetEligible ? target : this.hero, 'levitation');
++			addBuff(targetEligible ? target : user, 'levitation');
+ 		} else if (effect === 'alarm') {
+ 			//Alarm.effect(): every hostile mob wakes and heads for the caster's cell - the same
+ 			//wake-plus-lastSeen shape the port's own 'alarm' utility trap already uses.
+@@ -491,10 +583,13 @@ export const cursedWandCastMethods = {
+ 				if (mob.isHero || mob.isNPC || mob.isAlly || mob.hp <= 0) continue;
+ 				if (mob.kind !== undefined && IMMOVABLE_KINDS.has(mob.kind)) continue;
+ 				mob.sleeping = false;
+-				if (!mob.fleeing) mob.lastSeen = { x: this.hero.x, y: this.hero.y };
++				if (!mob.fleeing) mob.lastSeen = { x: user.x, y: user.y };
+ 			}
+ 			//`if (positiveOnly) Buff.affect(user, ScrollOfChallenge.ChallengeArena.class).setup(user.pos)`: a Wondrous Resin positive
+ 			//roll turns the alarm into a Challenge arena around the caster (R117, 2026-10-02).
++			//Java passes `user` here, but `positiveOnly` is only ever true for a hero caster
++			//(Java gates it on `user == Dungeon.hero && ...`), so the hero *is* that caster and
++			//the presentation below is unchanged by a ChaosElemental's non-positive cast.
+ 			if (positiveOnly) {
+ 				this.hero.buffs['challengeArena'] = BUFF_DURATION['challengeArena'];
+ 				setupChallengeArena(this);
+@@ -538,7 +633,7 @@ export const cursedWandCastMethods = {
+ 			//call with no explicit override, the same documented global simplification).
+ 			const context = this.bombEffectsContext();
+ 			const affected: Creature[] = [];
+-			for (const center of [{ x: this.hero.x, y: this.hero.y }, cell]) {
++			for (const center of [{ x: user.x, y: user.y }, cell]) {
+ 				for (const [dx, dy] of [[0, 0], ...Roguelike.neighbourOffsets(8)] as const) {
+ 					const victim = this.creatureAt(center.x + dx, center.y + dy);
+ 					if (victim && !affected.includes(victim)) affected.push(victim);
+@@ -559,10 +654,17 @@ export const cursedWandCastMethods = {
+ 
+ 	/** `CursedWand.cursedZap()`'s Rare tier, all eight of Java's effects. */
+ 	castCursedWandRareEffect(this: DungeonScene, target: Creature | undefined, cell: Step, positiveOnly = false): void {
++		//Java's `user` (see the slot at the top of this file).
++		const user = cursedEffectUser ?? this.hero;
+ 		let effect;
+ 		do effect = pickCursedRareEffect((bound) => Random.int(bound));
+-		while (effect === 'sheepPolymorph' && (!target || target.hp <= 0 || target.isHero || target.isNPC
+-			|| (target.kind !== undefined && (BOSS_KINDS.has(target.kind) || MINIBOSS_KINDS.has(target.kind)))));
++		while ((effect === 'sheepPolymorph' && (!target || target.hp <= 0 || target.isHero || target.isNPC
++			|| (target.kind !== undefined && (BOSS_KINDS.has(target.kind) || MINIBOSS_KINDS.has(target.kind)))))
++			//`Petrify.valid()` is `user == Dungeon.hero` (`CursedWand.java`, tag `v3.3.8`): its effect
++			//stasis-locks the caster, and only a hero's own cast ever offers it. Java's
++			//`randomValidRareEffect` re-rolls it out of a mob's pool; one rejection condition folded
++			//into the same loop keeps the same uniform draw over the same valid set.
++			|| (user !== this.hero && effect === 'petrify'));
+ 		if (effect === 'sheepPolymorph') {
+ 			//SheepPolymorph.valid()/effect(): a live, non-hero target that isn't a boss/miniboss
+ 			//and isn't a (neutral) NPC is silently destroyed - no death, no loot, the same
+@@ -611,7 +713,10 @@ export const cursedWandCastMethods = {
+ 			return;
+ 		}
+ 		if (effect === 'curseEquipment') {
+-			if (positiveOnly) {
++			//`CurseEquipment.effect()`: `if (positiveOnly || !(user instanceof Hero))` Hexes the
++			//collision target instead, so a ChaosElemental's cast always takes this leg - Java only
++			//ever reaches `CursingTrap.curse(hero)` from the hero's own ordinary cursed zap.
++			if (positiveOnly || user !== this.hero) {
+ 				if (target && target.hp > 0) addBuff(target, 'hex');
+ 				return;
+ 			}
+@@ -642,12 +747,14 @@ export const cursedWandCastMethods = {
+ 		}
+ 		if (effect === 'interFloorTeleport') {
+ 			//`InterFloorTeleport.effect()` (`CursedWand.java`, tag `v3.3.8`): WildMagic's
+-			//Hero uses weighted inter-floor travel when permitted; Java's other cases use
+-			//ScrollOfTeleportation's same-floor teleport. Java checks Dungeon.level.locked;
+-			//floorLocked() is this port's live equivalent, including boss-specific unsealing.
+-			//The mining branch, depth 1 and a carried Amulet also bar inter-floor travel.
++			//Hero uses weighted inter-floor travel when permitted; Java's other cases - every
++			//non-hero caster (`user == Dungeon.hero` is part of the inter-floor condition) and a
++			//positive cast - use ScrollOfTeleportation's same-floor teleport on `user`. Java checks
++			//Dungeon.level.locked; floorLocked() is this port's live equivalent, including
++			//boss-specific unsealing. The mining branch, depth 1 and a carried Amulet also bar
++			//inter-floor travel.
+ 			const allowed = !positiveOnly && this.depth > 1 && !this.floorLocked()
+-				&& !this.miningBranchActive && !this.bag.find('amulet');
++				&& user === this.hero && !this.miningBranchActive && !this.bag.find('amulet');
+ 			const weights = allowed ? cursedInterfloorDepthWeights(this.depth) : [];
+ 			const destinationIndex = weights.length > 0 ? Random.weighted(weights) : null;
+ 			if (destinationIndex !== null) {
+@@ -659,11 +766,11 @@ export const cursedWandCastMethods = {
+ 				this.beaconArrival = null;
+ 				this.enterLevel();
+ 			} else {
+-				const from = { x: this.hero.x, y: this.hero.y };
+-				const destination = this.randomFreeCell(this.hero);
++				const from = { x: user.x, y: user.y };
++				const destination = this.randomFreeCell(user);
+ 				if (destination) {
+-					this.moveTo(this.hero, destination);
+-					this.playTeleportAppear(from, destination, this.hero);
++					this.moveTo(user, destination);
++					this.playTeleportAppear(from, destination, user);
+ 				}
+ 			}
+ 			return;
+@@ -716,8 +823,13 @@ export const cursedWandCastMethods = {
+ 		//allied targets, matching Java; `tryForWandProc` (a generic wand-glyph
+ 		//reaction hook) runs for its collision-cell character before the cone is applied.
+ 		this.applyCursedWandProc(target ?? this.creatureAt(cell.x, cell.y), cursedProcWandLevel);
+-		const cone = coneCells({
+-			source: { x: this.hero.x, y: this.hero.y },
++		//`ConeOfColors.FX()` is what builds the `ConeAOE`, so Java's `effect()` has a second,
++		//narrower shape: `if (cone == null && Actor.findChar(bolt.collisionPos) != null) affectedChars.add(...)` -
++		//"cone may be null in cases like chaos elemental melee" is Java's own comment on it. The FX
++		//flag reproduces that: a chaos melee cast (FX skipped) hits only its defender, a chaos zap or
++		//any hero cast gets the full cone.
++		const cone = cursedEffectFxSkipped ? null : coneCells({
++			source: { x: user.x, y: user.y },
+ 			target: cell,
+ 			degrees: 90,
+ 			maxDistance: 8,
+@@ -725,8 +837,9 @@ export const cursedWandCastMethods = {
+ 			height: this.level.height,
+ 			trace: (coneFrom, coneTo) => this.coneRay(coneFrom, coneTo, false),
+ 		});
+-		for (const coneCell of cone.cells) {
+-			if (coneCell.x === this.hero.x && coneCell.y === this.hero.y) continue;
++		const affectedCells = cone ? cone.cells : (target && target.hp > 0 ? [{ x: target.x, y: target.y }] : []);
++		for (const coneCell of affectedCells) {
++			if (coneCell.x === user.x && coneCell.y === user.y) continue;
+ 			const victim = this.creatureAt(coneCell.x, coneCell.y);
+ 			if (positiveOnly && (victim?.isHero || victim?.isAlly)) continue;
+ 			if (!victim || victim.hp <= 0) continue;
+diff --git a/src/scenes/dungeon/monsters/monsterAi.ts b/src/scenes/dungeon/monsters/monsterAi.ts
+index 0a2c5277..f7cfafdf 100644
+--- a/src/scenes/dungeon/monsters/monsterAi.ts
++++ b/src/scenes/dungeon/monsters/monsterAi.ts
+@@ -1170,26 +1170,31 @@ export const monsterAiMethods = {
+ 	 * target stands in water), `FrostElemental` calls `Freezing.freeze`, `ShockElemental` applies
+ 	 * `Blindness.DURATION/2f`, and `ChaosElemental` delegates to a cursed-wand effect. This port
+ 	 * used to roll `NormalIntRange(20, 25)` on top of the status, damage real Java never deals -
+-	 * an Elemental's threat at range is the status, not a hit. The shared port has no Blindness
+-	 * or cursed-wand subsystem, so Shock uses Daze and Chaos uses one existing harmful status as
+-	 * explicit stand-ins; Fire/Frost use the existing fire/chill/frost primitives. No explicit hit
+-	 * message is logged, matching Java (only the sprite zap and the buff's own announcement).
++	 * an Elemental's threat at range is the status, not a hit. Shock still uses Daze, an explicit
++	 * stand-in for the Blindness subsystem this port does not have; Chaos no longer uses a stand-in
++	 * - it runs the real cursed-wand table through `castCursedWandChaosEffect` (R022, 2026-10-05),
++	 * including `ChaosElemental.zap()`'s own override of the hit check (Java's "//skips accuracy
++	 * check, always hits"), so this function never rolls for it. Fire/Frost use the existing
++	 * fire/chill/frost primitives. No explicit hit message is logged, matching Java (only the
++	 * sprite zap and the buff's own announcement).
+ 	 *
+ 	 * `ShockElemental.meleeProc`'s electric arc is modelled in `combatResolution` (not
+ 	 * here): `planShockElementalArc` reproduces Java's `Shocking.arc` radius/order and
+-	 * each hit lands armor-piercing via `ch.damage(round(dmg*0.4))`. Not modelled here:
+-	 * the Chaos cursed-wand table. */
++	 * each hit lands armor-piercing via `ch.damage(round(dmg*0.4))`. `ChaosElemental`'s
++	 * melee side of the same table hangs off `mobOnHit`'s `chaosCursedEffect` seam. */
+ 	elementalRangedTurn(this: DungeonScene, monster: Creature): boolean {
+ 		const target = this.rangedTarget(monster, 5);
+ 		if (!target) return false;
+ 		//`Elemental.zap()` plays the sprite zap (an `attack` clone, tag `v3.3.8`).
+ 		this.playMonsterZap(monster);
+-		if (!rollHit(monster, target, true)) {
++		const type = monster.elementalType ?? 'fire';
++		//`ChaosElemental.zap()` overrides the base hit check with "//skips accuracy check, always
++		//hits" (`Elemental.java`, tag `v3.3.8`): its cursed-wand zap never rolls and never misses.
++		if (type !== 'chaos' && !rollHit(monster, target, true)) {
+ 			this.say(t('port.log.boltmisses', { who: capitalize(monster.name) }), 'negative');
+ 			return true;
+ 		}
+ 		this.spawnProjectile(monster, target);
+-		const type = monster.elementalType ?? 'fire';
+ 		//`FireElemental.rangedProc()` (`Elemental.java`, tag `v3.3.8`) reignites
+ 		//Burning with an explicit 4, not the table-default 8.
+ 		if (type === 'fire' && this.level.get(target.x, target.y) !== WATER) reigniteBuff(target, 'burning', 4);
+@@ -1198,7 +1203,11 @@ export const monsterAiMethods = {
+ 			//(tag `v3.3.8`) - a fire-typed target takes the backlash, never the chill.
+ 			if (applyElementalBacklash(target, 'chill') === 0 && !icyBuffImmune(target.kind, target.elementalType, 'chill')) target.buffs = applyChillFreeze(target.buffs, 3, resistedBuffDuration(target, 'chill', 1)).buffs;
+ 		} else if (type === 'shock') addBuff(target, 'daze');
+-		else addBuff(target, Random.element(['burning', 'chill', 'cripple', 'daze'] as const) ?? 'daze');
++		//`ChaosElemental.rangedProc()` is `CursedWand.cursedZap(null, this, aim, next())`
++		//(`Elemental.java`, tag `v3.3.8`): Java's 60/30/9/1 tier and effect catalogs, drawn with
++		//`fx: true` because `cursedZap` does run the rainbow FX step before the effect (only
++		//`meleeProc` shortcuts it, which `mobOnHit`'s seam passes as `fx: false`).
++		else this.castCursedWandChaosEffect(monster, target, { x: target.x, y: target.y }, true);
+ 		return true;
+ 	},
+ 
+diff --git a/src/scenes/mobOnHit.ts b/src/scenes/mobOnHit.ts
+index f1164a73..416295cd 100644
+--- a/src/scenes/mobOnHit.ts
++++ b/src/scenes/mobOnHit.ts
+@@ -24,6 +24,11 @@ export interface MobOnHitContext {
+ 	readonly cloneDefenseGate?: boolean;
+ 	/** `Goo.attackProc()`'s five black sprite particles when its Ooze proc succeeds. */
+ 	gooOozeBurst?: (target: Creature) => void;
++	/** `ChaosElemental.meleeProc` (`Elemental.java`, tag `v3.3.8`): a full cursed-wand effect
++	 * (`CursedWand.randomValidEffect(null, this, aim, false).effect(...)`, aimed at the defender's
++	 * own cell) instead of a status rider. Optional so headless callers keep their slim contexts -
++	 * without it this case is a no-op (nothing is invented in its place). */
++	chaosCursedEffect?: (attacker: Creature, defender: Creature) => void;
+ 	hunger: number;
+ 	earthrootArmor: { level: number; pos: number } | null;
+ 	readonly hero: Creature;
+@@ -79,13 +84,16 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre
+ 	}
+ 	//Elemental meleeProc() (Elemental.java, tag `v3.3.8`): preserve each concrete subtype's
+ 	//contact effect. Shock delegates its recursive 40%-damage arc to the scene so the
+-	//normal hero-absorption and kill seams still own HP mutation.
++	//normal hero-absorption and kill seams still own HP mutation. Chaos has no status rider
++	//at all: `ChaosElemental.meleeProc` fires a cursed-wand effect through the scene, aimed
++	//at the defender's cell with no FX step first (Java's own `randomValidEffect(...).effect(...)`
++	//shortcut), so the whole table lives behind that callback.
+ 	if (attacker.kind === 'elemental') {
+ 		switch (attacker.elementalType ?? 'fire') {
+ 			case 'fire': if (Random.chance(0.5) && ctx.level.get(defender.x, defender.y) !== WATER) reigniteBuff(defender, 'burning'); break;
+ 			case 'frost': if (Random.chance(1 / 3) || ctx.level.get(defender.x, defender.y) === WATER) addBuff(defender, 'frost'); break;
+ 			case 'shock': break;
+-			case 'chaos': addBuff(defender, Random.element(['burning', 'chill', 'cripple', 'daze'] as const) ?? 'daze'); break;
++			case 'chaos': ctx.chaosCursedEffect?.(attacker, defender); break;
+ 		}
+ 	}
+ 	//Affection.proc() (items/armor/glyphs/Affection.java, tag 4.0.0-beta):
+diff --git a/tools/scratch/r022-livecheck.mjs b/tools/scratch/r022-livecheck.mjs
+new file mode 100644
+index 00000000..1906dae9
+--- /dev/null
++++ b/tools/scratch/r022-livecheck.mjs
+@@ -0,0 +1,190 @@
++/**
++ * R022 live check: ChaosElemental runs Java's real cursed-wand table from both of its call
++ * sites (`ChaosElemental.meleeProc` through `mobOnHit`'s `chaosCursedEffect` seam with the FX
++ * flag off, `ChaosElemental.rangedProc` through `elementalRangedTurn` with it on - both in
++ * `Elemental.java` at tag v3.3.8), instead of the old `Random.element([...])` status stand-in.
++ *
++ * It wraps `scene.castCursedWandChaosEffect` with a recording pass-through, so each round
++ * proves which seam fired and with which `fx` flag - Java's `meleeProc` shortcuts the FX step
++ * (cone == null, hits only the defender), `rangedProc`'s `cursedZap` does not.
++ *
++ * Run from a built tree:  node tools/browserTest.mjs --script tools/scratch/r022-livecheck.mjs
++ * Screenshots go to $R022_OUT (default tools/scratch/r022-live).
++ *
++ * Ten rounds (five ranged, five melee) each re-anchor the elemental, drop the hero to half
++ * health, then diff a digest of everything an effect can move (hp, buffs, position, creatures,
++ * terrain, log, blob volumes, hunger, gear, ground items) around the cast.
++ */
++import { join } from 'node:path';
++
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++const OUT = process.env.R022_OUT || 'tools/scratch/r022-live';
++
++/** Everything an effect could plausibly move: hero state, the log, who exists where, the
++ * terrain in a 13x13 window around the hero (forest fire, sinkhole, regrowth, seeds), the
++ * ground-item list, hunger, hero disguise, and each `Blob`'s total volume - the gas/fire leg
++ * (`randomGas`, `randomAreaEffect`, `forestFire`) changes nothing else this can see, and a
++ * round that lands on a repeat of an already-applied buff would otherwise read as no change. */
++const SNAP = `(() => {
++	const lvl = scene.level, h = scene.hero;
++	if (!h) return { missing: 'hero' };
++	const cells = [];
++	for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
++		const x = h.x + dx, y = h.y + dy;
++		if (x < 0 || y < 0 || x >= lvl.width || y >= lvl.height) continue;
++		cells.push(lvl.get(x, y));
++	}
++	const blobs = ['fire', 'regrowth', 'plantGas', 'toxicGas', 'confusionGas', 'paralyticGas',
++		'stenchGas', 'corrosiveGas', 'web', 'electricity', 'smokeScreen', 'inferno']
++		.map((k) => { const b = scene[k]; return typeof b?.total === 'function' ? Math.round(b.total() * 100) / 100 : null; });
++	return {
++		hp: h.hp, pos: [h.x, h.y], buffs: h.buffs,
++		log: ((scene.gameLog && scene.gameLog['blocks']) || []).map((b) => b.label.text),
++		creatures: scene.creatures.map((c) => [c.id, c.kind, c.elementalType || null, c.x, c.y, c.hp]),
++		terrain: cells.join(','),
++		blobs, hunger: scene.hunger,
++		gear: [scene.armorId, scene.armorCursed === true, scene.weaponAffix ?? null, h.heroDisguiseClass ?? null],
++		items: (scene.groundItems || []).map((g) => [g.x, g.y, g.item ? (g.item.id ?? g.item.kind ?? null) : null]),
++	};
++})()`;
++
++const KEYS = ['hp', 'pos', 'buffs', 'creatures', 'terrain', 'log', 'blobs', 'hunger', 'gear', 'items'];
++const diffKeys = (a, b) => KEYS.filter((k) => JSON.stringify(a?.[k]) !== JSON.stringify(b?.[k]));
++const buffDelta = (a, b) => {
++	const before = new Set(Object.keys(a?.buffs ?? {})), after = new Set(Object.keys(b?.buffs ?? {}));
++	return { added: [...after].filter((k) => !before.has(k)), removed: [...before].filter((k) => !after.has(k)) };
++};
++
++/** Records every dispatcher call without changing what it does. */
++const INSTRUMENT = `(() => {
++	window.__r022 = { calls: [], ids: [] };
++	const orig = scene.castCursedWandChaosEffect;
++	scene.castCursedWandChaosEffect = function (user, target, cell, fx) {
++		window.__r022.calls.push({ user: user && user.id, target: target && target.id, cell: [cell && cell.x, cell && cell.y], fx: !!fx });
++		return orig.call(this, user, target, cell, fx);
++	};
++	return true;
++})()`;
++
++/** A live chaos elemental within ranged reach of the hero, re-anchoring one that an earlier
++ * round's effect teleported away (or spawning one when absent) - `elementalRangedTurn` only
++ * reaches the table through `rangedTarget`, which needs `canTarget` at range 5. */
++const ENSURE = `(() => {
++	const h = scene.hero;
++	let m = scene.creatures.find((c) => c.elementalType === 'chaos' && c.hp > 0);
++	let spawned = false;
++	let spot = null;
++	for (const r of [3, 4, 5, 2, 1]) for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
++		if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
++		const x = h.x + dx, y = h.y + dy;
++		if (!scene.level.inside(x, y)) continue;
++		const occupant = scene.creatureAt(x, y);
++		if (occupant && occupant !== m) continue;
++		if (scene.level.passable(x, y) && scene.fov.isVisible(x, y)) spot = { x, y };
++	}
++	if (!spot) return { ok: false, why: 'no free visible cell 1-5 from the hero' };
++	if (!m) {
++		m = scene.spawnMonster('elemental', spot);
++		m.elementalType = 'chaos';
++		spawned = true;
++	} else if (m.x !== spot.x || m.y !== spot.y) {
++		m.x = spot.x; m.y = spot.y;
++		const sp = scene.sprite(m);
++		if (sp && sp.position) sp.position.set(spot.x * 16, spot.y * 16);
++	}
++	m.sleeping = false;
++	if (window.__r022 && !window.__r022.ids.includes(m.id)) window.__r022.ids.push(m.id);
++	return { ok: true, id: m.id, at: [m.x, m.y], spawned };
++})()`;
++
++const CAST = (mode) => `(() => {
++	const m = scene.creatures.find((c) => c.elementalType === 'chaos' && c.hp > 0);
++	if (!m) return { ok: false, why: 'no live chaos elemental' };
++	const before = window.__r022.calls.length;
++	${mode === 'ranged'
++		? `const hit = scene.elementalRangedTurn(m);`
++		: `scene['mobOnHit'](m, scene.hero, 0); const hit = true;`}
++	return { ok: true, hit, id: m.id, newCalls: window.__r022.calls.slice(before) };
++})()`;
++
++/** Puts the hero at half health *before* the round's baseline snapshot, so a healing or a
++ * damaging effect shows up as a change (healing a full hero would read as no change), and so
++ * the baseline itself is never disturbed by the cast. */
++const PREP = `(() => {
++	const h = scene.hero;
++	if (h.maxHp < 500) h.maxHp = 500;
++	h.hp = Math.max(1, Math.floor(h.maxHp / 2));
++	return { hp: h.hp, maxHp: h.maxHp };
++})()`;
++
++export default async (game) => {
++	await game.startGame();
++
++	const boot = await game.eval(`(() => ({ ok: !!scene.hero, hp: scene.hero && scene.hero.hp, depth: scene.depth }))()`);
++	if (!boot.ok) throw new Error('no hero after startGame');
++
++	await game.eval(INSTRUMENT);
++	const setup = await game.eval(ENSURE);
++	if (!setup.ok) throw new Error(`setup failed: ${setup.why}`);
++	await sleep(3500); // let the interlevel "Descente" curtain finish before the baseline shot
++	await game.screenshot(join(OUT, 'r022-00-before.png'));
++
++	const rounds = [];
++	const ROUND_COUNT = 10;
++	for (let i = 0; i < ROUND_COUNT; i++) {
++		const mode = i % 2 === 0 ? 'ranged' : 'melee';
++		// A round's own effect can move the caster (or the hero) out of reach; re-anchor and
++		// retry so each round is testing the dispatch rather than the target selector.
++		let ensure = null, run = null, before = null;
++		for (let attempt = 0; attempt < 3 && !(run && run.hit === true); attempt++) {
++			ensure = await game.eval(ENSURE);
++			if (!ensure.ok) throw new Error(`round ${i}: ${ensure.why}`);
++			await game.eval(PREP);
++			before = await game.eval(SNAP);
++			run = await game.eval(CAST(mode));
++			if (!run.ok) throw new Error(`round ${i}: ${run.why}`);
++		}
++		await sleep(450);
++		await game.screenshot(join(OUT, `r022-0${i + 1}-${mode}-fx.png`));
++		await sleep(900);
++		await game.screenshot(join(OUT, `r022-0${i + 1}-${mode}-after.png`));
++		const after = await game.eval(SNAP);
++		rounds.push({
++			i, mode, hit: run.hit, caller: run.id,
++			calls: run.newCalls,
++			changed: diffKeys(before, after),
++			buffs: buffDelta(before, after),
++			newLog: (after.log || []).filter((l) => !(before.log || []).includes(l)),
++		});
++	}
++	const allCalls = await game.eval('window.__r022.calls');
++	const casterIds = await game.eval('window.__r022.ids');
++	const errors = game.consoleErrors();
++	const ranged = rounds.filter((r) => r.mode === 'ranged');
++	const melee = rounds.filter((r) => r.mode === 'melee');
++	const callFrom = (list, fx) => list.some((r) => r.calls.some((c) => c.fx === fx && casterIds.includes(c.user)));
++
++	const checks = [
++		['setup placed a chaos elemental in sight of the hero', setup.ok === true, JSON.stringify(setup)],
++		['every round ran', rounds.length === ROUND_COUNT && rounds.every((r) => r.hit === true), JSON.stringify(rounds.map((r) => r.hit))],
++		['elementalRangedTurn reached the table with fx:true (Java: cursedZap runs its FX step)',
++			callFrom(ranged, true), JSON.stringify(ranged.map((r) => r.calls))],
++		['mobOnHit reached the table with fx:false (Java: meleeProc shortcuts FX, cone == null)',
++			callFrom(melee, false), JSON.stringify(melee.map((r) => r.calls))],
++		['the caster was a chaos elemental on every call (a lethal effect may force a replacement mid-run)',
++			allCalls.length > 0 && allCalls.every((c) => casterIds.includes(c.user)),
++			JSON.stringify({ casterIds, calls: allCalls })],
++		['every melee call was aimed at the hero',
++			melee.every((r) => r.calls.every((c) => c.target === 'hero-1')), JSON.stringify(melee.map((r) => r.calls))],
++		['ranged rounds changed game state', ranged.some((r) => r.changed.length > 0), JSON.stringify(ranged.map((r) => [r.changed, r.buffs]))],
++		['melee rounds changed game state', melee.some((r) => r.changed.length > 0), JSON.stringify(melee.map((r) => [r.changed, r.buffs]))],
++		['no console errors', errors.length === 0, errors.slice(0, 3).join(' | ')],
++	];
++	const failed = [];
++	for (const [name, pass, detail] of checks) {
++		console.log(`${pass ? 'PASS' : 'FAIL'} [chrome] R022 ${name}${detail ? ` - ${detail.slice(0, 400)}` : ''}`);
++		if (!pass) failed.push(name);
++	}
++	for (const r of rounds) console.log(`      R022 round ${r.i} ${r.mode}: calls=${JSON.stringify(r.calls)} changed=${JSON.stringify(r.changed)} buffs=${JSON.stringify(r.buffs)}`);
++	if (failed.length) throw new Error(`R022 live check failed: ${failed.join('; ')}`);
++};
+diff --git a/tools/verifyArmorAbilities.mjs b/tools/verifyArmorAbilities.mjs
+index 25528644..72910783 100644
+--- a/tools/verifyArmorAbilities.mjs
++++ b/tools/verifyArmorAbilities.mjs
+@@ -415,8 +415,8 @@ export function verifyArmorAbilities(require, check) {
+ 		}
+ 		assert.ok(source.includes('this.spawnSheep({ x: cx, y: cy }, 6)'), 'SummonSheep reuses the flock-trap spawn shape');
+ 		assert.ok(source.includes("activateGeyserTrapFlow({"), 'Geyser reuses the ported geyser-trap flow');
+-		assert.ok(source.includes("addBuff(targetEligible ? target : this.hero, 'levitation')"), 'Levitate falls back to the caster when the target is ineligible');
+-		assert.ok(source.includes("if (!mob.fleeing) mob.lastSeen = { x: this.hero.x, y: this.hero.y };"), 'Alarm wakes mobs toward the caster');
++		assert.ok(source.includes("addBuff(targetEligible ? target : user, 'levitation')"), 'Levitate falls back to the caster when the target is ineligible');
++		assert.ok(source.includes("if (!mob.fleeing) mob.lastSeen = { x: user.x, y: user.y };"), 'Alarm wakes mobs toward the caster (Java: `mob.beckon(user.pos)`)');
+ 		//AntiMagic.RESISTS lists CursedWand as a source class: HealthTransfer's damage half
+ 		//must zero against a magicImmune victim while its heal half still lands (fixed 2026-09-21).
+ 		assert.ok(source.includes('if (victim.magicImmune) return;'), 'HealthTransfer must RESISTS-gate its damage half only');
+@@ -442,7 +442,7 @@ export function verifyArmorAbilities(require, check) {
+ 		assert.ok(source.includes("degrees: 90,") && source.includes("maxDistance: 8,"), 'ConeOfColors must build Java\'s exact 90-degree, 8-radius cone');
+ 		assert.ok(source.includes("trace: (coneFrom, coneTo) => this.coneRay(coneFrom, coneTo, false),"),
+ 			'ConeOfColors casts STOP_SOLID alone, so the ray must not stop at a character (coneRay\'s stopAtTarget: false)');
+-		assert.ok(source.includes("if (coneCell.x === this.hero.x && coneCell.y === this.hero.y) continue;"),
++		assert.ok(source.includes("if (coneCell.x === user.x && coneCell.y === user.y) continue;"),
+ 			'ConeOfColors excludes the caster\'s own cell from the affected set, matching Java\'s `if (cell == user.pos) continue;`');
+ 		assert.ok(source.includes("Random.normalRange(5 + this.depth, 10 + this.depth * 2)"),
+ 			'ConeOfColors damage must be Java\'s NormalIntRange(5 + scalingDepth(), 10 + scalingDepth()*2)');
+diff --git a/tools/verifyCursedWandTier.mjs b/tools/verifyCursedWandTier.mjs
+index b26024e1..a5f64106 100644
+--- a/tools/verifyCursedWandTier.mjs
++++ b/tools/verifyCursedWandTier.mjs
+@@ -74,6 +74,46 @@ assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?whil
+ 	'HeroShapeShift rerolls Java’s full HeroClass list when the pick is the active class');
+ assert.match(scene, /effect === 'sinkHole'[\s\S]*?this\.schedulePitfallCollapse\(cells, positiveOnly\)/,
+ 	'SinkHole queues a radius-five delayed collapse and passes positiveOnly as its ally/heap immunity flag');
++//R022: ChaosElemental's two call sites (`Elemental.java`, tag `v3.3.8`) draw from this same
++//table with `origin == null`, `positiveOnly == false` and the elemental as `user`, so Java's
++//three differing arguments ride the per-effect slots around the pinned tier dispatch above.
++const chaosEntry = /castCursedWandChaosEffect\(this: DungeonScene[\s\S]*?\n\t\},/.exec(scene);
++assert.ok(chaosEntry, 'ChaosElemental has its own entry point on the scene');
++assert.match(chaosEntry[0], /cursedEffectUser = user;\s*cursedProcHasWandOrigin = false;\s*cursedProcWandLevel = 0;\s*cursedEffectFxSkipped = !fx;/,
++	'it pins the caster, the null origin, the unused wand level and the FX flag before dispatching');
++assert.match(chaosEntry[0], /\} finally \{\s*cursedEffectUser = null;\s*cursedProcHasWandOrigin = true;\s*cursedEffectFxSkipped = false;/,
++	'and restores all three in a finally, so one throwing effect cannot leak a mob caster into the hero path');
++assert.doesNotMatch(chaosEntry[0], /Random\.float\(/,
++	'Java short-circuits positiveOnly on `user == Dungeon.hero` before the Wondrous Resin draw, so a mob caster draws no Resin roll');
++assert.match(chaosEntry[0], /if \(tier === 'common'\)[\s\S]*?else this\.castCursedWandVeryRareEffect\(cell, \{ instanceId: '' \}\);/,
++	'it dispatches all four tiers through the same handlers, with an origin id no bag entry can match');
++assert.match(scene, /if \(!cursedProcHasWandOrigin\) return;/,
++	'applyCursedWandProc reproduces tryForWandProc\'s `origin instanceof Wand` guard for a null origin');
++assert.match(scene, /while \(user !== this\.hero && effect === 'randomWand'\)/,
++	'RandomWand.valid() is `user instanceof Hero`, so a mob caster re-rolls it out of the Common pool');
++assert.match(scene, /\|\| \(user !== this\.hero && effect === 'petrify'\)/,
++	'Petrify.valid() is `user == Dungeon.hero`, so a mob caster re-rolls it out of the Rare pool');
++assert.match(scene, /\|\| \(effect === 'randomTransmogrify' && !cursedProcHasWandOrigin\)/,
++	'RandomTransmogrify.valid() fails on a null origin, so a mob caster re-rolls it out of the VeryRare pool');
++assert.match(scene, /\|\| \(effect === 'heroShapeShift' && user !== this\.hero && !this\.creatureAt\(cell\.x, cell\.y\)\?\.isHero\)/,
++	'HeroShapeShift.valid() needs the hero as caster or collision character, so a non-hero, non-hero-target cast re-rolls it');
++assert.match(scene, /const cone = cursedEffectFxSkipped \? null : coneCells\(\{/,
++	'ConeOfColors builds its ConeAOE inside FX(), so Java\'s own chaos-melee case (cone == null) hits only the defender');
++assert.match(scene, /const affectedCells = cone \? cone\.cells : \(target && target\.hp > 0 \? \[\{ x: target\.x, y: target\.y \}\] : \[\]\);/,
++	'and that null-cone shape is exactly Java\'s `findChar(bolt.collisionPos)` fallback');
++const chaosMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
++assert.match(chaosMobOnHit, /case 'chaos': ctx\.chaosCursedEffect\?\.\(attacker, defender\); break;/,
++	'melee fires the table through the scene instead of the invented status rider');
++assert.doesNotMatch(chaosMobOnHit, /cripple', 'daze'/,
++	'the old Random.element([burning, chill, cripple, daze]) melee stand-in is gone');
++const chaosMonsterAi = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
++assert.match(chaosMonsterAi, /if \(type !== 'chaos' && !rollHit\(monster, target, true\)\)/,
++	'ChaosElemental.zap() skips the accuracy check (Java: "//skips accuracy check, always hits")');
++assert.match(chaosMonsterAi, /castCursedWandChaosEffect\(monster, target, \{ x: target\.x, y: target\.y \}, true\);/,
++	'and its rangedProc runs the same table with the FX step cursedZap does perform');
++assert.doesNotMatch(chaosMonsterAi, /cripple', 'daze'/,
++	'the old Random.element([burning, chill, cripple, daze]) ranged stand-in is gone');
++console.log('PASS ChaosElemental runs the real cursed-wand table from both call sites (R022).');
+ // Audit every Java positiveOnly branch in CursedWand.java (v3.3.8), including
+ // branches whose effect is intentionally unchanged between ordinary and positive casts.
+ assert.match(scene, /effect === 'burnAndFreeze'[\s\S]*?if \(!positiveOnly\)[\s\S]*?userStatus[\s\S]*?targetStatus/,
+@@ -90,8 +130,8 @@ assert.match(scene, /if \(positiveOnly\) \{\s*this\.hero\.buffs\['challengeArena
+ 	'positive Alarm starts ChallengeArena');
+ assert.match(scene, /positiveOnly && \(victim\.isHero \|\| victim\.isAlly\)/,
+ 	'positive LightningBolt spares the hero and allies from damage and paralysis');
+-assert.match(scene, /if \(positiveOnly\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
+-	'positive CurseEquipment Hexes the collision target');
++assert.match(scene, /if \(positiveOnly \|\| user !== this\.hero\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
++	'positive CurseEquipment Hexes the collision target, and so does any non-hero caster (Java: `positiveOnly || !(user instanceof Hero)`), since only the hero\'s own cast may reach the gear-cursing leg');
+ assert.match(scene, /const allowed = !positiveOnly && this\.depth > 1/,
+ 	'positive InterFloorTeleport uses same-floor travel');
+ assert.match(scene, /effect === 'summonMonsters'[\s\S]*?if \(positiveOnly\)[\s\S]*?candidates\.slice\(0, 2\)[\s\S]*?spawnMirrorImage\(at\)/,

@@ -1,0 +1,13 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = head('coverage/rows-items-equipment-and-artifacts.md');
+if (!c.endsWith('\n')) c += '\n';
+c += "| `Corrosion.source` and `Corrosion.onDeath()` (`actors/buffs/Corrosion.java` 38-55, 118-126, `CorrosiveGas.java` 58, tag `v3.3.8`; part of R037) | `corrosiveGasWandSource` (`dungeonScene.ts`), `corrosionSource` (`combat.ts`), `applyCorrosion` (`environmentFireTraps.ts`), `tickCorrosion` (`actorTurnsHazards.ts`) | Ported (2026-10-04): gas seeded by the hero's Wand of Corrosion now carries its source onto the Corrosion state it applies, and a hero killed by a corrosion tick from that gas books DEATH_FROM_FRIENDLY_MAGIC (`Badges.validateDeathFromFriendlyMagic()`), where every other corrosion death stays the poison bucket. Live-verified: a 30-damage wand-sourced tick at 1 HP unlocked the badge. **Simplified:** the source is tracked per blob rather than per seeding - a trap seeded onto a wand-sourced gas leaves the flag set until the gas dissipates (Java's `setStrength` overwrites the source on every seed); the flag is not saved, so a load drops it. |\n";
+writeFileSync('tools/scratch/override/coverage__rows-items-equipment-and-artifacts.md', c);
+let r = head('ROADMAP.md');
+const a = "Corrosion's source-class immunity/death badge;";
+if (!r.includes(a)) throw new Error('road');
+r = r.replace(a, "Corrosion's source-tracked death badge was ported 2026-10-04 (its separate \"source-class immunity\" clause is unspecified by Java's `Corrosion.java` and stays an audit lead);");
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+console.log('ok');

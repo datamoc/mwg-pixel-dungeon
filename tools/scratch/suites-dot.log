@@ -1,0 +1,344 @@
+=== STEP: node tools/audit-undefined.mjs ===
+undefined audit: 1252 hits outside src/generated (597 nullish/compare idiom, 331 type-union, 324 other lookup/return shapes)
+undefined audit: no bare TODO/FIXME markers, no empty throws.
+=== EXIT: node tools/audit-undefined.mjs -> 0 ===
+=== STEP: npm run test:simulation ===
+npm notice run spd-on-mwg@0.2.3a test:simulation
+npm notice run node tools/verifySimulation.mjs && node tools/verifyHiddenMimicContact.mjs && node tools/verifyRegeneration.mjs && node tools/verifyBanner.mjs && node tools/verifyVault.mjs && node tools/verifyBuffOverlays.mjs && node tools/verifyCrystalMine.mjs && node tools/verifyCrystalGuardianScale.mjs && node tools/verifyMindForm.mjs && node tools/verifyHeapStack.mjs && node tools/verifyRecycleTippedDart.mjs && node tools/verifyHermitCrabLoot.mjs && node tools/verifyBlobCells.mjs && node tools/verifyMonsterRoster.mjs && esbuild ./tools/verifyVertigo.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVertigo.mjs && node tools/scratch/verifyVertigo.mjs && esbuild ./tools/verifyHeapBlastProof.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyHeapBlastProof.mjs && node tools/scratch/verifyHeapBlastProof.mjs && node tools/verifyCursedWandTier.mjs
+PASS Skeleton bone explosion visits Java neighbours in RNG order and applies direct reductions
+PASS Huntress furrows high grass before clearing it without drops
+PASS grass loot scales with Sandals of Nature, and a cursed pair suppresses it
+PASS Sandals roots activate Java empty-cell plant effects
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: frost is not blanket-marked
+    at file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:190:11
+    at check (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:42:2)
+    at file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:184:2
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.8.1
+=== EXIT: npm run test:simulation -> 1 ===
+=== STEP: npm run test:items ===
+npm notice run spd-on-mwg@0.2.3a test:items
+npm notice run node tools/verifyItemWorkflows.mjs
+PASS item-instance separation, enhancement transfer, upgrade policy, appearance restore, missile dust pickup, the Unstable delegate list, rings.mwl-derived ring formulas, items.mwl-derived weapon/armor tiers, Generator.java deck parity, monster/hero/buff Java parity, per-monster status immunities, the Sandals of Nature seed/charge economy, the Talisman of Foresight scry formulas, the Dried Rose ghost/petal economy, the Ring of Wealth bonus-drop counters, the generated shop shelf, and the ArtifactRecharge table, and weapon/armor/missile STR requirements, and ceremonial-candle aimed placement, and the shared food/horn meal-talent effects, and the tile-examine name/description decision
+(node:37388) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+=== EXIT: npm run test:items -> 0 ===
+=== STEP: npm run test:lua ===
+npm notice run spd-on-mwg@0.2.3a test:lua
+npm notice run node tools/verifyLua.mjs
+PASS Lua decision returns a JSON action
+PASS Lua decision advances persistent state
+PASS Lua state survives the next decision
+PASS Lua state exports through the versioned envelope
+PASS Lua alpha-beta search completes with a legal move
+PASS Lua execution stops at the configured instruction budget
+6 Lua checks passed.
+=== EXIT: npm run test:lua -> 0 ===
+=== STEP: npm run test:mwg ===
+npm notice run spd-on-mwg@0.2.3a test:mwg
+npm notice run node tools/verifyMwgCompatibility.mjs
+PASS MWG SaveSystem rejects corrupted local JSON as an empty slot
+PASS MWG SaveSystem still runs local migrations after the 0.9.0 hardening
+PASS MWG SaveSystem labels malformed imported payloads
+PASS MWG 0.9 exposes the built-in pipe registration facade
+PASS adopted: Game/Scene/UI primitives resolve
+PASS adopted: WindowStack owns the keyboard chain
+PASS adopted: inventory widgets resolve
+PASS adopted: hero motion primitives resolve
+PASS adopted: decoration/particle primitives resolve
+PASS adopted: SpriteSheet cuts irregular rects
+PASS adopted: ListView ships the tap parity P5 asked for
+PASS adopted: screen shake is pixel-based across zoom
+PASS adopted: king-transition state machine primitive resolves
+PASS adopted: scheduler persistence round-trips through restore
+PASS adopted: simulation runtime + presentation tie resolve
+PASS adopted: cell-aimed targeting + multi-turn beams resolve
+PASS adopted: entity identity primitive resolves
+PASS adopted: MWL catalog + atomic crafting resolve
+PASS adopted: validateCatalog honors tableReferences
+PASS mwg resolve() rejects a data: URI against a seeded-empty asset map (the standalone env)
+PASS audio backend builds elements directly (no mwg resolve)
+PASS Music and Sound both use the direct backend
+22 MWG compatibility checks passed.
+=== EXIT: npm run test:mwg -> 0 ===
+=== STEP: npm run test:settings ===
+npm notice run spd-on-mwg@0.2.3a test:settings
+npm notice run node tools/verifyDisplaySettings.mjs
+PASS audio defaults to enabled, zoom to 0
+PASS stored false mutes, anything else stays enabled
+PASS setters persist Java-shaped enabled strings
+PASS zoom offset defaults, gates and truncates
+PASS zoomForOffset maps the offset onto the fixed base zoom
+PASS zoom subscribers hear the gated value, unsubscribes go quiet
+PASS volume sliders default to 10 and gate 0..10
+PASS volume curve is quadratic: 0 silent, 10 full, 5 quarter
+PASS brightness defaults to 0, gates -1..1, and selects the fog alpha
+PASS brightness subscribers hear the gated value, unsubscribes go quiet
+PASS screen shake defaults to 2 and gates 0..4
+PASS background music and vibration default on, anything but false stays on
+PASS grid and camera-follow persist with Java defaults and gates
+PASS fullscreen defaults on, ui sliders gate their Java ranges
+PASS flip-tags and system font default off and round-trip
+PASS connectivity flags default news/updates/wifi on, betas off
+PASS sensitivities default 5 and 3 with Java gates
+PASS colorblind defaults off, persists, and notifies subscribers
+PASS highcontrast defaults off and persists under its own key
+PASS highcontrast reaches the Pixi-bound consumers with HC-first precedence
+
+All 20 display-settings checks passed.
+=== EXIT: npm run test:settings -> 0 ===
+=== STEP: npm run test:ui ===
+npm notice run spd-on-mwg@0.2.3a test:ui
+npm notice run node tools/verifyBagLayout.mjs && node tools/verifyInterfaceMode.mjs
+PASS narrow keeps the historical fixed arrangement
+PASS wide mirrors InventoryPane: 10 columns, equipped leading
+PASS both modes fit 5 equipped plus a full page with no clipping
+
+All 3 bag-layout checks passed.
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+npm notice run spd-on-mwg@0.2.3a npx
+npm notice run esbuild src/ui/interfaceMode.ts --format=cjs --outfile=tools\scratch\interface-mode\interfaceMode.cjs --log-level=error
+PASS interface mode: responsive full-UI gate and quickslot count match Java.
+(node:34720) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+=== EXIT: npm run test:ui -> 0 ===
+=== STEP: npm run test:bossunseal ===
+npm notice run spd-on-mwg@0.2.3a test:bossunseal
+npm notice run esbuild tools/verifyBossUnseal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBossUnseal.mjs && node tools/scratch/verifyBossUnseal.mjs
+
+  tools\scratch\verifyBossUnseal.mjs  12.7kb
+
+⚡ Done in 12ms
+PASS the locked sewer exit resolves to its own cell
+PASS the paint now holds a real EXIT there
+PASS the collision grid treats it as floor
+PASS a second call is idempotent
+PASS Goo's death marks depth 5 unsealed
+PASS Goo's death opens the stairs at the exit
+PASS a reload onto the unsealed floor restores the stairs without redrawing the sprite
+PASS no stairs are repaired onto a floor whose boss is still alive
+All boss-unseal checks passed.
+=== EXIT: npm run test:bossunseal -> 0 ===
+=== STEP: npm run test:skeletonkey ===
+npm notice run spd-on-mwg@0.2.3a test:skeletonkey
+npm notice run esbuild tools/verifySkeletonKey.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifySkeletonKey.mjs && node tools/scratch/verifySkeletonKey.mjs
+
+  tools\scratch\verifySkeletonKey.mjs  1.1mb ⚠️
+
+⚡ Done in 63ms
+PASS chargeCap 3 + level/2
+PASS exp 4 does not level (needs > 4)
+PASS exp 5 levels and carries 1
+PASS no exp at the level cap
+PASS level 10 at 0/8 charges in about 60 turns
+PASS ...then a charge
+PASS cursed key never recharges
+PASS MagicImmune blocks recharge
+PASS LockedFloor (regen off) blocks recharge
+PASS a normal key fills to the cap and stops
+PASS energy multiplier scales the trickle
+PASS charge() adds 0.133 per unit
+PASS iron door opens for 1 charge
+PASS iron door awards exp 3
+PASS iron door with no charge says iron_charges and spends nothing
+PASS a sealed boss level refuses iron doors (wont_open)
+PASS a locked exit never opens
+PASS a hero-locked door opens free, no charge, no artifact use
+PASS crystal door needs 5
+PASS crystal door opens for 5, exp 7, tracker crystal
+PASS gold chest opens for 2 and awards 4
+PASS crystal chest refuses on 1 charge
+PASS door locks for 2 charges
+PASS a mob in the doorway is pushed to the nearest farther cell (N wins the N/S tie, NEIGHBOURS8 order)
+PASS an immovable mob blocks the lock (lock_no_space)
+PASS no free cell behind the door refuses
+PASS a LARGE mob with no open space refuses (lock_no_space)
+PASS a LARGE mob with open space is pushed like a small one
+PASS cardinal wall is three cells (E, NE, SE)
+PASS diagonal wall is five cells
+PASS a solid neighbour in that direction refuses (invalid_target)
+PASS a wall needs 2 charges (wall_charges)
+PASS targeting yourself is invalid
+PASS a cursed key refuses to open the selector
+PASS an uncursed key opens the selector with a prompt
+PASS first use measures the depth and subtracts the lock just opened
+PASS later uses reuse the stored counts and never re-measure
+PASS wall shove skips hero, allies, NPCs, rooted and immovables
+PASS hidden neutral Mimics are not shoved until revealed
+PASS the wall still raises over an unshoved occupant
+verifySkeletonKey: OK
+=== EXIT: npm run test:skeletonkey -> 0 ===
+=== STEP: npm run test:dropthrow ===
+npm notice run spd-on-mwg@0.2.3a test:dropthrow
+npm notice run esbuild tools/verifyDropThrow.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyDropThrow.mjs && node tools/scratch/verifyDropThrow.mjs
+
+  tools\scratch\verifyDropThrow.mjs  2.9mb ⚠️
+
+⚡ Done in 759ms
+PASS keys, equipment stand-ins, rings and the tome never drop
+PASS potions, scrolls, food and artifacts drop
+PASS items with their own throw keep it (bombs, honeypot, brews, candle, runestones)
+PASS flasks and scrolls take the generic throw
+PASS a known beneficial potion asks before it is thrown; must-throw and can-throw do not
+PASS a known malevolent potion throws by default
+PASS the seven potions with a real shatter run it (Levitation is a confusion-gas flask, Purity clears blobs); the rest splash harmlessly
+PASS freezing snuffs live bomb fuses but leaves triggered Noisemakers armed
+PASS an unobstructed throw lands on the aimed cell
+PASS a wall stops it on the last open cell
+PASS a creature is hit at its own cell
+PASS a blast breaks open plain chests (flag cleared, contents stay) and leaves locked/crystal/shop heaps untouched
+PASS a landed flask hard-presses its cell before shattering (trap/grass/plant/web)
+PASS a revealed trap still fires for the hero (Java hard press ignores reveal state)
+PASS an unattended trap trigger seeds its positional halves and spends (darts/grim only spend)
+PASS mobs trample high grass on step (terrain falls, naturalism-0 loot, no hero bits)
+PASS a chasm landing presses its cell (trap, grass, plant) before the Cripple, like heroLand
+PASS confusion gas prolongs vertigo (a longer live clock survives instead of resetting to 2)
+verifyDropThrow: OK
+(node:11744) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+=== EXIT: npm run test:dropthrow -> 0 ===
+=== STEP: npm run test:cloak ===
+npm notice run spd-on-mwg@0.2.3a test:cloak
+npm notice run esbuild tools/verifyCloak.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyCloak.mjs && node tools/scratch/verifyCloak.mjs
+
+  tools\scratch\verifyCloak.mjs  2.2kb
+
+⚡ Done in 11ms
+PASS charge cap is level+3, capped at 10
+PASS turns to charge: 45 - missing at level 0
+PASS past +7 the missing count grows by 5*(level-7)/3
+PASS a Ring of Energy divides the turns
+PASS exp per charge: level-1 hero on a +0 cloak is on target (10)
+PASS exp per charge grows 1.1^diff above target and shrinks 0.75^diff below
+PASS the target level shifts one more per cloak level past 6
+PASS crossing (level+1)*50 levels up and carries level*50 off
+PASS a level-10 cloak never levels
+verifyCloak: OK
+=== EXIT: npm run test:cloak -> 0 ===
+=== STEP: npm run test:beacon ===
+npm notice run spd-on-mwg@0.2.3a test:beacon
+npm notice run esbuild tools/verifyBeaconPush.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBeaconPush.mjs && node tools/scratch/verifyBeaconPush.mjs
+
+  tools\scratch\verifyBeaconPush.mjs  1.4mb ⚠️
+
+⚡ Done in 321ms
+PASS an empty anchor relocates straight there
+PASS a movable occupant is displaced and the hero still lands on the anchor
+PASS an IMMOVABLE mob is still directly displaced and the hero lands on the anchor
+PASS a boxed mob stays on the anchor but the hero still returns without no_tele
+PASS the hero on its own anchor is not treated as a Mob to push
+PASS artifact mob loop displaces NPCs registered in Level.mobs
+PASS the spell twin displaces a movable occupant and is consumed
+PASS the spell twin moves the hero aside from an IMMOVABLE occupant
+PASS the spell twin refuses a boxed anchor without consuming or relocating
+PASS artifact return directly displaces an immovable NPC because it is a Mob
+PASS the spell twin refuses a LARGE occupant with no open-space neighbour
+PASS a small occupant in the same walled-in layout is still pushed
+PASS a LARGE occupant with open space around is pushed and the cast is consumed
+PASS LARGE_KINDS carries Java holders and nothing small
+PASS isLargeCreature gates the rusted subtype
+verifyBeaconPush: OK
+=== EXIT: npm run test:beacon -> 0 ===
+=== STEP: npm run test:mining ===
+npm notice run spd-on-mwg@0.2.3a test:mining
+npm notice run esbuild ./tools/verifyMiningBranch.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMiningBranch.mjs && node tools/scratch/verifyMiningBranch.mjs
+
+  tools\scratch\verifyMiningBranch.mjs  1.4mb ⚠️
+
+⚡ Done in 64ms
+Mining branch checks passed (5 seeds x 2 quest types).
+=== EXIT: npm run test:mining -> 0 ===
+=== STEP: npm run test:visual ===
+npm notice run spd-on-mwg@0.2.3a test:visual
+npm notice run node tools/verifyVisualParity.mjs
+PASS sprite table holds 70 classes
+PASS table has gnollexile clips
+PASS table has hermitcrab clips
+PASS table has mimic clips
+PASS table has crystalmimic clips
+PASS table has causticslime clips
+PASS table has dm201 clips
+PASS table has newbornelemental clips
+PASS table has ratking clips
+PASS table has spectralnecromancer clips
+PASS table leaves crystalwisp to its authored clip system
+PASS table leaves crystalguardian to its authored clip system
+PASS table leaves crystalspire to its authored clip system
+PASS table leaves gnollguard to its authored clip system
+PASS table leaves gnollsapper to its authored clip system
+PASS table leaves gnollgeomancer to its authored clip system
+PASS table excludes fungalcore
+PASS table excludes fungalsentry
+PASS table excludes fungalspinner
+PASS table excludes tormentedspirit
+PASS table excludes phantompiranha
+PASS table excludes ward
+PASS table excludes prismatic
+PASS table excludes char
+PASS table excludes mob
+PASS table excludes item
+PASS table excludes missile
+PASS table excludes discardeditem
+PASS ninjalog keeps its SmokeBomb frames (idle frozen, die 12fps)
+PASS spirit hawk keeps its SpiritHawk frames (6/8/12/12fps)
+PASS exile idle sits on the appended row (42+)
+PASS hermit idle sits on the appended row (32+)
+PASS mimic revealed set matches MimicSprite (c=0)
+PASS crystal mimic is the +32 Crystal set
+PASS dm201 reads the shared DM200 sheet at c=12
+PASS caustic slime reads the shared slime sheet at c=9
+PASS newborn elemental reads the shared elemental sheet at ofs=21
+PASS spectral necromancer reads the shared necro sheet at c=16
+PASS rat king is the base set (holiday/Ratmogrify variants have no port system)
+PASS rot lasher idle/run keep Java fps 0 (frozen)
+PASS zap clips exist exactly where Java defines or aliases them
+PASS distinct DM zaps keep their own frames
+PASS fist and necromancer zaps keep their own frames
+PASS attack=zapped clones resolve both directions
+PASS hero operate matches HeroSprite (8fps [16,17,16,17])
+PASS gnoll sheet carries the appended exile row (256x45)
+PASS crab sheet carries the appended hermit row (256x48)
+PASS exile static frame is the appended row
+PASS hermit static frame is the appended row
+PASS dm201 static frame is the shared-sheet offset
+PASS crystal mimic static frame is the Crystal set
+PASS zap helper prefers zap over attack
+PASS zapHero (DM100/shaman/warlock) plays zap
+PASS elemental bolts play zap
+PASS eye beam fires with zap
+PASS ventDM200 plays zap
+PASS yogFistRangedTurn plays zap
+PASS faceAndSwing plays zap with attack fallback
+PASS gnoll clips carry the attack-cloned zap
+PASS wisp clips carry the attack-cloned zap
+PASS spawn looks up gnollExile variant clips
+PASS spawn looks up hermitCrab variant clips
+PASS spawn looks up causticSlime variant clips
+PASS spawn looks up spectralNecromancer variant clips
+PASS spawn looks up dm201 variant clips
+PASS spawn looks up crystalMimic variant clips
+PASS wisp clips match CrystalWispSprite (1/12/16/15fps)
+PASS guardian clips match CrystalGuardianSprite (2/15/12/5fps)
+PASS gnoll clips match the mine sprites (2/12/12/12fps, statue idle 1fps)
+PASS character movement tweens Java moveInterval (0.1s)
+PASS knockback arc keeps 0.15s
+PASS hero clips match HeroSprite cloth tier (1/20/15/20fps)
+PASS damage floaters rise one tile at 7px rasterised type
+PASS death keeps the 2s AlphaTweener fade
+74 visual parity checks passed.
+=== EXIT: npm run test:visual -> 0 ===
+=== ALL STEPS DONE ===

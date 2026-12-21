@@ -1,0 +1,13 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = head('coverage/rows-hero-and-armor-abilities.md');
+const a = "the `T`-key heal (5+2/lvl through slow charges) stays on as a stated stand-in with no Java equivalent;";
+if (!c.includes(a)) throw new Error('row');
+c = c.replace(a, "the Cleric's `T`/special key now opens the real tome cast window (2026-10-04) - the invented `5 + 2*lvl` heal that stood in for it is removed;");
+writeFileSync('tools/scratch/override/coverage__rows-hero-and-armor-abilities.md', c);
+let r = head('ROADMAP.md');
+const i = r.indexOf('- [ ] **R028**'); const j = r.indexOf('\n', i);
+r = r.slice(0, i) + "- [x] **R028** _(The Cleric spell system entire (30-spell ClericSpell roster, base cost 1, tome menu/quicks)_ **Closed 2026-10-04:** the roster (tiers 1-4, Ascended spells, Judgement, Flash), Trinity / PowerOfMany / DivineIntervention and the Priest / Paladin tier-3 spells are ported (see `coverage/rows-hero-and-armor-abilities.md` rows 20-22 and the R029 rows), and the last residual - the port's invented `T`-key heal - is replaced by the real tome cast window." + r.slice(j);
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+console.log('ok');

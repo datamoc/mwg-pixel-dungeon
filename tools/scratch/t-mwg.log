@@ -1,0 +1,25 @@
+npm notice run spd-on-mwg@0.2.3a test:mwg
+npm notice run node tools/verifyMwgCompatibility.mjs
+PASS MWG SaveSystem rejects corrupted local JSON as an empty slot
+PASS MWG SaveSystem still runs local migrations after the 0.9.0 hardening
+PASS MWG SaveSystem labels malformed imported payloads
+PASS MWG 0.9 exposes the built-in pipe registration facade
+PASS adopted: Game/Scene/UI primitives resolve
+PASS adopted: WindowStack owns the keyboard chain
+PASS adopted: inventory widgets resolve
+PASS adopted: hero motion primitives resolve
+PASS adopted: decoration/particle primitives resolve
+PASS adopted: SpriteSheet cuts irregular rects
+PASS adopted: ListView ships the tap parity P5 asked for
+PASS adopted: screen shake is pixel-based across zoom
+PASS adopted: king-transition state machine primitive resolves
+PASS adopted: scheduler persistence round-trips through restore
+PASS adopted: simulation runtime + presentation tie resolve
+PASS adopted: cell-aimed targeting + multi-turn beams resolve
+PASS adopted: entity identity primitive resolves
+PASS adopted: MWL catalog + atomic crafting resolve
+PASS adopted: validateCatalog honors tableReferences
+PASS mwg resolve() rejects a data: URI against a seeded-empty asset map (the standalone env)
+PASS audio backend builds elements directly (no mwg resolve)
+PASS Music and Sound both use the direct backend
+22 MWG compatibility checks passed.

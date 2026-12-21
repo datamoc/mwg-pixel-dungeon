@@ -1,0 +1,40 @@
+PASS [chrome] fresh floor 1: load restores the saved state
+PASS [chrome] fresh floor 1: save/load/save reaches a fixed point (69364 bytes)
+PASS [chrome] hurt hero, gold, bless + weakness buffs: load restores the saved state
+PASS [chrome] hurt hero, gold, bless + weakness buffs: save/load/save reaches a fixed point (69396 bytes)
+PASS [chrome] floor 3 via the real level transition: load restores the saved state
+PASS [chrome] floor 3 via the real level transition: save/load/save reaches a fixed point (126210 bytes)
+PASS [chrome] boss floor 5 (Goo), hero damaged: load restores the saved state
+PASS [chrome] boss floor 5 (Goo), hero damaged: save/load/save reaches a fixed point (174199 bytes)
+FAIL [chrome] boss floor 10 (Tengu prison level) - Error: customTilemapLayer: 3x3 rect at (30,8) does not fit the 32x32 level
+    at Br (http://127.0.0.1:10676/game.js:54359:13953080)
+    at s8 (http://127.0.0.1:10676/game.js:54359:13956570)
+    at d3.enterLevel (http://127.0.0.1:10676/game.js:54359:14024630)
+    at eval (eval at <anonymous> (:6:14), <anonymous>:3:83)
+    at eval (eval at <anonymous> (:6:14), <anonymous>:3:109)
+    at <anonymous>:7:19
+    at <anonymous>:9:4
+FAIL [chrome] harness - Error: Error: customTilemapLayer: 3x3 rect at (30,8) does not fit the 32x32 level
+    at Br (http://127.0.0.1:10676/game.js:54359:13953080)
+    at s8 (http://127.0.0.1:10676/game.js:54359:13956570)
+    at d3.enterLevel (http://127.0.0.1:10676/game.js:54359:14024630)
+    at d3.loadRun (http://127.0.0.1:10676/game.js:54374:432922)
+    at eval (eval at <anonymous> (:6:14), <anonymous>:3:26)
+    at <anonymous>:7:19
+    at <anonymous>:9:4
+    at Object.evaluate (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:193:34)
+    at async Object.eval (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:278:34)
+    at async file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySaveLoad.mjs:101:3
+PASS [firefox] fresh floor 1: load restores the saved state
+PASS [firefox] fresh floor 1: save/load/save reaches a fixed point (68147 bytes)
+PASS [firefox] hurt hero, gold, bless + weakness buffs: load restores the saved state
+PASS [firefox] hurt hero, gold, bless + weakness buffs: save/load/save reaches a fixed point (68179 bytes)
+PASS [firefox] floor 3 via the real level transition: load restores the saved state
+PASS [firefox] floor 3 via the real level transition: save/load/save reaches a fixed point (111999 bytes)
+PASS [firefox] boss floor 5 (Goo), hero damaged: load restores the saved state
+PASS [firefox] boss floor 5 (Goo), hero damaged: save/load/save reaches a fixed point (165954 bytes)
+PASS [firefox] boss floor 10 (Tengu prison level): load restores the saved state
+PASS [firefox] boss floor 10 (Tengu prison level): save/load/save reaches a fixed point (202588 bytes)
+PASS [firefox] a saved run resumes in a fresh page (new run, then load)
+PASS [firefox] no console errors
+SAVE/LOAD FAILED (2)

@@ -1,0 +1,2 @@
+before {"secretDoors":[{"i":604,"x":26,"y":17,"terrain":0,"get":0,"concealed":null},{"i":699,"x":19,"y":20,"terrain":0,"get":0,"concealed":null}],"keys":["revealedKind","discovered","level"]}
+after  {"secretDoors":[{"i":604,"x":26,"y":17,"terrain":7,"get":7,"concealed":null},{"i":699,"x":19,"y":20,"terrain":7,"get":7,"concealed":null}],"keys":["revealedKind","discovered","level"]}

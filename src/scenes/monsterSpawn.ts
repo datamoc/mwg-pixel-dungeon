@@ -1,4 +1,4 @@
-import type { Texture } from 'pixi.js';
+import type { Texture } from 'mwg/two-d/pixi-interop';
 import { runDrawInt, runDrawNormal } from '../adapters/gameSimulation';
 import { AnimatedSprite, Random, SpriteSheet } from 'mwg';
 import { baseCreature, type Creature } from '../combat';

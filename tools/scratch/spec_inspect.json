@@ -1,0 +1,7 @@
+{
+ "src/ui/cellObjects.ts": [
+  ["function inspectObject(scene: DungeonScene, object: CellObject): void {\n\tconst title = objectName(scene, object);\n",
+   "export function inspectObject(scene: DungeonScene, object: CellObject): void {\n\tconst title = objectName(scene, object);\n\t//`GameScene.examineObject` / `WndInfoMob` (tag `v3.3.8`): examining an enemy, plant or trap marks its class seen in the Bestiary.\n\tif (object.kind === 'mob' && object.mob.kind !== undefined && !object.mob.isHero && !object.mob.isNPC && !object.mob.isAlly) bestiary.setSeen(`monster:${object.mob.kind}`);\n\telse if (object.kind === 'plant') bestiary.setSeen(`plant:${object.plant}`);\n\telse if (object.kind === 'trap') bestiary.setSeen(`trap:${object.trap}`);\n"],
+  ["import type { DungeonScene }", "import { bestiary } from '../bestiary';\nimport type { DungeonScene }"]
+ ]
+}

@@ -1,0 +1,3 @@
+PASS [chrome] a level scene with a hero is running - {"hero":[27,24,20],"creatures":9}
+PASS [chrome] screenshot captured - 44228 bytes -> C:\Users\miche\dev\mwg-pixel-dungeon\tools\scratch\browser-test\chrome.png
+PASS [chrome] no console errors

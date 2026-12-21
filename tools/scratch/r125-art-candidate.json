@@ -1,0 +1,21 @@
+{
+  "parent": "64f2cf19247b02d67f7df2963cd2bd2605c28d81",
+  "tree": "fe81a8964554e30450b2bffe1f11d0ae159eedb2",
+  "files": [
+    "ROADMAP.md",
+    "coverage/rows-terrain-traps-and-levelgen.md",
+    "src/assets/items-v3.3.8.png",
+    "src/content/asset-references.mwl",
+    "src/content/item-info-art.mwl",
+    "src/generated/mwlAssets.json",
+    "src/generated/mwlAssets.ts",
+    "src/generated/mwlContent.ts",
+    "src/images.ts",
+    "src/ui/cellObjects.ts",
+    "src/ui/itemInfoTexture.ts",
+    "src/ui/objectInfoWindow.ts",
+    "tools/importItemInfoArt.mjs",
+    "tools/scratch/r125-item-art-livecheck.mjs"
+  ],
+  "commit": "42845c501ba4e27f4e24b28d7e5e799ee738b333"
+}

@@ -1,0 +1,11 @@
+{"ev":"start","seed":"t52-warrior-1","classIndex":0}
+{"ev":"turn","n":0,"d":1,"h":[6,9,20],"b":[],"mobs":[],"win":false,"pot":1,"ws":0,"hu":0}
+{"ev":"act","a":"search"}
+{"ev":"act","a":"travel","t":[5,8]}
+{"ev":"act","a":"quaff","dots":["poison"],"hp":12,"pot":1,"ws":0}
+{"ev":"act","a":"travel","t":[4,7]}
+{"ev":"act","a":"backtrack","t":[5,8,1]}
+{"ev":"turn","n":5,"d":1,"h":[5,8,17],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":10}
+{"ev":"act","a":"backtrack","t":[6,9,1]}
+{"ev":"act","a":"gasp","t":[7,9]}
+{"ev":"end","outcome":"gameover depth=1 hp=0","actions":7,"problems":[]}

@@ -1,0 +1,29 @@
+{
+ "src/items/consumables.ts": [
+  ["\tif (scene.talentRank('satiated_spells') > 0) addBuff(scene.hero, 'satiatedSpells');\n",
+   "\tif (scene.talentRank('satiated_spells') > 0) {\n\t\tif (scene.heroClass === 'cleric') addBuff(scene.hero, 'satiatedSpells');\n\t\telse {\n\t\t\t//Any other class (Metamorphosed talent): a `1 + 2*points` Barrier (`setShield` keeps the larger of the current shield and the new\n\t\t\t//amount) whose decay is postponed to start about ten turns later (`b.delay(max(10 - cooldown, 0))`).\n\t\t\tconst amount = 1 + 2 * scene.talentRank('satiated_spells');\n\t\t\tif (scene.heroBarrier.total <= amount) {\n\t\t\t\tscene.grantHeroShield(amount - scene.heroBarrier.total, amount);\n\t\t\t\tscene.delayHeroBarrier?.(10);\n\t\t\t}\n\t\t}\n\t}\n"],
+  ["\treadonly grantHeroShield: (amount: number, cap: number) => void;\n",
+   "\treadonly grantHeroShield: (amount: number, cap: number) => void;\n\t/** `Barrier.delay(turns)`: postpones the shield's decay (`heroBarrierDelay`). */\n\treadonly delayHeroBarrier?: (turns: number) => void;\n"]
+ ],
+ "src/scenes/dungeon/hero/inventoryQuickslot.ts": [
+  ["\t\t\tget freeTurnNext() { return scene.freeTurnNext; }, set freeTurnNext(value) { scene.freeTurnNext = value; },\n",
+   "\t\t\tget freeTurnNext() { return scene.freeTurnNext; }, set freeTurnNext(value) { scene.freeTurnNext = value; },\n\t\t\tdelayHeroBarrier: (turns) => { scene.heroBarrierDelay = Math.max(scene.heroBarrierDelay, turns); },\n"]
+ ],
+ "src/scenes/dungeonScene.ts": [
+  ["\tqualifiedForRandomVictory = false;\n",
+   "\tqualifiedForRandomVictory = false;\n\t/** `Barrier.delay()`: turns left before `heroBarrier` starts to decay (the Metamorphosed Satiated Spells shield). */\n\theroBarrierDelay = 0;\n"]
+ ],
+ "src/scenes/dungeon/turnLoopAiming.ts": [
+  ["\t\t\t\tif (this.heroBarrier.total > 0) {\n\t\t\t\t\tthis.barrierPartialLoss += Math.min(1, this.heroBarrier.total / 20);\n",
+   "\t\t\t\tif (this.heroBarrierDelay > 0) this.heroBarrierDelay--;\n\t\t\t\telse if (this.heroBarrier.total > 0) {\n\t\t\t\t\tthis.barrierPartialLoss += Math.min(1, this.heroBarrier.total / 20);\n"]
+ ],
+ "src/scenes/dungeon/deathSaveRefresh.ts": [
+  ["\t\t\tbarrierPartialLoss: this.barrierPartialLoss,\n", "\t\t\tbarrierPartialLoss: this.barrierPartialLoss,\n\t\t\theroBarrierDelay: this.heroBarrierDelay,\n"]
+ ],
+ "src/scenes/dungeon/panelsSingleUse.ts": [
+  ["\t\tthis.barrierPartialLoss = s.barrierPartialLoss ?? 0;\n", "\t\tthis.barrierPartialLoss = s.barrierPartialLoss ?? 0;\n\t\tthis.heroBarrierDelay = s.heroBarrierDelay ?? 0;\n"]
+ ],
+ "src/scenes/dungeon/shared.ts": [
+  ["\tbarrierPartialLoss?: number;\n", "\tbarrierPartialLoss?: number;\n\theroBarrierDelay?: number;\n"]
+ ]
+}

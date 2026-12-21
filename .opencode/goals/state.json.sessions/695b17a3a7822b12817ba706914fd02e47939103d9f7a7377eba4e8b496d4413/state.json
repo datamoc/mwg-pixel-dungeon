@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "goals": [
+    {
+      "goalId": "7672e447-3936-4ac8-b0ad-af3cf446d3b3",
+      "runId": "79efa71c-f013-4761-b852-888d2a6c00fa",
+      "condition": "implement all roadmap open items",
+      "successCriteria": "",
+      "constraints": "",
+      "mode": "normal",
+      "sessionID": "ses_f0b803cdfffeRQ6J8ehv9g57rg",
+      "turnCount": 0,
+      "startedAt": 1790808409130,
+      "pausedAt": 0,
+      "totalTokens": 0,
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": 0,
+        "costKnown": false
+      },
+      "options": {
+        "maxTurns": 10,
+        "maxDurationMs": 900000,
+        "maxTokens": 200000,
+        "maxCostUsd": 0,
+        "minDelayMs": 1500,
+        "maxRecentMessages": 50,
+        "noProgressTokenThreshold": 50,
+        "noProgressTurnsBeforePause": 2,
+        "noToolCallTurnsBeforePause": 2,
+        "noInterruptOnUserMessage": false,
+        "noContinueWhileChildrenActive": false,
+        "budgetWrapupRatio": 0.8,
+        "warnTurnsRemaining": 3,
+        "warnDurationMsRemaining": 60000,
+        "warnTokensRemaining": 25000,
+        "maxPromptFailures": 3,
+        "resultRetentionMs": 604800000,
+        "maxStoredResults": 200
+      },
+      "lastStatus": "Goal paused after a terminal provider error: provider.quota: Upstream request failed: Insufficient account funds Run /goal resume to continue.",
+      "lastAssistantText": "",
+      "lastAssistantMessageID": "",
+      "lastContinueAt": 0,
+      "lastProgressAt": 0,
+      "noProgressTurns": 0,
+      "noToolCallTurns": 0,
+      "blockedReason": "",
+      "budgetWrapupSent": false,
+      "stopped": true,
+      "stopReason": "provider error",
+      "promptFailures": 0,
+      "formatFailures": 0,
+      "compactionEpoch": 0,
+      "stalledCompactions": 0,
+      "lastCompactionEventID": "",
+      "messageSeenSinceCompaction": true,
+      "compactionSourceAssistantMessageID": "",
+      "executionContext": {
+        "agent": "build"
+      },
+      "continuationClaim": null,
+      "messageIDs": [],
+      "history": [
+        {
+          "type": "set",
+          "detail": "Goal created with limits: 10 auto-continues, 900s, 200 000 context tokens.",
+          "timestamp": 1790808409130
+        },
+        {
+          "type": "paused",
+          "detail": "Paused after OpenCode reported a terminal provider error: provider.quota: Upstream request failed: Insufficient account funds",
+          "timestamp": 1790808411300
+        }
+      ],
+      "checkpoints": [],
+      "lastCheckpoint": null,
+      "skipNextTerminalCheck": false,
+      "focused": true
+    }
+  ],
+  "results": [],
+  "archives": [],
+  "orderedSessions": []
+}

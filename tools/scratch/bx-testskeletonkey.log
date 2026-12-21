@@ -1,0 +1,47 @@
+npm notice run spd-on-mwg@0.2.3a test:skeletonkey
+npm notice run esbuild tools/verifySkeletonKey.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifySkeletonKey.mjs && node tools/scratch/verifySkeletonKey.mjs
+
+  tools\scratch\verifySkeletonKey.mjs  1.1mb ÔÜá´©Å
+
+ÔÜí Done in 47ms
+PASS chargeCap 3 + level/2
+PASS exp 4 does not level (needs > 4)
+PASS exp 5 levels and carries 1
+PASS no exp at the level cap
+PASS level 10 at 0/8 charges in about 60 turns
+PASS ...then a charge
+PASS cursed key never recharges
+PASS MagicImmune blocks recharge
+PASS LockedFloor (regen off) blocks recharge
+PASS a normal key fills to the cap and stops
+PASS energy multiplier scales the trickle
+PASS charge() adds 0.133 per unit
+PASS iron door opens for 1 charge
+PASS iron door awards exp 3
+PASS iron door with no charge says iron_charges and spends nothing
+PASS a sealed boss level refuses iron doors (wont_open)
+PASS a locked exit never opens
+PASS a hero-locked door opens free, no charge, no artifact use
+PASS crystal door needs 5
+PASS crystal door opens for 5, exp 7, tracker crystal
+PASS gold chest opens for 2 and awards 4
+PASS crystal chest refuses on 1 charge
+PASS door locks for 2 charges
+PASS a mob in the doorway is pushed to the nearest farther cell (N wins the N/S tie, NEIGHBOURS8 order)
+PASS an immovable mob blocks the lock (lock_no_space)
+PASS no free cell behind the door refuses
+PASS a LARGE mob with no open space refuses (lock_no_space)
+PASS a LARGE mob with open space is pushed like a small one
+PASS cardinal wall is three cells (E, NE, SE)
+PASS diagonal wall is five cells
+PASS a solid neighbour in that direction refuses (invalid_target)
+PASS a wall needs 2 charges (wall_charges)
+PASS targeting yourself is invalid
+PASS a cursed key refuses to open the selector
+PASS an uncursed key opens the selector with a prompt
+PASS first use measures the depth and subtracts the lock just opened
+PASS later uses reuse the stored counts and never re-measure
+PASS wall shove skips hero, allies, NPCs, rooted and immovables
+PASS hidden neutral Mimics are not shoved until revealed
+PASS the wall still raises over an unshoved occupant
+verifySkeletonKey: OK

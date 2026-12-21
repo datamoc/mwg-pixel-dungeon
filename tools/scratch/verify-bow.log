@@ -1,0 +1,224 @@
+npm notice run spd-on-mwg@0.2.3a verify
+npm notice run npm run check && npm run test:simulation && npm run test:items && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:beacon && npm run test:mining && npm run test:visual && npm run build
+npm notice run spd-on-mwg@0.2.3a check
+npm notice run npm run mwl:compile && tsc --noEmit && npm run i18n:verify && node tools/check-file-budget.mjs && node tools/audit-undefined.mjs
+npm notice run spd-on-mwg@0.2.3a mwl:compile
+npm notice run node tools/compile-mwl.mjs
+npm notice run spd-on-mwg@0.2.3a i18n:verify
+npm notice run esbuild tools/i18nCheck.ts --bundle --platform=node --format=esm --outfile=tools/scratch/i18nCheck.mjs && node tools/scratch/i18nCheck.mjs
+
+  tools\scratch\i18nCheck.mjs  27.2mb ÔÜá´©Å
+
+ÔÜí Done in 413ms
+i18nCheck: OK - 593 mapped keys, 705 port strings, 23 languages
+src/i18n/portStrings.ts: 12397 / 12460
+src/scenes/dungeon/actorTurnsHazards.ts: 2082 / 2088
+src/scenes/dungeon/combatResolution.ts: 2133 / 2133
+src/scenes/dungeon/environmentFireTraps.ts: 2197 / 2200
+src/scenes/dungeon/hero/armorAbilityUse.ts: 2142 / 2155
+src/scenes/dungeon/hero/inventoryQuickslot.ts: 2216 / 2228
+src/scenes/dungeon/turnLoopAiming.ts: 2025 / 2025
+src/scenes/dungeonScene.ts: 2596 / 2596
+file budgets hold.
+undefined audit: 1239 hits outside src/generated (587 nullish/compare idiom, 330 type-union, 322 other lookup/return shapes)
+undefined audit: no bare TODO/FIXME markers, no empty throws.
+npm notice run spd-on-mwg@0.2.3a test:simulation
+npm notice run node tools/verifySimulation.mjs && node tools/verifyHiddenMimicContact.mjs && node tools/verifyRegeneration.mjs && node tools/verifyBanner.mjs && node tools/verifyVault.mjs && node tools/verifyBuffOverlays.mjs && node tools/verifyCrystalMine.mjs && node tools/verifyCrystalGuardianScale.mjs && node tools/verifyMindForm.mjs && node tools/verifyHeapStack.mjs && node tools/verifyRecycleTippedDart.mjs && node tools/verifyHermitCrabLoot.mjs && node tools/verifyBlobCells.mjs && esbuild ./tools/verifyVertigo.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVertigo.mjs && node tools/scratch/verifyVertigo.mjs && node tools/verifyCursedWandTier.mjs
+PASS Skeleton bone explosion visits Java neighbours in RNG order and applies direct reductions
+PASS Huntress furrows high grass before clearing it without drops
+PASS grass loot scales with Sandals of Nature, and a cursed pair suppresses it
+PASS Sandals roots activate Java empty-cell plant effects
+PASS Health well satiates like Java instead of force-feeding hunger
+PASS Java blob evolution diffuses through four neighbours and loses one volume
+PASS Fire extinguishes frozen cells and never ignites them
+PASS mob population carries Java roster, rare table and count rules
+PASS Electricity conducts full power through connected water, then loses one volume
+PASS TimeBubble ownership absorbs the owner's own clock and clears after seven turns
+PASS Electricity never diffuses into dry cells and dies out by one per turn
+PASS Wraith.adjustStats scales accuracy, evasion and damage with the spawn level
+PASS CorpseDust spawner banks one power per tick toward min(49, wraiths^2)
+PASS Sungrass.Health boosts additively and pays out (40+HT)/150 per turn
+PASS Earthroot.Armor grants keep-max and absorbs min(damage, blocking) per hit
+PASS the moved hero plant-effect switch fires every branch
+PASS the moved mob plant-effect switch fires every branch
+PASS the moved sacrificial-fire rule spreads, prices and pays out
+PASS Dewcatcher/Seedpod drops avoid stairs and the entrance on distinct cells
+PASS Dewcatcher/Seedpod counts roll triangular like NormalIntRange
+PASS HazardAssistTracker lasts 50 turns toward a 10-kill badge
+PASS Ranged targeting picks the nearest visible hero or ally, never the invisible
+PASS Ally pursuit skips sheep and invisible allies
+PASS Pursuit strikes adjacent targets and steps around blockers
+PASS Teleport lands passable, unoccupied, unseen, non-secret and out of pits
+PASS Teleport appear plays visibility-gated sound, bursts and fade
+PASS TimeBubble disarm uproots presses but spares Rotberry
+PASS StenchGas applies its distinct two-turn paralysis effect
+PASS Warden BlobImmunity blocks every shared harmful blob effect
+PASS Webs root once, consume the cell, and let spinners through
+PASS Poison-resistant targets halve each tick, rounded
+PASS WellFed pauses hunger, heals every 18 turns, and expires after its Java clock
+PASS movement runtime preserves the pure decision and lazy query order
+PASS attack resolution preserves hit short-circuit and base damage rolls
+PASS recent talent effects cover thresholds, class gates, and rank scaling
+PASS cleric tier-3 halves shed, quicken wands, and open their own tab
+PASS hunger runtime dispatch matches the direct transition exactly
+PASS hunger transition is immutable and warns once at 300
+PASS crossing 450 fires starving + an immediate 1 damage, matching hero.damage(1,this)
+PASS once starving, level freezes and partialDamage accrues HT/1000 per turn (Hunger.act isStarving branch)
+PASS high max HP can deal multiple damage per turn, and death follows the damage event
+PASS feeding remains a caller decision; partialDamage is untouched while not starving
+PASS no actor runs when empty or already game over
+PASS real scheduler preserves speed and stops before spending the hero turn
+PASS monster turn hooks run after each actor action
+PASS game-over is checked on the next iteration, after the existing spend
+PASS actor removal keeps the scheduler current-entry spending behaviour
+PASS iteration bound is explicit and does not manufacture a hero turn
+PASS adapter reads replacement state and writes it before presenting events
+PASS waiting never queries the world
+PASS movement precedence matches the former scene for all world combinations
+PASS all eight directions produce independent target coordinates
+PASS extracted boss planners preserve deterministic Goo, Rat King, DM-300, and Yog rules
+PASS Yog minion deck follows the live spawner count and grants nothing
+PASS DemonSpawner attempts its first spawn immediately, then adds 60
+PASS scene blast, ability, and bomb damage converge on one Char.damage dispatcher
+PASS Ascension beckons distant enemies and hastes idle ones
+PASS mirror images read Java's hero-derived combat stats at half damage
+PASS tengu ability cadence matches Java targetAbilityUses and catch-up cooldown
+PASS disintegration plans the Java range, hit bonus, terrain bonus, and flammable cells
+PASS wand categories centralize identity and category-specific formulas
+PASS dead heroes cannot advance clocks, effects, or scheduling
+PASS a living hero completes effects before automatic actors run
+PASS the shared SimulationRuntime routes hero-turn effects without changing their order
+PASS the shared hero-turn seam forwards variable cost to cost-aware effects
+PASS the shared SimulationRuntime routes monster actions, hooks, and variable cost in order
+PASS fatal buff damage prevents scheduler spending and automatic actions
+PASS starvation death retains legacy continuation and next-turn dead guard
+PASS rollHit rounds each roll factor to float32 like Char.hit() (parity harness finding, B1/T55)
+PASS 72 pre-extraction combat scenarios preserve results and random stream, core and adapter
+PASS Doom persists and respects Lotus and Dwarf King immunity
+PASS five pre-extraction buff scenarios preserve timing, damage, and random stream
+PASS Burning rolls Java's depth-scaled range and reignites rather than resetting
+PASS hit short circuits consume no random draws; defender invulnerability wins
+PASS random method order and bounds stay explicit
+PASS Goo tracks the half-HP boundary live; Brute keys off its one-time rage flag, not HP
+PASS buff application is immutable and distinguishes refresh from a fresh effect
+PASS Cape of Thorns retaliation is wired after the attacker read phase
+PASS shield pools absorb before HP on every damage seam
+PASS Geyser bomb-damage hits only FIERY subtypes
+PASS Challenge spectator freeze reaches every direct blast/trap damage seam
+PASS Metabolism curse charges hunger instead of feeding it
+PASS Preparation keeps Java turnsInvis across save/load
+PASS undefined buffs neither tick nor draw; zero-duration buffs still damage then expire
+PASS legacy announcement fires after commit, once per fresh announced buff
+PASS MWL status immunities gate fire, magic, and chill buffs and only those
+PASS PowerOfMany LightAlly carries Java INORGANIC Bleeding, Poison, and ToxicGas immunities
+PASS Mob.add(Amok) wakes sleeping mobs directly into HUNTING
+PASS Char.add()'s cleansing clause refuses every negative while it runs
+PASS NPCs refuse every buff and take no blob damage, like Java's damage()/add() no-ops
+PASS Elemental opposite-element attaches backlash instead of landing
+PASS STATIC holders refuse Frost and Chill like Java immunities
+PASS FIERY, ICY and ELECTRIC damage properties use the Java subtype matrix
+PASS setBleeding tracks source only alongside a winning (higher) level, like Bleeding.set()
+PASS adapter ignores sprite and skeleton graph and observes the current random stack
+PASS simulation imports remain confined to the simulation directory
+PASS damageMultiplier is `Char.attack`'s dmgMulti: it scales the roll, before armor
+PASS ascension modifiers stay inert in-game, match Java's table, and follow the alias table
+PASS defender damage() curves reproduce Java's published value tables exactly
+PASS a marked boss/miniboss is halved by its own side, before the armor subtraction
+PASS the authored MINIBOSS/BOSS flag sets match Java and stay disjoint
+PASS only the floor-roster spawn is champion-eligible, matching Java's createMob path
+PASS the authored UNDEAD/DEMONIC flag sets match Java, and RipperDemon carries both
+PASS Preparation's levels, KO table, blink ranges and damage roll match Java exactly
+PASS the ranged accuracy factor scales the accuracy stat exactly as Hero.attackSkill does
+PASS Stone converts dodge chance to damage reduction: ceil(damage x hitChance), clamped [0.25, 1]
+PASS YogFist immunities match Java: rotting/ooze, burning/burning, rusted/bleeding+poison, bright/none
+PASS Cudgel's 1.4 accuracy lives on the starting weapon, not the Cleric class
+PASS ShockElemental arcs round(dmg*0.4) with no armor, keeping the defender off dry ground
+PASS Grim execute refuses bosses and halves against statues; Lucky pays consumables-or-gold only
+PASS FireElemental reignites at 4 and Acidic oozes adjacent attackers
+PASS GrimTrap mixes half max with half current HP, and the stock-bomb blast is 4+d..12+3d with no falloff
+PASS Burning chars ignite flammable ground at Fire volume 4
+PASS fireWandShot tells creatures from cells without the in operator
+PASS Freezing escalates capped Chill into the shared Frost immobilization
+PASS free actions never spend a turn; failed consumable/ranged actions preserve input
+PASS successful attempts run before input is cleared, then spend exactly once
+PASS action plans carry Java turn costs, scaled by the cost modifier
+PASS the meal-talent fast-eat list matches the six Java names
+PASS paralysis preserves save/load/talents exceptions and blocks even unknown input
+PASS moves spend once; entering a floor preserves its initial hero turn
+PASS unknown inputs are rejected and move plans cannot mutate the shared mapping
+PASS MWG headless runner drives the real action adapter and hunger transition
+PASS search finds nothing when no cell in radius is secret
+PASS search never queries the hero's own cell
+PASS search preserves the original dy-outer/dx-inner scan order
+PASS search returns the first secret by scan order by default, not distance
+PASS intentional search returns every secret in scan order
+PASS circular search excludes the square corners
+PASS Rogue-sized radius reaches the base 5x5 ring
+PASS search radius widens correctly for a talent-boosted range
+PASS passive search uses Java depth-scaled trap and door chances
+PASS runSearch dispatches through the real SimulationRuntime and spends no scheduler cost
+PASS cone is empty only when no ray lands anywhere, and always deduplicates
+PASS every cone cell is within the range clamp, measured from the source cell
+PASS every cone cell is inside the arc, within the quantisation the algorithm itself has
+PASS a wider arc is a superset of a narrower one aimed the same way
+PASS a longer aim reaches further, and the rim is the arc's landing cells
+PASS a wall truncates the ray, so cells behind it are not in the cone
+PASS a zero-degree cone is exactly the single trace to the one cell its ray lands on
+PASS leap triggers only off cooldown, seen, unrooted and at distance 3+
+PASS an unmoved or first-seen enemy is aimed at directly
+PASS a moved enemy is cut off on the far side of its new cell
+PASS the executed leap resets to a 2-4 turn cooldown
+PASS the bounce lands on the free neighbour nearest the ripper, or aborts
+PASS Yog summons land on the free neighbour nearest the hero, sheep fallback last
+PASS findSharedCell clears a clean roster and names the doubled cell
+PASS wanderBlocked holds every other creature, hero gated by the pursuit flag
+PASS fleeStep never returns an occupied neighbour
+PASS blinkDestination skips occupied neighbours
+PASS nearestFreeCell skips occupied cells
+PASS hit rolls compare two uniform draws, thresholded exactly
+PASS roll multipliers move both draws, boundaries landing inclusive
+PASS magic doubles, surprise and strength gate the extremes
+PASS damage spans the rolled range against the armor roll, floored at scratch
+PASS the attacker multipliers compound
+PASS preparation replaces the roll with the best of its draws plus rank bonus
+PASS status ticks deal, redraw, decrement, and expire exactly
+PASS pure Java-number helpers round the documented way
+PASS Doom waits for Char.damage after the pure hit roll
+PASS Corruption immunity is BOSS/MINIBOSS/STATIC/AllyBuff-immune summons
+PASS blink attempts only off cooldown, seen, unrooted, hunting and at distance 3+
+PASS every blink attempt resets to a 4-6 turn cooldown
+PASS a clear ray lands on its collision cell
+PASS an occupied landing backs up one cell along the ray
+PASS an adjacent occupied collision stays put once the source is threaded
+PASS a blocked landing falls back to a free neighbour of the collision, or aborts
+PASS the live caller threads occupancy and the succubus source into the pure planner
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'elementalblast',
++   'wildmagic',
+    'warpbeacon',
+-   'wildmagic'
+  ]
+
+    at file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifyArmorAbilities.mjs:34:10
+    at check (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:42:2)
+    at verifyArmorAbilities (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifyArmorAbilities.mjs:32:2)
+    at file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/verifySimulation.mjs:1540:2
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ 'elementalblast', 'wildmagic', 'warpbeacon' ],
+  expected: [ 'elementalblast', 'warpbeacon', 'wildmagic' ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.8.1

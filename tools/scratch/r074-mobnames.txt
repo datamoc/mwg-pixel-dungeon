@@ -1,0 +1,24 @@
+locale  |           goo         tengu         dm300     dwarfking           yog
+en      |           Goo         Tengu        DM-300King of Dwarves       MISSING
+fr      |           Goo         Tengu        DM-300 Roi des Nains       MISSING
+de      |       Schleim         Tengu        DM-300König der Zwerge       MISSING
+es      |            Gú         Tengu        DM-300Rey de los Enanos       MISSING
+pt      |           Goo         Tengu        DM-300 Rei dos Anões       MISSING
+it      |           Goo         Tengu        DM-300   Re dei Nani       MISSING
+pl      |  Wielki Szlam         Tengu        DM-300Król Krasnoludów       MISSING
+ru      |       Слизень         Тенгу        DM-300Король Дворфов       MISSING
+tr      |           Goo         Tengu        DM-300 Cüceler Kralı       MISSING
+uk      |       Хлюпень         Тенгу       ЗМ-300.Король Дварфів.       MISSING
+hu      |        Ragacs         Tengu        DM-300Törpék királya       MISSING
+nl      |       Smurrie         Tengu        DM-300Koning van Dwergen       MISSING
+in      |           Goo         Tengu        DM-300  Raja Kurcaci       MISSING
+ja      |            グゥ            天狗        DM-300        ドワーフの王       MISSING
+cs      |        Slizák         Tengu        DM-300Král trpaslíků       MISSING
+vi      |           Goo         Tengu        DM-300Vua của các Người lùn       MISSING
+el      |          Γκου       Τένγκου        DM-300Βασιλιάς των Νάνων       MISSING
+ko      |             구        텐구 암살자        DM-300        드워프 제왕       MISSING
+zh      |            粘咕            天狗        DM-300          矮人国王       MISSING
+be      |         Смоўж         Тэнгу        DM-300Кароль Дварфаў       MISSING
+eo      |     Ŝmiraĵego        Tenguo        DM-300Reĝo de Gnomoj       MISSING
+sv      |       Klegget        Tengun        DM-300  Dvärgakungen       MISSING
+zh_hant |            黏咕            天狗        DM-300          矮人國王       MISSING

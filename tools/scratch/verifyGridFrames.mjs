@@ -1,4 +1,4 @@
-// ../../Users/miche/dev/mwg-pixel-dungeon/node_modules/mwg/dist/core/JavaRandom.js
+// node_modules/mwg/dist/core/JavaRandom.js
 var MULTIPLIER = 0x5deece66dn;
 var ADDEND = 0xbn;
 var MASK = (1n << 48n) - 1n;

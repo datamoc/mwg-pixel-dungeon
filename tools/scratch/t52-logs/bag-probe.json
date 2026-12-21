@@ -1,0 +1,424 @@
+{
+ "bag": [
+  {
+   "id": "clothArmor",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  },
+  {
+   "id": "food",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  },
+  {
+   "id": "velvetPouch",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  },
+  {
+   "id": "scrollIdentify",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  },
+  {
+   "id": "waterskin",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  },
+  {
+   "id": "potionHealing",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  },
+  {
+   "id": "scrollRage",
+   "name": null,
+   "q": 1,
+   "ident": true,
+   "verbs": null
+  }
+ ],
+ "invBtn": [
+  920,
+  742
+ ],
+ "afterOpen": {
+  "n": 0,
+  "titles": [
+   "INVENTORY-PANEL"
+  ],
+  "panel": {
+   "visible": true,
+   "ctor": "jte"
+  },
+  "acc": [
+   {
+    "t": "jte",
+    "w": 1024,
+    "h": 768,
+    "g": [
+     512,
+     384
+    ],
+    "mode": "passive",
+    "texts": [
+     "Sac",
+     "0"
+    ]
+   },
+   {
+    "t": "Lc",
+    "w": 1024,
+    "h": 768,
+    "g": [
+     512,
+     384
+    ],
+    "mode": "static",
+    "texts": []
+   },
+   {
+    "t": "te",
+    "w": 468,
+    "h": 678,
+    "g": [
+     980,
+     1062
+    ],
+    "mode": "static",
+    "texts": [
+     "Sac",
+     "0",
+     "Tout"
+    ]
+   },
+   {
+    "t": "kt",
+    "w": 156,
+    "h": 226,
+    "g": [
+     512,
+     384
+    ],
+    "mode": "passive",
+    "texts": []
+   },
+   {
+    "t": "V3",
+    "w": 156,
+    "h": 226,
+    "g": [
+     512,
+     384
+    ],
+    "mode": "passive",
+    "texts": []
+   },
+   {
+    "t": "Se",
+    "w": 13,
+    "h": 11,
+    "g": [
+     318,
+     82
+    ],
+    "mode": "passive",
+    "texts": [
+     "Sac"
+    ]
+   },
+   {
+    "t": "Se",
+    "w": 6,
+    "h": 11,
+    "g": [
+     676,
+     82
+    ],
+    "mode": "passive",
+    "texts": [
+     "0"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 35,
+    "h": 17,
+    "g": [
+     346,
+     131
+    ],
+    "mode": "static",
+    "texts": [
+     "Tout"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 15,
+    "h": 11,
+    "g": [
+     346,
+     130
+    ],
+    "mode": "passive",
+    "texts": [
+     "Tout"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 35,
+    "h": 17,
+    "g": [
+     457,
+     131
+    ],
+    "mode": "static",
+    "texts": [
+     "Usage"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 21,
+    "h": 11,
+    "g": [
+     456,
+     130
+    ],
+    "mode": "passive",
+    "texts": [
+     "Usage"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 35,
+    "h": 17,
+    "g": [
+     568,
+     131
+    ],
+    "mode": "static",
+    "texts": [
+     "Équip."
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 20,
+    "h": 11,
+    "g": [
+     566,
+     130
+    ],
+    "mode": "passive",
+    "texts": [
+     "Équip."
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 35,
+    "h": 17,
+    "g": [
+     679,
+     131
+    ],
+    "mode": "static",
+    "texts": [
+     "Quête"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 20,
+    "h": 11,
+    "g": [
+     680,
+     130
+    ],
+    "mode": "passive",
+    "texts": [
+     "Quête"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 28,
+    "h": 14,
+    "g": [
+     335,
+     180
+    ],
+    "mode": "static",
+    "texts": [
+     "Graines"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 18,
+    "h": 7,
+    "g": [
+     334,
+     181
+    ],
+    "mode": "passive",
+    "texts": [
+     "Graines"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 28,
+    "h": 14,
+    "g": [
+     425,
+     180
+    ],
+    "mode": "static",
+    "texts": [
+     "Parchemins"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 25,
+    "h": 7,
+    "g": [
+     424,
+     181
+    ],
+    "mode": "passive",
+    "texts": [
+     "Parchemins"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 28,
+    "h": 14,
+    "g": [
+     515,
+     180
+    ],
+    "mode": "static",
+    "texts": [
+     "Potions"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 18,
+    "h": 7,
+    "g": [
+     514,
+     181
+    ],
+    "mode": "passive",
+    "texts": [
+     "Potions"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 28,
+    "h": 14,
+    "g": [
+     605,
+     180
+    ],
+    "mode": "static",
+    "texts": [
+     "Baguettes"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 23,
+    "h": 7,
+    "g": [
+     604,
+     181
+    ],
+    "mode": "passive",
+    "texts": [
+     "Baguettes"
+    ]
+   },
+   {
+    "t": "oa",
+    "w": 28,
+    "h": 14,
+    "g": [
+     695,
+     180
+    ],
+    "mode": "static",
+    "texts": [
+     "Pierres"
+    ]
+   },
+   {
+    "t": "Xe",
+    "w": 17,
+    "h": 7,
+    "g": [
+     694,
+     181
+    ],
+    "mode": "passive",
+    "texts": [
+     "Pierres"
+    ]
+   },
+   {
+    "t": "KP",
+    "w": 145,
+    "h": 145,
+    "g": [
+     511,
+     428
+    ],
+    "mode": "static",
+    "texts": []
+   },
+   {
+    "t": "te",
+    "w": 148,
+    "h": 65,
+    "g": [
+     515,
+     308
+    ],
+    "mode": "passive",
+    "texts": []
+   },
+   {
+    "t": "Me",
+    "w": 145,
+    "h": 145,
+    "g": [
+     511,
+     428
+    ],
+    "mode": "passive",
+    "texts": []
+   }
+  ]
+ }
+}

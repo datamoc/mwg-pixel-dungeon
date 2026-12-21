@@ -1,0 +1,12 @@
+{"tool":"parityCombatTrace-java","scriptVersion":4,"seed":"123456789"}
+{"round":0,"attacker":"hero-1","defender":"crab-1","magic":false,"surprise":false,"hit":true,"damage":0,"draws":["24:16601425","24:5324251","24:7812785","24:8671845","24:13412279","24:1499671","24:1183234","24:12843375","24:14674204"]}
+{"round":1,"attacker":"crab-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":3,"draws":["24:12439378","24:2276474","24:7538747","24:3066395","24:2861503","24:11111832"]}
+{"round":2,"attacker":"hero-1","defender":"crab-1","magic":false,"surprise":false,"hit":true,"damage":0,"draws":["24:13747444","24:13805983","24:3696085","24:10066328","24:14554052","24:2011463","24:5403881","24:16218752","24:15671902"]}
+{"round":3,"attacker":"crab-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":5,"draws":["24:16543020","24:10423318","24:9359111","24:3618050","24:12895983","24:8703384"]}
+{"round":4,"attacker":"hero-1","defender":"crab-1","magic":true,"surprise":false,"hit":true,"damage":0,"draws":["24:15020998","24:3665192","24:371245","24:10684886","24:11853692","24:10891597","24:14702282","24:9785038","24:2660202"]}
+{"round":5,"attacker":"crab-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":3,"draws":["24:10576021","24:4048805","24:1003927","24:9075989","24:10810415","24:3398309"]}
+{"round":6,"attacker":"hero-1","defender":"crab-1","magic":false,"surprise":true,"hit":true,"damage":0,"draws":["24:7448359","24:14124758","24:9919415","24:16339267","24:14778019","24:3574051","24:10223882"]}
+{"round":7,"attacker":"crab-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":6,"draws":["24:7245552","24:11395276","24:3395182","24:6042427","24:15691006","24:12131688"]}
+{"round":8,"attacker":"hero-1","defender":"crab-1","magic":false,"surprise":false,"hit":true,"damage":0,"draws":["24:10852349","24:13270938","24:1954287","24:1984686","24:9617963","24:10550033","24:472139","24:1980438","24:7301858"]}
+{"round":9,"attacker":"crab-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":6,"draws":["24:2387257","24:4132717","24:14061333","24:10232136","24:14643679","24:12047065"]}
+{"rounds":10,"totalDraws":73}

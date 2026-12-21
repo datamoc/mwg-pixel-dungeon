@@ -1,0 +1,16 @@
+{"src/ui/statusPane.ts":[
+["\tsealShield?: SealIconState;\n\tstaff:","\tsealShield?: SealIconState;\n\t/** `CloakOfShadows.cloakStealth` icon state (`iconTextDisplay()` = turns to the next charge cost, `iconFadePercent()` = `(4 - turns)/4`, `tintIcon()` brightness 0.6); absent while the cloak is not active. */\n\tcloakStealth?: { turnsToCost: number };\n\tstaff:"],
+["state.berserk, state.momentum, state.sealShield);","state.berserk, state.momentum, state.sealShield, state.cloakStealth);"],
+["momentum?: StatusPaneState['momentum'], seal?: SealIconState): voi","momentum?: StatusPaneState['momentum'], seal?: SealIconState, cloak?: StatusPaneState['cloakStealth']): voi"],
+["${seal ? `${seal.cooldown}:${seal.shielding}:${seal.initialShield}` : ''}`;","${seal ? `${seal.cooldown}:${seal.shielding}:${seal.initialShield}` : ''}|${cloak ? cloak.turnsToCost : ''}`;"],
+["\t\t\t//Monk's Focus is hardlit green in Java","\t\t\t//`cloakStealth.tintIcon()`: `icon.brightness(0.6f)`, a multiply tint's closest form.\n\t\t\tif (buff === 'invisibility' && cloak) icon.tint = 0x999999;\n\t\t\t//Monk's Focus is hardlit green in Java"],
+["\t\t\tconst text = this.large ? rageText ?? momentumText ?? sealText ?? (buff === 'momentum' || buff === 'sealShield' ? null : buffIconText(buff, turns)) : null;",
+ "\t\t\tconst cloakText = cloak && buff === 'invisibility' ? String(Math.max(0, Math.trunc(cloak.turnsToCost))) : null;\n\t\t\tconst text = this.large ? rageText ?? momentumText ?? sealText ?? cloakText ?? (buff === 'momentum' || buff === 'sealShield' || (buff === 'invisibility' && cloak) ? null : buffIconText(buff, turns)) : null;"],
+["\t\t\t\t\t: buff === 'sealShield' && seal ? sealIconFade(seal)\n","\t\t\t\t\t: buff === 'invisibility' && cloak ? Math.min(1, Math.max(0, (4 - cloak.turnsToCost) / 4))\n\t\t\t\t\t: buff === 'sealShield' && seal ? sealIconFade(seal)\n"]],
+"src/scenes/dungeon/deathSaveRefresh.ts":[
+["\t\t\tsealShield: this.sealIconState(),\n","\t\t\tsealShield: this.sealIconState(),\n\t\t\tcloakStealth: this.cloakStealthTurnsToCost > 0 && this.hero.buffs['invisibility'] !== undefined ? { turnsToCost: this.cloakStealthTurnsToCost } : undefined,\n"]],
+"src/items/artifactActions.ts":[
+["\tsay(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;\n","\tsay(line: string, level?: 'info' | 'positive' | 'negative' | 'warning'): void;\n\t/** `Sample.INSTANCE.play(...)`: plays a bundled SPD sound by name (absent in headless contexts). */\n\tplaySound?(name: string): void;\n"],
+["\tscene.cloakStealthTurnsToCost = mwlItemEffectValue('cloak', 'turnsToCost');\n","\tscene.cloakStealthTurnsToCost = mwlItemEffectValue('cloak', 'turnsToCost');\n\tscene.playSound?.('meld'); //`CloakOfShadows.execute()`: `Assets.Sounds.MELD`\n"]],
+"src/scenes/dungeon/hero/weaponSpellsGear.ts":[
+["\t\t\theroShielding: () => this.heroShieldPoolTotal(),\n","\t\t\theroShielding: () => this.heroShieldPoolTotal(),\n\t\t\tplaySound: (name) => runState.audio.cue(name),\n"]]}

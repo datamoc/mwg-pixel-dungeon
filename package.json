@@ -78,8 +78,8 @@
     "android:apk": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@datamoc/mw_games": "^0.36.0",
-    "mwg": "npm:@datamoc/mw_games@^0.36.0",
+    "@datamoc/mwg": "^0.47.0",
+    "mwg": "npm:@datamoc/mwg@^0.47.0",
     "pixi.js": "^8.20.1"
   },
   "devDependencies": {

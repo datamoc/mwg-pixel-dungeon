@@ -1,0 +1,1 @@
+{"kind":"strreq","cat":"weapon","cls":"WornShortsword","tier":1,"lvl":0,"mastery":false,"value":11}

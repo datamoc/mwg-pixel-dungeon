@@ -1,0 +1,16 @@
+npm notice run spd-on-mwg@0.2.3a test:cloak
+npm notice run esbuild tools/verifyCloak.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyCloak.mjs && node tools/scratch/verifyCloak.mjs
+
+  tools\scratch\verifyCloak.mjs  2.2kb
+
+⚡ Done in 11ms
+PASS charge cap is level+3, capped at 10
+PASS turns to charge: 45 - missing at level 0
+PASS past +7 the missing count grows by 5*(level-7)/3
+PASS a Ring of Energy divides the turns
+PASS exp per charge: level-1 hero on a +0 cloak is on target (10)
+PASS exp per charge grows 1.1^diff above target and shrinks 0.75^diff below
+PASS the target level shifts one more per cloak level past 6
+PASS crossing (level+1)*50 levels up and carries level*50 off
+PASS a level-10 cloak never levels
+verifyCloak: OK

@@ -1,0 +1,8 @@
+{"src/combat.ts":[["\tcorruptionBuild?: number;","\tcorruptionBuild?: number;\n\t/** `EarthGuardian.aggro(ch)`: the enemy a Wand of Living Earth shot told this guardian to fight (not saved; falls back to the nearest foe). */\n\tearthGuardianAggro?: Creature;"]],
+"src/scenes/dungeon/actorTurnsHazards.ts":[
+["\t\tconst target = hostiles[0];\n","\t\t//`EarthGuardian.aggro()`: the foe the wand last hit is fought first while it is still alive and in sight.\n\t\tconst aggro = guardian.earthGuardianAggro;\n\t\tconst target = aggro && aggro.hp > 0 && hostiles.includes(aggro) ? aggro : hostiles[0];\n"],
+["maybeSummonEarthGuardian(this: DungeonScene, target: { x: number; y: number }): void {","maybeSummonEarthGuardian(this: DungeonScene, target: { x: number; y: number }, aggro?: Creature): void {"],
+["\t\tthis.livingEarthArmor = 0;\n","\t\tthis.livingEarthArmor = 0;\n\t\tif (aggro && !aggro.isAlly) guardian.earthGuardianAggro = aggro;\n"]],
+"src/scenes/dungeon/turnLoopAiming.ts":[
+["\t\t\t\t\tguardian.hp = Math.min(guardian.maxHp, guardian.hp + armorToAdd);\n","\t\t\t\t\tguardian.hp = Math.min(guardian.maxHp, guardian.hp + armorToAdd);\n\t\t\t\t\tif (!victim.isAlly && !victim.isNPC && !victim.isHero) guardian.earthGuardianAggro = victim;\n"],
+["\t\t\t\t\tthis.maybeSummonEarthGuardian(victim);","\t\t\t\t\tthis.maybeSummonEarthGuardian(victim, victim);"]]}

@@ -1,0 +1,39 @@
+(node:6320) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+checked 25 floors; entrance-room contents: depth 1: kind=guidebook item=guidebook src=guidebook @ 6,18 | depth 2: kind=guidepage item=guidepage src=Searching @ 2,12 | depth 12: kind=gold item=gold src=Gold @ 19,22 | depth 23: kind=armor item=weaponReward src=WarHammer @ 27,33
+depth 12 (entrance {"x":23,"y":18}) trace:
+  QPTRACE authored armor 16 14 entrance 23 18 note chest
+  QPTRACE authored armor 18 29 entrance 23 18 note skeleton,hauntedIfCursed
+  QPTRACE queued food rooms 22 entrance 23 18 hero 32 33 asRemains false
+  QPTRACE queued ScrollOfUpgrade rooms 22 entrance 23 18 hero 32 33 asRemains false
+  QPTRACE queued potionOfLevitation rooms 22 entrance 23 18 hero 32 33 asRemains false
+  QPTRACE genloop 18 item potionParalyticGas at 7 8 room 3 6 10 12
+  QPTRACE genloop 20 item scrollMirror at 17 20 room 15 18 18 23
+  QPTRACE journal guidepage at 23 11
+  LEAK gold@19,22
+depth 23 (entrance {"x":29,"y":34}) trace:
+  QPTRACE authored ring 6 15 entrance 29 34 note skeleton,hauntedIfCursed
+  QPTRACE authored food 12 49 entrance 29 34 note chest
+  QPTRACE authored armor 13 4 entrance 29 34 note tomb
+  QPTRACE authored stone 30 27 entrance 29 34 note -
+  QPTRACE authored potion 28 26 entrance 29 34 note -
+  QPTRACE authored stone 29 28 entrance 29 34 note -
+  QPTRACE authored alchemypage 26 29 entrance 29 34 note -
+  QPTRACE authored alchemypage 28 27 entrance 29 34 note -
+  QPTRACE authored alchemypage 27 26 entrance 29 34 note -
+  QPTRACE authored alchemypage 28 29 entrance 29 34 note -
+  QPTRACE authored alchemypage 30 29 entrance 29 34 note -
+  QPTRACE queued ScrollOfUpgrade rooms 21 entrance 29 34 hero 35 22 asRemains false
+  QPTRACE queued ironKey rooms 21 entrance 29 34 hero 35 22 asRemains false
+  QPTRACE queued ironKey rooms 21 entrance 29 34 hero 35 22 asRemains false
+  QPTRACE genloop 22 item gold at 5 13 room 2 12 9 19
+  QPTRACE genloop 21 item stoneOfBlast at 15 9 room 9 2 17 11
+  QPTRACE genloop 13 item missile_forcecube at 29 29 room 25 25 31 30
+  QPTRACE journal guidepage at 14 54
+  LEAK armor@27,33
+FAIL [chrome] Error: queued placement violations:
+  depth 12: kind=gold item=gold src=Gold @ 19,22 inside the entrance room
+  depth 23: kind=armor item=weaponReward src=WarHammer @ 27,33 inside the entrance room
+    at Module.default (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/scratch/queued-placement-livecheck.mjs:85:9)
+    at async main (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:310:5)
+

@@ -1,0 +1,69 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "trait",
+        id: "potionDeck",
+        name: "Generator.Category.POTION",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "default_probs",
+            set: "0,3,2,1,2,1,1,1,1,1,1,1",
+          },
+          {
+            tag: "effect",
+            apply_to: "second_probs",
+            set: "0,3,2,2,1,2,1,1,1,1,1,0",
+          },
+          {
+            tag: "effect",
+            apply_to: "classes",
+            set: "PotionOfStrength,PotionOfHealing,PotionOfMindVision,PotionOfFrost,PotionOfLiquidFlame,PotionOfToxicGas,PotionOfHaste,PotionOfInvisibility,PotionOfLevitation,PotionOfParalyticGas,PotionOfPurity,PotionOfExperience",
+          },
+        ],
+      },
+      {
+        tag: "trait",
+        id: "trinketDeck",
+        name: "Generator.Category.TRINKET",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "default_probs",
+            set: "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+          },
+          {
+            tag: "effect",
+            apply_to: "classes",
+            set: "RatSkull,ParchmentScrap,PetrifiedSeed,ExoticCrystals,MossyClump,DimensionalSundial,ThirteenLeafClover,TrapMechanism,MimicTooth,WondrousResin,EyeOfNewt,SaltCube,VialOfBlood,ShardOfOblivion,ChaoticCenser,FerretTuft,CrackedSpyglass",
+          },
+        ],
+      },
+      {
+        tag: "trait",
+        id: "scrollDeck",
+        name: "Generator.Category.SCROLL",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "default_probs",
+            set: "0,3,2,1,2,1,1,1,1,1,1,1",
+          },
+          {
+            tag: "effect",
+            apply_to: "second_probs",
+            set: "0,3,2,2,1,2,1,1,1,1,1,0",
+          },
+          {
+            tag: "effect",
+            apply_to: "classes",
+            set: "ScrollOfUpgrade,ScrollOfIdentify,ScrollOfRemoveCurse,ScrollOfMirrorImage,ScrollOfRecharging,ScrollOfTeleportation,ScrollOfLullaby,ScrollOfMagicMapping,ScrollOfRage,ScrollOfRetribution,ScrollOfTerror,ScrollOfTransmutation",
+          },
+        ],
+      },
+    ],
+  },
+]

@@ -1,0 +1,21 @@
+{"ev":"start","seed":"t52-warrior-3","classIndex":0}
+{"ev":"turn","n":0,"d":1,"h":[7,20,20],"b":[],"mobs":[],"win":false,"pot":1,"ws":0,"hu":0}
+{"ev":"act","a":"search"}
+{"ev":"turn","n":1,"d":1,"h":[7,20,20],"b":[],"mobs":[],"win":false,"pot":1,"ws":0,"hu":6}
+{"ev":"act","a":"travel","t":[6,19]}
+{"ev":"turn","n":2,"d":1,"h":[6,19,13],"b":["poison"],"mobs":[],"win":false,"pot":1,"ws":0,"hu":7}
+{"ev":"act","a":"quaff","dots":["poison"],"hp":13,"pot":1,"ws":0}
+{"ev":"turn","n":3,"d":1,"h":[6,19,20],"b":[],"mobs":[],"win":false,"pot":0,"ws":0,"hu":8}
+{"ev":"act","a":"travel","t":[5,18]}
+{"ev":"turn","n":4,"d":1,"h":[5,18,16],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":9}
+{"ev":"act","a":"backtrack","t":[6,19,1]}
+{"ev":"turn","n":5,"d":1,"h":[6,19,17],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":10}
+{"ev":"act","a":"backtrack","t":[7,20,1]}
+{"ev":"turn","n":6,"d":1,"h":[7,20,11],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":11}
+{"ev":"act","a":"gasp","t":[8,20]}
+{"ev":"turn","n":7,"d":1,"h":[8,20,4],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":12}
+{"ev":"act","a":"backtrack","t":[7,20,1]}
+{"ev":"turn","n":8,"d":1,"h":[7,20,3],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":13}
+{"ev":"act","a":"gasp","t":[6,20]}
+{"ev":"turn","n":9,"d":1,"h":[6,20,-3],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":13}
+{"ev":"end","outcome":"gameover depth=1 hp=-3","actions":9,"problems":[]}

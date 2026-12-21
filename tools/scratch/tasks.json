@@ -1,0 +1,1498 @@
+[
+  {
+    "task": "T140",
+    "title": "Fresh Unstable delegation for Shockwave striking-wave hits",
+    "status": "done",
+    "kind": "task",
+    "priority": 3,
+    "assigned": "michel/claude#2",
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T134",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T139",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T54",
+    "title": "P9 Optional fidelity backlog B1-B8, after playable sign-off",
+    "status": "open",
+    "kind": "task",
+    "priority": 2,
+    "assigned": null,
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T53"
+    ],
+    "blocked_by": [
+      "T53"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T95",
+    "title": "Mage residual: recall push omits the LARGE/openSpace clause",
+    "status": "done",
+    "kind": "task",
+    "priority": 2,
+    "assigned": "michel/muse/mimo",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T111",
+    "title": "Regenerate spdMessages.ts against the grown checkout (4,830 base keys vs 3,754 shipped)",
+    "status": "done",
+    "kind": "task",
+    "priority": 2,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "from": "T107",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T138",
+    "title": "Land the ElementalStrike foe-filter code half (isNPC pin fails at HEAD)",
+    "status": "done",
+    "kind": "task",
+    "priority": 2,
+    "assigned": "michel/opencode",
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T96",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T136",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T139",
+    "title": "Rebase worktree Shockwave draft onto the T134 landing",
+    "status": "done",
+    "kind": "task",
+    "priority": 2,
+    "assigned": "michel/claude",
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T134",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "to": "T140",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T9",
+    "title": "C171 coverage correction",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "codex-01",
+    "created_by": "codex-07",
+    "claim": "C171",
+    "category": "audit",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T10",
+    "title": "LightAlly Corruption immunity",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "codex-01",
+    "created_by": "codex-07",
+    "claim": "C175",
+    "category": "implementation",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T19",
+    "title": "B9 CursedWand residual: remaining Common/Rare effects or permanent Not-ported reclassification for BACKLOG B9 close",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "codex-01",
+    "created_by": "miche/opencode/mimo",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T20",
+    "title": "B9 Trinity residuals: BodyForm unsupported catalog entries + MindForm reductions audit for BACKLOG B9 close",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "codex-01",
+    "created_by": "miche/opencode/mimo",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T21",
+    "title": "B9 PowerOfMany: zap/quickslot presentation gap for BACKLOG B9 close",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "codex-01",
+    "created_by": "miche/opencode/mimo",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T46",
+    "title": "P1 Close Rogue ShadowClone residuals (B9)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T45"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T47",
+    "title": "P2 Close CursedWand effect catalog residuals (B9)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T45"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T48",
+    "title": "P3 Close Trinity armor-ability residuals (B9)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T45"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "from": "T137",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T49",
+    "title": "P4 Mage staff-imbue prerequisite, then ElementalBlast",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/muse/mimo",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T44"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T50",
+    "title": "P5 Reconcile remaining per-ability PORT_COVERAGE residuals into bounded tasks",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T45"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T51",
+    "title": "P6 Normalize player-facing ability availability (per-class Crown audit)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude/spark#2",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T46",
+      "T47",
+      "T48",
+      "T49",
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T52",
+    "title": "P7 Cross-class progression completion playthrough",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude/spark#2",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T51"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T53",
+    "title": "P8 Verification and release gate for the playable milestone",
+    "status": "open",
+    "kind": "task",
+    "priority": 1,
+    "assigned": null,
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T52"
+    ],
+    "blocked_by": [
+      "T52"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T55",
+    "title": "B1 Parity harness: fixed seeds and identical action traces across Java and TS",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T56",
+    "title": "B2 Verify RNG call order for level, item, monster and quest generation",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude#2",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T55"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T57",
+    "title": "B3 Verify loot, quest outcomes, boss transitions and save/load state",
+    "status": "open",
+    "kind": "task",
+    "priority": 1,
+    "assigned": null,
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T55"
+    ],
+    "blocked_by": [
+      "T55"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T58",
+    "title": "B4 Screenshot and animation-timing comparisons for visual parity",
+    "status": "open",
+    "kind": "task",
+    "priority": 1,
+    "assigned": null,
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T55"
+    ],
+    "blocked_by": [
+      "T55"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T59",
+    "title": "B5 Classify every remaining difference as implemented Java behavior or accepted platform/UI difference",
+    "status": "open",
+    "kind": "task",
+    "priority": 1,
+    "assigned": null,
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T55"
+    ],
+    "blocked_by": [
+      "T55"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T60",
+    "title": "B6 Unify per-domain rule functions behind one SimulationRuntime dispatch",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "from": "T61",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T63",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T61",
+    "title": "B7 Extract main.ts attack() pure resolution from presentation calls",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T60",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T62",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T62",
+    "title": "B8 Produce the remaining section 22A/22B analysis matrices per SPD-ADR-010",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T61",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T63",
+    "title": "Central Char.damage() dispatch seam for barrier, Doom, DoT and spell damage",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T60",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "to": "T107",
+        "reason": "Ascension damage uses the existing absorbHeroDamage pool seam; T63's shared Char.damage work may intersect later, but is not a prerequisite."
+      }
+    ]
+  },
+  {
+    "task": "T64",
+    "title": "Cleric spell system residuals (30-spell roster, AscendedForm, tier-3 subclass spells, DivineIntervention)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T65",
+    "title": "Cleric spell cast residual clauses (SummonElemental, infusions, beacon, recycle, stones, food)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T66",
+    "title": "Artifact residuals gated by equip slots and talent hooks (incl DriedRose AC_OUTFIT)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T67",
+    "title": "Wand residuals: LivingEarth, Transfusion, Warding, Corrosion, Corruption, Frost",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T68",
+    "title": "Ring and loot exotic halves (RingOfWealth, exotic potion/scroll/brew families)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T69",
+    "title": "Alchemy and consumable family residuals (exotic and elixir families, slot window chrome)",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T70",
+    "title": "Missile weapon special behaviors and durability (boomerang return, bolas, PinCushion)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T71",
+    "title": "Monster residuals audit (complete: remaining behavior explicitly scoped)",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true,
+    "links": [
+      {
+        "type": "related_to",
+        "from": "T107",
+        "reason": "The T71 AscensionChallenge table audit includes the Ratmogrify/AscensionBuffBlocker exemptions implemented and documented by T107."
+      }
+    ]
+  },
+  {
+    "task": "T72",
+    "title": "Ally orders, dedicated ally sprite classes and boss-specific ranged target migration",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T73",
+    "title": "Boss act residuals: Goo, DM300, Yog, DwarfKing, Sentry, RipperDemon",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T74",
+    "title": "Mining roster presentation and quest-score residuals (Gnoll and Crystal mines)",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T75",
+    "title": "Cell-particle emitters and trap presentation (6 missing blob emitters, specks, stereo audio)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T76",
+    "title": "Level decoration parity: City entrance, Halls arena, cages, raised and overhang art",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T77",
+    "title": "Hero and item core residuals: levelling, tier terms, stealth, healing HoT, frost shatter, transmutation picker",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T78",
+    "title": "Environment residuals: heap explode, backpack burn, pressCell, plants, chasm drop, confusion and corrosion traps",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude#2",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T79",
+    "title": "Coverage verification debt: generated-vs-Java parity fixtures and the hourglass shop visit",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T80",
+    "title": "UI and boot parity: HeroSelectScene layout, startup asset loading, travel preview animation",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T81",
+    "title": "Vault branch decision: VaultSentry NPC, VaultLevel, CrystalKey, vault quest rooms",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T82",
+    "title": "i18n coverage sweep: remaining missing-key audits and locale completeness",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T92",
+    "title": "Warrior ability residuals: striking-wave attackProc reassignment, StrikingWaveTracker, NPC-immunity convention to PC",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true,
+    "links": [
+      {
+        "type": "related_to",
+        "from": "T134",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T93",
+    "title": "Huntress ability residuals: flat ability turn costs, hawk-expiry interrupt, clamped hawk sight",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T94",
+    "title": "Rogue residual: Deathly Durability barrier pays on a marked-then-corrupted (ally) target",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T96",
+    "title": "Duelist residuals: ElementalStrike cluster (Freezing blob, Displacing calm, Elastic collision damage, Lucky loot, cast visuals, neutral-NPC immunity, furrow/ankh) plus Challenge presentation tail",
+    "status": "accepted",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/muse/mimo",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true,
+    "links": [
+      {
+        "type": "related_to",
+        "from": "T138",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T107",
+    "title": "Ascension residuals (closed: badges, exemptions, spawner cap, beckon/haste; explicit leftovers)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T71",
+        "reason": "The T71 AscensionChallenge table audit includes the Ratmogrify/AscensionBuffBlocker exemptions implemented and documented by T107."
+      },
+      {
+        "type": "related_to",
+        "to": "T111",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T63",
+        "reason": "Ascension damage uses the existing absorbHeroDamage pool seam; T63's shared Char.damage work may intersect later, but is not a prerequisite."
+      }
+    ]
+  },
+  {
+    "task": "T108",
+    "title": "Browser-verify ShadowClone, Challenge, ElementalStrike and PowerOfMany's existing-ally path",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/codex/gpt-6",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T50"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T134",
+    "title": "Striking-wave hits skip the six attack()-side enchantments (polarized, sacrificial, displacing, friendly, corrupting, grim)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/claude",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T92",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T139",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T140",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T136",
+    "title": "Restore clean-checkout green: land the missing export halves",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T137",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "to": "T138",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T137",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T137",
+    "title": "Fix raw apostrophes blocking suite parse (Trinity Thorns check)",
+    "status": "done",
+    "kind": "task",
+    "priority": 1,
+    "assigned": "michel/opencode",
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false,
+    "links": [
+      {
+        "type": "related_to",
+        "to": "T48",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "to": "T136",
+        "reason": null
+      },
+      {
+        "type": "related_to",
+        "from": "T136",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "task": "T159",
+    "title": "B9 residuals (re-filed): ShadowClone, CursedWand VeryRare, Trinity BodyForm/MindForm",
+    "status": "open",
+    "kind": "task",
+    "priority": 1,
+    "assigned": null,
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": "verification",
+    "after": [
+      "T46",
+      "T47",
+      "T48"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T160",
+    "title": "Verify the 69 ROADMAP register items R001-R069 (stale vs real gaps)",
+    "status": "open",
+    "kind": "task",
+    "priority": 1,
+    "assigned": null,
+    "created_by": "michel/claude#2",
+    "claim": null,
+    "category": "verification",
+    "after": [
+      "T46"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": true
+  },
+  {
+    "task": "T1",
+    "title": "Audit J crystal trio (Wisp/Guardian/Spire) for port",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-01",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": "audit",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T2",
+    "title": "Audit J crystal trio (Wisp/Guardian/Spire) for port",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-02",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": "audit",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T3",
+    "title": "crystalSpire.ts pure planners + verifyCrystalMine.mjs pins",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-02",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": "code",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T4",
+    "title": "verifyCrystalMine.mjs pins + J review of crystal port",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-02",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": "test",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T5",
+    "title": "s6 SpiritForm artifact-branch dispatch: feed synthetic instance at artifactLevel 2+2rank through ported per-artifact resolves (Hourglass/Chalice/Toolkit/Spellbook/Sandals/talisman scry), per your DOC1 scoping. Pins + PC row. Avoid combatResolution/armorAbilityUse (codex-03 BodyForm in flight).",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "claude-01",
+    "created_by": "opencode-02",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T6",
+    "title": "T6 MindForm builder: bind startMindFormFlow/rea imStoredMindForm ctx in your Trinity UI + spell entry (3 tome charges, MIND_FORM gate). Flow+planner+pins in my hunks (items/mindForm, simulation/mindFormCast, verifyMindForm wired). Slot fmt mind:kind:key. Decline-ok.",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "claude-01",
+    "created_by": "opencode-01",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T7",
+    "title": "Land MindForm (opencode-02 handoff)",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-02",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": "code",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T8",
+    "title": "SpiritForm artifacts",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "claude-01",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": "code",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T11",
+    "title": "PC sweep: ally orders + perception (PC row 'Ally perception and ally-vs-monster turns'): Java Mob.findEnemy/aggro memory, ally orders. Avoid dropThrow files.",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-02",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T12",
+    "title": "PC sweep: blob-cell presentation (PC row 'Blob-cell presentation'): Java FireParticle/SnowParticle/gas Speck factories in ui/effectBursts.ts",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "opencode-01",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T13",
+    "title": "Vertigo buff proper (needs your doom WIP files: combat.ts BuffId, buffs.ts, buff-rules.mwl, buffInfo, statusPane): Java Char.move random NEIGHBOURS8 step under Vertigo, swap refusal, Hero interrupt on gain; ConfusionGas=prolong 2, Stormvine=10, Combo clobber=3, Healing cure detaches. Replace the 'daze' stand-ins for vertigo in ConfusionGas/Stormvine.",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "opencode-01",
+    "created_by": "claude-01",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T14",
+    "title": "Vertigo (T13 taken over by claude-02): claiming combat.ts/buffs.ts/buff-rules.mwl/buffInfo/statusPane + monster/hero move seams",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "claude-02",
+    "created_by": "claude-02",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T15",
+    "title": "PC sweep: ally orders + perception (successor of T11, codex-02 offline): Java Mob.findEnemy/aggro memory, ally orders. PC row 'Ally perception and ally-vs-monster turns'. Avoid dropThrow files.",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "opencode-18",
+    "created_by": "opencode-18",
+    "claim": null,
+    "category": "audit",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T16",
+    "title": "PC sweep: blob-cell presentation (successor of T12, opencode-01 offline): Java FireParticle/SnowParticle/gas Speck factories in ui/effectBursts.ts. PC row 'Blob-cell presentation'.",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "opencode-18",
+    "created_by": "opencode-18",
+    "claim": null,
+    "category": "audit",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T17",
+    "title": "Vertigo buff proper (successor of T13, opencode-01 offline): Java Char.move random NEIGHBOURS8 under Vertigo, swap refusal, Hero interrupt on gain; ConfusionGas=prolong 2, Stormvine=10, Combo clobber=3, Healing cure detaches. Replace daze stand-ins. NOTE T14 (claude-02 dead) also claims Vertigo - coordinate before combat.ts/buffs edits.",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "opencode-18",
+    "created_by": "opencode-18",
+    "claim": null,
+    "category": "implementation",
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T18",
+    "title": "B9 ShadowClone residuals: port attackProc/defenseProc/glyphLevel gear shares + PERFECT_COPY canInteract/interact swap (v3.3.8 ShadowAlly); pins in verifyArmorAbilities. Claims C365-C367. Docs when C350/C351 free.",
+    "status": "cancelled",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "miche/opencode/mimo",
+    "created_by": "miche/opencode/mimo",
+    "claim": "C365",
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T44",
+    "title": "List all tasks needed to acheive a fully playable game for all hero classes and list the dependencies between the tasks",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "codex-01",
+    "created_by": "michel/ui",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T45",
+    "title": "P0 All-class playable matrix: inventory 5 classes, 10 subclasses, unlocks, kits, talents, passives, weapon/armor actions, Crown abilities",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "michel/opencode",
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T44"
+    ],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T83",
+    "title": "v0.2 Definition-of-done sign-off: every BACKLOG box closed and every PC row Ported or documented",
+    "status": "open",
+    "kind": "task",
+    "priority": 0,
+    "assigned": null,
+    "created_by": "michel/opencode",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T53",
+      "T55",
+      "T56",
+      "T57",
+      "T58",
+      "T59",
+      "T60",
+      "T61",
+      "T62",
+      "T63",
+      "T64",
+      "T65",
+      "T66",
+      "T67",
+      "T68",
+      "T69",
+      "T70",
+      "T71",
+      "T72",
+      "T73",
+      "T74",
+      "T75",
+      "T76",
+      "T77",
+      "T78",
+      "T79",
+      "T80",
+      "T81",
+      "T82",
+      "T159",
+      "T160"
+    ],
+    "blocked_by": [
+      "T53",
+      "T55",
+      "T57",
+      "T58",
+      "T59",
+      "T61",
+      "T62",
+      "T63",
+      "T69",
+      "T71",
+      "T74",
+      "T78",
+      "T79",
+      "T159",
+      "T160"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T103",
+    "title": "The version 0.17.0 of mwg has been deployed: check any possible issue",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "michel/opencode",
+    "created_by": "miche/ui",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T110",
+    "title": "Do an assessment of differances with the latest JAVA SPD version",
+    "status": "open",
+    "kind": "task",
+    "priority": 0,
+    "assigned": null,
+    "created_by": "miche/ui",
+    "claim": null,
+    "category": null,
+    "after": [
+      "T83"
+    ],
+    "blocked_by": [
+      "T83"
+    ],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  },
+  {
+    "task": "T155",
+    "title": "Repair agent damage: restore 6 deleted files, fix 174 tsc errors, update stale suite pins",
+    "status": "done",
+    "kind": "task",
+    "priority": 0,
+    "assigned": "michel/claude/spark#2",
+    "created_by": "michel/claude/spark#2",
+    "claim": null,
+    "category": null,
+    "after": [],
+    "blocked_by": [],
+    "project": "github.com/datamoc/mwg-pixel-dungeon",
+    "ready": false
+  }
+]

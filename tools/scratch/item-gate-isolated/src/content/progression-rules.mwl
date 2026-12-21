@@ -1,0 +1,25 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "trait",
+        id: "heroProgression",
+        name: "Hero.level",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "max_level",
+            set: 30,
+          },
+          {
+            tag: "effect",
+            apply_to: "experience_formula",
+            set: "5|2|2",
+          },
+        ],
+      },
+    ],
+  },
+]

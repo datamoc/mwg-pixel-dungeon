@@ -1,0 +1,29 @@
+{"ev":"start","seed":"t52-warrior-6","classIndex":0}
+{"ev":"turn","n":0,"d":1,"h":[22,28,20],"b":[],"mobs":[],"win":false,"pot":1,"ws":0,"hu":0,"gas":[0,0]}
+{"ev":"act","a":"search"}
+{"ev":"turn","n":1,"d":1,"h":[22,28,20],"b":[],"mobs":[],"win":false,"pot":1,"ws":0,"hu":6,"gas":[0,0]}
+{"ev":"act","a":"travel","t":[21,27]}
+{"ev":"turn","n":2,"d":1,"h":[21,27,9],"b":["poison"],"mobs":[],"win":false,"pot":1,"ws":0,"hu":7,"gas":[0,0]}
+{"ev":"dmg","n":2,"dhp":11,"hp":9,"lines":["Vous ne trouvez rien.","Une fléchette empoisonnée vous touche pour 7 !","Votre affliction vous fait subir 4."]}
+{"ev":"act","a":"quaff","dots":["poison"],"hp":9,"pot":1,"ws":0}
+{"ev":"turn","n":3,"d":1,"h":[21,27,17],"b":[],"mobs":[],"win":false,"pot":0,"ws":0,"hu":8,"gas":[0,0]}
+{"ev":"act","a":"rest","hl":22,"hp":17}
+{"ev":"turn","n":4,"d":1,"h":[21,27,20],"b":[],"mobs":[],"win":false,"pot":0,"ws":0,"hu":9,"gas":[0,0]}
+{"ev":"act","a":"travel","t":[20,26]}
+{"ev":"turn","n":5,"d":1,"h":[20,26,15],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":10,"gas":[0,0]}
+{"ev":"dmg","n":5,"dhp":5,"hp":15,"lines":["Vous attendez.","Une fléchette empoisonnée vous touche pour 5 !","Votre affliction vous fait subir 4."]}
+{"ev":"act","a":"backtrack","t":[21,27,1]}
+{"ev":"turn","n":6,"d":1,"h":[21,27,15],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":11,"gas":[0,0]}
+{"ev":"act","a":"backtrack","t":[22,28,1]}
+{"ev":"turn","n":7,"d":1,"h":[22,28,9],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":12,"gas":[0,0]}
+{"ev":"dmg","n":7,"dhp":6,"hp":9,"lines":["Votre affliction vous fait subir 3.","Une fléchette empoisonnée vous touche pour 4 !","Votre affliction vous fait subir 4."]}
+{"ev":"act","a":"gasp","t":[23,28]}
+{"ev":"turn","n":8,"d":1,"h":[23,28,4],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":13,"gas":[0,0]}
+{"ev":"dmg","n":8,"dhp":5,"hp":4,"lines":["Votre affliction vous fait subir 4.","Une fléchette empoisonnée vous touche pour 3 !","Votre affliction vous fait subir 4."]}
+{"ev":"act","a":"backtrack","t":[22,28,1]}
+{"ev":"turn","n":9,"d":1,"h":[22,28,2],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":14,"gas":[0,0]}
+{"ev":"dmg","n":9,"dhp":2,"hp":2,"lines":["Une fléchette empoisonnée vous touche pour 3 !","Votre affliction vous fait subir 4.","Votre affliction vous fait subir 3."]}
+{"ev":"act","a":"gasp","t":[21,28]}
+{"ev":"turn","n":10,"d":1,"h":[21,28,-4],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":14,"gas":[0,0]}
+{"ev":"dmg","n":10,"dhp":6,"hp":-4,"lines":["Une fléchette empoisonnée vous touche pour 6 !","Vous êtes mort au niveau 1.","Haut fait obtenu : Died to a trap !"]}
+{"ev":"end","outcome":"gameover depth=1 hp=-4","actions":10,"problems":[]}

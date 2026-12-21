@@ -1,0 +1,100 @@
+
+===== bag_velvet  (key items.bags.velvetpouch.name) =====
+  en       | Owned the Velvet Pouch  ||  velvet pouch
+  fr       | Posséder la bourse de velours  ||  bourse de velours
+  de       | Besitze den Samtbeutel  ||  Samtbeutel
+  es       | Poseer la bolsa de terciopelo  ||  bolsa de terciopelo
+  pt       | Possuiu a Bolsa de Veludo  ||  bolsa de veludo
+  it       | Posseduto il sacchetto di velluto  ||  sacchetto di velluto
+  pl       | Posiadał aksamitny woreczek  ||  aksamitna sakiewka
+  ru       | Получил бархатный мешочек  ||  бархатный мешочек
+  tr       | Kadife Keseyi edindi  ||  kadife kese
+  uk       | Отримав оксамитовий мішечок  ||  оксамитовий мішечок
+  hu       | Megszerezte a bársonytasakot  ||  bársonyzacskó
+  nl       | Bezat het Fluwelen Tasje  ||  fluwelen buidel
+  in       | Memiliki Kantong Beludru  ||  kantong kecil
+  ja       | ベルベットポーチを所持した  ||  ベルベットのポーチ
+  cs       | Vlastnil sametový váček  ||  Sametový váček
+  vi       | Sở hữu Túi Nhung  ||  túi nhung
+  el       | Είχε το Βελούδινο Πουγκί  ||  βελούδινο πουγκί
+  ko       | 벨벳 주머니를 소유함  ||  벨벳 주머니
+  zh       | 拥有天鹅绒小袋  ||  绒布袋
+  be       | Валодаў аксамітным мяшэчкам  ||  аксамітны мяшочак
+  eo       | Posedis la veluran saketon  ||  velura sako
+  sv       | Ägde sammetsbörsen  ||  sammetspåse
+  zh_hant  | 擁有天鵝絨小袋  ||  絨布袋
+
+===== bag_holder  (key items.bags.scrollholder.name) =====
+  en       | Owned the Scroll Holder  ||  scroll holder
+  fr       | Posséder le porte-parchemins  ||  étui à parchemins
+  de       | Besitze die Schriftrollen-Rolle  ||  Schriftrollen-Rolle
+  es       | Poseer el contenedor de pergaminos  ||  contenedor de pergaminos
+  pt       | Possuiu o Porta-pergaminhos  ||  canudo de pergaminhos
+  it       | Posseduto il portascrolli  ||  tubo per pergamene
+  pl       | Posiadał futerał na zwoje  ||  tuba na zwoje
+  ru       | Получил держатель свитков  ||  футляр для свитков
+  tr       | Parşömen Kılıfını edindi  ||  parşomen tutacağı
+  uk       | Отримав тримач сувоїв  ||  Футляр для сувоїв
+  hu       | Megszerezte a tekercstartót  ||  tekercstartó
+  nl       | Bezat de Rollenhouder  ||  rolhouder
+  in       | Memiliki Tempat Gulungan  ||  tempat gulungan
+  ja       | 巻物ホルダーを所持した  ||  巻物入れ
+  cs       | Vlastnil pouzdro na svitky  ||  Tuba na svitky
+  vi       | Sở hữu Hộp Đựng Cuộn Giấy  ||  ống đựng cuộn giấy
+  el       | Είχε τη Θήκη Κυλίνδρων  ||  θήκη παπύρων
+  ko       | 두루마리 보관함을 소유함  ||  주문서 보관함
+  zh       | 拥有卷轴收纳袋  ||  卷轴筒
+  be       | Валодаў трымальнікам скруткаў  ||  футляр для скруткаў
+  eo       | Posedis la rulujon  ||  skribrulaĵujo
+  sv       | Ägde skrifthållaren  ||  skriftrullehållare
+  zh_hant  | 擁有卷軸收納袋  ||  卷軸筒
+
+===== bag_bandolier  (key items.bags.potionbandolier.name) =====
+  en       | Owned the Potion Bandolier  ||  potion bandolier
+  fr       | Posséder la bandoulière à potions  ||  cartouchière pour potions
+  de       | Besitze das Trank-Bandelier  ||  Trank-Bandelier
+  es       | Poseer la bandolera de pociones  ||  bandolera de pociones
+  pt       | Possuiu a Bandoleira de Poções  ||  bandoleira de poções
+  it       | Posseduta la bandoliera delle pozioni  ||  cintura per pozioni
+  pl       | Posiadał bandolier na mikstury  ||  bandolier na mikstury
+  ru       | Получил пояс для зелий  ||  пояс для зелий
+  tr       | İksir Bandolyesini edindi  ||  iksir palaskası
+  uk       | Отримав пояс для зілля  ||  пояс для зілля
+  hu       | Megszerezte a bájitalövet  ||  italos válltáska
+  nl       | Bezat de Drankenbandelier  ||  toverdrank patroontas
+  in       | Memiliki Sabuk Ramuan  ||  bandolier ramuan
+  ja       | ポーション bandolier を所持した  ||  ポーション入れ
+  cs       | Vlastnil bandalír na lektvary  ||  Pás na lektvary
+  vi       | Sở hữu Đai Đựng Thuốc  ||  băng thuốc
+  el       | Είχε τη Ζώνη Φίλτρων  ||  ζώνη φίλτρων
+  ko       | 물약 탄띠를 소유함  ||  물약 보관대
+  zh       | 拥有药剂弹药带  ||  药剂挎带
+  be       | Валодаў поясам для зелляў  ||  пояс для зелляў
+  eo       | Posedis la pocian bandolieron  ||  flakoningo
+  sv       | Ägde dryckesbandolären  ||  potionbandolier
+  zh_hant  | 擁有藥劑彈藥帶  ||  藥瓶挎帶
+
+===== bag_holster  (key items.bags.magicalholster.name) =====
+  en       | Owned the Magical Holster  ||  magical holster
+  fr       | Posséder l’étui magique  ||  carquois magique
+  de       | Besitze das Magische Holster  ||  Magisches Holster
+  es       | Poseer el contenedor mágico  ||  contenedor mágico
+  pt       | Possuiu o Coldre Mágico  ||  coldre mágico
+  it       | Posseduta la fondina magica  ||  fodero magico
+  pl       | Posiadał magiczną kaburę  ||  magiczny pokrowiec
+  ru       | Получил магическую кобуру  ||  волшебный чехол
+  tr       | Büyülü Kılıfı edindi  ||  büyülü kılıf
+  uk       | Отримав магічну кобуру  ||  Магічна кобура
+  hu       | Megszerezte a mágikus fegyvertartót  ||  mágikus tegez
+  nl       | Bezat de Magische Holster  ||  magische holster
+  in       | Memiliki Sarung Ajaib  ||  sarung ajaib
+  ja       | 魔法のホルスターを所持した  ||  魔法のホルスター
+  cs       | Vlastnil magické pouzdro  ||  Magické pouzdro
+  vi       | Sở hữu Bao Súng Ma Thuật  ||  bao da thần kì
+  el       | Είχε τη Μαγική Θήκη  ||  μαγική θήκη
+  ko       | 마법 권총집을 소유함  ||  마법 보관집
+  zh       | 拥有魔法枪套  ||  魔法筒袋
+  be       | Валодаў магічнай кабурай  ||  чароўны чахол
+  eo       | Posedis la magian pistolujon  ||  magia sagujo
+  sv       | Ägde det magiska hölstret  ||  magiskt hölster
+  zh_hant  | 擁有魔法槍套  ||  魔法筒袋

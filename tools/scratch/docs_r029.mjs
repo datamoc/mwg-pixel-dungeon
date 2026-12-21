@@ -1,0 +1,14 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync, readFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = readFileSync('tools/scratch/override/coverage__rows-hero-and-armor-abilities.md', 'utf8');
+c += "| `SATIATED_SPELLS` non-Cleric half: `Talent.onFoodEaten()`'s delayed Barrier (`actors/hero/Talent.java` 632-644, `Barrier.delay`, tag `v3.3.8`) | `applyMealEatenEffects` (`items/consumables.ts`), `heroBarrierDelay` (`dungeonScene.ts`, saved), the decay gate in `turnLoopAiming.ts` | Ported (2026-10-04; closes R029): a non-Cleric hero holding the talent (Metamorphosed) now gets a `1 + 2*points` Barrier on every meal (`setShield` keeps the larger of the current shield and the amount) whose decay is postponed about ten turns (`b.delay(max(10 - cooldown, 0))`, here a flat 10); a Cleric still gets the `SatiatedSpellsTracker` - the tracker used to be granted to every class, which was wrong for a Metamorphosed talent. Live-verified: a Warrior at rank 2 got a 5-point shield that held for twelve turns and then decayed, with no tracker buff. |\n";
+writeFileSync('tools/scratch/override/coverage__rows-hero-and-armor-abilities.md', c);
+let r = readFileSync('tools/scratch/override/ROADMAP.md', 'utf8');
+const i = r.indexOf('- [ ] **R029**'); const j = r.indexOf('\n', i);
+let line = r.slice(i, j);
+line = line.replace('- [ ] **R029**', '- [x] **R029**');
+line += " **Closed 2026-10-04:** both Metamorphosed halves are ported - the ShieldOfLight current-target -1 and the delayed Satiated Spells Barrier (see their coverage rows).";
+r = r.slice(0, i) + line + r.slice(j);
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+console.log('ok');

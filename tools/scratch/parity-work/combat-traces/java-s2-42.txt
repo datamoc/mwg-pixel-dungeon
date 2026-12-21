@@ -1,0 +1,12 @@
+{"tool":"parityCombatTrace-java","scriptVersion":2,"seed":"42"}
+{"round":0,"attacker":"hero-1","defender":"rat-1","magic":false,"surprise":false,"hit":true,"damage":2,"draws":["24:10945808","24:10707698","24:3151809","24:3364345","24:2347345","24:1287957","24:13976878","24:9923791","24:16201229"]}
+{"round":1,"attacker":"rat-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":4,"draws":["24:6001986","24:771469","24:16477724","24:13140134","24:16550655","24:12135513"]}
+{"round":2,"attacker":"hero-1","defender":"rat-1","magic":false,"surprise":false,"hit":true,"damage":1,"draws":["24:1903339","24:836684","24:2676227","24:15674702","24:13203257","24:14712911","24:5018794","24:9791406","24:8212044"]}
+{"round":3,"attacker":"rat-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":3,"draws":["24:12460536","24:13714878","24:1352635","24:15206597","24:14313552","24:10590263"]}
+{"round":4,"attacker":"hero-1","defender":"rat-1","magic":true,"surprise":false,"hit":true,"damage":1,"draws":["24:3606882","24:4266286","24:995961","24:6488251","24:7586667","24:14473963","24:11183999","24:13411325","24:12186277"]}
+{"round":5,"attacker":"rat-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":4,"draws":["24:9554628","24:11415746","24:8684099","24:2820311","24:11681664","24:14986845"]}
+{"round":6,"attacker":"hero-1","defender":"rat-1","magic":false,"surprise":true,"hit":true,"damage":1,"draws":["24:10338742","24:12049269","24:13061192","24:3923763","24:2800187","24:2767469","24:15588790"]}
+{"round":7,"attacker":"rat-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":3,"draws":["24:6319229","24:6045441","24:4118390","24:179679","24:4760329","24:12242693"]}
+{"round":8,"attacker":"hero-1","defender":"rat-1","magic":false,"surprise":false,"hit":true,"damage":1,"draws":["24:4525755","24:7092907","24:909952","24:1513261","24:8120800","24:12315982","24:12741984","24:10667455","24:9552540"]}
+{"round":9,"attacker":"rat-1","defender":"hero-1","magic":false,"surprise":false,"hit":true,"damage":1,"draws":["24:16767168","24:5163670","24:1202267","24:4618876","24:196728","24:6919105"]}
+{"rounds":10,"totalDraws":73}

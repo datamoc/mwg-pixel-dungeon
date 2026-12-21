@@ -1,0 +1,17 @@
+{"ev":"start","seed":"t52-smoke2","classIndex":0}
+{"ev":"turn","n":0,"d":1,"h":[15,6,20],"b":[],"mobs":[],"win":false}
+{"ev":"act","a":"travel","t":[14,5]}
+{"ev":"act","a":"travel","t":[14,5]}
+{"ev":"act","a":"travel","t":[14,5]}
+{"ev":"act","a":"travel","t":[14,5]}
+{"ev":"avoid","cell":"1:14,5"}
+{"ev":"act","a":"travel","t":[15,5]}
+{"ev":"turn","n":5,"d":1,"h":[15,5,12],"b":["poison"],"mobs":[],"win":false}
+{"ev":"act","a":"travel","t":[14,4]}
+{"ev":"act","a":"travel","t":[14,4]}
+{"ev":"act","a":"travel","t":[14,4]}
+{"ev":"act","a":"travel","t":[14,4]}
+{"ev":"avoid","cell":"1:14,4"}
+{"ev":"act","a":"travel","t":[15,4]}
+{"ev":"turn","n":10,"d":1,"h":[15,5,-1],"b":["poison"],"mobs":[],"win":false}
+{"ev":"end","outcome":"gameover depth=1 hp=-1","actions":10,"problems":[]}

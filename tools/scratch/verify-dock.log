@@ -1,0 +1,23 @@
+npm notice run spd-on-mwg@0.2.3a verify
+npm notice run npm run check && npm run test:simulation && npm run test:items && npm run test:lua && npm run test:mwg && npm run test:settings && npm run test:ui && npm run test:bossunseal && npm run test:skeletonkey && npm run test:dropthrow && npm run test:cloak && npm run test:beacon && npm run test:mining && npm run test:visual && npm run build
+npm notice run spd-on-mwg@0.2.3a check
+npm notice run npm run mwl:compile && tsc --noEmit && npm run i18n:verify && node tools/check-file-budget.mjs && node tools/audit-undefined.mjs
+npm notice run spd-on-mwg@0.2.3a mwl:compile
+npm notice run node tools/compile-mwl.mjs
+npm notice run spd-on-mwg@0.2.3a i18n:verify
+npm notice run esbuild tools/i18nCheck.ts --bundle --platform=node --format=esm --outfile=tools/scratch/i18nCheck.mjs && node tools/scratch/i18nCheck.mjs
+
+  tools\scratch\i18nCheck.mjs  27.2mb ⚠️
+
+⚡ Done in 435ms
+i18nCheck: OK - 591 mapped keys, 705 port strings, 23 languages
+OVER BUDGET: src/i18n/portStrings.ts is 12397 lines (budget 12338)
+src/scenes/dungeon/actorTurnsHazards.ts: 2088 / 2088
+src/scenes/dungeon/combatResolution.ts: 2129 / 2129
+src/scenes/dungeon/environmentFireTraps.ts: 2191 / 2200
+src/scenes/dungeon/hero/armorAbilityUse.ts: 2155 / 2155
+src/scenes/dungeon/hero/inventoryQuickslot.ts: 2223 / 2228
+src/scenes/dungeon/turnLoopAiming.ts: 2012 / 2025
+src/scenes/dungeonScene.ts: 2592 / 2592
+1 file(s) over budget - shrink them or deliberately raise their entry in tools/file-budgets.json.
+done 1

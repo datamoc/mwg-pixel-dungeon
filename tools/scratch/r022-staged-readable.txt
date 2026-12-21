@@ -1,0 +1,305 @@
+### ROADMAP.md  hunks=1
+  @@ -53,7 +53,7 @@ the correction to the row's file) when it turns out to be closed. Find the sourc (2)
+     -- [ ] **R022** _(Four concrete Elemental kits: FireElemental, FrostElemental, ShockElemental, ChaosElemental; tag v3.3.8)_ The kits' core behavior is
+     +- [x] **R022** _(Four concrete Elemental kits: FireElemental, FrostElemental, ShockElemental, ChaosElemental; tag v3.3.8)_ **Closed 2026-10-05:** Cha
+### coverage/rows-monsters-bosses-and-combat.md  hunks=1
+  @@ -20,7 +20,7 @@ Closed points only: every row here is Ported, Simplified (with its stated reduct (2)
+     -| Four concrete Elemental kits (`FireElemental`, `FrostElemental`, `ShockElemental`, `ChaosElemental`) | `Creature.elementalType`, `randomElementalTy
+     +| Four concrete Elemental kits (`FireElemental`, `FrostElemental`, `ShockElemental`, `ChaosElemental`) | `Creature.elementalType`, `randomElementalTy
+### src/scenes/dungeon/combatResolution.ts  hunks=1
+  @@ -1425,6 +1425,10 @@ export const combatResolutionMethods: Record<string, any> = { (4)
+     +			//`ChaosElemental.meleeProc` (`Elemental.java`, tag `v3.3.8`): Java builds the aim from
+     +			//the defender's own cell and runs the effect immediately, with no FX step first, so the
+     +			//scene's cursed table gets `fx: false` here and `fx: true` from the ranged zap.
+     +			chaosCursedEffect: (attacker, defender) => scene.castCursedWandChaosEffect(attacker, defender, { x: defender.x, y: defender.y }, false),
+### src/scenes/dungeon/hero/cursedWandCast.ts  hunks=19
+  @@ -35,6 +35,28 @@ import { startMetamorphosis } from '../metamorphScroll'; (22)
+     +/** Java's `CursedEffect.effect(origin, user, bolt, positiveOnly)` `user` argument: the WildMagic,
+     + * WondrousResin and MindForm paths all cast as the hero, so they leave this `null` and every effect
+     + * reads `this.hero`. `castCursedWandChaosEffect` (ChaosElemental's two call sites in `Elemental.java`,
+     + * tag `v3.3.8`) sets it to the casting elemental for the duration of one effect - the same per-effect
+     + * slot shape `cursedProcWandLevel` carries, because the tier handlers are dispatched without their
+     + * caster (that dispatch text is pinned by `verifyArmorAbilities.mjs`). `null` meaning "the hero" is
+     + * also exactly what Java's own `user instanceof Hero` / `user == Dungeon.hero` tests key on. */
+     +let cursedEffectUser: Creature | null = null;
+     +
+     +/** Java passes `origin` (the casting wand) to every effect, and `tryForWandProc` guards its whole
+     + * `Wand.wandProc` tail on `origin instanceof Wand`. ChaosElemental passes `origin == null`
+     + * (`randomValidEffect(null, this, aim, false)` / `cursedZap(null, this, aim, ...)`), so this flag
+     + * rides low for one effect and `applyCursedWandProc` reproduces Java's own no-op. */
+     +let cursedProcHasWandOrigin = true;
+     +
+     +/** Java builds a couple of effects' *state* inside `FX()` rather than inside `effect()` - notably
+     + * `ConeOfColors.cone`, which its own `effect()` comment says "may be null in cases like chaos
+     + * elemental melee". The hero path always runs `FX()` (`cursedZap` calls it before `effect`), so
+     + * this stays `false` there; ChaosElemental's `meleeProc` skips it (Java's own TODO at the call
+     + * site), which is the one place the skipped step is mechanical rather than just presentation. */
+     +let cursedEffectFxSkipped = false;
+     +
+  @@ -64,6 +86,45 @@ export const cursedWandCastMethods = { (39)
+     +	/** `ChaosElemental`'s cursed-wand table (`Elemental.java`, tag `v3.3.8`): `meleeProc` runs
+     +	 * `CursedWand.randomValidEffect(null, this, aim, false).effect(null, this, aim, false)` and
+     +	 * `rangedProc` runs `CursedWand.cursedZap(null, this, aim, next())` - the same 60/30/9/1 tier
+     +	 * roll and the same four catalogs the hero's own cursed path uses, re-rolled until `valid()`
+     +	 * for this caster. `target` is the bolt's collision character and `cell` its collision cell in
+     +	 * both cases (melee aims at the defender, the zap at its enemy). Four arguments differ from
+     +	 * `castCursedWandEffect`, all straight from Java: `origin == null` (the dummy `{ instanceId: '' }`
+     +	 * handed to the VeryRare dispatcher can never match a bag entry, and `cursedProcHasWandOrigin`
+     +	 * below is Java's `origin instanceof Wand` guard, so no `wandProc` tail runs); `positiveOnly`,
+     +	 * which Java computes as `user == Dungeon.hero && Random.Float() < ...`, short-circuits before
+     +	 * the Wondrous Resin draw for a mob caster - so this port draws no `Random.float()` here either,
+     +	 * keeping the RNG stream Java's own short circuit produces; the caster, which is the elemental
+     +	 * rather than the hero (the `cursedEffectUser` slot above); and `fx`, which is Java's own
+     +	 * split - `meleeProc` calls `effect()` directly with no `FX()` first (Java's TODO: "shortcutting
+     +	 * the fx seems fine for now but may cause problems with new cursed effects"), while `rangedProc`
+     +	 * goes through `cursedZap()`, which does run `FX()`. One effect depends on that mechanically:
+     +	 * `ConeOfColors` builds its `cone` inside `FX()`, so Java's own `effect()` comment - "cone may be
+     +	 * null in cases like chaos elemental melee" - is real, and `cursedEffectFxSkipped` reproduces it.
+     +	 * Every other effect carries its presentation inline in this port, so a skipped `FX()` costs only
+     +	 * the rainbow bolt Java draws in front of it - stated in the coverage row rather than stripped
+     +	 * per effect. */
+     +	castCursedWandChaosEffect(this: DungeonScene, user: Creature, target: Creature | undefined, cell: Step, fx: boolean): void {
+     +		cursedEffectUser = user;
+     +		cursedProcHasWandOrigin = false;
+     +		cursedProcWandLevel = 0;
+     +		cursedEffectFxSkipped = !fx;
+     +		try {
+     +			const tier = pickCursedTier((bound) => Random.int(bound));
+     +			if (tier === 'common') this.castCursedWandCommonEffect(target, cell);
+     +			else if (tier === 'uncommon') this.castCursedWandUncommonEffect(target, cell);
+     +			else if (tier === 'rare') this.castCursedWandRareEffect(target, cell);
+     +			else this.castCursedWandVeryRareEffect(cell, { instanceId: '' });
+     +		} finally {
+     +			cursedEffectUser = null;
+     +			cursedProcHasWandOrigin = true;
+     +			cursedEffectFxSkipped = false;
+     +		}
+     +	},
+     +
+  @@ -95,6 +156,10 @@ export const cursedWandCastMethods = { (4)
+     +		//`origin instanceof Wand` - the third conjunct of Java's own `tryForWandProc` guard -
+     +		//fails outright for ChaosElemental's `origin == null`, so a chaos-cast effect never runs
+     +		//any of the five legs below (`wandLevel` then stays at the unused 0 this entry set).
+     +		if (!cursedProcHasWandOrigin) return;
+  @@ -135,11 +200,21 @@ export const cursedWandCastMethods = { (12)
+     +		//Java's `user` (see the slot at the top of this file) decides the last two gates below.
+     +		const user = cursedEffectUser ?? this.hero;
+     -			|| (effect === 'randomTransmogrify' && !positiveOnly && !this.bag.find('wand', origin.instanceId)));
+     +			|| (effect === 'randomTransmogrify' && !positiveOnly && !this.bag.find('wand', origin.instanceId))
+     +			//`RandomTransmogrify.valid()` is `positiveOnly || origin == null || user != Dungeon.hero
+     +			//|| !belongings.contains(origin)` (`CursedWand.java`, tag `v3.3.8`): ChaosElemental's
+     +			//`origin == null` fails it outright - the empty dummy id above already can never match a
+     +			//real bag entry, but the Java conjunct is gated explicitly so the intent is checkable.
+     +			|| (effect === 'randomTransmogrify' && !cursedProcHasWandOrigin)
+     +			//`HeroShapeShift.valid()` is `user instanceof Hero || Actor.findChar(bolt.collisionPos)
+     +			//instanceof Hero`: a mob caster only offers it when the hero is the one being zapped.
+     +			|| (effect === 'heroShapeShift' && user !== this.hero && !this.creatureAt(cell.x, cell.y)?.isHero));
+  @@ -224,7 +299,11 @@ export const cursedWandCastMethods = { (6)
+     -			const reach = this.pathfinder.distanceMap({ x: this.hero.x, y: this.hero.y });
+     +			//Java builds the distance map from `user.pos`, so a ChaosElemental's own SinkHole opens
+     +			//around the elemental; the DelayedPit tracker stays attached to the hero either way
+     +			//(Java appends it to `Dungeon.hero` unconditionally), which this port's scene-level
+     +			//`schedulePitfallCollapse` already models without a holder.
+     +			const reach = this.pathfinder.distanceMap({ x: user.x, y: user.y });
+  @@ -326,14 +405,24 @@ export const cursedWandCastMethods = { (14)
+     +		//Java's `user` argument (the slot above): the hero on the WildMagic/Resin path, the
+     +		//ChaosElemental on its own two call sites. Every effect below reads this, not the hero.
+     +		const user = cursedEffectUser ?? this.hero;
+     +		//`RandomWand.valid()` is `user instanceof Hero` (its own comment: some wand FX depend on
+     +		//their FX logic, "and chaos elementals trigger the effect directly, with no FX first"), so
+     +		//Java's `randomValidCommonEffect` re-rolls it out for a mob caster. `positiveOnly` can only
+     +		//be true for a hero caster (Java gates it on `user == Dungeon.hero`), so the hero-only gate
+     +		//above cannot re-open here: this second rejection loop draws uniformly over the same set
+     +		//Java's single one does.
+     +		while (user !== this.hero && effect === 'randomWand') effect = pickCursedCommonEffect((bound) => Random.int(bound));
+     -				if (userStatus === 'burning') reigniteBuff(this.hero, 'burning');
+     -				else this.hero.buffs['frost'] = Math.max(this.hero.buffs['frost'] ?? 0, BUFF_DURATION.frost);
+     +				if (userStatus === 'burning') reigniteBuff(user, 'burning');
+     +				else user.buffs['frost'] = Math.max(user.buffs['frost'] ?? 0, BUFF_DURATION.frost);
+  @@ -343,9 +432,10 @@ export const cursedWandCastMethods = { (5)
+     -			//instead - the hero here, which is never IMMOVABLE, so that branch always lands.
+     +			//instead - `user`, which on the hero path is the hero (never IMMOVABLE, so that
+     +			//branch always lands) and on ChaosElemental's path is the elemental itself.
+     -			const mover = targetEligible && (positiveOnly || Random.int(2) === 0) ? target : this.hero;
+     +			const mover = targetEligible && (positiveOnly || Random.int(2) === 0) ? target : user;
+  @@ -379,7 +469,7 @@ export const cursedWandCastMethods = { (2)
+     -			const distances = this.pathfinder.distanceMap({ x: this.hero.x, y: this.hero.y });
+     +			const distances = this.pathfinder.distanceMap({ x: user.x, y: user.y });
+  @@ -414,6 +504,8 @@ export const cursedWandCastMethods = { (2)
+     +		//Java's `user` (see the slot at the top of this file).
+     +		const user = cursedEffectUser ?? this.hero;
+  @@ -428,8 +520,8 @@ export const cursedWandCastMethods = { (4)
+     -			const healer = targetTakesDamage ? this.hero : target;
+     -			const victim = targetTakesDamage ? target : this.hero;
+     +			const healer = targetTakesDamage ? user : target;
+     +			const victim = targetTakesDamage ? target : user;
+  @@ -483,7 +575,7 @@ export const cursedWandCastMethods = { (2)
+     -			addBuff(targetEligible ? target : this.hero, 'levitation');
+     +			addBuff(targetEligible ? target : user, 'levitation');
+  @@ -491,10 +583,13 @@ export const cursedWandCastMethods = { (5)
+     -				if (!mob.fleeing) mob.lastSeen = { x: this.hero.x, y: this.hero.y };
+     +				if (!mob.fleeing) mob.lastSeen = { x: user.x, y: user.y };
+     +			//Java passes `user` here, but `positiveOnly` is only ever true for a hero caster
+     +			//(Java gates it on `user == Dungeon.hero && ...`), so the hero *is* that caster and
+     +			//the presentation below is unchanged by a ChaosElemental's non-positive cast.
+  @@ -538,7 +633,7 @@ export const cursedWandCastMethods = { (2)
+     -			for (const center of [{ x: this.hero.x, y: this.hero.y }, cell]) {
+     +			for (const center of [{ x: user.x, y: user.y }, cell]) {
+  @@ -559,10 +654,17 @@ export const cursedWandCastMethods = { (11)
+     +		//Java's `user` (see the slot at the top of this file).
+     +		const user = cursedEffectUser ?? this.hero;
+     -		while (effect === 'sheepPolymorph' && (!target || target.hp <= 0 || target.isHero || target.isNPC
+     -			|| (target.kind !== undefined && (BOSS_KINDS.has(target.kind) || MINIBOSS_KINDS.has(target.kind)))));
+     +		while ((effect === 'sheepPolymorph' && (!target || target.hp <= 0 || target.isHero || target.isNPC
+     +			|| (target.kind !== undefined && (BOSS_KINDS.has(target.kind) || MINIBOSS_KINDS.has(target.kind)))))
+     +			//`Petrify.valid()` is `user == Dungeon.hero` (`CursedWand.java`, tag `v3.3.8`): its effect
+     +			//stasis-locks the caster, and only a hero's own cast ever offers it. Java's
+     +			//`randomValidRareEffect` re-rolls it out of a mob's pool; one rejection condition folded
+     +			//into the same loop keeps the same uniform draw over the same valid set.
+     +			|| (user !== this.hero && effect === 'petrify'));
+  @@ -611,7 +713,10 @@ export const cursedWandCastMethods = { (5)
+     -			if (positiveOnly) {
+     +			//`CurseEquipment.effect()`: `if (positiveOnly || !(user instanceof Hero))` Hexes the
+     +			//collision target instead, so a ChaosElemental's cast always takes this leg - Java only
+     +			//ever reaches `CursingTrap.curse(hero)` from the hero's own ordinary cursed zap.
+     +			if (positiveOnly || user !== this.hero) {
+  @@ -642,12 +747,14 @@ export const cursedWandCastMethods = { (12)
+     -			//Hero uses weighted inter-floor travel when permitted; Java's other cases use
+     -			//ScrollOfTeleportation's same-floor teleport. Java checks Dungeon.level.locked;
+     -			//floorLocked() is this port's live equivalent, including boss-specific unsealing.
+     -			//The mining branch, depth 1 and a carried Amulet also bar inter-floor travel.
+     +			//Hero uses weighted inter-floor travel when permitted; Java's other cases - every
+     +			//non-hero caster (`user == Dungeon.hero` is part of the inter-floor condition) and a
+     +			//positive cast - use ScrollOfTeleportation's same-floor teleport on `user`. Java checks
+     +			//Dungeon.level.locked; floorLocked() is this port's live equivalent, including
+     +			//boss-specific unsealing. The mining branch, depth 1 and a carried Amulet also bar
+     +			//inter-floor travel.
+     -				&& !this.miningBranchActive && !this.bag.find('amulet');
+     +				&& user === this.hero && !this.miningBranchActive && !this.bag.find('amulet');
+  @@ -659,11 +766,11 @@ export const cursedWandCastMethods = { (8)
+     -				const from = { x: this.hero.x, y: this.hero.y };
+     -				const destination = this.randomFreeCell(this.hero);
+     +				const from = { x: user.x, y: user.y };
+     +				const destination = this.randomFreeCell(user);
+     -					this.moveTo(this.hero, destination);
+     -					this.playTeleportAppear(from, destination, this.hero);
+     +					this.moveTo(user, destination);
+     +					this.playTeleportAppear(from, destination, user);
+  @@ -716,8 +823,13 @@ export const cursedWandCastMethods = { (9)
+     -		const cone = coneCells({
+     -			source: { x: this.hero.x, y: this.hero.y },
+     +		//`ConeOfColors.FX()` is what builds the `ConeAOE`, so Java's `effect()` has a second,
+     +		//narrower shape: `if (cone == null && Actor.findChar(bolt.collisionPos) != null) affectedChars.add(...)` -
+     +		//"cone may be null in cases like chaos elemental melee" is Java's own comment on it. The FX
+     +		//flag reproduces that: a chaos melee cast (FX skipped) hits only its defender, a chaos zap or
+     +		//any hero cast gets the full cone.
+     +		const cone = cursedEffectFxSkipped ? null : coneCells({
+     +			source: { x: user.x, y: user.y },
+  @@ -725,8 +837,9 @@ export const cursedWandCastMethods = { (5)
+     -		for (const coneCell of cone.cells) {
+     -			if (coneCell.x === this.hero.x && coneCell.y === this.hero.y) continue;
+     +		const affectedCells = cone ? cone.cells : (target && target.hp > 0 ? [{ x: target.x, y: target.y }] : []);
+     +		for (const coneCell of affectedCells) {
+     +			if (coneCell.x === user.x && coneCell.y === user.y) continue;
+### src/scenes/dungeon/monsters/monsterAi.ts  hunks=2
+  @@ -1170,26 +1170,31 @@ export const monsterAiMethods = { (21)
+     -	 * an Elemental's threat at range is the status, not a hit. The shared port has no Blindness
+     -	 * or cursed-wand subsystem, so Shock uses Daze and Chaos uses one existing harmful status as
+     -	 * explicit stand-ins; Fire/Frost use the existing fire/chill/frost primitives. No explicit hit
+     -	 * message is logged, matching Java (only the sprite zap and the buff's own announcement).
+     +	 * an Elemental's threat at range is the status, not a hit. Shock still uses Daze, an explicit
+     +	 * stand-in for the Blindness subsystem this port does not have; Chaos no longer uses a stand-in
+     +	 * - it runs the real cursed-wand table through `castCursedWandChaosEffect` (R022, 2026-10-05),
+     +	 * including `ChaosElemental.zap()`'s own override of the hit check (Java's "//skips accuracy
+     +	 * check, always hits"), so this function never rolls for it. Fire/Frost use the existing
+     +	 * fire/chill/frost primitives. No explicit hit message is logged, matching Java (only the
+     +	 * sprite zap and the buff's own announcement).
+     -	 * each hit lands armor-piercing via `ch.damage(round(dmg*0.4))`. Not modelled here:
+     -	 * the Chaos cursed-wand table. */
+     +	 * each hit lands armor-piercing via `ch.damage(round(dmg*0.4))`. `ChaosElemental`'s
+     +	 * melee side of the same table hangs off `mobOnHit`'s `chaosCursedEffect` seam. */
+     -		if (!rollHit(monster, target, true)) {
+     +		const type = monster.elementalType ?? 'fire';
+     +		//`ChaosElemental.zap()` overrides the base hit check with "//skips accuracy check, always
+     +		//hits" (`Elemental.java`, tag `v3.3.8`): its cursed-wand zap never rolls and never misses.
+     +		if (type !== 'chaos' && !rollHit(monster, target, true)) {
+     -		const type = monster.elementalType ?? 'fire';
+  @@ -1198,7 +1203,11 @@ export const monsterAiMethods = { (6)
+     -		else addBuff(target, Random.element(['burning', 'chill', 'cripple', 'daze'] as const) ?? 'daze');
+     +		//`ChaosElemental.rangedProc()` is `CursedWand.cursedZap(null, this, aim, next())`
+     +		//(`Elemental.java`, tag `v3.3.8`): Java's 60/30/9/1 tier and effect catalogs, drawn with
+     +		//`fx: true` because `cursedZap` does run the rainbow FX step before the effect (only
+     +		//`meleeProc` shortcuts it, which `mobOnHit`'s seam passes as `fx: false`).
+     +		else this.castCursedWandChaosEffect(monster, target, { x: target.x, y: target.y }, true);
+### src/scenes/mobOnHit.ts  hunks=2
+  @@ -24,6 +24,11 @@ export interface MobOnHitContext { (5)
+     +	/** `ChaosElemental.meleeProc` (`Elemental.java`, tag `v3.3.8`): a full cursed-wand effect
+     +	 * (`CursedWand.randomValidEffect(null, this, aim, false).effect(...)`, aimed at the defender's
+     +	 * own cell) instead of a status rider. Optional so headless callers keep their slim contexts -
+     +	 * without it this case is a no-op (nothing is invented in its place). */
+     +	chaosCursedEffect?: (attacker: Creature, defender: Creature) => void;
+  @@ -79,13 +84,16 @@ export function mobOnHit(ctx: MobOnHitContext, attacker: Creature, defender: Cre (7)
+     -	//normal hero-absorption and kill seams still own HP mutation.
+     +	//normal hero-absorption and kill seams still own HP mutation. Chaos has no status rider
+     +	//at all: `ChaosElemental.meleeProc` fires a cursed-wand effect through the scene, aimed
+     +	//at the defender's cell with no FX step first (Java's own `randomValidEffect(...).effect(...)`
+     +	//shortcut), so the whole table lives behind that callback.
+     -			case 'chaos': addBuff(defender, Random.element(['burning', 'chill', 'cripple', 'daze'] as const) ?? 'daze'); break;
+     +			case 'chaos': ctx.chaosCursedEffect?.(attacker, defender); break;
+### tools/verifyArmorAbilities.mjs  hunks=2
+  @@ -415,8 +415,8 @@ export function verifyArmorAbilities(require, check) { (4)
+     -		assert.ok(source.includes("addBuff(targetEligible ? target : this.hero, 'levitation')"), 'Levitate falls back to the caster when the target is inel
+     -		assert.ok(source.includes("if (!mob.fleeing) mob.lastSeen = { x: this.hero.x, y: this.hero.y };"), 'Alarm wakes mobs toward the caster');
+     +		assert.ok(source.includes("addBuff(targetEligible ? target : user, 'levitation')"), 'Levitate falls back to the caster when the target is ineligibl
+     +		assert.ok(source.includes("if (!mob.fleeing) mob.lastSeen = { x: user.x, y: user.y };"), 'Alarm wakes mobs toward the caster (Java: `mob.beckon(use
+  @@ -442,7 +442,7 @@ export function verifyArmorAbilities(require, check) { (2)
+     -		assert.ok(source.includes("if (coneCell.x === this.hero.x && coneCell.y === this.hero.y) continue;"),
+     +		assert.ok(source.includes("if (coneCell.x === user.x && coneCell.y === user.y) continue;"),
+### tools/verifyCursedWandTier.mjs  hunks=2
+  @@ -74,6 +74,46 @@ assert.match(scene, /do disguiseClass = Random\.element\(classes\)!;[\s\S]*?whil (40)
+     +//R022: ChaosElemental's two call sites (`Elemental.java`, tag `v3.3.8`) draw from this same
+     +//table with `origin == null`, `positiveOnly == false` and the elemental as `user`, so Java's
+     +//three differing arguments ride the per-effect slots around the pinned tier dispatch above.
+     +const chaosEntry = /castCursedWandChaosEffect\(this: DungeonScene[\s\S]*?\n\t\},/.exec(scene);
+     +assert.ok(chaosEntry, 'ChaosElemental has its own entry point on the scene');
+     +assert.match(chaosEntry[0], /cursedEffectUser = user;\s*cursedProcHasWandOrigin = false;\s*cursedProcWandLevel = 0;\s*cursedEffectFxSkipped = !fx;/,
+     +	'it pins the caster, the null origin, the unused wand level and the FX flag before dispatching');
+     +assert.match(chaosEntry[0], /\} finally \{\s*cursedEffectUser = null;\s*cursedProcHasWandOrigin = true;\s*cursedEffectFxSkipped = false;/,
+     +	'and restores all three in a finally, so one throwing effect cannot leak a mob caster into the hero path');
+     +assert.doesNotMatch(chaosEntry[0], /Random\.float\(/,
+     +	'Java short-circuits positiveOnly on `user == Dungeon.hero` before the Wondrous Resin draw, so a mob caster draws no Resin roll');
+     +assert.match(chaosEntry[0], /if \(tier === 'common'\)[\s\S]*?else this\.castCursedWandVeryRareEffect\(cell, \{ instanceId: '' \}\);/,
+     +	'it dispatches all four tiers through the same handlers, with an origin id no bag entry can match');
+     +assert.match(scene, /if \(!cursedProcHasWandOrigin\) return;/,
+     +	'applyCursedWandProc reproduces tryForWandProc\'s `origin instanceof Wand` guard for a null origin');
+     +assert.match(scene, /while \(user !== this\.hero && effect === 'randomWand'\)/,
+     +	'RandomWand.valid() is `user instanceof Hero`, so a mob caster re-rolls it out of the Common pool');
+     +assert.match(scene, /\|\| \(user !== this\.hero && effect === 'petrify'\)/,
+     +	'Petrify.valid() is `user == Dungeon.hero`, so a mob caster re-rolls it out of the Rare pool');
+     +assert.match(scene, /\|\| \(effect === 'randomTransmogrify' && !cursedProcHasWandOrigin\)/,
+     +	'RandomTransmogrify.valid() fails on a null origin, so a mob caster re-rolls it out of the VeryRare pool');
+     +assert.match(scene, /\|\| \(effect === 'heroShapeShift' && user !== this\.hero && !this\.creatureAt\(cell\.x, cell\.y\)\?\.isHero\)/,
+     +	'HeroShapeShift.valid() needs the hero as caster or collision character, so a non-hero, non-hero-target cast re-rolls it');
+     +assert.match(scene, /const cone = cursedEffectFxSkipped \? null : coneCells\(\{/,
+     +	'ConeOfColors builds its ConeAOE inside FX(), so Java\'s own chaos-melee case (cone == null) hits only the defender');
+     +assert.match(scene, /const affectedCells = cone \? cone\.cells : \(target && target\.hp > 0 \? \[\{ x: target\.x, y: target\.y \}\] : \[\]\);/,
+     +	'and that null-cone shape is exactly Java\'s `findChar(bolt.collisionPos)` fallback');
+     +const chaosMobOnHit = readFileSync(new URL('../src/scenes/mobOnHit.ts', import.meta.url), 'utf8');
+     +assert.match(chaosMobOnHit, /case 'chaos': ctx\.chaosCursedEffect\?\.\(attacker, defender\); break;/,
+     +	'melee fires the table through the scene instead of the invented status rider');
+     +assert.doesNotMatch(chaosMobOnHit, /cripple', 'daze'/,
+     +	'the old Random.element([burning, chill, cripple, daze]) melee stand-in is gone');
+     +const chaosMonsterAi = readFileSync(new URL('../src/scenes/dungeon/monsters/monsterAi.ts', import.meta.url), 'utf8');
+     +assert.match(chaosMonsterAi, /if \(type !== 'chaos' && !rollHit\(monster, target, true\)\)/,
+     +	'ChaosElemental.zap() skips the accuracy check (Java: "//skips accuracy check, always hits")');
+     +assert.match(chaosMonsterAi, /castCursedWandChaosEffect\(monster, target, \{ x: target\.x, y: target\.y \}, true\);/,
+     +	'and its rangedProc runs the same table with the FX step cursedZap does perform');
+     +assert.doesNotMatch(chaosMonsterAi, /cripple', 'daze'/,
+     +	'the old Random.element([burning, chill, cripple, daze]) ranged stand-in is gone');
+     +console.log('PASS ChaosElemental runs the real cursed-wand table from both call sites (R022).');
+  @@ -90,8 +130,8 @@ assert.match(scene, /if \(positiveOnly\) \{\s*this\.hero\.buffs\['challengeArena (4)
+     -assert.match(scene, /if \(positiveOnly\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
+     -	'positive CurseEquipment Hexes the collision target');
+     +assert.match(scene, /if \(positiveOnly \|\| user !== this\.hero\) \{\s*if \(target && target\.hp > 0\) addBuff\(target, 'hex'\)/,
+     +	'positive CurseEquipment Hexes the collision target, and so does any non-hero caster (Java: `positiveOnly || !(user instanceof Hero)`), since only t
+TOTAL changed lines = 266

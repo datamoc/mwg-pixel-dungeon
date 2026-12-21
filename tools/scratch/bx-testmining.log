@@ -1,0 +1,7 @@
+npm notice run spd-on-mwg@0.2.3a test:mining
+npm notice run esbuild ./tools/verifyMiningBranch.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMiningBranch.mjs && node tools/scratch/verifyMiningBranch.mjs
+
+  tools\scratch\verifyMiningBranch.mjs  1.4mb ÔÜá´©Å
+
+ÔÜí Done in 55ms
+Mining branch checks passed (5 seeds x 2 quest types).

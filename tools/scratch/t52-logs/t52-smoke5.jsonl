@@ -1,0 +1,11 @@
+{"ev":"start","seed":"t52-smoke5","classIndex":0}
+{"ev":"turn","n":0,"d":1,"h":[19,23,20],"b":[],"mobs":[],"win":false,"pot":1,"ws":0,"hu":0}
+{"ev":"act","a":"search"}
+{"ev":"act","a":"travel","t":[18,22]}
+{"ev":"act","a":"quaff","dots":["poison"],"hp":9,"pot":1,"ws":0}
+{"ev":"act","a":"travel","t":[17,22]}
+{"ev":"act","a":"gasp","t":[16,22]}
+{"ev":"turn","n":5,"d":1,"h":[16,22,8],"b":["poison"],"mobs":[],"win":false,"pot":0,"ws":0,"hu":10}
+{"ev":"act","a":"gasp","t":[16,23]}
+{"ev":"act","a":"gasp","t":[17,23]}
+{"ev":"end","outcome":"gameover depth=1 hp=-2","actions":7,"problems":[]}

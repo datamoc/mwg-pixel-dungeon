@@ -1,0 +1,3 @@
+npm notice run spd-on-mwg@0.2.3a npx
+npm notice run tsc --noEmit
+src/items/spells.ts(50,24): error TS2551: Property 'chances' does not exist on type 'typeof import("C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/mwg/dist/core/Random")'. Did you mean 'chance'?

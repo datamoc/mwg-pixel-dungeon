@@ -1,0 +1,400 @@
+
+===== boss2 =====
+  en       | Slew Tengu
+  fr       | Vaincre Tengu
+  de       | Besiege Tengu
+  es       | Derrotar a Tengu
+  pt       | Derrotou Tengu
+  it       | Sconfitto Tengu
+  pl       | Pokonał Tengu
+  ru       | Победил Тэнгу
+  tr       | Tengu'yu öldürdü
+  uk       | Переміг Тенґу
+  hu       | Legyőzte Tengut
+  nl       | Versloeg Tengu
+  in       | Mengalahkan Tengu
+  ja       | テングを倒した
+  cs       | Porazil Tenga
+  vi       | Đánh bại Tengu
+  el       | Νίκησε τον Tengu
+  ko       | 텐구를 처치함
+  zh       | 击败天狗
+  be       | Перамог Тэнгу
+  eo       | Venis Tenguon
+  sv       | Besegrade Tengu
+  zh_hant  | 擊敗天狗
+
+===== boss3 =====
+  en       | Slew DM-300
+  fr       | Vaincre DM-300
+  de       | Besiege DM-300
+  es       | Derrotar a DM-300
+  pt       | Derrotou DM-300
+  it       | Sconfitto DM-300
+  pl       | Pokonał DM-300
+  ru       | Победил ДМ-300
+  tr       | DM-300'ü öldürdü
+  uk       | Переміг ДМ-300
+  hu       | Legyőzte a DM-300-at
+  nl       | Versloeg DM-300
+  in       | Mengalahkan DM-300
+  ja       | DM-300を倒した
+  cs       | Porazil DM-300
+  vi       | Đánh bại DM-300
+  el       | Νίκησε τον DM-300
+  ko       | DM-300을 처치함
+  zh       | 击败 DM-300
+  be       | Перамог ДМ-300
+  eo       | Venis DM-300
+  sv       | Besegrade DM-300
+  zh_hant  | 擊敗 DM-300
+
+===== boss4 =====
+  en       | Slew the Dwarf King
+  fr       | Vaincre le Roi Nain
+  de       | Besiege den König der Zwerge
+  es       | Derrotar al Rey de los Enanos
+  pt       | Derrotou o Rei Anão
+  it       | Sconfitto il Re dei Nani
+  pl       | Pokonał Króla Krasnoludów
+  ru       | Победил Короля гномов
+  tr       | Cüce Kral'ı öldürdü
+  uk       | Переміг Короля гномів
+  hu       | Legyőzte a Törpekirályt
+  nl       | Versloeg de Dwergkoning
+  in       | Mengalahkan Raja Kurcaci
+  ja       | ドワーフキングを倒した
+  cs       | Porazil Trpasličího krále
+  vi       | Đánh bại Vua Người Lùn
+  el       | Νίκησε τον Βασιλιά των Νάνων
+  ko       | 드워프 왕을 처치함
+  zh       | 击败矮人国王
+  be       | Перамог Караля гномаў
+  eo       | Venis la Nan-Reĝon
+  sv       | Besegrade Dvärgkungen
+  zh_hant  | 擊敗矮人國王
+
+===== boss_challenge_2 =====
+  en       | Slew Tengu with weapon only
+  fr       | Vaincre Tengu uniquement avec une arme
+  de       | Besiege Tengu nur mit Waffen
+  es       | Derrotar a Tengu solo con armas
+  pt       | Derrotou Tengu usando apenas armas
+  it       | Sconfitto Tengu usando solo armi
+  pl       | Pokonał Tengu, używając tylko broni
+  ru       | Победил Тэнгу, используя только оружие
+  tr       | Tengu'yu yalnızca silahlarla öldürdü
+  uk       | Переміг Тенґу, використовуючи лише зброю
+  hu       | Legyőzte Tengut, kizárólag fegyverrel
+  nl       | Versloeg Tengu alleen met wapens
+  in       | Mengalahkan Tengu hanya dengan senjata
+  ja       | 武器だけでテングを倒した
+  cs       | Porazil Tenga pouze se zbraněmi
+  vi       | Đánh bại Tengu chỉ bằng vũ khí
+  el       | Νίκησε τον Tengu μόνο με όπλα
+  ko       | 무기만 사용해 텐구를 처치함
+  zh       | 只用武器击败天狗
+  be       | Перамог Тэнгу толькі зброяй
+  eo       | Venis Tenguon nur per armiloj
+  sv       | Besegrade Tengu enbart med vapen
+  zh_hant  | 只用武器擊敗天狗
+
+===== boss_challenge_3 =====
+  en       | Slew DM-300 with weapon only
+  fr       | Vaincre DM-300 uniquement avec une arme
+  de       | Besiege DM-300 nur mit Waffen
+  es       | Derrotar a DM-300 solo con armas
+  pt       | Derrotou DM-300 usando apenas armas
+  it       | Sconfitto DM-300 usando solo armi
+  pl       | Pokonał DM-300, używając tylko broni
+  ru       | Победил ДМ-300, используя только оружие
+  tr       | DM-300'ü yalnızca silahlarla öldürdü
+  uk       | Переміг ДМ-300, використовуючи лише зброю
+  hu       | Legyőzte a DM-300-at, kizárólag fegyverrel
+  nl       | Versloeg DM-300 alleen met wapens
+  in       | Mengalahkan DM-300 hanya dengan senjata
+  ja       | 武器だけでDM-300を倒した
+  cs       | Porazil DM-300 pouze se zbraněmi
+  vi       | Đánh bại DM-300 chỉ bằng vũ khí
+  el       | Νίκησε τον DM-300 μόνο με όπλα
+  ko       | 무기만 사용해 DM-300을 처치함
+  zh       | 只用武器击败 DM-300
+  be       | Перамог ДМ-300 толькі зброяй
+  eo       | Venis DM-300 nur per armiloj
+  sv       | Besegrade DM-300 enbart med vapen
+  zh_hant  | 只用武器擊敗 DM-300
+
+===== boss_challenge_4 =====
+  en       | Slew the Dwarf King with weapon only
+  fr       | Vaincre le Roi Nain uniquement avec une arme
+  de       | Besiege den König der Zwerge nur mit Waffen
+  es       | Derrotar al Rey de los Enanos solo con armas
+  pt       | Derrotou o Rei Anão usando apenas armas
+  it       | Sconfitto il Re dei Nani usando solo armi
+  pl       | Pokonał Króla Krasnoludów, używając tylko broni
+  ru       | Победил Короля гномов, используя только оружие
+  tr       | Cüce Kral'ı yalnızca silahlarla öldürdü
+  uk       | Переміг Короля гномів, використовуючи лише зброю
+  hu       | Legyőzte a Törpekirályt, kizárólag fegyverrel
+  nl       | Versloeg de Dwergkoning alleen met wapens
+  in       | Mengalahkan Raja Kurcaci hanya dengan senjata
+  ja       | 武器だけでドワーフキングを倒した
+  cs       | Porazil Trpasličího krále pouze se zbraněmi
+  vi       | Đánh bại Vua Người Lùn chỉ bằng vũ khí
+  el       | Νίκησε τον Βασιλιά των Νάνων μόνο με όπλα
+  ko       | 무기만 사용해 드워프 왕을 처치함
+  zh       | 只用武器击败矮人国王
+  be       | Перамог Караля гномаў толькі зброяй
+  eo       | Venis la Nan-Reĝon nur per armiloj
+  sv       | Besegrade Dvärgkungen enbart med vapen
+  zh_hant  | 只用武器擊敗矮人國王
+
+===== boss_challenge_5 =====
+  en       | Slew Yog-Dzewa with weapon only
+  fr       | Vaincre Yog-Dzewa uniquement avec une arme
+  de       | Besiege Yog-Dzewa nur mit Waffen
+  es       | Derrotar a Yog-Dzewa solo con armas
+  pt       | Derrotou Yog-Dzewa usando apenas armas
+  it       | Sconfitto Yog-Dzewa usando solo armi
+  pl       | Pokonał Yog-Dzewę, używając tylko broni
+  ru       | Победил Йог-Дзеву, используя только оружие
+  tr       | Yog-Dzewa'yı yalnızca silahlarla öldürdü
+  uk       | Переміг Йог-Дзеву, використовуючи лише зброю
+  hu       | Legyőzte Yog-Dzewát, kizárólag fegyverrel
+  nl       | Versloeg Yog-Dzewa alleen met wapens
+  in       | Mengalahkan Yog-Dzewa hanya dengan senjata
+  ja       | 武器だけでヨグ＝ゼウェを倒した
+  cs       | Porazil Yog-Dzewu pouze se zbraněmi
+  vi       | Đánh bại Yog-Dzewa chỉ bằng vũ khí
+  el       | Νίκησε τον Yog-Dzewa μόνο με όπλα
+  ko       | 무기만 사용해 요그-제와를 처치함
+  zh       | 只用武器击败 Yog-Dzewa
+  be       | Перамог Ёг-Дзэву толькі зброяй
+  eo       | Venis Yog-Dzewan nur per armiloj
+  sv       | Besegrade Yog-Dzewa enbart med vapen
+  zh_hant  | 只用武器擊敗 Yog-Dzewa
+
+===== piranhas =====
+  en       | Slew 6 piranhas
+  fr       | Tuer 6 piranhas
+  de       | Besiege 6 Riesenpiranhas
+  es       | Derrotar a 6 pirañas
+  pt       | Derrotou 6 piranhas
+  it       | Sconfitto 6 piranha
+  pl       | Pokonał 6 piranii
+  ru       | Убил 6 пираний
+  tr       | 6 pirana öldürdü
+  uk       | Переміг 6 піраній
+  hu       | Legyőzött 6 piranhát
+  nl       | Versloeg 6 piranha's
+  in       | Mengalahkan 6 piranha
+  ja       | ピラニアを6体倒した
+  cs       | Porazil 6 piraní
+  vi       | Đánh bại 6 cá hổ
+  el       | Νίκησε 6 πιράνχας
+  ko       | 피라냐 6마리 처치
+  zh       | 击败 6 条食人鱼
+  be       | Перамог 6 піранняў
+  eo       | Venis 6 piranojn
+  sv       | Besegrade 6 pirayor
+  zh_hant  | 擊敗 6 條食人魚
+
+===== enemy_hazards =====
+  en       | 10 hazard-assisted kills
+  fr       | 10 éliminations aidées par des dangers
+  de       | Töte 10 Gegner mithilfe von Gefahren
+  es       | 10 bajas con ayuda de peligros
+  pt       | 10 mortes de inimigos auxiliadas por perigos
+  it       | 10 uccisioni assistite dai pericoli
+  pl       | 10 zabójstw wrogów wspomaganych przez zagrożenia
+  ru       | 10 убийств врагов с помощью опасностей
+  tr       | Tehlikelerin yardımıyla 10 düşman öldürdü
+  uk       | 10 убивств ворогів за допомогою небезпек
+  hu       | 10 veszélyek által segített ellenséges gyilkosság
+  nl       | 10 vijanden gedood met hulp van gevaren
+  in       | 10 pembunuhan musuh yang dibantu bahaya
+  ja       | 罠などを利用して敵を10体倒した
+  cs       | 10 zabití nepřátel s pomocí nebezpečí
+  vi       | 10 lần tiêu diệt địch nhờ hiểm họa hỗ trợ
+  el       | 10 σκοτωμοί εχθρών με βοήθεια από κινδύνους
+  ko       | 위험 요소의 도움을 받아 적 10명 처치
+  zh       | 借助环境危害击杀 10 名敌人
+  be       | 10 забойстваў ворагаў з дапамогай небяспек
+  eo       | 10 mortigoj de malamikoj helpitaj de danĝeroj
+  sv       | 10 fiendedödanden med hjälp av faror
+  zh_hant  | 借助環境危害擊殺 10 名敵人
+
+===== unlock_mage =====
+  en       | Used an upgrade scroll
+  fr       | Utiliser un parchemin d’amélioration
+  de       | Benutze eine Schriftrolle der Verbesserung
+  es       | Usar un pergamino de mejora
+  pt       | Usou um Pergaminho de Aprimoramento
+  it       | Usata una pergamena di potenziamento
+  pl       | Użył zwoju ulepszenia
+  ru       | Использовал свиток улучшения
+  tr       | Bir Yükseltme Parşömeni kullandı
+  uk       | Використав сувій поліпшення
+  hu       | Felhasznált egy fejlesztőtekercset
+  nl       | Gebruikte een Verbeteringsrol
+  in       | Menggunakan Gulungan Peningkatan
+  ja       | アップグレードの巻物を使った
+  cs       | Použil svitek vylepšení
+  vi       | Đã dùng Cuộn Giấy Nâng Cấp
+  el       | Χρησιμοποίησε Κύλινδρο Αναβάθμισης
+  ko       | 강화 두루마리를 사용함
+  zh       | 使用升级卷轴
+  be       | Выкарыстаў скрутак паляпшэння
+  eo       | Uzis plibonigan rulon
+  sv       | Använde en uppgraderingsskriftrulle
+  zh_hant  | 使用升級卷軸
+
+===== unlock_huntress =====
+  en       | 10 thrown attacks
+  fr       | Toucher un ennemi avec 10 armes de jet
+  de       | Führe 10 Angriffe mit Wurfwaffen aus
+  es       | Realizar 10 ataques con armas arrojadizas
+  pt       | 10 ataques com armas arremessadas
+  it       | 10 attacchi con armi da lancio
+  pl       | 10 ataków bronią miotaną
+  ru       | 10 атак метательным оружием
+  tr       | 10 fırlatılan silah saldırısı
+  uk       | 10 атак метальною зброєю
+  hu       | 10 hajítófegyveres támadás
+  nl       | 10 aanvallen met werpwapens
+  in       | 10 serangan senjata lempar
+  ja       | 投擲武器で10回攻撃した
+  cs       | 10 útoků vrhacími zbraněmi
+  vi       | 10 đòn tấn công bằng vũ khí ném
+  el       | 10 επιθέσεις με όπλα ρίψης
+  ko       | 투척 무기로 공격 10회
+  zh       | 使用投掷武器攻击 10 次
+  be       | 10 нападаў кідальнай зброяй
+  eo       | 10 atakoj per ĵetarmiloj
+  sv       | 10 attacker med kastvapen
+  zh_hant  | 使用投擲武器攻擊 10 次
+
+===== death_trap =====
+  en       | Died to a trap
+  fr       | Mourir à cause d’un piège
+  de       | Tod durch eine Falle
+  es       | Morir por una trampa
+  pt       | Morreu para uma armadilha
+  it       | Morto a causa di una trappola
+  pl       | Zginął od pułapki
+  ru       | Погиб от ловушки
+  tr       | Bir tuzak yüzünden öldü
+  uk       | Загинув від пастки
+  hu       | Csapda végzett vele
+  nl       | Stierf door een val
+  in       | Mati karena jebakan
+  ja       | 罠で死亡した
+  cs       | Zemřel v pasti
+  vi       | Chết vì bẫy
+  el       | Πέθανε από παγίδα
+  ko       | 덫에 걸려 사망함
+  zh       | 死于陷阱
+  be       | Загінуў ад пасткі
+  eo       | Mortis pro kaptilo
+  sv       | Dog av en fälla
+  zh_hant  | 死於陷阱
+
+===== spd unlock_mage_desc =====
+  en       | Unlock the Mage by using a scroll of upgrade
+  fr      | Débloquez le mage en utilisant un parchemin d'amélioration
+  de      | Schalte den Magier frei, indem du eine Schriftrolle der Verbesserung benutzt
+  es      | Desbloquea al Mago usando un pergamino de mejora
+  pt      | Desbloqueie o Mago usando um pergaminho de aprimoramento
+  it      | Sblocca il Mago usando una pergamena del miglioramento
+  pl      | Odblokuj Maga, używając zwoju ulepszenia
+  ru      | Разблокируйте Мага, использовав свиток Улучшения
+  tr      | Büyücüyü açmak için geliştirme parşomeni kullan
+  uk      | Відкрий мага, використавши сувій покращення
+  hu      | Oldd fel a mágust egy fejlesztéstekercs használatával
+  nl      | Ontgrendel de Magiër door een rol van opwaardering te gebruiken
+  in      | Buka kunci Penyihir dengan menggunakan gulungan peningkatan
+  ja      | 強化の巻物を使用すると、魔術師のロックが解除される
+  cs      | Odemkněte mága pomocí svitku vylepšení
+  vi      | Mở khóa pháp sư bằng cách sử dụng một cuộn nâng cấp
+  el      | Ξεκλειδώθηκε ο Μάγος με τη χρήση παπύρου αναβάθμισης
+  ko      | 강화의 주문서를 사용해 마법사 해금
+  zh      | 使用一张升级卷轴以解锁法师
+  be      | Каб разблавакаць Мага, выкарыстайце Скрутак Паляпшэння
+  eo      | Malŝlosi Magiiston per uzi skribrulaĵon de plibonigo
+  sv      | Lås upp Magikern genom att använda en uppgraderingsrulle
+  zh_hant | 使用升級卷軸以解鎖法師
+
+===== spd unlock_huntress_desc =====
+  en       | Unlock the Huntress by hitting enemies with thrown weapons 10 times in one game
+  fr      | Débloquez la Chasseresse en touchant des ennemis avec des armes de lancer 10 fois en une partie
+  de      | Schalte die Jägerin frei, indem du in einem Spiel 10 Mal Feinde mit Wurfwaffen angreifst
+  es      | Desbloquea a la Cazadora atacando enemigos con armas arrojadizas 10 veces en una partida
+  pt      | Desbloqueie a Caçadora acertando inimigos com armas de arremesso 10 vezes em um jogo
+  it      | Sblocca la Cacciatrice attaccando 10 nemici con armi da lancio in una partita
+  pl      | Odblokuj Łowczynię, trafiając przeciwnika bronią miotaną 10 razy w jednej grze
+  ru      | Разблокируйте Охотницу, 10 раз попав метательным оружием во врагов в течение одной игры
+  tr      | Bir oyunda 10 kez fırlatma silahlarıyla düşmanları vurarak Avcı'nın kilidini açın
+  uk      | Відкрий Мисливицю, влучивши у 10 ворогів метальною зброєю в одній грі
+  hu      | Oldd fel a vadásznőt, úgy, hogy eltalálsz 10 ellenséget, valamilyen dobófegyverrel egyetlen játékban.
+  nl      | Ontgrendel de Jaagster door vijanden 10 keer te raken met werpwapens in één spel
+  in      | Buka kunci Pemburu dengan menyerang musuh dengan senjata yang dilempar 10 kali dalam satu pertandingan
+  ja      | 1回のゲームで10回投擲武器を敵に命中させると、女猟師のロックが解除される
+  cs      | Odemkni Lovkyni zasažením nepřátel pomocí vrhacích zbraní 10krát za jednu hru
+  vi      | Mở khóa thợ săn bằng cách tấn công kẻ thù bằng vũ khí ném 10 lần trong một lượt chơi
+  el      | Ξεκλειδώθηκε η Κυνηγός χτυπώντας εχθρούς με όπλα ρίψης 10 φορές σε ένα παιχνίδι
+  ko      | 한 판에 투척 무기로 적을 10번 공격해서 사냥꾼 해금
+  zh      | 在一场游戏中使用投掷武器命中十次敌人以解锁女猎手
+  be      | Каб разблакаваць Паляўнічую, _пападзіце 10 разоў па праціўнікам з дапамогай кідальнай зброі ў адным забеге._
+  eo      | Malŝlosi Ĉasistinon per ataki kontraŭulojn per ĵetarmiloj 10-foje dum unu ludo
+  sv      | Lås upp Jägarinnan genom att träffa fiender med kastvapen 10 gånger i ett spel.
+  zh_hant | 在一場遊戲中使用投擲武器命中敵人10次以解鎖獵人
+
+===== spd scrollofupgrade_name =====
+  en       | scroll of upgrade
+  fr      | parchemin d'amélioration
+  de      | Schriftrolle der Verbesserung
+  es      | pergamino de mejora
+  pt      | Pergaminho do Aprimoramento
+  it      | pergamena del miglioramento
+  pl      | zwój ulepszenia
+  ru      | свиток Улучшения
+  tr      | yükseltme parşömeni
+  uk      | сувій покращення
+  hu      | fejlesztéstekercs
+  nl      | rol van opwaardering
+  in      | gulungan peningkatan
+  ja      | 強化の巻物
+  cs      | Svitek vylepšení
+  vi      | cuộn giấy nâng cấp
+  el      | πάπυρος αναβάθμισης
+  ko      | 강화의 주문서
+  zh      | 升级卷轴
+  be      | скрутак Паляпшэння
+  eo      | skribrulaĵo de plibonigo
+  sv      | skriftrulle av uppgradering
+  zh_hant | 升級卷軸
+
+===== spd enemy_hazards_desc =====
+  en       | Defeat 10 enemies in one game with the help of terrain hazards (traps, plants, or chasms)
+  fr      | Vainquez 10 ennemis en une partie à l'aide de dangers environnementaux (pièges, plantes ou gouffres)
+  de      | Besiege 10 Gegner in einem Spiel mit der Hilfe von gefährlichem Gelände (Fallen, Pflanzen oder Abgründe)
+  es      | Derrota 10 enemigos en una partida con ayuda de los peligros del terreno (trampas, plantas o abismos)
+  pt      | Derrote 10 inimigos em um único jogo com a ajuda de terrenos perigosos (armadilhas, plantas ou abismos)
+  it      | Sconfiggi 10 nemici in una partita con l'aiuto di ostacoli del terreno (trappole, piante o baratri)
+  pl      | Pokonaj 10 przeciwników w jednej grze za pomocą elementów otoczenia (pułapek, roślin lub przepaści)
+  ru      | Победите 10 врагов в одной игре с помощью опасной местности (ловушки, растения или пропасти)
+  tr      | Arazi tehlikelerinin (tuzaklar, bitkiler veya uçurumlar) yardımıyla bir oyunda 10 düşmanı alt edin
+  uk      | Здолай 10 ворогів за одну гру завдяки небезпекам на місцевості (пасткам, рослинам або прірвам)
+  hu      | Győzz le 10 ellenséget egy játékban terepakadályok (csapdák, növények vagy szakadékok) segítségével
+  nl      | Versla 10 vijanden in één spel met behulp van gevaren in het terrein (vallen, planten, of afgronden)
+  in      | Kalahkan 10 musuh dalam satu permainan dengan bantuan bahaya medan (perangkap, tanaman, atau jurang)
+  ja      | 地形の障害（罠、植物、奈落）を利用して、1ゲーム中に10体の敵を倒す
+  cs      | Poraž 10 nepřátel ve hře pomocí nebezpečného terénu (pastí, rostlin, nebo propastí)
+  vi      | Đánh bại 10 kẻ địch trong một lần chơi với sự trợ giúp của các mối nguy hiểm từ địa hình (bẫy, thực vật, hoặc vực sâu)
+  el      | Κατατροπώθηκαν 10 εχθροί σε ένα παιχνίδι με τη βοήθεια κακοτοπιών (παγιδών, φυτών ή χασμάτων)
+  ko      | 한 판에 지형 효과(함정, 식물, 낭떠러지)로 적을 10마리 처치
+  zh      | 在一局游戏中通过特殊地形(陷阱、植物或深渊)击败10个敌人
+  be      (=en) Defeat 10 enemies in one game with the help of terrain hazards (traps, plants, or chasms)
+  eo      | Mortigi 10 malamikojn dum unu ludo kun helpo de ĉirkaŭaĵaj danĝeraĵoj (kaptiloj, kreskaĵoj kaj abismoj)
+  sv      | Besegra 10 fiender i ett spel med hjälp av terränghinder (fällor, växter eller avgrunder)
+  zh_hant | 在一局遊戲中利用深淵、植物、陷阱擊敗10位敵人

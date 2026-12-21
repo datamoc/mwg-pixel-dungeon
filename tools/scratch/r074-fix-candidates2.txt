@@ -1,0 +1,326 @@
+
+===== victory =====
+EN port: Escaped with the Amulet
+EN spd : Obtain the Amulet of Yendor
+  en       | port: Escaped with the Amulet
+           |  spd: Obtain the Amulet of Yendor
+  fr       | port: S'échapper avec l'Amulette
+           |  spd: Obtenez l'Amulette de Yendor
+  de       | port: Entkomme mit dem Amulett
+           |  spd: Erlange das Amulett von Yendor
+  es       | port: Escapar con el Amuleto
+           |  spd: Consigue el Amuleto de Yendor
+  pt       | port: Escapou com o Amuleto
+           |  spd: Obtenha o Amuleto de Yendor
+  it       | port: Fuggito con l'Amuleto
+           |  spd: Ottieni l'Amuleto di Yendor
+  pl       | port: Uciekł z Amuletem
+           |  spd: Zdobądź Amulet Yendoru
+  ru       | port: Сбежал с Амулетом
+           |  spd: Получите Амулет Индора
+  tr       | port: Muska ile kaçtı
+           |  spd: Yendor'un Muskası'nı ele geçir
+  uk       | port: Утік з Амулетом
+           |  spd: Отримайте Амулет Єндера
+  hu       | port: Megszökött az Amulettel
+           |  spd: Szerezd meg Yendor Amulettjét
+  nl       | port: Ontsnapte met het Amulet
+           |  spd: Verkrijg het Amulet van Yendor
+  in       | port: Melarikan diri dengan Amulet
+           |  spd: Dapatkan Jimat Yendor
+  ja       | port: アミュレットを持って脱出した
+           |  spd: イェンダーの魔除けを獲得する
+  cs       | port: Utekl s Amuletem
+           |  spd: Získej Amulet Yendoru
+  vi       | port: Thoát ra cùng Bùa Hộ Mệnh
+           |  spd: Giành được Tấm bùa Yendor
+  el       | port: Δραπέτευσε με το Φυλαχτό
+           |  spd: Αποκτήθηκε το Φυλακτό του Γέντορ
+  ko       | port: 부적을 가지고 탈출함
+           |  spd: 옌더의 부적 획득
+  zh       | port: 带着护符逃出生天
+           |  spd: 获得Yendor护符
+  be       | port: Збег з Амулетам
+           |  spd: Здабудзьце Кудмень Эндора
+  eo       | port: Eskapis kun la Amuleto
+           |  spd: Akiri la Amuleton de Jendor’
+  sv       | port: Flydde med amuletten
+           |  spd: Skaffa Yendors amulett
+  zh_hant  | port: 帶著護符逃出生天
+           |  spd: 取得Yendor護符
+
+===== unlock_mage =====
+EN port: Used an upgrade scroll
+EN spd : Unlock the Mage by using a scroll of upgrade
+  en       | port: Used an upgrade scroll
+           |  spd: Unlock the Mage by using a scroll of upgrade
+  fr       | port: Utiliser un parchemin d’amélioration
+           |  spd: Débloquez le mage en utilisant un parchemin d'amélioration
+  de       | port: Benutze eine Schriftrolle der Verbesserung
+           |  spd: Schalte den Magier frei, indem du eine Schriftrolle der Verbesserung benutzt
+  es       | port: Usar un pergamino de mejora
+           |  spd: Desbloquea al Mago usando un pergamino de mejora
+  pt       | port: Usou um Pergaminho de Aprimoramento
+           |  spd: Desbloqueie o Mago usando um pergaminho de aprimoramento
+  it       | port: Usata una pergamena di potenziamento
+           |  spd: Sblocca il Mago usando una pergamena del miglioramento
+  pl       | port: Użył zwoju ulepszenia
+           |  spd: Odblokuj Maga, używając zwoju ulepszenia
+  ru       | port: Использовал свиток улучшения
+           |  spd: Разблокируйте Мага, использовав свиток Улучшения
+  tr       | port: Bir Yükseltme Parşömeni kullandı
+           |  spd: Büyücüyü açmak için geliştirme parşomeni kullan
+  uk       | port: Використав сувій поліпшення
+           |  spd: Відкрий мага, використавши сувій покращення
+  hu       | port: Felhasznált egy fejlesztőtekercset
+           |  spd: Oldd fel a mágust egy fejlesztéstekercs használatával
+  nl       | port: Gebruikte een Verbeteringsrol
+           |  spd: Ontgrendel de Magiër door een rol van opwaardering te gebruiken
+  in       | port: Menggunakan Gulungan Peningkatan
+           |  spd: Buka kunci Penyihir dengan menggunakan gulungan peningkatan
+  ja       | port: アップグレードの巻物を使った
+           |  spd: 強化の巻物を使用すると、魔術師のロックが解除される
+  cs       | port: Použil svitek vylepšení
+           |  spd: Odemkněte mága pomocí svitku vylepšení
+  vi       | port: Đã dùng Cuộn Giấy Nâng Cấp
+           |  spd: Mở khóa pháp sư bằng cách sử dụng một cuộn nâng cấp
+  el       | port: Χρησιμοποίησε Κύλινδρο Αναβάθμισης
+           |  spd: Ξεκλειδώθηκε ο Μάγος με τη χρήση παπύρου αναβάθμισης
+  ko       | port: 강화 두루마리를 사용함
+           |  spd: 강화의 주문서를 사용해 마법사 해금
+  zh       | port: 使用升级卷轴
+           |  spd: 使用一张升级卷轴以解锁法师
+  be       | port: Выкарыстаў скрутак паляпшэння
+           |  spd: Каб разблавакаць Мага, выкарыстайце Скрутак Паляпшэння
+  eo       | port: Uzis plibonigan rulon
+           |  spd: Malŝlosi Magiiston per uzi skribrulaĵon de plibonigo
+  sv       | port: Använde en uppgraderingsskriftrulle
+           |  spd: Lås upp Magikern genom att använda en uppgraderingsrulle
+  zh_hant  | port: 使用升級卷軸
+           |  spd: 使用升級卷軸以解鎖法師
+
+===== unlock_rogue =====
+EN port: 10 surprise attacks
+EN spd : Unlock the Rogue by performing 10 surprise attacks in one game
+  en       | port: 10 surprise attacks
+           |  spd: Unlock the Rogue by performing 10 surprise attacks in one game
+  fr       | port: Effectuer 10 attaques surprises
+           |  spd: Débloquez le Voleur en réussissant 10 attaques surprises en une partie
+  de       | port: Führe 10 Überraschungsangriffe aus
+           |  spd: Schalte den Schurken frei, indem du in einem Spiel 10 Überraschungsangriffe ausführst
+  es       | port: Realizar 10 ataques sorpresa
+           |  spd: Desbloquea al Pícaro realizando 10 ataques sorpresa en una partida
+  pt       | port: 10 ataques surpresa
+           |  spd: Desbloqueie o Ladino realizando 10 ataques surpresa em um jogo
+  it       | port: 10 attacchi a sorpresa
+           |  spd: Sblocca il Ladro eseguendo 10 attacchi a sorpresa in una partita
+  pl       | port: 10 ataków z zaskoczenia
+           |  spd: Odblokuj Łotrzyka, atakując z zaskoczenia 10 razy w jednej grze
+  ru       | port: 10 внезапных атак
+           |  spd: Разблокируйте Разбойника, совершив 10 неожиданных атак за одну игру
+  tr       | port: 10 sürpriz saldırı
+           |  spd: Bir oyunda 10 sürpriz saldırı gerçekleştirerek Haydut'un kilidini açın
+  uk       | port: 10 раптових атак
+           |  spd: Відкрий розбійника здійснивши 10 несподіваних атак за одну гру
+  hu       | port: 10 meglepetésszerű támadás
+           |  spd: Oldd fel a zsiványt 10 meglepetésszerű támadás végrehajtásával egyetlen játékban
+  nl       | port: 10 verrassingsaanvallen
+           |  spd: Ontgrendel de Schurk door 10 verrassingsaanvallen uit te voeren in één spel
+  in       | port: 10 serangan kejutan
+           |  spd: Buka kunci Pengembara dengan melakukan 10 serangan mendadak dalam satu game
+  ja       | port: 奇襲攻撃を10回行った
+           |  spd: 1回のゲームで10回の奇襲攻撃を果たすと、盗賊のロックが解除される
+  cs       | port: 10 překvapivých útoků
+           |  spd: Odemkněte Zloděje provedením 10 překvapivých útoků v jedné hře
+  vi       | port: 10 đòn đánh bất ngờ
+           |  spd: Mở khóa tên trộm bằng cách thực hiện 10 đòn tấn công bất ngờ trong một lượt chơi
+  el       | port: 10 αιφνιδιαστικές επιθέσεις
+           |  spd: Ξεκλειδώθηκε ο Κλέφτης κάνοντας 10 αιφνίδιες επιθέσεις σε ένα παιχνίδι
+  ko       | port: 기습 공격 10회
+           |  spd: 한 판에 10번 기습 공격을 해서 도적 해금
+  zh       | port: 发动 10 次偷袭
+           |  spd: 在一场游戏中进行十次伏击以解锁盗贼
+  be       | port: 10 раптоўных нападаў
+           |  spd: Каб разблакаваць Разбойніка, _здзейсніце 10 нечаканых нападаў у адным забеге._
+  eo       | port: 10 surprizaj atakoj
+           |  spd: Malŝlosi Friponon per plenumi 10 surprizajn atakojn dum unu ludo
+  sv       | port: 10 överraskningsattacker
+           |  spd: Lås upp Skurk genom att utföra 10 överraskningsattacker i ett spel.
+  zh_hant  | port: 發動 10 次偷襲
+           |  spd: 在一場遊戲中伏擊10次以解鎖盜賊
+
+===== unlock_huntress =====
+EN port: 10 thrown attacks
+EN spd : Unlock the Huntress by hitting enemies with thrown weapons 10 times in one game
+  en       | port: 10 thrown attacks
+           |  spd: Unlock the Huntress by hitting enemies with thrown weapons 10 times in one game
+  fr       | port: Toucher un ennemi avec 10 armes de jet
+           |  spd: Débloquez la Chasseresse en touchant des ennemis avec des armes de lancer 10 fois en une partie
+  de       | port: Führe 10 Angriffe mit Wurfwaffen aus
+           |  spd: Schalte die Jägerin frei, indem du in einem Spiel 10 Mal Feinde mit Wurfwaffen angreifst
+  es       | port: Realizar 10 ataques con armas arrojadizas
+           |  spd: Desbloquea a la Cazadora atacando enemigos con armas arrojadizas 10 veces en una partida
+  pt       | port: 10 ataques com armas arremessadas
+           |  spd: Desbloqueie a Caçadora acertando inimigos com armas de arremesso 10 vezes em um jogo
+  it       | port: 10 attacchi con armi da lancio
+           |  spd: Sblocca la Cacciatrice attaccando 10 nemici con armi da lancio in una partita
+  pl       | port: 10 ataków bronią miotaną
+           |  spd: Odblokuj Łowczynię, trafiając przeciwnika bronią miotaną 10 razy w jednej grze
+  ru       | port: 10 атак метательным оружием
+           |  spd: Разблокируйте Охотницу, 10 раз попав метательным оружием во врагов в течение одной игры
+  tr       | port: 10 fırlatılan silah saldırısı
+           |  spd: Bir oyunda 10 kez fırlatma silahlarıyla düşmanları vurarak Avcı'nın kilidini açın
+  uk       | port: 10 атак метальною зброєю
+           |  spd: Відкрий Мисливицю, влучивши у 10 ворогів метальною зброєю в одній грі
+  hu       | port: 10 hajítófegyveres támadás
+           |  spd: Oldd fel a vadásznőt, úgy, hogy eltalálsz 10 ellenséget, valamilyen dobófegyverrel egyetlen játékban.
+  nl       | port: 10 aanvallen met werpwapens
+           |  spd: Ontgrendel de Jaagster door vijanden 10 keer te raken met werpwapens in één spel
+  in       | port: 10 serangan senjata lempar
+           |  spd: Buka kunci Pemburu dengan menyerang musuh dengan senjata yang dilempar 10 kali dalam satu pertandingan
+  ja       | port: 投擲武器で10回攻撃した
+           |  spd: 1回のゲームで10回投擲武器を敵に命中させると、女猟師のロックが解除される
+  cs       | port: 10 útoků vrhacími zbraněmi
+           |  spd: Odemkni Lovkyni zasažením nepřátel pomocí vrhacích zbraní 10krát za jednu hru
+  vi       | port: 10 đòn tấn công bằng vũ khí ném
+           |  spd: Mở khóa thợ săn bằng cách tấn công kẻ thù bằng vũ khí ném 10 lần trong một lượt chơi
+  el       | port: 10 επιθέσεις με όπλα ρίψης
+           |  spd: Ξεκλειδώθηκε η Κυνηγός χτυπώντας εχθρούς με όπλα ρίψης 10 φορές σε ένα παιχνίδι
+  ko       | port: 투척 무기로 공격 10회
+           |  spd: 한 판에 투척 무기로 적을 10번 공격해서 사냥꾼 해금
+  zh       | port: 使用投掷武器攻击 10 次
+           |  spd: 在一场游戏中使用投掷武器命中十次敌人以解锁女猎手
+  be       | port: 10 нападаў кідальнай зброяй
+           |  spd: Каб разблакаваць Паляўнічую, _пападзіце 10 разоў па праціўнікам з дапамогай кідальнай зброі ў адным забеге._
+  eo       | port: 10 atakoj per ĵetarmiloj
+           |  spd: Malŝlosi Ĉasistinon per ataki kontraŭulojn per ĵetarmiloj 10-foje dum unu ludo
+  sv       | port: 10 attacker med kastvapen
+           |  spd: Lås upp Jägarinnan genom att träffa fiender med kastvapen 10 gånger i ett spel.
+  zh_hant  | port: 使用投擲武器攻擊 10 次
+           |  spd: 在一場遊戲中使用投擲武器命中敵人10次以解鎖獵人
+
+===== unlock_duelist =====
+EN port: Raised a weapon to +2
+EN spd : Unlock the Duelist by equipping a tier 2 or higher weapon with no strength penalty
+  en       | port: Raised a weapon to +2
+           |  spd: Unlock the Duelist by equipping a tier 2 or higher weapon with no strength penalty
+  fr       | port: Améliorer une arme au niveau +2
+           |  spd: Débloquez la duelliste en équipant une arme de niveau 2 ou plus sans pénalité de force
+  de       | port: Verbessere eine Waffe auf +2
+           |  spd: Schalte die Zweikämpferin frei, indem du eine Waffe der Klasse 2 oder höher ohne Einbußen durch mangelnde Stärke ausrüstest.
+  es       | port: Mejorar un arma a +2
+           |  spd: Desbloquea a la Duelista equipando una arma de tier 2 o superior sin penalización de fuerza
+  pt       | port: Elevou uma arma a +2
+           |  spd: Desbloqueie a Duelista equipando uma arma de tier 2 ou maior sem penalidade de força
+  it       | port: Portata un'arma a +2
+           |  spd: Sblocca la Duellante equipaggiando un'arma di categoria 2 o superiore senza penalità di forza
+  pl       | port: Ulepszył broń do +2
+           |  spd: Odblokuj Fechmistrzynię, wyposażając się w broń kręgu 2. lub wyższego bez kary za niewystarczającą siłę
+  ru       | port: Улучшил оружие до +2
+           |  spd: Разблокируйте Дуэлянта, экипировав оружие с редкостью 2-го уровня или выше без штрафа за нехватку силы
+  tr       | port: Bir silahı +2 seviyesine yükseltti
+           |  spd: 2. düzey veya daha yüksek bir silahı güç cezası olmadan kuşanarak Düellocu'nun kilidini açın
+  uk       | port: Підвищив рівень зброї до +2
+           |  spd: Розблокуйте Дуеліста, екіпірувавши зброю рівня 2 або вище без штрафу за силу
+  hu       | port: +2-re fejlesztett egy fegyvert
+           |  spd: Oldd fel a párbajhőst úgy, hogy egy 2-es vagy magasabb követelményszintű fegyvert viselsz, és rendelkezel a viseléséhez szükséges erővel
+  nl       | port: Verbeterde een wapen tot +2
+           |  spd: Ontgrendel de Duellist door een klasse 2 of hoger wapen uit te rusten die geschikt is voor je krachtniveau
+  in       | port: Meningkatkan senjata ke +2
+           |  spd: Buka Duelis dengan menggunakan sebuah senjata dengan tingkat 2 atau lebih tanpa penalti kekuatan
+  ja       | port: 武器を+2に強化した
+           |  spd: 筋力が十分にある状態でランク2以上の武器を装備すると、決闘者のロックが解除される
+  cs       | port: Vylepšil zbraň na +2
+           |  spd: Odemkni Šermířku vybavením se zbraní stupně 2 nebo výš bez postihu za sílu
+  vi       | port: Nâng cấp vũ khí lên +2
+           |  spd: Mở khóa Kiếm sĩ bằng cách trang bị vũ khí bậc 2 hoặc cao hơn mà không bị giới hạn sức mạnh
+  el       | port: Αναβάθμισε ένα όπλο στο +2
+           |  spd: Ξεκλειδώθηκε η Ξιφομάχος εξοπλίζοντας όπλο βαθμίδας 2+ χωρίς ποινή δύναμης
+  ko       | port: 무기를 +2까지 강화함
+           |  spd: 2티어 이상의 무기를 힘 패널티 없이 착용해 결투자 해금
+  zh       | port: 将一件武器升级至 +2
+           |  spd: 不受力量惩罚地装备一个2阶或更高阶的武器以解锁决斗家
+  be       | port: Палепшыў зброю да +2
+           |  spd: Каб разблакаваць Фехтавальшчыцу, _трэба абсталяваць зброю ўзроўню 2 або вышэй без штрафу за недахоп сілы._
+  eo       | port: Plibonigis armilon ĝis +2
+           |  spd: Malŝlosi Duelistinon per surmeti almenaŭ 2-supernivelan armilon havante sufiĉan povon
+  sv       | port: Uppgraderade ett vapen till +2
+           |  spd: Lås upp Duelisten genom att utrusta ett vapen av nivå 2 eller högre utan styrkestraff.
+  zh_hant  | port: 將一件武器升級至 +2
+           |  spd: 在達到力量需求的情況下裝備一件2階以上的武器以解鎖決鬥者
+
+===== enemy_hazards =====
+EN port: 10 hazard-assisted kills
+EN spd : Defeat 10 enemies in one game with the help of terrain hazards (traps, plants, or chasms)
+  en       | port: 10 hazard-assisted kills
+           |  spd: Defeat 10 enemies in one game with the help of terrain hazards (traps, plants, or chasms)
+  fr       | port: 10 éliminations aidées par des dangers
+           |  spd: Vainquez 10 ennemis en une partie à l'aide de dangers environnementaux (pièges, plantes ou gouffres)
+  de       | port: Töte 10 Gegner mithilfe von Gefahren
+           |  spd: Besiege 10 Gegner in einem Spiel mit der Hilfe von gefährlichem Gelände (Fallen, Pflanzen oder Abgründe)
+  es       | port: 10 bajas con ayuda de peligros
+           |  spd: Derrota 10 enemigos en una partida con ayuda de los peligros del terreno (trampas, plantas o abismos)
+  pt       | port: 10 mortes de inimigos auxiliadas por perigos
+           |  spd: Derrote 10 inimigos em um único jogo com a ajuda de terrenos perigosos (armadilhas, plantas ou abismos)
+  it       | port: 10 uccisioni assistite dai pericoli
+           |  spd: Sconfiggi 10 nemici in una partita con l'aiuto di ostacoli del terreno (trappole, piante o baratri)
+  pl       | port: 10 zabójstw wrogów wspomaganych przez zagrożenia
+           |  spd: Pokonaj 10 przeciwników w jednej grze za pomocą elementów otoczenia (pułapek, roślin lub przepaści)
+  ru       | port: 10 убийств врагов с помощью опасностей
+           |  spd: Победите 10 врагов в одной игре с помощью опасной местности (ловушки, растения или пропасти)
+  tr       | port: Tehlikelerin yardımıyla 10 düşman öldürdü
+           |  spd: Arazi tehlikelerinin (tuzaklar, bitkiler veya uçurumlar) yardımıyla bir oyunda 10 düşmanı alt edin
+  uk       | port: 10 убивств ворогів за допомогою небезпек
+           |  spd: Здолай 10 ворогів за одну гру завдяки небезпекам на місцевості (пасткам, рослинам або прірвам)
+  hu       | port: 10 veszélyek által segített ellenséges gyilkosság
+           |  spd: Győzz le 10 ellenséget egy játékban terepakadályok (csapdák, növények vagy szakadékok) segítségével
+  nl       | port: 10 vijanden gedood met hulp van gevaren
+           |  spd: Versla 10 vijanden in één spel met behulp van gevaren in het terrein (vallen, planten, of afgronden)
+  in       | port: 10 pembunuhan musuh yang dibantu bahaya
+           |  spd: Kalahkan 10 musuh dalam satu permainan dengan bantuan bahaya medan (perangkap, tanaman, atau jurang)
+  ja       | port: 罠などを利用して敵を10体倒した
+           |  spd: 地形の障害（罠、植物、奈落）を利用して、1ゲーム中に10体の敵を倒す
+  cs       | port: 10 zabití nepřátel s pomocí nebezpečí
+           |  spd: Poraž 10 nepřátel ve hře pomocí nebezpečného terénu (pastí, rostlin, nebo propastí)
+  vi       | port: 10 lần tiêu diệt địch nhờ hiểm họa hỗ trợ
+           |  spd: Đánh bại 10 kẻ địch trong một lần chơi với sự trợ giúp của các mối nguy hiểm từ địa hình (bẫy, thực vật, hoặc vực sâu)
+  el       | port: 10 σκοτωμοί εχθρών με βοήθεια από κινδύνους
+           |  spd: Κατατροπώθηκαν 10 εχθροί σε ένα παιχνίδι με τη βοήθεια κακοτοπιών (παγιδών, φυτών ή χασμάτων)
+  ko       | port: 위험 요소의 도움을 받아 적 10명 처치
+           |  spd: 한 판에 지형 효과(함정, 식물, 낭떠러지)로 적을 10마리 처치
+  zh       | port: 借助环境危害击杀 10 名敌人
+           |  spd: 在一局游戏中通过特殊地形(陷阱、植物或深渊)击败10个敌人
+  be       | port: 10 забойстваў ворагаў з дапамогай небяспек
+           |  spd (=en): Defeat 10 enemies in one game with the help of terrain hazards (traps, plants, or chasms)
+  eo       | port: 10 mortigoj de malamikoj helpitaj de danĝeroj
+           |  spd: Mortigi 10 malamikojn dum unu ludo kun helpo de ĉirkaŭaĵaj danĝeraĵoj (kaptiloj, kreskaĵoj kaj abismoj)
+  sv       | port: 10 fiendedödanden med hjälp av faror
+           |  spd: Besegra 10 fiender i ett spel med hjälp av terränghinder (fällor, växter eller avgrunder)
+  zh_hant  | port: 借助環境危害擊殺 10 名敵人
+           |  spd: 在一局遊戲中利用深淵、植物、陷阱擊敗10位敵人
+
+===== upgrade scroll item name (items.scrolls.scrollofupgrade.name) =====
+EN: scroll of upgrade
+  en          : scroll of upgrade
+  fr          : parchemin d'amélioration
+  de          : Schriftrolle der Verbesserung
+  es          : pergamino de mejora
+  pt          : Pergaminho do Aprimoramento
+  it          : pergamena del miglioramento
+  pl          : zwój ulepszenia
+  ru          : свиток Улучшения
+  tr          : yükseltme parşömeni
+  uk          : сувій покращення
+  hu          : fejlesztéstekercs
+  nl          : rol van opwaardering
+  in          : gulungan peningkatan
+  ja          : 強化の巻物
+  cs          : Svitek vylepšení
+  vi          : cuộn giấy nâng cấp
+  el          : πάπυρος αναβάθμισης
+  ko          : 강화의 주문서
+  zh          : 升级卷轴
+  be          : скрутак Паляпшэння
+  eo          : skribrulaĵo de plibonigo
+  sv          : skriftrulle av uppgradering
+  zh_hant     : 升級卷軸

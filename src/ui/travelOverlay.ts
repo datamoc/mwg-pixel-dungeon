@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from 'mwg/two-d/pixi-interop';
 
 /** Draws the route under the pointer while click-to-travel is available. */
 export function drawTravelPreview(

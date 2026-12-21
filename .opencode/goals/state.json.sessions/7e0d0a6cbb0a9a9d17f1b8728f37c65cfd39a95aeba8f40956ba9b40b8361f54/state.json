@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "goals": [],
+  "results": [
+    {
+      "condition": "implement R121 boss presentation; R124 runtime migration remainder; R125 Look remainder.",
+      "state": "achieved",
+      "reason": "",
+      "evidence": "Summary: R121 confirmed closed at HEAD (evidence-only); R125 Look remainder landed @8dfdcff1 (unknown_desc paragraphs + level-gated stats, verifyLookInfo in test:items, browser live-verified); R124 runtime-migration increment landed @81621d59 (statue reach rule extracted pure + pinned, verifyMobNotice re-wired into test:pins, two coverage rows).\nCriterion: R121 boss presentation is complete and closed in ROADMAP at the committed tree | Evidence: git show 81621d59:ROADMAP.md -> '- [x] **R121**' with closing text 'nothing of R121 remains open' (commit 3f172708 closed it; no implementation remained)\nCriterion: R125 remainder: unidentified potion/scroll/ring show family unknown_desc paragraphs, gear shows levelKnown-gated stats, wand divergence documented | Evidence: commit 8dfdcff1 (8 files): displayName.ts unknownDescKey/itemDescription({known})/itemStatsLine({levelKnown}), heapInfo.heapLevelKnown, cellObjects Look heap branch + divergence comment; npm run test:items EXIT=0 incl. verifyLookInfo 9/9 PASS on the committed tree (81621d59); browser live check tools/scratch/r125-look-live.mjs EXIT=0: potion window title 'Potion brune' + French unknown_desc paragraph; weapon window 'Epiee courte' with no +2 leak + French stats_unknown sentence; both screenshots read; no console errors; docs: ROADMAP R125 progress paragraph, coverage/rows-terrain-traps-and-levelgen.md row 49 'Ported 2026-10-07 (R125 unknown paragraphs)' + divergence note\nCriterion: R124 increment: mobNotice verifier re-wired, statue reach rule pure and pinned, coverage rows added | Evidence: commit 81621d59 (6 files): src/simulation/statueReach.ts, monsterAi.ts delegation, tools/verifyStatueReach.ts, package.json test:pins wiring, 2 rows in rows-architecture-mwg-and-simulation.md, ROADMAP R124 progress note; esbuild+node verifyMobNotice -> 3/3 PASS; verifyStatueReach -> 8/8 PASS on the committed tree; row documents e2b6d618 added the pin and 498c7f26's script restructure dropped it; statue row documents the deliberate Simplified divergence vs Java PathFinder.buildDistanceMap bend (KindOfWeapon.canReach:265-279 cited)\nCriterion: Standard verification gates green on the committed tree | Evidence: npx tsc --noEmit EXIT=0 at 81621d59; npm run build EXIT=0 (mwl:compile + tsc + vite 1810 modules + emit); npm run test:items EXIT=0; private-index commits verified: git show --stat shows exactly my files, ROADMAP diff only my lines; 8dfdcff1 and 81621d59 are ancestors of refs/heads/main\nCheck: npx tsc --noEmit (worktree at 81621d59) | passed | exit 0\nCheck: npm run build | passed | exit 0\nCheck: npm run test:items (verifyItemWorkflows + verifyPotionKnowledge + verifyLookInfo 9 checks) | passed | exit 0\nCheck: verifyMobNotice + verifyStatueReach via the test:pins esbuild+node chain, run directly | passed | exit 0\nCheck: node tools/browserTest.mjs --script tools/scratch/r125-look-live.mjs (R125 live Look flow, 2 screenshots read) | passed | exit 0\nChanged files: ROADMAP.md, coverage/rows-terrain-traps-and-levelgen.md, coverage/rows-architecture-mwg-and-simulation.md, package.json, src/items/displayName.ts, src/items/heapInfo.ts, src/ui/cellObjects.ts, src/simulation/statueReach.ts, src/scenes/dungeon/monsters/monsterAi.ts, tools/verifyLookInfo.ts, tools/verifyStatueReach.ts, tools/scratch/r125-look-live.mjs\nKnown limitations: test:pins is red before reaching my verifiers: verifyBossChallenge ENOENTs on src/scenes/dungeon/hero/spiritBow.ts, never committed at HEAD (peer 40c986d3; only in unmerged snapshot 2d6c675e). Pre-existing peer drift, identical without my changes, flagged in coord #1810 and the ROADMAP R124 note; both my verifiers pass when run directly through the same chain.; R124 statue-reach extraction is headlessly pinned but not browser-live-verified (NLV); it is behaviour-identical. R125's Look flow carries the live-verified (LV) part of this session.; An earlier bad commit d882fb64 (built from the worktree's detached HEAD instead of refs/heads/main, reverting 6 peer commits) was caught via git show --stat and replaced via compare-and-swap before anyone committed on top; 8dfdcff1 is the corrected commit, d882fb64 is dangling.; R124's overall remainder (remaining attack() rolls, monster/ally AI decisions, scheduler/random reconciliation) stays open in ROADMAP; this session closed the mobNotice doc/pin gap and added one more pure rule.",
+      "blockedReason": "",
+      "turnCount": 0,
+      "totalTokens": 131695,
+      "usage": {
+        "input": 286298,
+        "output": 37235,
+        "reasoning": 76696,
+        "cacheRead": 14827328,
+        "cacheWrite": 0,
+        "cost": 0,
+        "costKnown": true
+      },
+      "startedAt": 1791405567874,
+      "finishedAt": 1791409091988,
+      "lastStatus": "Goal completed.",
+      "lastCheckpoint": null,
+      "checkpoints": [],
+      "history": [
+        {
+          "type": "set",
+          "detail": "Goal created with limits: 10 auto-continues, 900s, 200 000 context tokens.",
+          "timestamp": 1791405567876
+        },
+        {
+          "type": "completed",
+          "detail": "Marked complete via tool: Summary: R121 confirmed closed at HEAD (evidence-only); R125 Look remainder landed @8dfdcff1 (unknown_desc paragraphs + level-gated stats, verifyLookInfo in test:items, browser live-verified); R124 runtime-migration increment landed @81621d59 (statue reach rule extracted pure + pinned, verifyMobNotice re-wired into test:pins, two coverage rows). Criterion: R121 boss pres…",
+          "timestamp": 1791409091986
+        }
+      ],
+      "sessionID": "ses_ee7e854e1ffenHjRc8mZ62tvpU"
+    }
+  ],
+  "archives": [
+    {
+      "sessionID": "ses_ee7e854e1ffenHjRc8mZ62tvpU",
+      "results": [
+        {
+          "condition": "implement R121 boss presentation; R124 runtime migration remainder; R125 Look remainder.",
+          "state": "achieved",
+          "reason": "",
+          "evidence": "Summary: R121 confirmed closed at HEAD (evidence-only); R125 Look remainder landed @8dfdcff1 (unknown_desc paragraphs + level-gated stats, verifyLookInfo in test:items, browser live-verified); R124 runtime-migration increment landed @81621d59 (statue reach rule extracted pure + pinned, verifyMobNotice re-wired into test:pins, two coverage rows).\nCriterion: R121 boss presentation is complete and closed in ROADMAP at the committed tree | Evidence: git show 81621d59:ROADMAP.md -> '- [x] **R121**' with closing text 'nothing of R121 remains open' (commit 3f172708 closed it; no implementation remained)\nCriterion: R125 remainder: unidentified potion/scroll/ring show family unknown_desc paragraphs, gear shows levelKnown-gated stats, wand divergence documented | Evidence: commit 8dfdcff1 (8 files): displayName.ts unknownDescKey/itemDescription({known})/itemStatsLine({levelKnown}), heapInfo.heapLevelKnown, cellObjects Look heap branch + divergence comment; npm run test:items EXIT=0 incl. verifyLookInfo 9/9 PASS on the committed tree (81621d59); browser live check tools/scratch/r125-look-live.mjs EXIT=0: potion window title 'Potion brune' + French unknown_desc paragraph; weapon window 'Epiee courte' with no +2 leak + French stats_unknown sentence; both screenshots read; no console errors; docs: ROADMAP R125 progress paragraph, coverage/rows-terrain-traps-and-levelgen.md row 49 'Ported 2026-10-07 (R125 unknown paragraphs)' + divergence note\nCriterion: R124 increment: mobNotice verifier re-wired, statue reach rule pure and pinned, coverage rows added | Evidence: commit 81621d59 (6 files): src/simulation/statueReach.ts, monsterAi.ts delegation, tools/verifyStatueReach.ts, package.json test:pins wiring, 2 rows in rows-architecture-mwg-and-simulation.md, ROADMAP R124 progress note; esbuild+node verifyMobNotice -> 3/3 PASS; verifyStatueReach -> 8/8 PASS on the committed tree; row documents e2b6d618 added the pin and 498c7f26's script restructure dropped it; statue row documents the deliberate Simplified divergence vs Java PathFinder.buildDistanceMap bend (KindOfWeapon.canReach:265-279 cited)\nCriterion: Standard verification gates green on the committed tree | Evidence: npx tsc --noEmit EXIT=0 at 81621d59; npm run build EXIT=0 (mwl:compile + tsc + vite 1810 modules + emit); npm run test:items EXIT=0; private-index commits verified: git show --stat shows exactly my files, ROADMAP diff only my lines; 8dfdcff1 and 81621d59 are ancestors of refs/heads/main\nCheck: npx tsc --noEmit (worktree at 81621d59) | passed | exit 0\nCheck: npm run build | passed | exit 0\nCheck: npm run test:items (verifyItemWorkflows + verifyPotionKnowledge + verifyLookInfo 9 checks) | passed | exit 0\nCheck: verifyMobNotice + verifyStatueReach via the test:pins esbuild+node chain, run directly | passed | exit 0\nCheck: node tools/browserTest.mjs --script tools/scratch/r125-look-live.mjs (R125 live Look flow, 2 screenshots read) | passed | exit 0\nChanged files: ROADMAP.md, coverage/rows-terrain-traps-and-levelgen.md, coverage/rows-architecture-mwg-and-simulation.md, package.json, src/items/displayName.ts, src/items/heapInfo.ts, src/ui/cellObjects.ts, src/simulation/statueReach.ts, src/scenes/dungeon/monsters/monsterAi.ts, tools/verifyLookInfo.ts, tools/verifyStatueReach.ts, tools/scratch/r125-look-live.mjs\nKnown limitations: test:pins is red before reaching my verifiers: verifyBossChallenge ENOENTs on src/scenes/dungeon/hero/spiritBow.ts, never committed at HEAD (peer 40c986d3; only in unmerged snapshot 2d6c675e). Pre-existing peer drift, identical without my changes, flagged in coord #1810 and the ROADMAP R124 note; both my verifiers pass when run directly through the same chain.; R124 statue-reach extraction is headlessly pinned but not browser-live-verified (NLV); it is behaviour-identical. R125's Look flow carries the live-verified (LV) part of this session.; An earlier bad commit d882fb64 (built from the worktree's detached HEAD instead of refs/heads/main, reverting 6 peer commits) was caught via git show --stat and replaced via compare-and-swap before anyone committed on top; 8dfdcff1 is the corrected commit, d882fb64 is dangling.; R124's overall remainder (remaining attack() rolls, monster/ally AI decisions, scheduler/random reconciliation) stays open in ROADMAP; this session closed the mobNotice doc/pin gap and added one more pure rule.",
+          "blockedReason": "",
+          "turnCount": 0,
+          "totalTokens": 131695,
+          "usage": {
+            "input": 286298,
+            "output": 37235,
+            "reasoning": 76696,
+            "cacheRead": 14827328,
+            "cacheWrite": 0,
+            "cost": 0,
+            "costKnown": true
+          },
+          "startedAt": 1791405567874,
+          "finishedAt": 1791409091988,
+          "lastStatus": "Goal completed.",
+          "lastCheckpoint": null,
+          "checkpoints": [],
+          "history": [
+            {
+              "type": "set",
+              "detail": "Goal created with limits: 10 auto-continues, 900s, 200 000 context tokens.",
+              "timestamp": 1791405567876
+            },
+            {
+              "type": "completed",
+              "detail": "Marked complete via tool: Summary: R121 confirmed closed at HEAD (evidence-only); R125 Look remainder landed @8dfdcff1 (unknown_desc paragraphs + level-gated stats, verifyLookInfo in test:items, browser live-verified); R124 runtime-migration increment landed @81621d59 (statue reach rule extracted pure + pinned, verifyMobNotice re-wired into test:pins, two coverage rows). Criterion: R121 boss pres…",
+              "timestamp": 1791409091986
+            }
+          ],
+          "sessionID": "ses_ee7e854e1ffenHjRc8mZ62tvpU"
+        }
+      ]
+    }
+  ],
+  "orderedSessions": []
+}

@@ -1,0 +1,1 @@
+{"src/scenes/dungeon/panelsSingleUse.ts": [["import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';\n", "import { Container, Graphics, Rectangle, Sprite, Texture } from 'mwg/two-d/pixi-interop';\nimport { inspectObject } from '../../ui/cellObjects';\n"]]}

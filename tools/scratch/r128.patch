@@ -1,0 +1,15 @@
+diff --git a/src/items/equipment.ts b/src/items/equipment.ts
+index fa82fbfd..44027688 100644
+--- a/src/items/equipment.ts
++++ b/src/items/equipment.ts
+@@ -250 +250,2 @@ export function equipWeapon(scene: GearEquipmentContext, id: string, instanceId?
+-	if (scene.weaponId !== 'startingWeapon' && scene.weaponCursed && scene.hero.magicImmune !== true) {
++	//The starting weapon is a scene phantom but can now be cursed (Cursing trap), and a cursed one binds the slot too.
++	if (scene.weaponCursed && scene.hero.magicImmune !== true) {
+diff --git a/coverage/rows-terrain-traps-and-levelgen.md b/coverage/rows-terrain-traps-and-levelgen.md
+index 58649d1f..330bb8c9 100644
+--- a/coverage/rows-terrain-traps-and-levelgen.md
++++ b/coverage/rows-terrain-traps-and-levelgen.md
+@@ -52 +52 @@ Closed points only: every row here is Ported, Simplified (with its stated reduct
+-| `CursingTrap.activate()`/`curse(Hero)`/`curse(Item)` (`levels/traps/CursingTrap.java`, tag `v3.3.8`) | `activateCityHallsTrap` (`cityHallsTraps.ts`), `MODELED_TRAP_CLASSES`, `getWeaponCurses`/`getArmorCurses` | Ported (2026-10-04; part of R126): the trap joins the city/halls pools. A hero on it has one worn piece cursed (weapon and armor, pieces with no enchantment/glyph preferred, shuffled within each class) - `cursed`/`cursedKnown` set and a random weapon/armor curse inscribed when the piece had none, an existing good affix kept - then the `levels.traps.cursingtrap.curse` line; the FOV-gated five-mote shadow burst and CURSED cue fire; the heap on the cell has its upgradable non-missile item cursed the same way. **Simplified:** the hero's starting weapon is a scene phantom with no bag node (`equipment.ts`), so it is never picked (Java would curse it) and the Mage's staff is excluded as in Java; one payload per heap instead of Java's per-item loop; the shadow burst is black pixels; `EquipableItem.equipCursed`'s own presentation reduces to the log line. |
++| `CursingTrap.activate()`/`curse(Hero)`/`curse(Item)` (`levels/traps/CursingTrap.java`, tag `v3.3.8`) | `activateCityHallsTrap` (`cityHallsTraps.ts`), `MODELED_TRAP_CLASSES`, `getWeaponCurses`/`getArmorCurses` | Ported (2026-10-04; part of R126): the trap joins the city/halls pools. A hero on it has one worn piece cursed (weapon and armor, pieces with no enchantment/glyph preferred, shuffled within each class) - `cursed`/`cursedKnown` set and a random weapon/armor curse inscribed when the piece had none, an existing good affix kept - then the `levels.traps.cursingtrap.curse` line; the FOV-gated five-mote shadow burst and CURSED cue fire; the heap on the cell has its upgradable non-missile item cursed the same way. The starting weapon (a scene phantom with no bag node) can be picked like any other, and a cursed one now binds the weapon slot (`equipItem`'s curse lock no longer exempts it); the Mage's staff is excluded as in Java. **Simplified:** one payload per heap instead of Java's per-item loop; the shadow burst is black pixels; `EquipableItem.equipCursed`'s own presentation reduces to the log line. |

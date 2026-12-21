@@ -1,0 +1,8 @@
+
+== loot: Java v3.3.8 Mob.lootChance() (rollToDropLoot's decision value) vs this port's drop-chance composition ==
+reusing C:\Users\miche\AppData\Local\Temp\mwg-parity\spd-v3.3.8
+PASS loot Java dump produced - 76 cases
+loot chance parity: 76 cases - 41 exact, 20 within 0.000001 (float32/float64 rounding), 15 documented, 0 undocumented, 0 java errors, 1 with no monsterLoot row (composed as 0)
+PASS loot: every derived drop chance matches Java (within float32 rounding) or is documented in loot-known.json - report: C:\Users\miche\AppData\Local\Temp\mwg-parity\loot\loot-report.txt
+
+PARITY OK: 2/2 gates

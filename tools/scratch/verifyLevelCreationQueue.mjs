@@ -41,6 +41,25 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 
 // node_modules/mwg/dist/core/Random.js
+function push(seed) {
+  const generator = new Generator(seed);
+  stack.push(generator);
+  return generator;
+}
+function pop() {
+  if (stack.length === 1) {
+    throw new Error("the base random generator cannot be popped");
+  }
+  stack.pop();
+}
+function float(min, max, source) {
+  const draw = source ?? current();
+  if (min === void 0)
+    return draw.float();
+  if (max === void 0)
+    return draw.float() * min;
+  return min + draw.float() * (max - min);
+}
 function int(min, max, source) {
   const draw = source ?? current();
   if (max === void 0)
@@ -2168,7 +2187,7 @@ var require_rot = __commonJS({
         _proto11.len = function len() {
           return this.heap.length;
         };
-        _proto11.push = function push(value, key) {
+        _proto11.push = function push2(value, key) {
           this.timestamp += 1;
           var loc = this.len();
           this.heap.push({
@@ -2178,7 +2197,7 @@ var require_rot = __commonJS({
           });
           this.updateUp(loc);
         };
-        _proto11.pop = function pop() {
+        _proto11.pop = function pop2() {
           if (this.len() == 0) {
             throw new Error("no element to pop");
           }
@@ -5165,6 +5184,19 @@ function hexRange(center, radius) {
   }
   return out;
 }
+function hexToPixel(x, y, tileWidth, tileHeight, shape = {}) {
+  const parity = (shape.offset ?? "odd") === "odd" ? 1 : 0;
+  if ((shape.orientation ?? "flat-top") === "pointy-top") {
+    return {
+      x: x * tileWidth + ((y & 1) === parity ? tileWidth / 2 : 0) + tileWidth / 2,
+      y: y * tileHeight * 0.75 + tileHeight / 2
+    };
+  }
+  return {
+    x: x * tileWidth * 0.75 + tileWidth / 2,
+    y: y * tileHeight + ((x & 1) === parity ? tileHeight / 2 : 0) + tileHeight / 2
+  };
+}
 
 // node_modules/mwg/dist/core/Grid.js
 function cellInside(width, height, x, y) {
@@ -5728,7 +5760,10 @@ var schema01 = {
       greater_than: "string",
       less_than_or_equal_to: "string",
       greater_than_or_equal_to: "string"
-    }
+    },
+    //free predicate attributes, so a port passes a predicate its context without
+    //extending the schema (same shape as the [predicate] tag's own attributes)
+    openAttributes: "string"
   },
   filter: {
     attributes: {
@@ -5859,7 +5894,7 @@ var schema01 = {
     ]
   },
   while: {
-    attributes: { test: "string", max_iterations: "integer" },
+    attributes: { test: "string", max_iterations: "integer", on_limit: "id" },
     children: [
       "condition",
       "while",
@@ -64116,8 +64151,10 @@ __export(roguelike_exports, {
   eligibleBuilders: () => eligibleBuilders,
   findFreeCell: () => findFreeCell,
   furthestRoom: () => furthestRoom,
+  generateCave: () => generateCave,
   generateDungeon: () => generateDungeon,
   generateDungeonGraph: () => generateDungeonGraph,
+  generateOverworld: () => generateOverworld,
   hallBuilder: () => hallBuilder,
   hasLineOfSight: () => hasLineOfSight,
   hexConeCells: () => hexConeCells,
@@ -64320,7 +64357,7 @@ var DUNGEON_KINDS = [
 ];
 function generateDungeonGraph(options) {
   const { width, height, rooms: roomAttempts = 14, minRoomSize = 4, maxRoomSize = 10, extraCorridors = 3, wall = 0, floor = 1, kinds = [], hooks, builders } = options;
-  const level2 = new Level(width, height, [...DUNGEON_KINDS, ...kinds], wall);
+  const level2 = new Level(width, height, [...DUNGEON_KINDS, ...kinds], wall, options.shape);
   const placed = [];
   const graph = [];
   const roomBuilders = [];
@@ -64369,6 +64406,13 @@ function generateDungeon(options) {
 }
 function carveCorridor(level2, from, to, floor) {
   const horizontalFirst = chance(0.5);
+  if (level2.shape === "hex") {
+    const elbow = horizontalFirst ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+    for (const cell2 of [...hexLine(from, elbow), ...hexLine(elbow, to)])
+      if (level2.insideWithBorder(cell2.x, cell2.y))
+        level2.set(cell2.x, cell2.y, floor);
+    return;
+  }
   if (horizontalFirst) {
     carveLine(level2, from.x, to.x, from.y, true, floor);
     carveLine(level2, from.y, to.y, to.x, false, floor);
@@ -64395,13 +64439,511 @@ function furthestRoom(level2, from) {
   let bestDistance = -1;
   for (const room2 of level2.rooms) {
     const centre = rectCenter(room2);
-    const distance = (centre.x - from.x) ** 2 + (centre.y - from.y) ** 2;
+    const distance = level2.shape === "hex" ? hexDistance(centre, from) : (centre.x - from.x) ** 2 + (centre.y - from.y) ** 2;
     if (distance > bestDistance) {
       bestDistance = distance;
       best = room2;
     }
   }
   return best;
+}
+
+// node_modules/mwg/dist/roguelike/Cave.js
+init_Random();
+function squareNeighbours(x, y) {
+  return [
+    [x, y - 1],
+    [x, y + 1],
+    [x - 1, y],
+    [x + 1, y]
+  ];
+}
+function hexNeighbours(x, y) {
+  return hexNeighbors(x, y).map((cell2) => [cell2.x, cell2.y]);
+}
+var HEX_TILE_WIDTH = 2 / Math.sqrt(3);
+function hexPixelDistanceSquared(ax, ay, bx, by) {
+  const a = hexToPixel(ax, ay, HEX_TILE_WIDTH, 1);
+  const b = hexToPixel(bx, by, HEX_TILE_WIDTH, 1);
+  return (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+}
+function generateCave(options) {
+  const { width, height } = options;
+  if (width < 5 || height < 5)
+    throw new Error("a cave needs at least 5x5 cells");
+  if (options.chambers.length < 1)
+    throw new Error("a cave needs at least one chamber");
+  const wall = options.wall ?? 0;
+  const floor = options.floor ?? 1;
+  const kinds = options.kinds ?? [];
+  const shape = options.shape ?? "square";
+  const hex = shape === "hex";
+  const neighbours = hex ? hexNeighbours : squareNeighbours;
+  const growthDistance = (ax, ay, bx, by) => hex ? hexDistance({ x: ax, y: ay }, { x: bx, y: by }) : Math.abs(ax - bx) + Math.abs(ay - by);
+  const walkDistance = (ax, ay, bx, by) => hex ? hexPixelDistanceSquared(ax, ay, bx, by) : (ax - bx) ** 2 + (ay - by) ** 2;
+  if (options.random === void 0 && options.seed === void 0)
+    throw new Error("a cave needs a seed or a random source");
+  const source = options.random;
+  const roll = (bound) => int(bound, void 0, source);
+  const level2 = new Level(width, height, [...DUNGEON_KINDS, ...kinds], wall, shape);
+  const at = (x, y) => y * width + x;
+  const inner = (x, y) => level2.insideWithBorder(x, y);
+  const open = new Uint8Array(width * height);
+  const carve = (x, y) => {
+    if (inner(x, y))
+      open[at(x, y)] = 1;
+  };
+  if (source === void 0)
+    push(options.seed);
+  try {
+    const centres = /* @__PURE__ */ new Map();
+    const cellsById = /* @__PURE__ */ new Map();
+    for (const chamber of options.chambers) {
+      if (chamber.size < 1)
+        throw new Error(`cave chamber ${chamber.id} needs at least one cell`);
+      const cx = range(Math.max(1, chamber.xRange[0]), Math.min(width - 2, chamber.xRange[1]), source);
+      const cy = range(Math.max(1, chamber.yRange[0]), Math.min(height - 2, chamber.yRange[1]), source);
+      centres.set(chamber.id, { x: cx, y: cy });
+      const cells = [{ x: cx, y: cy }];
+      const seen = /* @__PURE__ */ new Set([at(cx, cy)]);
+      const frontier = [];
+      const push2 = (x, y) => {
+        for (const [nx, ny] of neighbours(x, y)) {
+          if (!inner(nx, ny) || seen.has(at(nx, ny)))
+            continue;
+          seen.add(at(nx, ny));
+          frontier.push([nx, ny]);
+        }
+      };
+      push2(cx, cy);
+      while (cells.length < chamber.size && frontier.length) {
+        let pick = 0;
+        if (roll(100) < (chamber.jagged ?? 0)) {
+          pick = roll(frontier.length);
+        } else {
+          let best = Infinity;
+          for (let index = 0; index < frontier.length; index++) {
+            const distance = growthDistance(frontier[index][0], frontier[index][1], cx, cy);
+            if (distance < best) {
+              best = distance;
+              pick = index;
+            }
+          }
+        }
+        const [nx, ny] = frontier.splice(pick, 1)[0];
+        cells.push({ x: nx, y: ny });
+        push2(nx, ny);
+      }
+      for (const cell2 of cells)
+        carve(cell2.x, cell2.y);
+      cellsById.set(chamber.id, cells);
+    }
+    const walk = (from, to, widthHexes, windiness) => {
+      let x = from.x;
+      let y = from.y;
+      for (let step = 0; step < width * height && (x !== to.x || y !== to.y); step++) {
+        carve(x, y);
+        if (widthHexes > 1)
+          for (const [nx, ny] of neighbours(x, y).slice(0, widthHexes - 1))
+            carve(nx, ny);
+        const steps = neighbours(x, y).filter(([nx, ny]) => inner(nx, ny));
+        let next = steps[0];
+        if (roll(100) < windiness) {
+          next = steps[roll(steps.length)];
+        } else {
+          let best = Infinity;
+          for (const option of steps) {
+            const distance = walkDistance(option[0], option[1], to.x, to.y);
+            if (distance < best) {
+              best = distance;
+              next = option;
+            }
+          }
+        }
+        [x, y] = next;
+      }
+      carve(to.x, to.y);
+    };
+    for (const chamber of options.chambers) {
+      for (const passage of chamber.passages) {
+        const from = centres.get(chamber.id);
+        const to = centres.get(passage.to);
+        if (!from || !to)
+          throw new Error(`cave passage ${chamber.id} -> ${passage.to} names no chamber`);
+        if (roll(100) >= (passage.chance ?? 100))
+          continue;
+        walk(from, to, Math.max(1, passage.width ?? 1), passage.windiness ?? 0);
+      }
+    }
+    const mustBeClear = options.mustBeClear ?? [];
+    for (const point of mustBeClear) {
+      carve(point.x, point.y);
+      for (const [nx, ny] of neighbours(point.x, point.y))
+        carve(nx, ny);
+    }
+    const first = centres.get(options.chambers[0].id);
+    if (first) {
+      const reachable = () => {
+        const found = /* @__PURE__ */ new Set([at(first.x, first.y)]);
+        const queue = [[first.x, first.y]];
+        while (queue.length) {
+          const [x, y] = queue.pop();
+          for (const [nx, ny] of neighbours(x, y)) {
+            if (!inner(nx, ny) || !open[at(nx, ny)] || found.has(at(nx, ny)))
+              continue;
+            found.add(at(nx, ny));
+            queue.push([nx, ny]);
+          }
+        }
+        return found;
+      };
+      for (const target of [...centres.values(), ...mustBeClear]) {
+        if (!inner(target.x, target.y) || reachable().has(at(target.x, target.y)))
+          continue;
+        walk(target, first, 1, 15);
+      }
+    }
+    const reserved = /* @__PURE__ */ new Set();
+    const starts = [];
+    for (const start of options.starts ?? []) {
+      const centre = centres.get(start.chamber);
+      if (!centre)
+        throw new Error(`cave start ${start.side} names no chamber`);
+      carve(centre.x, centre.y);
+      reserved.add(at(centre.x, centre.y));
+      if (start.ring)
+        for (const [nx, ny] of neighbours(centre.x, centre.y)) {
+          if (!inner(nx, ny))
+            continue;
+          carve(nx, ny);
+          reserved.add(at(nx, ny));
+        }
+      starts.push({ side: start.side, x: centre.x, y: centre.y });
+    }
+    const villages = [];
+    const density = options.villageDensity ?? 0;
+    if (density > 0) {
+      const candidates = [];
+      for (let index = 0; index < open.length; index++)
+        if (open[index] && !reserved.has(index))
+          candidates.push(index);
+      const wanted = Math.floor(candidates.length * density / 1e3);
+      for (let placed = 0; placed < wanted && candidates.length; placed++) {
+        const pick = roll(candidates.length);
+        const index = candidates.splice(pick, 1)[0];
+        villages.push({ x: index % width, y: Math.floor(index / width) });
+      }
+    }
+    for (let index = 0; index < open.length; index++)
+      if (open[index])
+        level2.set(index % width, Math.floor(index / width), floor);
+    return {
+      level: level2,
+      chambers: [...cellsById.entries()].map(([id, cells]) => ({ id, centre: centres.get(id), cells })),
+      starts,
+      villages
+    };
+  } finally {
+    if (source === void 0)
+      pop();
+  }
+}
+
+// node_modules/mwg/dist/roguelike/Overworld.js
+init_Random();
+function valueNoise(random, width, height, scale, hex) {
+  const latticeSide = (side) => Math.max(2, Math.ceil(side / scale) + 2);
+  const columns = latticeSide(width);
+  const rows = latticeSide(height);
+  const lattice = new Float64Array(columns * rows);
+  for (let index = 0; index < lattice.length; index++)
+    lattice[index] = random();
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const field = new Array(width * height).fill(0);
+  for (let octave = 0; octave < 3; octave++) {
+    const factor = 1 << octave;
+    const weight = 1 / (factor * factor);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const gx = (hex ? x * HEX_COLUMN_PITCH : x) / scale * factor;
+        const gy = (hex ? y + (x & 1) / 2 : y) / scale * factor;
+        const x0 = Math.floor(gx) % (columns - 1);
+        const y0 = Math.floor(gy) % (rows - 1);
+        const fx = smooth(gx - Math.floor(gx));
+        const fy = smooth(gy - Math.floor(gy));
+        const at = (lx, ly) => lattice[(y0 + ly) % rows * columns + (x0 + lx) % columns];
+        const top = at(0, 0) * (1 - fx) + at(1, 0) * fx;
+        const bottom = at(0, 1) * (1 - fx) + at(1, 1) * fx;
+        field[y * width + x] += (top * (1 - fy) + bottom * fy) * weight;
+      }
+    }
+  }
+  const total = 1 + 1 / 4 + 1 / 16;
+  for (let index = 0; index < field.length; index++)
+    field[index] /= total;
+  return field;
+}
+var HEX_COLUMN_PITCH = Math.sqrt(3) / 2;
+var EIGHT = [
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1]
+];
+function forEachStep(hex, x, y, visit) {
+  if (hex) {
+    for (const cell2 of hexNeighbors(x, y))
+      visit(cell2.x, cell2.y, false);
+    return;
+  }
+  for (const [dx, dy] of EIGHT)
+    visit(x + dx, y + dy, dx !== 0 && dy !== 0);
+}
+var ROAD_COST = {
+  plains: 1,
+  forest: 3,
+  hills: 5,
+  desert: 2,
+  swamp: 6,
+  water: 24,
+  mountains: 40
+};
+function generateOverworld(options) {
+  const { width, height } = options;
+  if (width < 16 || height < 16)
+    throw new Error("an overworld needs at least 16x16 tiles");
+  const seaLevel = options.seaLevel ?? 0.4;
+  if (!(seaLevel > 0 && seaLevel < 1))
+    throw new Error("seaLevel must be between 0 and 1");
+  const scale = options.noiseScale ?? 6;
+  const hex = options.shape === "hex";
+  const at = (x, y) => y * width + x;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < width && y < height;
+  push(options.seed);
+  try {
+    const elevation = valueNoise(() => float(), width, height, scale, hex);
+    const moisture = valueNoise(() => float(), width, height, scale * 1.5, hex);
+    const terrain = new Array(width * height);
+    const classify = (x, y) => {
+      const index = at(x, y);
+      const up = elevation[index];
+      const wet = moisture[index];
+      if (up < seaLevel)
+        return "water";
+      if (up > 0.78)
+        return "mountains";
+      if (up > 0.62)
+        return "hills";
+      if (wet < 0.3)
+        return "desert";
+      if (wet > 0.72)
+        return up < seaLevel + 0.08 ? "swamp" : "forest";
+      return "plains";
+    };
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        terrain[at(x, y)] = classify(x, y);
+    const riverCells = /* @__PURE__ */ new Set();
+    const rivers = [];
+    const riverTarget = options.rivers ?? Math.max(1, Math.floor(width * height / 600));
+    const highGround = [];
+    for (let index = 0; index < terrain.length; index++)
+      if (elevation[index] > 0.7 && terrain[index] !== "water")
+        highGround.push(index);
+    for (let attempt = 0; attempt < riverTarget * 4 && rivers.length < riverTarget; attempt++) {
+      if (highGround.length === 0)
+        break;
+      const sourceIndex = highGround[int(highGround.length)];
+      const path = [];
+      let x = sourceIndex % width;
+      let y = Math.floor(sourceIndex / width);
+      const walked = /* @__PURE__ */ new Set();
+      for (let step = 0; step < width + height; step++) {
+        const index = at(x, y);
+        if (riverCells.has(index) || terrain[index] === "water") {
+          if (path.length > 0)
+            path.push({ x, y });
+          break;
+        }
+        path.push({ x, y });
+        walked.add(index);
+        let best;
+        forEachStep(hex, x, y, (nx, ny) => {
+          if (!inside(nx, ny))
+            return;
+          const candidate = { x: nx, y: ny, up: elevation[at(nx, ny)] };
+          if (!best || candidate.up < best.up)
+            best = candidate;
+        });
+        if (!best || best.up >= elevation[at(x, y)]) {
+          terrain[at(x, y)] = "water";
+          break;
+        }
+        [x, y] = [best.x, best.y];
+      }
+      if (path.length >= 2) {
+        for (const cell2 of path)
+          riverCells.add(at(cell2.x, cell2.y));
+        rivers.push(path);
+      }
+    }
+    const settlements = [];
+    const nearWater = (x, y) => {
+      if (hex)
+        return hexRange({ x, y }, 3).some((cell2) => inside(cell2.x, cell2.y) && terrain[at(cell2.x, cell2.y)] === "water");
+      for (let dy = -3; dy <= 3; dy++)
+        for (let dx = -3; dx <= 3; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (inside(nx, ny) && terrain[at(nx, ny)] === "water")
+            return true;
+        }
+      return false;
+    };
+    const spaced = (x, y, distance) => settlements.every((settlement) => (hex ? hexDistance(settlement, { x, y }) : Math.abs(settlement.x - x) + Math.abs(settlement.y - y)) >= distance);
+    const wanted = options.settlements ?? Math.max(2, Math.floor(width * height / 500));
+    for (let attempt = 0; attempt < wanted * 60 && settlements.length < wanted; attempt++) {
+      const x = int(width);
+      const y = int(height);
+      const kind = terrain[at(x, y)];
+      if (kind !== "plains" && kind !== "hills" && kind !== "forest" || !nearWater(x, y))
+        continue;
+      if (!spaced(x, y, 8))
+        continue;
+      settlements.push({ x, y, kind: kind === "hills" ? "castle" : "town" });
+    }
+    for (const settlement of settlements)
+      if (settlement.kind === "town" && int(2) === 0)
+        settlement.kind = "village";
+    const roads = [];
+    const from = settlements[0];
+    if (from) {
+      const connected = [from];
+      const pending2 = settlements.slice(1);
+      while (pending2.length) {
+        let bestRoute;
+        for (const to of pending2) {
+          for (const start of connected) {
+            const path = roadBetween(terrain, width, height, start, to, hex);
+            if (path && (!bestRoute || path.length < bestRoute.path.length))
+              bestRoute = { path, to };
+          }
+        }
+        if (!bestRoute)
+          break;
+        roads.push(bestRoute.path);
+        connected.push(bestRoute.to);
+        pending2.splice(pending2.indexOf(bestRoute.to), 1);
+      }
+    }
+    const pointsOfInterest = [];
+    const wantedInterest = options.pointsOfInterest ?? Math.max(1, Math.floor(width * height / 900));
+    for (let attempt = 0; attempt < wantedInterest * 40 && pointsOfInterest.length < wantedInterest; attempt++) {
+      const x = int(width);
+      const y = int(height);
+      const kind = terrain[at(x, y)];
+      if (kind === "water" || kind === "mountains")
+        continue;
+      if (!spaced(x, y, 6))
+        continue;
+      const kinds = ["ruin", "shrine", "dungeon"];
+      const interest = kinds[int(kinds.length)];
+      pointsOfInterest.push({
+        x,
+        y,
+        kind: interest,
+        leadsTo: `overworld-${interest}-${pointsOfInterest.length}`
+      });
+    }
+    const regionSize = Math.max(2, options.regionSize ?? 12);
+    const regionColumns = Math.ceil(width / regionSize);
+    const regions = new Array(width * height);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        regions[at(x, y)] = Math.floor(y / regionSize) * regionColumns + Math.floor(x / regionSize);
+    return { terrain, elevation, moisture, rivers, roads, settlements, pointsOfInterest, regions, regionColumns };
+  } finally {
+    pop();
+  }
+}
+function roadBetween(terrain, width, height, from, to, hex) {
+  const at = (x, y) => y * width + x;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < width && y < height;
+  const total = width * height;
+  const distance = new Float64Array(total).fill(Infinity);
+  const previous = new Int32Array(total).fill(-1);
+  const start = at(from.x, from.y);
+  const goal = at(to.x, to.y);
+  distance[start] = 0;
+  const heap = [start];
+  const inHeap = new Uint8Array(total);
+  const swapDown = (position) => {
+    while (true) {
+      const left = position * 2 + 1;
+      const right = left + 1;
+      let smallest = position;
+      if (left < heap.length && distance[heap[left]] < distance[heap[smallest]])
+        smallest = left;
+      if (right < heap.length && distance[heap[right]] < distance[heap[smallest]])
+        smallest = right;
+      if (smallest === position)
+        return;
+      [heap[position], heap[smallest]] = [heap[smallest], heap[position]];
+      position = smallest;
+    }
+  };
+  const pop2 = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      swapDown(0);
+    }
+    inHeap[top] = 0;
+    return top;
+  };
+  const push2 = (cell2) => {
+    heap.push(cell2);
+    inHeap[cell2] = 1;
+    let position = heap.length - 1;
+    while (position > 0) {
+      const parent = position - 1 >> 1;
+      if (distance[heap[parent]] <= distance[heap[position]])
+        break;
+      [heap[position], heap[parent]] = [heap[parent], heap[position]];
+      position = parent;
+    }
+  };
+  while (heap.length) {
+    const current3 = pop2();
+    if (current3 === goal) {
+      const path = [];
+      for (let cell2 = goal; cell2 !== -1; cell2 = previous[cell2])
+        path.push({ x: cell2 % width, y: Math.floor(cell2 / width) });
+      return path.reverse();
+    }
+    const cx = current3 % width;
+    const cy = Math.floor(current3 / width);
+    forEachStep(hex, cx, cy, (nx, ny, diagonal) => {
+      if (!inside(nx, ny))
+        return;
+      const next = at(nx, ny);
+      if (distance[current3] === Infinity)
+        return;
+      const step = ROAD_COST[terrain[next]] * (diagonal ? 1.5 : 1);
+      if (distance[current3] + step < distance[next]) {
+        distance[next] = distance[current3] + step;
+        previous[next] = current3;
+        if (!inHeap[next])
+          push2(next);
+      }
+    });
+  }
+  return void 0;
 }
 
 // node_modules/mwg/dist/roguelike/Features.js

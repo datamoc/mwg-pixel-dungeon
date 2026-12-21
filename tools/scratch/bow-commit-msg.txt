@@ -1,0 +1,41 @@
+Route spirit bow hits through the shared Char.damage dispatch
+
+T63 spirit bow: useSpecial's shoot branch no longer hand-rolls
+doomDamage plus a direct .hp write, showDamage and kill; the hit
+finishes in applyCharacterDamage. Caller-side rolls stay where Java
+takes them (the hit roll with missileAdjacentAccFactor, the distance
+multiplier, RingOfSharpshooting's asymmetric bounds, the Sniper 1.15,
+momentum and the drRoll) and pass pierceArmor (Java's Hero.shoot
+resolves through Char.attack(), which rolls DR at Char.java 386 and
+subtracts it at 493 after defenseProc and the aura), cause foe (the
+old kill() default) and magical false (only the dispatch's hero
+branch reads it; a bow never targets the hero). No skipAura: the
+source is the Hero, a Char, so damage()'s own aura clause skips it -
+"we already reduced it in Char.attack" - while attack() applies the
+identical reduction at 465-469; the dispatch runs that step exactly
+once.
+
+Gained over the old tail: the sheep/NPC/invulnerability gates, Doom
+(the caller's roll and its last import go away), defender damage()
+curves, Viscosity defer, the DK/DM300 barriers, ShieldBuff absorption,
+the HP hooks, the floater, the wake and death. The hit flash now
+gates on target.hp > 0 (kill() drops the sprite mapping and zeroes
+colorAdd), say/followup_strike/SEER_SHOT stay ungated as before, and
+Lethal Haste is called after the dispatch's kill instead of issuing
+it ourselves.
+
+Boss-challenge disqualification stays unwired on this path: the
+port's hero-source branch is inverted and Java's rule is
+Dwarf-King-only, so wiring the helper as-is would wrongly strip
+Goo/Tengu/Yog badges (ROADMAP R096). attack()'s defenseProc family
+and fadeMirrorOnDamage still run nowhere for bow hits, and the
+dispatch lacks damage()'s defender-side PowerOfMany factor (R095,
+the latter pre-existing for every dispatch caller).
+
+Same commit: a spirit-bow row in
+coverage/rows-monsters-bosses-and-combat.md (batch-3 not-ported tail
+trimmed), the R001 closure and R095/R096 in ROADMAP.md, and
+tools/scratch/bow-seam-livecheck.mjs - 25 checks in Chrome over
+dispatch attribution, exact HP equations, the in-dispatch kill with
+the tail continuing past it, the sheep/NPC gates, Doom inside the
+dispatch and the aura on a same-alignment ally, screenshot read.

@@ -1,0 +1,30 @@
+descent setup: {"depth":1,"hp":20,"hero":[11,10],"stairs":[35,30]}
+SEED "854347042"
+depth 2: {"depth":2,"hp":11,"hero":[22,13],"stairs":[14,24],"taps":45,"bumps":9,"searches":1,"sheepWaits":0,"rests":0,"noSteps":0}
+REST {"md":7,"mx":15,"my":11,"hp":11,"max":20}
+depth 3: {"depth":3,"hp":20,"hero":[27,21],"stairs":[20,28],"taps":70,"bumps":13,"searches":2,"sheepWaits":0,"rests":1,"noSteps":0}
+depth 4: {"depth":4,"hp":20,"hero":[40,24],"stairs":[5,7],"taps":84,"bumps":14,"searches":2,"sheepWaits":0,"rests":1,"noSteps":0}
+depth 5: {"depth":5,"hp":9,"hero":[27,34],"stairs":null,"taps":136,"bumps":23,"searches":2,"sheepWaits":0,"rests":1,"noSteps":0}
+descent final: {"depth":5,"hp":9,"hero":[27,34],"stairs":null,"taps":136,"bumps":23,"searches":2,"sheepWaits":0,"rests":1,"noSteps":0}
+GOO-FIGHT engaged: {"depth":5,"hp":9,"hero":[27,34],"goo":{"x":18,"y":27,"hp":100}}
+GOO-IT 0 {"h":[27,34],"hp":9,"g":[18,27,100]}
+GOO-IT 1 {"h":[26,34],"hp":9,"g":[18,27,100]}
+GOO-IT 2 {"h":[25,34],"hp":9,"g":[18,27,100]}
+GOO-IT 3 {"h":[25,33],"hp":9,"g":[18,27,100]}
+GOO-IT 4 {"h":[25,32],"hp":10,"g":[18,27,100]}
+GOO-IT 5 {"h":[24,32],"hp":10,"g":[18,27,100]}
+GOO-IT 6 {"h":[23,32],"hp":10,"g":[18,27,100]}
+GOO-IT 7 {"h":[22,32],"hp":10,"g":[18,27,100]}
+GOO-IT 8 {"h":[21,32],"hp":10,"g":[18,27,100]}
+GOO-IT 9 {"h":[20,32],"hp":10,"g":[18,27,100]}
+GOO-IT 10 {"h":[20,31],"hp":10,"g":[18,27,100]}
+GOO-IT 11 {"h":[20,30],"hp":10,"g":[18,27,100]}
+GOO-IT 12 {"h":[20,29],"hp":10,"g":[18,27,100]}
+GOO-IT 13 {"h":[19,29],"hp":11,"g":[19,28,100]}
+GOO-IT 14 {"h":[19,29],"hp":10,"g":[19,28,100]}
+GOO-IT 15 {"h":[19,29],"hp":9,"g":[19,28,100]}
+GOO-IT 16 {"h":[19,29],"hp":7,"g":[19,28,100]}
+GOO-IT 17 {"h":[19,29],"hp":4,"g":[19,28,100]}
+GOO-IT 18 {"h":[19,29],"hp":1,"g":[19,28,97]}
+GOO-FIGHT hero died: {"depth":5,"hp":-3,"hero":[19,29],"goo":{"x":19,"y":28,"hp":91}}
+GOO-FIGHT done

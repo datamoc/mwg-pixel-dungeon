@@ -1,0 +1,43 @@
+diff --git a/src/dungeonConstants.ts b/src/dungeonConstants.ts
+index c15284d0..6f64fbb6 100644
+--- a/src/dungeonConstants.ts
++++ b/src/dungeonConstants.ts
+@@ -133,2 +133,2 @@ export const TERRAIN_FRAME = {
+-export type TrapKind = 'toxic' | 'burning' | 'poisonDart' | 'tenguDart' | 'wornDart' | 'grim' | 'explosive' | 'confusionGas' | 'corrosionGas' | 'shockingTrap' | 'stormTrap' | 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration';
+-export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDart', 'grim', 'explosive', 'confusionGas', 'corrosionGas', 'shockingTrap', 'stormTrap', 'alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration'];
++export type TrapKind = 'toxic' | 'burning' | 'poisonDart' | 'tenguDart' | 'wornDart' | 'grim' | 'explosive' | 'confusionGas' | 'corrosionGas' | 'shockingTrap' | 'stormTrap' | 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing';
++export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDart', 'grim', 'explosive', 'confusionGas', 'corrosionGas', 'shockingTrap', 'stormTrap', 'alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration', 'cursing'];
+@@ -138 +138 @@ export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDa
+- * port models an effect for. Everything else (disarming, cursing, distortion
++ * port models an effect for. Everything else (disarming, distortion
+@@ -175,0 +176 @@ const MODELED_TRAP_CLASSES: Readonly<Record<string, TrapKind>> = {
++	cursing: 'cursing',
+diff --git a/src/scenes/dungeon/coreSpawnTiles.ts b/src/scenes/dungeon/coreSpawnTiles.ts
+index f6067658..966252cf 100644
+--- a/src/scenes/dungeon/coreSpawnTiles.ts
++++ b/src/scenes/dungeon/coreSpawnTiles.ts
+@@ -2029 +2030 @@ export const coreSpawnTilesMethods = {
+-				const fallback = ({ toxic: 35, burning: 1, poisonDart: 83, tenguDart: 83, wornDart: 87, grim: 103, explosive: 65, confusionGas: 36, corrosionGas: 39, shockingTrap: 2, stormTrap: 50, alarm: 0, teleportation: 4, summoning: 20, chilling: 6, ooze: 3, flock: 22, warping: 52, gripping: 7, rockfall: 71, pitfall: 64, frost: 54, geyser: 68, gateway: 84, guardian: 48, weakening: 19, flashing: 55, blazing: 49, disintegration: 85 } as const)[this.trapKinds.get(cell) ?? 'poisonDart'];
++				const fallback = ({ toxic: 35, burning: 1, poisonDart: 83, tenguDart: 83, wornDart: 87, grim: 103, explosive: 65, confusionGas: 36, corrosionGas: 39, shockingTrap: 2, stormTrap: 50, alarm: 0, teleportation: 4, summoning: 20, chilling: 6, ooze: 3, flock: 22, warping: 52, gripping: 7, rockfall: 71, pitfall: 64, frost: 54, geyser: 68, gateway: 84, guardian: 48, weakening: 19, flashing: 55, blazing: 49, disintegration: 85, cursing: 21 } as const)[this.trapKinds.get(cell) ?? 'poisonDart'];
+diff --git a/tools/verifyItemWorkflows.mjs b/tools/verifyItemWorkflows.mjs
+index b498a336..599af001 100644
+--- a/tools/verifyItemWorkflows.mjs
++++ b/tools/verifyItemWorkflows.mjs
+@@ -4106,2 +4133,2 @@ const { modeledTrapTable, sewerTrapTable } = require('./dungeonConstants.js');
+-	assert.deepEqual(modeledRow('city'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1] }, 'the city keeps the icy, stormy, collapsing, weakening, flashing, blazing and disintegration traps');
+-	assert.deepEqual(modeledRow('halls'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'grim', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] }, 'grim waits for the halls');
++	assert.deepEqual(modeledRow('city'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'cursing', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] }, 'the city keeps the icy, stormy, collapsing, weakening, flashing, blazing and disintegration traps');
++	assert.deepEqual(modeledRow('halls'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'cursing', 'grim', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1] }, 'grim waits for the halls');
+diff --git a/coverage/rows-terrain-traps-and-levelgen.md b/coverage/rows-terrain-traps-and-levelgen.md
+index 365e20fb..0c252b30 100644
+--- a/coverage/rows-terrain-traps-and-levelgen.md
++++ b/coverage/rows-terrain-traps-and-levelgen.md
+@@ -51,0 +52 @@ Closed points only: every row here is Ported, Simplified (with its stated reduct
++| `CursingTrap.activate()`/`curse(Hero)`/`curse(Item)` (`levels/traps/CursingTrap.java`, tag `v3.3.8`) | `activateCityHallsTrap` (`cityHallsTraps.ts`), `MODELED_TRAP_CLASSES`, `getWeaponCurses`/`getArmorCurses` | Ported (2026-10-04; part of R126): the trap joins the city/halls pools. A hero on it has one worn piece cursed (weapon and armor, pieces with no enchantment/glyph preferred, shuffled within each class) - `cursed`/`cursedKnown` set and a random weapon/armor curse inscribed when the piece had none, an existing good affix kept - then the `levels.traps.cursingtrap.curse` line; the FOV-gated five-mote shadow burst and CURSED cue fire; the heap on the cell has its upgradable non-missile item cursed the same way. **Simplified:** the hero's starting weapon is a scene phantom with no bag node (`equipment.ts`), so it is never picked (Java would curse it) and the Mage's staff is excluded as in Java; one payload per heap instead of Java's per-item loop; the shadow burst is black pixels; `EquipableItem.equipCursed`'s own presentation reduces to the log line. |
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f09759ee..c30c889f 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -143 +143 @@ Unblockers first - each closes or enables the items listed after it:
+-- [ ] **R126** _(DisarmingTrap, CursingTrap, DistortionTrap effects (`levels/traps/*.java`, tag `v3.3.8`))_ Found closing R007 (2026-10-04): these three city/halls pool traps are not modelled, so a ported floor routes them to the poison-dart fallback and the generic pool drops them. Java: Disarming relocates the heap on its cell, kills a Statue there and drops a non-cursed hero weapon 10-20 steps away (50 tries); Cursing curses upgradable non-missile items on its heap and the hero's weapon/armor (priority to ones with no enchantment/glyph) via `EquipableItem.equipCursed`; Distortion summons 3-5 mobs (floor-random rotation entries, Wraith/Piranha/Mimic/Statue at slot 2, a RareAlt at slot 4, 1% RatKing) around the trap at `maxLvl = Hero.MAX_LEVEL-1`.
++- [ ] **R126** _(DisarmingTrap, CursingTrap, DistortionTrap effects (`levels/traps/*.java`, tag `v3.3.8`))_ Found closing R007 (2026-10-04): **CursingTrap ported 2026-10-04** (see its `coverage/rows-terrain-traps-and-levelgen.md` row). Still open: DisarmingTrap and DistortionTrap are not modelled, so a ported floor routes them to the poison-dart fallback and the generic pool drops them. Java: Disarming relocates the heap on its cell, kills a Statue there and drops a non-cursed hero weapon 10-20 steps away (50 tries); Distortion summons 3-5 mobs (floor-random rotation entries, Wraith/Piranha/Mimic/Statue at slot 2, a RareAlt at slot 4, 1% RatKing) around the trap at `maxLvl = Hero.MAX_LEVEL-1`.

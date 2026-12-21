@@ -1,0 +1,788 @@
+SPD tables: en, zh, ko, ru, es, de, fr, pt, pl, it, tr, ja, uk, cs, in, nl, hu, vi, el, be, eo, sv, zh-hant
+
+===== boss1 =====
+EN port: Slew Goo
+  en       | port: Slew Goo
+           |  spd [name]: Goo
+  fr       | port: Vaincre Goo
+           |  spd (=en) [name]: Goo
+  de       | port: Besiege Schleim
+           |  spd [name]: Schleim
+  es       | port: Derrotar a Goo
+           |  spd [name]: Gú
+  pt       | port: Derrotou Goo
+           |  spd (=en) [name]: Goo
+  it       | port: Sconfitto Goo
+           |  spd (=en) [name]: Goo
+  pl       | port: Pokonał Goo
+           |  spd [name]: Wielki Szlam
+  ru       | port: Победил Гуу
+           |  spd [name]: Слизень
+  tr       | port: Goo'yu öldürdü
+           |  spd (=en) [name]: Goo
+  uk       | port: Переміг Гуу
+           |  spd [name]: Хлюпень
+  hu       | port: Legyőzte Goo-t
+           |  spd [name]: Ragacs
+  nl       | port: Versloeg Goo
+           |  spd [name]: Smurrie
+  in       | port: Mengalahkan Goo
+           |  spd (=en) [name]: Goo
+  ja       | port: グーを倒した
+           |  spd [name]: グゥ
+  cs       | port: Porazil Goo
+           |  spd [name]: Slizák
+  vi       | port: Đánh bại Goo
+           |  spd (=en) [name]: Goo
+  el       | port: Νίκησε τον Goo
+           |  spd [name]: Γκου
+  ko       | port: 구를 처치함
+           |  spd [name]: 구
+  zh       | port: 击败 Goo
+           |  spd [name]: 粘咕
+  be       | port: Перамог Гу
+           |  spd [name]: Смоўж
+  eo       | port: Venis Goo
+           |  spd [name]: Ŝmiraĵego
+  sv       | port: Besegrade Goo
+           |  spd [name]: Klegget
+  zh_hant  | port: 擊敗 Goo
+           |  spd [name]: 黏咕
+
+===== boss_challenge_1 =====
+EN port: Slew Goo with weapon only
+  en       | port: Slew Goo with weapon only
+           |  spd [name]: Goo
+  fr       | port: Vaincre Goo uniquement avec une arme
+           |  spd (=en) [name]: Goo
+  de       | port: Besiege Schleim nur mit Waffen
+           |  spd [name]: Schleim
+  es       | port: Derrotar a Goo solo con armas
+           |  spd [name]: Gú
+  pt       | port: Derrotou Goo usando apenas armas
+           |  spd (=en) [name]: Goo
+  it       | port: Sconfitto Goo usando solo armi
+           |  spd (=en) [name]: Goo
+  pl       | port: Pokonał Goo, używając tylko broni
+           |  spd [name]: Wielki Szlam
+  ru       | port: Победил Гуу, используя только оружие
+           |  spd [name]: Слизень
+  tr       | port: Goo'yu yalnızca silahlarla öldürdü
+           |  spd (=en) [name]: Goo
+  uk       | port: Переміг Гуу, використовуючи лише зброю
+           |  spd [name]: Хлюпень
+  hu       | port: Legyőzte Goo-t, kizárólag fegyverrel
+           |  spd [name]: Ragacs
+  nl       | port: Versloeg Goo alleen met wapens
+           |  spd [name]: Smurrie
+  in       | port: Mengalahkan Goo hanya dengan senjata
+           |  spd (=en) [name]: Goo
+  ja       | port: 武器だけでグーを倒した
+           |  spd [name]: グゥ
+  cs       | port: Porazil Goo pouze se zbraněmi
+           |  spd [name]: Slizák
+  vi       | port: Đánh bại Goo chỉ bằng vũ khí
+           |  spd (=en) [name]: Goo
+  el       | port: Νίκησε τον Goo μόνο με όπλα
+           |  spd [name]: Γκου
+  ko       | port: 무기만 사용해 구를 처치함
+           |  spd [name]: 구
+  zh       | port: 只用武器击败 Goo
+           |  spd [name]: 粘咕
+  be       | port: Перамог Гу толькі зброяй
+           |  spd [name]: Смоўж
+  eo       | port: Venis Goo nur per armiloj
+           |  spd [name]: Ŝmiraĵego
+  sv       | port: Besegrade Goo enbart med vapen
+           |  spd [name]: Klegget
+  zh_hant  | port: 只用武器擊敗 Goo
+           |  spd [name]: 黏咕
+
+===== boss2 =====
+EN port: Slew Tengu
+  en       | port: Slew Tengu
+           |  spd [name]: Tengu
+  fr       | port: Vaincre Tengu
+           |  spd (=en) [name]: Tengu
+  de       | port: Besiege Tengu
+           |  spd (=en) [name]: Tengu
+  es       | port: Derrotar a Tengu
+           |  spd (=en) [name]: Tengu
+  pt       | port: Derrotou Tengu
+           |  spd (=en) [name]: Tengu
+  it       | port: Sconfitto Tengu
+           |  spd (=en) [name]: Tengu
+  pl       | port: Pokonał Tengu
+           |  spd (=en) [name]: Tengu
+  ru       | port: Победил Тэнгу
+           |  spd [name]: Тенгу
+  tr       | port: Tengu'yu öldürdü
+           |  spd (=en) [name]: Tengu
+  uk       | port: Переміг Тенґу
+           |  spd [name]: Тенгу
+  hu       | port: Legyőzte Tengut
+           |  spd (=en) [name]: Tengu
+  nl       | port: Versloeg Tengu
+           |  spd (=en) [name]: Tengu
+  in       | port: Mengalahkan Tengu
+           |  spd (=en) [name]: Tengu
+  ja       | port: テングを倒した
+           |  spd [name]: 天狗
+  cs       | port: Porazil Tenga
+           |  spd (=en) [name]: Tengu
+  vi       | port: Đánh bại Tengu
+           |  spd (=en) [name]: Tengu
+  el       | port: Νίκησε τον Tengu
+           |  spd [name]: Τένγκου
+  ko       | port: 텐구를 처치함
+           |  spd [name]: 텐구 암살자
+  zh       | port: 击败天狗
+           |  spd [name]: 天狗
+  be       | port: Перамог Тэнгу
+           |  spd [name]: Тэнгу
+  eo       | port: Venis Tenguon
+           |  spd [name]: Tenguo
+  sv       | port: Besegrade Tengu
+           |  spd [name]: Tengun
+  zh_hant  | port: 擊敗天狗
+           |  spd [name]: 天狗
+
+===== boss_challenge_2 =====
+EN port: Slew Tengu with weapon only
+  en       | port: Slew Tengu with weapon only
+           |  spd [name]: Tengu
+  fr       | port: Vaincre Tengu uniquement avec une arme
+           |  spd (=en) [name]: Tengu
+  de       | port: Besiege Tengu nur mit Waffen
+           |  spd (=en) [name]: Tengu
+  es       | port: Derrotar a Tengu solo con armas
+           |  spd (=en) [name]: Tengu
+  pt       | port: Derrotou Tengu usando apenas armas
+           |  spd (=en) [name]: Tengu
+  it       | port: Sconfitto Tengu usando solo armi
+           |  spd (=en) [name]: Tengu
+  pl       | port: Pokonał Tengu, używając tylko broni
+           |  spd (=en) [name]: Tengu
+  ru       | port: Победил Тэнгу, используя только оружие
+           |  spd [name]: Тенгу
+  tr       | port: Tengu'yu yalnızca silahlarla öldürdü
+           |  spd (=en) [name]: Tengu
+  uk       | port: Переміг Тенґу, використовуючи лише зброю
+           |  spd [name]: Тенгу
+  hu       | port: Legyőzte Tengut, kizárólag fegyverrel
+           |  spd (=en) [name]: Tengu
+  nl       | port: Versloeg Tengu alleen met wapens
+           |  spd (=en) [name]: Tengu
+  in       | port: Mengalahkan Tengu hanya dengan senjata
+           |  spd (=en) [name]: Tengu
+  ja       | port: 武器だけでテングを倒した
+           |  spd [name]: 天狗
+  cs       | port: Porazil Tenga pouze se zbraněmi
+           |  spd (=en) [name]: Tengu
+  vi       | port: Đánh bại Tengu chỉ bằng vũ khí
+           |  spd (=en) [name]: Tengu
+  el       | port: Νίκησε τον Tengu μόνο με όπλα
+           |  spd [name]: Τένγκου
+  ko       | port: 무기만 사용해 텐구를 처치함
+           |  spd [name]: 텐구 암살자
+  zh       | port: 只用武器击败天狗
+           |  spd [name]: 天狗
+  be       | port: Перамог Тэнгу толькі зброяй
+           |  spd [name]: Тэнгу
+  eo       | port: Venis Tenguon nur per armiloj
+           |  spd [name]: Tenguo
+  sv       | port: Besegrade Tengu enbart med vapen
+           |  spd [name]: Tengun
+  zh_hant  | port: 只用武器擊敗天狗
+           |  spd [name]: 天狗
+
+===== boss3 =====
+EN port: Slew DM-300
+  en       | port: Slew DM-300
+           |  spd [name]: DM-300
+  fr       | port: Vaincre DM-300
+           |  spd (=en) [name]: DM-300
+  de       | port: Besiege DM-300
+           |  spd (=en) [name]: DM-300
+  es       | port: Derrotar a DM-300
+           |  spd (=en) [name]: DM-300
+  pt       | port: Derrotou DM-300
+           |  spd (=en) [name]: DM-300
+  it       | port: Sconfitto DM-300
+           |  spd (=en) [name]: DM-300
+  pl       | port: Pokonał DM-300
+           |  spd (=en) [name]: DM-300
+  ru       | port: Победил ДМ-300
+           |  spd (=en) [name]: DM-300
+  tr       | port: DM-300'ü öldürdü
+           |  spd (=en) [name]: DM-300
+  uk       | port: Переміг ДМ-300
+           |  spd [name]: ЗМ-300.
+  hu       | port: Legyőzte a DM-300-at
+           |  spd (=en) [name]: DM-300
+  nl       | port: Versloeg DM-300
+           |  spd (=en) [name]: DM-300
+  in       | port: Mengalahkan DM-300
+           |  spd (=en) [name]: DM-300
+  ja       | port: DM-300を倒した
+           |  spd (=en) [name]: DM-300
+  cs       | port: Porazil DM-300
+           |  spd (=en) [name]: DM-300
+  vi       | port: Đánh bại DM-300
+           |  spd (=en) [name]: DM-300
+  el       | port: Νίκησε τον DM-300
+           |  spd (=en) [name]: DM-300
+  ko       | port: DM-300을 처치함
+           |  spd (=en) [name]: DM-300
+  zh       | port: 击败 DM-300
+           |  spd (=en) [name]: DM-300
+  be       | port: Перамог ДМ-300
+           |  spd (=en) [name]: DM-300
+  eo       | port: Venis DM-300
+           |  spd (=en) [name]: DM-300
+  sv       | port: Besegrade DM-300
+           |  spd (=en) [name]: DM-300
+  zh_hant  | port: 擊敗 DM-300
+           |  spd (=en) [name]: DM-300
+
+===== boss_challenge_3 =====
+EN port: Slew DM-300 with weapon only
+  en       | port: Slew DM-300 with weapon only
+           |  spd [name]: DM-300
+  fr       | port: Vaincre DM-300 uniquement avec une arme
+           |  spd (=en) [name]: DM-300
+  de       | port: Besiege DM-300 nur mit Waffen
+           |  spd (=en) [name]: DM-300
+  es       | port: Derrotar a DM-300 solo con armas
+           |  spd (=en) [name]: DM-300
+  pt       | port: Derrotou DM-300 usando apenas armas
+           |  spd (=en) [name]: DM-300
+  it       | port: Sconfitto DM-300 usando solo armi
+           |  spd (=en) [name]: DM-300
+  pl       | port: Pokonał DM-300, używając tylko broni
+           |  spd (=en) [name]: DM-300
+  ru       | port: Победил ДМ-300, используя только оружие
+           |  spd (=en) [name]: DM-300
+  tr       | port: DM-300'ü yalnızca silahlarla öldürdü
+           |  spd (=en) [name]: DM-300
+  uk       | port: Переміг ДМ-300, використовуючи лише зброю
+           |  spd [name]: ЗМ-300.
+  hu       | port: Legyőzte a DM-300-at, kizárólag fegyverrel
+           |  spd (=en) [name]: DM-300
+  nl       | port: Versloeg DM-300 alleen met wapens
+           |  spd (=en) [name]: DM-300
+  in       | port: Mengalahkan DM-300 hanya dengan senjata
+           |  spd (=en) [name]: DM-300
+  ja       | port: 武器だけでDM-300を倒した
+           |  spd (=en) [name]: DM-300
+  cs       | port: Porazil DM-300 pouze se zbraněmi
+           |  spd (=en) [name]: DM-300
+  vi       | port: Đánh bại DM-300 chỉ bằng vũ khí
+           |  spd (=en) [name]: DM-300
+  el       | port: Νίκησε τον DM-300 μόνο με όπλα
+           |  spd (=en) [name]: DM-300
+  ko       | port: 무기만 사용해 DM-300을 처치함
+           |  spd (=en) [name]: DM-300
+  zh       | port: 只用武器击败 DM-300
+           |  spd (=en) [name]: DM-300
+  be       | port: Перамог ДМ-300 толькі зброяй
+           |  spd (=en) [name]: DM-300
+  eo       | port: Venis DM-300 nur per armiloj
+           |  spd (=en) [name]: DM-300
+  sv       | port: Besegrade DM-300 enbart med vapen
+           |  spd (=en) [name]: DM-300
+  zh_hant  | port: 只用武器擊敗 DM-300
+           |  spd (=en) [name]: DM-300
+
+===== boss4 =====
+EN port: Slew the Dwarf King
+  en       | port: Slew the Dwarf King
+           |  spd [name]: King of Dwarves
+  fr       | port: Vaincre le Roi Nain
+           |  spd [name]: Roi des Nains
+  de       | port: Besiege den König der Zwerge
+           |  spd [name]: König der Zwerge
+  es       | port: Derrotar al Rey de los Enanos
+           |  spd [name]: Rey de los Enanos
+  pt       | port: Derrotou o Rei Anão
+           |  spd [name]: Rei dos Anões
+  it       | port: Sconfitto il Re dei Nani
+           |  spd [name]: Re dei Nani
+  pl       | port: Pokonał Króla Krasnoludów
+           |  spd [name]: Król Krasnoludów
+  ru       | port: Победил Короля гномов
+           |  spd [name]: Король Дворфов
+  tr       | port: Cüce Kral'ı öldürdü
+           |  spd [name]: Cüceler Kralı
+  uk       | port: Переміг Короля гномів
+           |  spd [name]: Король Дварфів.
+  hu       | port: Legyőzte a Törpekirályt
+           |  spd [name]: Törpék királya
+  nl       | port: Versloeg de Dwergkoning
+           |  spd [name]: Koning van Dwergen
+  in       | port: Mengalahkan Raja Kurcaci
+           |  spd [name]: Raja Kurcaci
+  ja       | port: ドワーフキングを倒した
+           |  spd [name]: ドワーフの王
+  cs       | port: Porazil Trpasličího krále
+           |  spd [name]: Král trpaslíků
+  vi       | port: Đánh bại Vua Người Lùn
+           |  spd [name]: Vua của các Người lùn
+  el       | port: Νίκησε τον Βασιλιά των Νάνων
+           |  spd [name]: Βασιλιάς των Νάνων
+  ko       | port: 드워프 왕을 처치함
+           |  spd [name]: 드워프 제왕
+  zh       | port: 击败矮人国王
+           |  spd [name]: 矮人国王
+  be       | port: Перамог Караля гномаў
+           |  spd [name]: Кароль Дварфаў
+  eo       | port: Venis la Nan-Reĝon
+           |  spd [name]: Reĝo de Gnomoj
+  sv       | port: Besegrade Dvärgkungen
+           |  spd [name]: Dvärgakungen
+  zh_hant  | port: 擊敗矮人國王
+           |  spd [name]: 矮人國王
+
+===== boss_challenge_4 =====
+EN port: Slew the Dwarf King with weapon only
+  en       | port: Slew the Dwarf King with weapon only
+           |  spd [name]: King of Dwarves
+  fr       | port: Vaincre le Roi Nain uniquement avec une arme
+           |  spd [name]: Roi des Nains
+  de       | port: Besiege den König der Zwerge nur mit Waffen
+           |  spd [name]: König der Zwerge
+  es       | port: Derrotar al Rey de los Enanos solo con armas
+           |  spd [name]: Rey de los Enanos
+  pt       | port: Derrotou o Rei Anão usando apenas armas
+           |  spd [name]: Rei dos Anões
+  it       | port: Sconfitto il Re dei Nani usando solo armi
+           |  spd [name]: Re dei Nani
+  pl       | port: Pokonał Króla Krasnoludów, używając tylko broni
+           |  spd [name]: Król Krasnoludów
+  ru       | port: Победил Короля гномов, используя только оружие
+           |  spd [name]: Король Дворфов
+  tr       | port: Cüce Kral'ı yalnızca silahlarla öldürdü
+           |  spd [name]: Cüceler Kralı
+  uk       | port: Переміг Короля гномів, використовуючи лише зброю
+           |  spd [name]: Король Дварфів.
+  hu       | port: Legyőzte a Törpekirályt, kizárólag fegyverrel
+           |  spd [name]: Törpék királya
+  nl       | port: Versloeg de Dwergkoning alleen met wapens
+           |  spd [name]: Koning van Dwergen
+  in       | port: Mengalahkan Raja Kurcaci hanya dengan senjata
+           |  spd [name]: Raja Kurcaci
+  ja       | port: 武器だけでドワーフキングを倒した
+           |  spd [name]: ドワーフの王
+  cs       | port: Porazil Trpasličího krále pouze se zbraněmi
+           |  spd [name]: Král trpaslíků
+  vi       | port: Đánh bại Vua Người Lùn chỉ bằng vũ khí
+           |  spd [name]: Vua của các Người lùn
+  el       | port: Νίκησε τον Βασιλιά των Νάνων μόνο με όπλα
+           |  spd [name]: Βασιλιάς των Νάνων
+  ko       | port: 무기만 사용해 드워프 왕을 처치함
+           |  spd [name]: 드워프 제왕
+  zh       | port: 只用武器击败矮人国王
+           |  spd [name]: 矮人国王
+  be       | port: Перамог Караля гномаў толькі зброяй
+           |  spd [name]: Кароль Дварфаў
+  eo       | port: Venis la Nan-Reĝon nur per armiloj
+           |  spd [name]: Reĝo de Gnomoj
+  sv       | port: Besegrade Dvärgkungen enbart med vapen
+           |  spd [name]: Dvärgakungen
+  zh_hant  | port: 只用武器擊敗矮人國王
+           |  spd [name]: 矮人國王
+
+===== boss_challenge_5 =====
+EN port: Slew Yog-Dzewa with weapon only
+  en       | port: Slew Yog-Dzewa with weapon only
+           |  spd [name]: Yog-Dzewa
+  fr       | port: Vaincre Yog-Dzewa uniquement avec une arme
+           |  spd (=en) [name]: Yog-Dzewa
+  de       | port: Besiege Yog-Dzewa nur mit Waffen
+           |  spd (=en) [name]: Yog-Dzewa
+  es       | port: Derrotar a Yog-Dzewa solo con armas
+           |  spd (=en) [name]: Yog-Dzewa
+  pt       | port: Derrotou Yog-Dzewa usando apenas armas
+           |  spd (=en) [name]: Yog-Dzewa
+  it       | port: Sconfitto Yog-Dzewa usando solo armi
+           |  spd (=en) [name]: Yog-Dzewa
+  pl       | port: Pokonał Yog-Dzewę, używając tylko broni
+           |  spd (=en) [name]: Yog-Dzewa
+  ru       | port: Победил Йог-Дзеву, используя только оружие
+           |  spd [name]: Йог-Джева
+  tr       | port: Yog-Dzewa'yı yalnızca silahlarla öldürdü
+           |  spd (=en) [name]: Yog-Dzewa
+  uk       | port: Переміг Йог-Дзеву, використовуючи лише зброю
+           |  spd [name]: Йог-Джева
+  hu       | port: Legyőzte Yog-Dzewát, kizárólag fegyverrel
+           |  spd (=en) [name]: Yog-Dzewa
+  nl       | port: Versloeg Yog-Dzewa alleen met wapens
+           |  spd (=en) [name]: Yog-Dzewa
+  in       | port: Mengalahkan Yog-Dzewa hanya dengan senjata
+           |  spd (=en) [name]: Yog-Dzewa
+  ja       | port: 武器だけでヨグ＝ゼウェを倒した
+           |  spd [name]: ヨグ＝ゼーヴァ
+  cs       | port: Porazil Yog-Dzewu pouze se zbraněmi
+           |  spd (=en) [name]: Yog-Dzewa
+  vi       | port: Đánh bại Yog-Dzewa chỉ bằng vũ khí
+           |  spd (=en) [name]: Yog-Dzewa
+  el       | port: Νίκησε τον Yog-Dzewa μόνο με όπλα
+           |  spd (=en) [name]: Yog-Dzewa
+  ko       | port: 무기만 사용해 요그-제와를 처치함
+           |  spd [name]: 요그제바
+  zh       | port: 只用武器击败 Yog-Dzewa
+           |  spd (=en) [name]: Yog-Dzewa
+  be       | port: Перамог Ёг-Дзэву толькі зброяй
+           |  spd [name]: Ёг-Джава
+  eo       | port: Venis Yog-Dzewan nur per armiloj
+           |  spd [name]: Jog-Dzeva
+  sv       | port: Besegrade Yog-Dzewa enbart med vapen
+           |  spd (=en) [name]: Yog-Dzewa
+  zh_hant  | port: 只用武器擊敗 Yog-Dzewa
+           |  spd (=en) [name]: Yog-Dzewa
+
+===== piranhas =====
+EN port: Slew 6 piranhas
+  en       | port: Slew 6 piranhas
+           |  spd [name]: giant piranha
+           |  spd [desc]: Kill 6 piranhas in one game
+  fr       | port: Tuer 6 piranhas
+           |  spd [name]: piranha géant
+           |  spd [desc]: Tuez 6 piranhas en une partie
+  de       | port: Besiege 6 Riesenpiranhas
+           |  spd [name]: Riesenpiranha
+           |  spd [desc]: Töte 6 Piranhas in einem Spiel
+  es       | port: Derrotar a 6 pirañas
+           |  spd [name]: piraña gigante
+           |  spd [desc]: Mata a 6 pirañas en una partida
+  pt       | port: Derrotou 6 piranhas
+           |  spd [name]: piranha gigante
+           |  spd [desc]: Mate 6 piranhas em um jogo
+  it       | port: Sconfitto 6 piranha
+           |  spd [name]: piranha gigante
+           |  spd [desc]: Uccidi 6 piranha in una partita
+  pl       | port: Pokonał 6 piranii
+           |  spd [name]: gigantyczna pirania
+           |  spd [desc]: Zabij 6 piranii w jednej grze
+  ru       | port: Убил 6 пираний
+           |  spd [name]: гигантская пиранья
+           |  spd [desc]: Убейте 6 пираний в одной игре
+  tr       | port: 6 pirana öldürdü
+           |  spd [name]: dev pirana
+           |  spd [desc]: Bir oyunda 6 pirana öldür
+  uk       | port: Переміг 6 піраній
+           |  spd [name]: Велика піранья
+           |  spd [desc]: Вбий 6 піраній в одній грі
+  hu       | port: Legyőzött 6 piranhát
+           |  spd [name]: óriáspirája
+           |  spd [desc]: Ölj meg 6 piráját egy játék alatt
+  nl       | port: Versloeg 6 piranha's
+           |  spd [name]: gigantische piranha
+           |  spd [desc]: Dood 6 piranha's in één spel
+  in       | port: Mengalahkan 6 piranha
+           |  spd [name]: piranha raksasa
+           |  spd [desc]: Bunuh 6 piranha dalam satu game
+  ja       | port: ピラニアを6体倒した
+           |  spd [name]: 巨大ピラニア
+           |  spd [desc]: 1回のゲームで6匹のピラニアを殺す
+  cs       | port: Porazil 6 piraní
+           |  spd [name]: Obří piraňa
+           |  spd [desc]: Zabij 6 piraní v jedné hře
+  vi       | port: Đánh bại 6 cá hổ
+           |  spd [name]: piranha khổng lồ
+           |  spd [desc]: Tiêu diệt 6 con piranha trong một lượt chơi
+  el       | port: Νίκησε 6 πιράνχας
+           |  spd [name]: γιγαντιαίο πιράνχας
+           |  spd [desc]: Εξοντώθηκαν 6 πιράνχας σε ένα παιχνίδι
+  ko       | port: 피라냐 6마리 처치
+           |  spd [name]: 거대 피라냐
+           |  spd [desc]: 한 판에 6마리의 피라냐 처치
+  zh       | port: 击败 6 条食人鱼
+           |  spd [name]: 巨型食人鱼
+           |  spd [desc]: 在一场游戏中杀死6只食人鱼
+  be       | port: Перамог 6 піранняў
+           |  spd [name]: гіганцкая пірання
+           |  spd [desc]: Забіце 6 піранняў ў адной гульні
+  eo       | port: Venis 6 piranojn
+           |  spd [name]: piranjego
+           |  spd [desc]: Mortigi 6 piranjegojn dum unu ludo
+  sv       | port: Besegrade 6 pirayor
+           |  spd [name]: jättepiraja
+           |  spd [desc]: Döda 6 pirayor i ett spel
+  zh_hant  | port: 擊敗 6 條食人魚
+           |  spd [name]: 巨型食人魚
+           |  spd [desc]: 在一場遊戲殺死6隻食人魚
+
+===== bag_velvet =====
+EN port: Owned the Velvet Pouch
+  en       | port: Owned the Velvet Pouch
+           |  spd [name]: velvet pouch
+  fr       | port: Posséder la bourse de velours
+           |  spd [name]: bourse de velours
+  de       | port: Besitze den Samtbeutel
+           |  spd [name]: Samtbeutel
+  es       | port: Poseer la bolsa de terciopelo
+           |  spd [name]: bolsa de terciopelo
+  pt       | port: Possuiu a Bolsa de Veludo
+           |  spd [name]: bolsa de veludo
+  it       | port: Posseduto il sacchetto di velluto
+           |  spd [name]: sacchetto di velluto
+  pl       | port: Posiadał aksamitny woreczek
+           |  spd [name]: aksamitna sakiewka
+  ru       | port: Получил бархатный мешочек
+           |  spd [name]: бархатный мешочек
+  tr       | port: Kadife Keseyi edindi
+           |  spd [name]: kadife kese
+  uk       | port: Отримав оксамитовий мішечок
+           |  spd [name]: оксамитовий мішечок
+  hu       | port: Megszerezte a bársonytasakot
+           |  spd [name]: bársonyzacskó
+  nl       | port: Bezat het Fluwelen Tasje
+           |  spd [name]: fluwelen buidel
+  in       | port: Memiliki Kantong Beludru
+           |  spd [name]: kantong kecil
+  ja       | port: ベルベットポーチを所持した
+           |  spd [name]: ベルベットのポーチ
+  cs       | port: Vlastnil sametový váček
+           |  spd [name]: Sametový váček
+  vi       | port: Sở hữu Túi Nhung
+           |  spd [name]: túi nhung
+  el       | port: Είχε το Βελούδινο Πουγκί
+           |  spd [name]: βελούδινο πουγκί
+  ko       | port: 벨벳 주머니를 소유함
+           |  spd [name]: 벨벳 주머니
+  zh       | port: 拥有天鹅绒小袋
+           |  spd [name]: 绒布袋
+  be       | port: Валодаў аксамітным мяшэчкам
+           |  spd [name]: аксамітны мяшочак
+  eo       | port: Posedis la veluran saketon
+           |  spd [name]: velura sako
+  sv       | port: Ägde sammetsbörsen
+           |  spd [name]: sammetspåse
+  zh_hant  | port: 擁有天鵝絨小袋
+           |  spd [name]: 絨布袋
+
+===== bag_holder =====
+EN port: Owned the Scroll Holder
+  en       | port: Owned the Scroll Holder
+           |  spd [name]: scroll holder
+  fr       | port: Posséder le porte-parchemins
+           |  spd [name]: étui à parchemins
+  de       | port: Besitze die Schriftrollen-Rolle
+           |  spd [name]: Schriftrollen-Rolle
+  es       | port: Poseer el contenedor de pergaminos
+           |  spd [name]: contenedor de pergaminos
+  pt       | port: Possuiu o Porta-pergaminhos
+           |  spd [name]: canudo de pergaminhos
+  it       | port: Posseduto il portascrolli
+           |  spd [name]: tubo per pergamene
+  pl       | port: Posiadał futerał na zwoje
+           |  spd [name]: tuba na zwoje
+  ru       | port: Получил держатель свитков
+           |  spd [name]: футляр для свитков
+  tr       | port: Parşömen Kılıfını edindi
+           |  spd [name]: parşomen tutacağı
+  uk       | port: Отримав тримач сувоїв
+           |  spd [name]: Футляр для сувоїв
+  hu       | port: Megszerezte a tekercstartót
+           |  spd [name]: tekercstartó
+  nl       | port: Bezat de Rollenhouder
+           |  spd [name]: rolhouder
+  in       | port: Memiliki Tempat Gulungan
+           |  spd [name]: tempat gulungan
+  ja       | port: 巻物ホルダーを所持した
+           |  spd [name]: 巻物入れ
+  cs       | port: Vlastnil pouzdro na svitky
+           |  spd [name]: Tuba na svitky
+  vi       | port: Sở hữu Hộp Đựng Cuộn Giấy
+           |  spd [name]: ống đựng cuộn giấy
+  el       | port: Είχε τη Θήκη Κυλίνδρων
+           |  spd [name]: θήκη παπύρων
+  ko       | port: 두루마리 보관함을 소유함
+           |  spd [name]: 주문서 보관함
+  zh       | port: 拥有卷轴收纳袋
+           |  spd [name]: 卷轴筒
+  be       | port: Валодаў трымальнікам скруткаў
+           |  spd [name]: футляр для скруткаў
+  eo       | port: Posedis la rulujon
+           |  spd [name]: skribrulaĵujo
+  sv       | port: Ägde skrifthållaren
+           |  spd [name]: skriftrullehållare
+  zh_hant  | port: 擁有卷軸收納袋
+           |  spd [name]: 卷軸筒
+
+===== bag_bandolier =====
+EN port: Owned the Potion Bandolier
+  en       | port: Owned the Potion Bandolier
+           |  spd [name]: potion bandolier
+  fr       | port: Posséder la bandoulière à potions
+           |  spd [name]: cartouchière pour potions
+  de       | port: Besitze das Trank-Bandelier
+           |  spd [name]: Trank-Bandelier
+  es       | port: Poseer la bandolera de pociones
+           |  spd [name]: bandolera de pociones
+  pt       | port: Possuiu a Bandoleira de Poções
+           |  spd [name]: bandoleira de poções
+  it       | port: Posseduta la bandoliera delle pozioni
+           |  spd [name]: cintura per pozioni
+  pl       | port: Posiadał bandolier na mikstury
+           |  spd [name]: bandolier na mikstury
+  ru       | port: Получил пояс для зелий
+           |  spd [name]: пояс для зелий
+  tr       | port: İksir Bandolyesini edindi
+           |  spd [name]: iksir palaskası
+  uk       | port: Отримав пояс для зілля
+           |  spd [name]: пояс для зілля
+  hu       | port: Megszerezte a bájitalövet
+           |  spd [name]: italos válltáska
+  nl       | port: Bezat de Drankenbandelier
+           |  spd [name]: toverdrank patroontas
+  in       | port: Memiliki Sabuk Ramuan
+           |  spd [name]: bandolier ramuan
+  ja       | port: ポーション bandolier を所持した
+           |  spd [name]: ポーション入れ
+  cs       | port: Vlastnil bandalír na lektvary
+           |  spd [name]: Pás na lektvary
+  vi       | port: Sở hữu Đai Đựng Thuốc
+           |  spd [name]: băng thuốc
+  el       | port: Είχε τη Ζώνη Φίλτρων
+           |  spd [name]: ζώνη φίλτρων
+  ko       | port: 물약 탄띠를 소유함
+           |  spd [name]: 물약 보관대
+  zh       | port: 拥有药剂弹药带
+           |  spd [name]: 药剂挎带
+  be       | port: Валодаў поясам для зелляў
+           |  spd [name]: пояс для зелляў
+  eo       | port: Posedis la pocian bandolieron
+           |  spd [name]: flakoningo
+  sv       | port: Ägde dryckesbandolären
+           |  spd [name]: potionbandolier
+  zh_hant  | port: 擁有藥劑彈藥帶
+           |  spd [name]: 藥瓶挎帶
+
+===== bag_holster =====
+EN port: Owned the Magical Holster
+  en       | port: Owned the Magical Holster
+           |  spd [name]: magical holster
+  fr       | port: Posséder l’étui magique
+           |  spd [name]: carquois magique
+  de       | port: Besitze das Magische Holster
+           |  spd [name]: Magisches Holster
+  es       | port: Poseer el contenedor mágico
+           |  spd [name]: contenedor mágico
+  pt       | port: Possuiu o Coldre Mágico
+           |  spd [name]: coldre mágico
+  it       | port: Posseduta la fondina magica
+           |  spd [name]: fodero magico
+  pl       | port: Posiadał magiczną kaburę
+           |  spd [name]: magiczny pokrowiec
+  ru       | port: Получил магическую кобуру
+           |  spd [name]: волшебный чехол
+  tr       | port: Büyülü Kılıfı edindi
+           |  spd [name]: büyülü kılıf
+  uk       | port: Отримав магічну кобуру
+           |  spd [name]: Магічна кобура
+  hu       | port: Megszerezte a mágikus fegyvertartót
+           |  spd [name]: mágikus tegez
+  nl       | port: Bezat de Magische Holster
+           |  spd [name]: magische holster
+  in       | port: Memiliki Sarung Ajaib
+           |  spd [name]: sarung ajaib
+  ja       | port: 魔法のホルスターを所持した
+           |  spd [name]: 魔法のホルスター
+  cs       | port: Vlastnil magické pouzdro
+           |  spd [name]: Magické pouzdro
+  vi       | port: Sở hữu Bao Súng Ma Thuật
+           |  spd [name]: bao da thần kì
+  el       | port: Είχε τη Μαγική Θήκη
+           |  spd [name]: μαγική θήκη
+  ko       | port: 마법 권총집을 소유함
+           |  spd [name]: 마법 보관집
+  zh       | port: 拥有魔法枪套
+           |  spd [name]: 魔法筒袋
+  be       | port: Валодаў магічнай кабурай
+           |  spd [name]: чароўны чахол
+  eo       | port: Posedis la magian pistolujon
+           |  spd [name]: magia sagujo
+  sv       | port: Ägde det magiska hölstret
+           |  spd [name]: magiskt hölster
+  zh_hant  | port: 擁有魔法槍套
+           |  spd [name]: 魔法筒袋
+
+===== happy_end =====
+EN port: Take the Amulet of Yendor to the surface
+EN spd : Take the Amulet of Yendor to the surface   [VERBATIM: replace all locales with SPD official]
+  fr       | spd: Ramenez l'Amulette de Yendor à la surface
+  de       | spd: Bringe das Amulett von Yendor an die Oberfläche
+  es       | spd: Lleva el Amuleto de Yendor a la superficie
+  pt       | spd: Traga o Amuleto de Yendor para a superfície
+  it       | spd: Porta l'Amuleto di Yendor in superficie
+  pl       | spd: Zanieś Amulet Yendoru na powierzchnię
+  ru       | spd: Вынесите Амулет Индора на поверхность
+  tr       | spd: Yendor'un Muskası'nı yüzeye çıkar
+  uk       | spd: Підніми Амулет Єндера на поверхню
+  hu       | spd: Vidd fel Yendor Amulettjét a felszínre
+  nl       | spd: Breng het Amulet van Yendor naar de oppervlakte
+  in       | spd: Bawa Jimat Yendor ke permukaan
+  ja       | spd: 地上にイェンダーの魔除けを持ち帰る
+  cs       | spd: Vezmi Amulet Yendoru na povrch
+  vi       | spd: Mang Tấm bùa Yendor lên mặt đất
+  el       | spd: Ανακτήθηκε το Φυλακτό του Γέντορ στην επιφάνεια
+  ko       | spd: 옌더의 아뮬렛을 들고 지상으로 탈출
+  zh       | spd: 将Yendor护符带出地牢
+  be       | spd: Вынесіце Кудмень Эндора на паверхню
+  eo       | spd: Preni la Amuleton de Jendor’ al la supraĵo
+  sv       | spd: Ta Amuletten av Yendor till ytan
+  zh_hant  | spd: 將Yendor護符帶回地表
+
+===== happy_end_remains =====
+EN port: Bring a fallen hero's signature item to the surface
+EN spd : Bring a fallen hero's signature item to the surface   [VERBATIM: replace all locales with SPD official]
+  fr       | spd: Ramenez l'objet signature d'un héros à la surface
+  de       | spd: Bringe den Gegenstand eines gefallenen Helden an die Oberfläche
+  es       | spd: Trae el ítem distintivo de un héroe caído a la superficie
+  pt       | spd: Traga o item de assinatura de um herói caído para a superfície
+  it       | spd: Porta in superficie l'oggetto caratteristico di un eroe caduto
+  pl       | spd: Zanieś charakterystyczny przedmiot bohatera na powierzchnię
+  ru       | spd: Вынесите особый предмет павшего героя на поверхность
+  tr       | spd: Ölen bir kahramanın imzasını taşıyan eşyayı gün yüzüne çıkar
+  uk       | spd: Винесіть на поверхню фірмовий предмет полеглого героя
+  hu       | spd: Hozd a felszínre egy elesett hős jellegzetes tárgyát.
+  nl       | spd: Breng het kenmerkende item van een gevallen held naar de oppervlakte
+  in       | spd: Bawa item tanda tangan pahlawan yang gugur ke permukaan
+  ja       | spd: 勇士の固有の遺品を持ったまま、地上に帰還する
+  cs       | spd: Vynes předmět padlého hrdiny na povrch
+  vi       | spd: Mang một vật phẩm biểu tượng của một người hùng đã gục ngã lên trên mặt đất
+  el       | spd: Ανακτήθηκε το ειδικό αντικείμενο ενός πεσμένου ήρωα στην επιφάνεια
+  ko       | spd: 쓰러진 영웅의 시그니처 아이템을 들고 지상으로 탈출하기
+  zh       | spd: 将一位英雄的遗物带回地表
+  be       | spd: Паднясiце на паверхню знакавы прадмет загінуўшага героя
+  eo       | spd: Prenu distingan aĵon de mortinta heroo al la supraĵo
+  sv       | spd: Ta upp en fallen hjältes signaturföremål till ytan
+  zh_hant  | spd: 將英雄的遺物帶回地表
+
+===== pacifist_ascent =====
+EN port: Take the Amulet of Yendor to the surface without ever reducing the severity of its curse
+EN spd : Take the Amulet of Yendor to the surface without ever reducing the severity of its curse   [VERBATIM: replace all locales with SPD official]
+  fr       | spd: Ramenez l'amulette de Yendor à la surface sans jamais affaiblir l'intensité de sa malédiction
+  de       | spd: Bringe das Amulett von Yendor an die Oberfläche, ohne jemals die Stärke des Fluchs zu reduzieren.
+  es       | spd: Lleva el Amuleto de Yendor a la superficie sin siquiera reducir la severidad de su maldición
+  pt       | spd: Leve o Amuleto de Yendor para a superfície sem reduzir a intensidade de sua maldição
+  it       | spd: Porta l'Amuleto di Yendor fino alla superficie senza ridurre la forza della sua maledizione
+  pl       | spd: Zabierz Amulet Yendoru na powierzchnię bez osłabiania siły klątwy
+  ru       | spd: Достаньте на поверхность Амулет Индора ни разу не уменьшая тяжесть его проклятия
+  tr       | spd: Yendor Muskasını, lanetinin şiddetini hiç azaltmadan yüzeye çıkarın
+  uk       | spd: Підніміть Амулет Єндера на поверхню, не зменшуючи при цьому силу його прокляття
+  hu       | spd: Vidd a felszínre Yendor amulettjét anélkül, hogy az átkának súlyosságát csökkentenéd
+  nl       | spd: Breng het Amulet van Yendor naar de oppervlakte zonder ooit de hevigheid van zijn vloek te verminderen.
+  in       | spd: Bawa Jimat Yendor ke permukaan tanpa mengurangi keparahan kutukannya
+  ja       | spd: イェンダーの魔除けを、その呪いの強さを弱めることなく地上に持ち帰る。
+  cs       | spd: Vynes Amulet Yendoru na povrch, aniž bys kdy oslabil jeho kletbu
+  vi       | spd: Mang Tấm bùa Yendor lên mặt đất mà không một lần làm giảm độ nghiêm trọng của lời nguyền của nó
+  el       | spd: Ανέβηκε το Φυλαχτό του Γέντορ στην επιφάνεια χωρίς να μειωθεί ποτέ η επίδραση της κατάρας του
+  ko       | spd: 역행 중 아뮬렛의 저주를 한 번도 약화하지 않고 지상으로 나오기
+  zh       | spd: 将其诅咒未曾减弱的Yendor护符带出地牢
+  be       | spd (=en): Take the Amulet of Yendor to the surface without ever reducing the severity of its curse
+  eo       | spd: Preni la Amuleton de Jendor’ al la supraĵo sen redukti ĝian malbenon
+  sv       | spd: Ta Amuletten av Yendor till ytan utan att någonsin minska dess förbannelses styrka.
+  zh_hant  | spd: 在不削弱護符詛咒的情況下帶著護符歸返

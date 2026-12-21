@@ -1,0 +1,24 @@
+npm notice run spd-on-mwg@0.2.3a test:settings
+npm notice run node tools/verifyDisplaySettings.mjs
+PASS audio defaults to enabled, zoom to 0
+PASS stored false mutes, anything else stays enabled
+PASS setters persist Java-shaped enabled strings
+PASS zoom offset defaults, gates and truncates
+PASS zoomForOffset maps the offset onto the fixed base zoom
+PASS zoom subscribers hear the gated value, unsubscribes go quiet
+PASS volume sliders default to 10 and gate 0..10
+PASS volume curve is quadratic: 0 silent, 10 full, 5 quarter
+PASS brightness defaults to 0, gates -1..1, and selects the fog alpha
+PASS brightness subscribers hear the gated value, unsubscribes go quiet
+PASS screen shake defaults to 2 and gates 0..4
+PASS background music and vibration default on, anything but false stays on
+PASS grid and camera-follow persist with Java defaults and gates
+PASS fullscreen defaults on, ui sliders gate their Java ranges
+PASS flip-tags and system font default off and round-trip
+PASS connectivity flags default news/updates/wifi on, betas off
+PASS sensitivities default 5 and 3 with Java gates
+PASS colorblind defaults off, persists, and notifies subscribers
+PASS highcontrast defaults off and persists under its own key
+PASS highcontrast reaches the Pixi-bound consumers with HC-first precedence
+
+All 20 display-settings checks passed.

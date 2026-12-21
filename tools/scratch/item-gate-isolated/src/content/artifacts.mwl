@@ -1,0 +1,190 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "item",
+        id: "artifact_cloak",
+        name: "items.artifacts.cloakofshadows.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.cloakofshadows.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_hourglass",
+        name: "items.artifacts.timekeepershourglass.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.timekeepershourglass.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_chalice",
+        name: "items.artifacts.chaliceofblood.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.chaliceofblood.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_cape",
+        name: "items.artifacts.capeofthorns.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.capeofthorns.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_toolkit",
+        name: "items.artifacts.alchemiststoolkit.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.alchemiststoolkit.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_rose",
+        name: "items.artifacts.driedrose.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.driedrose.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_chains",
+        name: "items.artifacts.etherealchains.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.etherealchains.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_horn",
+        name: "items.artifacts.hornofplenty.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.hornofplenty.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_beacon",
+        name: "items.artifacts.lloydsbeacon.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.lloydsbeacon.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_armband",
+        name: "items.artifacts.masterthievesarmband.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.masterthievesarmband.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_sandals",
+        name: "items.artifacts.sandalsofnature.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.sandalsofnature.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_talisman",
+        name: "items.artifacts.talismanofforesight.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.talismanofforesight.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_skeletonkey",
+        name: "port.skeletonkey.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "port.skeletonkey.desc",
+          },
+        ],
+      },
+      {
+        tag: "item",
+        id: "artifact_spellbook",
+        name: "items.artifacts.unstablespellbook.name",
+        slot: "artifact",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "description",
+            set: "items.artifacts.unstablespellbook.desc",
+          },
+        ],
+      },
+    ],
+  },
+]

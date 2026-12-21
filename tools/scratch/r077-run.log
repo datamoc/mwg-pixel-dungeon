@@ -1,0 +1,42 @@
+PASS boot: warrior portrait selects
+alchemy setup: {"energy":40,"hp":0,"items":["clothArmorx1","velvetPouchx1","waterskinx1","potionHealingx1","scrollRagex1","toolkitx1","potionLevitationx1","scrollTeleportationx1","scrollIdentifyx3","pastyx1","foodx1","meatx1","smallRationx1","stoneOfBlastx1","seedSungrassx40","seedBlindweedx40","seedFirebloomx40"]}
+PASS setup: bag stocked, pool at 40, cookingHpCount 0
+PASS A: toolkit AC_BREW opens the recipe window with the energy pool in the title
+PASS A R077 browse gate: unidentified Levitation/Teleportation inputs hide featherFall+phaseShift, no Passage token hides beaconOfReturning
+PASS A R085: craftable subset listed (potionSeed, meatPie, stewedMeat1, scrollToStone, alchemize)
+PASS A R085: every listed row is a registered alchemyRecipes id
+PASS B R077: identifying both inputs re-opens the gate (featherFall + phaseShift listed)
+PASS B R077 craft gate + no consumption: the re-unidentified potion refuses the craft, keeps ingredient and energy
+PASS B R083: identified Levitation brews featherFall - one elixir, potion consumed, 40 -> 30 energy
+PASS C R083: using the elixir grants FeatherBuff (50, one turn ticked) and consumes it
+PASS D R081: phaseShift crafts 6 spells from the identified scroll for 10 energy (40 -> 30)
+PASS D R081: scrollToExotic offers only exotic-mapped scrolls and yields the identified scrollPassage token for 6 energy (30 -> 24)
+PASS D R081: beaconOfReturning consumes the Passage token for 5 spells, 12 energy (24 -> 12)
+PASS E R084: the scroll picker offers only stone-mappable scrolls (scrollIdentify + the starting scrollRage)
+PASS E R084: 3 unidentified Identify scrolls -> the surviving stack of 2 is identified, 2 stones of intuition, no energy
+PASS F R079: the pasty picker admits only Pasty/PhantomMeat
+PASS F R079: the Food picker refuses the small ration (exact Food class only)
+PASS F R079: the meat picker admits the meat category
+PASS F R079: one item from each category consumed atomically - meatPie baked, ration untouched, 6 energy (40 -> 34)
+PASS G R078: the seed picker lists the three carried seed stacks
+PASS G R078: 36 full seed-brew chains complete through the real pickers
+G deliveries: {"strengths":0,"healings":6,"deckOnly":15,"invalid":0,"finalHp":6}
+PASS G R078: Strength never appears (weighted 0 in the default deck)
+PASS G R078: Healing appears (weight 3/15 accepted at least once)
+PASS G R078: deck-only potions appear (the distinct-3 branch really rolled the deck)
+PASS G R078: every delivery is one of the 12 deck potions
+PASS G R078: cookingHpCount equals the number of accepted Healing deliveries
+PASS H setup: Alchemize spells and scrap targets stocked
+PASS H R080: elixirMight scraps for 12 energy
+PASS H R080: magicalInfusion scraps for 12 energy
+PASS H R080: scrollUpgrade scraps for 10 energy
+PASS H R080: elixirHoneyedHealing scraps for 8 energy
+PASS H R080: stoneOfAugmentation scraps for 5 energy
+PASS H R080: gooBlob scraps for 3 energy
+PASS H R080: metalShard scraps for 3 energy
+PASS H R080: seedRotberry scraps for 3 energy
+PASS H R080: stoneOfBlast scraps for 3 energy
+PASS H R080: Food and small ration are never offered as energize targets (energy 0)
+PASS H R080: nine scraps spent nine spells and banked 59 energy (40 -> 99), Food left untouched
+PASS no console errors during the alchemy pass
+R077-R085 alchemy live check: 39/39 passed

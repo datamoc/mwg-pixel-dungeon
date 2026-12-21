@@ -1,0 +1,26 @@
+25 differing leaves
+  save.meta.savedAt: 1790458712203 -> 1790458715925
+  save.state.floors.0.1.terrain.196: 0 -> 7
+  save.state.floors.0.1.terrain.249: 0 -> 7
+  save.state.floors.0.1.creatures.0.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.0.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.1.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.1.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.2.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.2.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.3.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.3.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.4.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.4.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.5.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.5.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.6.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.6.impShopkeeperGreeted: undefined -> false
+  save.state.floors.0.1.creatures.7.mimicRevealed: undefined -> false
+  save.state.floors.0.1.creatures.7.impShopkeeperGreeted: undefined -> false
+  save.state.fallenItems.0.1.1: undefined -> {"kind":"crystalKey","item":{"id":"crystalKey","quantity":1,
+  save.state.fallenItems.0.1.2: undefined -> {"kind":"crystalKey","item":{"id":"crystalKey","quantity":1,
+  save.state.fallenItems.0.1.3: undefined -> {"kind":"ironKey","item":{"id":"ironKey","quantity":1,"ident
+  save.state.weaponSourceClass: undefined -> "startingWeapon"
+  save.state.deferredDamage: undefined -> 0
+  save.state.deferredDamageDelay: undefined -> false

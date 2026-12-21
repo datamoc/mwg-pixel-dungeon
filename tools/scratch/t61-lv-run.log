@@ -1,0 +1,11 @@
+PASS the level-entry banner has cleared before the fight - null
+PASS all 19 T61 seams are live methods on DungeonScene
+PASS three forced misses never damaged the rat - {"whiffs":3,"hp":40}
+PASS forced hits landed and the rat died - {"landed":9,"swings":9,"dead":true}
+PASS the afterImage feint presents through presentAttackMiss (the ordinary miss stays inline on purpose) - {"presentAttackMiss":1,"imageWhiff":false,"hp":[5,5]}
+PASS the screenshot captured the dungeon scene itself - {"beforeShot":{"kind":"Y3","depth":1,"level":true,"hp":20},"afterShot":{"kind":"Y3","depth":1,"level":true,"hp":20}}
+PASS every T61 seam fired during the fight - never fired: 
+seam call counts: {"presentAttackSwing":14,"isCharmedToward":20,"scaleAttackDamage":10,"armStrikeAffix":10,"applyHeroTalentBonuses":10,"applyWeaponAffixProcs":10,"applyDefenderGlyphProcs":10,"openLandedHit":10,"applyPostCurveAbsorbs":10,"isPhantomRemoteHit":20,"applyHeroDefense":10,"applyBossSoaks":10,"applyExecutesAndDamage":10,"runBossDamageHooks":10,"presentLandedHit":10,"runOnHitHooks":10,"runHitRiders":10,"resolveAttackDeath":10,"presentAttackMiss":1}
+PASS no console errors
+PASS the combat log carries the killing-blow line - {"text":"Rat marsupial meurt.","fx":0.05444111726721938,"fy":0.8090500641848524}
+t61 attack-seam LV: 9/9 checks

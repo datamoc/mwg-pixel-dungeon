@@ -1,0 +1,20 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync, readFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = head('coverage/rows-hero-and-armor-abilities.md');
+if (!c.endsWith('\n')) c += '\n';
+c += "| `ShieldOfLight` Metamorphosed half: `Char.defenseProc()`'s `TargetHealthIndicator` branch (`actors/Char.java` 737-750, tag `v3.3.8`) | the defense-cut block in `attackSeams.ts` (`censerTarget`), pinned in `verifyAttackGates.ts` | Ported (2026-10-04; part of R029): a non-Cleric hero holding SHIELD_OF_LIGHT whose current target - the enemy last attacked or aimed at, the port's `TargetHealthIndicator` stand-in `censerTarget` - is the attacker takes 1 less damage on a `Random.Int(6) < 1 + rank` roll (33% / 50%), only when the Cleric's own tracker cut did not apply. Live-verified: at rank 2 over 600 hits the mean damage fell by 0.49 (expected 0.5). The remaining non-Cleric gap is the delayed Satiated Barrier (`Barrier.delay`). |\n";
+writeFileSync('tools/scratch/override/coverage__rows-hero-and-armor-abilities.md', c);
+let r = head('ROADMAP.md');
+const a = "the ShieldOfLight targeted-enemy -1 (no TargetHealthIndicator current-target state) and the non-Cleric delayed Satiated Barrier";
+if (!r.includes(a)) throw new Error('road');
+r = r.replace(a, "the non-Cleric delayed Satiated Barrier (the ShieldOfLight targeted-enemy -1 was ported 2026-10-04 on the `censerTarget` current-target state)");
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+// pin
+let g = execSync('git show HEAD:tools/verifyAttackGates.ts', { encoding: 'utf8' });
+const pin = "check('Metamorphosed ShieldOfLight: a non-Cleric hero cuts 1 damage from its current target on a Random.Int(6) < 1 + rank roll', /talentRank\('shield_of_light'\) > 0 && this\.censerTarget === attacker/.test(readFileSync('src/scenes/dungeon/attackSeams.ts', 'utf8')) && /Random\.int\(0, 6\) < 1 \+ this\.talentRank\('shield_of_light'\)/.test(readFileSync('src/scenes/dungeon/attackSeams.ts', 'utf8')));\n";
+const marker = "\nif (failed > 0)";
+if (!g.includes(marker)) throw new Error('gates');
+g = g.replace(marker, () => "\n" + pin + marker);
+writeFileSync('tools/scratch/override/tools__verifyAttackGates.ts', g);
+console.log('ok');

@@ -1,0 +1,249 @@
+diff --git a/src/items/bombEffects.ts b/src/items/bombEffects.ts
+index 8926596a..3b416d4b 100644
+--- a/src/items/bombEffects.ts
++++ b/src/items/bombEffects.ts
+@@ -75,6 +75,11 @@ export interface CharacterDamageOptions {
+ 	/** `Char.damage()`'s `resist(srcClass)` for an elemental source class (ICY/ELECTRIC/FIERY holders halve it,
+ 	 * one `Math.round`), applied after Doom exactly where Java does. */
+ 	readonly sourceElement?: DamageSourceElement;
++	/** `Char.damage()`'s `resist(srcClass)` for a target-specific source class the element lookup
++	 * cannot express: `YogFist.BurningFist`'s own `resistances.add(GeyserTrap.class)` (`YogFist.java`
++	 * 284, tag `v3.3.8`) halves its geyser hit. Same static 0.5 and single `Math.round` as
++	 * `sourceElement`, at the same post-Doom position. */
++	readonly sourceClassResistHalf?: boolean;
+ 	readonly deferKill?: boolean;
+ 	/** Hero-side `Hero.damage()` pieces the caller already applied (`Skeleton.die()`'s Earthroot/HolyWard folding). */
+ 	readonly heroAbsorb?: { skipEarthroot?: boolean; skipHolyWard?: boolean };
+diff --git a/src/scenes/dungeon/environmentFireTraps.ts b/src/scenes/dungeon/environmentFireTraps.ts
+index 5e970950..55636d43 100644
+--- a/src/scenes/dungeon/environmentFireTraps.ts
++++ b/src/scenes/dungeon/environmentFireTraps.ts
+@@ -1915,7 +1915,10 @@ export const environmentFireTrapsMethods = {
+ 				}
+ 			}
+ 		} else if (kind === 'geyser') {
+-			activateGeyserTrapFlow({ depth: this.depth, random: Random, neighbourOffsets: Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>, randomElement: <T>(values: readonly T[]) => Random.element(values), width: this.level.width, height: this.level.height, distanceMap: (origin) => this.pathfinder.distanceMap(origin), passable: (gx, gy) => this.level.passable(gx, gy), setWater: (gx, gy) => this.level.set(gx, gy, WATER), clearFire: (gx, gy) => this.fire.clear(gx, gy), restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy), hero: this.hero, absorbHeroDamage: (damage) => this.absorbHeroDamage(damage), showDamage: (target, damage) => this.showDamage(target, damage), kill: (target, cause) => this.kill(target, cause), moveTo: (creature, destination) => this.moveTo(creature, destination) }, x, y);
++			//`GeyserTrap.activate()`'s hit reaches the shared dispatch through this bridge
++			//(`GeyserTrapContext.applyCharacterDamage`), and its `HazardAssistTracker` prolong
++			//- Java marks before the hit - rides `markHazardMob` here too.
++			activateGeyserTrapFlow({ depth: this.depth, random: Random, neighbourOffsets: Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>, randomElement: <T>(values: readonly T[]) => Random.element(values), width: this.level.width, height: this.level.height, distanceMap: (origin) => this.pathfinder.distanceMap(origin), passable: (gx, gy) => this.level.passable(gx, gy), setWater: (gx, gy) => this.level.set(gx, gy, WATER), clearFire: (gx, gy) => this.fire.clear(gx, gy), restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy), markHazardMob: (target) => this.markHazardMob(target), applyCharacterDamage: (target, damage, options) => this.applyCharacterDamage(target, damage, options), disqualifyBossChallenge: (target) => this.disqualifyBossChallenge(target), moveTo: (creature, destination) => this.moveTo(creature, destination) }, x, y);
+ 		} else if (kind === 'gateway') {
+ 			this.activateGatewayTrap(x, y);
+ 		} else if (kind === 'guardian') {
+diff --git a/src/scenes/dungeon/hero/cursedWandCast.ts b/src/scenes/dungeon/hero/cursedWandCast.ts
+index 278917cd..f74b83c8 100644
+--- a/src/scenes/dungeon/hero/cursedWandCast.ts
++++ b/src/scenes/dungeon/hero/cursedWandCast.ts
+@@ -340,15 +340,20 @@ export const cursedWandCastMethods = {
+ 		} else if (effect === 'geyser') {
+ 			this.applyCursedWandArcaneVision(target ?? this.creatureAt(cell.x, cell.y));
+ 			//Geyser.effect(): a fresh GeyserTrap activates at the bolt's own cell - the same
+-			//flow the port's own geyser utility trap already uses.
++			//flow the port's own geyser utility trap already uses. Java sets `geyser.source`
++			//to the wand/user, so `activate()`'s `source == this` gate skips its
++			//`HazardAssistTracker` prolong - this caller's `markHazardMob` bridge is a no-op
++			//for exactly that reason (the utility-trap path passes the real mark instead).
+ 			activateGeyserTrapFlow({
+ 				depth: this.depth, random: Random, neighbourOffsets: Roguelike.neighbourOffsets(8) as ReadonlyArray<readonly [number, number]>,
+ 				randomElement: <T,>(values: readonly T[]) => Random.element(values), width: this.level.width, height: this.level.height,
+ 				distanceMap: (origin) => this.pathfinder.distanceMap(origin), passable: (gx, gy) => this.level.passable(gx, gy),
+ 				setWater: (gx, gy) => this.level.set(gx, gy, WATER), clearFire: (gx, gy) => this.fire.clear(gx, gy),
+-				restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy), hero: this.hero,
+-				absorbHeroDamage: (damage) => this.absorbHeroDamage(damage), showDamage: (t, damage) => this.showDamage(t, damage),
+-				kill: (t, cause) => this.kill(t, cause), moveTo: (creature, destination) => this.moveTo(creature, destination),
++				restitch: () => this.restitchAllTiles(), creatureAt: (gx, gy) => this.creatureAt(gx, gy),
++				markHazardMob: () => {},
++				applyCharacterDamage: (target, damage, options) => this.applyCharacterDamage(target, damage, options),
++				disqualifyBossChallenge: (target) => this.disqualifyBossChallenge(target),
++				moveTo: (creature, destination) => this.moveTo(creature, destination),
+ 			}, cell.x, cell.y);
+ 		} else if (effect === 'summonSheep') {
+ 			this.applyCursedWandArcaneVision(target ?? this.creatureAt(cell.x, cell.y));
+diff --git a/src/scenes/dungeon/panelsSingleUse.ts b/src/scenes/dungeon/panelsSingleUse.ts
+index 87ffe10f..12f7da5b 100644
+--- a/src/scenes/dungeon/panelsSingleUse.ts
++++ b/src/scenes/dungeon/panelsSingleUse.ts
+@@ -1578,7 +1578,7 @@ export const panelsSingleUseMethods = {
+ 		//`AuraOfProtection.AuraBuff` is a defender-side `Char.damage()` modifier (tag `v3.3.8`),
+ 		//so blast damage must pass through the same nearby same-alignment reduction as attacks.
+ 		if (!options.skipAura) damage = this.auraProtectedDamage(c, damage);
+-//`Char.damage()` (tag `v3.3.8`): a PowerOfMany-powered defender takes 25% less
++		//`Char.damage()` (tag `v3.3.8`): a PowerOfMany-powered defender takes 25% less
+ 		//damage, or `30% + 5% per LIFE_LINK rank` with that talent - the same reduction
+ 		//the attack() tails apply, now shared by every source through this dispatch,
+ 		//in Java's own Aura-then-PowerBuff-then-Doom order.
+@@ -1591,6 +1591,12 @@ export const panelsSingleUseMethods = {
+ 				//`Char.damage()`'s `damage *= resist(srcClass)` (`Char.java`, tag `v3.3.8`) - ICY/ELECTRIC/FIERY
+ 				//holders halve their opposing source classes, right after Doom and before the one `Math.round`.
+ 				if (options.sourceElement) damage = sourceElementResisted(damage, options.sourceElement, c.kind, c.elementalType, c.yogFistType);
++		//`Char.damage()`'s `resist(srcClass)` also reads the defender's own instance `resistances`
++		//set: `YogFist.BurningFist` adds `GeyserTrap.class` (tag `v3.3.8`), so the burning fist
++		//takes half of a geyser's hit. Same static 0.5 with one `Math.round`, beside the element
++		//halves; no class registers `GeyserTrap.class` in its immunities, so Java's
++		//`isImmune(srcClass)` zero never fires for this source.
++		if (options.sourceClassResistHalf) damage = Math.round(damage * 0.5);
+ 		//Every defender-side `damage()` override (`Pylon` 14+/15, `Eye` /4 while charging,
+ 		//`DemonSpawner` 19+/20, `Slime`/`CausticSlime` 4+/5) is part of `Char.damage()`, so it
+ 		//applies to *any* source that reaches a mob through `damage()` - including a bomb blast
+diff --git a/src/simulation/geyserTrap.ts b/src/simulation/geyserTrap.ts
+index 4641996e..3d5e31d0 100644
+--- a/src/simulation/geyserTrap.ts
++++ b/src/simulation/geyserTrap.ts
+@@ -1,6 +1,15 @@
+ import type { SimulationRandom } from './random';
+ import type { Creature, Step } from '../combat';
+-import { doomDamage } from './buffs';
++
++/** The `CharacterDamageOptions` slice this pure flow sets (`items/bombEffects.ts` carries the
++ * shared type); structural, so `simulation/` keeps no items/scene import. The scene bridge
++ * fills in whatever else the shared dispatch takes. */
++export interface GeyserDamageOptions {
++	readonly pierceArmor: boolean;
++	readonly cause: 'trap';
++	readonly sourceClassResistHalf?: boolean;
++	readonly onNonWeaponBossDamage?: (target: Creature) => void;
++}
+ 
+ export interface GeyserTrapContext {
+ 	depth: number;
+@@ -15,10 +24,15 @@ export interface GeyserTrapContext {
+ 	clearFire: (x: number, y: number) => void;
+ 	restitch: () => void;
+ 	creatureAt: (x: number, y: number) => Creature | null;
+-	hero: Creature;
+-	absorbHeroDamage: (damage: number) => number;
+-	showDamage: (target: Creature, damage: number) => void;
+-	kill: (target: Creature, cause?: 'poison' | 'fire' | 'hunger' | 'trap' | 'foe') => void;
++	/** `Trap.HazardAssistTracker` prolong (`Buff.prolong` keep-max), bridged from the scene's
++	 * `markHazardMob`. Java gates it on `source == this` inside `activate()`, so the utility
++	 * path passes the real mark and callers that build a trap with `source` set elsewhere
++	 * (the cursed-wand `Geyser.effect`) pass a no-op. */
++	markHazardMob: (creature: Creature) => void;
++	/** The scene's shared `applyCharacterDamage` dispatch (`panelsSingleUse.ts`), bridged by
++	 * both live callers exactly like `BombEffectsContext.applyCharacterDamage`. */
++	applyCharacterDamage: (target: Creature, damage: number, options: GeyserDamageOptions) => boolean;
++	disqualifyBossChallenge: (target: Creature) => void;
+ 	moveTo: (creature: Creature, destination: Step) => void;
+ }
+ 
+@@ -47,20 +61,23 @@ export function activateGeyserTrap(ctx: GeyserTrapContext, x: number, y: number)
+ 		|| (creature.kind === 'yogFist' && creature.yogFistType === 'burning');
+ 	const geyserDamage = (creature: Creature, multiplier: number): void => {
+ 		if (!fiery(creature)) return;
+-		let damage = Math.floor(ctx.random.normalRange(5 + ctx.depth, 10 + ctx.depth * 2) * multiplier);
+-		if (creature.isHero) {
+-			damage = ctx.absorbHeroDamage(damage);
+-			ctx.hero.hp -= damage;
+-			ctx.showDamage(ctx.hero, damage);
+-		} else if (creature.buffs['spectatorFreeze'] !== undefined) {
+-			//`Challenge.SpectatorFreeze` makes `Char.isInvulnerable()` true for
+-			//GeyserTrap's damage source too; the douse/push tail still runs.
+-		} else {
+-			damage = doomDamage(damage, creature);
+-			creature.hp -= damage;
+-			ctx.showDamage(creature, damage);
+-			if (creature.hp <= 0) ctx.kill(creature, 'trap');
+-		}
++		const damage = Math.floor(ctx.random.normalRange(5 + ctx.depth, 10 + ctx.depth * 2) * multiplier);
++		//Java: `if (!ch.isImmune(GeyserTrap.class)) ch.damage(dmg, this)`
++		//(`GeyserTrap.activate()`, tag `v3.3.8`) - the full `Char.damage()` seam, so Aura, Doom,
++		//the defender curves, the invulnerability gates (SpectatorFreeze, dormant pylon, guarded
++		//fist, ...), shield pools, damage hooks, wake and the death `kill` all ride the shared
++		//dispatch; the hand-rolled `absorbHeroDamage`/`hp -=`/`doomDamage`/`kill` pair this
++		//replaces only had Doom and the kill. `GeyserTrap` is absent from `AntiMagic.RESISTS`
++		//(so the hero's share is not `magical`) and Java's `damage()` subtracts no DR here
++		//(`pierceArmor`); no v3.3.8 class registers `GeyserTrap.class` in its immunities, so
++		//Java's `isImmune` gate never fires, and BurningFist's own
++		//`resistances.add(GeyserTrap.class)` (`YogFist.java` 284) halves its share instead.
++		ctx.applyCharacterDamage(creature, damage, {
++			pierceArmor: true,
++			cause: 'trap',
++			sourceClassResistHalf: creature.kind === 'yogFist' && creature.yogFistType === 'burning',
++			onNonWeaponBossDamage: (target) => ctx.disqualifyBossChallenge(target),
++		});
+ 	};
+ 	const douseAndPush = (creature: Creature, dx: number, dy: number, multiplier: number): void => {
+ 		geyserDamage(creature, multiplier);
+@@ -74,14 +91,25 @@ export function activateGeyserTrap(ctx: GeyserTrapContext, x: number, y: number)
+ 	};
+ 	for (const [dx, dy] of ring) {
+ 		const creature = ctx.creatureAt(x + dx, y + dy);
+-		if (creature) douseAndPush(creature, Math.sign(dx), Math.sign(dy), 0.67);
++		if (creature) {
++			//Java marks `source == this && ch instanceof Mob` *before* its hit
++			//(`GeyserTrap.activate()`, tag `v3.3.8`, lines 79-81), so a lethal geyser hit
++			//still counts as a hazard assist; `markHazardMob` skips the hero like `Mob` does.
++			ctx.markHazardMob(creature);
++			douseAndPush(creature, Math.sign(dx), Math.sign(dy), 0.67);
++		}
+ 	}
+ 	const center = ctx.creatureAt(x, y);
+ 	if (center) {
++		ctx.markHazardMob(center);
++		//Java prefers `centerKnockBackDirection` (only `AquaBrew.shatter` ever sets it, and
++		//its recipe is Not ported - rows/consumables R082), else a random direction whose
++		//both cells a hero can stand in, else any random direction; `targetpos == -1` (a hero
++		//with no safe pair) skips the douse/push tail entirely, which the null target mirrors.
+ 		const directions = center.isHero
+ 			? ring.filter(([dx, dy]) => ctx.passable(x + dx, y + dy) && ctx.passable(x + dx * 2, y + dy * 2))
+ 			: ring;
+-		const [dx, dy] = ctx.randomElement(directions) ?? [0, 0];
+-		douseAndPush(center, dx, dy, 1);
++		const target = ctx.randomElement(directions);
++		if (target) douseAndPush(center, target[0], target[1], 1);
+ 	}
+ }
+diff --git a/tools/verifyCombat.mjs b/tools/verifyCombat.mjs
+index acea45de..3df9ce92 100644
+--- a/tools/verifyCombat.mjs
++++ b/tools/verifyCombat.mjs
+@@ -240,6 +240,7 @@ export function verifyCombat(require, check) {
+ 		[fire, frost, burning, rotting, rat].forEach((c, i) => { c.x = 5 + ring[i][0]; c.y = 5 + ring[i][1]; });
+ 		const creatures = [fire, frost, burning, rotting, rat];
+ 		const waters = [];
++		const marked = new Set();
+ 		activateGeyserTrap({
+ 			depth: 10, width: 11, height: 11,
+ 			random: { int: () => 1, float: () => 0, normalRange: () => 30, range: (a) => a, chance: () => false },
+@@ -250,14 +251,24 @@ export function verifyCombat(require, check) {
+ 			setWater: (x, y) => { waters.push([x, y]); },
+ 			clearFire: () => {}, restitch: () => {},
+ 			creatureAt: (x, y) => creatures.find((c) => c.x === x && c.y === y) ?? null,
+-			hero: mk('hero', { isHero: true }),
+-			absorbHeroDamage: (damage) => damage,
+-			showDamage: () => {},
+-			kill: (target) => { target.hp = 0; },
++			//The scene bridges (T63 geyser): `markHazardMob` runs before the hit (Java's
++			//`source == this` HazardAssistTracker prolong) and the dispatch receives the trap
++			//policy plus the BurningFist `GeyserTrap` resist flag; the real dispatch halves
++			//after Doom with one `Math.round`, so mirror that here for the fist's share.
++			markHazardMob: (c) => { marked.add(c); },
++			applyCharacterDamage: (target, damage, options) => {
++				assert.ok(marked.has(target), 'Java marks HazardAssistTracker before the geyser hit');
++				assert.equal(options.pierceArmor, true);
++				assert.equal(options.cause, 'trap');
++				target.hp -= options.sourceClassResistHalf ? Math.round(damage * 0.5) : damage;
++				return false;
++			},
++			disqualifyBossChallenge: () => {},
+ 			moveTo: (creature, destination) => { creature.x = destination.x; creature.y = destination.y; },
+ 		}, 5, 5);
+-		//Floor(30 * 0.67) = 20 off the fiery two; everyone else untouched.
+-		assert.deepEqual([fire.hp, frost.hp, burning.hp, rotting.hp, rat.hp], [30, 50, 30, 50, 50]);
++		//Floor(30 * 0.67) = 20 off the fiery fire elemental; BurningFist's own
++		//`resistances.add(GeyserTrap.class)` halves its 20 to 10; everyone else untouched.
++		assert.deepEqual([fire.hp, frost.hp, burning.hp, rotting.hp, rat.hp], [30, 50, 40, 50, 50]);
+ 	});
+ 	check('Challenge spectator freeze reaches every direct blast/trap damage seam', () => {
+ 		// `Challenge.SpectatorFreeze` makes Java `Char.isInvulnerable()` true for every
+@@ -267,7 +278,9 @@ export function verifyCombat(require, check) {
+ 		assert.match(blastSource, /c\.buffs\['spectatorFreeze'\].*return false/s);
+ 		assert.match(trapSource, /ch\.buffs\['spectatorFreeze'\]/);
+ 		assert.match(trapSource, /target\.buffs\.spectatorFreeze/);
+-		assert.match(geyserSource, /creature\.buffs\['spectatorFreeze'\]/);
++		//The geyser no longer hand-rolls its own gate: its damage reaches the shared dispatch
++		//(`blastSource`'s pin just above), which refuses `SpectatorFreeze` victims there.
++		assert.match(geyserSource, /ctx\.applyCharacterDamage\(creature, damage/);
+ 	});
+ 	check('Metabolism curse charges hunger instead of feeding it', () => {
+ 		//`Metabolism.proc()` (`items/armor/curses/Metabolism.java`, tag `v3.3.8`) calls

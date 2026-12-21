@@ -1,0 +1,554 @@
+[
+ {
+  "id": "R001",
+  "line": 8,
+  "sec": "Recent rows (top of file)",
+  "subj": "Cleric PowerOfMany.activate(), LightAlly, PowerBuff, and Barrier (Char.attack()/Char.damage(), t",
+  "text": "**Still not ported:** other direct spell/item and environmental/trap/blob/actor damage paths are not all routed through one universal `Char.damage()` seam, source-class resistance remains per-source, and ally-side DoT still uses the shared shield helper directly.",
+  "kind": "row"
+ },
+ {
+  "id": "R002",
+  "line": 9,
+  "sec": "Recent rows (top of file)",
+  "subj": "PowerOfMany Barrier on direct environmental damage (Char.damage(), tag v3.3.8)",
+  "text": "Ongoing actor DoT and direct spell/item damage still use their own seams and remain open.",
+  "kind": "row"
+ },
+ {
+  "id": "R003",
+  "line": 51,
+  "sec": "Recent rows (top of file)",
+  "subj": "SummonElemental.onCast()/AC_IMBUE/InvisAlly (items/spells/SummonElemental.java, tag v3.3.8)",
+  "text": "**Not ported**: Java's `Random.Float() < talentChance` roll at the end of the cast invokes `Talent.onScrollUsed`, whose `INSCRIBED_POWER` adds `ScrollEmpower` wand charges and whose `INSCRIBED_STEALTH` grants Invisibility; neither talent nor `ScrollEmpower` is modeled here.",
+  "kind": "row"
+ },
+ {
+  "id": "R004",
+  "line": 55,
+  "sec": "Recent rows (top of file)",
+  "subj": "CurseInfusion.onItemSelected() / InventorySpell.usableOnItem()",
+  "text": "**Not ported**: Java's `MagesStaff`/`SpiritBow` targeting (neither exists as a port item).",
+  "kind": "row"
+ },
+ {
+  "id": "R005",
+  "line": 89,
+  "sec": "2026-09-11 mwg alignment pass",
+  "subj": "AlarmTrap / TeleportationTrap / SummoningTrap.activate()",
+  "text": "**Not ported:** teleportation's relocation of loose item heaps and their accompanying heap-triggered cue/burst.",
+  "kind": "row"
+ },
+ {
+  "id": "R006",
+  "line": 91,
+  "sec": "2026-09-11 mwg alignment pass",
+  "subj": "FrostTrap / WarpingTrap / GrippingTrap / RockfallTrap / PitfallTrap.activate()",
+  "text": "The remaining differences are the passable-for-solid terrain model, the passable (not hazard-avoid) hero landing filter, no door-close/collision-damage on the push, and the unported delayed pitfall collapse effects on nearby characters/heaps.",
+  "kind": "row"
+ },
+ {
+  "id": "R007",
+  "line": 98,
+  "sec": "2026-09-11 mwg alignment pass",
+  "subj": "Trap.HazardAssistTracker (mob hazard marking + ENEMY_HAZARDS badge)",
+  "text": "Not modelled: the unported traps' own marking (Gateway/Flock/Frost/Gripping/Ooze/Rockfall/Weakening/Blazing/Flashing/GnollRockfall/Teleportation/Disintegration/Chilling and the rest), `Chasm.mobFall`'s mark (mobs can never enter a chasm here).",
+  "kind": "row"
+ },
+ {
+  "id": "R008",
+  "line": 162,
+  "sec": "2026-09-11 mwg alignment pass",
+  "subj": "the unmodeled-slow and Java's own no-op sharing the silent 40%. Pinned in test:",
+  "text": "`Blandfruit` remains **Not ported**;",
+  "kind": "prose"
+ },
+ {
+  "id": "R009",
+  "line": 315,
+  "sec": "2026-09-11 mwg alignment pass",
+  "subj": "and Java's full heap/occupant subtype rules remain **Not ported** and are kept o",
+  "text": "and Java's full heap/occupant subtype rules remain **Not ported** and are kept out of the coarse",
+  "kind": "prose"
+ },
+ {
+  "id": "R010",
+  "line": 496,
+  "sec": "2026-09-11 mwg alignment pass",
+  "subj": "eat path. Region decorations remain unported; ordinary fire now propagates ortho",
+  "text": "Region decorations remain unported; ordinary fire now propagates orthogonally onto",
+  "kind": "prose"
+ },
+ {
+  "id": "R011",
+  "line": 603,
+  "sec": "Simulation extraction (steps 1-5)",
+  "subj": "plus chalice (real SPD content, correct chaliceofblood key, not yet implemen",
+  "text": "plus `chalice` (real SPD content, correct `chaliceofblood` key, not yet implemented - kept as an",
+  "kind": "prose"
+ },
+ {
+  "id": "R012",
+  "line": 751,
+  "sec": "Simulation extraction (steps 1-5)",
+  "subj": "exotic/elixir item families (no port items exist to brew them with) and the slot",
+  "text": "exotic/elixir item families (no port items exist to brew them with) and the slot-window chrome remain open.",
+  "kind": "prose"
+ },
+ {
+  "id": "R013",
+  "line": 867,
+  "sec": "Simulation extraction (steps 1-5)",
+  "subj": "generated-vs-Java parity fixtures remain open.",
+  "text": "generated-vs-Java parity fixtures remain open.",
+  "kind": "prose"
+ },
+ {
+  "id": "R014",
+  "line": 1126,
+  "sec": "Simulation extraction (steps 1-5)",
+  "subj": "\"Blacksmith CRYSTAL mine roster\" row); Java's third setter, FungalCore, is unp",
+  "text": "Java's third setter, `FungalCore`, is unported, and its quest never rolls in Java either.",
+  "kind": "prose"
+ },
+ {
+  "id": "R015",
+  "line": 1128,
+  "sec": "Simulation extraction (steps 1-5)",
+  "subj": "directly on the free flag because this port tracks no quest-score table (unporte",
+  "text": "directly on the free flag because this port tracks no quest-score table (unported",
+  "kind": "prose"
+ },
+ {
+  "id": "R016",
+  "line": 1199,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "ChampionEnemy (full type list with per-type procs)",
+  "text": "**Blazing**: +25% dmg (`meleeDamageFactor() = 1.25`) and ignites its target on hit (`onAttackProc`), unchanged and correct; its `detach()` seeding fire around itself on death is still not ported (no camera/fire-blob wiring at that call site).",
+  "kind": "row"
+ },
+ {
+  "id": "R017",
+  "line": 1230,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "merely unguarded** - no code exists to add a guard to: ScrollOfPsionicBlast (u",
+  "text": "merely unguarded** - no code exists to add a guard to: `ScrollOfPsionicBlast` (unported exotic",
+  "kind": "prose"
+ },
+ {
+  "id": "R018",
+  "line": 1232,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "WarpBeacon (unported Duelist hero ability; ElementalStrike ported 2026-09-19",
+  "text": "`WarpBeacon` (unported Duelist hero ability;",
+  "kind": "prose"
+ },
+ {
+  "id": "R019",
+  "line": 1315,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "GnollExile/HermitCrab alt-table swap mobs (Gnoll.java/Crab.java, tag v3.3.8)",
+  "text": "The variants reuse the base gnoll/crab AI and names, so GnollExile's passive two-cell reach/extra random loot remain unported; no RatSkull multiplier exists here, so Java's default multiplier 1 is used.",
+  "kind": "row"
+ },
+ {
+  "id": "R020",
+  "line": 1320,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Post-victory ascent: amulet pickup, the depth-26 \"begin your ascent?\" choice, climbing depths 25->1 carrying",
+  "text": "**Still not ported**, left as an honest gap: `Statistics.highestAscent` tracking (no Rankings/high-score screen exists to show it - confirmed not worth building a whole screen just to host one field, since nothing else in this port reads it either), the beckon/haste *mechanical* effects are **Ported 2026-09-25 (T107):** at 2+ stacks a once-per-hero-action sweep pulls every enemy mob past 8 cells onto the hero trail with the rage/swarm wake pair, fleeing mobs keeping state and gaining only the trail, exactly Java beckonEnemies/Mob.beckon shape (Java distance metric is Chebyshev already - no divergence); at 4+ stacks idle enemies (no seesHero, no live trail, not fleeing, not sleeping, ENEMY-only) pay half scheduler cost, Java enemySpeedModifier 2x.",
+  "kind": "row"
+ },
+ {
+  "id": "R021",
+  "line": 1320,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Post-victory ascent: amulet pickup, the depth-26 \"begin your ascent?\" choice, climbing depths 25->1 carrying",
+  "text": "The hero-speed-cap (>=6 stacks: halved, capped at 1x) stays **Not ported**: Java slows the hero actor clock, whose port equivalent is doubling mob turns per hero action - a turn-loop architecture change, not a seam edit, deferred rather than rushed, the `Badge.HAPPY_END`/`HAPPY_END_REMAINS`/`PACIFIST_ASCENT` badges are **Ported 2026-09-25 (T107):** `badges.mwl` carries `happy_end`/`happy_end_remains`/`pacifist_ascent` rows with Java's own `misc.properties` descriptions and image cells 99/101/120 (the three 16x16 cells pasted from tag `v3.3.8`'s `interfaces/badges.png` into this port's `ui_badges.png` - the rest of that sheet still predates v3.3.8, 70 of 128 cells differing, pre-existing and out of scope), and `showVictoryPanel` (`panelsSingleUse.ts`, whose only caller is `beginAscendOneFloor`'s depth-1 win, the port's `SewerLevel` SURFACE branch) awards them with Java's `validateHappyEnd()` gates (`Badges.java:1138`): `HAPPY_END` always, `HAPPY_END_REMAINS` while a remains item is carried, `PACIFIST_ASCENT` while the challenge is active and no boosted kill ever lowered its stacks (`ascensionStacksLowered`, tracked since the stack pass).",
+  "kind": "row"
+ },
+ {
+  "id": "R022",
+  "line": 1326,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Four concrete Elemental kits (FireElemental, FrostElemental, ShockElemental, ChaosElemental)",
+  "text": "**Not ported:** the Java Blazing status has no port buff;",
+  "kind": "row"
+ },
+ {
+  "id": "R023",
+  "line": 1332,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Key.depth/isSimilar() and heap/door presentation (tag v3.3.8): every key only counts toward the depth ",
+  "text": "The SkeletonKey/WornKey halves and their sealed-exit terrain remain not ported.",
+  "kind": "row"
+ },
+ {
+  "id": "R024",
+  "line": 1337,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Chasm.java's heroLand() (fall-damage consequences, once a floor/chasm cell exists to fall through)",
+  "text": "**Still not ported:** the other two branches' actual consequences - `Sacrificial.class` should book `Badges.validateDeathFromFriendlyMagic()`, a badge this port has no catalogue row for at all (would need a new `badges.mwl` row plus i18n, out of scope here), and `Sickle.HarvestBleedTracker.class` should call `MeleeWeapon.onAbilityKill()`, a stat/credit hook this port has no equivalent system for anywhere.",
+  "kind": "row"
+ },
+ {
+  "id": "R025",
+  "line": 1337,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Chasm.java's heroLand() (fall-damage consequences, once a floor/chasm cell exists to fall through)",
+  "text": "Blood-splash presentation remains unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R026",
+  "line": 1339,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Bleeding buff and Sacrificial.proc() / chasm source applications",
+  "text": "Remaining Bleeding sources (Sickle harvest, monster/trap effects) and source-specific death badges/blood visuals are not yet ported.",
+  "kind": "row"
+ },
+ {
+  "id": "R027",
+  "line": 1344,
+  "sec": "Core combat (`actors/Char.java`)",
+  "subj": "Combat rolls/damage/status/turn-timing verification (roadmap section 9)",
+  "text": "**Still not ported**, and correctly so: `enemy.damage(-1, this)`/`DeathMark.processFearTheReaper(enemy)` only run in Java's `!enemy.isAlive()`-after-`HP=0`-still-true else-branch - an edge this port's `kill()` has no equivalent of, since every creature here dies outright once `hp <= 0` - so both are dead code in practice, not a live gap.",
+  "kind": "row"
+ },
+ {
+  "id": "R028",
+  "line": 1359,
+  "sec": "Hero (`actors/hero/Hero.java`, `HeroClass.java`)",
+  "subj": "The Cleric spell system entire (30-spell ClericSpell roster, base cost 1, tome menu/quickspell, chargeCap",
+  "text": "Trinity's PowerOfMany (DivineIntervention is ported since 2026-09-22 - see its own row below), the port's `T`-key heal (5+2/lvl through slow charges), and the remaining PRIEST/PALADIN behavior stay explicitly unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R029",
+  "line": 1361,
+  "sec": "Hero (`actors/hero/Hero.java`, `HeroClass.java`)",
+  "subj": "| Tier-1 Cleric spells (GuidingLight/HolyWeapon/HolyWard) and tier-1 talen",
+  "text": "**Not ported:** tier 4, the PRIEST/PALADIN halves (free-cast cooldown, extends, 6/3 values, glyph/enchant keep-both), `ench_name`/`glyph_name` imbued-gear labels, the Sunray/artifactProc talent hooks, and the metamorphosed halves (the `SearingLightCooldown` zap arming, the shield's target-side -1, the non-Cleric delayed Satiated Barrier).",
+  "kind": "prose"
+ },
+ {
+  "id": "R030",
+  "line": 1361,
+  "sec": "Hero (`actors/hero/Hero.java`, `HeroClass.java`)",
+  "subj": "| Tier-1 Cleric spells (GuidingLight/HolyWeapon/HolyWard) and tier-1 talen",
+  "text": "**Not ported:** ally buff ticking (ally buffs never tick on ally turns - no buff-actor system - so immunity reads full on allies while the hero's ticks).",
+  "kind": "prose"
+ },
+ {
+  "id": "R031",
+  "line": 1378,
+  "sec": "Weapons (`items/weapon/**`)",
+  "subj": "Armor.doEquip()'s Warrior seal transfer (Armor.java 261-283, tag v3.3.8)",
+  "text": "Still unported: the seal's own curse glyph from the Blacksmith's reforge.",
+  "kind": "row"
+ },
+ {
+  "id": "R032",
+  "line": 1384,
+  "sec": "Weapons (`items/weapon/**`)",
+  "subj": "Ring effects (items/rings/RingOf*.java, 12 real types)",
+  "text": "Arcana/Elements/Force/Furor/Sharpshooting/Wealth remain **not ported**, each needing a system this port doesn't have - wand-damage scaling, elemental status resistance, melee damage bonus, attack-speed distinct from movement speed, ranged-specific accuracy/damage, and loot-drop-rate modification respectively).",
+  "kind": "row"
+ },
+ {
+  "id": "R033",
+  "line": 1384,
+  "sec": "Weapons (`items/weapon/**`)",
+  "subj": "Ring effects (items/rings/RingOf*.java, 12 real types)",
+  "text": "Force's unarmed override is not ported but unreachable (no weaponless state - `weaponTier >= 1` always); no Elements gate is owed for freezing traps (unported) or chill/frost/paralysis (no hero damage in this port).",
+  "kind": "row"
+ },
+ {
+  "id": "R034",
+  "line": 1472,
+  "sec": "Consumables (`items/potions/*`, `items/scrolls/*`, `items/food/*`)",
+  "subj": "ScrollOfRage (beckon + Amok), ScrollOfLullaby (Drowsy->sleep), ScrollOfMagicMapping (reveal), ScrollO",
+  "text": "`readScroll()`'s default branch comment now states plainly that `ScrollOfRetribution`/`Terror`/`Transmutation` (all in the real Generator pool, none with its own branch) still fall through to Remove Curse's effect - an active misbehavior, not mere inaction, same as the equivalent unported potions.",
+  "kind": "row"
+ },
+ {
+  "id": "R035",
+  "line": 1473,
+  "sec": "Consumables (`items/potions/*`, `items/scrolls/*`, `items/food/*`)",
+  "subj": "PotionOfLiquidFlame/MindVision/Invisibility/Purity, Food energy",
+  "text": "**`PotionOfFrost` remains not ported**: it needs a freeze/immobilize effect and visual this port has no other seam for.",
+  "kind": "row"
+ },
+ {
+  "id": "R036",
+  "line": 1474,
+  "sec": "Consumables (`items/potions/*`, `items/scrolls/*`, `items/food/*`)",
+  "subj": "Wands other than Magic Missile, rings, artifacts (beyond the cloak stand-in), glyphs, alchemy/crafting, hone",
+  "text": "The undiscovered-passive filter has no expression (no PASSIVE state here); per-victim `wandProc` (Arcane Vision/SoulMark) belongs to unported systems.",
+  "kind": "row"
+ },
+ {
+  "id": "R037",
+  "line": 1474,
+  "sec": "Consumables (`items/potions/*`, `items/scrolls/*`, `items/food/*`)",
+  "subj": "Wands other than Magic Missile, rings, artifacts (beyond the cloak stand-in), glyphs, alchemy/crafting, hone",
+  "text": "Other wand families, artifacts and alchemy semantics are not ported.",
+  "kind": "row"
+ },
+ {
+  "id": "R038",
+  "line": 1475,
+  "sec": "Consumables (`items/potions/*`, `items/scrolls/*`, `items/food/*`)",
+  "subj": "PotionOfFrost.shatter() (Freezing blob: extinguish fire, Chill, eventual Frost immobilize)",
+  "text": "Freezing heaps, blob cadence, and full area geometry remain unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R039",
+  "line": 1532,
+  "sec": "Everything still outside combat/terrain/dungeon structure",
+  "subj": "Remaining unported work: the majority of enchantment/glyph/curse *types* and all",
+  "text": "Remaining unported work: the majority of enchantment/glyph/curse *types* and all weapon Augments (see the dedicated enchant/glyph row above for exactly which are ported and why), complete weapon/armor tier and transfer formulas, upgrade-chance/curse-infusion odds, degradable gear beyond the stone coin-flip, shops beyond the depth-6 keeper's flat prices, challenge-specific generation/loot/boss branches beyond the persisted selector and stronger-boss stat modifier, and the remaining rare City/Halls content plus full boss arena scripts.",
+  "kind": "prose"
+ },
+ {
+  "id": "R040",
+  "line": 1547,
+  "sec": "Audio and splash art (`watabou.noosa.audio.Music`/`Sample`, `Assets.Splashes`)",
+  "subj": "SPDSettings.music()/soundFx() + WndSettings$AudioTab's mute rows (windows/WndSettings.java, tag v3.",
+  "text": "**Still unported**: the Keys/Data tabs, and grid/follow behavior (persisted only, no seam).",
+  "kind": "row"
+ },
+ {
+  "id": "R041",
+  "line": 1549,
+  "sec": "Audio and splash art (`watabou.noosa.audio.Music`/`Sample`, `Assets.Splashes`)",
+  "subj": "HeroSelectScene.java layout and selection",
+  "text": "Simplified: short class descriptions and inline lock hints replace WndHeroInfo/WndMessage; splash transition, timed UI fade and game-options panel remain unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R042",
+  "line": 2111,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "DriedRose/DriedRose.GhostHero/DriedRose.Petal (items/artifacts/DriedRose.java + levels/RegularLevel",
+  "text": "**Not ported**: `AC_OUTFIT` and everything behind it - the ghost's weapon/armor, `ghostStrength()` (reported by `src/items/rose.ts`, applied nowhere), the weapon-driven damage/accuracy/DR/`defenseProc` and the `WndGhostHero` window - because this port has no ally-equipment model at all;",
+  "kind": "row"
+ },
+ {
+  "id": "R043",
+  "line": 2113,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "ArtifactRecharge (actors/buffs/ArtifactRecharge.java, tag v3.3.8) - the game's only caller of Artifac",
+  "text": "**Not ported**: the Cloak's unequipped `amount *= 0.75*pointsInTalent(LIGHT_CLOAK)/3` clause (this port has no artifact equip slot, so every carried artifact is always \"worn\" and the clause's condition never holds - and that talent is not ported either), `BellOfReturning`/`SandBag`-style artifact-buff presentation, and `hero.belongings.charge(1f)` (Java's other WildEnergy effect, which charges the hero's *equipped* items) - this port's stand-in for that half is the wand-charge refund the spell already had, recorded on the `WildEnergy` row.",
+  "kind": "row"
+ },
+ {
+  "id": "R044",
+  "line": 2117,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "TalismanOfForesight/TalismanOfForesight.Foresight (items/artifacts/TalismanOfForesight.java, tag v3.3",
+  "text": "**Not ported**: `Artifact.artifactProc`'s three talent procs (the number Java passes it, `(int)(3 + dist*1.08)`, is cited in `src/items/talisman.ts` but unused - the method reads neither of its numeric arguments and this port has none of GuidingLight/SearingLight/Sunray);",
+  "kind": "row"
+ },
+ {
+  "id": "R045",
+  "line": 2118,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "TalismanOfForesight's two awareness buffs (the same change)",
+  "text": "**Still not ported**: Java's `blinded` gate on reading (no `Blindness` buff at all, an existing gap); the \"empowered\" exotic-scroll branch (no `ExoticScroll` classes, the same gap the two alchemy catalysts document); and two of the ten drawable classes (`scrollIdentify`/`scrollCleanse`) still have no `applyScrollEffect` implementation, so drawing one spends the charge with no visible effect - a shared, pre-existing gap in the seam itself, not this wiring fix.",
+  "kind": "row"
+ },
+ {
+  "id": "R046",
+  "line": 2119,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "AlchemistsToolkit/AlchemistsToolkit.kitEnergy (items/artifacts/AlchemistsToolkit.java, tag v3.3.8)",
+  "text": "**Not ported**: the equip/unequip-tied `warmUpDelay` window - this port has no artifact equip slot at all, every carried artifact is always active, so there is no equip event to gate a warm-up against; the `consumeEnergy \u2192 Talent.onArtifactUsed` hook (31st matrix, `MONSTER_ANALYSIS_ARTIFACTS_ONE.md`: `consumeToolkitEnergy` has no live call site - the alchemy UI pays brew costs from the carried pool without spending the toolkit's banked charge first - so the EnhancedRings arming Java does there has nowhere to run yet; the definition carries the pointer for its first real caller); the generic `Artifact.charge(Hero, float)` override, which no caller in this port reaches; and Java's `WndOptions` choice between energizing one level and the maximum affordable (this port always spends the maximum affordable in one action - Simplified, not a silent drop).",
+  "kind": "row"
+ },
+ {
+  "id": "R047",
+  "line": 2120,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "LloydsBeacon (items/artifacts/LloydsBeacon.java, tag v3.3.8, diffed against 4.0.0-beta - no material",
+  "text": "**Not ported**: `interfloorTeleportAllowed()`'s `LockedFloor` boss-arena lock (this port has no boss-arena lock state modeled anywhere, matching the mining branch/amulet checks that are modeled), the same regen-gate omission already stated for the Broken Seal shield's own passive regen, and the `WndUseItem` options-window presentation itself.",
+  "kind": "row"
+ },
+ {
+  "id": "R048",
+  "line": 2121,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "MasterThievesArmband/MasterThievesArmband.Thievery (items/artifacts/MasterThievesArmband.java, tag v3",
+  "text": "**Not ported**: the attack-animation callback structure - Java resolves the loot roll and debuff from inside `curUser.sprite.attack()`'s completion callback, a beat after the swing animation plays; this port resolves it immediately, matching every other artifact action here.",
+  "kind": "row"
+ },
+ {
+  "id": "R049",
+  "line": 2122,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "HornOfPlenty/HornOfPlenty.hornRecharge (items/artifacts/HornOfPlenty.java, tag v3.3.8, compared agai",
+  "text": "**Not ported**: `ENLIGHTENING_MEAL`'s branch of the fast-eating gate (no such port talent, so that sixth path never fires);",
+  "kind": "row"
+ },
+ {
+  "id": "R050",
+  "line": 2123,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "EtherealChains/EtherealChains.chainsRecharge (items/artifacts/EtherealChains.java, tag v3.3.8, diffe",
+  "text": "**Not ported**: `Talent.onArtifactUsed`'s `DIVINE_SENSE`/`CLEANSE` legs (no such port talents) and `artifactProc` (no talent hook of that shape reaches any artifact action here), and the `Chains`/`Pushing` pull animation (a log-free instant relocation here, the same convention `confirmBeaconZap`'s teleport already established).",
+  "kind": "row"
+ },
+ {
+  "id": "R051",
+  "line": 2125,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "MissileWeapon.min(int)/max(int), durabilityPerUse(), and the proc() overrides of the fifteen missile",
+  "text": "The flight animation remains simplified to the resolved return/log; ammunition stack identity/merging and the `SpiritArrow` Sniper+DAMAGE augment clause remain unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R052",
+  "line": 2129,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "RingOfWealth.tryForBonusDrop()/genConsumableDrop()/genEquipmentDrop() + the two tracker CounterBuffs",
+  "text": "**Not ported**: `Challenges.isItemBlocked` filtering on each generated drop (this port's challenge set has no item-blocking one), the exotic halves of the mid/high tiers (`ExoticPotion`/`ExoticScroll`/`UnstableBrew`/`UnstableSpell`/`PotionOfDivineInspiration`/`ScrollOfMetamorphosis` do not exist here; each case still spends Java's own draws and falls back to the regular counterpart, and with no `ExoticCrystals` equipped Java's own `consumableExoticChance()` is 0 anyway), the new-drop flare, and the ability to see the drops' tier in the UI.",
+  "kind": "row"
+ },
+ {
+  "id": "R053",
+  "line": 2144,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "StoneOfAggression.Aggression: the mark's duration *and* the half-damage branch Java keys on it",
+  "text": "Needs the new `miniboss` actor flag: `Char.Property.MINIBOSS`'s members this port spawns are FetidRat, GnollTrickster, GreatCrab, DemonSpawner, Pylon, RotHeart, RotLasher and `Elemental.NewbornFireElemental`; of the three Java classes once listed here as unported, only FungalSentry still is (GnollSapper and CrystalGuardian carry the flag since 2026-09-23).",
+  "kind": "row"
+ },
+ {
+  "id": "R054",
+  "line": 2146,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "Goo.act() water healing and Goo.healInc",
+  "text": "Java's `LockedFloor` boss-room door countdown and its visual healing presentation remain unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R055",
+  "line": 2149,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "Blacksmith GNOLL mine roster: GnollGuard, GnollSapper, GnollGeomancer (+ GnollRockFall/RockArmor, ",
+  "text": "**Not ported:** `Statistics.questScores[2] -= 100` (no quest scores); per-actor mine persistence (the mine regenerates from its seed, so a beaten geomancer is removed on re-entry and live gnoll state does not survive a save/load); the CRYSTAL mine's actors are the next row.",
+  "kind": "row"
+ },
+ {
+  "id": "R056",
+  "line": 2150,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "Blacksmith CRYSTAL mine roster: CrystalWisp, CrystalGuardian, CrystalSpire (+ MiningLevel.createMob()",
+  "text": "**Not ported:** `Statistics.questScores[2] -= 100` (guardian attacks while the spire is unhurt, spikes on the hero - no quest scores), per-actor mine persistence (the mine regenerates from its seed: a smashed spire is removed on re-entry, broken crystals and live crystal-mob state do not survive a save/load), and `Bestiary` counting.",
+  "kind": "row"
+ },
+ {
+  "id": "R057",
+  "line": 2164,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "Shaman.random() subtype and Shaman.zap() debuff",
+  "text": "Dedicated colour sprites and debuff audio remain unported.",
+  "kind": "row"
+ },
+ {
+  "id": "R058",
+  "line": 2168,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "VaultSentry NPC + the vault branch (VaultLevel, levels/rooms/quest/vault/*, CrystalKey, VaultFlameT",
+  "text": "| `VaultSentry` NPC + the vault branch (`VaultLevel`, `levels/rooms/quest/vault/*`, `CrystalKey`, `VaultFlameTraps`)",
+  "kind": "row"
+ },
+ {
+  "id": "R059",
+  "line": 2169,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "Continuous pour auras (tag v3.3.8 sprite pour lines)",
+  "text": "Still open: Golem teleport pour (no teleport state), Goo pump-up cells + Elmo trigger, Lotus range leaves, Necromancer/Spectral summonings at `summoningPos` (no summoning state), PhantomPiranha sparkles (no such kind spawns).",
+  "kind": "row"
+ },
+ {
+  "id": "R060",
+  "line": 2174,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "CursedWand.cursedZap() (items/wands/CursedWand.java, tag v3.3.8)",
+  "text": "(VeryRare scene effects remain Not ported; authoritative IDs in `CURSED_VERY_RARE_EFFECT_IDS` with a uniform picker and the ForestFire seed planner; the runtime 1% tier dispatches to a consume bucket, never into Rare);",
+  "kind": "row"
+ },
+ {
+  "id": "R061",
+  "line": 2174,
+  "sec": "`mwg` 0.5.0: `core.ReactionTable` adoption (2026-09-09)",
+  "subj": "CursedWand.cursedZap() (items/wands/CursedWand.java, tag v3.3.8)",
+  "text": "`tryForWandProc`'s Arcane Vision/SoulMark hook (belongs to unported systems, same gap already stated for the ordinary zap path);",
+  "kind": "row"
+ },
+ {
+  "id": "R062",
+  "line": 2204,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "pool is now enforced, but its scrap/add UI and blast particles/sound remain open",
+  "text": "pool is now enforced, but its scrap/add UI and blast particles/sound remain open.",
+  "kind": "prose"
+ },
+ {
+  "id": "R063",
+  "line": 2231,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "Stated gaps, not silent: the ChaoticCenser trinket stays open (no trinket system",
+  "text": "Stated gaps, not silent: the ChaoticCenser trinket stays open (no trinket system here).",
+  "kind": "prose"
+ },
+ {
+  "id": "R064",
+  "line": 2252,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "Warrior BrokenSeal.WarriorShield (items/BrokenSeal.java, actors/Char.damage(), Combo.java, tag v3.3",
+  "text": "**Not ported:** `HoldFast.buffDecayFactor` on the idle counter, the SEAL_SHIELD status icon/text, the metamorphed (non-Warrior) Iron Will shield, the `visibleEnemies()` mob-state nuance (any visible hostile counts), and Iron Will's rank-3 unarmored-shield details.",
+  "kind": "row"
+ },
+ {
+  "id": "R065",
+  "line": 2253,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "Warrior Berserker Berserk rage (actors/buffs/Berserk.java, Hero.defenseProc/isAlive/earnExp, Weap",
+  "text": "**Not ported:** the `ActionIndicator` floating button (the ability key instead), `HoldFast.buffDecayFactor` on the shield drain, the per-state buff icon tint/text (angered %/berserking shield/recovering levels-or-turns - the info window text is real, the status-pane icon color is not).",
+  "kind": "row"
+ },
+ {
+  "id": "R066",
+  "line": 2254,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "Char.interact()'s default branch (\"swaps places by default\") plus Talent.ALLY_WARP (tag v3.3.8)",
+  "text": "**Not ported:** the LARGE/`openSpace` refusal and the hazard-cell refusal for a non-flying mover (no `openSpace` map or LARGE property in this port, already noted elsewhere; the two allies this port can bump are never adjacent-to-hero-on-a-chasm in practice); the slide Java's `moveSprite`/`sprite.move()` animate is a direct position set instead, the same simplification Ally Warp's swap already makes.",
+  "kind": "row"
+ },
+ {
+  "id": "R067",
+  "line": 2255,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "Talent picker UI (ui/TalentsPane.java/TalentButton.java/TalentIcon.java, tag v3.3.8)",
+  "text": "**Not ported:** the icon-based grid layout, `TalentIcon` art (no matching spritesheet asset exists in this port to draw from), the fill-bar, and the `WndInfoTalent` two-step confirm flow.",
+  "kind": "row"
+ },
+ {
+  "id": "R068",
+  "line": 2256,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "Generic item-picker UI (src/ui/itemPicker.ts's createItemPickerWindow, ~16 call sites: shop actions, alc",
+  "text": "Not ported: per-row item icon art (no sprite-rendering seam this generic text-button widget draws from) and the two-step pick/confirm flow Java's real windows for this all share.",
+  "kind": "row"
+ },
+ {
+  "id": "R069",
+  "line": 2262,
+  "sec": "Current correction: EnhanceBomb",
+  "subj": "ElementalStrike cone cast sounds (ElementalStrike.java, tag v3.3.8)",
+  "text": "The per-ray MagicMissile cone bolts stay Not ported: this port has no projectile-flight visuals anywhere.",
+  "kind": "row"
+ }
+]

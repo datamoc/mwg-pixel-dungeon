@@ -1,0 +1,290 @@
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Advancement.d.ts	AdvancementOption AdvancementTier AdvancementTierKind
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Affix.d.ts	AffixContext AffixDef AffixTrigger AttackKind RollAffixOptions affixOf matchesContext
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Appearances.d.ts	assignAppearances
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Aura.d.ts	AuraDef AuraField AuraParticipant
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Barrier.d.ts	BarrierLayer
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Charges.d.ts	ChargesOptions
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/EntityTemplate.d.ts	BuiltEntity EntitySaveState EntityTemplateCatalog EntityTemplateRow buildEntities buildEntity fromEntitySaveState toEntitySaveState
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Equipment.d.ts	EquipmentOptions SavedEquipment
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Inventory.d.ts	InventoryOptions SavedInventoryItem
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/ItemState.d.ts	damageItem repairItem
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/ItemStatusEffect.d.ts	ItemStatusEffectHandle ItemStatusEffectOptions applyItemStatusEffect
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Loot.d.ts	LootEntry LootTable
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Progression.d.ts	powerCurve
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Resource.d.ts	ResourceCost convertToCharges
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Scaling.d.ts	LevelScale
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Shop.d.ts	Price ShopOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/skillCheck.d.ts	skillCheck
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/SkillPoints.d.ts	SkillPoints SkillPointsOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/StatBlock.d.ts	DerivedStat StatBlockOptions composeModifiers
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/StatusEffect.d.ts	EffectClock StatusEffectHandle StatusEffectOptions applyStatusEffect
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Support.d.ts	SupportChange SupportLedger SupportLevel SupportSave
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/actors/Traits.d.ts	AssignedTrait TraitDef assignTraits
+17	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/ai/Heuristics.d.ts	AspectValue AspectValues Aspects Difficulty DifficultyLevel Goal GoalKind Goals HeuristicAI HeuristicCandidate HeuristicContext HeuristicDecision HeuristicStage RecruitmentPattern defaultWeigh goalScore keepAwayScore
+16	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/ai/index.d.ts	AIAction AIAgentDefinition AIBehavior AIBudgetExceededError AICancelledError AIDecision AIDecisionContext AIDecisionInput AIDiagnostics AIEvent AIModule AIState AIStateEnvelope AIValue JavaScriptAI JavaScriptAIOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/ai/lua.d.ts	LuaAI LuaAIAgentDefinition LuaAIOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/ai/Neural.d.ts	DenseLayer NeuralModel NeuralObservation NeuralPolicy
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/ai/score.d.ts	ScorePersonality ScoreSubject ScoreSubjectFilter ScoreView personalScoreView scoreWith sideScoreView subjectsWhere
+9	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/ai/search.d.ts	AlphaBetaGame AlphaBetaOptions AlphaBetaResult LuaAlphaBetaFunctions LuaSearchValueAdapter RootSplit alphaBetaSearch firstWins rootSplits
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/assets/binary.d.ts	LoadBinaryOptions getBinary isBinaryLoaded loadBinary releaseBinary
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/assets/ByteProgress.d.ts	ByteProgress OnByteProgress fetchWithByteProgress
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/assets/index.d.ts	Resources
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/assets/loader.d.ts	isLoaded
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/assets/paths.d.ts	AssetProgress
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/assets/Streaming.d.ts	AssetBundle AssetStream AssetStreamOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Captions.d.ts	CaptionEvent onCaption
+13	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Channels.d.ts	AudioBus AudioBusOptions BusKind BusLoader BusMixerLevel BusSnapshot BusTrack Channel ChannelPlayOptions ChannelState LoadedTrack LoopRegion SavedBusTrack
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/Groove.d.ts	GridSubdivision GrooveOffset GrooveTemplate assertGrooveTemplate subdivisionCount
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/GrooveConverter.d.ts	GrooveConverter GrooveConverterEngine GrooveFormat
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/GrooveExtractor.d.ts	GrooveExtractor GrooveExtractorEngine
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/GrooveHumanizer.d.ts	GrooveHumanizer
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/Humanize.d.ts	HumanizationOptions HumanizeStyle HumanizerTier MidiHumanizerEngine
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/HumanizerFactory.d.ts	HumanizeRequest HumanizerFactory humanizeMidi
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/humanize/LiteHumanizer.d.ts	LiteHumanizer
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/LoopTags.d.ts	VorbisLoopTags loopRegionFromTags parseVorbisLoopTags
+15	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Midi.d.ts	MidiControlEvent MidiEvent MidiFile MidiNoteEvent MidiPitchBendEvent MidiPlayer MidiPlayerOptions MidiProgramEvent MidiTempoEvent MidiVoice ScheduledNote midiLoopStart noteToFrequency parseMidi scheduleMidi
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/MidiRender.d.ts	RenderMidiAsyncOptions RenderMidiOptions RenderedMidi renderMidiToBuffer renderMidiToBufferAsync
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Music.d.ts	MusicOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Orchestrator.d.ts	Orchestrator OrchestratorState
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Playable.d.ts	Playable createAudio
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Positional.d.ts	AudioFalloff AudioListener AudioPoint SoundSource SoundSourceOptions audioGain audioPan
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Sound.d.ts	SoundOptions
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/SoundFont.d.ts	SoundFont SoundFontProgram SoundFontSample SoundFontVoice collectSoundFontUsage parseSoundFont subsetSoundFont
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/audio/Synth.d.ts	ToneOptions Waveform playTone synthesizeTone
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/AttackDialog.d.ts	AttackDialog AttackDialogOptions StrikeNumbers
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/AttackPreview.d.ts	AttackFrame AttackPreview AttackPreviewOptions PreviewCombatant
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/BattleAI.d.ts	chooseMove chooseSwitch
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/BattleStats.d.ts	BattleStatCategory BattleStats
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Evolution.d.ts	EvolutionRule checkEvolution
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Field.d.ts	Field FieldCondition
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Hooks.d.ts	BattleHooks
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/index.d.ts	Battle
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Move.d.ts	BattleAction battleOrder
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Party.d.ts	Party
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Species.d.ts	CreatureOptions Species
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/StatStages.d.ts	StatStages StatStagesOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/TypeMatrix.d.ts	TypeMatrix
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/UnitSelector.d.ts	SelectableUnit SelectorStage UnitSelector UnitSelectorOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/battle/Whiteboard.d.ts	Whiteboard WhiteboardEntry
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/Army.d.ts	ArmyState UnitTemplate UpkeepRates applyUpkeep armyIncome bankUnit recruit startingArmy
+9	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/bitboard.d.ts	BitboardMove BitboardState BitboardUndo bitboardFromChess bitboardMoves makeMove perft startingBitboard unmakeMove
+19	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/chess.d.ts	ChessCastling ChessKind ChessMove ChessPiece ChessResult ChessSide ChessSquare ChessState PromotionKind applyMove cloneChess gameResult inCheck legalMoves parseFen positionKey sq squareName startingChess
+41	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/Classics.d.ts	BackgammonMove BackgammonState BoardGrid BoardOwner BoardPiece Card CardRank CardSuit CheckersMove CheckersPiece CheckersSide CheckersState DiceCategory DiceCup GoState GoStone SolitaireState TrickPlay applyBackgammonMove applyCheckersMove backgammonMoves checkersMoves createDeck dealSolitaire drawSolitaire goResult goScore moveSolitaireTableau moveSolitaireToFoundation passGo playGo rollBackgammonDice rollDice rollExpression scoreDice shuffleDeck solitaireWon startingBackgammon startingCheckers startingGo trickWinner
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/Engine.d.ts	ChessEngineAsyncOptions ChessEngineOptions ChessSearchResult chessGame chooseMove searchAsync
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/FogOfWar.d.ts	FactionFog VisionCell
+16	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/HexSkirmish.d.ts	SkirmishCell SkirmishExchange SkirmishMove SkirmishState SkirmishStrike SkirmishTerrain SkirmishUnit addSkirmishUnit canPlaceSkirmishUnit endSkirmishTurn moveSkirmishUnit setSkirmishTerrain skirmishAttack skirmishIncome skirmishMoves startingSkirmish
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/index.d.ts	Board
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/openings.d.ts	OpeningBook OpeningBookEntry parseUciMove probeBook
+9	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/tablebase.d.ts	LoadedEnding TablebaseEnding TablebaseExtra TablebaseProbe huffDecode huffEncode loadTablebaseEnding probeTablebase tablebaseId
+15	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/Tactics.d.ts	TacticalAttack TacticalCell TacticalMove TacticalShape TacticalState TacticalUnit addTacticalUnit canPlaceTacticalUnit endTacticalTurn moveTacticalUnit setTacticalOverwatch startingTactics tacticalAttack tacticalMoves triggerTacticalOverwatch
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/board/tourney.d.ts	TourneyAsyncOptions TourneyOptions TourneyResult searchTourney searchTourneyAsync tourneyThink
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Achievements.d.ts	AchievementDef
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/ActionJournal.d.ts	ActionJournal ActionJournalEntry
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Clone.d.ts	cloneData uncloneablePath
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Collection.d.ts	CollectionOptions DbRecord
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Csv.d.ts	CsvColumnType CsvOptions parseCSV
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/DialogueText.d.ts	DialogueLine parseDialogueLines
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Feedback.d.ts	FeedbackClient FeedbackOptions FeedbackRequest FeedbackResponse
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Grid.d.ts	cellFromKey cellInside cellKey
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Handles.d.ts	Handles
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Hex.d.ts	HexCoord hexDistance hexLine hexNeighbors hexRange hexToPixel pixelToHex
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Hooks.d.ts	BattleHook CombatHook Hook HookRegistry
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/HttpTransport.d.ts	HttpTransportOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/JavaRandom.d.ts	JavaRandomOptions
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Loading.d.ts	LoadQueue LoadSnapshot LoadStatus LoadTask LoadTaskContext
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Log.d.ts	LogEntry Logger LoggerOptions
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Motion.d.ts	MotionIntent motionDuration prefersReducedMotion reducedMotion setReducedMotion watchReducedMotion
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Multiplayer.d.ts	LockstepClient LockstepClientOptions LockstepWelcome TickEvent WebSocketLike
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/News.d.ts	NewsClient NewsItem NewsOptions NewsSeenOptions NewsSeenTracker
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Pathfinding.d.ts	WeightedCell WeightedFloodOptions weightedFlood
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/PlayerInput.d.ts	PlayerInput PlayerInputOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Presentation.d.ts	PresentationQueueOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Random.d.ts	MersenneTwister MersenneTwisterState RandomStreams
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Registry.d.ts	Registry
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Replay.d.ts	Player Recorder ReplayEvent deserializeReplay serializeReplay
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/RunHistory.d.ts	RunHistoryEntry RunHistoryOptions
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Sanitize.d.ts	Schema SizeLimitOptions checkNoControlCharacters checkSize parseInbound sanitizeInboundText validateSchema
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Save.d.ts	SaveData SaveMeta SaveSystemOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/SaveSync.d.ts	SaveSyncClient SaveSyncOptions SaveSyncResponse
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Scene.d.ts	SceneClass
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/SceneComponents.d.ts	SceneComponent SceneComponentHost
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/SceneStack.d.ts	SceneStack
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Scramble.d.ts	scramble unscramble
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Session.d.ts	Session SessionOptions
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Settings.d.ts	CustomSettingValue GameSettings SettingsOptions defaultSettings effectiveMusicVolume effectiveSfxVolume
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Signal.d.ts	Signal SignalListener
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Spawner.d.ts	Spawner SpawnerOptions
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/State.d.ts	CanonicalState CanonicalStateSnapshot StateExtension StateRegistry StateRestoreDiagnostic StateSnapshot StateValue
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Stats.d.ts	PlayerStats PlayerStatsOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/SyncGuard.d.ts	SyncGuard stateChecksum
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Telemetry.d.ts	TelemetryClient TelemetryEvent TelemetryOptions TelemetryResponse
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Twee.d.ts	TweeChoice TweeCommand TweeStory parseTwee
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/Tween.d.ts	TweenOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/core/UndoHistory.d.ts	UndoHistory UndoHistoryOptions
+10	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/Content.d.ts	CatalogUsageStats PluralCoverage SimilarMessagePair catalogCompleteness catalogUsage findSimilarMessages levenshteinDistance mergeCatalogKeys messageText pluralFormCoverage
+16	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/EditSession.d.ts	AUDIO_SUFFIX EditRow EditSession RowFilter copyFromBase createEditSession cueKeyFor deleteTargetKey isAudioKey sessionCompleteness sessionKeys sessionRow sessionRows setTargetSound setTargetText swapSession
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/Fluent.d.ts	FluentOptions parseFTL
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/Format.d.ts	formatDate formatList formatNumber
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/FormatSpec.d.ts	MessagePart Placeholder PlaceholderDiff diffPlaceholders formatSpec tokenizeMessage
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/index.d.ts	FluentMessage MessageParams MessageValue PluralForms nonBreakingUnit tRaw typographic
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/Po.d.ts	PoOptions parsePo
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/SemanticMessage.d.ts	EntityTextResolver GrammaticalEntity MessageChannel MessageFormatter SemanticMessage createCatalogFormatter
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/SoundMarkers.d.ts	InlineSoundCue ParsedSoundText parseSoundMarkers stripSoundMarkers
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/i18n/Validate.d.ts	AudioIssue CatalogIssue CatalogKeyDiff diffCatalogKeys validateMessageAudio
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/actors.d.ts	MwlActorItem MwlEquipment composeEffects effectToModifier inventoryItem itemDefinition
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/campaign.d.ts	MwlCampaignChain MwlScenarioRunner campaignChain
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/carryover.d.ts	MWL_DEFAULT_CARRYOVER_PERCENTAGE MwlCarryover MwlEndLevel MwlSideRef carryoverIntoScenario endLevelCarryover
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/catalog.d.ts	MwlTableReference MwlValidationOptions validateCatalogNodes
+12	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/compiler.d.ts	MwlArtifact MwlCatalog MwlCatalogOptions MwlCompileOptions MwlCompiledGame MwlCompiledNode MwlEmitOptions MwlSourceFile compileNodes emitArtifacts emitModule extractCatalog
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/conditions.d.ts	MwlConditionContext MwlConditionHelper MwlConditionOptions MwlConditionValue evaluateCondition
+10	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/content.d.ts	MwlAiDefinition MwlBehaviorDefinition MwlCampaignDefinition MwlEffectDefinition MwlItemDefinition MwlLootDefinition MwlMonsterDefinition MwlScenarioLink MwlStatusDefinition MwlTurnClockDefinition
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/expression.d.ts	MwlExpression MwlExpressionContext evaluateExpression parseExpression
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/fengari.d.ts	FengariScriptHostOptions createFengariScriptHost
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/grammar.d.ts	MwlDiagnostic MwlLocation MwlNode MwlPreprocessOptions MwlSyntaxError isGettext parseValue preprocess
+25	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/hooks.d.ts	AiHook BuiltinHookType CommandHook Emit GeneratorHook HookContext HookRandom HookReference HookType HookTypeMap HookWorld MigrationHook ModifierHook MwlDomainHook MwlDomainHookDeclaration MwlDomainHookRegistry MwlHookDeclaration MwlSaveableHookState PredicateHook collectHookReferences emitHooksDeclaration hookTypes parseHookReference validateHookAttributes validateHookReferences
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/index.d.ts	Mwl
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/MapFile.d.ts	MwlMapFile parseMapFile
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/persistence.d.ts	MwlMigration MwlPersistenceOptions MwlSaveEnvelope decodeSave decodeSaveEnvelope encodeSave validateWorld
+9	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/readers.d.ts	MwlFieldSpec MwlReadResult MwlReaderType MwlTableKey MwlTableKeyPart MwlTableMapOptions readAttributes readChildren readTableIndex
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/report.d.ts	MwlContentDiagnostic MwlContentLoadReport MwlContentReport contentReport loadContent
+15	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/runtime.d.ts	MwlCommand MwlDialogueChoice MwlHookRegistry MwlMap MwlMapStart MwlMessage MwlRuntime MwlRuntimeAction MwlRuntimeOptions MwlTraceEvent MwlValue MwlWorld createWorld parseTerrain sideVisionGroups
+13	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/schema.d.ts	MWL_SCHEMA_01 MWL_SCHEMA_10 MwlAttributeType MwlTableColumn MwlTagSchema MwlValueType attributeTypeDescription coerceTableValue isMwlId parseTableColumns schema01 schema10 validAttributeValue
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/scripts.d.ts	ScriptContext ScriptEmit ScriptHost ScriptValue createExpressionScriptHost
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/mwl/tables.d.ts	EmitTableTypesOptions MwlColumnValueType MwlTypedRow
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Boss.d.ts	AbilityCycle BossPhases
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Combat.d.ts	CombatEvent CombatHooks DamageContext
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/ContentRoll.d.ts	RollOutcome RollTraceEntry
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/DungeonParity.d.ts	DungeonArtifacts DungeonMismatch DungeonParityStage checkDeterminism compareDungeonArtifacts
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Elevation.d.ts	Elevation
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Features.d.ts	CellFeatureDef
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/FieldOfView.d.ts	HeightSight
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/generate.d.ts	DUNGEON_KINDS DungeonGenerationHooks DungeonOptions DungeonResult RoomEdge findFreeCell generateDungeon generateDungeonGraph
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Level.d.ts	LevelShape rectsOverlap
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/MonsterAI.d.ts	AIDecision AIState Disposition MonsterAIOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/MultiStageAbility.d.ts	AbilityStage MultiStageAbility
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/MultiTurnBeam.d.ts	BeamBlocker BeamDamageContext BeamStep MultiTurnBeamOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Pathfinder.d.ts	PathOptions
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Placement.d.ts	PlacementFilter PlacementResult PlacementTraceEntry candidateCells cellsNear selectDistinctCells
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/RoomBuilders.d.ts	RoomBuilder eligibleBuilders hallBuilder
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Stealth.d.ts	StealthOptions
+16	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/Targeting.d.ts	BallisticaOptions BallisticaResult BallisticaStop ConeSectorOptions RangeBand TargetResult TargetingControllerOptions TargetingOptions areaFalloffMultiplier chainTargets hasLineOfSight hexConeCells knockbackPath rangeMultiplier resolveArea resolveAreaOnLevel
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/roguelike/TriggerTracker.d.ts	TriggerTracker
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/automap.d.ts	AUTOMAP_EMPTY AutomapOptions AutomapRule AutomapTarget automap
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/Collision.d.ts	AABB Circle ResolveTileMoveOptions SolidTile aabbOverlap circleAabbOverlap circleOverlap resolveAabbAgainstTiles
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/dialogue-text.d.ts	extractDialogueCatalog parseDialogueText
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/Event.d.ts	EventCondition EventPage EventTrigger MapEvent activePage conditionHolds
+9	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/EventRunner.d.ts	DialoguePresenter DialogueRequest EventChoice EventCommand EventRunner EventRunnerOptions EventRunnerState EventStoryScript MoveStep
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/FreeMover.d.ts	FreeMover FreeMoverOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/GridMover.d.ts	Direction4 GridMover GridMoverOptions
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/Marshal.d.ts	RubyObject RubySymbol RubyUserDefined decodeMarshal encodeMarshal hashDefaultOf withHashDefault
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/MovableSprite.d.ts	MovableSprite
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/MoveRoute.d.ts	MoveRoute MoveRouteOptions MoveRouteRunner MoveRouteStep
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/Quest.d.ts	QuestMarker QuestStage QuestStageRow QuestStatus questsFromRows
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/rpg/twee-events.d.ts	EventTwineStory importTwee
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/Campaign.d.ts	Campaign CampaignLevel CampaignLevelResult CampaignOutcome CampaignSnapshot
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/CampaignSave.d.ts	CampaignSave CampaignSaveParts CampaignSaveState
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/EventPresentation.d.ts	EventPresentationOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/Harness.d.ts	HeadlessScenario HeadlessScenarioResult runHeadlessScenario
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/index.d.ts	Simulation
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/Runtime.d.ts	SimulationContext SimulationOutcome SimulationReplayMismatch SimulationReplayResult SimulationRuntimeHistoryOptions SimulationSnapshot validateSimulationReplay
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/Scenario.d.ts	Scenario ScenarioResult SimulationRule SimulationStatus SimulationStep
+11	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/Training.d.ts	RolloutEpisode RolloutOptions TrainingCheckpoint TrainingEnvironment TrainingFactory TrainingFrame TrainingRules TrainingSnapshot TrainingTransition runRollouts runRolloutsAsync
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/simulation/Turns.d.ts	ScheduledTurns TurnResult TurnRules
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/testing/index.d.ts	FakeFetchCall FakePlayable FakeSocket fakeAudio fakeAudioWithEnded fakeFetch fakeGamepad memoryStorage
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/threads/spawn.d.ts	SpawnOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Character3D.d.ts	Billboard3DOptions Character3D CollideXZ
+6	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Collision3D.d.ts	CapsuleGridMoveOptions CapsuleGridMoveResult buildHeightIndex cellAt heightAt resolveCapsuleAgainstGrid
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Engine3D.d.ts	Engine3D Engine3DOptions Frame3D
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Grid.d.ts	GridCell3D GridShape3D Point3D gridPoint3D
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Heightmap.d.ts	HeightmapSource HeightmapTerrain3DOptions createHeightmapTerrain3D
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Models.d.ts	ModelSource3D isModelContainerLoaded loadModel3D loadModelContainer3D releaseModelContainer
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/TileGrid3D.d.ts	TileGrid3DMeshes TileGrid3DOptions createTileGrid3D
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/three-d/Vox.d.ts	VoxModel VoxSize Voxel createVoxModel3D parseVox
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/Game.d.ts	AudioSuspendRig GameOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/QualityScaler.d.ts	QualityScalerOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/ActorAnimator.d.ts	ActorAnimationState ActorAnimator ActorAnimatorOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/AnimatedSprite.d.ts	Animation AnimationFrame AnimationFrameInput AnimationOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Autotile.d.ts	BLOB_SHAPES NeighborMask autotileFrames blobIndex
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Camera.d.ts	CameraOptions createCamera snapZoom
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Capabilities.d.ts	GraphicsCapabilities GraphicsProbe GraphicsWorkload RENDERING_DECISIONS RenderingDecision WebGpuDetection detectWebGpu inspectGraphicsCapabilities
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/ColorBlindness.d.ts	COLOR_BLINDNESS_MATRICES ColorBlindnessType createColorBlindnessFilter
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/ColorTransformBatcher.d.ts	ColorTransformBatcher HasColorAdd NO_COLOR_ADD packColorAdd packTintAdd
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/FogLayer.d.ts	FogCell FogLayerOptions paintFogPixels
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Halo.d.ts	HALO_ANIMATION HaloOptions
+23	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/ImageModifiers.d.ts	ChannelSource ImageModifier ImageTextureProbe ParsedImagePath RotateMode RotatedPixels applyAllImageModifiers applyImageModifiers applyTextureModifiers blendMatrix blendPixels channelScaleMatrix channelSwapMatrix colorShiftMatrix croppedTexture imageModifier maskPixels parseColorPairs parseImagePath parsePaletteLists parseRotateMode rotatePixels spriteColorMatrix
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/LayeredSprite.d.ts	LayeredSprite
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/LightningArc.d.ts	LightningArc LightningArcOptions LightningArcPoint
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/LiquidLayer.d.ts	LiquidLayerOptions
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Minimap.d.ts	Minimap MinimapMarker MinimapOptions minimapCellCenter newlyRevealed
+10	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/PaletteRemap.d.ts	PaletteMapping PaletteRange PaletteRemapMode RecolorProbe RemapCanvas RemapCanvasContext paletteRangeMapping recolorTexture remapPixels withTextureCanvas
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Particles.d.ts	Particle ParticleRange
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Projectile.d.ts	ProjectileOptions ProjectilePoint
+24	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/RpgmAutotile.d.ts	AutotileCellPart AutotileLayout RPGM_AUTOTILE_SLOT_BASES RPGM_AUTOTILE_SLOT_COUNTS RPGM_FLOOR_AUTOTILE_TABLE RPGM_WALL_AUTOTILE_TABLE RpgmAutotileAtlas RpgmAutotileFrame RpgmAutotileQuadrant RpgmAutotileShape RpgmAutotileShapeTable RpgmAutotileSlot RpgmTableEdgeMap XP_AUTOTILE_PATTERNS XP_NEIGHBORS_TO_PATTERN XpAutotilePattern XpAutotileRef assertAutotileLayout autotileCellParts rpgmAutotileFrame rpgmAutotileSlot rpgmTableEdgeCells xpAutotilePattern xpAutotileRef
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/ScreenEffects.d.ts	ScreenEffectPhase ScreenEffectsOptions
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Shape2D.d.ts	Gradient Node2D Text2D TiledSprite createLayers
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/SpriteAttachment.d.ts	AttachmentPoint SpriteAttachment SpriteAttachmentOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/SpriteGroup.d.ts	SpriteGroupMember isOnScreen
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/StatusVisuals.d.ts	StatusVisualStyle StatusVisualsOptions TintTarget
+11	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/TerrainGraphics.d.ts	ResolveTerrainGraphicsOptions TerrainCondition TerrainFlagsAt TerrainImage TerrainPlacement TerrainRotate TerrainRule hexRotate matchTerrainRule resolveTerrainGraphics squareRotate
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/TerrainGraphicsLayer.d.ts	TerrainGraphicsLayer TerrainGraphicsLayerOptions
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/TiledMap.d.ts	LoadedTiledMap TiledLayer TiledMapData TiledObject TiledTilesetData TilesetSheet loadTiledMap
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/TileMap.d.ts	AutotileCell AutotileFormat AutotileSet ShadowLayerOptions TileMapOptions tileFrame tileFrameIndex tileFrameSheet
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Types2D.d.ts	TextureRegion rectOf
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/render/Viewport.d.ts	Viewport ViewportOptions splitScreenHalves
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/Scene2D.d.ts	Scene2DClass
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/stage/dialogue-text.d.ts	extractDialogueCatalog parseDialogueText
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/stage/DialogueStage.d.ts	CharacterDefinition DialogueStage ShowOptions SlotName
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/stage/script.d.ts	HistoryEntry ScriptOptions ScriptState StageChoice StageCommand StageScript StoryScript
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/stage/StoryScreen.d.ts	StoryBeat StoryScreen StoryScreenOptions StorySequence
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/stage/twee.d.ts	TwineStory importTwee
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/a11y.d.ts	ScreenReader screenReader
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Bar.d.ts	BarOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/BitmapLabel.d.ts	BitmapLabel BitmapLabelOptions bitmapLabelStyle
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Button.d.ts	ButtonSkin ButtonState
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Checkbox.d.ts	Checkbox CheckboxOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/contrast.d.ts	ContrastLevel contrastRatio meetsContrast relativeLuminance
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/DataTable.d.ts	DataTable DataTableOptions TableColumn
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Dropdown.d.ts	Dropdown DropdownOption DropdownOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/EventDialogue.d.ts	MessageBoxPresenterOptions messageBoxPresenter
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/FloatingText.d.ts	FloatingText FloatingTextOptions floatingTextAgeAtLeast floatingTextAlpha floatingTextRise
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/FloatingTextStack.d.ts	FLOATING_TEXT_STACK_GAP FloatingTextPush FloatingTextStackEntry FloatingTextStackMove floatingTextStackLifePenalty floatingTextStackLift floatingTextStackMoves
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/HelpScreen.d.ts	HelpScreen HelpScreenOptions HelpTopic
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/IconGrid.d.ts	IconGridItem IconGridOptions
+7	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Layout.d.ts	Anchor AnchorSpec GridSpec GridTrack LayoutRect anchorAlign resolveAnchor
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/ListView.d.ts	ListItem ListViewOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/LoadingScreen.d.ts	LoadingScreen LoadingScreenOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/markdown.d.ts	MarkdownSpan parseMarkdown sliceSpans stripMarkdown
+15	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/markup.d.ts	MarkupAlign MarkupDirection MarkupLayout MarkupLine MarkupMeasure MarkupOptions MarkupSpan PositionedMarkupSpan escapeHtml layoutMarkupLines markupAccessibilityText markupToHtml parseMarkup positionMarkupLines stripMarkup
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/MarkupText.d.ts	MarkupText MarkupTextOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/MessageBox.d.ts	Choice MessageBox MessageBoxOptions MessagePage
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/MessageLog.d.ts	MessageLogOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Meter.d.ts	Meter MeterOptions
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/NinePatch.d.ts	NinePatchOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/RadioGroup.d.ts	RadioGroup RadioGroupOptions RadioOption
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/RebindScreen.d.ts	RebindScreen RebindScreenOptions
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/reveal.d.ts	RevealState advanceReveal completeReveal revealComplete startReveal
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/RichLabel.d.ts	RichLabel RichLabelOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/ScrollBox.d.ts	ScrollBoxOptions scrollOffset
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/SettingsScreen.d.ts	SettingsCustomRow SettingsScreen SettingsScreenOptions
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Skins.d.ts	Skin SkinData SkinStates Skins WidgetState
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Slider.d.ts	Slider SliderOptions sliderFraction sliderValueAt
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Spinner.d.ts	Spinner SpinnerOptions spinValue
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/StatsScreen.d.ts	StatRow StatsScreen StatsScreenOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/TabbedList.d.ts	ListTab TabbedListOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/TextModel.d.ts	TextModel TextModelOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/theme.d.ts	Theme defaultTheme highContrastTheme themeChanged
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Toast.d.ts	ToastOptions
+2	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Tooltip.d.ts	Tooltip TooltipOptions
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/TreeView.d.ts	TreeNode TreeRow TreeView TreeViewOptions
+5	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/VerticalLabel.d.ts	GlyphLayout VerticalLabel VerticalLabelOptions VerticalLayoutOptions layoutVertical
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/two-d/ui/Window.d.ts	WindowOptions
+3	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/world/Encounters.d.ts	EncounterEntry EncounterTable rollEncounter
+4	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/world/Environment.d.ts	DayPhase EnvironmentClock EnvironmentOptions EnvironmentSnapshot
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/world/Overworld.d.ts	Overworld
+8	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/world/SideTurns.d.ts	Alignment SideTurn SideTurnState SideTurns SideTurnsOptions TimeArea TimeOfDay alignmentBonus
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/@datamoc/mw_games/dist/world/TurnClock.d.ts	TimedEffect
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/pixi.js/lib/scene/sprite-nine-slice/NineSliceSpritePipe.d.ts	NineSliceSpritePipe
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/pixi.js/lib/scene/sprite-tiling/TilingSpritePipe.d.ts	TilingSpritePipe
+1	C:/Users/miche/dev/mwg-pixel-dungeon/node_modules/pixi.js/lib/scene/sprite/Sprite.d.ts	SpriteOptions
+
+TOTAL 1235 exports in 288 modules

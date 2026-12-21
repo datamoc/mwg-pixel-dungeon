@@ -1,0 +1,16 @@
+npm run test:simulation
+npm run test:items
+npm run test:lua
+npm run test:mwg
+npm run test:settings
+npm run test:ui
+npm run test:bossunseal
+npm run test:skeletonkey
+npm run test:dropthrow
+npm run test:cloak
+npm run test:curseinfusion
+npm run test:score
+npm run test:beacon
+npm run test:mining
+npm run test:visual
+npm run build

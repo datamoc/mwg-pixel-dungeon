@@ -1,0 +1,3 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2] [cursor=pointer]
+  - generic [ref=e3]: "TypeError: Cannot read properties of undefined (reading 'validateRenderable') TypeError: Cannot read properties of undefined (reading 'validateRenderable') at YB (http://localhost:8793/game.js:1057:25450) at ex._updateRenderGroups (http://localhost:8793/game.js:1057:27312) at ex.render (http://localhost:8793/game.js:1057:25897) at UA.emit (http://localhost:8793/game.js:462:24337) at uR.render (http://localhost:8793/game.js:462:26483) at Af.render (http://localhost:8793/game.js:462:32954) at Cc.emit (http://localhost:8793/game.js:431:66799) at Ye.update (http://localhost:8793/game.js:431:69249) at Ye._tick (http://localhost:8793/game.js:431:67600)"

@@ -1,0 +1,8 @@
+pass 1: 569 edits, 3 leftovers
+  LEFT C:/Users/miche/dev/mwg-pixel-dungeon/src/spdLevelGen/rooms/special/pitRoom.ts:36 category :: ElementAccessExpression
+  LEFT C:/Users/miche/dev/mwg-pixel-dungeon/src/ui/inventoryWindow.ts:90 selection :: parent PropertyDeclaration
+  LEFT C:/Users/miche/dev/mwg-pixel-dungeon/src/ui/wallDecorations.ts:49 kind :: parent PropertyDeclaration
+pass 2: 0 edits, 3 leftovers
+  LEFT C:/Users/miche/dev/mwg-pixel-dungeon/src/spdLevelGen/rooms/special/pitRoom.ts:36 category :: ElementAccessExpression
+  LEFT C:/Users/miche/dev/mwg-pixel-dungeon/src/ui/inventoryWindow.ts:90 selection :: parent PropertyDeclaration
+  LEFT C:/Users/miche/dev/mwg-pixel-dungeon/src/ui/wallDecorations.ts:49 kind :: parent PropertyDeclaration

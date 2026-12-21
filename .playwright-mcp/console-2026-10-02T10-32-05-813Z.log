@@ -1,0 +1,11 @@
+[   67710ms] [WARNING]     at isError (<anonymous>:60:100)
+    at innerSerialize (<anonymous>:243:7)
+    at serialize (<anonymous>:212:10)
+    at innerSerialize (<anonymous>:318:30)
+    at serialize (<anonymous>:212:10)
+    at innerSerialize (<anonymous>:318:30)
+    at serialize (<anonymous>:212:10)
+    at serializeAsCallArgument (<anonymous>:201:10)
+    at UtilityScript.jsonValue (<anonymous>:382:12)
+    at safeJson (<anonymous>:387:21)
+    at <anonymous>:395:16 @ http://127.0.0.1:8000/game.js:3

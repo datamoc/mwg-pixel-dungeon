@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * What `@datamoc/mw_games` versions this project can see: the pin in `package.json`, what is
+ * What `@datamoc/mwg` versions this project can see: the pin in `package.json`, what is
  * actually installed, what npm publishes as latest, and - when a checkout is pointed at - what
  * that checkout is working towards.
  *
@@ -23,7 +23,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const PACKAGE = '@datamoc/mw_games';
+const PACKAGE = '@datamoc/mwg';
 const NETWORK_TIMEOUT_MS = 10_000;
 
 const args = process.argv.slice(2);

@@ -1,0 +1,16 @@
+(node:11652) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+FAIL [chrome] Error: ENTER_ERR depth 8: Error: an animation needs a positive fps, got 0
+    at new o5 (http://127.0.0.1:40680/game.js:1088:4354)
+    at $a.add (http://127.0.0.1:40680/game.js:1088:5283)
+    at sG (http://127.0.0.1:40680/game.js:54410:304797)
+    at tQ.spawnMonster (http://127.0.0.1:40680/game.js:54414:116422)
+    at tQ.spawnPortedMobs (http://127.0.0.1:40680/game.js:54489:30354)
+    at tQ.enterLevel (http://127.0.0.1:40680/game.js:54414:156067)
+    at eval (eval at <anonymous> (:5:13), <anonymous>:8:7)
+    at eval (eval at <anonymous> (:5:13), <anonymous>:13:5)
+    at <anonymous>:6:18
+    at <anonymous>:8:3
+    at Module.default (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/scratch/queued-placement-livecheck.mjs:34:77)
+    at async main (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:310:5)
+

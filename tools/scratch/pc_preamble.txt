@@ -1,0 +1,30 @@
+# Port coverage
+
+
+
+
+
+Correction: the older Ally combat row below still contains historical wording that the
+image super-defense multiplier was not live. The row's pure-layer description predates the
+combat-boundary wiring above; the top row is authoritative for the current implementation.
+
+Row categories: **Ported** (reproduces the real numbers/logic), **Simplified** (the shape with a
+stated reduction), **Not ported** (SPD has it, we do not), **Divergence (deliberate)** (we
+deliberately differ - see AGENTS.md's fidelity policy, settled 2026-09-11: iso with Java is no
+longer the goal, and Java's own bugs and limitations are not reproduced).
+
+Internationalisation (`messages/Messages.java`, i18n) rows moved to `PORT_COVERAGE_I18N.md` on
+2026-09-21 - a genuinely single-topic, not-actively-edited section split out once this file
+passed ~530KB. New i18n rows go there; everything else still goes here.
+
+
+
+
+
+
+
+
+
+
+
+

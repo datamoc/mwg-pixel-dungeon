@@ -1,0 +1,26 @@
+### npm run test:simulation
+### npm run test:items
+### npm run test:lua
+### npm run test:mwg
+### npm run test:settings
+### npm run test:ui
+### npm run test:bossunseal
+### npm run test:skeletonkey
+### npm run test:dropthrow
+FAILED: npm run test:dropthrow
+PASS a known beneficial potion asks before it is thrown; must-throw and can-throw do not
+PASS a known malevolent potion throws by default
+PASS the seven potions with a real shatter run it (Levitation is a confusion-gas flask, Purity clears blobs); the rest splash harmlessly
+PASS freezing snuffs live bomb fuses but leaves triggered Noisemakers armed
+PASS an unobstructed throw lands on the aimed cell
+PASS a wall stops it on the last open cell
+PASS a creature is hit at its own cell
+FAIL a blast breaks open plain chests (flag cleared, contents stay) and leaves locked/crystal/shop heaps untouched
+PASS a landed flask hard-presses its cell before shattering (trap/grass/plant/web)
+PASS a revealed trap still fires for the hero (Java hard press ignores reveal state)
+PASS an unattended trap trigger seeds its positional halves and spends (darts/grim only spend)
+PASS mobs trample high grass on step (terrain falls, naturalism-0 loot, no hero bits)
+PASS a chasm landing presses its cell (trap, grass, plant) before the Cripple, like heroLand
+PASS confusion gas prolongs vertigo (a longer live clock survives instead of resetting to 2)
+1 drop/throw check(s) failed
+DONE

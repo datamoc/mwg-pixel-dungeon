@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from 'mwg/two-d/pixi-interop';
 import type { WindowStack } from 'mwg';
 import { fitWindowZoom, sharpenText } from 'mwg/two-d/ui';
 import { menuScale } from './spdButton';

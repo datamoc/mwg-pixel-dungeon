@@ -1,0 +1,5 @@
+{"src/scenes/dungeon/environmentFireTraps.ts":[
+["\t\t\t\tthis.applyCharacterDamage(monster, damage, {\n\t\t\t\t\tpierceArmor: true,\n\t\t\t\t\tcause: 'trap',\n\t\t\t\t\tonNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),\n\t\t\t\t});\n\t\t\t}\n\t\t} else if (kind === 'shockingTrap') {",
+ "\t\t\t\t//`Char.Property.BOSS` lists `GrimTrap` in its resistances (`Char.java` 1364): a boss takes half.\n\t\t\t\tthis.applyCharacterDamage(monster, damage, {\n\t\t\t\t\tpierceArmor: true,\n\t\t\t\t\tcause: 'trap',\n\t\t\t\t\tsourceClassResistHalf: monster.boss === true,\n\t\t\t\t\tonNonWeaponBossDamage: (boss) => this.disqualifyBossChallenge(boss),\n\t\t\t\t});\n\t\t\t}\n\t\t} else if (kind === 'shockingTrap') {"]],
+"src/scenes/dungeon/cityHallsTraps.ts":[
+["\t\t\t\tpierceArmor: true, cause: 'trap', magical: true, skipAura: true, deferKill: steppedOn,\n","\t\t\t\tpierceArmor: true, cause: 'trap', magical: true, skipAura: true, deferKill: steppedOn,\n\t\t\t\t//`Eye` adds `DisintegrationTrap.class` to its own `resistances` (`Eye.java` 283): it takes half.\n\t\t\t\tsourceClassResistHalf: target.kind === 'eye',\n"]]}

@@ -1,0 +1,15 @@
+[chrome] PASS setup: hero tagged, mobs asleep, DoTs clear, regen disabled -> {"hp":20,"max":20,"pool":0,"mobs":9}
+[chrome] PASS P1 poison: exactly one dispatch call, raw tick 3 -> [{"tag":"hero","dmg":3,"cause":"poison","pierce":true,"magical":false,"skipAura":false,"r":false}]
+[chrome] PASS P1 poison: attribution cause poison / pierce / !magical / !skipAura / survived -> {"tag":"hero","dmg":3,"cause":"poison","pierce":true,"magical":false,"skipAura":false,"r":false}
+[chrome] PASS P1 poison: floater equals HP loss (post-absorb, not the raw roll) -> {"floats":[{"tag":"hero","dmg":1}],"p1Loss":1}
+[chrome] PASS P1 poison: shield drained by min(tick, pool), pool before+2 -> {"added":2,"poolAfter":2,"p1Loss":1}
+[chrome] PASS P1 poison: buff clock 6->5, no kill -> {"poisonLeft":5,"kills":[]}
+[chrome] PASS P2 viscosity: one dispatch call, dmg 5, cause poison, survived -> [{"tag":"hero","dmg":5,"cause":"poison","pierce":true,"magical":false,"skipAura":false,"r":false}]
+[chrome] PASS P2 viscosity: HP loss = floater = 5, pool 50->45, no kill -> {"p2Loss":5,"floats":[{"tag":"hero","dmg":5}],"pool":45,"kills":[]}
+[chrome] PASS P3 ascension: one dispatch call, dmg 1, cause poison, survived -> [{"tag":"hero","dmg":1,"cause":"poison","pierce":true,"magical":false,"skipAura":false,"r":false}]
+[chrome] PASS P3 ascension: HP loss = floater = 1, inc back to 0, no kill -> {"p3Loss":1,"floats":[{"tag":"hero","dmg":1}],"inc":0,"kills":[]}
+[chrome] PASS P4 ooze fatal: dispatch call dmg 1 cause poison, reported died -> [{"tag":"hero","dmg":1,"cause":"poison","pierce":true,"magical":false,"skipAura":false,"r":true}]
+[chrome] PASS P4 ooze fatal: kill() booked with cause poison, hero at 0 HP, gameOver -> {"kills":[{"tag":"hero","cause":"poison"}],"hp":0,"gameOver":true}
+[chrome] FAIL P4 ooze fatal: affliction+ondeath says land after the kill (3 says follow the kill marker) -> ["kill","say","say","say","say"]
+[chrome] PASS no console errors -> []
+[chrome] 1 FAILURES

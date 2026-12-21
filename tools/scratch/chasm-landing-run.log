@@ -1,0 +1,8 @@
+landing results: {"before":{"gas":0,"potions":1,"seeds":0,"pots":0,"gold":[],"bees":0,"plants":0,"hp":20,"heroPos":[8,38]},"after":{"gas":1000,"potions":1,"seeds":0,"pots":0,"gold":[[13,31,7]],"bees":1,"plants":1,"planted":1,"hp":20,"heroPos":[8,38]}}
+PASS a fallen toxic flask shatters instead of landing (Java Potion.shatter(cell)) - {"gas":[0,1000],"potions":[1,1]}
+PASS a fallen sungrass seed plants itself instead of landing (Java Dungeon.level.plant) - {"plants":[0,1],"sungrass":1,"seeds":[0,0]}
+PASS a fallen honeypot breaks open and releases its bee (Java Honeypot.shatter(null, pos)) - {"bees":[0,1],"pots":[0,0]}
+PASS an ordinary item still lands exactly as it fell (Java Dungeon.level.drop) - {"gold":[[13,31,7]]}
+PASS the hero is untouched by the landing block
+PASS no console errors
+chasm-landing livecheck: 6/6 checks

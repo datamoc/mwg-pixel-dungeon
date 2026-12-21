@@ -1,0 +1,18 @@
+npm notice run spd-on-mwg@0.2.4 build
+npm notice run npm run mwl:compile && tsc --noEmit && vite build && node tools/emit.mjs
+npm notice run spd-on-mwg@0.2.4 mwl:compile
+npm notice run node tools/compile-mwl.mjs
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 1862 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html       6.79 kB │ gzip:      3.01 kB
+dist/game.js     49,299.25 kB │ gzip: 26,222.80 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 18.52s
+dist/index.html rewritten for file:// - open it directly, no server needed

@@ -1,0 +1,1 @@
+EVAL-IN:"(((TX, TY) => {\nconst canvas = document.querySelector('canvas');\nconst r = canvas.getBoundingClientRect();\nconst cw = r.width, ch = r.height;\nconst W0 = scene.camera.toWorld(0, 0), Wx = scene.camera.toWorld(cw, 0), Wy = scene.camera.toWorld(0, ch);\nconst 

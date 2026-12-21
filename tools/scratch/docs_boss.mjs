@@ -1,0 +1,13 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = head('coverage/rows-monsters-bosses-and-combat.md');
+if (!c.endsWith('\n')) c += '\n';
+c += "| `BossHealthBar` shield strip and `hp+shield/max` label (`ui/BossHealthBar.java` 120-175, tag `v3.3.8`; part of R121) | `bossShieldBar` (`panelsSingleUse.ts`, `weaponSpellsGear.ts`), `refreshHealthBars` (`deathSaveRefresh.ts`) | Ported (2026-10-04): the boss bar now draws Java's `shieldHP` strip behind the hp strip at `(hp + shield) / HT` and reads `hp+shield/max` while a shield is up, with both strips scaled down together when `hp + shield` would overflow. `Mob.shielding()` is the sum of the port's boss pools (`kingShield`, `dmBarrier`, `rockArmor`, `blockShield`). The bleeding tint keeps using the raw hp ratio. **Not ported:** the large (`interfaceSize != 0`) variant that draws the boss sprite, the bleeding skull's blood emitter (the bar and label tint instead), the boss's buff indicator row under the bar, and `WndInfoMob` on click (a log line, as before). |\n";
+writeFileSync('tools/scratch/override/coverage__rows-monsters-bosses-and-combat.md', c);
+let r = head('ROADMAP.md');
+const a = "and the boss-bar visuals and Yog's phase-visual details have no Java trace";
+if (!r.includes(a)) throw new Error('road');
+r = r.replace(a, "the boss-bar shield strip and `hp+shield/max` label are ported (see the BossHealthBar coverage row; its large variant, blood emitter, buff row and info window are not), and Yog's phase-visual details have no Java trace");
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+console.log('ok');

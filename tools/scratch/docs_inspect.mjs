@@ -1,0 +1,13 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = head('coverage/rows-monsters-bosses-and-combat.md');
+if (!c.endsWith('\n')) c += '\n';
+c += "| `BossHealthBar.bossInfo` click -> `WndInfoMob` and the examine `Bestiary.setSeen` producers (`ui/BossHealthBar.java`, `GameScene.examineObject`, tag `v3.3.8`; part of R121 / the Bestiary row) | `inspectObject` (exported from `ui/cellObjects.ts`), the boss-bar `pointerdown` in `panelsSingleUse.ts` | Ported (2026-10-04): clicking the boss bar opens the same mob-info window the Look action opens (name and translated description) instead of logging an `hp/max` line, and examining an enemy, plant or trap through that window marks it seen in the Bestiary. Live-verified: the Goo's window opens from its bar. Not ported: the window's sprite, health bar and buff rows. |\n";
+writeFileSync('tools/scratch/override/coverage__rows-monsters-bosses-and-combat.md', c);
+let r = head('ROADMAP.md');
+const a = "its large variant, blood emitter, buff row and info window are not)";
+if (!r.includes(a)) throw new Error('road');
+r = r.replace(a, "its large variant, blood emitter and buff row are not; the bar now opens the mob-info window)");
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+console.log('ok');

@@ -1,0 +1,17 @@
+{
+  "name": "shattered-pixel-dungeon-ts",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript/WebGL2 rewrite of the noosa engine layer of Shattered Pixel Dungeon",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/emit.mjs",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^7.1.3"
+  }
+}

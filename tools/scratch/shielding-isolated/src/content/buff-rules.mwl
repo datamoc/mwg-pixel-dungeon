@@ -1,0 +1,576 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "trait",
+        id: "buffDurations",
+        name: "Buff.durations",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "negative",
+            set: "poison,burning,bleeding,cripple,weakness,vulnerable,paralysis,roots,terror,amok,aggression,ooze,charm,degrade,daze,vertigo,chill,frost,hex,wayward,blindness,feintConfusion,soulmark,illuminated,doom",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "buffDurations",
+        columns: "buff:string|duration:number",
+        children: [
+          {
+            tag: "row",
+            buff: "bless",
+            duration: 30,
+          },
+          {
+            tag: "row",
+            buff: "hex",
+            duration: 30,
+          },
+          {
+            tag: "row",
+            buff: "daze",
+            duration: 5,
+          },
+          {
+            // Blindness.DURATION: a blinded char's field of view is empty (Level.updateFieldOfView's
+            // `sighted` test), so a blinded mob cannot see - or hunt - the hero at all.
+            tag: "row",
+            buff: "blindness",
+            duration: 10,
+          },
+          {
+            //`ScrollEmpower` is counted per successful zap, not by actor turns.
+            //This sentinel supports the status pane's state-driven fade calculation.
+            tag: "row",
+            buff: "scrollEmpower",
+            duration: 9999,
+          },
+          {
+            // `MonkEnergy` (Duelist Monk, `actors/buffs/MonkEnergy.java`, tag v3.3.8): a permanent icon carrier - the
+            // energy itself lives on the scene (`monk.energy`), the buff has no duration of its own.
+            tag: "row",
+            buff: "monkEnergy",
+            duration: 9999,
+          },
+          {
+            // `Doom` (`actors/buffs/Doom.java`, tag v3.3.8): "permanent, its effects only end in death" -
+            // no real duration to encode, so a long placeholder like the other permanent markers above.
+            tag: "row",
+            buff: "doom",
+            duration: 9999,
+          },
+          {
+            // `Combo` (Gladiator, `actors/buffs/Combo.java`, tag v3.3.8): the value is `comboTime`, the turns
+            // left before the count is lost. A hit lifts it to at least 5 (`hit()`); a kill sets 15 + 15 x
+            // Cleave ranks. The hit count itself lives on the hero (`Creature.combo`).
+            tag: "row",
+            buff: "combo",
+            duration: 5,
+          },
+          {
+            // Vertigo.DURATION (`actors/buffs/Vertigo.java`, tag v3.3.8): 10. Applied by ConfusionGas (prolong 2),
+            // Stormvine (affect 10) and Combo's clobber (prolong 3, Combo.java:381); PotionOfHealing.cure() detaches it.
+            tag: "row",
+            buff: "vertigo",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "chill",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "frost",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "drowsy",
+            duration: 5,
+          },
+          {
+            tag: "row",
+            buff: "magicalSleep",
+            duration: 0,
+          },
+          {
+            //TimeStasis.DURATION (`CursedWand.java`/`Petrify.java`, tag v3.3.8): 100 turns.
+            tag: "row",
+            buff: "timeStasis",
+            duration: 100,
+          },
+          {
+            tag: "row",
+            buff: "fury",
+            duration: 9999,
+          },
+          {
+            tag: "row",
+            buff: "berserk",
+            duration: 9999,
+          },
+          {
+            tag: "row",
+            buff: "weakness",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "vulnerable",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "burning",
+            duration: 8,
+          },
+          {
+            tag: "row",
+            buff: "poison",
+            duration: 6,
+          },
+          {
+            tag: "row",
+            buff: "bleeding",
+            duration: 0,
+          },
+          {
+            // `Cripple.DURATION` (`actors/buffs/Cripple.java`, tag `v3.3.8`): every
+            // default-duration grant in Java prolongs/affects this whole 10 (chasm,
+            // chains, blindweed, scorpio); the one explicit exception is RustedFist's
+            // `affect(enemy, Cripple.class, 4f)`, which passes its own 4 at both of
+            // this port's call sites rather than reading the table.
+            tag: "row",
+            buff: "cripple",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "paralysis",
+            duration: 3,
+          },
+          {
+            tag: "row",
+            buff: "roots",
+            duration: 3,
+          },
+        {
+            tag: "row",
+            buff: "levitation",
+            duration: 20,
+        },
+        {
+            tag: "row",
+            buff: "featherFall",
+            duration: 50,
+        },
+          {
+            tag: "row",
+            buff: "invisibility",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "cloak",
+            duration: 9999,
+          },
+          {
+            tag: "row",
+            buff: "focus",
+            duration: 9999,
+          },
+          {
+            tag: "row",
+            buff: "recharging",
+            duration: 30,
+          },
+          {
+            // `ArtifactRecharge.DURATION` (`actors/buffs/ArtifactRecharge.java`, tag `v3.3.8`).
+            tag: "row",
+            buff: "artifactRecharge",
+            duration: 30,
+          },
+          {
+            // WellFed.reset() normally starts at Hunger.STARVING (450); MeatPie shortens it
+            // to 150 under the NO_FOOD challenge, so the scene overrides this default clock.
+            tag: "row",
+            buff: "wellFed",
+            duration: 450,
+          },
+          {
+            tag: "row",
+            buff: "frostImbue",
+            duration: 15,
+          },
+          {
+            // `FireImbue` (`actors/buffs/FireImbue.java`, tag `v3.3.8`): the Warden
+            // firebloom half of the frost-imbue pair above. Same shape: class
+            // `DURATION` 50, the plant grants `0.3f` of it (15 here, like frost),
+            // `proc()` reignites Burning on a 1-in-2, and the holder is immune to
+            // Burning while it lasts (plus Burning detaches when it attaches).
+            tag: "row",
+            buff: "fireImbue",
+            duration: 15,
+          },
+          {
+            tag: "row",
+            // `ToxicImbue.DURATION` is 50; Sorrowmoss grants 30% of it (15).
+            // `ToxicImbue.java`, tag `v3.3.8`, emits 6 ToxicGas per open neighbour
+            // and is immune to both ToxicGas and Poison while active.
+            buff: "toxicImbue",
+            duration: 15,
+          },
+          {
+            tag: "row",
+            // `BlobImmunity.DURATION` is 20; Mageroyal grants half of it to Warden.
+            // `BlobImmunity.java`/`Mageroyal.java`, tag `v3.3.8`.
+            buff: "blobImmunity",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "adrenalineSurge",
+            duration: 200,
+          },
+          {
+            tag: "row",
+            buff: "mindvision",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "terror",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "amok",
+            duration: 5,
+          },
+          {
+            tag: "row",
+            buff: "aggression",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "awareness",
+            duration: 2,
+          },
+          {
+            tag: "row",
+            buff: "haste",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "degrade",
+            duration: 30,
+          },
+          {
+            tag: "row",
+            buff: "ooze",
+            duration: 20,
+          },
+          {
+            tag: "row",
+            buff: "wayward",
+            duration: 10,
+          },
+          {
+            // `SoulMark.DURATION` (`actors/buffs/SoulMark.java`, tag `v3.3.8`):
+            // a NEGATIVE FlavourBuff; `Wand.wandProc()` prolongs `10 + wand
+            // level` on a successful Warlock roll, passing its own duration
+            // at the call site rather than reading this table.
+            tag: "row",
+            buff: "soulmark",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "charm",
+            duration: 10,
+          },
+          {
+            tag: "row",
+            buff: "lethalHasteCooldown",
+            duration: 100,
+          },
+          {
+            tag: "row",
+            buff: "light",
+            duration: 250,
+          },
+          {
+            tag: "row",
+            // `Invulnerability.DURATION` (the blessed ankh's revive shield, tag `v3.3.8`).
+            buff: "invulnerability",
+            duration: 3,
+          },
+          {
+            // `Feint.AfterImage.FeintConfusion` (`Feint.java`, tag `v3.3.8`): a `FlavourBuff`
+            // Java applies for exactly 1 turn (`Buff.affect(enemy, FeintConfusion.class, 1)`),
+            // wasting the whole of the attacker's next turn (`Mob.act()`'s early return while it
+            // is up). This port's `advanceBuffs` decrements *before* the per-turn skip-turn gate
+            // reads the value (see `takeMonsterTurn`'s `paralysis`/`frost` check), so a buff set
+            // to Java's own "1" would already be gone by the time that gate runs on the
+            // attacker's very next turn - 2 is what actually survives to be read once, then
+            // expires the turn after, matching Java's single lost turn.
+            tag: "row",
+            buff: "feintConfusion",
+            duration: 2,
+          },
+          {
+            // `Talent.CounterAbilityTacker`: a bare 3-turn `FlavourBuff` `Feint.activate()` arms
+            // on the hero when `COUNTER_ABILITY` is ranked (`Buff.prolong(hero, ..., 3f)`). Its
+            // only real consumer is `afterAbilityUsed`'s post-spend refund (`gainCharge` of
+            // `rank*0.375`, tracker detached with it) - a refund, not a discount. See
+            // `PORT_COVERAGE.md`'s `Feint` row.
+            tag: "row",
+            buff: "counterAbility",
+            duration: 3,
+          },
+          {
+            // `Trap.HazardAssistTracker` (`levels/traps/Trap.java`, tag `v3.3.8`): a bare
+            // `FlavourBuff` with `DURATION = 50f`, prolonged onto mobs by hazards (plants,
+            // traps, the caves-boss wires) and read only by `Mob.die()` for the assist badge.
+            // Neutral like every other `FlavourBuff` here, so it never wakes a sleeper.
+            tag: "row",
+            buff: "hazardAssist",
+            duration: 50,
+          },
+          {
+            // `Challenge.SpectatorFreeze` (`Challenge.java`, tag `v3.3.8`): the 10-turn
+            // freeze the duel lays on every other non-ally, non-NPC char. Java also
+            // `delayChar`s each spectator; this port folds that delay into the same
+            // 10-turn action block (`takeMonsterTurn` skips frozen turns post-tick).
+            tag: "row",
+            buff: "spectatorFreeze",
+            duration: 10,
+          },
+          {
+            // `Challenge.DuelParticipant.DURATION`: the duel pair's own 10-turn clock,
+            // ticked by the shared buff systems; the pairing/distance detach lives in
+            // `tickDuelParticipant`, not in the duration.
+            tag: "row",
+            buff: "duelParticipant",
+            duration: 10,
+          },
+          {
+            // `Challenge.EliminationMatchTracker`: the 3-turn re-challenge discount
+            // window Java arms on the hero when a duel ends with her alive.
+            tag: "row",
+            buff: "eliminationMatch",
+            duration: 3,
+          },
+          {
+            // `ElementalStrike.ElementalStrikeLuckyTracker`: Java never detaches it, so a
+            // mob pays out Lucky-strike loot at most once per run. 9999 turns is the
+            // catalogue's effectively-permanent stand-in (same as the other two rows
+            // that use it), never rendered and never announced.
+            tag: "row",
+            buff: "luckyTracker",
+            duration: 9999,
+          },
+          {
+            // `PrismaticGuard` (`actors/buffs/PrismaticGuard.java`, tag `v3.3.8`): the
+            // buff never expires on its own clock - it detaches when the image hatches
+            // (`set(image)` converts an image back the same way). 9999 is the
+            // catalogue's effectively-permanent stand-in (the cloak/focus precedent);
+            // the scene re-arms it every hero turn regardless, Java's `spend(TICK)`
+            // persistence. The value is never rendered: the status pane reads the
+            // guard pool, not this duration.
+            tag: "row",
+            buff: "prismaticGuard",
+            duration: 9999,
+          },
+          {
+            // `HolyWeapon.HolyWepBuff.DURATION` / `HolyWard.HolyArmBuff.DURATION`
+            // (tag `v3.3.8`): both 50f. `Buff.affect(hero, ..., 50f)` refreshes the
+            // clock on re-cast.
+            tag: "row",
+            buff: "holyWeapon",
+            duration: 50,
+          },
+          {
+            tag: "row",
+            buff: "holyWard",
+            duration: 50,
+          },
+          {
+            // `PowerOfMany.PowerBuff.DURATION` (tag `v3.3.8`): the selected ally
+            // remains empowered for 100 actor turns, unless LifeLink or BeamingRay
+            // refreshes it by spending one tick instead.
+            tag: "row",
+            buff: "powerOfMany",
+            duration: 100,
+          },
+          {
+            // `GuidingLight.Illuminated` is a plain `Buff` with no duration - it never
+            // expires on its own clock, only detaches on the next damaging attack
+            // (`Char.attack()`). 9999 is the catalogue's effectively-permanent
+            // stand-in (the cloak/focus precedent).
+            tag: "row",
+            buff: "illuminated",
+            duration: 9999,
+          },
+          {
+            // `GuidingLight.WasIlluminatedTracker`: a duration-less marker Smite reads
+            // later (Smite itself is not ported yet); same 9999 stand-in.
+            tag: "row",
+            buff: "wasIlluminated",
+            duration: 9999,
+          },
+          {
+            // `Talent.SatiatedSpellsTracker` (`actors/hero/Talent.java`, tag
+            // `v3.3.8`): a plain `Buff` with no clock, armed by eating and detached
+            // by the next spell cast (`ClericSpell.onSpellCast`); same 9999
+            // stand-in as the illuminated pair above.
+            tag: "row",
+            buff: "satiatedSpells",
+            duration: 9999,
+          },
+          {
+            // `ShieldOfLight.ShieldOfLightTracker.DURATION` (tag `v3.3.8`): 5f.
+            // The cast site prolongs 4f instead ("1 turn less as the casting is
+            // instant"), so callers always pass the explicit duration; this is
+            // the class default for anything that does not.
+            tag: "row",
+            buff: "shieldOfLight",
+            duration: 5,
+          },
+          {
+            // `DivineSense.DivineSenseTracker.DURATION` (tag `v3.3.8`): 50f. The
+            // reveal rides the existing all-mobs `mindvision` channel (see the
+            // visibility pass); the 8/12-tile range limit is unported, stated there.
+            tag: "row",
+            buff: "divineSense",
+            duration: 50,
+          },
+          {
+            // `RecallInscription.UsedItemTracker`: a `FlavourBuff` with no fixed
+            // duration - the arming site prolongs 10f at rank 1, 300f at rank 2
+            // (`Talent.onScrollUsed`/`onRunestoneUsed`, tag `v3.3.8`). Rank-1 value
+            // below; callers always pass the explicit duration.
+            tag: "row",
+            buff: "recallUsed",
+            duration: 10,
+          },
+          {
+            // `PotionOfCleansing.Cleanse.DURATION` (tag `v3.3.8`): 5f. The Cleanse
+            // spell prolongs 2*(rank-1) - 0/2/4, "1 less than displayed as spell
+            // is instant" - always explicit, so the table carries the class default.
+            tag: "row",
+            buff: "cleanseImmunity",
+            duration: 5,
+          },
+          {
+            // `Sunray.SunRayUsedTracker`: a duration-less plain-`Buff` marker - each
+            // victim is blinded only once ever (it never detaches on its own; the
+            // `RecentlyBlinded` clock only gates the blind-to-paralyze upgrade).
+            // Same 9999 stand-in.
+            tag: "row",
+            buff: "sunrayUsed",
+            duration: 9999,
+          },
+          {
+            // `Sunray.SunRayRecentlyBlindedTracker`: prolonged `2+2*points` (4 at
+            // rank 1, 6 at rank 2) alongside the Blindness it gates. Rank-1 value
+            // below; the cast site always passes the explicit duration.
+            tag: "row",
+            buff: "sunrayRecent",
+            duration: 4,
+          },
+          {
+            // `HolyLance.LanceCooldown`: the 30-turn recast gate (`FlavourBuff`,
+            // so the generic countdown/fade covers it; the table value is only
+            // ever read by the fade helper).
+            tag: "row",
+            buff: "lanceCooldown",
+            duration: 30,
+          },
+          {
+            // `AuraOfProtection.AuraBuff.DURATION`: the 20-turn protection window
+            // (generic countdown/fade; the cast site always passes it explicitly).
+            tag: "row",
+            buff: "auraProtection",
+            duration: 20,
+          },
+          {
+            // `Smite.SmiteTracker`: a duration-less plain-`FlavourBuff` marker armed
+            // for the one empowered strike (detached right after, like the
+            // `sunrayUsed` marker above it never lives out a turn; the 1 below
+            // only satisfies the table's shape).
+            tag: "row",
+            buff: "smiteTracker",
+            duration: 1,
+          },
+          {
+            // `GuidingLight.GuidingLightPriestCooldown`: the Priest's 50-turn
+            // free-cast gate (`FlavourBuff`, so the generic countdown/fade
+            // covers it; the cast site always passes it explicitly).
+            tag: "row",
+            buff: "guidingPriestCooldown",
+            duration: 50,
+          },
+          {
+            // `Talent.SearingLightCooldown`: artifact-proc gate (`Buff.affect(..., 20f)`, tag `v3.3.8`).
+            // This internal tracker has no icon or description in Java's BuffIndicator.
+            tag: "row",
+            buff: "searingLightCooldown",
+            duration: 20,
+          },
+          {
+            // Port-only marker tracking whether a Wall of Light is currently up
+            // (`WallOfLight`'s terrain has no port model - stated at the resolve
+            // site; this flag stands in for "a wall is active" so the free
+            // early-end recast (`WallOfLight.chargeUse()`) still works). Generic
+            // countdown/fade; the cast site always passes the explicit 20-turn
+            // `WallOfLight` terrain clock.
+            tag: "row",
+            buff: "lightWallActive",
+            duration: 20,
+          },
+          {
+            // `Talent.RejuvenatingStepsCooldown`: rank 1 is the class default; the
+            // talent applies 15 - 5*rank explicitly (10/5 turns).
+            tag: "row",
+            buff: "rejuvenatingStepsCooldown",
+            duration: 10,
+          },
+          {
+            // `Talent.RejuvenatingStepsFurrow` is a persistent CounterBuff, not a clock.
+            tag: "row",
+            buff: "rejuvenatingStepsFurrow",
+            duration: 9999,
+          },
+          {
+            // Hidden saved state for Java Burning.acted (`Burning.java`, tag `v3.3.8`).
+            tag: "row",
+            buff: "burningActed",
+            duration: 9999,
+          },
+          {
+            // Hidden saved state for Java Ooze.acted (`Ooze.java`, tag `v3.3.8`).
+            tag: "row",
+            buff: "oozeActed",
+            duration: 9999,
+          },
+          {
+            // `BeamingRay.BeamingRayBoost.DURATION`: the 10-turn empowered-ally
+            // window (`FlavourBuff`, so the generic countdown/fade covers it; the
+            // target id rides `Creature.beamingRayTarget`, saved alongside).
+            tag: "row",
+            buff: "beamingRayBoost",
+            duration: 10,
+          },
+        ],
+      },
+    ],
+  },
+]

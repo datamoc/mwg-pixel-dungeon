@@ -1,0 +1,13 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const head = (p) => execSync(`git show HEAD:${p}`, { encoding: 'utf8', maxBuffer: 1 << 28 });
+let c = head('coverage/rows-terrain-traps-and-levelgen.md');
+const a = "**Not ported:** Disarming's hero half (a non-cursed worn weapon dropped 10-20 steps away) - the worn weapon is a scene value with no real floor item (a ground weapon is the `pickupWeapon` +1-level stand-in), so the weapon stays. **Simplified:**";
+if (!c.includes(a)) throw new Error('row');
+c = c.replace(a, "**Ported (2026-10-04, closes R127):** Disarming's hero half - a non-cursed wielded weapon is dropped as a real `weaponReward` payload (class, level, tier, affix, hardening kept; the starting weapon drops as its own class) on a random free cell 10-20 path steps away (50 tries, else nothing), marked seen with the 3x3 around it mapped, the `disarm` line, TELEPORT cue and light motes; the hero falls back to the unarmed starter state and can pick the weapon up and wield it again. Live-verified: a +2 Sword dropped 13.9 cells away with its level intact. Not ported: clearing the weapon's quickslot. **Simplified:**");
+writeFileSync('tools/scratch/override/coverage__rows-terrain-traps-and-levelgen.md', c);
+let r = head('ROADMAP.md');
+const i = r.indexOf('- [ ] **R127**'); const j = r.indexOf('\n', i);
+r = r.slice(0, i) + "- [x] **R127** _(DisarmingTrap hero half: a worn non-cursed weapon dropped 10-20 steps away)_ **Closed 2026-10-04:** ported with a real floor item - the `weaponReward` payload path (`groundKindForItem` / the item-payload pickup) already carried a weapon with its class, level and affix, so the trap now drops the hero's weapon there (see the Disarming coverage row). The earlier note that a ground weapon is only the `pickupWeapon` +1-level stand-in applies to the generator's unassigned floor weapons, not to payload items." + r.slice(j);
+writeFileSync('tools/scratch/override/ROADMAP.md', r);
+console.log('ok');

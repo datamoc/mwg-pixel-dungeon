@@ -4,7 +4,7 @@ var __export = (target2, all) => {
     __defProp(target2, name, { get: all[name], enumerable: true });
 };
 
-// ../../Users/miche/dev/mwg-pixel-dungeon/node_modules/mwg/dist/core/Random.js
+// node_modules/mwg/dist/core/Random.js
 var Random_exports = {};
 __export(Random_exports, {
   Generator: () => Generator,

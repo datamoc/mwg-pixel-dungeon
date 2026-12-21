@@ -34,6 +34,9 @@ export class TitleScene extends Scene2D {
 			frontSmall: runState.sprites.titleFrontSmall,
 		});
 		this.stage.addChild(this.background);
+		
+		// Play title music
+		runState.audio.startTitle();
 
 		//BannerSprites.PIXEL_DUNGEON and PIXEL_DUNGEON_SIGNS: real Java's own
 		//interfaces/banners.png regions are 132x90/124x90, but this port's asset is a

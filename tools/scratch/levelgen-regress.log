@@ -1,0 +1,8 @@
+
+== levelgen: floor-generation RNG draws, oracle 0fdcf2b2b vs this port (depths 3-9, 4 seeds) ==
+reusing C:\Users\miche\AppData\Local\Temp\mwg-parity\spd-levelgen-0fdcf2b2b
+PASS levelgen Java dump produced
+PASS levelgen RNG traces: every deterministic floor (depths 3-9) identical - 28 identical, 0 differing; levelgen parity: 35/36 blocks identical (28/28 on depths 3+, the deterministic set)
+PASS levelgen structural parity on the deterministic set - levelgen parity: 35/36 blocks identical (28/28 on depths 3+, the deterministic set)
+
+PARITY OK: 3/3 gates

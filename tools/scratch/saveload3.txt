@@ -1,0 +1,12 @@
+PASS [chrome] fresh floor 1: load restores the saved state
+PASS [chrome] fresh floor 1: save/load/save reaches a fixed point (62854 bytes)
+PASS [chrome] hurt hero, gold, bless + weakness buffs: load restores the saved state
+PASS [chrome] hurt hero, gold, bless + weakness buffs: save/load/save reaches a fixed point (62886 bytes)
+PASS [chrome] floor 3 via the real level transition: load restores the saved state
+PASS [chrome] floor 3 via the real level transition: save/load/save reaches a fixed point (115229 bytes)
+PASS [chrome] boss floor 5 (Goo), hero damaged: load restores the saved state
+PASS [chrome] boss floor 5 (Goo), hero damaged: save/load/save reaches a fixed point (154480 bytes)
+PASS [chrome] boss floor 10 (Tengu prison level): load restores the saved state
+PASS [chrome] boss floor 10 (Tengu prison level): save/load/save reaches a fixed point (191114 bytes)
+PASS [chrome] a saved run resumes in a fresh page (new run, then load)
+PASS [chrome] no console errors

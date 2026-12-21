@@ -1,0 +1,9 @@
+{"tool":"parityBruteTrace-java"}
+{"kind":"revive","armored":false,"ht":40,"shield":24,"hasRaged":true,"alive":true}
+{"kind":"decay","armored":false,"ascended":false,"start":24,"drains":[4,4,4,4,4],"perAct":4,"cooldownPerAct":1.0,"shieldLeft":4}
+{"kind":"heal-detach","armored":false,"detached":true,"shielding":0}
+{"kind":"revive","armored":true,"ht":40,"shield":21,"hasRaged":true,"alive":true}
+{"kind":"decay","armored":true,"ascended":false,"start":21,"drains":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"perAct":1,"cooldownPerAct":3.0,"shieldLeft":1}
+{"kind":"heal-detach","armored":true,"detached":true,"shielding":0}
+{"kind":"decay","armored":false,"ascended":true,"start":24,"drains":[9,9],"perAct":9,"cooldownPerAct":1.0,"shieldLeft":6}
+{"kind":"decay","armored":true,"ascended":true,"start":21,"drains":[2,2,2,2,2,2,2,2,2,2],"perAct":2,"cooldownPerAct":3.0,"shieldLeft":1}

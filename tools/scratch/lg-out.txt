@@ -1,0 +1,73 @@
+seed=123456789 depth=1: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=123456789 depth=1: UNSTABLE map 24 cells differ, e.g. (13,4) ts=#(4) java=% (12,5) ts=.(1) java=, (17,5) ts=,(20) java=. (18,5) ts=.(1) java=, (18,6) ts=,(20) java=.
+seed=123456789 depth=2: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=123456789 depth=2: PARITY
+seed=123456789 depth=3: TRACE-IDENTICAL (10091 draws)
+seed=123456789 depth=3: PARITY
+seed=123456789 depth=4: TRACE-IDENTICAL (5773 draws)
+seed=123456789 depth=4: PARITY
+seed=123456789 depth=5: TRACE-IDENTICAL (3551 draws)
+seed=123456789 depth=5: PARITY
+seed=123456789 depth=6: TRACE-IDENTICAL (8143 draws)
+seed=123456789 depth=6: PARITY
+seed=123456789 depth=7: TRACE-IDENTICAL (7653 draws)
+seed=123456789 depth=7: PARITY
+seed=123456789 depth=8: TRACE-IDENTICAL (5961 draws)
+seed=123456789 depth=8: PARITY
+seed=123456789 depth=9: TRACE-IDENTICAL (25624 draws)
+seed=123456789 depth=9: PARITY
+seed=1 depth=1: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=1 depth=1: UNSTABLE map 25 cells differ, e.g. (13,1) ts=#(4) java=% (17,1) ts=%(12) java=# (18,1) ts=#(4) java=% (20,5) ts=^(17) java=. (7,7) ts=,(20) java=.
+seed=1 depth=2: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=1 depth=2: PARITY
+seed=1 depth=3: TRACE-IDENTICAL (5056 draws)
+seed=1 depth=3: PARITY
+seed=1 depth=4: TRACE-IDENTICAL (23967 draws)
+seed=1 depth=4: PARITY
+seed=1 depth=5: TRACE-IDENTICAL (2702 draws)
+seed=1 depth=5: PARITY
+seed=1 depth=6: TRACE-IDENTICAL (6585 draws)
+seed=1 depth=6: PARITY
+seed=1 depth=7: TRACE-IDENTICAL (5206 draws)
+seed=1 depth=7: PARITY
+seed=1 depth=8: TRACE-IDENTICAL (7623 draws)
+seed=1 depth=8: PARITY
+seed=1 depth=9: TRACE-IDENTICAL (6854 draws)
+seed=1 depth=9: PARITY
+seed=42 depth=1: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=42 depth=1: PARITY
+seed=42 depth=2: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=42 depth=2: PARITY
+seed=42 depth=3: TRACE-IDENTICAL (7084 draws)
+seed=42 depth=3: PARITY
+seed=42 depth=4: TRACE-IDENTICAL (25666 draws)
+seed=42 depth=4: PARITY
+seed=42 depth=5: TRACE-IDENTICAL (3955 draws)
+seed=42 depth=5: PARITY
+seed=42 depth=6: TRACE-IDENTICAL (5234 draws)
+seed=42 depth=6: PARITY
+seed=42 depth=7: TRACE-IDENTICAL (6748 draws)
+seed=42 depth=7: PARITY
+seed=42 depth=8: TRACE-IDENTICAL (4390 draws)
+seed=42 depth=8: PARITY
+seed=42 depth=9: TRACE-IDENTICAL (8881 draws)
+seed=42 depth=9: PARITY
+seed=999999999999 depth=1: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=999999999999 depth=1: PARITY
+seed=999999999999 depth=2: TRACE-SKIP (depths 1-2 carry Java's unseeded guidebook draws)
+seed=999999999999 depth=2: PARITY
+seed=999999999999 depth=3: TRACE-IDENTICAL (23189 draws)
+seed=999999999999 depth=3: PARITY
+seed=999999999999 depth=4: TRACE-IDENTICAL (4604 draws)
+seed=999999999999 depth=4: PARITY
+seed=999999999999 depth=5: TRACE-IDENTICAL (4980 draws)
+seed=999999999999 depth=5: PARITY
+seed=999999999999 depth=6: TRACE-IDENTICAL (6190 draws)
+seed=999999999999 depth=6: PARITY
+seed=999999999999 depth=7: TRACE-IDENTICAL (4202 draws)
+seed=999999999999 depth=7: PARITY
+seed=999999999999 depth=8: TRACE-IDENTICAL (5976 draws)
+seed=999999999999 depth=8: PARITY
+seed=999999999999 depth=9: TRACE-IDENTICAL (22867 draws)
+seed=999999999999 depth=9: PARITY
+levelgen parity: 34/36 blocks identical (28/28 on depths 3+, the deterministic set)

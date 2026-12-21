@@ -1,0 +1,353 @@
+PASS Skeleton bone explosion visits Java neighbours in RNG order and applies direct reductions
+PASS Fishing Spear applies its Piranha damage floor after armor reduction
+PASS Huntress furrows high grass before clearing it without drops
+PASS grass loot scales with Sandals of Nature, and a cursed pair suppresses it
+PASS Sandals roots activate Java empty-cell plant effects
+PASS Utility traps mark HazardAssistTracker at each Java activate() scope (R007/R075)
+PASS Health well satiates like Java instead of force-feeding hunger
+PASS Java blob evolution diffuses through four neighbours and loses one volume
+PASS Fire extinguishes frozen cells and never ignites them
+PASS mob population carries Java roster, rare table and count rules
+PASS Electricity conducts full power through connected water, then loses one volume
+PASS TimeBubble ownership absorbs the owner's own clock and clears after seven turns
+PASS Electricity never diffuses into dry cells and dies out by one per turn
+PASS Wraith.adjustStats scales accuracy, evasion and damage with the spawn level
+PASS CorpseDust spawner banks one power per tick toward min(49, wraiths^2)
+PASS Sungrass.Health boosts additively and pays out (40+HT)/150 per turn
+PASS Earthroot.Armor grants keep-max and absorbs min(damage, blocking) per hit
+PASS the moved hero plant-effect switch fires every branch
+PASS the moved mob plant-effect switch fires every branch
+PASS the moved sacrificial-fire rule spreads, prices and pays out
+PASS Dewcatcher/Seedpod drops avoid stairs and the entrance on distinct cells
+PASS Dewcatcher/Seedpod counts roll triangular like NormalIntRange
+PASS HazardAssistTracker lasts 50 turns toward a 10-kill badge
+PASS Ranged targeting picks the nearest visible hero or ally, never the invisible
+PASS Ally pursuit skips sheep and invisible allies
+PASS Pursuit strikes adjacent targets and steps around blockers
+PASS Teleport lands passable, unoccupied, unseen, non-secret and out of pits
+PASS Teleport appear plays visibility-gated sound, bursts and fade
+PASS TimeBubble disarm uproots presses but spares Rotberry
+PASS StenchGas applies its distinct two-turn paralysis effect
+PASS Warden BlobImmunity blocks every shared harmful blob effect
+PASS Webs root once, consume the cell, and let spinners through
+PASS Poison-resistant targets halve each tick, rounded
+PASS Prismatic Light grants the Java short-view floor duration
+PASS WellFed pauses hunger, heals every 18 turns, and expires after its Java clock
+PASS movement runtime preserves the pure decision and lazy query order
+PASS attack resolution preserves hit short-circuit and base damage rolls
+PASS recent talent effects cover thresholds, class gates, and rank scaling
+PASS cleric tier-3 halves shed, quicken wands, and open their own tab
+PASS hunger runtime dispatch matches the direct transition exactly
+PASS hunger transition is immutable and warns once at 300
+PASS crossing 450 fires starving + an immediate 1 damage, matching hero.damage(1,this)
+PASS once starving, level freezes and partialDamage accrues HT/1000 per turn (Hunger.act isStarving branch)
+PASS high max HP can deal multiple damage per turn, and death follows the damage event
+PASS feeding remains a caller decision; partialDamage is untouched while not starving
+PASS no actor runs when empty or already game over
+PASS real scheduler preserves speed and stops before spending the hero turn
+PASS monster turn hooks run after each actor action
+PASS game-over is checked on the next iteration, after the existing spend
+PASS actor removal keeps the scheduler current-entry spending behaviour
+PASS iteration bound is explicit and does not manufacture a hero turn
+PASS adapter reads replacement state and writes it before presenting events
+PASS waiting never queries the world
+PASS movement precedence matches the former scene for all world combinations
+PASS all eight directions produce independent target coordinates
+PASS extracted boss planners preserve deterministic Goo, Rat King, DM-300, and Yog rules
+PASS Yog minion deck and Badder Bosses challenge badge follow live spawner counts
+PASS DemonSpawner attempts its first spawn immediately, then adds 60
+PASS scene blast, ability, and bomb damage converge on one Char.damage dispatcher
+PASS Ascension beckons distant enemies and hastes idle ones
+PASS mirror images read Java's hero-derived combat stats at half damage
+PASS tengu ability cadence matches Java targetAbilityUses and catch-up cooldown
+PASS disintegration plans the Java range, hit bonus, terrain bonus, and flammable cells
+PASS wand categories centralize identity and category-specific formulas
+PASS dead heroes cannot advance clocks, effects, or scheduling
+PASS a living hero completes effects before automatic actors run
+PASS the shared SimulationRuntime routes hero-turn effects without changing their order
+PASS the shared hero-turn seam forwards variable cost to cost-aware effects
+PASS the shared SimulationRuntime routes monster actions, hooks, and variable cost in order
+PASS fatal buff damage prevents scheduler spending and automatic actions
+PASS starvation death retains legacy continuation and next-turn dead guard
+PASS Gnoll Trickster and Evil Eye use their v3.3.8 createLoot distributions
+PASS Darkness places floor Torches and Prismatic Light grants self illumination
+PASS lethal trap kills are hazard-marked before damage and Rockfall uses its full area
+PASS rollHit rounds each roll factor to float32 like Char.hit() (parity harness finding, B1/T55)
+PASS 72 pre-extraction combat scenarios preserve results and random stream, core and adapter
+PASS Doom persists and respects Lotus and Dwarf King immunity
+FAIL five pre-extraction buff scenarios preserve timing, damage, and random stream :: Expected values to be strictly deep-equal:
+PASS Burning rolls Java's depth-scaled range and reignites rather than resetting
+PASS hit short circuits consume no random draws; defender invulnerability wins
+PASS random method order and bounds stay explicit
+PASS Goo tracks the half-HP boundary live; Brute keys off its one-time rage flag, not HP
+PASS buff application is immutable and distinguishes refresh from a fresh effect
+PASS Cape of Thorns retaliation is wired after the attacker read phase
+PASS shield pools absorb before HP on every damage seam
+PASS Geyser bomb-damage hits only FIERY subtypes
+PASS Challenge spectator freeze reaches every direct blast/trap damage seam
+PASS Metabolism curse charges hunger instead of feeding it
+PASS Preparation keeps Java turnsInvis across save/load
+PASS undefined buffs neither tick nor draw; zero-duration buffs still damage then expire
+PASS legacy announcement fires after commit, once per fresh announced buff
+PASS MWL status immunities gate fire, magic, and chill buffs and only those
+PASS PowerOfMany LightAlly carries Java INORGANIC Bleeding, Poison, and ToxicGas immunities
+PASS PowerOfMany factors sit at Java pre/post-DR order on every attack path (R105)
+PASS Mob.add(Amok) wakes sleeping mobs directly into HUNTING
+PASS Char.add()'s cleansing clause refuses every negative while it runs
+PASS NPCs refuse every buff and take no blob damage, like Java's damage()/add() no-ops
+PASS Elemental opposite-element attaches backlash instead of landing
+PASS STATIC holders refuse Frost and Chill like Java immunities
+PASS FIERY, ICY and ELECTRIC damage properties use the Java subtype matrix
+PASS setBleeding tracks source only alongside a winning (higher) level, like Bleeding.set()
+PASS adapter ignores sprite and skeleton graph and observes the current random stack
+FAIL simulation imports remain confined to the simulation directory :: toolkitWarmup.ts imports outside simulation
+PASS damageMultiplier is `Char.attack`'s dmgMulti: it scales the roll, before armor
+PASS ascension modifiers stay inert in-game, match Java's table, and follow the alias table
+PASS defender damage() curves reproduce Java's published value tables exactly
+PASS a marked boss/miniboss is halved by its own side, before the armor subtraction
+PASS the authored MINIBOSS/BOSS flag sets match Java and stay disjoint
+PASS only the floor-roster spawn is champion-eligible, matching Java's createMob path
+PASS the authored UNDEAD/DEMONIC flag sets match Java, and RipperDemon carries both
+PASS Preparation's levels, KO table, blink ranges and damage roll match Java exactly
+PASS the ranged accuracy factor scales the accuracy stat exactly as Hero.attackSkill does
+PASS Stone converts dodge chance to damage reduction: ceil(damage x hitChance), clamped [0.25, 1]
+PASS YogFist immunities match Java: rotting/ooze, burning/burning, rusted/bleeding+poison, bright/none
+PASS Cudgel's 1.4 accuracy lives on the starting weapon, not the Cleric class
+PASS ShockElemental arcs round(dmg*0.4) with no armor, keeping the defender off dry ground
+PASS Grim execute refuses bosses and halves against statues; Lucky pays consumables-or-gold only
+PASS FireElemental reignites at 4 and Acidic oozes adjacent attackers
+PASS GrimTrap mixes half max with half current HP, and the stock-bomb blast is 4+d..12+3d with no falloff
+PASS Burning chars ignite flammable ground at Fire volume 4
+PASS fireWandShot tells creatures from cells without the in operator
+PASS Freezing escalates capped Chill into the shared Frost immobilization
+PASS free actions never spend a turn; failed consumable/ranged actions preserve input
+PASS successful attempts run before input is cleared, then spend exactly once
+PASS action plans carry Java turn costs, scaled by the cost modifier
+PASS the meal-talent fast-eat list matches the six Java names
+PASS paralysis preserves save/load/talents exceptions and blocks even unknown input
+PASS moves spend once; entering a floor preserves its initial hero turn
+PASS unknown inputs are rejected and move plans cannot mutate the shared mapping
+PASS MWG headless runner drives the real action adapter and hunger transition
+PASS search finds nothing when no cell in radius is secret
+PASS search never queries the hero's own cell
+PASS search preserves the original dy-outer/dx-inner scan order
+PASS search returns the first secret by scan order by default, not distance
+PASS intentional search returns every secret in scan order
+PASS circular search excludes the square corners
+PASS Rogue-sized radius reaches the base 5x5 ring
+PASS search radius widens correctly for a talent-boosted range
+PASS passive search uses Java depth-scaled trap and door chances
+PASS runSearch dispatches through the real SimulationRuntime and spends no scheduler cost
+PASS cone is empty only when no ray lands anywhere, and always deduplicates
+PASS every cone cell is within the range clamp, measured from the source cell
+PASS every cone cell is inside the arc, within the quantisation the algorithm itself has
+PASS a wider arc is a superset of a narrower one aimed the same way
+PASS a longer aim reaches further, and the rim is the arc's landing cells
+PASS a wall truncates the ray, so cells behind it are not in the cone
+PASS a zero-degree cone is exactly the single trace to the one cell its ray lands on
+PASS leap triggers only off cooldown, seen, unrooted and at distance 3+
+PASS an unmoved or first-seen enemy is aimed at directly
+PASS a moved enemy is cut off on the far side of its new cell
+PASS the executed leap resets to a 2-4 turn cooldown
+PASS the bounce lands on the free neighbour nearest the ripper, or aborts
+PASS Yog summons land on the free neighbour nearest the hero, sheep fallback last
+PASS findSharedCell clears a clean roster and names the doubled cell
+PASS wanderBlocked holds every other creature, hero gated by the pursuit flag
+PASS fleeStep never returns an occupied neighbour
+PASS blinkDestination skips occupied neighbours
+PASS nearestFreeCell skips occupied cells
+PASS hit rolls compare two uniform draws, thresholded exactly
+PASS roll multipliers move both draws, boundaries landing inclusive
+PASS magic doubles, surprise and strength gate the extremes
+PASS damage spans the rolled range against the armor roll, floored at scratch
+PASS the attacker multipliers compound
+PASS preparation replaces the roll with the best of its draws plus rank bonus
+FAIL status ticks deal, redraw, decrement, and expire exactly :: Expected values to be strictly deep-equal:
+PASS pure Java-number helpers round the documented way
+PASS Doom waits for Char.damage after the pure hit roll
+PASS Corruption immunity is BOSS/MINIBOSS/STATIC/AllyBuff-immune summons
+PASS blink attempts only off cooldown, seen, unrooted, hunting and at distance 3+
+PASS every blink attempt resets to a 4-6 turn cooldown
+PASS a clear ray lands on its collision cell
+PASS an occupied landing backs up one cell along the ray
+PASS an adjacent occupied collision stays put once the source is threaded
+PASS a blocked landing falls back to a free neighbour of the collision, or aborts
+PASS the live caller threads occupancy and the succubus source into the pure planner
+PASS every class offers its three real armor abilities, in Java order
+PASS base charge use and targeting are Java's per ability
+PASS Trinity form rules keep Java's authored duration, levels, and charge multipliers
+PASS Stench armor curse seeds Java ToxicGas, while FetidRat keeps StenchGas
+PASS Displacing weapon curse refuses Java IMMOVABLE targets
+PASS Ratmogrify has its own row: 50 charge, cell targeting, three rat talents, classless key
+PASS RATSISTANCE scales a transformed non-ally's damage by 0.9^points
+PASS each ability owns exactly its three tier-4 talents
+PASS SmokeBomb's SHADOW_STEP discount is 0.84^points while the hero is invisible
+PASS ElementalBlast erupts the imbued class down the roomiest cardinal
+PASS Trinity BodyForm offers and persists its modeled defensive glyph effects
+PASS ElementalStrike Lucky rewards are in the right ability and include Java's gold case
+PASS ElementalStrike splits the foe set from the enemy count like Java alignments
+PASS PowerOfMany keeps Java duration and attack damage factors
+PASS only implemented abilities are offered, and the charge meter is Java's
+PASS WildMagic fires spare wands with Java's selection, spend and boost
+PASS castCursedWandCommonEffect ports all 8 of CursedWand.cursedZap's Common effects
+PASS castCursedWandUncommonEffect ports all 8 of CursedWand.cursedZap's Uncommon effects
+PASS castCursedWandEffect dispatches all tiers, and castCursedWandRareEffect ports six Rare effects
+PASS SpiritHawk's charge is Java's 35, and free while the hawk is already out
+PASS SpiritHawk's speed, sight, dodge pool and lifespan are Java's tables
+PASS the SpiritHawk's expiry interrupts the hero's travel, as Java does
+PASS GO_FOR_THE_EYES blinds for Java's durations and cripples from rank 3
+PASS HEROIC_ENERGY scales charge use by Java's own table
+PASS HeroicLeap's DOUBLE_JUMP discount is 0.84^points and applies only while armed
+PASS DeathMark's DOUBLE_MARK discount is 0.707^points while the tracker is armed
+PASS Challenge's ELIMINATION_MATCH discount is 0.84^points, and its talent math is Java's
+PASS BODY_SLAM rolls `NormalIntRange(points, 4*points)` plus a quarter of the armor roll per point
+PASS IMPACT_WAVE shoves by `1 + points` and rolls `Int(4) < points` for Vulnerable
+PASS Shockwave's cone is `min(aim, 5 + points)` cells wide of `60 + 15*points` degrees
+PASS Shockwave's damage is `5+STR-10 .. 10+2*(STR-10)` scaled by SHOCK_FORCE, less armor
+PASS STRIKING_WAVE procs on `Int(10) < 3*points` and SHOCK_FORCE paralyses on `Int(4) < points`
+PASS Endure halves incoming damage, 0.8^SHRUG_IT_OFF further, banking half of what arrived
+PASS Endure's counter-attack is retribution-scaled, odds-scaled, and split over its hits
+FAIL ShadowClone's charge is Java's 35, free while the clone is out, with Java's ally stats :: attack() draws the single defenseProc roll for a landed attack on the clone
+PASS ElementalStrike's cone, talents and imbuement arithmetic are Java's
+PASS ElementalBlast's factors, aim, damage and talent arithmetic are Java's
+PASS Feint's charge is Java's 50, and FEIGNED_RETREAT/EXPOSE_WEAKNESS scale 2 turns per point
+PASS ElementalStrike zeroes strike/grim damage on magic-immune, never kinetic/projecting/bomb
+PASS DeathMark re-marks stack, DoubleMark expires with the round, one NinjaLog stands
+PASS Deathly Durability pays no barrier for a marked-then-allied target
+PASS Shockwave plants StrikingWaveTracker +0.2 at rank 4 and clears it after the cone
+PASS Shockwave striking-wave hits run every weapon enchantment, like attackProc
+PASS the AfterImage decoy takes no buffs and no direct blob damage
+PASS WarpBeacon placement dispels invisibility like the recall halves
+PASS WarpBeacon recall only pushes a LARGE occupant into open space
+PASS The WarpBeacon telefrag self-hit finishes through the shared Char.damage dispatch
+PASS CombinedLethality tests only on a weapon-changed hero melee swing, executing at `0.4*points/3`
+PASS a hero execute (Combined Lethality or Assassin Preparation KO) suppresses BruteRage revival
+PASS a consumed Spirit Blades tracker runs the bow nature-proc, never bonus damage
+PASS Elemental.random() deals chaos at 1/50 with the fire/frost/shock split
+PASS Bee.spawn() depth scaling matches Java, and the shatter chain is wired
+PASS Sentry spawns unhittable with nonzero HP like Java
+PASS Sentry initial warmup survives a pre-activation floor save
+PASS STRONGER_BOSSES raises DM300 and King HP to Java floors
+PASS challenge run modifiers: mask, snapshot, score multiplier, R086-R093 pure logic (tengu/plant/torch checks live in verifyTraps and the item suites)
+PASS Piranha deaths feed the PIRANHAS badge at six kills
+PASS Pylon shock cursor follows CIRCLE8 from a random start
+PASS Crystal mimic steals whole stacks, renames on reveal, waits boxed, uncurses prize
+PASS Piranhas remain confined to water in both wandering helpers
+PASS PhantomPiranha keeps Java room rolls and remote-defense hooks
+FAIL HolyWard gates beneficial armor glyphs and refreshes derived state :: the gate observes the live HolyWard buff
+PASS Shock elementals halve lightning-family damage, rounded
+PASS Sentry turrets charge two turns, then gaze every visible turn
+PASS Sentry turrets and sheep refuse buffs and direct damage
+PASS Fire spreads onto webbed cells without destroying the floor
+PASS tile frames stitch furrowed grass and exits like v2.1.4 Java
+PASS ThiefÔÇÖs Intuition marks ring types known by rank
+PASS Ctrl+wheel steps the zoom offset down on roll-down, up on roll-up
+PASS chasm steps warn unless flying or already confirmed
+PASS spare wands arrive full, recharge alone, and feed WildMagic selection
+PASS cursedWand picks the eight ported Common effects uniformly and reads the exact Java tables
+PASS the vault branch stays fully absent (VaultSentry + rooms + quest)
+PASS the Ring of Elements reader matches Java at every bonus level
+PASS Ring of Elements scales represented resisted buff durations at the shared attach boundary
+PASS the Java RingOfElements status set and buff duration scaling are connected to the scene
+PASS Monk unarmed abilities suppress RingOfForce armed damage bonus
+PASS the electricity and corrosion hero damage paths apply the Ring of Elements multiplier
+PASS SpiritForm's ring is a fallback, not a stack (`Ring.getBonus`, tag `v3.3.8`)
+PASS PrismaticGuard.maxHP is Java's 10 + floor(lvl * 2.5)
+PASS the image reads Java's hero-derived combat stats
+PASS both images zero their evasion under Mob's super-defense conditions
+PASS the guard hatch picks the closest free neighbour, ties to the first
+PASS the guard buff duration is the indefinite stand-in
+PASS the guard icon overlays the pool HP like Java's iconTextDisplay
+PASS the scene wires every half of the guard/image chain
+PASS the scene wires the mirror/sheep halves of the ally chain
+PASS ShockingBrew seeds electricity 20 over a radius-3 flood
+PASS the flood stops at solid cells and at the map edge
+PASS CausticBrew walks the same radius-3 flood and afflicts instead of seeding
+PASS Infernal/Blizzard pile blocked shares onto the center at 120 a cell
+PASS ShroudingFog seeds SmokeScreen 180 a cell with the same center pile-up
+PASS all four brews are throwable now that every shatter resolves
+PASS inferno reignites, destroys flamable ground, and spreads fire next door
+PASS inferno and blizzard annihilate each other instead of burning or chilling
+PASS plantFreeze chills (never paralyses) and clears fire, like Freezing
+PASS a lone blizzard cell chills twice and clears fire
+PASS the moved throw flow aims once, then shatters on confirm
+PASS unknown and missing brews never reach the aimer
+PASS a pending aim skips the picker and shatters at once
+PASS Caustic oozes every non-NPC in the flood and seeds nothing
+PASS Infernal piles the blocked share onto the center at 120 a cell
+PASS the smoke bomb seeds 40 a cell over a distance-2 flood
+PASS a walled-in blast piles the unplaced share onto the center
+PASS leaving an open door shuts it behind the mover
+PASS entering a shut door opens it under whoever steps on it
+PASS monster pathing crosses a shut door, so a hunt survives the hero closing it
+PASS every ported shake feature shakes at JavaÔÇÖs site
+PASS pour auras carry JavaÔÇÖs rates, visuals and gates
+PASS death bursts carry JavaÔÇÖs counts, colors and samples
+PASS death bursts stay wired to the shared kill path and the ward zap
+PASS a thrown stone flies stone art, not the pile dart
+PASS an improvised throw hands stone art to the spawn call
+PASS an aim shows a crosshair cursor until it ends
+PASS the tome cap is min(level+3, 10)
+PASS AuraOfProtection reduces only active nearby same-alignment damage
+PASS Armor defend-side procs add the aura term near an active aura
+PASS tier-1 spell costs are 1/2/1 - HolyWard has no chargeUse override in Java
+PASS cast gates read cursed, then MagicImmune, then charges
+PASS a spend borrows whole charges off partialCharge
+PASS exp scales up past the target level and down below it
+PASS hitting (level+1)*50 upgrades and subtracts the new level times 50
+PASS the cap is 10: a +10 tome banks exp without leveling
+PASS HolyIntuition costs 4-points: 3 at rank 1, 2 at rank 2
+PASS ShieldOfLight costs the ClericSpell default 1 and prolongs 4 turns
+PASS Satiated converts a cast to a 1+2*points Barrier: 3 at rank 1, 5 at rank 2
+PASS Searing Light adds 1+2*points on an illuminated hit: 3 at rank 1, 5 at rank 2
+PASS ShieldOfLight blocks NormalIntRange(1+points, 2+2points): 2-4 at rank 1, 3-6 at rank 2
+PASS the recall tracker runs 10 turns at rank 1, 300 at rank 2
+PASS recall prices the tracked class: exotic 8/4, transmutation 6, scrolls 3, aug/ench stones 4, stones 2, untracked 0
+PASS sunray deals flat 8/12 to undead or demonic foes, heroDamageIntRange 4-8/6-12 otherwise
+PASS sunray blinds 2+2*points: 4 at rank 1, 6 at rank 2
+PASS Sunray and Bless cost the ClericSpell default 1; DivineSense costs 2 for a 50-turn tracker
+PASS divine sense reaches 4+4*points: 8 at rank 1, 12 at rank 2
+PASS spell/cooldown durations are single-sourced in authored buff data
+PASS bless grants 2+4*points Bless and 5+5*points shield on the hero: 6/10 at rank 1, 10/15 at rank 2
+PASS bless grants 5+5*points Bless and healing on others: 10/10 at rank 1, 15/15 at rank 2
+PASS enlightening meal grants (1+points)/3 of a charge: 2/3 at rank 1, 1 at rank 2
+PASS Cleanse costs 2 charges, grants 0/2/4 immunity above rank 1 and 10/20/30 shielding
+PASS Judgement costs 3 and adds round(base*prior casts/3) to its rank-scaled base
+PASS Flash costs 2 plus prior Flash casts and reaches 2+rank cells
+PASS DivineIntervention costs 5, shields 100+50*rank and extends the form by 2+rank
+PASS DivineIntervention resolves its shields and extension before spending the turn, once per form
+PASS Judgement damage passes through Doom scaling like Java Char.damage()
+PASS geomancer brackets: HT/3 each, full HP folded into the top one
+PASS geomancer damage: one bracket per hit, no death before the last, bleed from the unclamped bracket
+PASS ability delay is gate(TICK, ceil(enemy cooldown), 3*TICK)
+PASS cell distances are Chebyshev and Euclidean over indices
+PASS rock throw picks the boulder nearest the target, first-found winning ties
+PASS rockfall: range square minus the safe cell, the caster, the geomancer and solids; 1/(1+d/2) inclusion
+PASS spreadDiamond adds each in-map NEIGHBOURS4 cell once
+PASS dash target: nearest unused spawn, a living sapper within 16 preferred
+PASS the scene wires every gnoll hook
+PASS a monster's paralysis/frost/feintConfusion/spectatorFreeze gate reads the pre-tick value
+PASS Trinity SpiritForm offers UnstableSpellbook and reads it correctly
+PASS Trinity SpiritForm offers Horn, Hourglass and DriedRose with Java-shaped effects
+PASS Trinity SpiritForm offers the four cell-targeted artifacts through synthetic flow contexts
+PASS Trinity SpiritForm offers the AlchemistsToolkit case as plain alchemy access
+PASS Trinity SpiritForm offers the Chalice as a regeneration passive
+PASS Trinity SpiritForm offers the SkeletonKey targeter on a 3-charge synthetic key
+PASS Trinity SpiritForm Ring branch: state, fallback combine, and every formula call site
+PASS Tengu dart poison follows Badder Bosses fixed amounts, not the depth-scaled ordinary dart
+PASS Frost and Rockfall flood the Java non-solid area, including chasm cells
+PASS stepping on a trapless cell fires no trap
+PASS fired traps stay spent
+PASS PitfallTrap waits through automatic turns, then collapses characters and heaps
+PASS water-surface tiles never capture pointer hits
+PASS well ripples and torch glows never capture pointer hits
+338 simulation checks passed.
+TOLERANT-FAIL :: five pre-extraction buff scenarios preserve timing, damage, and random stream :: Expected values to be strictly deep-equal:
+TOLERANT-FAIL :: simulation imports remain confined to the simulation directory :: toolkitWarmup.ts imports outside simulation
+TOLERANT-FAIL :: status ticks deal, redraw, decrement, and expire exactly :: Expected values to be strictly deep-equal:
+TOLERANT-FAIL :: ShadowClone's charge is Java's 35, free while the clone is out, with Java's ally stats :: attack() draws the single defenseProc roll for a landed attack on the clone
+TOLERANT-FAIL :: HolyWard gates beneficial armor glyphs and refreshes derived state :: the gate observes the live HolyWard buff
+TOLERANT-TOTAL-FAILURES :: 5
+338 simulation checks passed.
+(node:17080) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

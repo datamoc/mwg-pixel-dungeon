@@ -1,0 +1,23 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 68fc94e1..d772750a 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -51 +51 @@ the correction to the row's file) when it turns out to be closed. Find the sourc
+-- [ ] **R010** _(Fire flammability-map completeness, including unmodelled terrain and heap interactions)_ Region decorations’ wall mapping, per-region examine names/descriptions and distinct sprites are ported. Look tile-targeting is live-verified in the shared worktree, with its engine edit pending commit; see coverage rows 48–49. Fire spreads orthogonally with Java’s volume 4 on represented grass/doors, and Sewer `REGION_DECO`/`REGION_DECO_ALT` burn into water/empty. Still open: finish Java’s flammability map and heap-fire behavior, including `FURROWED_GRASS` and remaining terrain/object cases documented in `coverage/notes-01-2026-09-11-mwg-alignment-pass.md`.
++- [x] **R010** _(Fire flammability-map completeness, including unmodelled terrain and heap interactions)_ Region-decoration wall mapping, per-region examine names/descriptions and distinct sprites are ported. Look tile-targeting is live-verified in the shared worktree, with its engine edit pending commit; see coverage rows 48–49. Fire spreads orthogonally with Java’s volume 4 on represented grass/doors, and Sewer `REGION_DECO`/`REGION_DECO_ALT` burn into water/empty. **Closed 2026-10-04:** `Web` volume and runtime `FURROWED_GRASS` now count as flammable, and the rest of `tools/scratch/FLAMABLE-INVENTORY.md` was audited as already ported (see the `coverage/rows-terrain-traps-and-levelgen.md` row).
+diff --git a/coverage/rows-terrain-traps-and-levelgen.md b/coverage/rows-terrain-traps-and-levelgen.md
+index 81f4cf39..e46df9b3 100644
+--- a/coverage/rows-terrain-traps-and-levelgen.md
++++ b/coverage/rows-terrain-traps-and-levelgen.md
+@@ -53,0 +54 @@ Closed points only: every row here is Ported, Simplified (with its stated reduct
++| Fire flammability map: `Web` and `FURROWED_GRASS` (`actors/blobs/Web.java:101-106`, `levels/Terrain.java:103`, tag `v3.3.8`) | `isFireFlammableTerrain` (`environmentFireTraps.ts`) | Ported (2026-10-04; closes R010): a cell with web volume and a runtime-furrowed grass cell (`furrowedGrass`, set by trampling / Rejuvenating Steps on a cell the ported paint map never recorded as grass) are now flammable for fire spread, `Burning` ground ignition and Dragon's Breath alike, where only painted `GRASS`/`HIGH_GRASS`/`FURROWED_GRASS`/doors/barricade/Sewer deco counted before. Audited against `tools/scratch/FLAMABLE-INVENTORY.md`: every other case there is already ported - fire decay to `EMBERS`, orthogonal volume-4 spread, `Heap.burn()` (scroll, dewdrop, meat to chargrilled, bomb), plant wither, the hero's backpack item burn (`burnIncrement`), the water and Freezing quenches - and Tengu's fire is the shared fire blob, so it burns terrain like ordinary fire (the deliberate divergence from Java's non-burning `FireBlob` the inventory proposed). Containers are left unburnt exactly as Java's `Heap.burn()` leaves them. |
+diff --git a/src/scenes/dungeon/environmentFireTraps.ts b/src/scenes/dungeon/environmentFireTraps.ts
+index 6866fc81..f51cf156 100644
+--- a/src/scenes/dungeon/environmentFireTraps.ts
++++ b/src/scenes/dungeon/environmentFireTraps.ts
+@@ -1419,0 +1440,5 @@ export const environmentFireTrapsMethods = {
++		//`Web.evolve()` (tag `v3.3.8`) forces `flamable[cell] = true` while a web has volume, and
++		//`Terrain.flags[FURROWED_GRASS] = flags[HIGH_GRASS]` (FLAMABLE). Runtime-furrowed cells
++		//(`furrowedGrass`, rejuvenating steps / trampling) sit on a level cell the ported paint map
++		//never recorded as grass, so both are checked here beside the painted terrain.
++		if (this.web.volumeAt(x, y) > 0 || this.furrowedGrass.has(cell)) return true;

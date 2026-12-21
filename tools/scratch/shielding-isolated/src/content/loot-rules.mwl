@@ -1,0 +1,310 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "table",
+        id: "monsterLoot",
+        columns: "monster:string|chance:number|kind:string",
+        children: [
+          {
+            tag: "row",
+            monster: "snake",
+            chance: 0.25,
+            kind: "seed",
+          },
+          {
+            tag: "row",
+            monster: "rotLasher",
+            chance: 0.75,
+            kind: "seed",
+          },
+          {
+            tag: "row",
+            monster: "gnoll",
+            chance: 0.5,
+            kind: "gold",
+          },
+          {
+            tag: "row",
+            monster: "crab",
+            chance: 0.167,
+            kind: "meat",
+          },
+          // `HermitCrab.lootChance = 0.5` (`actors/mobs/HermitCrab.java`, tag `v3.3.8`, "3x more
+          // likely to drop meat" than the base Crab's 0.167): the guaranteed armor drop is a
+          // separate, always-on `rollToDropLoot()` bonus - not represented in this table at all -
+          // handled in `deathSaveRefresh.ts` next to the other guaranteed-drop mobs.
+          {
+            tag: "row",
+            monster: "hermitCrab",
+            chance: 0.5,
+            kind: "meat",
+          },
+          {
+            tag: "row",
+            monster: "albino",
+            chance: 1,
+            kind: "meat",
+          },
+          {
+            tag: "row",
+            monster: "causticSlime",
+            // Inherits Slime's weapon loot unchanged (`CausticSlime extends Slime` with no
+            // loot override of its own, tag v3.3.8): same tier-2 weapon stand-in at 0.2 with
+            // the *shared* `SLIME_WEP` counter (see the loot site's `causticSlime -> slime`
+            // counter mapping, the same shape as `dm201 -> dm200`). The 0.5 meat this row
+            // used to carry was invented - Java's only extra drop here is the GooBlob below.
+            chance: 0.2,
+            kind: "armor",
+          },
+          {
+            tag: "row",
+            monster: "bandit",
+            chance: 1,
+            kind: "gold",
+          },
+          {
+            tag: "row",
+            monster: "spectralNecromancer",
+            chance: 0.2,
+            kind: "potion",
+          },
+          //ArmoredBrute.createLoot() (`ArmoredBrute.java`, tag `v3.3.8`) is a dedicated
+          //1-in-4-PlateArmor-else-ScaleArmor roll, each `.random()`ed - handled by its
+          //own kill() block (`bruteLootArmor`), so no generic `armor` row lives here
+          //(the same reason the warlock/scorpio/succubus rows never existed).
+          {
+            tag: "row",
+            monster: "dm201",
+            // `DM200.lootChance()` inherited: base 0.2 with the *shared* `DM200_EQUIP`
+            // counter (see `kill()`), not a flat 0.125 of its own. The `MetalShard`
+            // bonus drop in the same override has no item here.
+            chance: 0.2,
+            kind: "armor",
+          },
+          {
+            tag: "row",
+            monster: "senior",
+            chance: 1,
+            kind: "food",
+          },
+          {
+            tag: "row",
+            monster: "acidic",
+            chance: 1,
+            kind: "potion",
+          },
+          {
+            tag: "row",
+            monster: "piranha",
+            chance: 1,
+            kind: "meat",
+          },
+          {
+            tag: "row",
+            monster: "phantomPiranha",
+            chance: 1,
+            kind: "meat",
+          },
+          {
+            tag: "row",
+            monster: "dm100",
+            chance: 0.25,
+            kind: "scroll",
+          },
+          {
+            tag: "row",
+            monster: "guard",
+            chance: 0.2,
+            kind: "armor",
+          },
+          {
+            tag: "row",
+            monster: "necromancer",
+            chance: 0.2,
+            kind: "potion",
+          },
+          {
+            tag: "row",
+            monster: "bat",
+            chance: 0.1667,
+            kind: "potion",
+          },
+          {
+            tag: "row",
+            monster: "brute",
+            chance: 0.5,
+            kind: "gold",
+          },
+          {
+            tag: "row",
+            monster: "shaman",
+            chance: 0.03,
+            kind: "wand",
+          },
+          {
+            tag: "row",
+            monster: "spinner",
+            chance: 0.125,
+            kind: "meat",
+          },
+          {
+            tag: "row",
+            // `DM200.java`/`Golem.java` (tag v3.3.8): `loot = Random.oneOf(WEAPON, ARMOR)`,
+            // resolved once at spawn in Java, not re-rolled at death. `kind` here is the
+            // fallback the table format can express (one value per row); `kill()`'s own
+            // MOB_LOOT site rolls `armor` vs `weapon` 50/50 per death instead - a stated,
+            // per-death-not-per-spawn simplification, fixed 2026-09-19 (was always `armor`,
+            // no weapon ground kind existed) - see `PORT_COVERAGE.md`'s MOB_LOOT row.
+            monster: "dm200",
+            chance: 0.2,
+            kind: "armor",
+          },
+          {
+            tag: "row",
+            monster: "gnollTrickster",
+            chance: 1,
+            kind: "stone",
+          },
+          {
+            tag: "row",
+            monster: "greatCrab",
+            chance: 1,
+            kind: "meat",
+          },
+          {
+            tag: "row",
+            monster: "ghoul",
+            chance: 0.2,
+            kind: "gold",
+          },
+          {
+            tag: "row",
+            monster: "monk",
+            chance: 0.083,
+            kind: "food",
+          },
+          {
+            tag: "row",
+            // Same `Random.oneOf(WEAPON, ARMOR)` fixed loot type as dm200 above - the 50/50
+            // is rolled per death in `kill()`'s own MOB_LOOT site, not here.
+            monster: "golem",
+            chance: 0.2,
+            kind: "armor",
+          },
+          {
+            tag: "row",
+            monster: "eye",
+            chance: 1,
+            kind: "dewdrop",
+          },
+          {
+            tag: "row",
+            monster: "demonSpawner",
+            chance: 1,
+            kind: "potion",
+          },
+          {
+            tag: "row",
+            // `Slime.createLoot()` (tag v3.3.8): always a tier-2 melee weapon at level 0,
+            // never armor - `loot`/`Random.oneOf` do not appear anywhere in Slime.java. The
+            // `armor` kind here was wrong (fixed 2026-09-19, alongside adding a real `weapon`
+            // ground kind for this and the row below - see `PORT_COVERAGE.md`'s MOB_LOOT row).
+            monster: "slime",
+            chance: 0.2,
+            kind: "weapon",
+          },
+          {
+            tag: "row",
+            // `Skeleton.java` (tag v3.3.8): `loot = Generator.Category.WEAPON` in its
+            // constructor - always a weapon, never armor. Same fix as the row above.
+            monster: "skeleton",
+            chance: 0.1667,
+            kind: "weapon",
+          },
+          {
+            tag: "row",
+            monster: "thief",
+            chance: 0.03,
+            kind: "ring",
+          },
+          {
+            tag: "row",
+            monster: "swarm",
+            chance: 0.1667,
+            kind: "potion",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "limitedDropDecay",
+        columns: "monster:string|mode:string|value:number",
+        children: [
+          {
+            tag: "row",
+            monster: "bat",
+            mode: "linear",
+            value: 7,
+          },
+          {
+            tag: "row",
+            monster: "necromancer",
+            mode: "linear",
+            value: 6,
+          },
+          {
+            tag: "row",
+            monster: "guard",
+            mode: "power",
+            value: 3,
+          },
+          {
+            tag: "row",
+            monster: "dm200",
+            mode: "power",
+            value: 3,
+          },
+          {
+            tag: "row",
+            monster: "golem",
+            mode: "power",
+            value: 3,
+          },
+          {
+            tag: "row",
+            monster: "shaman",
+            mode: "power",
+            value: 3,
+          },
+          {
+            tag: "row",
+            monster: "slime",
+            mode: "power",
+            value: 4,
+          },
+          {
+            tag: "row",
+            monster: "skeleton",
+            mode: "power",
+            value: 3,
+          },
+          {
+            tag: "row",
+            monster: "thief",
+            mode: "power",
+            value: 3,
+          },
+          {
+            tag: "row",
+            monster: "swarm",
+            mode: "linear",
+            value: 5,
+          },
+        ],
+      },
+    ],
+  },
+]

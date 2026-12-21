@@ -1,0 +1,25 @@
+(node:25624) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+checked 25 floors; entrance-room contents: depth 1: kind=guidebook item=guidebook src=guidebook @ 14,7 | depth 2: kind=guidepage item=guidepage src=Searching @ 8,20 | depth 23: kind=ironKey item=ironKey src=- @ 7,18
+depth 23 (entrance {"x":7,"y":19}) trace:
+  QPTRACE authored scroll 17 42 entrance 7 19 note -
+  QPTRACE authored scroll 18 43 entrance 7 19 note -
+  QPTRACE authored scroll 16 19 entrance 7 19 note -
+  QPTRACE authored potion 17 21 entrance 7 19 note -
+  QPTRACE authored scroll 17 19 entrance 7 19 note -
+  QPTRACE authored scroll 16 21 entrance 7 19 note -
+  QPTRACE authored wand 17 16 entrance 7 19 note chest,autoExplored
+  QPTRACE queued food rooms 23 entrance 7 19 hero 28 26 asRemains false
+  QPTRACE queued ironKey rooms 23 entrance 7 19 hero 28 26 asRemains false
+  QPTRACE queued crystalKey rooms 23 entrance 7 19 hero 28 26 asRemains false
+  QPTRACE queued ironKey rooms 23 entrance 7 19 hero 28 26 asRemains false
+  QPTRACE genloop 20 item scrollLullaby at 13 19 room 12 14 18 22
+  QPTRACE genloop 20 item scrollRetribution at 13 7 room 12 6 18 12
+  QPTRACE genloop 16 item toolkit at 40 17 room 39 12 46 21
+  QPTRACE journal guidepage at 23 27
+  LEAK ironKey@7,18
+FAIL [chrome] Error: queued placement violations:
+  depth 23: kind=ironKey item=ironKey src=- @ 7,18 inside the entrance room
+    at Module.default (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/scratch/queued-placement-livecheck.mjs:85:9)
+    at async main (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:310:5)
+

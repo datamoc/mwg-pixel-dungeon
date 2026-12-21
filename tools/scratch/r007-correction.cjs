@@ -1,0 +1,11 @@
+const fs=require('fs');
+const rm='ROADMAP.md'; let r=fs.readFileSync(rm,'utf8');
+const a='Weakening/Blazing/Flashing/Disintegration/GnollRockfall';
+if(!r.includes(a)) throw Error('R007 phrase not found');
+r=r.replace(a,'Weakening/Blazing/Flashing/Disintegration');
+fs.writeFileSync(rm,r);
+const f='coverage/rows-terrain-traps-and-levelgen.md'; let s=fs.readFileSync(f,'utf8');
+const old='Residual unported producers are listed in `ROADMAP.md` R007.';
+const next='Residual unported trap families are listed in `ROADMAP.md` R007. **Source audit (v3.3.8):** `GnollGeomancer.GnollRockFall.affectChar()` deals damage, applies the hero quest penalty, and paralyses survivors; it never prolongs `Trap.HazardAssistTracker`, so Gnoll RockFall is not a missing tracker producer.';
+if(!s.includes(old)) throw Error('coverage residual sentence not found');
+s=s.replace(old,next); fs.writeFileSync(f,s);

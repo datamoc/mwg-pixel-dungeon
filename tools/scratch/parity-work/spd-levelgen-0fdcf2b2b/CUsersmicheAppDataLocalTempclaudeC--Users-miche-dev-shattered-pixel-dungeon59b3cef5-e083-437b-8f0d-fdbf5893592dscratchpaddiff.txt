@@ -1,0 +1,1353 @@
+diff --git a/web-mwg/src/i18n/portStrings.ts b/web-mwg/src/i18n/portStrings.ts
+index 6e78d35ed..a1924fb38 100644
+--- a/web-mwg/src/i18n/portStrings.ts
++++ b/web-mwg/src/i18n/portStrings.ts
+@@ -31,6 +31,44 @@ export const PORT_STRINGS_EN: Record<string, string> = {
+ 	'port.name.you': 'you',
+ 	//the Cleric's cudgel postdates this checkout's message files, like the class itself
+ 	'port.name.cudgel': 'a cudgel',
++	//The checked-in extraction contains the names in the source properties, but not in the
++	//small runtime subset emitted for this port. Keep the class-select cards readable while
++	//preserving the source keys in the coverage documentation.
++	'port.name.wornshortsword': 'worn shortsword',
++	'port.name.magesstaff': "mage's staff",
++	'port.name.dagger': 'dagger',
++	'port.name.gloves': 'studded gloves',
++	'port.name.rapier': 'rapier',
++	'port.name.questweapon': 'quest weapon',
++	'port.name.wand': 'magic wand',
++	'port.name.cursed': 'cursed',
++	'port.affix.blazing': 'blazing', 'port.affix.chilling': 'chilling', 'port.affix.shocking': 'shocking',
++	'port.affix.vampiric': 'vampiric', 'port.affix.wayward': 'wayward', 'port.affix.stone': 'stone',
++	'port.affix.thorns': 'thorns', 'port.affix.flow': 'flow', 'port.affix.fragile': 'fragile',
++	'port.ui.choosehero': 'Choose your hero',
++	'port.action.search': 'Search',
++	'port.action.special': 'Special',
++	'port.action.eat': 'Eat',
++	'port.action.potion': 'Potion',
++	'port.action.scroll': 'Scroll',
++	'port.action.upgrade': 'Upgrade',
++	'port.action.bag': 'Bag',
++	'port.action.save': 'Save',
++	'port.action.load': 'Load',
++	'port.action.talents': 'Talents',
++	'port.action.wait': 'Wait',
++	'port.ui.accuracy': 'Accuracy',
++	'port.ui.evasion': 'Evasion',
++	'port.log.talentspent': 'Talent point spent on {stat}.',
++	'port.ui.subclass': 'Choose your subclass',
++	'port.ui.armorability': 'Choose your armor ability',
++	'port.armor.warding': 'Warding', 'port.armor.arcane': 'Arcane Power',
++	'port.log.armorabilitychosen': 'Armor ability chosen: {ability}.',
++	'port.subclass.berserker': 'Berserker', 'port.subclass.gladiator': 'Gladiator',
++	'port.subclass.battlemage': 'Battlemage', 'port.subclass.warlock': 'Warlock',
++	'port.subclass.assassin': 'Assassin', 'port.subclass.freerunner': 'Freerunner',
++	'port.subclass.sniper': 'Sniper', 'port.subclass.warden': 'Warden',
++	'port.subclass.champion': 'Champion', 'port.subclass.monk_sub': 'Monk',
+ 	'port.class.warrior.blurb': 'Starts identified, hits hard, carries throwing stones.',
+ 	'port.class.mage.blurb': 'Weakest melee hit of the six - the staff wants to be charged and zapped.',
+ 	'port.class.rogue.blurb': 'Same bite as the Warrior, plus a cloak of shadows and throwing knives.',
+@@ -86,6 +124,19 @@ export const PORT_STRINGS_EN: Record<string, string> = {
+ 	'port.log.wandabsorbed': 'The wand dissolves into your staff, restoring its charges.',
+ 	'port.log.victory': 'YOU ESCAPED WITH THE AMULET OF YENDOR. VICTORY!',
+ 	'port.log.pickupring': 'You picked up: {item}. (W to wear)',
++	'port.log.ringworn': 'You wear {item} +{level}.',
++	'port.log.ringalready': 'That ring is already equipped.',
++	'port.log.ringcursed': 'The cursed ring refuses to come off.',
++	'port.log.armorequipped': 'You equip the armor (now +{level}).',
++	'port.log.weaponequipped': 'You equip the quest weapon (now +{level}).',
++	'port.log.wandequipped': 'You attune the wand; its charges are full.',
++	'port.log.tengutraps': 'Bombs and traps scatter across the arena.',
++	'port.log.spinnerweb': 'The Spinner wraps you in sticky webs.',
++	'port.ui.victorytitle': 'VICTORY',
++	'port.ui.victorysummary': 'You escaped the dungeon with the Amulet at level {level}, depth {depth}.',
++	'port.ui.newrun': 'New run',
++	'port.ui.defeattitle': 'DEFEAT',
++	'port.ui.defeatsummary': 'Your run ended on depth {depth}.',
+ 	'port.log.pickup': 'You picked up: {item}.',
+ 	'port.log.drops': '{who} drops {item}.',
+ 	'port.log.guardkey': 'The guard carried an iron key!',
+@@ -239,6 +290,41 @@ export const PORT_STRINGS_FR: Record<string, string> = {
+ 	'port.name.ring': 'un anneau',
+ 	'port.name.you': 'vous',
+ 	'port.name.cudgel': 'une trique',
++	'port.name.wornshortsword': 'épée courte usée',
++	'port.name.magesstaff': 'bâton du mage',
++	'port.name.dagger': 'dague',
++	'port.name.gloves': 'gants cloutés',
++	'port.name.rapier': 'rapière',
++	'port.name.questweapon': 'arme de quête',
++	'port.name.wand': 'baguette magique',
++	'port.name.cursed': 'maudit',
++	'port.affix.blazing': 'flamboyant', 'port.affix.chilling': 'glaçant', 'port.affix.shocking': 'foudroyant',
++	'port.affix.vampiric': 'vampirique', 'port.affix.wayward': 'capricieux', 'port.affix.stone': 'de pierre',
++	'port.affix.thorns': 'épines', 'port.affix.flow': 'flux', 'port.affix.fragile': 'fragile',
++	'port.ui.choosehero': 'Choisissez votre héros',
++	'port.action.search': 'Chercher',
++	'port.action.special': 'Spécial',
++	'port.action.eat': 'Manger',
++	'port.action.potion': 'Potion',
++	'port.action.scroll': 'Parchemin',
++	'port.action.upgrade': 'Améliorer',
++	'port.action.bag': 'Sac',
++	'port.action.save': 'Sauver',
++	'port.action.load': 'Charger',
++	'port.action.talents': 'Talents',
++	'port.action.wait': 'Attendre',
++	'port.ui.accuracy': 'Précision',
++	'port.ui.evasion': 'Esquive',
++	'port.log.talentspent': 'Point de talent investi en {stat}.',
++	'port.ui.subclass': 'Choisissez votre sous-classe',
++	'port.ui.armorability': 'Choisissez votre capacité d’armure',
++	'port.armor.warding': 'Protection', 'port.armor.arcane': 'Pouvoir arcanique',
++	'port.log.armorabilitychosen': 'Capacité d’armure choisie : {ability}.',
++	'port.subclass.berserker': 'Berserker', 'port.subclass.gladiator': 'Gladiateur',
++	'port.subclass.battlemage': 'Mage de bataille', 'port.subclass.warlock': 'Démoniste',
++	'port.subclass.assassin': 'Assassin', 'port.subclass.freerunner': 'Coureur des rues',
++	'port.subclass.sniper': 'Sniper', 'port.subclass.warden': 'Gardien',
++	'port.subclass.champion': 'Champion', 'port.subclass.monk_sub': 'Moine',
+ 	'port.class.warrior.blurb': 'Commence identifié, frappe fort, porte des pierres de jet.',
+ 	'port.class.mage.blurb': 'La plus faible attaque au corps à corps des six : le bâton veut être chargé et déchargé.',
+ 	'port.class.rogue.blurb': 'Même morsure que le guerrier, plus une cape des ombres et des couteaux de jet.',
+@@ -261,7 +347,7 @@ export const PORT_STRINGS_FR: Record<string, string> = {
+ 
+ 	'port.npc.ghost.offer':
+ 		'Le fantôme implore : « Une créature a pris mes os... tuez-la, je vous en supplie, et rapportez-les. »',
+-	'port.npc.ghost.done': "Le fantôme s'en est allé. Il n'y a plus rien à dire.",
++	'port.npc.ghost.done': "Le fantôme s’en est allé. Il n’y a plus rien à dire.",
+ 	'port.npc.ghost.remind': 'Le fantôme murmure : « Retrouvez mes os... je vous en prie... »',
+ 	'port.npc.ghost.reward':
+ 		'Le fantôme vous remercie et se dissipe. Vous vous sentez plus solide : PV max +2.',
+@@ -276,7 +362,7 @@ export const PORT_STRINGS_FR: Record<string, string> = {
+ 		'Le diablotin siffle : « Apporte-moi {count} jetons nains pris aux {enemy}, et un anneau sera tien. »',
+ 	'port.npc.imp.enemy.monks': 'moines',
+ 	'port.npc.imp.enemy.golems': 'golems',
+-	'port.npc.imp.done': "Le diablotin a disparu. Il ne reste qu'une odeur de soufre.",
++	'port.npc.imp.done': "Le diablotin a disparu. Il ne reste qu’une odeur de soufre.",
+ 	'port.npc.imp.remind': 'Le diablotin tapote ses griffes : « {count} jetons. Tu en portes {held}. »',
+ 	'port.npc.imp.reward':
+ 		'Le diablotin glousse et s’évanouit, laissant un {ring} maudit +2 (purifiez-le pour le porter !).',
+@@ -288,7 +374,7 @@ export const PORT_STRINGS_FR: Record<string, string> = {
+ 
+ 	'port.log.buy': 'Vous achetez {item} pour {price} pièces d’or.',
+ 	'port.log.cannotafford': 'Vous ne pouvez pas payer {item} ({price} pièces d’or).',
+-	'port.log.nofoodtosell': "Vous n'avez rien à vendre à manger.",
++	'port.log.nofoodtosell': "Vous n’avez rien à vendre à manger.",
+ 	'port.log.soldfood': 'Vous vendez de la nourriture pour 10 pièces d’or.',
+ 
+ 	'port.log.pickupgold': 'Vous ramassez {amount} pièces d’or.',
+@@ -298,18 +384,31 @@ export const PORT_STRINGS_FR: Record<string, string> = {
+ 	'port.log.wandabsorbed': 'La baguette se dissout dans votre bâton et lui rend ses charges.',
+ 	'port.log.victory': 'VOUS VOUS ÊTES ÉCHAPPÉ AVEC L’AMULETTE DE YENDOR. VICTOIRE !',
+ 	'port.log.pickupring': 'Vous ramassez : {item}. (W pour le porter)',
++	'port.log.ringworn': 'Vous portez {item} +{level}.',
++	'port.log.ringalready': 'Cet anneau est déjà porté.',
++	'port.log.ringcursed': 'L’anneau maudit refuse de partir.',
++	'port.log.armorequipped': 'Vous équipez l’armure (désormais +{level}).',
++	'port.log.weaponequipped': 'Vous équipez l’arme de quête (désormais +{level}).',
++	'port.log.wandequipped': 'Vous accordez la baguette ; ses charges sont pleines.',
++	'port.log.tengutraps': 'Des bombes et des pièges couvrent l’arène.',
++	'port.log.spinnerweb': 'Le Tisseur vous enveloppe de toiles collantes.',
++	'port.ui.victorytitle': 'VICTOIRE',
++	'port.ui.victorysummary': 'Vous vous échappez avec l’Amulette au niveau {level}, profondeur {depth}.',
++	'port.ui.newrun': 'Nouvelle partie',
++	'port.ui.defeattitle': 'DÉFAITE',
++	'port.ui.defeatsummary': 'Votre partie s’est terminée à la profondeur {depth}.',
+ 	'port.log.pickup': 'Vous ramassez : {item}.',
+ 	'port.log.drops': '{who} laisse tomber {item}.',
+ 	'port.log.guardkey': 'Le garde portait une clé de fer !',
+ 	'port.log.thiefloot': 'Vous récupérez ce que le voleur avait pris, et quelques pièces.',
+ 	'port.log.amuletwaits': 'L’Amulette de Yendor repose dans la chambre forte. Prenez-la !',
+ 
+-	'port.log.nothingtoeat': "Vous n'avez rien à manger.",
++	'port.log.nothingtoeat': "Vous n’avez rien à manger.",
+ 	'port.log.eatmeathearty': 'Vous mangez la viande et vous sentez ravigoté (+{heal}).',
+ 	'port.log.eatmeat': 'Vous mangez la viande.',
+ 	'port.log.eathearty': 'Vous mangez. Le repas copieux vous soigne de {heal}.',
+ 	'port.log.eat': 'Vous mangez.',
+-	'port.log.nothingtodrink': "Vous n'avez rien à boire.",
++	'port.log.nothingtodrink': "Vous n’avez rien à boire.",
+ 	'port.log.drinkwaterskin': 'Vous buvez à votre gourde et récupérez {heal} PV.',
+ 	'port.log.savedraught': 'Vous gardez la potion pour un moment plus critique.',
+ 	'port.log.quaffhealing': 'Vous buvez la potion de soin : entièrement soigné et purifié.',
+@@ -322,16 +421,16 @@ export const PORT_STRINGS_FR: Record<string, string> = {
+ 	'port.log.collectdew': 'Vous recueillez la goutte de rosée dans votre gourde.',
+ 	'port.log.dewheals': 'Votre gourde est pleine : la goutte de rosée vous soigne de {heal}.',
+ 
+-	'port.log.noscroll': "Vous n'avez aucun parchemin à lire.",
++	'port.log.noscroll': "Vous n’avez aucun parchemin à lire.",
+ 	'port.log.scrollisforgear': 'Ce parchemin sert à enchanter l’équipement (U), pas à être lu.',
+ 	'port.log.identify': 'Vous identifiez {item} (+3 PV grâce à la familiarité acquise).',
+-	'port.log.nothingunidentified': "Vous n'avez rien de non identifié.",
++	'port.log.nothingunidentified': "Vous n’avez rien de non identifié.",
+ 	'port.log.rage': 'Un parchemin de rage ! Tout le niveau se réveille, furieux.',
+ 	'port.log.lullaby': 'Une berceuse envahit la pièce. Tout ce qui est visible s’endort.',
+ 	'port.log.mapping': 'Votre carte se complète : tous les pièges du niveau sont révélés.',
+ 	'port.log.mirror': 'Des images miroir scintillent autour de vous et vous protègent un moment.',
+ 	'port.log.cleanse': 'Une lumière purificatrice lève toutes les malédictions.',
+-	'port.log.noupgrade': "Vous n'avez aucun parchemin d'amélioration.",
++	'port.log.noupgrade': "Vous n’avez aucun parchemin d’amélioration.",
+ 	'port.log.weaponupgraded': 'Votre arme rayonne : désormais +{level} (dégâts {min}-{max}).',
+ 	'port.log.armorupgraded': 'Votre armure durcit : désormais +{level}.',
+ 	'port.log.cannotupgrade': 'Votre équipement ne peut plus être amélioré.',
+diff --git a/web-mwg/src/i18n/spdKeys.ts b/web-mwg/src/i18n/spdKeys.ts
+index 8efa5b82a..3a3e0989d 100644
+--- a/web-mwg/src/i18n/spdKeys.ts
++++ b/web-mwg/src/i18n/spdKeys.ts
+@@ -95,11 +95,16 @@ export const GROUND_ITEM_KEYS: Record<string, string> = {
+ 	dwarfToken: 'items.quest.dwarftoken.name',
+ 	amulet: 'items.amulet.name',
+ 	ring: 'port.name.ring',
++	crystalKey: 'items.keys.crystalkey.name',
+ };
+ 
+ /** the bag's item ids, against SPD's real item names */
+ export const ITEM_KEYS: Record<string, string> = {
+ 	clothArmor: 'items.armor.clotharmor.name',
++	armor: 'items.armor.clotharmor.name',
++	armorReward: 'items.armor.clotharmor.name',
++	weaponReward: 'port.name.questweapon',
++	wand: 'port.name.wand',
+ 	food: 'items.food.food.name',
+ 	meat: 'items.food.mysterymeat.name',
+ 	velvetPouch: 'items.bags.velvetpouch.name',
+diff --git a/web-mwg/src/main.ts b/web-mwg/src/main.ts
+index e07513acb..8812c5291 100644
+--- a/web-mwg/src/main.ts
++++ b/web-mwg/src/main.ts
+@@ -10,7 +10,7 @@ import {
+ 	BLOB_SHAPES,
+ 	registerColorTransform,
+ } from 'mwg';
+-import { Label, theme } from 'mwg';
++import { Label, theme, Button } from 'mwg';
+ import { Roguelike, Actors, Rpg, World } from 'mwg';
+ import { loadSpdSprites, type SpdSprites } from './images';
+ import {
+@@ -34,6 +34,7 @@ import { GameLog, type LogLevel } from './ui/gameLog';
+ import { FloatingTextLayer } from './ui/floatingText';
+ import { Bar } from './ui/bar';
+ import { Compass } from './ui/compass';
++import { titleIcon, type TitleIconName } from './ui/titleIcons';
+ import { StatusPane } from './ui/statusPane';
+ import { SpdJavaRandom, spdScramble, spdSeedForDepth, SpdRandom } from './spdRng';
+ import {
+@@ -603,7 +604,8 @@ type GroundItemKind =
+ 	| 'darkGold'
+ 	| 'dwarfToken'
+ 	| 'amulet'
+-	| 'ring';
++	| 'ring'
++	| 'crystalKey';
+ 
+ /**
+  * `ItemSpriteSheet`'s real 256x512 grid (`xy(x,y) = (x-1) + 16*(y-1)`, matching this sheet's
+@@ -628,6 +630,7 @@ const ITEM_FRAME: Record<GroundItemKind, number> = {
+ 	dwarfToken: 454,
+ 	amulet: 61,
+ 	ring: 224,
++	crystalKey: 454,
+ };
+ /** `Waterskin.MAX_VOLUME` */
+ const WATERSKIN_MAX = 20;
+@@ -706,7 +709,7 @@ const CLASSES: Record<
+ > = {
+ 	warrior: {
+ 		nameKey: CLASS_KEYS.warrior,
+-		weaponKey: 'items.weapon.melee.wornshortsword.name',
++		weaponKey: 'port.name.wornshortsword',
+ 		damage: [1, 10],
+ 		speed: 1,
+ 		accuracy: 10,
+@@ -716,7 +719,7 @@ const CLASSES: Record<
+ 	},
+ 	mage: {
+ 		nameKey: CLASS_KEYS.mage,
+-		weaponKey: 'items.weapon.melee.magesstaff.name',
++		weaponKey: 'port.name.magesstaff',
+ 		damage: [1, 6],
+ 		speed: 1,
+ 		accuracy: 10,
+@@ -726,7 +729,7 @@ const CLASSES: Record<
+ 	},
+ 	rogue: {
+ 		nameKey: CLASS_KEYS.rogue,
+-		weaponKey: 'items.weapon.melee.dagger.name',
++		weaponKey: 'port.name.dagger',
+ 		damage: [1, 10],
+ 		speed: 1,
+ 		accuracy: 10,
+@@ -736,7 +739,7 @@ const CLASSES: Record<
+ 	},
+ 	huntress: {
+ 		nameKey: CLASS_KEYS.huntress,
+-		weaponKey: 'items.weapon.melee.gloves.name',
++		weaponKey: 'port.name.gloves',
+ 		damage: [1, 5],
+ 		speed: 2,
+ 		accuracy: 10,
+@@ -746,7 +749,7 @@ const CLASSES: Record<
+ 	},
+ 	duelist: {
+ 		nameKey: CLASS_KEYS.duelist,
+-		weaponKey: 'items.weapon.melee.rapier.name',
++		weaponKey: 'port.name.rapier',
+ 		damage: [1, 8],
+ 		speed: 1,
+ 		accuracy: 10,
+@@ -1328,11 +1331,9 @@ const BADGE_DEFS: { id: string; counter: string; target: number; description: st
+ 
+ /**
+  * Talent tiers 3+ as an `mwg/actors` Advancement track: tier 3 (level 13) is the subclass
+- * branch - both of each class's real HeroSubClass names, auto-decided along the fixed
+- * path below for want of a choice UI (warrior Berserker, mage Battlemage, rogue Assassin,
+- * huntress Sniper, duelist Champion; the Cleric postdates this checkout's subclasses, so
+- * it takes no branch). Tier 4 (level 21) is 2 plain points: armor abilities need the
+- * armor-ability system, so the capstone choice collapses to points - stated, not silent.
++ * branch - both of each class's real HeroSubClass names (the Cleric postdates this checkout's
++ * subclasses, so it takes no branch). Tier 4 (level 21) is a two-option armor-ability
++ * capstone, with deliberately small MWG-native effects rather than a silent point conversion.
+  */
+ const SUBCLASS_TRACK: Actors.AdvancementTrack = {
+ 	tiers: [
+@@ -1352,18 +1353,15 @@ const SUBCLASS_TRACK: Actors.AdvancementTrack = {
+ 				{ id: 'monk_sub' },
+ 			],
+ 		},
+-		{ threshold: 21, kind: 'points', points: 2 },
++		{ threshold: 21, kind: 'capstone', options: [{ id: 'warding' }, { id: 'arcane' }] },
+ 	],
+ };
+-/** fixed subclass path per class (no choice UI) - the first of each class's real pair */
+-const SUBCLASS_PICK: Record<ClassId, string | null> = {
+-	warrior: 'berserker',
+-	mage: 'battlemage',
+-	rogue: 'assassin',
+-	huntress: 'sniper',
+-	duelist: 'champion',
+-	cleric: null,
++const SUBCLASS_OPTIONS: Record<ClassId, readonly string[] | undefined> = {
++	warrior: ['berserker', 'gladiator'], mage: ['battlemage', 'warlock'],
++	rogue: ['assassin', 'freerunner'], huntress: ['sniper', 'warden'],
++	duelist: ['champion', 'monk_sub'], cleric: undefined,
+ };
++const ARMOR_OPTIONS = ['warding', 'arcane'] as const;
+ 
+ /**
+  * Weapon enchantments and armor glyphs as `mwg/actors` affix tables. Four common
+@@ -1444,9 +1442,16 @@ interface SaveShape {
+ 	ghostType: number;
+ 	wandmakerSpawned: boolean;
+ 	shopkeeperSpawned: boolean;
+-	bag: { id: string; quantity: number; identified?: boolean; level?: number }[];
++	bag: { id: string; quantity: number; identified?: boolean; level?: number; affix?: string; cursed?: boolean }[];
+ 	switches: [string, boolean][];
+ 	questStages: [string, number][];
++	equippedRing?: { id: string; level: number; cursed?: boolean } | null;
++	advancement?: { grantedTiers: number; balance: number; choices: [number, string][] };
++	skillPoints?: number;
++	talentAccuracy?: number;
++	talentEvasion?: number;
++	weaponAffix?: string | null;
++	armorGlyph?: string | null;
+ }
+ 
+ // -------------------------------------------------------------------- title
+@@ -1478,33 +1483,31 @@ class TitleScene extends Scene {
+ 		catcher.on('pointerdown', () => this.begin());
+ 		this.stage.addChild(catcher);
+ 
+-		const menuButtons: Container[] = [];
+-		const makeButton = (text: string, onClick?: () => void): Container => {
+-			const button = new Container();
+-			const bg = new Graphics();
+-			bg.eventMode = 'static';
+-			bg.cursor = 'pointer';
+-			if (onClick) bg.on('pointerdown', onClick);
+-			button.addChild(bg);
+-			const label = new Label({ text, size: 14, bold: true, align: 'center', color: theme().color.text });
+-			label.anchor.set(0.5);
+-			button.addChild(label);
+-			(button as Container & { redraw?: (w: number, h: number) => void }).redraw = (w, h) => {
+-				bg.clear().roundRect(0, 0, w, h, 4).fill(theme().color.panelFill).stroke({ width: 2, color: theme().color.panelBorder });
+-				label.position.set(w / 2, h / 2);
+-			};
++		//Java's StyledButton.icon(Icons.get(...)) on btnPlay/btnRankings/btnBadges/btnNews/
++		//btnChanges/btnAbout - btnSupport and btnSettings get no icon there either, so those
++		//two stay text-only here too. mwg/ui's Button takes both `text` and `icon` together
++		//(its own doc comment names this exact "title screen rankings/badges/settings" case).
++		const menuButtons: Button[] = [];
++		const makeButton = (text: string, onClick?: () => void, iconName?: TitleIconName): Button => {
++			const button = new Button({
++				width: 1,
++				height: 1,
++				text,
++				icon: iconName ? titleIcon(sprites.uiIcons, iconName) : undefined,
++				onClick,
++			});
+ 			menuButtons.push(button);
+ 			this.stage.addChild(button);
+ 			return button;
+ 		};
+-		makeButton(t('scenes.titlescene.enter'), () => this.begin());
++		makeButton(t('scenes.titlescene.enter'), () => this.begin(), 'enter');
+ 		makeButton(t('scenes.titlescene.support'));
+-		makeButton(t('scenes.titlescene.rankings'));
+-		makeButton(t('scenes.titlescene.news'));
++		makeButton(t('scenes.titlescene.rankings'), undefined, 'rankings');
++		makeButton(t('scenes.titlescene.news'), undefined, 'news');
+ 		makeButton(t('scenes.titlescene.settings'));
+-		makeButton(t('scenes.titlescene.badges'));
+-		makeButton(t('scenes.titlescene.update'));
+-		makeButton(t('scenes.titlescene.about'));
++		makeButton(t('scenes.titlescene.badges'), undefined, 'badges');
++		makeButton(t('scenes.titlescene.update'), undefined, 'changes');
++		makeButton(t('scenes.titlescene.about'), undefined, 'shpx');
+ 		//SPD picks the language in a settings window this port has no equivalent of, so the
+ 		//switcher cycles instead: click to advance, and the scene is rebuilt so every label
+ 		//already built in the old language is discarded rather than left stale.
+@@ -1550,9 +1553,9 @@ class TitleScene extends Scene {
+ 				const rowWidth = row.length * buttonWidth + (row.length - 1) * gap;
+ 				const rowY = topRegion + 20 + rowIndex * (buttonHeight + gap);
+ 				row.forEach((buttonIndex, columnIndex) => {
+-					const button = menuButtons[buttonIndex] as Container & { redraw?: (w: number, h: number) => void };
++					const button = menuButtons[buttonIndex];
+ 					button.position.set((width - rowWidth) / 2 + columnIndex * (buttonWidth + gap), rowY);
+-					button.redraw?.(buttonWidth, buttonHeight);
++					button.resize(buttonWidth, buttonHeight);
+ 				});
+ 			});
+ 		};
+@@ -1584,7 +1587,7 @@ class ClassSelectScene extends Scene {
+ 	private badges = loadBadges();
+ 
+ 	override create(): void {
+-		const heading = new Label({ text: 'Choose your hero', size: 20, bold: true, color: theme().color.textHighlight });
++		const heading = new Label({ text: t('port.ui.choosehero'), size: 20, bold: true, color: theme().color.textHighlight });
+ 		heading.anchor.set(0.5, 0);
+ 		this.stage.addChild(heading);
+ 
+@@ -1765,6 +1768,8 @@ class SewersScene extends Scene {
+ 	/** Hero.java's independent attackSkill/defenseSkill counters. */
+ 	private heroAttackSkill = 10;
+ 	private heroDefenseSkill = 5;
++	private talentAccuracy = 0;
++	private talentEvasion = 0;
+ 	/** MeleeWeapon upgrade level (+1 min, +2 max per level at tier 1); armor level (cloth: [lvl, 2+lvl]) */
+ 	private weaponLevel = 0;
+ 	private armorLevel = 0;
+@@ -1801,7 +1806,7 @@ class SewersScene extends Scene {
+ 	private weaponAffix: string | null = null;
+ 	private armorGlyph: string | null = null;
+ 	/** worn ring {id, level} or null; ring modifiers live on heroStats under source 'ring' */
+-	private equippedRing: { id: string; level: number } | null = null;
++	private equippedRing: { id: string; level: number; cursed?: boolean } | null = null;
+ 	/** fire on the ground this floor (`mwg/roguelike` Blob; floor-scoped, not saved) */
+ 	private fire!: Roguelike.Blob;
+ 	/** phased-boss state, rebuilt on each boss floor */
+@@ -1820,6 +1825,18 @@ class SewersScene extends Scene {
+ 	private statusPane!: StatusPane;
+ 	private compass!: Compass;
+ 	private hintLabel!: Label;
++	private actionBar!: Container;
++	private inventoryPanel!: Container;
++	private inventoryOpen = false;
++	private talentPanel!: Container;
++	private talentOpen = false;
++	private subclassChoiceOpen = false;
++	private armorChoiceOpen = false;
++	private victoryPanel!: Container;
++	private bossHealthBar!: Bar;
++	private bossNameLabel!: Label;
++	/** Item selected from the inventory panel; consumed by the next matching action. */
++	private requestedItemId: string | null = null;
+ 	/**
+ 	 * Floating damage/heal/status text. It lives in world space under the camera so it tracks
+ 	 * the map, and counter-scales by the camera's zoom so the text itself draws at screen
+@@ -1836,6 +1853,7 @@ class SewersScene extends Scene {
+ 	private portedFloorActive = false;
+ 	/** cells concealing a real SECRET_DOOR, so a search can name what it found */
+ 	private secretDoorCells = new Set<number>();
++	private crystalDoorCells = new Set<number>();
+ 
+ 	override create(): void {
+ 		this.heroClass = pendingClass;
+@@ -1977,8 +1995,8 @@ class SewersScene extends Scene {
+ 		//Hero.java increments the raw skills, then applies weapon/armor factors when
+ 		//attackSkill()/defenseSkill() is queried. Keep those counters separate from
+ 		//talent points so every level has the real +1/+1 combat-skill growth.
+-		this.heroStats.setBase('accuracy', Math.floor(this.heroAttackSkill * (this.heroClass === 'cleric' ? 1.4 : 1)));
+-		this.heroStats.setBase('evasion', this.heroDefenseSkill);
++		this.heroStats.setBase('accuracy', Math.floor(this.heroAttackSkill * (this.heroClass === 'cleric' ? 1.4 : 1)) + this.talentAccuracy);
++		this.heroStats.setBase('evasion', this.heroDefenseSkill + this.talentEvasion);
+ 		this.hero.accuracy = this.heroStats.get('accuracy');
+ 		//CloakOfShadows is +3 evasion while carried here (its charge-based stealth is not modelled)
+ 		this.hero.evasion = this.heroStats.get('evasion') + (this.heroClass === 'rogue' ? 3 : 0);
+@@ -1989,6 +2007,11 @@ class SewersScene extends Scene {
+ 		const [baseMin, baseMax] = CLASSES[this.heroClass].damage;
+ 		this.hero.damage = [baseMin + this.weaponLevel, baseMax + 2 * this.weaponLevel];
+ 		this.hero.armor = [this.armorLevel, 2 + this.armorLevel];
++		const subclass = this.subclass();
++		if (subclass === 'champion') this.hero.damage = [this.hero.damage[0] + 1, this.hero.damage[1] + 1];
++		if (subclass === 'warden' && this.level && this.level.get(this.hero.x, this.hero.y) === HIGH_GRASS) {
++			this.hero.armor = [this.hero.armor[0] + 2, this.hero.armor[1] + 2];
++		}
+ 		//passive affix math lives here, next to every other flat stat: Wayward -3 accuracy,
+ 		//Stone +2 armor, Fragile -2 armor (floored at 0), Flow +2 evasion
+ 		if (this.weaponAffix === 'wayward') this.hero.accuracy = Math.max(0, this.hero.accuracy - 3);
+@@ -2013,6 +2036,9 @@ class SewersScene extends Scene {
+ 				this.hero.evasion = this.heroStats.get('evasion') + (this.heroClass === 'rogue' ? 3 : 0) + (this.armorGlyph === 'flow' ? 2 : 0);
+ 			}
+ 		}
++		if (subclass === 'freerunner' && !this.creatures.some((c) => !c.isHero && !c.isNPC && Roguelike.chebyshevDistance(this.hero, c) <= 1)) {
++			this.hero.evasion += 2;
++		}
+ 	}
+ 
+ 	/**
+@@ -2021,7 +2047,8 @@ class SewersScene extends Scene {
+ 	 * real windows: tier 1 spans levels 2-6, tier 2 levels 7-12, one flat point per level in
+ 	 * each (Java's per-level count inside a window averages to the same ~1pt/level); tier 3
+ 	 * (13) is the subclass branch and tier 4 (21) pays 2 points, both through `mwg/actors`
+-	 * Advancement. Points auto-spend alternating accuracy/evasion (no talent-choice UI),
++	 * Advancement. Points are spendable through the talent panel, and the subclass branch is
++	 * presented interactively,
+ 	 * except three real tier-1 talents with no UI needs: Rogue's SUCKER_PUNCH (surprise
+ 	 * hits +2, +4 as an Assassin), TEST_SUBJECT (identify heals) and Warrior's HEARTY_MEAL.
+ 	 */
+@@ -2045,21 +2072,20 @@ class SewersScene extends Scene {
+ 			}
+ 			//Advancement tiers 3-4 live on the real thresholds (13/21)
+ 			this.advancement.grant(level);
+-			const pick = SUBCLASS_PICK[this.heroClass];
+-			if (pick && this.advancement.openTiers(level).includes(0) && !this.subclass()) {
+-				this.advancement.choose(0, pick, level);
+-				this.say(t('port.log.talent', { talent: pick }), 'highlight');
+-				if (pick === 'berserker') addBuff(this.hero, 'berserk');
++			if (SUBCLASS_OPTIONS[this.heroClass] && this.advancement.openTiers(level).includes(0) && !this.subclass()) {
++				this.subclassChoiceOpen = true;
++				this.talentOpen = true;
++			}
++			if (this.advancement.openTiers(level).includes(1) && !this.advancement.choice(1)) {
++				this.armorChoiceOpen = true;
++				this.talentOpen = true;
+ 			}
+ 		}
+ 
+ 		this.say(t('port.log.levelup', { level: this.progression.level }), 'positive');
+ 
+-		//tier-4 points join the same auto-spend (no choice UI anywhere in this port)
+-		while (this.advancement.points > 0 && this.advancement.spend(1)) this.skillPoints.grant(1);
+-
+-		//There is no talent-choice UI yet, so unspent talent points remain available
+-		//instead of being incorrectly converted into attack or defense skill.
++		//The point ledger remains available in the panel; the subclass branch is also presented
++		//there instead of silently choosing the first option.
+ 	}
+ 
+ 	/** any monster in MONSTERS, cut from its own real sprite sheet at its own real frame size */
+@@ -2175,6 +2201,7 @@ class SewersScene extends Scene {
+ 		this.doors = new Roguelike.Doors(this.level);
+ 		this.trapKinds = new Map();
+ 		this.secretDoorCells = new Set();
++		this.crystalDoorCells = new Set();
+ 		this.fire = new Roguelike.Blob(this.level.width, this.level.height);
+ 		this.ghoulsDowned = 0;
+ 		this.kingAdds = new Set();
+@@ -2228,6 +2255,16 @@ class SewersScene extends Scene {
+ 		this.wallsMap.addLayer('walls', this.wallFrames());
+ 
+ 		this.camera.world.addChild(this.map);
++		//A pointer/touch target on the map is the browser equivalent of tapping a neighbouring
++		//cell in SPD's CellSelector. Only one step is issued per click: this preserves the
++		//turn-based rhythm and prevents a held pointer from accidentally sprinting through a
++		//room. Targeting and item selection remain explicit toolbar actions.
++		this.map.eventMode = 'static';
++		this.map.cursor = 'pointer';
++		this.map.on('pointerdown', (event) => this.handleMapPointer(event.global.x, event.global.y));
++		this.onDestroy.add(() => {
++			this.map?.removeAllListeners('pointerdown');
++		});
+ 		this.camera.world.addChild(this.itemLayer);
+ 		this.camera.world.addChild(this.creatureLayer);
+ 		//wall tops and overhangs draw over the actors, as they do in Java
+@@ -2611,6 +2648,16 @@ class SewersScene extends Scene {
+ 		const oldMax = this.hero.maxHp;
+ 		this.hero.maxHp += 2;
+ 		this.hero.hp += this.hero.maxHp - oldMax;
++		//Ghost.Quest gives a generated weapon and armor set. These generic instances preserve
++		//the real reward shape while avoiding a second, incomplete weapon table in this port.
++		const weaponReward = { id: 'weaponReward', quantity: 1, identified: true, level: 1 + Random.int(0, 3) };
++		const armorReward = { id: 'armorReward', quantity: 1, identified: true, level: 1 + Random.int(0, 3) };
++		const enchant = Actors.rollAffix(ENCHANT_TABLE);
++		const glyph = Actors.rollAffix(GLYPH_TABLE);
++		if (enchant) Actors.applyAffix(weaponReward, enchant);
++		if (glyph) Actors.applyAffix(armorReward, glyph);
++		this.bag.add(weaponReward);
++		this.bag.add(armorReward);
+ 		this.say(t('port.npc.ghost.reward'), 'positive');
+ 	}
+ 
+@@ -2822,7 +2869,10 @@ class SewersScene extends Scene {
+ 	private placeGroundItems(): void {
+ 		if (this.depth in BOSSES) return;
+ 
+-		const kinds: GroundItemKind[] = ['stone', 'potion', 'scroll', 'food'];
++		const kinds: GroundItemKind[] = ['stone', 'potion', 'scroll', 'food', 'wand'];
++		//DarkGold is mined in Caves for the Troll Blacksmith quest. The generic floor had
++		//previously offered the quest but no possible source for its currency.
++		if (this.depth >= 12 && this.depth <= 14) kinds.push('darkGold');
+ 		const count = Random.int(2, 5);
+ 		for (let i = 0; i < count; i++) {
+ 			const room = this.randomSpawnRoom();
+@@ -2896,6 +2946,7 @@ class SewersScene extends Scene {
+ 		}
+ 		if (item.kind === 'wand') {
+ 			this.wandCharges = new Actors.Charges({ max: 4, current: 4, regenRate: 12 });
++			this.bag.add({ id: 'wand', quantity: 1, stackable: true, identified: true });
+ 			this.say(t('port.log.wandabsorbed'), 'positive');
+ 			return;
+ 		}
+@@ -2904,6 +2955,7 @@ class SewersScene extends Scene {
+ 			this.say(t('port.log.victory'), 'positive');
+ 			this.awaitingInput = false;
+ 			this.gameOver = true;
++			this.showVictoryPanel();
+ 			return;
+ 		}
+ 		if (item.kind === 'ring') {
+@@ -2914,6 +2966,11 @@ class SewersScene extends Scene {
+ 			this.say(t('port.log.pickupring', { item: this.itemDisplayName(ringId, false) }), 'positive');
+ 			return;
+ 		}
++		if (item.kind === 'crystalKey') {
++			this.bag.add({ id: 'crystalKey', quantity: 1, stackable: true, identified: true });
++			this.say(t('port.log.pickup', { item: t('items.keys.crystalkey.name') }), 'positive');
++			return;
++		}
+ 		const id =
+ 			item.kind === 'potion'
+ 				? 'potion'
+@@ -2934,7 +2991,9 @@ class SewersScene extends Scene {
+ 	 * system). Warrior's HEARTY_MEAL talent is real: 1+2pts at <=25% HP, 1+1pts at <=50%.
+ 	 */
+ 	private eatFood(): boolean {
+-		const food = this.bag.find('food') ?? this.bag.find('meat');
++		const food = this.requestedItemId
++			? this.bag.find(this.requestedItemId)
++			: this.bag.find('food') ?? this.bag.find('meat');
+ 		if (!food) {
+ 			this.say(t('port.log.nothingtoeat'), 'negative');
+ 			return false;
+@@ -2974,11 +3033,11 @@ class SewersScene extends Scene {
+ 			this.say(t('port.log.drinkwaterskin', { heal }), 'positive');
+ 			return true;
+ 		}
+-		let id = ids[0];
+-		if (hurt && ids.includes('potion')) id = 'potion';
+-		else if (hurt && ids.includes('potionHealing')) id = 'potionHealing';
+-		else if (ids.includes('potionStrength')) id = 'potionStrength';
+-		else if (!hurt && (id === 'potion' || id === 'potionHealing') && ids.length === 1) {
++		let id = this.requestedItemId && ids.includes(this.requestedItemId) ? this.requestedItemId : ids[0];
++		if (!this.requestedItemId && hurt && ids.includes('potion')) id = 'potion';
++		else if (!this.requestedItemId && hurt && ids.includes('potionHealing')) id = 'potionHealing';
++		else if (!this.requestedItemId && ids.includes('potionStrength')) id = 'potionStrength';
++		else if (!this.requestedItemId && !hurt && (id === 'potion' || id === 'potionHealing') && ids.length === 1) {
+ 			this.say(t('port.log.savedraught'));
+ 			return false;
+ 		}
+@@ -3034,13 +3093,13 @@ class SewersScene extends Scene {
+ 			return false;
+ 		}
+ 		const unidentified = this.bag.items.find((i) => !i.identified && i.quantity > 0);
+-		let id = ids[0];
+-		if (unidentified && ids.includes('scrollIdentify')) id = 'scrollIdentify';
+-		else if (ids.includes('scrollRage')) id = 'scrollRage';
+-		else if (ids.includes('scrollLullaby')) id = 'scrollLullaby';
+-		else if (ids.includes('scrollMapping')) id = 'scrollMapping';
+-		else if (ids.includes('scrollMirror')) id = 'scrollMirror';
+-		else if (ids.includes('scrollCleanse')) id = 'scrollCleanse';
++		let id = this.requestedItemId && ids.includes(this.requestedItemId) ? this.requestedItemId : ids[0];
++		if (!this.requestedItemId && unidentified && ids.includes('scrollIdentify')) id = 'scrollIdentify';
++		else if (!this.requestedItemId && ids.includes('scrollRage')) id = 'scrollRage';
++		else if (!this.requestedItemId && ids.includes('scrollLullaby')) id = 'scrollLullaby';
++		else if (!this.requestedItemId && ids.includes('scrollMapping')) id = 'scrollMapping';
++		else if (!this.requestedItemId && ids.includes('scrollMirror')) id = 'scrollMirror';
++		else if (!this.requestedItemId && ids.includes('scrollCleanse')) id = 'scrollCleanse';
+ 		if (id === 'scrollUpgrade') {
+ 			this.say(t('port.log.scrollisforgear'));
+ 			return false;
+@@ -3072,6 +3131,11 @@ class SewersScene extends Scene {
+ 			this.say(t('port.log.mirror'), 'positive');
+ 		} else {
+ 			for (const b of ['weakness', 'vulnerable', 'hex', 'daze'] as BuffId[]) delete this.hero.buffs[b];
++			for (const item of this.bag.items) if (item.cursed || item.affix === 'wayward' || item.affix === 'fragile') Actors.removeAffix(item);
++			if (this.weaponAffix === 'wayward') this.weaponAffix = null;
++			if (this.armorGlyph === 'fragile') this.armorGlyph = null;
++			if (this.equippedRing?.cursed) this.equippedRing.cursed = false;
++			this.syncHeroFromStats();
+ 			this.say(t('port.log.cleanse'), 'positive');
+ 		}
+ 		return true;
+@@ -3249,10 +3313,14 @@ class SewersScene extends Scene {
+ 				locked: door.locked ? (door.crystal ? 'crystalKey' : 'ironKey') : undefined,
+ 				startOpen: false,
+ 			});
++			if (door.crystal) this.crystalDoorCells.add(this.level.index(door.x, door.y));
+ 		}
+ 		//a secret door reads as solid wall until searched out, exactly like the generic path's
+-		//concealed traps - Secrets writes the disguise into the level itself
++		//concealed traps - Secrets writes the disguise into the level itself.  It still has to
++		//exist in Doors before being concealed: discovery only restores DOOR_CLOSED in the
++		//terrain, and bumpDoor consults the Doors registry before opening it.
+ 		for (const at of floor.secretDoors) {
++			this.doors.place(at.x, at.y, { open: DOOR, closed: DOOR_CLOSED, startOpen: false });
+ 			this.secrets.conceal(at.x, at.y, WALL, DOOR_CLOSED);
+ 			this.secretDoorCells.add(this.level.index(at.x, at.y));
+ 		}
+@@ -3261,18 +3329,36 @@ class SewersScene extends Scene {
+ 			this.trapKinds.set(this.level.index(trap.x, trap.y), trap.behaviour as TrapKind);
+ 			if (trap.hidden) this.secrets.conceal(trap.x, trap.y, FLOOR, TRAP);
+ 		}
++		for (const item of floor.groundItems) {
++			const kind = this.portItemKind(item.kind);
++			if (kind && !this.groundItemAt(item.x, item.y)) this.spawnGroundItem(kind, item.x, item.y);
++		}
++	}
++
++	/** Converts Painter's concrete Java item ids to the playable ground-item families. */
++	private portItemKind(id: string): GroundItemKind | null {
++		if (id === 'crystalKey') return 'crystalKey';
++		if (id.includes('potion')) return 'potion';
++		if (id.includes('scroll')) return 'scroll';
++		if (id.includes('ring')) return 'ring';
++		if (id.includes('wand')) return 'wand';
++		if (id.includes('armor') || id.includes('weapon')) return 'armor';
++		if (id.includes('gold')) return 'gold';
++		if (id.includes('food') || id.includes('ration')) return 'food';
++		return null;
+ 	}
+ 
+ 	/** bumping a shut door: locked needs the key, otherwise it swings open (costing the turn) */
+ 	private bumpDoor(x: number, y: number): boolean {
+ 		if (!this.doors.isDoor(x, y) || this.doors.isOpen(x, y)) return false;
+ 		if (this.doors.isLocked(x, y)) {
+-			const key = this.bag.find('ironKey');
++			const keyId = this.crystalDoorCells.has(this.level.index(x, y)) ? 'crystalKey' : 'ironKey';
++			const key = this.bag.find(keyId);
+ 			if (!key) {
+ 				this.say(t('port.log.locked'), 'negative');
+ 				return true;
+ 			}
+-			this.bag.remove('ironKey', 1);
++			this.bag.remove(keyId, 1);
+ 			this.doors.unlock(x, y);
+ 			this.say(t('port.log.unlock'), 'positive');
+ 		}
+@@ -3450,13 +3536,14 @@ class SewersScene extends Scene {
+ 			} else {
+ 				//WandOfMagicMissile.onZap calls ch.damage() directly in Java - never a hit
+ 				//roll; min/max grow with upgrades (2+lvl / 8+2*lvl), frost adds a chill
+-				const damage = Random.normalRange(2 + this.weaponLevel, 8 + 2 * this.weaponLevel);
++				const damage = Random.normalRange(2 + this.weaponLevel, 8 + 2 * this.weaponLevel) + (this.subclass() === 'warlock' ? 2 : 0);
+ 				target.hp -= damage;
+ 				this.showDamage(target, damage);
+ 				target.sleeping = false;
+ 				if (this.frostWand) addBuff(target, 'daze');
+ 				target.sprite.setColorAdd(0.6, 0.7, 1);
+ 				this.say(t('port.log.wandhits', { target: target.name, damage }), 'positive');
++				if (this.subclass() === 'warlock') this.wandCharges.advance(1);
+ 				if (target.hp <= 0) this.kill(target);
+ 			}
+ 		} else {
+@@ -3469,7 +3556,7 @@ class SewersScene extends Scene {
+ 				const multiplier = Math.min(3, 1.2 * Math.pow(1.125, distance - 1));
+ 				const base = Random.normalRange(special.damage[0], special.damage[1]);
+ 				const dr = Random.normalRange(target.armor[0], target.armor[1]);
+-				const damage = Math.max(0, Math.round(base * multiplier) - dr);
++				const damage = Math.max(0, Math.round(base * multiplier * (this.subclass() === 'sniper' ? 1.15 : 1)) - dr);
+ 				target.hp -= damage;
+ 				this.showDamage(target, damage);
+ 				target.sprite.setColorAdd(1, 1, 1);
+@@ -3517,6 +3604,11 @@ class SewersScene extends Scene {
+ 
+ 	private onAction(action: string): boolean {
+ 		if (this.gameOver || !this.awaitingInput) return false;
++		if ((this.subclassChoiceOpen || this.armorChoiceOpen) && action !== 'talents') {
++			this.talentOpen = true;
++			this.refreshTalentPanel();
++			return false;
++		}
+ 
+ 		if (action === 'search') {
+ 			this.awaitingInput = false;
+@@ -3560,6 +3652,12 @@ class SewersScene extends Scene {
+ 			return true;
+ 		}
+ 
++		if (action === 'talents') {
++			this.talentOpen = this.subclassChoiceOpen || this.armorChoiceOpen || !this.talentOpen;
++			this.refreshTalentPanel();
++			return true;
++		}
++
+ 		if (action === 'buyHeal') {
+ 			this.shopBuy('potion', 50);
+ 			return true; //talking is a free action
+@@ -3598,6 +3696,17 @@ class SewersScene extends Scene {
+ 		return true;
+ 	}
+ 
++	private handleMapPointer(screenX: number, screenY: number): void {
++		if (this.gameOver || !this.awaitingInput || !this.map) return;
++		const local = this.map.toLocal({ x: screenX, y: screenY });
++		const target = { x: Math.floor(local.x / TILE), y: Math.floor(local.y / TILE) };
++		if (!this.level.inside(target.x, target.y)) return;
++		const dx = Math.sign(target.x - this.hero.x);
++		const dy = Math.sign(target.y - this.hero.y);
++		const action = Object.entries(MOVES).find(([, step]) => step.x === dx && step.y === dy)?.[0] ?? 'wait';
++		this.onAction(action);
++	}
++
+ 	/**
+ 	 * One hero turn passes: the TurnClock drives hunger (Hunger.STEP=10 per turn, HUNGRY 300,
+ 	 * STARVING 450 with ~HT/100 damage per 10 starving turns), wand charges regenerate, and
+@@ -3923,9 +4032,13 @@ class SewersScene extends Scene {
+ 				if (d < 5 || d > 7 || !this.level.passable(at.x, at.y) || this.creatureAt(at.x, at.y)) continue;
+ 				this.moveTo(tengu, at);
+ 				tengu.arenaJumps = (tengu.arenaJumps ?? 0) + 1;
+-				this.secrets.conceal(at.x, at.y, this.level.get(at.x, at.y), TRAP);
+-				this.trapKinds.set(this.level.index(at.x, at.y), 'explosive');
++				this.seedBossTrap(at, 'explosive');
++				for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]] as const) {
++					const trap = { x: at.x + dx, y: at.y + dy };
++					if (this.level.passable(trap.x, trap.y) && !this.creatureAt(trap.x, trap.y)) this.seedBossTrap(trap, dx === 0 ? 'burning' : 'poisonDart');
++				}
+ 				this.say(t('port.log.tenguvanish'), 'warning');
++				this.say(t('port.log.tengutraps'), 'warning');
+ 				break;
+ 			}
+ 		}
+@@ -3941,6 +4054,11 @@ class SewersScene extends Scene {
+ 		dm300.combo = (dm300.combo ?? 0) + 1;
+ 		if (dm300.combo % 3 === 0) {
+ 			this.say(t('port.log.dm300overcharge'), 'warning');
++			//DM-300's arena pressure: the overcharge vents hazardous ground around the hero.
++			for (const [dx, dy] of Roguelike.neighbourOffsets(4)) {
++				const at = { x: this.hero.x + dx, y: this.hero.y + dy };
++				if (this.level.passable(at.x, at.y) && !this.creatureAt(at.x, at.y)) this.fire.seed(at.x, at.y, 2);
++			}
+ 			const { damage } = liveStats(dm300);
+ 			this.attack({ ...dm300, kind: undefined, damage: [damage[0] * 2, damage[1] * 2] }, this.hero);
+ 		} else {
+@@ -3948,6 +4066,12 @@ class SewersScene extends Scene {
+ 		}
+ 	}
+ 
++	private seedBossTrap(at: Step, kind: TrapKind): void {
++		if (!this.level.inside(at.x, at.y) || this.level.get(at.x, at.y) === WALL) return;
++		this.secrets.conceal(at.x, at.y, this.level.get(at.x, at.y), TRAP);
++		this.trapKinds.set(this.level.index(at.x, at.y), kind);
++	}
++
+ 	/**
+ 	 * DwarfKing through `mwg/roguelike` BossPhases + AbilityCycle: summons skeletal guards
+ 	 * on a 10-turn rotation (P1), and past half HP fights behind a barrier - while any
+@@ -4103,6 +4227,16 @@ class SewersScene extends Scene {
+ 		}
+ 
+ 		let damage = rollDamage(attacker, defender);
++		if (defender.isHero && this.advancement.choice(1) === 'warding') damage = Math.max(0, damage - 2);
++		if (attacker.isHero && this.subclass() === 'gladiator') {
++			attacker.combo = (attacker.combo ?? 0) + 1;
++			if (attacker.combo % 3 === 0) {
++				damage += 3;
++				this.say(t('port.log.gladiatorcombo'), 'positive');
++			}
++		} else if (attacker.isHero) {
++			attacker.combo = 0;
++		}
+ 		if (attacker.isHero && this.heroClass === 'rogue' && surprise) {
+ 			damage += this.subclass() === 'assassin' ? 4 : 2;
+ 			this.awardBadge('surprises');
+@@ -4144,6 +4278,11 @@ class SewersScene extends Scene {
+ 		//Battlemage: staff melee feeds the wand (advance 2 per landed hit, simplified from
+ 		//the per-wand on-hit effects)
+ 		if (this.subclass() === 'battlemage') this.wandCharges.advance(2);
++		if (this.advancement.choice(1) === 'arcane') this.wandCharges.advance(1);
++		if (this.advancement.choice(1) === 'arcane' && defender.hp > 0) {
++			defender.hp -= 2;
++			this.showDamage(defender, 2);
++		}
+ 		if (this.weaponAffix === 'blazing') addBuff(defender, 'burning');
+ 		if (this.weaponAffix === 'chilling') addBuff(defender, 'daze');
+ 		if (this.weaponAffix === 'shocking') {
+@@ -4177,6 +4316,12 @@ class SewersScene extends Scene {
+ 			addBuff(defender, 'poison');
+ 			this.say(t(defender.isHero ? 'port.log.oozedhero' : 'port.log.oozed', { who: capitalize(defender.name) }), 'negative');
+ 		}
++		//Spinner.web: a landed bite can root the hero; the full web tile remains a later
++		//terrain pass, but the combat-side immobilisation is now present.
++		if (attacker.kind === 'spinner' && defender.isHero && Random.chance(0.5)) {
++			addBuff(defender, 'cripple');
++			this.say(t('port.log.spinnerweb'), 'negative');
++		}
+ 		if (attacker.kind === 'gnollTrickster') {
+ 			attacker.combo = (attacker.combo ?? 0) + 1;
+ 			if (attacker.combo >= 6) {
+@@ -4295,6 +4440,7 @@ class SewersScene extends Scene {
+ 			);
+ 			this.awaitingInput = false;
+ 			this.gameOver = true;
++			this.showDefeatPanel();
+ 			return;
+ 		}
+ 
+@@ -4466,6 +4612,8 @@ class SewersScene extends Scene {
+ 			ammo: CLASS_AMMO.has(this.heroClass) ? this.ammo : null,
+ 			carriedCount,
+ 		});
++		this.refreshInventoryPanel();
++		this.refreshTalentPanel();
+ 
+ 		this.refreshHealthBars();
+ 	}
+@@ -4477,6 +4625,16 @@ class SewersScene extends Scene {
+ 	 * behind, `COLOR_HP 0x00EE00` in front).
+ 	 */
+ 	private refreshHealthBars(): void {
++		const boss = this.creatures.find((creature) => creature.kind && BOSSES[this.depth]?.kind === creature.kind);
++		if (boss && boss.hp > 0) {
++			this.bossHealthBar.visible = true;
++			this.bossNameLabel.visible = true;
++			this.bossNameLabel.text = `${capitalize(boss.name)}  ${Math.max(0, boss.hp)} / ${boss.maxHp}`;
++			this.bossHealthBar.setLevel(Math.max(0, boss.hp / boss.maxHp));
++		} else {
++			this.bossHealthBar.visible = false;
++			this.bossNameLabel.visible = false;
++		}
+ 		for (const creature of this.creatures) {
+ 			const hurt = creature.hp < creature.maxHp && creature.hp > 0;
+ 			const show = hurt && !creature.isHero && creature.sprite.visible;
+@@ -4531,9 +4689,16 @@ class SewersScene extends Scene {
+ 			ghostType: this.ghostType,
+ 			wandmakerSpawned: this.wandmakerSpawned,
+ 			shopkeeperSpawned: this.shopkeeperSpawned,
+-			bag: this.bag.items.map((i) => ({ id: i.id, quantity: i.quantity, identified: i.identified, level: i.level })),
++			bag: this.bag.items.map((i) => ({ id: i.id, quantity: i.quantity, identified: i.identified, level: i.level, affix: i.affix, cursed: i.cursed })),
+ 			switches: this.gameState.toJSON().switches,
+ 			questStages: this.quests.toJSON().stageIndex,
++			equippedRing: this.equippedRing,
++			advancement: this.advancement.toJSON(),
++			skillPoints: this.skillPoints.points,
++			talentAccuracy: this.talentAccuracy,
++			talentEvasion: this.talentEvasion,
++			weaponAffix: this.weaponAffix,
++			armorGlyph: this.armorGlyph,
+ 		});
+ 		this.say(t('port.log.saved'), 'positive');
+ 	}
+@@ -4552,8 +4717,12 @@ class SewersScene extends Scene {
+ 		this.heroStr = s.str;
+ 		this.heroAttackSkill = s.attackSkill ?? 10;
+ 		this.heroDefenseSkill = s.defenseSkill ?? 5;
++		this.talentAccuracy = s.talentAccuracy ?? 0;
++		this.talentEvasion = s.talentEvasion ?? 0;
+ 		this.weaponLevel = s.weaponLevel;
+ 		this.armorLevel = s.armorLevel;
++		this.weaponAffix = s.weaponAffix ?? null;
++		this.armorGlyph = s.armorGlyph ?? null;
+ 		this.waterskin = s.waterskin;
+ 		this.hunger = s.hunger;
+ 		this.ammo = s.ammo;
+@@ -4562,7 +4731,17 @@ class SewersScene extends Scene {
+ 		this.ghostType = s.ghostType;
+ 		this.wandmakerSpawned = s.wandmakerSpawned;
+ 		this.shopkeeperSpawned = s.shopkeeperSpawned;
++		this.equippedRing = s.equippedRing ?? null;
++		this.advancement = s.advancement ? Actors.Advancement.fromJSON(SUBCLASS_TRACK, s.advancement) : new Actors.Advancement(SUBCLASS_TRACK);
++		this.subclassChoiceOpen = Boolean(SUBCLASS_OPTIONS[this.heroClass] && this.advancement.openTiers(s.level).includes(0) && !this.advancement.choice(0));
++		this.armorChoiceOpen = Boolean(this.advancement.openTiers(s.level).includes(1) && !this.advancement.choice(1));
++		this.talentOpen = this.subclassChoiceOpen || this.armorChoiceOpen;
+ 		this.heroStats.setBase('gold', s.gold);
++		this.skillPoints = new Actors.SkillPoints(this.heroStats, {
++			cap: (stat) => (stat === 'gold' ? 0 : this.heroStats.base(stat) + 5),
++			cost: () => 1,
++		});
++		this.skillPoints.grant(s.skillPoints ?? 0);
+ 		this.bag = new Actors.Inventory();
+ 		for (const item of s.bag) this.bag.add({ ...item, stackable: true });
+ 		this.gameState = new Rpg.GameState();
+@@ -4606,6 +4785,313 @@ class SewersScene extends Scene {
+ 		});
+ 		this.hintLabel.alpha = 0.55;
+ 		this.stage.addChild(this.hintLabel);
++
++		//SPD's Toolbar is the discoverable equivalent of the keyboard verbs. The first
++		//MWG build had those verbs implemented but hidden behind keybinds, which made the
++		//game effectively inaccessible on touch devices. These buttons call the same action
++		//router as Input, so pointer use consumes exactly the same turns.
++		this.actionBar = new Container();
++		this.stage.addChild(this.actionBar);
++		const actions: [string, string][] = [
++			['search', 'port.action.search'], ['special', 'port.action.special'], ['eat', 'port.action.eat'],
++			['quaff', 'port.action.potion'], ['read', 'port.action.scroll'],
++			['upgrade', 'port.action.upgrade'], ['inventory', 'port.action.bag'], ['talents', 'port.action.talents'],
++			['wait', 'port.action.wait'], ['save', 'port.action.save'], ['load', 'port.action.load'],
++		];
++		for (const [action, text] of actions) {
++			const button = new Button({
++				width: 1, height: 1, text: t(text),
++				onClick: () => {
++					if (action === 'inventory') {
++						this.inventoryOpen = !this.inventoryOpen;
++						this.refreshInventoryPanel();
++					} else this.onAction(action);
++				},
++			});
++			button.eventMode = 'static';
++			button.cursor = 'pointer';
++			this.actionBar.addChild(button);
++		}
++
++		//A compact inventory readout makes pickups and unidentified objects legible without
++		//requiring a modal window. It is deliberately a view over the existing Inventory,
++		//so save/load and keyboard actions cannot get out of sync with the display.
++		this.inventoryPanel = new Container();
++		this.stage.addChild(this.inventoryPanel);
++		this.refreshInventoryPanel();
++		this.talentPanel = new Container();
++		this.stage.addChild(this.talentPanel);
++		this.refreshTalentPanel();
++		this.victoryPanel = new Container();
++		this.stage.addChild(this.victoryPanel);
++		this.victoryPanel.visible = false;
++		this.bossNameLabel = new Label({ text: '', size: 10, align: 'center', color: theme().color.textHighlight });
++		this.stage.addChild(this.bossNameLabel);
++		this.bossHealthBar = new Bar({ width: 280, height: 7, fillColor: 0xd33b3b, backgroundColor: 0x39151b });
++		this.stage.addChild(this.bossHealthBar);
++		this.bossNameLabel.visible = false;
++		this.bossHealthBar.visible = false;
++	}
++
++	/** LastLevel's Amulet pickup ends the run with a visible, restartable result screen. */
++	private showVictoryPanel(): void {
++		this.victoryPanel.removeChildren().forEach((child) => child.destroy());
++		this.victoryPanel.visible = true;
++		const width = Math.min(380, Math.max(260, Game.current.width - 28));
++		const height = 150;
++		this.victoryPanel.addChild(new Graphics().roundRect(0, 0, width, height, 10)
++			.fill({ color: 0x0c1018, alpha: 0.98 }).stroke({ width: 3, color: 0xe0bd61 }));
++		const title = new Label({ text: t('port.ui.victorytitle'), size: 22, bold: true, align: 'center', color: 0xf3d477 });
++		title.anchor.set(0.5, 0);
++		title.position.set(width / 2, 16);
++		this.victoryPanel.addChild(title);
++		const summary = new Label({
++			text: t('port.ui.victorysummary', { level: this.progression.level, depth: this.depth }),
++			size: 11, align: 'center', wrapWidth: width - 24, color: theme().color.text,
++		});
++		summary.anchor.set(0.5, 0);
++		summary.position.set(width / 2, 55);
++		this.victoryPanel.addChild(summary);
++		const restart = new Button({ width: width - 40, height: 34, text: t('port.ui.newrun'), onClick: () => Game.current.switchScene(TitleScene) });
++		restart.position.set(20, 102);
++		restart.eventMode = 'static';
++		restart.cursor = 'pointer';
++		this.victoryPanel.addChild(restart);
++		this.positionInterface(Game.current.width, Game.current.height);
++	}
++
++	private showDefeatPanel(): void {
++		this.victoryPanel.removeChildren().forEach((child) => child.destroy());
++		this.victoryPanel.visible = true;
++		const width = Math.min(380, Math.max(260, Game.current.width - 28));
++		this.victoryPanel.addChild(new Graphics().roundRect(0, 0, width, 150, 10)
++			.fill({ color: 0x160d12, alpha: 0.98 }).stroke({ width: 3, color: 0xb95858 }));
++		const title = new Label({ text: t('port.ui.defeattitle'), size: 22, bold: true, align: 'center', color: 0xe58c8c });
++		title.anchor.set(0.5, 0);
++		title.position.set(width / 2, 16);
++		this.victoryPanel.addChild(title);
++		const summary = new Label({ text: t('port.ui.defeatsummary', { depth: this.depth }), size: 11, align: 'center', wrapWidth: width - 24, color: theme().color.text });
++		summary.anchor.set(0.5, 0);
++		summary.position.set(width / 2, 55);
++		this.victoryPanel.addChild(summary);
++		const restart = new Button({ width: width - 40, height: 34, text: t('port.ui.newrun'), onClick: () => Game.current.switchScene(TitleScene) });
++		restart.position.set(20, 102);
++		restart.eventMode = 'static';
++		restart.cursor = 'pointer';
++		this.victoryPanel.addChild(restart);
++		this.positionInterface(Game.current.width, Game.current.height);
++	}
++
++	/** Small explicit talent window: earned points are assigned to accuracy or evasion. */
++	private refreshTalentPanel(): void {
++		if (!this.talentPanel) return;
++		this.talentPanel.removeChildren().forEach((child) => child.destroy());
++		this.talentPanel.visible = this.talentOpen;
++		if (!this.talentOpen) return;
++		const width = Math.min(320, Math.max(240, Game.current.width - 24));
++		if (this.subclassChoiceOpen || this.armorChoiceOpen) {
++			const options = this.armorChoiceOpen ? ARMOR_OPTIONS : (SUBCLASS_OPTIONS[this.heroClass] ?? []);
++			this.talentPanel.addChild(new Graphics().roundRect(0, 0, width, 92, 6)
++				.fill({ color: 0x101116, alpha: 0.98 }).stroke({ width: 2, color: 0xc9a24c }));
++			const title = new Label({ text: this.armorChoiceOpen ? t('port.ui.armorability') : t('port.ui.subclass'), size: 13, bold: true, color: theme().color.textHighlight });
++			title.position.set(10, 7);
++			this.talentPanel.addChild(title);
++			options.forEach((option, index) => {
++				const key = this.armorChoiceOpen ? `port.armor.${option}` : `port.subclass.${option}`;
++				const button = new Button({ width: (width - 24) / 2, height: 38, text: t(key), onClick: () => this.armorChoiceOpen ? this.chooseArmorAbility(option) : this.chooseSubclass(option) });
++				button.position.set(8 + index * (width / 2), 34);
++				button.eventMode = 'static';
++				button.cursor = 'pointer';
++				this.talentPanel.addChild(button);
++			});
++			this.positionInterface(Game.current.width, Game.current.height);
++			return;
++		}
++		const points = this.skillPoints?.points ?? 0;
++		this.talentPanel.addChild(new Graphics().roundRect(0, 0, width, 72, 6)
++			.fill({ color: 0x101116, alpha: 0.96 }).stroke({ width: 2, color: 0x8b7651 }));
++		const title = new Label({ text: `${t('port.action.talents')} (${points})`, size: 13, bold: true, color: theme().color.textHighlight });
++		title.position.set(10, 7);
++		this.talentPanel.addChild(title);
++		const make = (stat: 'accuracy' | 'evasion', label: string, x: number): void => {
++			const button = new Button({
++				width: (width - 24) / 2, height: 24, text: `${label}  (${this.heroStats.base(stat)})`,
++					onClick: () => {
++					if (this.skillPoints.spend(stat)) {
++						//SkillPoints owns the generic base-stat increment; keep the explicit talent
++						//bonus separate because syncHeroFromStats rebuilds combat skill bases.
++						this.heroStats.setBase(stat, this.heroStats.base(stat) - 1);
++						if (stat === 'accuracy') this.talentAccuracy++;
++						else this.talentEvasion++;
++						this.syncHeroFromStats();
++						this.say(t('port.log.talentspent', { stat: label }), 'positive');
++						this.refresh();
++					}
++				},
++			});
++			button.position.set(x, 34);
++			button.eventMode = 'static';
++			button.cursor = 'pointer';
++			this.talentPanel.addChild(button);
++		};
++		make('accuracy', t('port.ui.accuracy'), 8);
++		make('evasion', t('port.ui.evasion'), width / 2 + 4);
++		this.positionInterface(Game.current.width, Game.current.height);
++	}
++
++	private chooseSubclass(option: string): void {
++		if (!this.subclassChoiceOpen || !(SUBCLASS_OPTIONS[this.heroClass] ?? []).includes(option)) return;
++		this.advancement.choose(0, option, this.progression.level);
++		this.subclassChoiceOpen = false;
++		this.say(t('port.log.talent', { talent: t(`port.subclass.${option}`) }), 'highlight');
++		if (option === 'berserker') addBuff(this.hero, 'berserk');
++		if (option === 'monk_sub') addBuff(this.hero, 'focus');
++		this.syncHeroFromStats();
++		this.refresh();
++	}
++
++	private chooseArmorAbility(option: string): void {
++		if (!this.armorChoiceOpen || !ARMOR_OPTIONS.includes(option as (typeof ARMOR_OPTIONS)[number])) return;
++		this.advancement.choose(1, option, this.progression.level);
++		this.armorChoiceOpen = false;
++		this.say(t('port.log.armorabilitychosen', { ability: t(`port.armor.${option}`) }), 'highlight');
++		this.refresh();
++	}
++
++	private refreshInventoryPanel(): void {
++		if (!this.inventoryPanel) return;
++		this.inventoryPanel.removeChildren().forEach((child) => child.destroy());
++		this.inventoryPanel.visible = this.inventoryOpen;
++		if (!this.inventoryOpen) return;
++
++		const rows = this.bag.items.filter((item) => item.quantity > 0);
++		const width = Math.min(360, Math.max(240, Game.current.width - 24));
++		const height = 34 + Math.max(1, rows.length) * 18;
++		this.inventoryPanel.addChild(new Graphics().roundRect(0, 0, width, height, 6)
++			.fill({ color: 0x101116, alpha: 0.96 }).stroke({ width: 2, color: 0x8b7651 }));
++		const title = new Label({ text: `Inventory (${rows.length})`, size: 13, bold: true, color: theme().color.textHighlight });
++		title.position.set(10, 7);
++		this.inventoryPanel.addChild(title);
++		if (rows.length === 0) {
++			const empty = new Label({ text: 'Your bag is empty.', size: 11, color: theme().color.textDim });
++			empty.position.set(10, 25);
++			this.inventoryPanel.addChild(empty);
++		} else rows.forEach((item, index) => {
++			const level = item.level ? ` +${item.level}` : '';
++			const row = new Button({
++				width: width - 20, height: 17,
++				text: `${item.quantity}×  ${this.itemDisplayName(item.id, item.identified ?? false)}${level}`,
++				onClick: () => this.useItemById(item.id),
++			});
++			row.position.set(10, 26 + index * 18);
++			row.eventMode = 'static';
++			row.cursor = 'pointer';
++			this.inventoryPanel.addChild(row);
++		});
++		this.positionInterface(Game.current.width, Game.current.height);
++	}
++
++	private useItemById(id: string): void {
++		if (!this.awaitingInput) return;
++		this.requestedItemId = id;
++		try {
++			if (id === 'food' || id === 'meat') this.onAction('eat');
++			else if (id.startsWith('potion')) this.onAction('quaff');
++			else if (id.startsWith('scroll')) this.onAction(id === 'scrollUpgrade' ? 'upgrade' : 'read');
++			else if (id.startsWith('ring_')) this.equipRing(id);
++			else if (id === 'clothArmor' || id === 'armor' || id === 'armorReward') this.equipArmor(id);
++			else if (id === 'weaponReward') this.equipWeapon(id);
++			else if (id === 'wand') this.equipWand();
++		} finally {
++			this.requestedItemId = null;
++		}
++	}
++
++	/** One ring slot for this MWG UI; the ring's real level curve is applied below. */
++	private equipRing(id: string): void {
++		const item = this.bag.find(id);
++		if (!item || !id.startsWith('ring_')) return;
++		const level = item.level ?? 0;
++		if (this.equippedRing?.cursed && this.equippedRing.id !== id) {
++			this.say(t('port.log.ringcursed'), 'negative');
++			return;
++		}
++		if (this.equippedRing?.id === id && this.equippedRing.level === level) {
++			this.say(t('port.log.ringalready'), 'negative');
++			return;
++		}
++		const previous = this.equippedRing;
++		if (previous) this.bag.add({ id: previous.id, quantity: 1, identified: true, level: previous.level });
++		this.bag.remove(id, 1);
++		this.equippedRing = { id, level, cursed: item.cursed };
++		this.syncHeroFromStats();
++		this.say(t('port.log.ringworn', { item: this.itemDisplayName(id, true), level }), 'positive');
++	}
++
++	/** Found armor replaces the cloth armor entry and preserves the current effective level. */
++	private equipArmor(id: string): void {
++		const item = this.bag.find(id);
++		if (!item) return;
++		this.bag.remove(id, 1);
++		if (id !== 'clothArmor') this.bag.remove('clothArmor', 1);
++		this.bag.add({ id: 'clothArmor', quantity: 1, identified: true, level: this.armorLevel });
++		this.armorLevel = Math.min(5, Math.max(this.armorLevel, item.level ?? 0));
++		this.armorGlyph = item.affix ?? null;
++		this.syncHeroFromStats();
++		this.say(t('port.log.armorequipped', { level: this.armorLevel }), 'positive');
++	}
++
++	/** Generated quest weapons feed the same upgrade level used by the active class weapon. */
++	private equipWeapon(id: string): void {
++		const item = this.bag.find(id);
++		if (!item) return;
++		this.bag.remove(id, 1);
++		this.weaponLevel = Math.min(5, Math.max(this.weaponLevel, item.level ?? 0));
++		this.weaponAffix = item.affix ?? null;
++		this.syncHeroFromStats();
++		this.say(t('port.log.weaponequipped', { level: this.weaponLevel }), 'positive');
++	}
++
++	/** A found wand refreshes the shared staff charge pool; Mage's special action consumes it. */
++	private equipWand(): void {
++		const wand = this.bag.find('wand');
++		if (!wand) return;
++		this.wandCharges = new Actors.Charges({ max: 4, current: 4, regenRate: 12 });
++		this.say(t('port.log.wandequipped'), 'positive');
++	}
++
++	private positionInterface(width: number, height: number): void {
++		if (this.actionBar) {
++			const buttons = this.actionBar.children as Button[];
++			const gap = 4;
++			const columns = buttons.length > 9 ? Math.ceil(buttons.length / 2) : buttons.length;
++			const buttonWidth = Math.max(58, Math.min(94, (width - 16 - gap * (columns - 1)) / columns));
++			buttons.forEach((button, index) => {
++				const row = buttons.length > 9 ? Math.floor(index / columns) : 0;
++				const column = buttons.length > 9 ? index % columns : index;
++				button.position.set(8 + column * (buttonWidth + gap), height - 46 - row * 38);
++				button.resize(buttonWidth, 34);
++			});
++		}
++		if (this.inventoryPanel) {
++			this.inventoryPanel.x = 8;
++			this.inventoryPanel.y = Math.max(96, height - 92 - this.inventoryPanel.height);
++		}
++		if (this.talentPanel) {
++			this.talentPanel.x = Math.max(8, width - this.talentPanel.width - 8);
++			this.talentPanel.y = Math.max(96, height - 92 - this.talentPanel.height);
++		}
++		if (this.victoryPanel) {
++			this.victoryPanel.x = (width - this.victoryPanel.width) / 2;
++			this.victoryPanel.y = Math.max(80, (height - this.victoryPanel.height) / 2);
++		}
++		if (this.bossHealthBar) {
++			this.bossHealthBar.x = (width - this.bossHealthBar.width) / 2;
++			this.bossHealthBar.y = 102;
++			this.bossNameLabel.x = width / 2;
++			this.bossNameLabel.y = 89;
++			this.bossNameLabel.anchor.set(0.5, 0);
++		}
+ 	}
+ 
+ 	private say(line: string, level: LogLevel = 'info'): void {
+@@ -4657,9 +5143,15 @@ class SewersScene extends Scene {
+ 		//mapping falls through to the raw id, which is a developer-facing tell.
+ 		if (id.startsWith('ring_')) {
+ 			if (!identified) return t('port.name.ring');
+-			return `${t(RING_KEYS[id.slice(5)] ?? id)} +${this.bag.find(id)?.level ?? 0}`;
++			const ring = this.bag.find(id);
++			const curse = ring?.cursed ? ` (${t('port.name.cursed')})` : '';
++			return `${t(RING_KEYS[id.slice(5)] ?? id)} +${ring?.level ?? 0}${curse}`;
++		}
++		if (identified) {
++			const item = this.bag.find(id);
++			const affix = item?.affix ? ` (${t(`port.affix.${item.affix}`)})` : '';
++			return `${t(ITEM_KEYS[id] ?? id)}${affix}`;
+ 		}
+-		if (identified) return t(ITEM_KEYS[id] ?? id);
+ 		if (id.startsWith('potion')) return t(this.appearances.appearanceOf('potion', id));
+ 		if (id.startsWith('scroll')) return t(this.appearances.appearanceOf('scroll', id));
+ 		return t(ITEM_KEYS[id] ?? id);
+@@ -4698,6 +5190,7 @@ class SewersScene extends Scene {
+ 			this.compass.x = 20;
+ 			this.compass.y = 86;
+ 		}
++		this.positionInterface(width, height);
+ 	}
+ 
+ 	override update(dt: number): void {
+diff --git a/web-mwg/src/spdLevelGen/gameBridge.ts b/web-mwg/src/spdLevelGen/gameBridge.ts
+index ce19f464f..176e31f3c 100644
+--- a/web-mwg/src/spdLevelGen/gameBridge.ts
++++ b/web-mwg/src/spdLevelGen/gameBridge.ts
+@@ -195,6 +195,8 @@ export interface PortedFloor {
+ 	/** `SECRET_DOOR` cells, to conceal as wall until searched out */
+ 	secretDoors: { x: number; y: number }[];
+ 	traps: PortedTrap[];
++	/** Room drops emitted by the real Painter, reduced to positions and source item ids. */
++	groundItems: { x: number; y: number; kind: string }[];
+ 	feeling: number | null;
+ 	/** the untranslated grid, so callers can inspect what the mapping dropped */
+ 	paint: PaintLevel;
+@@ -307,6 +309,11 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null): Port
+ 			hidden: trap.hidden,
+ 		});
+ 	}
++	const groundItems = paint.groundItems.map((item) => ({
++		x: item.pos % w,
++		y: Math.floor(item.pos / w),
++		kind: item.kind,
++	}));
+ 
+ 	return {
+ 		width: w,
+@@ -318,6 +325,7 @@ function extract(paint: PaintLevel, rooms: Room[], feeling: number | null): Port
+ 		doors,
+ 		secretDoors,
+ 		traps,
++		groundItems,
+ 		feeling,
+ 		paint,
+ 	};

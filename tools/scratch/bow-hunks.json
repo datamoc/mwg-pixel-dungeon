@@ -1,0 +1,30 @@
+[
+  {
+    "old": "import { BUFF_DURATION, addBuff, buffBlocked, doomDamage, electricDamageHalved, icyDamageHalved, rollHit, tickBuffs, type Creature, type Step } from '../../combat';",
+    "new": "import { BUFF_DURATION, addBuff, buffBlocked, electricDamageHalved, icyDamageHalved, rollHit, tickBuffs, type Creature, type Step } from '../../combat';"
+  },
+  {
+    "old": "\t\t\t//SpiritBow.damageRoll: a normal hit roll, but the base damage is scaled by\n\t\t\t//distance (min(3, 1.2 * 1.125^(distance-1))) before armor is subtracted.\n\t\t\t//`MissileWeapon.accuracyFactor()` covers the bow too - `SpiritBow` inherits it,\n\t\t\t//so the adjacent `0.5 + 0.25*POINT_BLANK` / distance `1.5` factor applies here\n\t\t\t//(the sniperSpecial + DAMAGE-augment infinite clause has no bow-augment system\n\t\t\t//to read, so the plain factor always applies). Point Blank is accuracy-only in\n\t\t\t//Java: the `1 + 0.2*rank` damage bonus this branch used to add at close range\n\t\t\t//never existed (it appears exactly once in Java, in `adjacentAccFactor`).",
+    "new": "\t\t\t//SpiritBow.damageRoll scales the base by distance (min(3, 1.2 * 1.125^(distance-1)))\n\t\t\t//before armor; `MissileWeapon.accuracyFactor()` covers the bow too (`SpiritBow`\n\t\t\t//inherits it: adjacent `0.5 + 0.25*POINT_BLANK`, distance `1.5`, and the sniperSpecial\n\t\t\t//+ DAMAGE-augment infinite clause has no bow-augment system here so the plain factor\n\t\t\t//always applies). Point Blank is accuracy-only in Java: the `1 + 0.2*rank` damage\n\t\t\t//bonus this branch used to add at close range never existed (one Java site: `adjacentAccFactor`)."
+  },
+  {
+    "old": "\t\t\t//`SpiritBow.speedMultiplier()` while Nature's Power is up (tag `v3.3.8`): the bow\n\t\t\t//gains `(8 + GROWING_POWER)/24` speed additively. Turn costs spend through the\n\t\t\t//shared `spendTurn` port below, so the shot stashes its divisor for that port to\n\t\t\t//consume - sniper specials are exempt in Java, but none exist here, so no gate.",
+    "new": "\t\t\t//`SpiritBow.speedMultiplier()` while Nature's Power is up (tag `v3.3.8`): the bow\n\t\t\t//gains `(8 + GROWING_POWER)/24` speed additively, stashed as this shot's turn-cost\n\t\t\t//divisor for the shared `spendTurn` port below (no sniper-special gate: none exist)."
+  },
+  {
+    "old": "\t\t\t\t//SpiritBow.min()/max(): RingOfSharpshooting's bonus is asymmetric here - +bonus on\n\t\t\t\t//the low end, +2*bonus on the high end (unlike MissileWeapon's identical +bonus\n\t\t\t\t//on both bounds above).",
+    "new": "\t\t\t\t//SpiritBow.min()/max(): RingOfSharpshooting's bonus is asymmetric here - +bonus on\n\t\t\t\t//the low end, +2*bonus on the high end (MissileWeapon adds the same to both above)."
+  },
+  {
+    "old": "\t\t\t\tconst damage = doomDamage(Math.max(0, Math.round(base * multiplier * (this.subclass() === 'sniper' ? 1.15 : 1)) - dr) + momentum, target);",
+    "new": "\t\t\t\tconst damage = Math.max(0, Math.round(base * multiplier * (this.subclass() === 'sniper' ? 1.15 : 1)) - dr) + momentum;"
+  },
+  {
+    "old": "\t\t\t\ttarget.hp -= damage;\n\t\t\t\tthis.showDamage(target, damage);\n\t\t\t\tthis.sprite(target).setColorAdd(1, 1, 1);",
+    "new": "\t\t\t\t//Every hit lands in the shared `Char.damage()` dispatch: Java's `Hero.shoot` runs\n\t\t\t\t//`attack()`, which rolls DR itself (`Char.java` 386, subtracted at 493) and applies\n\t\t\t\t//the aura there (465-469; `damage()`'s own clause skips a `Char` source - \"we already\n\t\t\t\t//reduced it in Char.attack\"), so `pierceArmor` keeps the caller's DR roll and no\n\t\t\t\t//`skipAura` runs each step once. Gained over the old `doomDamage`/`hp -=`/`showDamage`\n\t\t\t\t//tail: gates, Doom, curves, Viscosity, barriers, shields, floater, wake and death;\n\t\t\t\t//`attack()`-side steps (`defenseProc`, mirror fade) still run nowhere on this path.\n\t\t\t\tthis.applyCharacterDamage(target, damage, { pierceArmor: true, cause: 'foe', magical: false });\n\t\t\t\tif (target.hp > 0) this.sprite(target).setColorAdd(1, 1, 1);"
+  },
+  {
+    "old": "\t\t\t\tif (target.hp <= 0) {\n\t\t\t\t\t//SpiritBow kills are missile-weapon kills (`cause instanceof Weapon`), so\n\t\t\t\t\t//Lethal Haste triggers here just like at the melee/throw kill site above;\n\t\t\t\t\t//wand-zap kills never do (the Wand is not a Weapon - see `lethalHasteOnKill`).\n\t\t\t\t\tthis.lethalHasteOnKill();\n\t\t\t\t\tthis.kill(target);\n\t\t\t\t}",
+    "new": "\t\t\t\tif (target.hp <= 0) {\n\t\t\t\t\t//SpiritBow kills are missile-weapon kills (`cause instanceof Weapon`): Lethal Haste\n\t\t\t\t\t//fires after the dispatch's kill, like the melee/throw site (wands: not a Weapon).\n\t\t\t\t\tthis.lethalHasteOnKill();\n\t\t\t\t}"
+  }
+]

@@ -1,0 +1,9 @@
+npm notice run spd-on-mwg@0.2.3a test:lua
+npm notice run node tools/verifyLua.mjs
+PASS Lua decision returns a JSON action
+PASS Lua decision advances persistent state
+PASS Lua state survives the next decision
+PASS Lua state exports through the versioned envelope
+PASS Lua alpha-beta search completes with a legal move
+PASS Lua execution stops at the configured instruction budget
+6 Lua checks passed.

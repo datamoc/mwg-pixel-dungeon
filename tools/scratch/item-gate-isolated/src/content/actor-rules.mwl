@@ -1,0 +1,390 @@
+[
+  {
+    tag: "game",
+    schema: 0.1,
+    children: [
+      {
+        tag: "trait",
+        id: "actorFlags",
+        name: "Mob.actorFlags",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "flying",
+            set: "bat,bee,elemental,newbornElemental,eye,swarm,ghost,spiritHawk,wraith,dustWraith,crystalWisp",
+          },
+          {
+            // `BlobImmunity`'s immunities list (`BlobImmunity.java`, tag `v3.3.8`): every
+            // harmful *blob* in the game. Only two ported actors carry it - the spirit hawk
+            // (`SpiritHawk.HawkAlly`) and the piranha (`Piranha`). The port's only
+            // creature-facing blob is fire, so this set is read there.
+            tag: "effect",
+            apply_to: "blobImmune",
+            set: "spiritHawk,piranha,phantomPiranha",
+          },
+          {
+            tag: "effect",
+            apply_to: "npc",
+            set: "ghost,wandmaker,shopkeeper,blacksmith,imp,ratKing,impShopkeeper",
+          },
+          {
+            tag: "effect",
+            apply_to: "boss",
+            // `Property.BOSS` holders at tag `v3.3.8`: the five chapter bosses plus
+            // `YogFist` and the mine bosses `GnollGeomancer`/`CrystalSpire` (`FungalCore`
+            // remains unported and is omitted; all eight declare BOSS; `DwarfKing`/`YogDzewa` also declare
+            // `BOSS_MINION` for their servants). Eye, Warlock and Pylon declare no
+            // BOSS property - corrected 2026-09-19, when the suite first ran far
+            // enough to check: an earlier pass had added all three, over-looting
+            // them onto the 15-roll wealth tier.
+            set: "goo,tengu,dm300,king,yog,yogFist,gnollGeomancer,crystalSpire",
+          },
+          {
+            tag: "effect",
+            apply_to: "miniboss",
+            // `Property.MINIBOSS` holders at tag `v3.3.8` (unported FungalSentry
+            // omitted): only `NewbornFireElemental` carries it
+            // among the elementals, and Eye/Warlock declare neither BOSS nor MINIBOSS -
+            // corrected 2026-09-19, when the suite first ran far enough to check: an
+            // earlier pass had added plain Elemental, Eye and Warlock, over-looting
+            // them onto the 5-roll wealth tier (Java gives all three the ordinary
+            // single roll - `Mob.die()`: 15 for BOSS, 5 for MINIBOSS, else 1).
+            set: "fetidRat,gnollTrickster,greatCrab,demonSpawner,pylon,rotHeart,rotLasher,newbornElemental,gnollSapper,crystalGuardian",
+          },
+          {
+            tag: "effect",
+            apply_to: "undead",
+            set: "king,ghoul,guard,monk,senior,necromancer,spectralNecromancer,ripperDemon,skeleton,necroSkeleton,thief,bandit,warlock,wraith,dustWraith",
+          },
+          {
+            tag: "effect",
+            apply_to: "demonic",
+            // `YogDzewa$Larva` carries DEMONIC in Java (tag v3.3.8) like every other Yog
+            // spawn; it was missing here, which also hid larvae from the demonic readers
+            // (prismatic-light blind, starflower smite).
+            set: "demonSpawner,eye,fetidRat,goo,mimic,crystalMimic,ripperDemon,scorpio,acidic,succubus,yog,yogFist,larva",
+          },
+          {
+            tag: "effect",
+            apply_to: "immovable",
+            // Found auditing LloydsBeacon.returnBeacon()'s occupant-push (`Char.hasProp(existing,
+            // Property.IMMOVABLE)`): Java's Shopkeeper/Imp NPCs both add IMMOVABLE in their own
+            // constructors (`actors/mobs/npcs/Shopkeeper.java`, `.../Imp.java`, tag `v3.3.8`), so a
+            // push against either should redirect to the hero instead - this set never listed them,
+            // even though both spawn as real `creatures` here (`spawnMonster('shopkeeper', ...)`).
+            set: "dm201,sentry,rotHeart,rotLasher,pylon,demonSpawner,yog,blacksmith,ninjaLog,gnollGeomancer,crystalSpire,shopkeeper,impShopkeeper",
+          },
+          {
+            tag: "effect",
+            apply_to: "large",
+            // `Char.Property.LARGE` holders at tag `v3.3.8`, read off `properties.add`
+            // in each file: DM200 (`DM200.java:53`, inherited by DM201), DM300
+            // (`DM300.java:90`), Golem (`Golem.java:55`) and the Ghost
+            // (`Ghost.java:69` - a wandering pin, "not actually large of course", but
+            // the push gates read the property, so it counts here too). The RustedFist
+            // (`YogFist.java:456`) is LARGE by subtype only - MWL sets are kind-level,
+            // so `isLargeCreature` gates `yogFistType === 'rusted'` in code instead.
+            set: "dm200,dm201,golem,dm300,ghost",
+          },
+          // Java's `Char.Property.INORGANIC` members this port spawns (`Char.java`, v3.3.8; dm201/necroSkeleton/armoredStatue
+          // inherit it from DM200/Skeleton/Statue): immune to Bleeding/ToxicGas/Poison. The two
+          // buffs ride `monsterStatusImmunities`; ToxicGas is a blob, so its site reads this set.
+          {
+            tag: "effect",
+            apply_to: "inorganic",
+            set: "dm100,dm200,dm201,dm300,golem,skeleton,necroSkeleton,statue,armoredStatue,pylon,wraith,dustWraith,ninjaLog,crystalWisp,crystalGuardian,crystalSpire",
+          },
+          {
+            tag: "effect",
+            apply_to: "never_sleeps",
+            set: "fetidRat,gnollTrickster,greatCrab,demonSpawner,sentry,rotHeart,rotLasher,newbornElemental,pylon,wraith,dustWraith",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "actorBaseAliases",
+        columns: "variant:string|base:string",
+        children: [
+          {
+            tag: "row",
+            variant: "albino",
+            base: "rat",
+          },
+          {
+            tag: "row",
+            variant: "gnollExile",
+            base: "gnoll",
+          },
+          {
+            tag: "row",
+            variant: "hermitCrab",
+            base: "crab",
+          },
+          {
+            tag: "row",
+            variant: "causticSlime",
+            base: "slime",
+          },
+          {
+            tag: "row",
+            variant: "bandit",
+            base: "thief",
+          },
+          {
+            tag: "row",
+            variant: "spectralNecromancer",
+            base: "necromancer",
+          },
+          {
+            tag: "row",
+            variant: "armoredBrute",
+            base: "brute",
+          },
+          {
+            tag: "row",
+            variant: "dm201",
+            base: "dm200",
+          },
+          {
+            tag: "row",
+            variant: "senior",
+            base: "monk",
+          },
+          {
+            tag: "row",
+            variant: "acidic",
+            base: "scorpio",
+          },
+          {
+            tag: "row",
+            variant: "crystalMimic",
+            base: "mimic",
+          },
+          {
+            tag: "row",
+            variant: "armoredStatue",
+            base: "statue",
+          },
+          {
+            tag: "row",
+            variant: "dustWraith",
+            base: "wraith",
+          },
+          {
+            tag: "row",
+            variant: "phantomPiranha",
+            base: "piranha",
+          },
+          {
+            tag: "row",
+            variant: "pylon",
+            base: "pylon",
+          },
+        ],
+      },
+      {
+        tag: "table",
+        id: "heroBaseStats",
+        columns: "id:string|hp:number|max_hp:number|strength:number|attack_skill:number|defense_skill:number|base_evasion:number|base_gold:number",
+        children: [
+          { tag: "row", id: "spdHero", hp: 20, max_hp: 20, strength: 10, attack_skill: 10, defense_skill: 5, base_evasion: 5, base_gold: 0 },
+        ],
+      },
+      {
+        tag: "table",
+        id: "heroLevelGrowth",
+        columns: "id:string|hp_per_level:number|attack_skill_per_level:number|defense_skill_per_level:number",
+        children: [
+          { tag: "row", id: "spdHeroLevelGrowth", hp_per_level: 5, attack_skill_per_level: 1, defense_skill_per_level: 1 },
+        ],
+      },
+      {
+        tag: "table",
+        id: "monsterDepthStats",
+        columns: "monster:string|hp_base:number|hp_per_depth:number|accuracy_base:number|accuracy_per_depth:number|evasion_base:number|evasion_per_depth:number|evasion_divisor:number|damage_min_base:number|damage_min_per_depth:number|damage_min_divisor:number|damage_min_floor:number|damage_max_base:number|damage_max_per_depth:number|damage_max_divisor:number|damage_max_floor:number|armor_min_base:number|armor_min_per_depth:number|armor_min_divisor:number|armor_max_base:number|armor_max_per_depth:number|armor_max_divisor:number",
+        children: [
+          { tag: "row", monster: "mimic", hp_base: 6, hp_per_depth: 6, accuracy_base: 6, accuracy_per_depth: 1, evasion_base: 4, evasion_per_depth: 1, evasion_divisor: 2, damage_min_base: 1, damage_min_per_depth: 1, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 2, damage_max_per_depth: 2, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 2, armor_max_per_depth: 1, armor_max_divisor: 2 },
+          { tag: "row", monster: "crystalMimic", hp_base: 6, hp_per_depth: 6, accuracy_base: 6, accuracy_per_depth: 1, evasion_base: 4, evasion_per_depth: 1, evasion_divisor: 2, damage_min_base: 1, damage_min_per_depth: 1, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 2, damage_max_per_depth: 2, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 2, armor_max_per_depth: 1, armor_max_divisor: 2 },
+          { tag: "row", monster: "piranha", hp_base: 10, hp_per_depth: 5, accuracy_base: 20, accuracy_per_depth: 2, evasion_base: 10, evasion_per_depth: 2, evasion_divisor: 0, damage_min_base: 0, damage_min_per_depth: 1, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 4, damage_max_per_depth: 2, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 0, armor_max_per_depth: 1, armor_max_divisor: 0 },
+          { tag: "row", monster: "phantomPiranha", hp_base: 10, hp_per_depth: 5, accuracy_base: 20, accuracy_per_depth: 2, evasion_base: 10, evasion_per_depth: 2, evasion_divisor: 0, damage_min_base: 0, damage_min_per_depth: 1, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 4, damage_max_per_depth: 2, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 0, armor_max_per_depth: 1, armor_max_divisor: 0 },
+          { tag: "row", monster: "bee", hp_base: 8, hp_per_depth: 4, accuracy_base: 9, accuracy_per_depth: 1, evasion_base: 9, evasion_per_depth: 1, evasion_divisor: 0, damage_min_base: 8, damage_min_per_depth: 4, damage_min_divisor: 10, damage_min_floor: 1, damage_max_base: 8, damage_max_per_depth: 4, damage_max_divisor: 4, damage_max_floor: 1, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 0, armor_max_per_depth: 0, armor_max_divisor: 0 },
+          { tag: "row", monster: "statue", hp_base: 15, hp_per_depth: 5, accuracy_base: 9, accuracy_per_depth: 1, evasion_base: 4, evasion_per_depth: 1, evasion_divisor: 0, damage_min_base: 2, damage_min_per_depth: 0, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 8, damage_max_per_depth: 1, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 2, armor_max_per_depth: 1, armor_max_divisor: 0 },
+          { tag: "row", monster: "armoredStatue", hp_base: 30, hp_per_depth: 10, accuracy_base: 9, accuracy_per_depth: 1, evasion_base: 4, evasion_per_depth: 1, evasion_divisor: 0, damage_min_base: 2, damage_min_per_depth: 0, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 8, damage_max_per_depth: 1, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 4, armor_max_per_depth: 1, armor_max_divisor: 0 },
+          //Sentry: Java `defenseSkill()` is INFINITE_EVASION and `damage()` a no-op, so the
+          //turret is unhittable and unkillable. The depth override must preserve both halves:
+          //evasion stays infinite (the rollHit gate) and HP stays nonzero (the base row's 1),
+          //or the override silently clobbers them to a hittable 0-HP turret one punch can kill.
+          { tag: "row", monster: "sentry", hp_base: 1, hp_per_depth: 0, accuracy_base: 20, accuracy_per_depth: 2, evasion_base: 1000000, evasion_per_depth: 0, evasion_divisor: 0, damage_min_base: 0, damage_min_per_depth: 0, damage_min_divisor: 0, damage_min_floor: 0, damage_max_base: 0, damage_max_per_depth: 0, damage_max_divisor: 0, damage_max_floor: 0, armor_min_base: 0, armor_min_per_depth: 0, armor_min_divisor: 0, armor_max_base: 0, armor_max_per_depth: 0, armor_max_divisor: 0 },
+        ],
+      },
+      {
+        // `Goo.java` (tag `v3.3.8`): `attackSkill`/`defenseSkill`/`damageRoll` all branch on
+        // `HP*2 <= HT` - 10/8/`NormalIntRange(1, 8)` healthy, 15/12/`NormalIntRange(1, 12)`
+        // enraged. Both states live here (not one in `monsters.mwl`) so the live selector
+        // reads MWL either way instead of hardcoding the healthy half.
+        tag: "table",
+        id: "gooStateStats",
+        columns: "monster:string|state:string|accuracy:number|evasion:number|damage_min:number|damage_max:number",
+        children: [
+          { tag: "row", monster: "goo", state: "healthy", accuracy: 10, evasion: 8, damage_min: 1, damage_max: 8 },
+          { tag: "row", monster: "goo", state: "enraged", accuracy: 15, evasion: 12, damage_min: 1, damage_max: 12 },
+        ],
+      },
+      {
+        // `Brute.damageRoll()` while `BruteRage` is active (tag `v3.3.8`): 15-40 instead of
+        // 5-25. `ArmoredBrute` inherits it unchanged. Accuracy/evasion are untouched by the
+        // rage, so this table carries damage only and the reader keeps the stored stats.
+        tag: "table",
+        id: "bruteRageDamage",
+        columns: "monster:string|damage_min:number|damage_max:number",
+        children: [
+          { tag: "row", monster: "brute", damage_min: 15, damage_max: 40 },
+          { tag: "row", monster: "armoredBrute", damage_min: 15, damage_max: 40 },
+        ],
+      },
+      {
+        // `YogFist.java` (tag `v3.3.8`) as applied by the summon: every fist spawns with
+        // `HP = 300`, `attackSkill 36`, `defenseSkill 20`, `damageRoll NormalIntRange(18, 36)`
+        // (`22-44` for the rusted fist) and no `drRoll` override beyond the shared 0-15.
+        // `monsters.mwl`'s `yogFist` row is only the pre-summon template; this is the live line.
+        tag: "table",
+        id: "yogFistSummonStats",
+        columns: "type:string|hp:number|accuracy:number|evasion:number|damage_min:number|damage_max:number|armor_min:number|armor_max:number",
+        children: [
+          { tag: "row", type: "default", hp: 300, accuracy: 36, evasion: 20, damage_min: 18, damage_max: 36, armor_min: 0, armor_max: 15 },
+          { tag: "row", type: "rusted", hp: 300, accuracy: 36, evasion: 20, damage_min: 22, damage_max: 44, armor_min: 0, armor_max: 15 },
+        ],
+      },
+      {
+        tag: "table",
+        id: "monsterAiProfiles",
+        columns: "monster:string|profile:string",
+        children: [
+          {
+            tag: "row",
+            monster: "dm100",
+            profile: "dm100",
+          },
+          {
+            tag: "row",
+            monster: "shaman",
+            profile: "shaman",
+          },
+          {
+            tag: "row",
+            monster: "necromancer",
+            profile: "necromancer",
+          },
+          {
+            tag: "row",
+            monster: "spectralNecromancer",
+            profile: "necromancer",
+          },
+          {
+            tag: "row",
+            monster: "tengu",
+            profile: "tengu",
+          },
+          {
+            tag: "row",
+            monster: "dm300",
+            profile: "dm300",
+          },
+          {
+            tag: "row",
+            monster: "yog",
+            profile: "yog",
+          },
+          {
+            tag: "row",
+            monster: "warlock",
+            profile: "warlock",
+          },
+          {
+            tag: "row",
+            monster: "elemental",
+            profile: "elemental",
+          },
+          {
+            tag: "row",
+            monster: "newbornElemental",
+            profile: "newbornElemental",
+          },
+          {
+            tag: "row",
+            monster: "yogFist",
+            profile: "yogFist",
+          },
+          {
+            tag: "row",
+            monster: "scorpio",
+            profile: "scorpio",
+          },
+          {
+            tag: "row",
+            monster: "acidic",
+            profile: "scorpio",
+          },
+          {
+            tag: "row",
+            monster: "guard",
+            profile: "guard",
+          },
+          {
+            tag: "row",
+            monster: "dm200",
+            profile: "dm200",
+          },
+          {
+            tag: "row",
+            monster: "dm201",
+            profile: "dm201",
+          },
+          {
+            tag: "row",
+            monster: "spinner",
+            profile: "spinner",
+          },
+          {
+            tag: "row",
+            monster: "golem",
+            profile: "golem",
+          },
+          {
+            tag: "row",
+            monster: "eye",
+            profile: "eye",
+          },
+          {
+            tag: "row",
+            monster: "gnollTrickster",
+            profile: "gnollTrickster",
+          },
+          {
+            tag: "row",
+            monster: "greatCrab",
+            profile: "greatCrab",
+          },
+          {
+            tag: "row",
+            monster: "ripperDemon",
+            profile: "ripperDemon",
+          },
+        ],
+      },
+      {
+        tag: "trait",
+        id: "hookManifest",
+        name: "Runtime.hooks",
+        children: [
+          {
+            tag: "effect",
+            apply_to: "ai_profiles",
+            set: "dm100,shaman,necromancer,tengu,dm300,yog,warlock,elemental,newbornElemental,yogFist,scorpio,guard,dm200,dm201,spinner,golem,eye,gnollTrickster,greatCrab,ripperDemon",
+          },
+        ],
+      },
+    ],
+  },
+]

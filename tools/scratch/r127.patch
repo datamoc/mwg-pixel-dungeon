@@ -1,0 +1,46 @@
+diff --git a/src/dungeonConstants.ts b/src/dungeonConstants.ts
+index 6f64fbb6..b463f0e4 100644
+--- a/src/dungeonConstants.ts
++++ b/src/dungeonConstants.ts
+@@ -133,2 +133,2 @@ export const TERRAIN_FRAME = {
+-export type TrapKind = 'toxic' | 'burning' | 'poisonDart' | 'tenguDart' | 'wornDart' | 'grim' | 'explosive' | 'confusionGas' | 'corrosionGas' | 'shockingTrap' | 'stormTrap' | 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing';
+-export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDart', 'grim', 'explosive', 'confusionGas', 'corrosionGas', 'shockingTrap', 'stormTrap', 'alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration', 'cursing'];
++export type TrapKind = 'toxic' | 'burning' | 'poisonDart' | 'tenguDart' | 'wornDart' | 'grim' | 'explosive' | 'confusionGas' | 'corrosionGas' | 'shockingTrap' | 'stormTrap' | 'alarm' | 'teleportation' | 'summoning' | 'chilling' | 'ooze' | 'flock' | 'warping' | 'gripping' | 'rockfall' | 'pitfall' | 'frost' | 'geyser' | 'gateway' | 'guardian' | 'weakening' | 'flashing' | 'blazing' | 'disintegration' | 'cursing' | 'disarming' | 'distortion';
++export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDart', 'grim', 'explosive', 'confusionGas', 'corrosionGas', 'shockingTrap', 'stormTrap', 'alarm', 'teleportation', 'summoning', 'chilling', 'ooze', 'flock', 'warping', 'gripping', 'rockfall', 'pitfall', 'frost', 'geyser', 'gateway', 'guardian', 'weakening', 'flashing', 'blazing', 'disintegration', 'cursing', 'disarming', 'distortion'];
+@@ -138,2 +138 @@ export const TRAP_KINDS: TrapKind[] = ['toxic', 'burning', 'poisonDart', 'wornDa
+- * port models an effect for. Everything else (disarming, distortion
+- * and the rest) drops out of random generation rather
++ * port models an effect for. Everything else (the rest) drops out of random generation rather
+@@ -176,0 +176,2 @@ const MODELED_TRAP_CLASSES: Readonly<Record<string, TrapKind>> = {
++	disarming: 'disarming',
++	distortion: 'distortion',
+diff --git a/src/scenes/dungeon/coreSpawnTiles.ts b/src/scenes/dungeon/coreSpawnTiles.ts
+index a0035856..bb9ecede 100644
+--- a/src/scenes/dungeon/coreSpawnTiles.ts
++++ b/src/scenes/dungeon/coreSpawnTiles.ts
+@@ -2029 +2030 @@ export const coreSpawnTilesMethods = {
+-				const fallback = ({ toxic: 35, burning: 1, poisonDart: 83, tenguDart: 83, wornDart: 87, grim: 103, explosive: 65, confusionGas: 36, corrosionGas: 39, shockingTrap: 2, stormTrap: 50, alarm: 0, teleportation: 4, summoning: 20, chilling: 6, ooze: 3, flock: 22, warping: 52, gripping: 7, rockfall: 71, pitfall: 64, frost: 54, geyser: 68, gateway: 84, guardian: 48, weakening: 19, flashing: 55, blazing: 49, disintegration: 85, cursing: 21 } as const)[this.trapKinds.get(cell) ?? 'poisonDart'];
++				const fallback = ({ toxic: 35, burning: 1, poisonDart: 83, tenguDart: 83, wornDart: 87, grim: 103, explosive: 65, confusionGas: 36, corrosionGas: 39, shockingTrap: 2, stormTrap: 50, alarm: 0, teleportation: 4, summoning: 20, chilling: 6, ooze: 3, flock: 22, warping: 52, gripping: 7, rockfall: 71, pitfall: 64, frost: 54, geyser: 68, gateway: 84, guardian: 48, weakening: 19, flashing: 55, blazing: 49, disintegration: 85, cursing: 21, disarming: 96, distortion: 100 } as const)[this.trapKinds.get(cell) ?? 'poisonDart'];
+diff --git a/tools/verifyItemWorkflows.mjs b/tools/verifyItemWorkflows.mjs
+index 9471ef38..0d9743d5 100644
+--- a/tools/verifyItemWorkflows.mjs
++++ b/tools/verifyItemWorkflows.mjs
+@@ -4106,2 +4133,2 @@ const { modeledTrapTable, sewerTrapTable } = require('./dungeonConstants.js');
+-	assert.deepEqual(modeledRow('city'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'cursing', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] }, 'the city keeps the icy, stormy, collapsing, weakening, flashing, blazing and disintegration traps');
+-	assert.deepEqual(modeledRow('halls'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'summoning', 'warping', 'cursing', 'grim', 'pitfall', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1] }, 'grim waits for the halls');
++	assert.deepEqual(modeledRow('city'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'disarming', 'summoning', 'warping', 'cursing', 'pitfall', 'distortion', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] }, 'the city keeps the icy, stormy, collapsing, weakening, flashing, blazing and disintegration traps');
++	assert.deepEqual(modeledRow('halls'), { kinds: ['frost', 'stormTrap', 'corrosionGas', 'blazing', 'disintegration', 'rockfall', 'flashing', 'guardian', 'weakening', 'disarming', 'summoning', 'warping', 'cursing', 'grim', 'pitfall', 'distortion', 'gateway', 'geyser'], weights: [4, 4, 4, 4, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] }, 'grim waits for the halls');
+diff --git a/coverage/rows-terrain-traps-and-levelgen.md b/coverage/rows-terrain-traps-and-levelgen.md
+index 047f7af2..4fa78d8d 100644
+--- a/coverage/rows-terrain-traps-and-levelgen.md
++++ b/coverage/rows-terrain-traps-and-levelgen.md
+@@ -52,0 +53 @@ Closed points only: every row here is Ported, Simplified (with its stated reduct
++| `DisarmingTrap.activate()` / `DistortionTrap.activate()` (`levels/traps/DisarmingTrap.java`, `DistortionTrap.java`, tag `v3.3.8`) | `activateCityHallsTrap` (`cityHallsTraps.ts`), `MODELED_TRAP_CLASSES` | Simplified (2026-10-04; closes R126): both join the city/halls pools and no longer fall back to the poison dart. Disarming relocates a plain heap on its cell to a random free cell (seen, 3x3 explored, ShatteredPot bees follow, TELEPORT cue) and kills a Statue/ArmoredStatue standing on it. Distortion places 3-5 mobs on free NEIGHBOURS8 cells (slot 1: 1% RatKing off depth 5 else a random non-boss floor's mob; slot 2: Wraith / revealed Mimic / Statue; slot 4: a rare variant; others the random-floor mob), awake, each pressing any trap it lands on. **Not ported:** Disarming's hero half (a non-cursed worn weapon dropped 10-20 steps away) - the worn weapon is a scene value with no real floor item (a ground weapon is the `pickupWeapon` +1-level stand-in), so the weapon stays. **Simplified:** the respawn-cell re-roll loop is one draw; Distortion takes a random roster member of the chosen floor (Java: the shuffled rotation's head), a Piranha roll spawns nothing (it dies on land in Java), rare variants limited to the monsters this port has, no `maxLvl` cap, no LARGE open-space check, no staggered `GameScene.add` delay. |
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 91a0be74..d7efa5a5 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -143 +143,2 @@ Unblockers first - each closes or enables the items listed after it:
+-- [ ] **R126** _(DisarmingTrap, CursingTrap, DistortionTrap effects (`levels/traps/*.java`, tag `v3.3.8`))_ Found closing R007 (2026-10-04): **CursingTrap ported 2026-10-04** (see its `coverage/rows-terrain-traps-and-levelgen.md` row). Still open: DisarmingTrap and DistortionTrap are not modelled, so a ported floor routes them to the poison-dart fallback and the generic pool drops them. Java: Disarming relocates the heap on its cell, kills a Statue there and drops a non-cursed hero weapon 10-20 steps away (50 tries); Distortion summons 3-5 mobs (floor-random rotation entries, Wraith/Piranha/Mimic/Statue at slot 2, a RareAlt at slot 4, 1% RatKing) around the trap at `maxLvl = Hero.MAX_LEVEL-1`.
++- [x] **R126** _(DisarmingTrap, CursingTrap, DistortionTrap effects (`levels/traps/*.java`, tag `v3.3.8`))_ **Closed 2026-10-04:** all three are ported (see their `coverage/rows-terrain-traps-and-levelgen.md` rows) and join the city/halls pools. The one residual - Disarming's hero half, dropping a worn non-cursed weapon 10-20 steps away - needs a real floor representation of an equipped weapon, which this port lacks (ground weapons are the `pickupWeapon` stand-in); it is recorded as Not ported in the Disarming row.
++- [ ] **R127** _(DisarmingTrap hero half: a worn non-cursed weapon dropped 10-20 steps away; needs a real floor item for an equipped weapon)_ Found closing R126 (2026-10-04). Java (`DisarmingTrap.java`, tag `v3.3.8`) unequips the hero's weapon, clears its quickslot, drops it on a random respawn cell 10-20 path steps from the trap (50 tries, else nothing), marks it seen, maps the 3x3 around it and logs `levels.traps.disarmingtrap.disarm`. This port keeps the worn weapon as scene fields (`weaponId`, `weaponLevel`, `weaponAffix`, ...) and has no ground kind that round-trips a weapon (a ground weapon is `pickupWeapon`'s +1-level stand-in; `canDropBagItem` refuses `weaponReward`), so the trap leaves the weapon alone.

@@ -1,0 +1,8 @@
+
+== quest: Java run-level Wandmaker quest type from 0fdcf2b2b vs this port's generator ==
+reusing C:\Users\miche\AppData\Local\Temp\mwg-parity\spd-levelgen-0fdcf2b2b
+PASS quest Java dump produced - 36 (seed, depth) lines
+quest outcome parity: 36 (seed, depth) lines across 4 seeds - 36 same, 0 differing
+PASS quest: the port rolls the same Wandmaker quest type as Java - report: C:\Users\miche\AppData\Local\Temp\mwg-parity\quest\quest-report.txt
+
+PARITY OK: 2/2 gates

@@ -1,0 +1,8 @@
+ally DoT results: {"ok":true,"cells":6,"calls":15,"seamInputs":{"plain":5,"doomed":7},"seamTaken":{"plain":5,"doomed":12,"sheep":0,"frozen":0,"shielded":0},"total":{"plain":5,"doomed":12,"sheep":0,"frozen":0,"shielded":0},"barrier":{"before":1000,"after":991}}
+PASS an ally takes its ongoing DoT through the shared dispatcher - {"seamTaken":{"plain":5,"doomed":12,"sheep":0,"frozen":0,"shielded":0},"inputs":{"plain":5,"doomed":7},"calls":15}
+PASS Doom amplifies that tick inside the dispatcher - {"plain":5,"doomed":12,"inputs":{"plain":5,"doomed":7}}
+PASS a Sheep ally takes nothing at all (Java Sheep.damage() is a no-op) - {"seam":0,"total":0}
+PASS a SpectatorFreeze ally takes nothing at all (Java Char.isInvulnerable()) - {"seam":0,"total":0}
+PASS the PowerOfMany Barrier pool absorbs the tick before HP (ShieldBuff.processDamage) - {"hpThroughSeam":0,"barrier":{"before":1000,"after":991}}
+PASS no console errors
+ally DoT livecheck: 6/6 checks

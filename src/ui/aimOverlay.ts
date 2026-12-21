@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from 'mwg/two-d/pixi-interop';
 
 /**
  * Draws the aim preview: every cell the current shape would affect, in world space. Extracted from

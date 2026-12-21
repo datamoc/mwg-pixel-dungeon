@@ -1,0 +1,22 @@
+npm notice run spd-on-mwg@0.2.3a test:beacon
+npm notice run esbuild tools/verifyBeaconPush.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBeaconPush.mjs && node tools/scratch/verifyBeaconPush.mjs
+
+  tools\scratch\verifyBeaconPush.mjs  1.4mb ÔÜá´©Å
+
+ÔÜí Done in 216ms
+PASS an empty anchor relocates straight there
+PASS a movable occupant is displaced and the hero still lands on the anchor
+PASS an IMMOVABLE mob is still directly displaced and the hero lands on the anchor
+PASS a boxed mob stays on the anchor but the hero still returns without no_tele
+PASS the hero on its own anchor is not treated as a Mob to push
+PASS artifact mob loop displaces NPCs registered in Level.mobs
+PASS the spell twin displaces a movable occupant and is consumed
+PASS the spell twin moves the hero aside from an IMMOVABLE occupant
+PASS the spell twin refuses a boxed anchor without consuming or relocating
+PASS artifact return directly displaces an immovable NPC because it is a Mob
+PASS the spell twin refuses a LARGE occupant with no open-space neighbour
+PASS a small occupant in the same walled-in layout is still pushed
+PASS a LARGE occupant with open space around is pushed and the cast is consumed
+PASS LARGE_KINDS carries Java holders and nothing small
+PASS isLargeCreature gates the rusted subtype
+verifyBeaconPush: OK

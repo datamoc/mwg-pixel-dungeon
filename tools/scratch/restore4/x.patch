@@ -1,0 +1,18 @@
+--- a/src/scenes/dungeon/deathSaveRefresh.ts
++++ b/src/scenes/dungeon/deathSaveRefresh.ts
+@@ -26,0 +14 @@
++import { mobLootChance } from '../../simulation/mobLoot';
+@@ -538,3 +487,7 @@
+-				const chance = (decay ? entry.chance * decay(this.limitedDrops[counterKind as MonsterId] ?? 0) : entry.chance)
+-					/ generationDivisor
+-					* (ringWealthMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) + this.bountyHunterLootBonus());
++				const chance = mobLootChance({
++					baseChance: entry.chance,
++					decay,
++					decayCount: this.limitedDrops[counterKind as MonsterId] ?? 0,
++					generationDivisor,
++					dropBonus: ringWealthMultiplier(this.effectiveRing(), this.hero.magicImmune, this.trinitySpiritRing()) + this.bountyHunterLootBonus(),
++				});
+@@ -842,0 +796,2 @@
++		//`YogFist.doAttack` zaps with `sprite.zap(enemy.pos)` (tag `v3.3.8`).
++		this.playMonsterZap(fist);

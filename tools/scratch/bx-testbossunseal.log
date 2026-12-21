@@ -1,0 +1,15 @@
+npm notice run spd-on-mwg@0.2.3a test:bossunseal
+npm notice run esbuild tools/verifyBossUnseal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBossUnseal.mjs && node tools/scratch/verifyBossUnseal.mjs
+
+  tools\scratch\verifyBossUnseal.mjs  12.7kb
+
+ÔÜí Done in 13ms
+PASS the locked sewer exit resolves to its own cell
+PASS the paint now holds a real EXIT there
+PASS the collision grid treats it as floor
+PASS a second call is idempotent
+PASS Goo's death marks depth 5 unsealed
+PASS Goo's death opens the stairs at the exit
+PASS a reload onto the unsealed floor restores the stairs without redrawing the sprite
+PASS no stairs are repaired onto a floor whose boss is still alive
+All boss-unseal checks passed.

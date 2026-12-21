@@ -1,0 +1,27 @@
+npm notice run spd-on-mwg@0.2.3a test:dropthrow
+npm notice run esbuild tools/verifyDropThrow.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyDropThrow.mjs && node tools/scratch/verifyDropThrow.mjs
+
+  tools\scratch\verifyDropThrow.mjs  2.9mb ÔÜá´©Å
+
+ÔÜí Done in 403ms
+PASS keys, equipment stand-ins, rings and the tome never drop
+PASS potions, scrolls, food and artifacts drop
+PASS items with their own throw keep it (bombs, honeypot, brews, candle, runestones)
+PASS flasks and scrolls take the generic throw
+PASS a known beneficial potion asks before it is thrown; must-throw and can-throw do not
+PASS a known malevolent potion throws by default
+PASS the seven potions with a real shatter run it (Levitation is a confusion-gas flask, Purity clears blobs); the rest splash harmlessly
+PASS freezing snuffs live bomb fuses but leaves triggered Noisemakers armed
+PASS an unobstructed throw lands on the aimed cell
+PASS a wall stops it on the last open cell
+PASS a creature is hit at its own cell
+PASS a blast breaks open plain chests (flag cleared, contents stay) and leaves locked/crystal/shop heaps untouched
+PASS a landed flask hard-presses its cell before shattering (trap/grass/plant/web)
+PASS a revealed trap still fires for the hero (Java hard press ignores reveal state)
+PASS an unattended trap trigger seeds its positional halves and spends (darts/grim only spend)
+PASS mobs trample high grass on step (terrain falls, naturalism-0 loot, no hero bits)
+PASS a chasm landing presses its cell (trap, grass, plant) before the Cripple, like heroLand
+PASS confusion gas prolongs vertigo (a longer live clock survives instead of resetting to 2)
+verifyDropThrow: OK
+(node:16376) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

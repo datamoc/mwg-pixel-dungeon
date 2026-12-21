@@ -1,0 +1,11 @@
+[    1053ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4173/favicon.ico:0
+[    9551ms] [WARNING]     at jK.buildInterface (http://127.0.0.1:4173/game.js:1072:14184840)
+    at jK.create (http://127.0.0.1:4173/game.js:1072:14122324)
+    at C7.replace (http://127.0.0.1:4173/game.js:1031:21004)
+    at oA.applySwitch (http://127.0.0.1:4173/game.js:1031:26875)
+    at oA.frame (http://127.0.0.1:4173/game.js:1031:26417)
+    at qC._fn (http://127.0.0.1:4173/game.js:1031:25938)
+    at qC.emit (http://127.0.0.1:4173/game.js:4:66824)
+    at Ve.update (http://127.0.0.1:4173/game.js:4:69247) @ http://127.0.0.1:4173/game.js:3
+[    9643ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4173/favicon.ico:0
+[  359304ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4173/favicon.ico:0

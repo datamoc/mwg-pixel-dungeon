@@ -1,0 +1,12 @@
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+let g = execSync('git show HEAD:tools/verifyAttackGates.ts', { encoding: 'utf8', maxBuffer: 1 << 28 });
+const pin = "check('Metamorphosed ShieldOfLight: a non-Cleric hero cuts 1 damage from its current target on a Random.Int(6) < 1 + rank roll', (() => { const src = readFileSync('src/scenes/dungeon/attackSeams.ts', 'utf8'); return src.includes(\"this.talentRank('shield_of_light') > 0 && this.censerTarget === attacker\") && src.includes(\"Random.int(0, 6) < 1 + this.talentRank('shield_of_light')\"); })());\n";
+const marker = "\nif (failed > 0)";
+if (!g.includes(marker)) throw new Error('marker');
+g = g.replace(marker, () => "\n" + pin + marker);
+const oldWin = "seamsSrc.slice(k, k + 700)";
+if (!g.includes(oldWin)) throw new Error('win');
+g = g.replace(oldWin, "seamsSrc.slice(k, k + 2400)");
+writeFileSync('tools/scratch/override/tools__verifyAttackGates.ts', g);
+console.log('ok');

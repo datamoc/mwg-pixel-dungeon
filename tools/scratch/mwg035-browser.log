@@ -1,0 +1,14 @@
+(node:4328) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS [chrome] live camera {"resolution":1.1,"zoom":3.0113636363636362,"aligned":true,"picking":true,"heroAlive":true}
+PASS [chrome] live camera {"resolution":1.25,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [chrome] live camera {"resolution":1.5,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [chrome] live camera {"resolution":1.75,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [chrome] live camera {"resolution":2,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [chrome] live camera {"resolution":1.375,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [firefox] live camera {"resolution":1.1,"zoom":3.0113636363636362,"aligned":true,"picking":true,"heroAlive":true}
+PASS [firefox] live camera {"resolution":1.25,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [firefox] live camera {"resolution":1.5,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [firefox] live camera {"resolution":1.75,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [firefox] live camera {"resolution":2,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}
+PASS [firefox] live camera {"resolution":1.375,"zoom":3,"aligned":true,"picking":true,"heroAlive":true}

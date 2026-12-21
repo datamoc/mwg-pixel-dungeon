@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Shattered Pixel Dungeon</title>
+        <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+        <style>
+            html, body {
+                background: #000;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            #canvas {
+                display: block;
+                border: none;
+                outline: none;
+            }
+        </style>
+    </head>
+    <body oncontextmenu="return false">
+        <canvas id="canvas"></canvas>
+        <!--freetype is an emscripten module that publishes the global 'Module' the font code calls
+            into, so it has to be in place before the game starts-->
+        <script type="text/javascript" charset="utf-8" src="scripts/freetype.js"></script>
+        <script type="text/javascript" charset="utf-8" src="app.js"></script>
+        <script>
+            //the backend only resizes the canvas on window resize events, so the starting size
+            //is whatever this page gives it
+            function sizeCanvas() {
+                var canvas = document.getElementById("canvas");
+                canvas.style.width = window.innerWidth + "px";
+                canvas.style.height = window.innerHeight + "px";
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            sizeCanvas();
+            window.addEventListener("load", function(){
+                sizeCanvas();
+                main();
+            });
+        </script>
+    </body>
+</html>

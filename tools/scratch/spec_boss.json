@@ -1,0 +1,17 @@
+{
+ "src/scenes/dungeon/panelsSingleUse.ts": [
+  ["\t\tthis.bossHealthBar = new Bar({ width: 94, height: 8,",
+   "\t\t//`BossHealthBar.shieldHP` (`boss_hp.png` strip below the hp strip): drawn behind the hp strip at `(hp + shield) / HT`.\n\t\tthis.bossShieldBar = new Bar({ width: 94, height: 8, fillTexture: new Texture({ source: runState.sprites.uiBossHp.source, frame: new Rectangle(15, 24, 47, 4) }), background: 0x000000, roundUpToPixel: true });\n\t\tthis.bossShieldBar.visible = false;\n\t\tthis.stage.addChild(this.bossShieldBar);\n\t\tthis.bossHealthBar = new Bar({ width: 94, height: 8,"]
+ ],
+ "src/scenes/dungeonScene.ts": [
+  ["\tbossHealthBar!: Bar;\n", "\tbossHealthBar!: Bar;\n\tbossShieldBar!: Bar;\n"]
+ ],
+ "src/scenes/dungeon/hero/weaponSpellsGear.ts": [
+  ["\t\t\tthis.bossHealthBar.y = this.bossChrome.y + 3 * 2;\n", "\t\t\tthis.bossHealthBar.y = this.bossChrome.y + 3 * 2;\n\t\t\tthis.bossShieldBar.x = this.bossHealthBar.x;\n\t\t\tthis.bossShieldBar.y = this.bossHealthBar.y;\n"]
+ ],
+ "src/scenes/dungeon/deathSaveRefresh.ts": [
+  ["\t\t\tthis.bossNameLabel.text = `${Math.max(0, boss.hp)}/${boss.maxHp}`;\n\t\t\tconst fraction = boss.hp / boss.maxHp;\n\t\t\tthis.bossHealthBar.setValue(Math.max(0, fraction));\n",
+   "\t\t\t//`BossHealthBar.update()` (tag `v3.3.8`): `Mob.shielding()` is every ShieldBuff pool on the boss; the label reads `hp+shield/max` while one is up,\n\t\t\t//and the hp / shield strips are scaled down together when `hp + shield` would exceed the bar.\n\t\t\tconst shield = Math.max(0, (boss.kingShield ?? 0) + (boss.dmBarrier ?? 0) + (boss.rockArmor ?? 0) + (boss.blockShield ?? 0));\n\t\t\tthis.bossNameLabel.text = shield > 0 ? `${Math.max(0, boss.hp)}+${shield}/${boss.maxHp}` : `${Math.max(0, boss.hp)}/${boss.maxHp}`;\n\t\t\tlet fraction = boss.hp / boss.maxHp;\n\t\t\tlet shieldFraction = shield / boss.maxHp;\n\t\t\tif (fraction + shieldFraction > 1) {\n\t\t\t\tconst total = fraction + shieldFraction;\n\t\t\t\tfraction /= total;\n\t\t\t\tshieldFraction /= total;\n\t\t\t}\n\t\t\tthis.bossShieldBar.visible = shield > 0;\n\t\t\tthis.bossShieldBar.setValue(Math.max(0, fraction + shieldFraction));\n\t\t\tthis.bossHealthBar.setValue(Math.max(0, fraction));\n"],
+  ["\t\t\tthis.bossHealthBar.visible = false;\n\t\t\tthis.bossNameLabel.visible = false;\n\t\t\tthis.bossBleeding = false;\n", "\t\t\tthis.bossHealthBar.visible = false;\n\t\t\tthis.bossShieldBar.visible = false;\n\t\t\tthis.bossNameLabel.visible = false;\n\t\t\tthis.bossBleeding = false;\n"]
+ ]
+}

@@ -1,5 +1,5 @@
 /**
- * The MWG API audit's decision table: for every `@datamoc/mw_games` export that neither
+ * The MWG API audit's decision table: for every `@datamoc/mwg` export that neither
  * `src/` nor `tools/` ever names, the reason it is not adopted.
  *
  * Read together with `tools/audit-mwg-api.mjs`, which enforces two invariants over this
@@ -34,6 +34,98 @@ export const classification = [
 	{
 		modules: ['two-d/ui/OnScreenKeyboard.d.ts'],
 		reason: 'MWG keyboard layouts and touch keyboard. The custom-seed window in src/ui/seedPrompt.ts currently accepts physical keyboard/IME input through TextModel and Input; it hosts no touch keyboard. Other SPD windows choose options rather than accepting free text.',
+	},
+	// --- Modules MWG added between 0.36.0 and 0.47.0 (decided in the 0.47.0 update, 19 October 2026) ---
+	{
+		modules: ['two-d/render/SceneTransition.d.ts'],
+		reason: 'MWG animated scene transitions (tile shrink, iris, dissolve, slide, `Game.transition`). The port changes scenes with `Game.current.switchScene` and no transition (src/scenes/classSelectScene.ts, titleScene.ts). Not a rejection: adopting one would change how entering a floor looks and feels, a design choice for the game owner, not something to take silently in a version bump.',
+	},
+	{
+		modules: [
+			'two-d/render/SpriteDeform.d.ts',
+			'two-d/render/ClothSprite.d.ts',
+			'two-d/render/SpringSprite.d.ts',
+			'two-d/render/HazeLayer.d.ts',
+			'two-d/render/NeonGlow.d.ts',
+			'two-d/render/SvgSkeleton.d.ts',
+		],
+		reason: 'MWG deformation, cloth, spring, haze, glow and articulated-SVG rendering. SPD draws frame-sheet pixel art (src/generated/spriteAnimations.ts) with its own emitters; none of these effects exists in the original, and the port imports none of them.',
+	},
+	{
+		modules: ['two-d/ui/ScrollText.d.ts', 'two-d/ui/DropdownView.d.ts'],
+		reason: 'MWG scrolling text and drop-down list. The port draws SPD windows with its own chrome (src/ui/*); its one scrolling panel is src/scenes/dungeon/panelsSingleUse.ts, and no screen has a drop-down.',
+	},
+	{
+		modules: ['two-d/presentation/*', 'mwl/presentation.d.ts'],
+		reason: 'MWG presentation compiler and runtime that turn MWL scenes and UI into Pixi screens. Production rules and dialogue are TypeScript over SPD windows; the MWL the port compiles (tools/compile-mwl.mjs) feeds tables, not screens.',
+	},
+	{
+		modules: [
+			'mwl/package.d.ts',
+			'mwl/package-container.d.ts',
+			'mwl/package-document.d.ts',
+			'mwl/package-rom.d.ts',
+			'mwl/package-verify.d.ts',
+			'mwl/objects.d.ts',
+		],
+		reason: 'MWG `.mwp` content packages (container, document schema, ROM refusal, verifier) and object helpers. The port compiles its MWL straight from source tables (tools/compile-mwl.mjs) and ships no installable content packs.',
+	},
+	{
+		modules: ['physics/*'],
+		reason: 'MWG rigid-body, XPBD and cloth/spring physics. Shattered Pixel Dungeon is a tile and turn game with no physical simulation; movement and knockback are cell steps (src/simulation/*).',
+	},
+	{
+		modules: ['music/*'],
+		reason: 'MWG generated game music (`composeMusic`, `composeStates`). SPD plays its fixed soundtrack from the original OGG files through `Audio.Music` (src/audio.ts); the port generates no music.',
+	},
+	{
+		modules: ['core/ShareLink.d.ts'],
+		reason: 'MWG share links (state in the URL fragment). The port shares a run by its seed, typed into the custom-seed window (src/ui/seedPrompt.ts); it has no URL to carry state in on desktop, Android or `file://`.',
+	},
+	{
+		modules: ['core/FixedStepper.d.ts', 'core/StoredValue.d.ts'],
+		reason: 'MWG fixed-timestep accumulator and typed stored value. Game logic advances one turn at a time (src/simulation/*) with no fixed-step loop, and persistence goes through `SaveSystem` and `Settings` (src/badges.ts, src/bestiary.ts, src/settings.ts).',
+	},
+	{
+		modules: [
+			'audio/AudioExport.d.ts',
+			'audio/Recorder.d.ts',
+			'audio/OpusEncoder.d.ts',
+			'audio/Wav.d.ts',
+			'audio/Flac.d.ts',
+			'audio/Resample.d.ts',
+			'audio/SpectralDistance.d.ts',
+			'audio/Audit.d.ts',
+		],
+		reason: 'MWG audio export, recording, encoding, conversion and engine audit tools (WAV, FLAC, Opus, bus recording, spectral distance, calibration notes). The port plays its recorded OGG and MP3 and offers no audio export.',
+	},
+	{
+		modules: [
+			'audio/MidiSynth.d.ts',
+			'audio/SyxBank.d.ts',
+			'audio/WebMidi.d.ts',
+			'audio/CoreHost.d.ts',
+			'audio/HostedMidi.d.ts',
+			'audio/Sfx.d.ts',
+			'audio/Settings.d.ts',
+			'audio/AudioViews.d.ts',
+		],
+		reason: 'MWG MIDI synth engines, SysEx patch banks, live Web MIDI, worker-hosted synthesis, data sound effects, player audio settings and audio views. The port has no MIDI or chip music (its soundtrack is OGG) and keeps its own volume and mute settings (src/settings.ts).',
+	},
+	{
+		modules: [
+			'audio/AdaptiveMusic.d.ts',
+			'audio/MusicPlayer.d.ts',
+			'audio/StreamChannel.d.ts',
+			'audio/StreamPlayable.d.ts',
+			'audio/BusBudget.d.ts',
+			'audio/Underrun.d.ts',
+			'audio/AudioLoader.d.ts',
+			'audio/SampleDecoder.d.ts',
+			'audio/SampleCodec.d.ts',
+			'audio/DecoderGuard.d.ts',
+		],
+		reason: 'MWG adaptive stems, streamed music, bus memory budgets, underrun reporting, SoundFont sample decoding and decoder limits. The port crossfades whole OGG tracks through `Audio.Music` and has no SoundFont, stream or stem to manage.',
 	},
 	{
 		modules: ['roguelike/Cave.d.ts', 'roguelike/Overworld.d.ts'],
@@ -556,6 +648,11 @@ export const interopBudget = 44;
  * source, adopted.
  */
 export const collisions = [
+	{
+		name: 'AudioRegion',
+		where: 'src/audio.ts',
+		reason: "The dungeon region a music queue belongs to ('sewers' | 'prison' | 'caves' | 'city' | 'halls'). MWG's `audio/Settings` exports an `AudioRegion` too, but it is the television standard a retro machine ran at ('pal' | 'ntsc'); the identical short name denotes unrelated things, and the port never imports MWG's.",
+	},
 	{
 		name: 'Clip',
 		where: 'src/scenes/dungeon/monsters/crystalMine.ts',

@@ -1,0 +1,583 @@
+src/combat.ts(10,98): error TS6133: 'fieryElementalSourceDamage' is declared but its value is never read.
+src/combat.ts(10,126): error TS6133: 'fieryResistedDamage' is declared but its value is never read.
+src/i18n/index.ts(18,24): error TS6133: 'PORT_TRANSLATION_ORIGIN' is declared but its value is never read.
+src/items/catalog.ts(111,64): error TS6133: 'tier' is declared but its value is never read.
+src/items/equipment.ts(4,1): error TS6133: 'markRingTypesKnown' is declared but its value is never read.
+src/items/mindForm.ts(21,15): error TS6196: 'MindFormAim' is declared but never used.
+src/scenes/dungeon/actorTurnsHazards.ts(7,1): error TS6133: 'FogOfWar' is declared but its value is never read.
+src/scenes/dungeon/actorTurnsHazards.ts(8,10): error TS6133: 'Actors' is declared but its value is never read.
+src/scenes/dungeon/actorTurnsHazards.ts(9,1): error TS6133: 'cureHeroBuffs' is declared but its value is never read.
+src/scenes/dungeon/actorTurnsHazards.ts(18,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/actorTurnsHazards.ts(20,24): error TS6133: 'PaintLevel' is declared but its value is never read.
+src/scenes/dungeon/actorTurnsHazards.ts(33,1): error TS6133: 'nearestFreeCellFlow' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(14,25): error TS6133: 'placeCharacterArt' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(15,45): error TS6133: 'SpriteSheet' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(19,10): error TS6133: 'ringArcanaMultiplier' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(19,48): error TS6133: 'ringTenacityMultiplier' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(20,10): error TS6133: 'HOLY_WARD_BLOCK' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(20,27): error TS6133: 'HOLY_WEAPON_BONUS' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(20,46): error TS6133: 'auraProcBonus' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(20,61): error TS6133: 'auraProtectedDamage' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(20,82): error TS6133: 'satiatedShieldAmount' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(20,123): error TS6133: 'trinityBodyGlyphActive' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(21,10): error TS6133: 'capitalize' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(21,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(22,30): error TS6133: 'farsightMultiplier' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(22,50): error TS6133: 'shieldBatteryGain' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(29,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeon/attackSeams.ts(30,1): error TS6133: 'mobOnHit' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(31,1): error TS6133: 'absorbEarthrootArmor' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(33,10): error TS6133: 'EMBERS' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(33,18): error TS6133: 'FLOOR' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(33,25): error TS6133: 'GRASS' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(33,32): error TS6133: 'HIGH_GRASS' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(33,44): error TS6133: 'VIEW_RADIUS' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,10): error TS6133: 'BUFF_DURATION' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,65): error TS6133: 'INFINITE_ACCURACY' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,84): error TS6133: 'INFINITE_EVASION' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,102): error TS6133: 'absorbShield' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,125): error TS6133: 'applyElementalBacklash' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,162): error TS6133: 'electricDamageHalved' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,198): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeon/attackSeams.ts(34,210): error TS6133: 'rollHit' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(3,26): error TS6133: 'Blob' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(17,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(23,24): error TS6133: 'PaintLevel' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(26,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeon/bosses/bossLogic.ts(32,32): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(32,72): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(33,28): error TS6133: 'IMMOVABLE_KINDS' is declared but its value is never read.
+src/scenes/dungeon/bosses/bossLogic.ts(407,10): error TS6133: 'w' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(33,100): error TS6133: 'searingLightBonus' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(33,119): error TS6133: 'shieldOfLightRange' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(34,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(38,10): error TS6133: 'assassinReachBonus' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(39,24): error TS6133: 'PaintLevel' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(42,1): error TS6133: 'spiritHawkDodges' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(48,10): error TS6133: 'EMBERS' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(48,18): error TS6133: 'FLOOR' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(48,25): error TS6133: 'GRASS' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(48,32): error TS6133: 'HIGH_GRASS' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(49,44): error TS6133: 'INFINITE_EVASION' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(49,62): error TS6133: 'absorbShield' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(49,134): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(49,146): error TS6133: 'rollHit' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(50,1): error TS6133: 'liveStats' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(52,62): error TS6133: 'powerOfManyDamageFactor' is declared but its value is never read.
+src/scenes/dungeon/combatResolution.ts(692,44): error TS6133: 'attacker' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(14,1): error TS6133: 'weaponAbilityFor' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(20,20): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(30,22): error TS6133: 'cavesArenaLayer' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(40,1): error TS6133: 'spiritHawkDodges' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(61,10): error TS6133: 'DOOR' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(64,10): error TS6133: 'REGION_GRASS' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(64,24): error TS6133: 'REGION_WATER' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(65,51): error TS6133: 'rollHit' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(66,18): error TS6133: 'MONSTERS' is declared but its value is never read.
+src/scenes/dungeon/coreSpawnTiles.ts(67,97): error TS6133: 'SUBCLASS_OPTIONS' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(13,1): error TS6133: 'FogOfWar' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(16,64): error TS6133: 'SaveSystem' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(22,63): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(25,1): error TS6133: 'SpdRandom' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(36,1): error TS6133: 'processSacrifice' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(48,117): error TS6133: 'GenItem' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(53,10): error TS6133: 'wandmakerQuestType' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(56,47): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/deathSaveRefresh.ts(631,57): error TS6133: 'cause' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(11,1): error TS6133: 'detonateBomb' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(26,10): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(26,18): error TS6133: 'titleCase' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(39,1): error TS6133: 'coneCells' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(47,1): error TS6133: 'getCurse' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(60,31): error TS6133: 'Region' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(61,144): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeon/environmentFireTraps.ts(599,22): error TS6133: 'wandLevel' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(9,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(16,174): error TS6133: 'elementalBlastCorrosion' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,28): error TS6133: 'directedPowerBoost' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,48): error TS6133: 'elementalAnnoyingChance' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,73): error TS6133: 'elementalBaseDamage' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,94): error TS6133: 'elementalBlobAmount' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,115): error TS6133: 'elementalBlockingShield' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,140): error TS6133: 'elementalBloomingBudget' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,165): error TS6133: 'elementalCorruptingChance' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,192): error TS6133: 'elementalCurseChance' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,214): error TS6133: 'elementalFurrowStep' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,235): error TS6133: 'elementalGrimChance' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,256): error TS6133: 'elementalKineticSplash' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,280): error TS6133: 'elementalKnockback' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,300): error TS6133: 'elementalLuckyChance' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,322): error TS6133: 'elementalPowerMulti' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,343): error TS6133: 'elementalProjectingSplash' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,370): error TS6133: 'elementalRootsDuration' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,394): error TS6133: 'elementalSacrificialOther' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,421): error TS6133: 'elementalSacrificialSelf' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,447): error TS6133: 'elementalStrikeCone' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(22,493): error TS6133: 'elementalVampiricHeal' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(42,10): error TS6133: 'EMBERS' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(43,34): error TS6133: 'applyElementalBacklash' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(43,71): error TS6133: 'reigniteBuff' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(43,85): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(43,97): error TS6133: 'setBleeding' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(44,1): error TS6133: 'applyChillFreeze' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(693,41): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(774,40): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1170,37): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1195,40): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1289,45): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1379,63): error TS6133: 'cost' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1711,41): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1771,36): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(1812,42): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(2088,40): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/armorAbilityUse.ts(2164,43): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/clericSpellFlows.ts(3,34): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/hero/cursedWandCast.ts(5,47): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/hero/cursedWandCast.ts(7,1): error TS6133: 'isChallengeEnabled' is declared but its value is never read.
+src/scenes/dungeon/hero/elementalStrikeAbility.ts(18,46): error TS6133: 'def' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(7,30): error TS6133: 'potionRegularCounterpart' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(19,24): error TS6133: 'Camera' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(19,71): error TS6133: 'Window' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(25,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(55,77): error TS6133: 'JUDGEMENT_COST' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(55,294): error TS6133: 'paladinImbueExtension' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(59,32): error TS6133: 'armorReductionRange' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(59,69): error TS6133: 'weaponCombat' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(65,32): error TS6133: 'applyCapeOfThornsProc' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(72,75): error TS6133: 'roseGhostAttackSkill' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(72,113): error TS6133: 'roseGhostStrength' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(78,29): error TS6133: 'FLOOR' is declared but its value is never read.
+src/scenes/dungeon/hero/inventoryQuickslot.ts(79,47): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/hero/tippedDartEffects.ts(3,34): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/hero/weaponSpellsGear.ts(8,55): error TS6133: 'ownsBag' is declared but its value is never read.
+src/scenes/dungeon/hero/weaponSpellsGear.ts(14,10): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/hero/weaponSpellsGear.ts(46,29): error TS6133: 'WALL' is declared but its value is never read.
+src/scenes/dungeon/hero/weaponSpellsGear.ts(46,40): error TS6133: 'TrapKind' is declared but its value is never read.
+src/scenes/dungeon/monsters/gnollMine.ts(4,39): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(22,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(23,36): error TS6133: 'toGameTerrain' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(31,1): error TS6133: 'mobOnHit' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(38,85): error TS6133: 'doomDamage' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(38,148): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(715,58): error TS6133: 'distance' is declared but its value is never read.
+src/scenes/dungeon/monsters/monsterAi.ts(740,63): error TS6133: 'distance' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(8,26): error TS6133: 'rollUpgradeAffixLoss' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(23,29): error TS6133: 'sourceInventoryItem' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(30,56): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(37,1): error TS6133: 'Feeling' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(39,10): error TS6133: 'challenges' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(40,1): error TS6133: 'CLASSES' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(45,90): error TS6133: 'randomArmor' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(45,188): error TS6133: 'randomWeapon' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(56,57): error TS6133: 'DOOR' is declared but its value is never read.
+src/scenes/dungeon/npcShopBlacksmith.ts(56,178): error TS6133: 'WALL' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(28,23): error TS6133: 'Blob' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(28,82): error TS6133: 'WindowStack' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(30,10): error TS6133: 'cureHeroBuffs' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(44,10): error TS6133: 'ENCHANT_TABLE' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(45,10): error TS6133: 'ringBonusLevel' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(46,22): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(54,35): error TS6133: 'lightCloakRechargeRate' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(59,10): error TS6133: 'CLASS_TALENTS' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(59,81): error TS6133: 'subclassTalentDefinitions' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(88,57): error TS6133: 'wandmakerQuestType' is declared but its value is never read.
+src/scenes/dungeon/panelsSingleUse.ts(90,10): error TS6133: 'BUFF_DURATION' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(2,18): error TS6133: 'Random' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(2,26): error TS6133: 'Roguelike' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(2,42): error TS6133: 'SaveSystem' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(3,1): error TS6133: 'sourceInventoryItem' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(4,10): error TS6133: 'RING_DEFS' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(4,21): error TS6133: 'ringDef' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(5,58): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(5,63): error TS6133: 't' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(6,1): error TS6133: 'Feeling' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(8,1): error TS6133: 'WEAPON_NAME_BY_CLASS' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(12,1): error TS6133: 'SandalsFlowContext' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(13,1): error TS6133: 'wandmakerQuestType' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(16,10): error TS6133: 'FLOOR' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(16,17): error TS6133: 'GRASS' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(16,24): error TS6133: 'HIGH_GRASS' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(16,36): error TS6133: 'WATERSKIN_MAX' is declared but its value is never read.
+src/scenes/dungeon/shared.ts(17,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeon/shared.ts(18,28): error TS6133: 'Creature' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(4,10): error TS6133: 'Camera' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(4,18): error TS6133: 'Input' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(4,70): error TS6133: 'Window' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(4,78): error TS6133: 'WindowStack' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(8,100): error TS6133: 'ownsBag' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(16,10): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(17,10): error TS6133: 'onZoomChanged' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(23,26): error TS6133: 'HUNGRY' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(38,1): error TS6133: 'getCurse' is declared but its value is never read.
+src/scenes/dungeon/turnLoopAiming.ts(40,10): error TS6133: 'applyCapeOfThornsProc' is declared but its value is never read.
+src/scenes/dungeonScene.ts(1,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(4,1): error TS6133: 'wallBlockingFrame' is declared but its value is never read.
+src/scenes/dungeonScene.ts(6,1): error TS6133: 'buffInfo' is declared but its value is never read.
+src/scenes/dungeonScene.ts(7,1): error TS6133: 'showBuffInfoWindow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(10,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(11,1): error TS6133: 'createJournalWindow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(12,1): error TS6133: 'createJournalTabs' is declared but its value is never read.
+src/scenes/dungeonScene.ts(13,21): error TS6133: 'FillGradient' is declared but its value is never read.
+src/scenes/dungeonScene.ts(13,45): error TS6133: 'Rectangle' is declared but its value is never read.
+src/scenes/dungeonScene.ts(13,56): error TS6133: 'Sprite' is declared but its value is never read.
+src/scenes/dungeonScene.ts(14,116): error TS6133: 'ReactionRule' is declared but its value is never read.
+src/scenes/dungeonScene.ts(16,10): error TS6133: 'spawnDeathBursts' is declared but its value is never read.
+src/scenes/dungeonScene.ts(16,28): error TS6133: 'spawnShadowBurst' is declared but its value is never read.
+src/scenes/dungeonScene.ts(16,46): error TS6133: 'spawnTeleportBurst' is declared but its value is never read.
+src/scenes/dungeonScene.ts(17,1): error TS6133: 'SceneSimulationAdapter' is declared but its value is never read.
+src/scenes/dungeonScene.ts(18,10): error TS6133: 'dispatchHeroAction' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,10): error TS6133: 'BOOMERANG_RETURN_ACC_FACTOR' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,39): error TS6133: 'BOOMERANG_RETURN_TURNS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,63): error TS6133: 'MISSILE_DEFAULT_QUANTITY' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,113): error TS6133: 'bolasCrippleTurns' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,132): error TS6133: 'missileAdjacentAccFactor' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,158): error TS6133: 'missileBaseUses' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,175): error TS6133: 'missileDamageRange' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,195): error TS6133: 'missileFlightArt' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,213): error TS6133: 'missilePickupValid' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,233): error TS6133: 'missileStackFields' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,253): error TS6133: 'missileStackId' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,269): error TS6133: 'recordMissileUpgrade' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,291): error TS6133: 'tippedDartUseDivisor' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,313): error TS6133: 'tomahawkBleedRange' is declared but its value is never read.
+src/scenes/dungeonScene.ts(19,338): error TS6133: 'MissileFlightArt' is declared but its value is never read.
+src/scenes/dungeonScene.ts(20,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(21,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(22,10): error TS6133: 'applyPotionPurity' is declared but its value is never read.
+src/scenes/dungeonScene.ts(22,50): error TS6133: 'cureHeroBuffs' is declared but its value is never read.
+src/scenes/dungeonScene.ts(23,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(24,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(25,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(26,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(27,1): error TS6133: 'createGeneratedInventoryItem' is declared but its value is never read.
+src/scenes/dungeonScene.ts(28,1): error TS6133: 'placeGeneratedGroundItems' is declared but its value is never read.
+src/scenes/dungeonScene.ts(29,1): error TS6133: 'planShopStock' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,10): error TS6133: 'bagFitsPickup' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,25): error TS6133: 'bagTab' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,33): error TS6133: 'chooseShopBag' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,48): error TS6133: 'isBagId' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,57): error TS6133: 'ownsBag' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,66): error TS6133: 'HOLSTER_RECHARGE_BASE' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,89): error TS6133: 'NORMAL_RECHARGE_BASE' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,111): error TS6133: 'HOLSTER_DURABILITY_FACTOR' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,138): error TS6133: 'BAG_BADGE' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,149): error TS6133: 'ALL_BAGS_BADGE' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,165): error TS6133: 'BAG_IDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(30,191): error TS6133: 'BagPickupStack' is declared but its value is never read.
+src/scenes/dungeonScene.ts(31,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(32,1): error TS6133: 'pickupGroundItemWorkflow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(33,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(34,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(35,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(36,1): error TS6133: 'runSearch' is declared but its value is never read.
+src/scenes/dungeonScene.ts(37,1): error TS6133: 'runMovement' is declared but its value is never read.
+src/scenes/dungeonScene.ts(38,1): error TS6133: 'runAttackResolution' is declared but its value is never read.
+src/scenes/dungeonScene.ts(39,1): error TS6133: 'simulationRandom' is declared but its value is never read.
+src/scenes/dungeonScene.ts(40,1): error TS6133: 'simulationRoguelike' is declared but its value is never read.
+src/scenes/dungeonScene.ts(41,24): error TS6133: 'MOVES' is declared but its value is never read.
+src/scenes/dungeonScene.ts(42,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(43,1): error TS6133: 'runHeroTurn' is declared but its value is never read.
+src/scenes/dungeonScene.ts(44,1): error TS6133: 'runGooTurn' is declared but its value is never read.
+src/scenes/dungeonScene.ts(45,1): error TS6133: 'takeSentryTurnFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(46,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(47,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(48,1): error TS6133: 'aimYogDeathGaze' is declared but its value is never read.
+src/scenes/dungeonScene.ts(49,1): error TS6133: 'planMonsterPopulation' is declared but its value is never read.
+src/scenes/dungeonScene.ts(50,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(51,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(52,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(53,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(54,1): error TS6133: 'applyDefenderDamageCurves' is declared but its value is never read.
+src/scenes/dungeonScene.ts(63,2): error TS6133: 'registerColorTransform' is declared but its value is never read.
+src/scenes/dungeonScene.ts(65,17): error TS6133: 'theme' is declared but its value is never read.
+src/scenes/dungeonScene.ts(65,24): error TS6133: 'Button' is declared but its value is never read.
+src/scenes/dungeonScene.ts(67,1): error TS6133: 'loadSpdSprites' is declared but its value is never read.
+src/scenes/dungeonScene.ts(68,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(69,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(70,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(76,1): error TS6133: 'examineTileOutcome' is declared but its value is never read.
+src/scenes/dungeonScene.ts(79,2): error TS6133: 'RING_DEFS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(80,2): error TS6133: 'ringDef' is declared but its value is never read.
+src/scenes/dungeonScene.ts(81,2): error TS6133: 'ringTenacityMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(82,2): error TS6133: 'ringBonusLevel' is declared but its value is never read.
+src/scenes/dungeonScene.ts(83,2): error TS6133: 'ringMightBonus' is declared but its value is never read.
+src/scenes/dungeonScene.ts(84,2): error TS6133: 'ringHasteMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(85,2): error TS6133: 'ringEnergyMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(86,2): error TS6133: 'ringArcanaMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(87,2): error TS6133: 'ringForceBonus' is declared but its value is never read.
+src/scenes/dungeonScene.ts(88,2): error TS6133: 'ringSharpshootingBonus' is declared but its value is never read.
+src/scenes/dungeonScene.ts(89,2): error TS6133: 'ringSharpshootingDurabilityMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(90,2): error TS6133: 'ringWealthMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(91,2): error TS6133: 'ringWealthBonus' is declared but its value is never read.
+src/scenes/dungeonScene.ts(92,2): error TS6133: 'ringElementsMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(93,2): error TS6133: 'ringFurorMultiplier' is declared but its value is never read.
+src/scenes/dungeonScene.ts(97,2): error TS6133: 'capitalize' is declared but its value is never read.
+src/scenes/dungeonScene.ts(98,2): error TS6133: 'titleCase' is declared but its value is never read.
+src/scenes/dungeonScene.ts(99,2): error TS6133: 'initI18n' is declared but its value is never read.
+src/scenes/dungeonScene.ts(100,2): error TS6133: 'setLanguage' is declared but its value is never read.
+src/scenes/dungeonScene.ts(102,2): error TS6133: 'nextLanguage' is declared but its value is never read.
+src/scenes/dungeonScene.ts(103,2): error TS6133: 'MOB_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(104,2): error TS6133: 'CLASS_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(106,2): error TS6133: 'GROUND_ITEM_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(107,2): error TS6133: 'ITEM_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(108,2): error TS6133: 'RING_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(109,2): error TS6133: 'WAND_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(110,2): error TS6133: 'POTION_APPEARANCE_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(111,2): error TS6133: 'SCROLL_APPEARANCE_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(112,2): error TS6133: 'has' is declared but its value is never read.
+src/scenes/dungeonScene.ts(114,10): error TS6133: 'applySpdTheme' is declared but its value is never read.
+src/scenes/dungeonScene.ts(115,24): error TS6133: 'LogLevel' is declared but its value is never read.
+src/scenes/dungeonScene.ts(121,1): error TS6133: 'SpdAudio' is declared but its value is never read.
+src/scenes/dungeonScene.ts(122,46): error TS6133: 'screenShake' is declared but its value is never read.
+src/scenes/dungeonScene.ts(122,59): error TS6133: 'setZoomOffset' is declared but its value is never read.
+src/scenes/dungeonScene.ts(123,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(125,1): error TS6133: 'pixelFontUrl' is declared but its value is never read.
+src/scenes/dungeonScene.ts(126,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(128,2): error TS6133: 'isPortedDepth' is declared but its value is never read.
+src/scenes/dungeonScene.ts(129,2): error TS6133: 'portedFloor' is declared but its value is never read.
+src/scenes/dungeonScene.ts(130,2): error TS6133: 'miningBranchFloor' is declared but its value is never read.
+src/scenes/dungeonScene.ts(132,2): error TS6133: 'toGameTerrain' is declared but its value is never read.
+src/scenes/dungeonScene.ts(133,2): error TS6133: 'SPD_TERRAIN_TO_GAME_KIND' is declared but its value is never read.
+src/scenes/dungeonScene.ts(134,7): error TS6133: 'PortedFloor' is declared but its value is never read.
+src/scenes/dungeonScene.ts(136,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(137,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(138,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(139,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(140,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(141,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(142,1): error TS6133: 'spdPatchGenerate' is declared but its value is never read.
+src/scenes/dungeonScene.ts(144,1): error TS6133: 'setHourglassShopState' is declared but its value is never read.
+src/scenes/dungeonScene.ts(145,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(146,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(147,10): error TS6133: 'Terrain' is declared but its value is never read.
+src/scenes/dungeonScene.ts(148,1): error TS6133: 'foregroundGrassFrame' is declared but its value is never read.
+src/scenes/dungeonScene.ts(149,1): error TS6133: 'Feeling' is declared but its value is never read.
+src/scenes/dungeonScene.ts(151,20): error TS6133: 'LANGUAGE_KEY' is declared but its value is never read.
+src/scenes/dungeonScene.ts(152,10): error TS6133: 'recordRun' is declared but its value is never read.
+src/scenes/dungeonScene.ts(155,1): error TS6133: 'isChallengeEnabled' is declared but its value is never read.
+src/scenes/dungeonScene.ts(156,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(157,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(158,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(162,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(167,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(170,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(171,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(172,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(173,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(174,1): error TS6133: 'mirrorImageStats' is declared but its value is never read.
+src/scenes/dungeonScene.ts(175,19): error TS6133: 'CLASS_AMMO' is declared but its value is never read.
+src/scenes/dungeonScene.ts(175,31): error TS6133: 'HERO_IDLE_FRAME' is declared but its value is never read.
+src/scenes/dungeonScene.ts(176,10): error TS6133: 'BADGE_DEFS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(176,22): error TS6133: 'BADGE_ICON' is declared but its value is never read.
+src/scenes/dungeonScene.ts(177,1): error TS6133: 'TitleScene' is declared but its value is never read.
+src/scenes/dungeonScene.ts(178,1): error TS6133: 'ClassSelectScene' is declared but its value is never read.
+src/scenes/dungeonScene.ts(179,1): error TS6133: 'menuScale' is declared but its value is never read.
+src/scenes/dungeonScene.ts(180,1): error TS6133: 'drawAimPreview' is declared but its value is never read.
+src/scenes/dungeonScene.ts(181,32): error TS6133: 'buildMonsterCreature' is declared but its value is never read.
+src/scenes/dungeonScene.ts(181,54): error TS6133: 'buildMonsterSprite' is declared but its value is never read.
+src/scenes/dungeonScene.ts(182,1): error TS6133: 'mobOnHit' is declared but its value is never read.
+src/scenes/dungeonScene.ts(184,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(185,1): error TS6133: 'openGameMenuWindow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(186,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(187,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(188,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(189,1): error TS6133: 'coneCells' is declared but its value is never read.
+src/scenes/dungeonScene.ts(190,1): error TS6133: 'traceRayToTarget' is declared but its value is never read.
+src/scenes/dungeonScene.ts(191,1): error TS6133: 'planTenguConeFront' is declared but its value is never read.
+src/scenes/dungeonScene.ts(192,1): error TS6133: 'planFireSpread' is declared but its value is never read.
+src/scenes/dungeonScene.ts(193,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(194,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(200,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(201,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(202,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(203,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(204,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(205,1): error TS6133: 'teleportAppearPlan' is declared but its value is never read.
+src/scenes/dungeonScene.ts(206,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(207,1): error TS6133: 'burnFireContentsEffect' is declared but its value is never read.
+src/scenes/dungeonScene.ts(208,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(209,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(210,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(211,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(212,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(213,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(214,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(215,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(216,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(218,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(219,1): error TS6133: 'createItemPickerWindow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(220,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(221,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(222,1): error TS6133: 'getCurse' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,10): error TS6133: 'Cat' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,15): error TS6133: 'blacksmithSmithRewards' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,39): error TS6133: 'generatorItemOrder' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,59): error TS6133: 'generatorRandom' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,76): error TS6133: 'ghostQuestReward' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,94): error TS6133: 'randomUsingDefaults' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,115): error TS6133: 'randomCategory' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,131): error TS6133: 'randomWeapon' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,145): error TS6133: 'randomArmor' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,158): error TS6133: 'randomArtifact' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,174): error TS6133: 'randomGold' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,186): error TS6133: 'removeArtifactClass' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,207): error TS6133: 'setGeneratorDepth' is declared but its value is never read.
+src/scenes/dungeonScene.ts(223,245): error TS6133: 'StatueLoot' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,10): error TS6133: 'MWL_CONSUMABLE_STATS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,53): error TS6133: 'MWL_HERO_LEVEL_GROWTH' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,76): error TS6133: 'MWL_MISSILE_BY_CLASS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,98): error TS6133: 'MWL_MISSILE_NAME_KEYS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,121): error TS6133: 'MWL_PROGRESSION' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,138): error TS6133: 'MWL_QUEST_DEFINITIONS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,161): error TS6133: 'MWL_SCENARIO_QUESTS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,182): error TS6133: 'MWL_TURN_CLOCK' is declared but its value is never read.
+src/scenes/dungeonScene.ts(224,198): error TS6133: 'MWL_WAND_WARD_RULES' is declared but its value is never read.
+src/scenes/dungeonScene.ts(225,1): error TS6133: 'dungeonRegion' is declared but its value is never read.
+src/scenes/dungeonScene.ts(226,1): error TS6133: 'hallsDemonSpawnerFloorFrames' is declared but its value is never read.
+src/scenes/dungeonScene.ts(227,10): error TS6133: 'wandChargesPerCast' is declared but its value is never read.
+src/scenes/dungeonScene.ts(227,30): error TS6133: 'wandDamageRange' is declared but its value is never read.
+src/scenes/dungeonScene.ts(227,47): error TS6133: 'wandTargetRange' is declared but its value is never read.
+src/scenes/dungeonScene.ts(227,64): error TS6133: 'wandTypeFromSource' is declared but its value is never read.
+src/scenes/dungeonScene.ts(228,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(235,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(236,22): error TS6133: 'useArtifactCloak' is declared but its value is never read.
+src/scenes/dungeonScene.ts(236,56): error TS6133: 'useArtifactHourglass' is declared but its value is never read.
+src/scenes/dungeonScene.ts(236,92): error TS6133: 'useArtifactChalice' is declared but its value is never read.
+src/scenes/dungeonScene.ts(236,129): error TS6133: 'useArtifactKingsCrown' is declared but its value is never read.
+src/scenes/dungeonScene.ts(236,166): error TS6133: 'useArtifactToolkit' is declared but its value is never read.
+src/scenes/dungeonScene.ts(236,202): error TS6133: 'useArtifactSpellbook' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,2): error TS6133: 'applyCapeOfThornsProc' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,25): error TS6133: 'applyToolkitGainCharge' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,49): error TS6133: 'applyArmbandGainCharge' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,73): error TS6133: 'applyHornGainCharge' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,94): error TS6133: 'applyChainsGainExp' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,114): error TS6133: 'consumeToolkitEnergy' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,136): error TS6133: 'toolkitAvailableEnergy' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,160): error TS6133: 'energizeToolkit' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,177): error TS6133: 'setupSpellbookScrolls' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,200): error TS6133: 'randomSpellbookScroll' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,223): error TS6133: 'spellbookChargeCap' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,243): error TS6133: 'addScrollToSpellbook' is declared but its value is never read.
+src/scenes/dungeonScene.ts(237,270): error TS6133: 'ArtifactActionContext' is declared but its value is never read.
+src/scenes/dungeonScene.ts(238,10): error TS6133: 'sandalsNaturalismLevel' is declared but its value is never read.
+src/scenes/dungeonScene.ts(238,34): error TS6133: 'applySandalsNaturalismCharge' is declared but its value is never read.
+src/scenes/dungeonScene.ts(238,64): error TS6133: 'useSandalsFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(238,85): error TS6133: 'SandalsFlowContext' is declared but its value is never read.
+src/scenes/dungeonScene.ts(239,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(240,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(241,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(242,10): error TS6133: 'applyTalismanPerTurnCharge' is declared but its value is never read.
+src/scenes/dungeonScene.ts(242,38): error TS6133: 'useTalismanFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(242,55): error TS6133: 'checkTalismanAwarenessFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(242,88): error TS6133: 'TalismanFlowContext' is declared but its value is never read.
+src/scenes/dungeonScene.ts(243,10): error TS6133: 'roseGhostMaxHp' is declared but its value is never read.
+src/scenes/dungeonScene.ts(243,26): error TS6133: 'applyRoseRecharge' is declared but its value is never read.
+src/scenes/dungeonScene.ts(243,45): error TS6133: 'useRoseFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(243,63): error TS6133: 'RoseFlowContext' is declared but its value is never read.
+src/scenes/dungeonScene.ts(244,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(245,10): error TS6133: 'beaconChargeCap' is declared but its value is never read.
+src/scenes/dungeonScene.ts(245,27): error TS6133: 'useBeaconFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(245,42): error TS6133: 'useReturningBeaconFlow' is declared but its value is never read.
+src/scenes/dungeonScene.ts(245,71): error TS6133: 'BeaconFlowContext' is declared but its value is never read.
+src/scenes/dungeonScene.ts(246,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(247,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(248,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(249,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(250,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(251,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(252,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(253,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(255,27): error TS6196: 'SavedCreature' is declared but never used.
+src/scenes/dungeonScene.ts(256,1): error TS6133: 'monsterSpawnProfile' is declared but its value is never read.
+src/scenes/dungeonScene.ts(257,1): error TS6133: 'ritualSiteState' is declared but its value is never read.
+src/scenes/dungeonScene.ts(260,2): error TS6133: 'VIEW_RADIUS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(262,2): error TS6133: 'FLOOR' is declared but its value is never read.
+src/scenes/dungeonScene.ts(263,2): error TS6133: 'TRAP' is declared but its value is never read.
+src/scenes/dungeonScene.ts(269,2): error TS6133: 'EMBERS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(270,2): error TS6133: 'SOLID' is declared but its value is never read.
+src/scenes/dungeonScene.ts(271,2): error TS6133: 'GAME_KIND_CODES' is declared but its value is never read.
+src/scenes/dungeonScene.ts(272,2): error TS6133: 'TERRAIN_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(273,2): error TS6133: 'TERRAIN_FRAME' is declared but its value is never read.
+src/scenes/dungeonScene.ts(274,2): error TS6133: 'TRAP_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(275,2): error TS6133: 'ITEM_FRAME' is declared but its value is never read.
+src/scenes/dungeonScene.ts(276,2): error TS6133: 'WATERSKIN_MAX' is declared but its value is never read.
+src/scenes/dungeonScene.ts(278,7): error TS6133: 'GroundItemKind' is declared but its value is never read.
+src/scenes/dungeonScene.ts(281,2): error TS6133: 'COLOR' is declared but its value is never read.
+src/scenes/dungeonScene.ts(284,2): error TS6133: 'REGION_WATER' is declared but its value is never read.
+src/scenes/dungeonScene.ts(285,2): error TS6133: 'REGION_GRASS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(286,2): error TS6133: 'generateSpdDungeon' is declared but its value is never read.
+src/scenes/dungeonScene.ts(287,2): error TS6133: 'patchGenerate' is declared but its value is never read.
+src/scenes/dungeonScene.ts(288,7): error TS6133: 'Region' is declared but its value is never read.
+src/scenes/dungeonScene.ts(291,2): error TS6133: 'baseCreature' is declared but its value is never read.
+src/scenes/dungeonScene.ts(292,2): error TS6133: 'rollHit' is declared but its value is never read.
+src/scenes/dungeonScene.ts(293,2): error TS6133: 'rollDamage' is declared but its value is never read.
+src/scenes/dungeonScene.ts(294,2): error TS6133: 'setAnnounceBuff' is declared but its value is never read.
+src/scenes/dungeonScene.ts(296,2): error TS6133: 'reigniteBuff' is declared but its value is never read.
+src/scenes/dungeonScene.ts(297,2): error TS6133: 'stoneGlyphReduction' is declared but its value is never read.
+src/scenes/dungeonScene.ts(298,2): error TS6133: 'grimTrapDamage' is declared but its value is never read.
+src/scenes/dungeonScene.ts(299,2): error TS6133: 'explosiveTrapBounds' is declared but its value is never read.
+src/scenes/dungeonScene.ts(300,2): error TS6133: 'setBleeding' is declared but its value is never read.
+src/scenes/dungeonScene.ts(301,2): error TS6133: 'tickBuffs' is declared but its value is never read.
+src/scenes/dungeonScene.ts(302,2): error TS6133: 'INFINITE_EVASION' is declared but its value is never read.
+src/scenes/dungeonScene.ts(303,2): error TS6133: 'NEGATIVE_BUFFS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(304,2): error TS6133: 'BUFF_DURATION' is declared but its value is never read.
+src/scenes/dungeonScene.ts(305,2): error TS6133: 'absorbShield' is declared but its value is never read.
+src/scenes/dungeonScene.ts(311,1): error TS6133: 'nextEntityId' is declared but its value is never read.
+src/scenes/dungeonScene.ts(312,1): error TS6192: All imports in import declaration are unused.
+src/scenes/dungeonScene.ts(313,10): error TS6133: 'heroSheet' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,21): error TS6133: 'MONSTERS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,31): error TS6133: 'mobRosterForDepth' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,50): error TS6133: 'liveStats' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,61): error TS6133: 'BOSSES' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,69): error TS6133: 'MOB_LOOT' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,79): error TS6133: 'LIMITED_DROP_DECAY' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,99): error TS6133: 'NPC_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,110): error TS6133: 'BOSS_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,122): error TS6133: 'MINIBOSS_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,138): error TS6133: 'UNDEAD_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,152): error TS6133: 'isUndeadOrDemonic' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,171): error TS6133: 'IMMOVABLE_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,188): error TS6133: 'INORGANIC_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,205): error TS6133: 'NEVER_SLEEPS_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,225): error TS6133: 'FLYING_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,239): error TS6133: 'BLOB_IMMUNE_KINDS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(313,280): error TS6133: 'AnyMonsterId' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,29): error TS6133: 'AUGMENT_OPTIONS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,64): error TS6133: 'BLACKSMITH_SMITH_COST' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,87): error TS6133: 'ETERNAL_FIRE_BURN' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,106): error TS6133: 'HARMFUL_PLANTS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,122): error TS6133: 'HERO_SCHEDULER_ID' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,152): error TS6133: 'MOB_SCHEDULER_ID_PREFIX' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,177): error TS6133: 'NATURES_POWER_DURATION' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,201): error TS6133: 'NON_STATBLOCK_RING_STATS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,244): error TS6133: 'SPD_LEVEL_CURVE' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,261): error TS6133: 'STARTING_WEAPON_CLASS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,284): error TS6133: 'SUBCLASS_OPTIONS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,318): error TS6133: 'TENGU_CIRCLE8' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,333): error TS6133: 'WANDMAKER_CLASS_INTROS' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,374): error TS6133: 'effectMarkSheet' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,391): error TS6133: 'isStatueLoot' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,405): error TS6133: 'scenarioQuest' is declared but its value is never read.
+src/scenes/dungeonScene.ts(314,420): error TS6133: 'wardTexture' is declared but its value is never read.
+src/scenes/dungeonScene.ts(2071,20): error TS6133: 'distance' is declared but its value is never read.
+src/scenes/dungeonTileFrames.ts(1,10): error TS6133: 'DOOR' is declared but its value is never read.
+src/scenes/dungeonTileFrames.ts(1,16): error TS6133: 'DOOR_CLOSED' is declared but its value is never read.
+src/scenes/dungeonTileFrames.ts(1,29): error TS6133: 'FLOOR' is declared but its value is never read.
+src/scenes/dungeonTileFrames.ts(4,1): error TS6133: 'Step' is declared but its value is never read.
+src/spdLevelGen/bossLevels.ts(613,9): error TS6133: 'bossPos' is declared but its value is never read.
+src/spdLevelGen/cavesPainter.ts(43,8): error TS6133: 'l' is declared but its value is never read.
+src/spdLevelGen/cityPainter.ts(8,22): error TS6133: 'Terrain' is declared but its value is never read.
+src/spdLevelGen/gameBridge.ts(23,31): error TS6133: 'set' is declared but its value is never read.
+src/spdLevelGen/gameBridge.ts(28,27): error TS6133: 'decorateStandaloneCaves' is declared but its value is never read.
+src/spdLevelGen/gameBridge.ts(45,1): error TS6133: 'paintCaveRoom' is declared but its value is never read.
+src/spdLevelGen/gameBridge.ts(46,1): error TS6133: 'paintStandaloneTerrain' is declared but its value is never read.
+src/spdLevelGen/regularBuilder.ts(28,28): error TS6133: 'depth' is declared but its value is never read.
+src/spdLevelGen/regularLevel.ts(298,47): error TS6133: 'runSeed' is declared but its value is never read.
+src/spdLevelGen/rooms/connection/paint.ts(241,9): error TS6133: 'ih' is declared but its value is never read.
+src/spdLevelGen/rooms/special/pitRoom.ts(36,8): error TS6133: 'category' is declared but its value is never read.
+src/spdLevelGen/rooms/standard/registry.ts(54,1): error TS6133: 'Terrain' is declared but its value is never read.
+src/spdLevelGen/rooms/standard/registry.ts(55,1): error TS6133: 'Feeling' is declared but its value is never read.
+src/ui/inventoryWindow.ts(90,10): error TS6133: 'selection' is declared but its value is never read.
+src/ui/settingsWindow.ts(16,71): error TS6133: 'setMusicVolume' is declared but its value is never read.
+src/ui/settingsWindow.ts(17,44): error TS6133: 'setSfxVolume' is declared but its value is never read.
+src/ui/wallDecorations.ts(49,19): error TS6133: 'kind' is declared but its value is never read.

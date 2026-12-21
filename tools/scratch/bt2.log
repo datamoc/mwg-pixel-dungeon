@@ -1,0 +1,4 @@
+FAIL [chrome] Error: waitFor timed out after 90000ms: !!(window.__MWG__.currentScene && window.__MWG__.currentScene["hero"] && window.__MWG__.currentScene["creatures"])
+    at Object.waitFor (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:296:10)
+    at async Module.default (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/scratch/zoom-live.mjs:2:2)
+    at async main (file:///C:/Users/miche/dev/mwg-pixel-dungeon/tools/browserTest.mjs:384:5)

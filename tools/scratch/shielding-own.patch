@@ -1,0 +1,309 @@
+diff --git a/src/items/potionEffects.ts b/src/items/potionEffects.ts
+index 2789f2c6..20f75126 100644
+--- a/src/items/potionEffects.ts
++++ b/src/items/potionEffects.ts
+@@ -42,6 +42,25 @@ export interface PotionEffectsContext {
+ 	set healingPercent(value: number);
+ 	set healingEvasionTurns(turns: number);
+ 	readonly grantHeroShield: (amount: number, cap: number) => void;
++	/** `Barrier.setShield()` raises the pool to a minimum, without adding to a larger shield. */
++	readonly setHeroBarrier: (amount: number) => void;
++}
++
++/** `PotionOfShielding.apply()` / `PotionOfHealing.pharmacophobiaProc()`, tag `v3.3.8`. */
++export function applyPotionShielding(context: PotionEffectsContext): void {
++	// Java calls identify() before applying the effect, updating shared Healing/Shielding
++	// class knowledge. The port's quaff workflow currently lacks that class-known store
++	// for all potions; this identification half remains Not ported, tracked by R112.
++	if (isChallengeEnabled('no_healing')) {
++		if (!buffBlocked(context.hero, 'poison')) context.hero.buffs.poison = 4 + Math.floor(context.progression.level / 2);
++		context.say(t('port.log.pharmacophobia'), 'negative');
++		return;
++	}
++	const amount = Math.floor(context.hero.maxHp * mwlItemEffectValue('potionShielding', 'shieldHpRatio') + mwlItemEffectValue('potionShielding', 'shieldBase'));
++	context.setHeroBarrier(amount);
++	// Java shows a floating shield count and icon on the hero. The port uses its existing
++	// positive shield log; it has no floating shielding-icon renderer.
++	context.say(t('port.log.shield', { amount }), 'positive');
+ }
+ 
+ /** `PotionOfHealing.cure()`: the curable debuffs this port models, shared by the potion, by
+@@ -108,6 +127,7 @@ export function createPotionEffects(scene: PotionEffectsContext): Record<string,
+ 	return {
+ 		potion: () => applyPotionHealing(scene),
+ 		potionHealing: () => applyPotionHealing(scene),
++		potionShielding: () => applyPotionShielding(scene),
+ 		potionStrength: () => {
+ 			scene.heroStr += mwlItemEffectValue('potionStrength', 'strengthBonus');
+ 			scene.syncHeroFromStats();
+diff --git a/src/items/alchemy.ts b/src/items/alchemy.ts
+index 8d87eecc..2a5f51a4 100644
+--- a/src/items/alchemy.ts
++++ b/src/items/alchemy.ts
+@@ -374,8 +374,8 @@ export function canCraftScrollToExotic(inventory: Inventory): boolean {
+ /**
+  * `ExoticPotion.regToExo` (tag `v3.3.8`): all twelve regular potion classes map
+  * to an exotic, brewed one potion at a time for 4 energy (`PotionToExotic`).
+- * Only the Invisibility -> ShroudingFog pair exists as a port item; the other
+- * eleven values name Java classes with no port id, so they stay out of this
++ * Invisibility -> ShroudingFog and Healing -> Shielding exist as port items; the other
++ * ten values name Java classes with no port id, so they stay out of this
+  * table until their exotics are ported (each addition lights up automatically
+  * below, since eligibility is "mapped value is a real MWL item"). The full
+  * Java table for the record: Strength->Mastery, Healing->Shielding,
+@@ -386,6 +386,7 @@ export function canCraftScrollToExotic(inventory: Inventory): boolean {
+  */
+ export const POTION_TO_EXOTIC: Readonly<Record<string, string>> = {
+ 	potionInvis: 'potionShrouding',
++	potionHealing: 'potionShielding',
+ };
+ 
+ /**
+@@ -410,6 +411,11 @@ export function potionExoticResult(potionId: string): string | undefined {
+ 	return POTION_TO_EXOTIC[potionId];
+ }
+ 
++/** `ExoticPotion.regToExo` / `exoToReg` (v3.3.8): an exotic shares its regular class's shuffled appearance. */
++export function potionRegularCounterpart(potionId: string): string | undefined {
++	return Object.entries(POTION_TO_EXOTIC).find(([, exotic]) => exotic === potionId)?.[0];
++}
++
+ export function craftPotionToExotic(inventory: Inventory, selected?: AlchemyUnitRef): boolean {
+ 	const unit = selected
+ 		? takeChosenUnits(inventory, [selected], (item) => POTION_TO_EXOTIC[item.id] !== undefined)?.[0]
+diff --git a/src/items/transmutation.ts b/src/items/transmutation.ts
+index 2e794703..03ff7404 100644
+--- a/src/items/transmutation.ts
++++ b/src/items/transmutation.ts
+@@ -5,6 +5,7 @@ import { t } from '../i18n';
+ import { empoweringScrollsCharges } from '../talentEffects';
+ import { RING_DEFS, ringDef, ringMightBonus, type EquippedRing } from './ringModifiers';
+ import { MWL_CONSUMABLE_CLASS_ALIASES, MWL_MISSILE_DEFINITIONS, MWL_WAND_DEFINITIONS } from '../mwlContent';
++import { potionRegularCounterpart } from './alchemy';
+ import { MISSILE_MAX_DURABILITY, TIPPED_DART_BY_SEED, missileStackId, recordMissileUpgrade } from './missiles';
+ 
+ /**
+@@ -115,7 +116,7 @@ export function isTransmutableForScroll(item: { id: string; sourceClass?: string
+ 	if (id.startsWith('ring_')) return ringDef(id) !== undefined;
+ 	//Ported exotics flip to their regular counterpart in `transmuteItem` below rather
+ 	//than joining the random deck, so they are transmutable without a class alias.
+-	if (id.startsWith('potion')) return item.id in POTION_CLASS_BY_PORT_ID || item.id === 'potionShrouding';
++	if (id.startsWith('potion')) return item.id in POTION_CLASS_BY_PORT_ID || potionRegularCounterpart(item.id) !== undefined;
+ 	if (id.startsWith('scroll')) return id !== 'scrollTransmutation';
+ 	if (id === 'seed') return true;
+ 	if (id === 'stone' || id.startsWith('stoneOf')) return true;
+@@ -168,9 +169,9 @@ export function transmuteItem(target: TransmutableItem, newItemInstanceId: (kind
+ 	}
+ 	if (target.id.startsWith('potion')) {
+ 		//`changePotion` (same file): an exotic flips to its own regular counterpart
+-		//(`ExoticPotion.exoToReg`) - with one exotic pair ported that is
+-		//`potionShrouding` -> `potionInvis`, mirroring the scroll branch below.
+-		if (target.id === 'potionShrouding') return { id: 'potionInvis', quantity: 1, stackable: true, identified: target.identified };
++		//(`ExoticPotion.exoToReg`), mirroring the scroll branch below.
++		const regular = potionRegularCounterpart(target.id);
++		if (regular) return { id: regular, quantity: 1, stackable: true, identified: target.identified };
+ 		const current = POTION_CLASS_BY_PORT_ID[target.id];
+ 		const pool = Object.values(PORT_ID_BY_POTION_CLASS).filter((id) => POTION_CLASS_BY_PORT_ID[id] !== current);
+ 		if (pool.length === 0) return undefined;
+diff --git a/src/items/displayName.ts b/src/items/displayName.ts
+index bc398bb4..43b2a86a 100644
+--- a/src/items/displayName.ts
++++ b/src/items/displayName.ts
+@@ -4,6 +4,7 @@ import { wandTypeFromSource, type WandType } from './wands';
+ import { ARMOR_NAME_BY_CLASS, STARTING_WEAPON_CLASS, WEAPON_NAME_BY_CLASS, isClassArmorId, weaponCombat } from './catalog';
+ import { tippedDartNameKey, missileDamageRange } from './missiles';
+ import { getCurse } from './itemCurses';
++import { potionRegularCounterpart } from './alchemy';
+ import { armorSTRReq, missileSTRReq, weaponSTRReq } from './strReq';
+ import { TOME_SPELL_COST, type SubclassSpellId, type TalentSpellId, type TomeSpellId } from '../simulation/clericSpells';
+ import { tomeSpellKey } from './holyTome';
+@@ -292,7 +293,7 @@ export function itemDisplayName(scene: ItemDisplayContext, id: string, identifie
+ 		}
+ 		return `${base}${affix}${hardenedNote}`;
+ 	}
+-	if (id.startsWith('potion')) return t(scene.appearances.appearanceOf('potion', id));
++	if (id.startsWith('potion')) return t(scene.appearances.appearanceOf('potion', potionRegularCounterpart(id) ?? id));
+ 	if (id.startsWith('scroll')) return t(scene.appearances.appearanceOf('scroll', id));
+ 	return t(ITEM_KEYS[id] ?? id);
+ }
+diff --git a/src/content/consumables.mwl b/src/content/consumables.mwl
+index 9ce7a114..e706d714 100644
+--- a/src/content/consumables.mwl
++++ b/src/content/consumables.mwl
+@@ -17,6 +17,13 @@
+         slot: "consumable",
+         stackable: true,
+       },
++      {
++        tag: "item",
++        id: "potionShielding",
++        name: "items.potions.exotic.potionofshielding.name",
++        slot: "consumable",
++        stackable: true,
++      },
+       {
+         tag: "item",
+         id: "potionMindVision",
+diff --git a/src/content/item-rules.mwl b/src/content/item-rules.mwl
+index fad33db9..20fcb53f 100644
+--- a/src/content/item-rules.mwl
++++ b/src/content/item-rules.mwl
+@@ -517,6 +517,9 @@
+         columns: "id:string|item:string|effect:string|value:number",
+         children: [
+           { tag: "row", id: "potionStrengthStrengthBonus", item: "potionStrength", effect: "strengthBonus", value: 1 },
++          // `PotionOfShielding.apply()` (v3.3.8): floor(0.6 * hero.HT + 10).
++          { tag: "row", id: "potionShieldingHpRatio", item: "potionShielding", effect: "shieldHpRatio", value: 0.6 },
++          { tag: "row", id: "potionShieldingBase", item: "potionShielding", effect: "shieldBase", value: 10 },
+           { tag: "row", id: "potionFlameFireVolume", item: "potionFlame", effect: "fireVolume", value: 2 },
+           { tag: "row", id: "potionToxicGasGasVolume", item: "potionToxicGas", effect: "gasVolume", value: 1000 },
+           { tag: "row", id: "potionParalyticGasGasVolume", item: "potionParalyticGas", effect: "gasVolume", value: 1000 },
+@@ -832,6 +835,7 @@
+         children: [
+           { tag: "row", item: "potionStrength", descriptionKey: "items.potions.potionofstrength.desc" },
+           { tag: "row", item: "potionHealing", descriptionKey: "items.potions.potionofhealing.desc" },
++          { tag: "row", item: "potionShielding", descriptionKey: "items.potions.exotic.potionofshielding.desc" },
+           { tag: "row", item: "potionMindVision", descriptionKey: "items.potions.potionofmindvision.desc" },
+           { tag: "row", item: "potionFrost", descriptionKey: "items.potions.potionoffrost.desc" },
+           { tag: "row", item: "potionFlame", descriptionKey: "items.potions.potionofliquidflame.desc" },
+diff --git a/src/content/alchemy.mwl b/src/content/alchemy.mwl
+index 241acae4..5cac252b 100644
+--- a/src/content/alchemy.mwl
++++ b/src/content/alchemy.mwl
+@@ -40,6 +40,12 @@
+             kind: "potionShrouding",
+             energy: 10,
+           },
++          {
++            // `ExoticPotion.energyVal()` (v3.3.8): regular potion 6 plus 4.
++            tag: "row",
++            kind: "potionShielding",
++            energy: 10,
++          },
+           {
+             tag: "row",
+             //`Item.energyVal()` defaults to 0; `Food` does not override it.
+diff --git a/src/scenes/dungeon/hero/inventoryQuickslot.ts b/src/scenes/dungeon/hero/inventoryQuickslot.ts
+index fd4a60c4..9324001a 100644
+--- a/src/scenes/dungeon/hero/inventoryQuickslot.ts
++++ b/src/scenes/dungeon/hero/inventoryQuickslot.ts
+@@ -1,4 +1,5 @@
+ import type { DungeonScene } from '../../dungeonScene';
++import { potionRegularCounterpart } from '../../../items/alchemy';
+ import { refreshInventoryPanel as refreshInventoryPanelView, type InventoryPanelContext } from '../../../ui/inventoryPanel';
+ import { createJournalWindow } from '../../../ui/journalWindow';
+ import { createJournalTabs } from '../../../ui/journalContent';
+@@ -148,6 +149,14 @@ export const inventoryQuickslotMethods = {
+ 			set healingPercent(value: number) { scene.healingPercent = value; },
+ 			set healingEvasionTurns(turns: number) { scene.healingEvasionTurns = turns; },
+ 			grantHeroShield: (amount: number, cap: number) => { scene.grantHeroShield(amount, cap); },
++			setHeroBarrier: (amount: number) => {
++				// `Barrier.setShield()` (v3.3.8): preserve a higher pool; reset fractional decay
++				// when the resulting shield equals the requested value, including equal top-ups.
++				if (scene.heroBarrier.total <= amount) {
++					scene.heroBarrier.add(amount - scene.heroBarrier.total);
++					scene.barrierPartialLoss = 0;
++				}
++			},
+ 		};
+ 	},
+ 
+@@ -319,7 +328,8 @@ export const inventoryQuickslotMethods = {
+ 			if (!category) return undefined;
+ 			//`appearanceOf` throws on an unmapped kind (see shared.ts); an unknown id keeps
+ 			//the generic family frame instead of crashing the bag.
+-			try { return appearanceItemFrame(category, this.appearances.appearanceOf(category, id)); } catch { return undefined; }
++			const appearanceId = category === 'potion' ? potionRegularCounterpart(id) ?? id : id;
++			try { return appearanceItemFrame(category, this.appearances.appearanceOf(category, appearanceId)); } catch { return undefined; }
+ 		},
+ 			addToStage: (panel) => this.stage.addChild(panel),
+ 			positionInterface: () => this.positionInterface(Game.current.width, Game.current.height),
+diff --git a/tools/verifyItemWorkflows.mjs b/tools/verifyItemWorkflows.mjs
+index a1b934bc..17ad3667 100644
+--- a/tools/verifyItemWorkflows.mjs
++++ b/tools/verifyItemWorkflows.mjs
+@@ -1388,16 +1388,17 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
+ 			'the fresh rerolled tipped dart is added beside the remaining stack');
+ 	}
+ 	// `ExoticPotion.PotionToExotic` (tag `v3.3.8`): one regular potion, cost 4, into its
+-	// exotic - only the Invisibility -> ShroudingFog pair exists here so far.
++	// exotic - Invisibility -> ShroudingFog and Healing -> Shielding are represented.
+ 	assert.equal(potionExoticResult('potionInvis'), 'potionShrouding');
+-	assert.equal(potionExoticResult('potionHealing'), undefined, 'unported exotics map to nothing');
++	assert.equal(potionExoticResult('potionHealing'), 'potionShielding');
++	assert.equal(potionExoticResult('potionStrength'), undefined, 'unported exotics map to nothing');
+ 	const fogBag = new Inventory();
+ 	fogBag.add({ id: 'potionInvis', quantity: 1, stackable: true, identified: true });
+ 	fogBag.add({ id: 'potionHealing', quantity: 1, stackable: true });
+ 	assert.equal(canCraftPotionToExotic(fogBag), true, 'a carried invisibility potion offers the brew');
+ 	assert.equal(alchemyRecipe('potionToExotic')?.energyCost, 4, 'the MWL recipe carries Java\'s cost');
+ 	assert.equal(alchemyEnergyFor('potionShrouding', false), 10, 'exotic energy is regular + 4');
+-	assert.equal(craftPotionToExotic(fogBag, { id: 'potionHealing' }), false, 'a healing potion cannot brew');
++	assert.equal(craftPotionToExotic(fogBag, { id: 'potionStrength' }), false, 'an absent or unsupported potion cannot brew');
+ 	assert.equal(fogBag.find('potionHealing')?.quantity, 1, '...unconsumed');
+ 	assert.equal(craftPotionToExotic(fogBag), true, 'the invisibility potion brews');
+ 	assert.deepEqual(
+@@ -1406,6 +1407,12 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
+ 		'the brewed exotic inherits the consumed potion\'s identified state (ExoticPotion.isKnown)',
+ 	);
+ 	assert.equal(fogBag.find('potionInvis'), undefined, 'and the invisibility potion is consumed');
++	assert.equal(craftPotionToExotic(fogBag, { id: 'potionHealing' }), true, 'the selected healing potion brews into Shielding');
++	assert.equal(fogBag.find('potionHealing'), undefined, 'exactly the selected healing unit is consumed');
++	assert.equal(fogBag.find('potionShielding')?.identified, false, 'unknown Healing produces unknown Shielding');
++	assert.equal(alchemyEnergyFor('potionShielding', false), 10, 'Shielding scraps for the exotic 6+4 energy');
++	assert.equal(isTransmutableForScroll({ id: 'potionShielding' }), true);
++	assert.equal(transmuteItem({ id: 'potionShielding', quantity: 1, identified: true }, () => 'unused')?.id, 'potionHealing', 'Shielding transmutes back to Healing');
+ 	// `changePotion`: an exotic flips to its own regular counterpart (`exoToReg`).
+ 	assert.equal(isTransmutableForScroll({ id: 'potionShrouding' }), true, 'exotics are transmutable like regulars');
+ 	const flippedFog = transmuteItem({ id: 'potionShrouding', quantity: 1, stackable: true, identified: false }, (kind) => `test-${kind}`);
+@@ -1636,7 +1643,8 @@ const { appearanceItemFrame, POTION_SHEET_BASE, SCROLL_SHEET_BASE } = require('.
+ 	// missile's display name - the mechanical `missileDefinitions` table has no name column, so it
+ 	// comes from the authored item node instead.
+ 	assert.equal(MWL_MISSILE_NAME_KEYS.missile_heavyboomerang, 'items.weapon.missiles.heavyboomerang.name');
+-	assert.equal(Object.keys(MWL_CONSUMABLE_DESCRIPTION_KEYS).length, 71);
++	assert.equal(Object.keys(MWL_CONSUMABLE_DESCRIPTION_KEYS).length, 72);
++	assert.equal(MWL_CONSUMABLE_DESCRIPTION_KEYS.potionShielding, 'items.potions.exotic.potionofshielding.desc');
+ 	assert.equal(MWL_CONSUMABLE_DESCRIPTION_KEYS.seedStarflower, 'plants.starflower.desc');
+ 	assert.equal(mwlItemEffectValue('scrollMirror', 'imageCount'), 2);
+ 	assert.equal(mwlItemEffectValue('scrollRetribution', 'maxPower'), 4);
+@@ -5286,7 +5294,7 @@ function upgradeGearDrive(overrides = {}) {
+ // wiring itself.
+ // (`combat` is stubbed here, so the restored_nature roots and the stubbed-off
+ // no_healing challenge branch stay live-only by construction.)
+-const { applyPotionHealing, applyPotionPurity, cureHeroBuffs } = require('./items/potionEffects.js');
++const { applyPotionHealing, applyPotionShielding, applyPotionPurity, cureHeroBuffs } = require('./items/potionEffects.js');
+ function healingDrive(overrides = {}) {
+ 	const said = [];
+ 	const pool = { left: overrides.healingLeft ?? 0, percent: 0, evasion: 0 };
+@@ -5303,6 +5311,7 @@ function healingDrive(overrides = {}) {
+ 		set healingPercent(v) { pool.percent = v; },
+ 		set healingEvasionTurns(v) { pool.evasion = v; },
+ 		grantHeroShield: (amount, cap) => { flags.shield = { amount, cap }; },
++		setHeroBarrier: (amount) => { flags.barrier = amount; },
+ 		syncHeroFromStats: () => { flags.synced++; },
+ 		say: (line, level) => { said.push(`${level}:${line}`); },
+ 		...overrides.ctx,
+@@ -5320,6 +5329,23 @@ function healingDrive(overrides = {}) {
+ 	assert.equal(d.pool.percent, 0.25, 'at the quarter rate');
+ 	assert.ok(d.said.some((l) => l.includes('port.log.quaffhealing')), 'announced');
+ 	const full = healingDrive({ healingLeft: 50 });
++	const shield = healingDrive({ heroBuffs: { poison: 3, burning: 2 }, ranks: { restored_willpower: 2, restored_agility: 2 } });
++	shield.hero.maxHp = 37;
++	applyPotionShielding(shield.ctx);
++	assert.equal(shield.flags.barrier, 32, 'Shielding floors 0.6*37+10, rather than rounding or healing');
++	assert.deepEqual(shield.hero.buffs, { poison: 3, burning: 2 }, 'Shielding does not run Healing.cure');
++	assert.equal(shield.pool.left, 0, 'no healing pool');
++	assert.equal(shield.flags.shield, null, 'no Restored Willpower trigger');
++	assert.equal(shield.flags.synced, 0, 'no Restored Agility trigger');
++	const challenges = require('./challenges.js');
++	const originalChallengeGate = challenges.isChallengeEnabled;
++	try {
++		challenges.isChallengeEnabled = (id) => id === 'no_healing';
++		const poisoned = healingDrive({ level: 5 });
++		applyPotionShielding(poisoned.ctx);
++		assert.equal(poisoned.hero.buffs.poison, 6, 'Pharmacophobia sets 4+floor(level/2) poison');
++		assert.equal(poisoned.flags.barrier, undefined, 'challenge grants no Barrier');
++	} finally { challenges.isChallengeEnabled = originalChallengeGate; }
+ 	applyPotionHealing(full.ctx);
+ 	assert.equal(full.pool.left, 50, 'a bigger running pool is not stacked onto');
+ 	const will1 = healingDrive({ ranks: { restored_willpower: 1 } });

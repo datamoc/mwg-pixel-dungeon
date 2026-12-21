@@ -1,0 +1,2093 @@
+--- tools/scratch/gh.tmp	2026-09-27 00:38:21.525773400 +0200
++++ tools/scratch/gw.tmp	2026-09-27 00:38:21.581623900 +0200
+@@ -5666,12 +5666,12 @@
+ 								"monster": "gnollExile",
+ 								"frame_width": "12",
+ 								"frame_height": "15",
+-								"idle": "0"
++								"idle": "42"
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 205,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 206,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5686,8 +5686,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 206,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 207,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5698,12 +5698,12 @@
+ 								"monster": "hermitCrab",
+ 								"frame_width": "16",
+ 								"frame_height": "16",
+-								"idle": "0"
++								"idle": "32"
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 207,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 209,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5718,8 +5718,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 208,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 210,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5734,8 +5734,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 209,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 211,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5750,8 +5750,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 210,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 212,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5766,8 +5766,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 211,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 213,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5782,8 +5782,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 212,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 214,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5798,8 +5798,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 213,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 215,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5814,8 +5814,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 214,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 216,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5830,8 +5830,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 215,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 217,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5846,8 +5846,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 216,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 218,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5862,8 +5862,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 217,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 219,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5878,8 +5878,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 218,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 220,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5894,8 +5894,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 219,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 221,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5910,8 +5910,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 220,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 222,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5926,8 +5926,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 221,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 223,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5942,8 +5942,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 222,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 224,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5958,8 +5958,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 223,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 225,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5974,8 +5974,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 224,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 226,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -5990,8 +5990,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 225,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 227,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6006,8 +6006,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 226,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 228,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6022,8 +6022,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 227,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 229,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6038,8 +6038,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 228,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 230,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6054,8 +6054,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 229,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 231,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6070,8 +6070,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 230,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 232,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6086,8 +6086,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 231,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 233,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6102,8 +6102,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 232,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 234,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6118,8 +6118,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 233,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 235,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6134,8 +6134,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 234,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 236,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6150,8 +6150,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 235,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 237,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6166,8 +6166,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 236,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 238,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6182,8 +6182,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 237,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 239,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6198,8 +6198,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 238,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 240,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6214,8 +6214,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 239,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 241,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6230,8 +6230,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 240,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 242,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6242,12 +6242,12 @@
+ 								"monster": "dm201",
+ 								"frame_width": "21",
+ 								"frame_height": "18",
+-								"idle": "0"
++								"idle": "12"
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 241,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 244,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6262,8 +6262,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 242,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 245,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6278,8 +6278,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 243,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 246,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6294,8 +6294,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 244,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 247,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6306,12 +6306,12 @@
+ 								"monster": "crystalMimic",
+ 								"frame_width": "16",
+ 								"frame_height": "16",
+-								"idle": "3"
++								"idle": "35"
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 245,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 249,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6326,8 +6326,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 246,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 250,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6342,8 +6342,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 248,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 252,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6358,8 +6358,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 249,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 253,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6374,8 +6374,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 250,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 254,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6390,8 +6390,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 251,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 255,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6406,8 +6406,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 252,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 256,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6422,8 +6422,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 253,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 257,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6438,8 +6438,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 254,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 258,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6454,8 +6454,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 255,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 259,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6470,8 +6470,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 256,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 260,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6486,8 +6486,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 259,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 263,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6502,8 +6502,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 260,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 264,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6518,8 +6518,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 261,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 265,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6534,8 +6534,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 264,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 268,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6550,8 +6550,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 265,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 269,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -6566,8 +6566,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\asset-references.mwl",
+-								"line": 266,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\asset-references.mwl",
++								"line": 270,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7340,13 +7340,27 @@
+ 						{
+ 							"tag": "row",
+ 							"attributes": {
++								"buff": "timeStasis",
++								"duration": "100"
++							},
++							"children": [],
++							"location": {
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 96,
++								"column": 13
++							},
++							"gettext": []
++						},
++						{
++							"tag": "row",
++							"attributes": {
+ 								"buff": "fury",
+ 								"duration": "9999"
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 95,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 101,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7359,8 +7373,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 100,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 106,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7373,8 +7387,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 105,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 111,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7387,8 +7401,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 110,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 116,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7401,8 +7415,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 115,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 121,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7415,8 +7429,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 120,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 126,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7429,8 +7443,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 125,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 131,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7443,8 +7457,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 135,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 141,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7457,8 +7471,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 140,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 146,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7471,8 +7485,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 145,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 151,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7485,8 +7499,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 150,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 156,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7499,8 +7513,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 155,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 161,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7513,8 +7527,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 160,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 166,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7527,8 +7541,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 165,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 171,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7541,8 +7555,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 170,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 176,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7555,8 +7569,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 175,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 181,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7569,8 +7583,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 182,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 188,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7583,8 +7597,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 187,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 193,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7597,8 +7611,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 197,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 203,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7611,8 +7625,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 202,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 208,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7625,8 +7639,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 210,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 216,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7639,8 +7653,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 217,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 223,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7653,8 +7667,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 222,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 228,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7667,8 +7681,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 227,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 233,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7681,8 +7695,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 232,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 238,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7695,8 +7709,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 237,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 243,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7709,8 +7723,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 242,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 248,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7723,8 +7737,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 247,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 253,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7737,8 +7751,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 252,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 258,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7751,8 +7765,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 257,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 263,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7765,8 +7779,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 262,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 268,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7779,8 +7793,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 271,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 277,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7793,8 +7807,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 276,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 282,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7807,8 +7821,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 281,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 287,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7821,8 +7835,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 286,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 292,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7835,8 +7849,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 291,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 297,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7849,8 +7863,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 305,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 311,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7863,8 +7877,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 315,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 321,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7877,8 +7891,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 324,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 330,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7891,8 +7905,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 333,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 339,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7905,8 +7919,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 341,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 347,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7919,8 +7933,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 348,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 354,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7933,8 +7947,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 357,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 363,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7947,8 +7961,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 369,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 375,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7961,8 +7975,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 377,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 383,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7975,8 +7989,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 382,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 388,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -7989,8 +8003,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 390,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 396,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8003,8 +8017,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 399,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 405,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8017,8 +8031,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 406,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 412,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8031,8 +8045,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 415,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 421,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8045,8 +8059,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 424,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 430,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8059,8 +8073,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 432,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 438,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8073,8 +8087,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 441,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 447,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8087,8 +8101,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 449,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 455,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8101,8 +8115,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 458,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 464,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8115,8 +8129,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 466,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 472,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8129,8 +8143,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 474,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 480,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8143,8 +8157,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 481,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 487,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8157,8 +8171,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 490,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 496,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8171,8 +8185,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 498,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 504,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -8185,8 +8199,8 @@
+ 							},
+ 							"children": [],
+ 							"location": {
+-								"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\buff-rules.mwl",
+-								"line": 509,
++								"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\buff-rules.mwl",
++								"line": 515,
+ 								"column": 13
+ 							},
+ 							"gettext": []
+@@ -26360,7 +26374,7 @@
+ 							"tag": "row",
+ 							"attributes": {
+ 								"monster": "crab",
+-								"chance": "0.1666666667",
++								"chance": "0.167",
+ 								"kind": "meat"
+ 							},
+ 							"children": [],
+@@ -26570,7 +26584,7 @@
+ 							"tag": "row",
+ 							"attributes": {
+ 								"monster": "bat",
+-								"chance": "0.1666666667",
++								"chance": "0.1667",
+ 								"kind": "potion"
+ 							},
+ 							"children": [],
+@@ -26765,7 +26779,7 @@
+ 							"tag": "row",
+ 							"attributes": {
+ 								"monster": "skeleton",
+-								"chance": "0.1666666667",
++								"chance": "0.1667",
+ 								"kind": "weapon"
+ 							},
+ 							"children": [],
+@@ -26795,7 +26809,7 @@
+ 							"tag": "row",
+ 							"attributes": {
+ 								"monster": "swarm",
+-								"chance": "0.1666666667",
++								"chance": "0.1667",
+ 								"kind": "potion"
+ 							},
+ 							"children": [],
+@@ -28704,10 +28718,10 @@
+ 				"id": "necromancer",
+ 				"name": "actors.mobs.necromancer.name",
+ 				"hp": "40",
+-				"accuracy": "10",
++				"accuracy": "0",
+ 				"evasion": "14",
+-				"damage_min": "2",
+-				"damage_max": "10",
++				"damage_min": "1",
++				"damage_max": "1",
+ 				"armor_min": "0",
+ 				"armor_max": "5",
+ 				"experience": "7",
+@@ -28740,8 +28754,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 268,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 271,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28764,8 +28778,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 283,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 286,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28788,8 +28802,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 300,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 303,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28812,8 +28826,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 315,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 318,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28836,8 +28850,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 330,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 333,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28860,8 +28874,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 345,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 348,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28884,8 +28898,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 360,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 363,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28908,8 +28922,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 375,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 378,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28932,8 +28946,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 390,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 393,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28956,8 +28970,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 405,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 408,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -28980,8 +28994,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 420,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 423,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29004,8 +29018,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 435,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 438,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29028,8 +29042,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 450,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 453,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29052,8 +29066,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 469,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 472,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29076,8 +29090,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 484,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 487,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29100,8 +29114,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 499,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 502,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29124,8 +29138,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 518,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 521,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29148,8 +29162,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 533,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 536,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29172,8 +29186,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 548,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 551,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29196,8 +29210,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 563,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 566,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29220,8 +29234,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 578,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 581,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29244,8 +29258,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 593,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 596,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29268,8 +29282,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 608,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 611,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29292,8 +29306,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 623,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 626,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29316,8 +29330,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 638,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 641,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29340,8 +29354,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 653,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 656,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29364,8 +29378,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 668,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 671,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29388,8 +29402,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 683,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 686,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29412,8 +29426,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 698,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 701,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29436,8 +29450,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 716,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 719,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29460,8 +29474,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 737,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 740,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29484,8 +29498,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 757,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 760,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29508,8 +29522,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 772,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 775,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29532,8 +29546,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 787,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 790,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29556,8 +29570,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 802,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 805,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29580,8 +29594,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 819,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 822,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29604,8 +29618,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 834,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 837,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29616,10 +29630,10 @@
+ 				"id": "spectralNecromancer",
+ 				"name": "actors.mobs.spectralnecromancer.name",
+ 				"hp": "40",
+-				"accuracy": "10",
++				"accuracy": "0",
+ 				"evasion": "14",
+-				"damage_min": "2",
+-				"damage_max": "10",
++				"damage_min": "1",
++				"damage_max": "1",
+ 				"armor_min": "0",
+ 				"armor_max": "5",
+ 				"experience": "7",
+@@ -29628,8 +29642,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 849,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 852,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29652,8 +29666,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 864,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 868,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29676,8 +29690,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 881,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 885,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29700,8 +29714,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 896,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 900,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29724,8 +29738,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 911,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 915,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29748,8 +29762,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 926,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 930,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29772,8 +29786,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 941,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 945,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29796,8 +29810,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 956,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 960,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29820,8 +29834,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 971,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 975,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29844,8 +29858,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 986,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 990,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29868,8 +29882,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1001,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1005,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29892,8 +29906,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1016,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1020,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29916,8 +29930,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1031,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1035,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29940,8 +29954,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1046,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1050,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29964,8 +29978,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1061,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1065,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -29981,15 +29995,15 @@
+ 				"damage_min": "10",
+ 				"damage_max": "20",
+ 				"armor_min": "0",
+-				"armor_max": "0",
++				"armor_max": "8",
+ 				"experience": "1",
+ 				"max_level": "29",
+ 				"image": "assets/rot_lasher.png"
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1076,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1080,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30012,8 +30026,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1093,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1099,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30036,8 +30050,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1108,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1114,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30060,8 +30074,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1128,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1134,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30084,8 +30098,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1152,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1158,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30108,8 +30122,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1167,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1173,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30132,8 +30146,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1182,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1188,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30156,8 +30170,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1199,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1205,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30180,8 +30194,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1214,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1220,
+ 				"column": 5
+ 			},
+ 			"gettext": []
+@@ -30204,8 +30218,8 @@
+ 			},
+ 			"children": [],
+ 			"location": {
+-				"file": "C:\\Users\\miche\\AppData\\Local\\Temp\\opencode\\wt-t138\\src\\content\\monsters.mwl",
+-				"line": 1231,
++				"file": "C:\\Users\\miche\\dev\\mwg-t57-wt\\src\\content\\monsters.mwl",
++				"line": 1237,
+ 				"column": 5
+ 			},
+ 			"gettext": []

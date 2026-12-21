@@ -1,0 +1,9 @@
+hourglass shop: {"before":{"hasHourglass":false,"depth6":0},"after11":{"bags":2,"sandBags":2},"after16":{"bags":2,"sandBags":4},"cursed":0,"unidentified":0,"gate":{"identified":true,"cursed":false},"cap":null}
+PASS a shelf built with no hourglass stocks no sandbag - {"hasHourglass":false,"depth6":0}
+PASS carrying a fresh hourglass stocks shopSandBags(11, 5) = 2 on the depth-11 shelf - {"bags":2,"sandBags":2}
+PASS each stocked bag increments hourglass.sandBags (Java: a later shop offers the remainder) - {"after11":{"bags":2,"sandBags":2},"after16":{"bags":2,"sandBags":4}}
+PASS the depth-16 shelf then stocks shopSandBags(16, 3) = 2, not a fresh five - {"bags":2}
+PASS a cursed hourglass is refused (Java gate: identified && !cursed) - {"cursed":0}
+PASS an unidentified hourglass is refused too - {"unidentified":0}
+PASS no console errors
+hourglass shop livecheck: 7/7 checks
