@@ -54,7 +54,7 @@ jobs:
       # the page under test is the one this job just built.
       - run: npm run browser:test
         env:
-          MWG_DRIVER_CHROME_ARGS: --no-sandbox
+          MWG_BROWSER_ARGS: --no-sandbox
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
