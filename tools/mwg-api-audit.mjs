@@ -607,6 +607,27 @@ export const classification = [
 		reason:
 			'MWG\'s shipped build and release tooling (`mwg-emit`, `mwg-smoke`, `mwg-bundle-size`, `mwg-sbom`, ...) and the P28 `api-surface.json` manifest itself. This port has its own vite build, its own page emit (`tools/emit.mjs`) and its own gates. The shipped tools it does use are the adoption auditor (`mwg/tools/audit-adoptions`, P30 - imported by `tools/audit-mwg-api.mjs`, which the audit excludes from adoption scanning as one of its own decision files) and the browser driver (`mwg/tools/browser-driver`, P32 - `tools/browserTest.mjs` is a thin consumer over it, keeping only the game choreography: the start sequence, label-driven button lookup and the eval bridge). P28: these subpaths ship as bare strings in the export map, so the old object-with-types enumeration never saw them at all - the complaint the manifest was written for.',
 	},
+	// --- Modules MWG added between 0.47.0 and 0.54.1 (decided in the 0.54.1 update, 22 December 2026) ---
+	{
+		modules: ['two-d/render/PictureLayer.d.ts', 'two-d/render/ParallaxLayer.d.ts', 'two-d/render/MapLoop.d.ts', 'two-d/render/VideoOverlay.d.ts', 'two-d/ui/text-align.d.ts', 'two-d/ui/escape-markup.d.ts', 'two-d/ui/select.d.ts'],
+		reason: 'MWG RPG Maker conversion presentation primitives (picture stack, parallax, looping maps, video overlay, per-line alignment, escape-code adaptor, headless paged selection). The port imports none of them: SPD floors are bounded maps with its own windows. Not a rejection: adopting one would change what the player sees, hears or how the game is played, a design choice for the game owner, not something to take silently in a version bump.',
+	},
+	{
+		modules: ['two-d/render/Weather.d.ts', 'two-d/render/Tone.d.ts', 'two-d/render/TintedSprite.d.ts'],
+		reason: 'MWG weather presets and live RGSS/MV tone. The port imports none of them. Not a rejection: adopting one would change what the player sees, hears or how the game is played, a design choice for the game owner, not something to take silently in a version bump.',
+	},
+	{
+		modules: ['two-d/render/PluginLayer.d.ts'],
+		reason: 'MWG display bridge for sandboxed plugins. The port hands no drawing surface to its Lua scripts. Not a rejection: adopting one would change what the player sees, hears or how the game is played, a design choice for the game owner, not something to take silently in a version bump.',
+	},
+	{
+		modules: ['two-d/render/LocalMultiplayer.d.ts', 'core/Hotseat.d.ts'],
+		reason: 'MWG split-screen and hotseat multiplayer. The port is a single-player game, like the original. Not a rejection: adopting one would change what the player sees, hears or how the game is played, a design choice for the game owner, not something to take silently in a version bump.',
+	},
+	{
+		modules: ['audio/effects.d.ts', 'audio/MidiRenderQueue.d.ts'],
+		reason: 'MWG audio filters, effect inserts and MIDI render queue. The port imports none of them. Not a rejection: adopting one would change what the player sees, hears or how the game is played, a design choice for the game owner, not something to take silently in a version bump.',
+	},
 ];
 
 /**

@@ -25,7 +25,7 @@
     "test:bonesheap": "esbuild tools/verifyBonesHeap.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBonesHeap.mjs && node tools/scratch/verifyBonesHeap.mjs",
     "test:pins": "esbuild tools/verifyItemInfoParagraphs.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyItemInfoParagraphs.mjs && node tools/scratch/verifyItemInfoParagraphs.mjs && esbuild tools/verifyArmorAugmentInfo.ts --bundle --platform=node --format=esm --define:__APP_VERSION__=\"'test'\" --outfile=tools/scratch/verifyArmorAugmentInfo.mjs && node tools/scratch/verifyArmorAugmentInfo.mjs && node tools/verifyAllyOrders.mjs && esbuild tools/verifyBurningTick.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBurningTick.mjs && node tools/scratch/verifyBurningTick.mjs && node tools/verifyBossChallenge.mjs && node tools/verifyDoom.mjs && node tools/verifyEnchantProcChances.mjs && node tools/verifySubclassPassives.mjs && node tools/verifyCursedWandTierDispatch.mjs && esbuild tools/verifyWandCorruption.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyWandCorruption.mjs && node tools/scratch/verifyWandCorruption.mjs && esbuild tools/verifyGridFrames.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyGridFrames.mjs && node tools/scratch/verifyGridFrames.mjs && esbuild tools/verifyShopValue.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyShopValue.mjs && node tools/scratch/verifyShopValue.mjs && node tools/verifyCharState.mjs",
     "test:bossmusic": "esbuild tools/verifyBossMusic.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyBossMusic.mjs && node tools/scratch/verifyBossMusic.mjs",
-"test:thief": "esbuild tools/verifyThiefSteal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyThiefSteal.mjs && node tools/scratch/verifyThiefSteal.mjs",
+    "test:thief": "esbuild tools/verifyThiefSteal.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyThiefSteal.mjs && node tools/scratch/verifyThiefSteal.mjs",
     "test:magicalsight": "esbuild tools/verifyMagicalSight.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyMagicalSight.mjs && node tools/scratch/verifyMagicalSight.mjs",
     "test:trinkets": "esbuild tools/verifyTrinkets.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyTrinkets.mjs && node tools/scratch/verifyTrinkets.mjs && npm run test:level-creation-queue && npm run test:queued-placement",
     "test:vaultrooms": "esbuild ./tools/verifyVaultRooms.ts --bundle --platform=node --format=esm --outfile=tools/scratch/verifyVaultRooms.mjs && node tools/scratch/verifyVaultRooms.mjs",
@@ -78,8 +78,8 @@
     "android:apk": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@datamoc/mwg": "^0.47.0",
-    "mwg": "npm:@datamoc/mwg@^0.47.0",
+    "@datamoc/mwg": "^0.54.1",
+    "mwg": "npm:@datamoc/mwg@^0.54.1",
     "pixi.js": "^8.20.1"
   },
   "devDependencies": {
@@ -88,6 +88,9 @@
     "@capacitor/core": "^8.5.2",
     "typescript": "^5.9.2",
     "vite": "^7.1.3"
+  },
+  "overrides": {
+    "plist": "^5.0.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true

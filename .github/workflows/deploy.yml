@@ -50,7 +50,11 @@ jobs:
       # The deploy gate: boot the very page Pages will serve (dist/index.html, the standalone
       # page) served over HTTP and start a game - the same choreography as `npm run browser:test`
       # locally. A deploy that would black-screen never goes out.
+      # Ubuntu runners restrict unprivileged user namespaces, so Chrome cannot start its sandbox;
+      # the page under test is the one this job just built.
       - run: npm run browser:test
+        env:
+          MWG_DRIVER_CHROME_ARGS: --no-sandbox
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
